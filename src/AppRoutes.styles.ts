@@ -9,8 +9,7 @@ const AppRoutesStyles = {
         '@xl': '0 4rem',
     },
     padding: {
-        pt: 4,
-        pb: 6,
+        '@': '1rem 0rem 2.5rem 0',
     },
 };
 

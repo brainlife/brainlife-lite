@@ -7,7 +7,7 @@ import {
     optionalInputDescription,
     readOnlyDescription,
 } from './AppSettingsConfigParamCard';
-import { EditFormCheckboxField, EditFormField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField, editFormDisabledInputSx } from '@/components/Layout/EditFormField';
 
 function AppSettingsConfigParamNumber({
     param,
@@ -76,60 +76,56 @@ function AppSettingsConfigParamNumber({
     const maxInputProps = typeof param.min === 'number' && Number.isFinite(param.min) ? { min: param.min } : undefined;
 
     return (
-        <>
-            <EditFormField label="Placeholder" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    value={param.placeholder || ''}
-                    onChange={(event) => onUpdate({ placeholder: event.target.value })}
-                    placeholder="optional text to show inside the form element if no value is specified"
-                />
-            </EditFormField>
+        <Stack gap={1.5}>
+            <TextField
+                size="small"
+                label="Placeholder"
+                fullWidth
+                value={param.placeholder || ''}
+                onChange={(event) => onUpdate({ placeholder: event.target.value })}
+                placeholder="optional text to show inside the form element if no value is specified"
+            />
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 0.5 }}>
                 <Box sx={{ flex: 1 }}>
-                    <EditFormField label="Min" dense disabled={isMinMaxDisabled}>
-                        <TextField
-                            size="small"
-                            fullWidth
-                            type="number"
-                            disabled={isMinMaxDisabled}
-                            sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
-                            value={param.min ?? ''}
-                            onChange={(event) => handleMinChange(event.target.value)}
-                            slotProps={{ htmlInput: minInputProps }}
-                        />
-                    </EditFormField>
+                    <TextField
+                        size="small"
+                        fullWidth
+                        label="Min"
+                        type="number"
+                        disabled={isMinMaxDisabled}
+                        sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
+                        value={param.min ?? ''}
+                        onChange={(event) => handleMinChange(event.target.value)}
+                        slotProps={{ htmlInput: minInputProps }}
+                    />
                 </Box>
                 <Box sx={{ flex: 1 }}>
-                    <EditFormField label="Max" dense disabled={isMinMaxDisabled}>
-                        <TextField
-                            size="small"
-                            fullWidth
-                            type="number"
-                            disabled={isMinMaxDisabled}
-                            sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
-                            value={param.max ?? ''}
-                            onChange={(event) => handleMaxChange(event.target.value)}
-                            slotProps={{ htmlInput: maxInputProps }}
-                        />
-                    </EditFormField>
+                    <TextField
+                        size="small"
+                        label="Max"
+                        fullWidth
+                        type="number"
+                        disabled={isMinMaxDisabled}
+                        sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
+                        value={param.max ?? ''}
+                        onChange={(event) => handleMaxChange(event.target.value)}
+                        slotProps={{ htmlInput: maxInputProps }}
+                    />
                 </Box>
             </Stack>
 
-            <EditFormField label="Default Value" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    type="number"
-                    value={hasDefault ? defaultValue : ''}
-                    onChange={(event) => handleDefaultChange(event.target.value)}
-                    placeholder="(no default)"
-                />
-            </EditFormField>
+            <TextField
+                size="small"
+                fullWidth
+                label="Default Value"
+                type="number"
+                value={hasDefault ? defaultValue : ''}
+                onChange={(event) => handleDefaultChange(event.target.value)}
+                placeholder="(no default)"
+            />
 
-            <Stack sx={{ mb: 0.5 }}>
+            <Stack gap={0.5} flexWrap="wrap" direction="row">
                 <EditFormCheckboxField
                     label="Optional Input"
                     description={optionalInputDescription}
@@ -153,7 +149,7 @@ function AppSettingsConfigParamNumber({
                     }
                 />
             </Stack>
-        </>
+        </Stack>
     );
 }
 

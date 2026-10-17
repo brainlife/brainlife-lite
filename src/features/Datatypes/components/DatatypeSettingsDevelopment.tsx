@@ -1,5 +1,5 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import PageSection from '@/components/Layout/PageSection';
 import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
 import { DatatypeFileDraft, DatatypeFileKind } from '@/features/Datatypes/DatatypeSettings.helpers';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
@@ -14,7 +14,7 @@ import {
     ToggleButton,
     ToggleButtonGroup,
 } from '@mui/material';
-import { File, Folder, Trash2 } from 'lucide-react';
+import { File, Folder, Trash2, XIcon } from 'lucide-react';
 
 const ROW_HEIGHT = 32;
 const KIND_BUTTON_WIDTH = 112;
@@ -39,10 +39,9 @@ const kindToggleSx = {
         fontWeight: 600,
         fontSize: 12,
         lineHeight: 1,
-        color: 'text.secondary',
         '&.Mui-selected': {
-            color: 'text.primary',
-            bgcolor: 'grey.100',
+            color: 'primary.main',
+            bgcolor: 'action.selected',
         },
     },
 } as const;
@@ -61,14 +60,11 @@ function DatatypeFileEntry({
     return (
         <Box
             sx={{
-                px: 1,
-                pt: '9px',
-                pb: 0.75,
+                p: 2,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '9px',
-                border: '1px solid',
-                borderColor: 'divider',
+                bgcolor: 'surfaceMuted',
                 borderRadius: 1,
             }}
         >
@@ -101,7 +97,7 @@ function DatatypeFileEntry({
                     onClick={onRemove}
                     sx={{ width: ROW_HEIGHT, height: ROW_HEIGHT, flexShrink: 0 }}
                 >
-                    <Trash2 size={16} />
+                    <XIcon size={16} />
                 </IconButton>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -155,14 +151,10 @@ function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }
     const { draft, updateDraft, addFile, updateFile, removeFile, addTag, updateTag, removeTag } = editForm;
 
     return (
-        <EditFormSection
-            title="Development"
-            description="Files, official datatype tags, validation, and Jupyter notebook support."
-        >
-            <EditFormField
-                label="Files and directories"
-                helperText="Ids are used by apps and must not contain a period."
-                showDivider
+        <>
+            <PageSection
+                title="Files and directories"
+                description="Ids are used by apps and must not contain a period."
             >
                 <Stack spacing={1}>
                     {draft.files.map((file, index) => (
@@ -179,12 +171,11 @@ function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }
                         </Button>
                     </Box>
                 </Stack>
-            </EditFormField>
+            </PageSection>
 
-            <EditFormField
-                label="Datatype tags"
-                helperText="Official tags app developers should use for this datatype. Tag descriptions are markdown."
-                showDivider
+            <PageSection
+                title="Datatype tags"
+                description="Official tags app developers should use for this datatype. Tag descriptions are markdown."
             >
                 <Stack spacing={1.5}>
                     {draft.datatype_tags.map((tag, index) => (
@@ -194,9 +185,8 @@ function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }
                                 display: 'flex',
                                 gap: 1,
                                 alignItems: 'flex-start',
-                                p: 1.5,
-                                border: '1px solid',
-                                borderColor: 'divider',
+                                p: 2,
+                                bgcolor: 'surfaceMuted',
                                 borderRadius: 1,
                             }}
                         >
@@ -229,12 +219,11 @@ function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }
                         </Button>
                     </Box>
                 </Stack>
-            </EditFormField>
+            </PageSection>
 
-            <EditFormField
-                label="Validator / normalizer"
-                helperText="Required to let users upload this datatype through the UI. The repository must start with brainlife/validator-."
-                showDivider
+            <PageSection
+                title="Validator"
+                description="Required to let users upload this datatype through the UI. The repository must start with brainlife/validator-."
             >
                 <SelectGithubRepoBranch
                     repo={draft.validator}
@@ -245,19 +234,19 @@ function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }
                     branchLabel="Branch or tag"
                     size="small"
                 />
-            </EditFormField>
+            </PageSection>
 
-            <EditFormField
-                label="Jupyter notebooks"
-                helperText="When enabled, output of this datatype is available for analysis in Jupyter notebooks. Each data object is limited to 64MB."
+            <PageSection
+                title="Jupyter notebooks"
+                description="When enabled, output of this datatype is available for analysis in Jupyter notebooks. Each data object is limited to 64MB."
             >
                 <EditFormCheckboxField
                     label="Supported by Jupyter notebooks"
                     checked={draft.groupAnalysis}
                     onChange={(groupAnalysis) => updateDraft({ groupAnalysis })}
                 />
-            </EditFormField>
-        </EditFormSection>
+            </PageSection>
+        </>
     );
 }
 

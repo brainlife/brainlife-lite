@@ -1,17 +1,6 @@
+import BaseModal from '@/components/Layout/BaseModal';
 import themeMui from '@/themeMui';
-import {
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Divider,
-    FormControl,
-    FormHelperText,
-    OutlinedInput,
-    ThemeProvider,
-    Typography,
-} from '@mui/material';
+import { Button, FormControl, FormHelperText, OutlinedInput, ThemeProvider, Typography } from '@mui/material';
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 
 function CreateProcessModal({
@@ -58,30 +47,17 @@ function CreateProcessModal({
 
     return (
         <ThemeProvider theme={themeMui}>
-            <Dialog
+            <BaseModal
                 open={open}
-                onClick={(event) => event.stopPropagation()}
                 onClose={handleClose}
+                onClick={(event) => event.stopPropagation()}
+                onMouseDown={(event) => event.stopPropagation()}
                 maxWidth="xs"
-                fullWidth
-                slotProps={{ paper: { elevation: 0, sx: { borderRadius: 0.5 } } }}
-            >
-                <form
-                    onSubmit={handleSubmit}
-                    onClick={(event) => event.stopPropagation()}
-                    onMouseDown={(event) => event.stopPropagation()}
-                >
-                    <DialogTitle sx={{ px: 2.5, pt: 2.5, pb: 1 }}>
-                        <Typography
-                            variant="subtitle1"
-                            component="div"
-                            sx={{ fontWeight: 600, lineHeight: 1.35, pr: 1 }}
-                        >
-                            {title}
-                        </Typography>
-                    </DialogTitle>
-
-                    <DialogContent sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
+                title={title}
+                component="form"
+                onSubmit={handleSubmit}
+                body={
+                    <>
                         {description ?? (
                             <>
                                 <Typography
@@ -114,18 +90,10 @@ function CreateProcessModal({
                             />
                             {showError && <FormHelperText>Name is required</FormHelperText>}
                         </FormControl>
-                    </DialogContent>
-
-                    <Divider />
-
-                    <DialogActions
-                        sx={{
-                            px: 2.5,
-                            py: 1.5,
-                            gap: 1,
-                            bgcolor: 'surfaceMuted',
-                        }}
-                    >
+                    </>
+                }
+                actions={
+                    <>
                         <Button
                             size="small"
                             onClick={handleClose}
@@ -146,9 +114,9 @@ function CreateProcessModal({
                         >
                             {submitLabel}
                         </Button>
-                    </DialogActions>
-                </form>
-            </Dialog>
+                    </>
+                }
+            />
         </ThemeProvider>
     );
 }

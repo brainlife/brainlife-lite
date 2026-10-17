@@ -2,7 +2,7 @@ import { Box, Heading, Text, useToast } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
+import { IAutocompleteBaseOption } from '@components/AutocompleteChakra/AutocompleteChakra.types';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { useQuery } from '@tanstack/react-query';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';

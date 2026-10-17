@@ -5,9 +5,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SIDENAV_SECTIONS } from './Sidenav.types';
 import SidenavNavItem from './SidenavNavItem';
 
+import useSidenavAppNavContext from './hooks/useSidenavAppNavContext';
+import useSidenavDatatypeNavContext from './hooks/useSidenavDatatypeNavContext';
 import useSidenavProjectNavContext from './hooks/useSidenavProjectNavContext';
 import useSidenavResourceNavContext from './hooks/useSidenavResourceNavContext';
-import useSidenavAppNavContext from './hooks/useSidenavAppNavContext';
 
 function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { pathname } = useLocation();
@@ -16,9 +17,15 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const projectNavContext = useSidenavProjectNavContext(pathname);
     const resourceNavContext = useSidenavResourceNavContext(pathname);
     const appNavContext = useSidenavAppNavContext(pathname);
+    const datatypeNavContext = useSidenavDatatypeNavContext(pathname);
     const navContext = useMemo(
-        () => ({ project: projectNavContext, resource: resourceNavContext, app: appNavContext }),
-        [appNavContext, projectNavContext, resourceNavContext]
+        () => ({
+            project: projectNavContext,
+            resource: resourceNavContext,
+            app: appNavContext,
+            datatype: datatypeNavContext,
+        }),
+        [appNavContext, datatypeNavContext, projectNavContext, resourceNavContext]
     );
 
     const sidenavSections = useMemo(() => {
@@ -36,6 +43,12 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                 ...section,
                 items: section.items.filter(canAccessItem).map((item) => ({
                     ...item,
+                    action:
+                        item.action &&
+                        (!item.action.requiresWarehouseScope ||
+                            !!auth.payload.scopes?.warehouse?.includes(item.action.requiresWarehouseScope))
+                            ? item.action
+                            : undefined,
                     children: item.children?.filter(canAccessItem),
                 })),
             }))
@@ -55,7 +68,6 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                                 pt: sectionIndex === 0 ? 0.5 : 1.25,
                                 pb: 0.5,
                                 ml: 1,
-                                color: 'text.secondary',
                                 letterSpacing: '0.06em',
                                 textTransform: 'uppercase',
                                 fontSize: '10px',

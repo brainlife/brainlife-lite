@@ -55,7 +55,7 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     }
 
     return (
-        <Box sx={{ color: 'common.white', width: '100%' }}>
+        <Box sx={{ width: '100%' }}>
             <ColorModeToggle sidenavExpanded={sidenavExpanded} />
             {auth.payload.sub ? (
                 <SidenavListItemPopupMenu
@@ -89,7 +89,7 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
             )}
             {sidenavExpanded && (
                 <Box py={1} sx={{ width: '100%', px: 0.5 }}>
-                    <Typography variant="body2" sx={{ fontSize: '12px', color: 'text.secondary' }} mb={1}>
+                    <Typography variant="body2" sx={{ fontSize: '12px' }} mb={1}>
                         Powered by
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 1 }}>

@@ -1,12 +1,12 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import PageSection from '@/components/PageSection';
+import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
+import PageSection from '@/components/Layout/PageSection';
 import { IProject } from '@/models/Project.model';
 import { Box, Stack, Typography } from '@mui/material';
 
 function PeopleGroup({ title, userIds, emptyLabel }: { title: string; userIds: string[]; emptyLabel: string }) {
     return (
         <Box display="flex" flexDirection="column">
-            <Typography variant="subtitle2" color="primary" fontWeight="bold">
+            <Typography variant="body1" color="primary">
                 {title}
             </Typography>
             {userIds.length === 0 ? (
@@ -14,11 +14,7 @@ function PeopleGroup({ title, userIds, emptyLabel }: { title: string; userIds: s
                     {emptyLabel}
                 </Typography>
             ) : (
-                <Box>
-                    {userIds.map((userId) => (
-                        <AvatarProfileProjectUser key={userId} userId={userId} displayName="default" />
-                    ))}
-                </Box>
+                <AvatarProfileList userIds={userIds} displayName="default" />
             )}
         </Box>
     );
@@ -26,7 +22,7 @@ function PeopleGroup({ title, userIds, emptyLabel }: { title: string; userIds: s
 
 function ProjectSectionPeople({ project }: { project: IProject }) {
     return (
-        <PageSection title="People" accent="projects">
+        <PageSection title="">
             <Stack spacing={2.5}>
                 <PeopleGroup title="Admins" userIds={project.admins || []} emptyLabel="No admins" />
                 <PeopleGroup title="Members" userIds={project.members || []} emptyLabel="No members" />

@@ -37,7 +37,17 @@ function PipelineAppNodeModalSummaryWaiting({ groups, rule }: { groups: IRuleLog
                             });
 
                             return (
-                                <TableRow key={group.subSesId} sx={{ backgroundColor: 'secondary.light' }}>
+                                <TableRow
+                                    key={group.subSesId}
+                                    sx={[
+                                        { backgroundColor: 'secondary.light' },
+                                        (theme) =>
+                                            theme.applyStyles('dark', {
+                                                color: 'secondary.contrastText',
+                                                '& .MuiTableCell-root': { color: 'secondary.contrastText' },
+                                            }),
+                                    ]}
+                                >
                                     <TableCell>{group.subSesId}</TableCell>
                                     <TableCell width="100%">
                                         <Box>

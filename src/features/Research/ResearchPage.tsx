@@ -1,7 +1,7 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
-import InputDebounced from '@/components/InputDebounced';
-import { Alert, Box, InputAdornment, Stack, Typography } from '@mui/material';
-import { Search } from 'lucide-react';
+import Page from '@/components/Layout/Page';
+import PageSection from '@/components/Layout/PageSection';
+import PageSectionList from '@/components/Layout/PageSectionList';
+import { Alert, Box, Typography } from '@mui/material';
 import ResearchPublicationFilters from './components/ResearchPublicationFilters';
 import ResearchPublicationListItem from './components/ResearchPublicationListItem';
 import ResearchPublicationsSkeleton from './components/ResearchPublicationsSkeleton';
@@ -21,109 +21,78 @@ function ResearchPage() {
         isLoadingAuthors,
         isLoadingDatatypes,
         isLoadingApps,
+        authorIds,
         projectsMap,
         usersMap,
         appsMap,
     } = useSearchPublications();
 
-    return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack sx={{ mb: 4 }}>
-                <Typography variant="h5" color="primary.main" fontWeight={700}>
-                    Research
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                    Browse publications from Brainlife projects — datasets, analyses, and reproducible workflows shared
-                    with the community.
-                </Typography>
-            </Stack>
+    const filteredCount = filteredPublications.length;
+    const publicationCountLabel =
+        filteredCount === totalCount
+            ? `${filteredCount} publication${filteredCount === 1 ? '' : 's'}`
+            : `Showing ${filteredCount} of ${totalCount} publications`;
+    const hasNoPublications = !isLoading && publications.length === 0;
 
+    return (
+        <Page
+            title="Research"
+            description="Browse publications from Brainlife projects — datasets, analyses, and reproducible workflows shared with the community."
+        >
             {isError && (
-                <Alert severity="error" sx={{ mb: 3 }}>
+                <Alert severity="error">
                     There was an error loading publications. Please refresh the page or try again later.
                 </Alert>
             )}
 
-            {!isError && (
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        gap: 3,
-                        flexDirection: { xs: 'column', md: 'row' },
-                        minWidth: 0,
-                        width: '100%',
-                    }}
-                >
-                    <Box
-                        sx={{
-                            width: { xs: '100%', md: 320 },
-                            flexShrink: 0,
-                            position: { md: 'sticky' },
-                            top: { md: 16 },
-                            alignSelf: { md: 'flex-start' },
-                        }}
-                    >
+            {!isError && hasNoPublications && (
+                <Typography color="warning">No publications are available yet.</Typography>
+            )}
+
+            {!isError && !hasNoPublications && (
+                <Box sx={{ minWidth: 0, width: '100%' }}>
+                    <PageSection>
                         <ResearchPublicationFilters
                             filters={filters}
                             filterOptions={filterOptions}
+                            authorIds={authorIds}
                             isLoadingAuthors={isLoadingAuthors}
                             isLoadingDatatypes={isLoadingDatatypes}
                             isLoadingApps={isLoadingApps}
-                            filteredCount={filteredPublications.length}
-                            totalCount={totalCount}
                             onFiltersChange={setFilters}
                             onClearFilters={clearFilters}
                         />
+                    </PageSection>
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', my: 2 }}>
+                        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+                            {publicationCountLabel}
+                        </Typography>
                     </Box>
 
-                    <Box sx={{ flex: 1, minWidth: 0, maxWidth: '100%' }}>
-                        <InputDebounced
-                            fullWidth
-                            debounceMs={250}
-                            value={filters.titleSearch}
-                            onDebouncedChange={(titleSearch) => setFilters({ ...filters, titleSearch })}
-                            placeholder="Search by title or description..."
-                            sx={{ mb: 3 }}
-                            slotProps={{
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Search size={18} />
-                                        </InputAdornment>
-                                    ),
-                                },
-                            }}
-                        />
+                    {isLoading && <ResearchPublicationsSkeleton />}
 
-                        {isLoading && <ResearchPublicationsSkeleton />}
+                    {!isLoading && filteredCount === 0 && (
+                        <Alert severity="info">No publications match your search. Try adjusting your filters.</Alert>
+                    )}
 
-                        {!isLoading && filteredPublications.length === 0 && (
-                            <Alert severity="info">
-                                {publications.length === 0
-                                    ? 'No publications are available yet.'
-                                    : 'No publications match your search. Try adjusting your filters.'}
-                            </Alert>
-                        )}
-
-                        {!isLoading && filteredPublications.length > 0 && (
-                            <Stack spacing={4}>
-                                {filteredPublications.map((publication) => (
-                                    <ResearchPublicationListItem
-                                        key={publication._id}
-                                        publication={publication}
-                                        projectsMap={projectsMap}
-                                        usersMap={usersMap}
-                                        appsMap={appsMap}
-                                        isLoadingAuthors={isLoadingAuthors}
-                                    />
-                                ))}
-                            </Stack>
-                        )}
-                    </Box>
+                    {!isLoading && filteredCount > 0 && (
+                        <PageSectionList>
+                            {filteredPublications.map((publication) => (
+                                <ResearchPublicationListItem
+                                    key={publication._id}
+                                    publication={publication}
+                                    projectsMap={projectsMap}
+                                    usersMap={usersMap}
+                                    appsMap={appsMap}
+                                    isLoadingAuthors={isLoadingAuthors}
+                                />
+                            ))}
+                        </PageSectionList>
+                    )}
                 </Box>
             )}
-        </Box>
+        </Page>
     );
 }
 

@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import type { IProcessEditorAppNodeData } from '@/features/ProjectProcessEditor/processEditor.types';

@@ -6,9 +6,9 @@ import { useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
 
 const prompts = [
-    'Summarize my recent activity',
+    'Summarize ecent activity',
     'Find public t1 weighted datasets',
-    'Suggest a processing pipeline for my data',
+    'Suggest a processing pipeline for data',
 ];
 
 function CardSkai() {
@@ -29,7 +29,6 @@ function CardSkai() {
     };
 
     return (
-        // <PageSection title="" accent="apps">
         <TextField
             fullWidth
             multiline
@@ -60,6 +59,16 @@ function CardSkai() {
                     boxSizing: 'border-box',
                     alignSelf: 'stretch',
                     p: 0,
+                },
+                '& .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                },
+                '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                },
+                '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    border: '1px solid',
+                    borderColor: 'primary.main',
                 },
             }}
             slotProps={{
@@ -101,7 +110,6 @@ function CardSkai() {
                 },
             }}
         />
-        // </PageSection>
     );
 }
 

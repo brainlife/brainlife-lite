@@ -1,21 +1,17 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
-import InputDebounced from '@/components/InputDebounced';
+import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import Page from '@/components/Layout/Page';
+import PageSection from '@/components/Layout/PageSection';
+import PageSectionList from '@/components/Layout/PageSectionList';
+import { userQueries } from '@/hooks/userQueries';
 import { IDataType } from '@/models/App.model';
-import {
-    Alert,
-    Box,
-    Checkbox,
-    Divider,
-    FormControlLabel,
-    InputAdornment,
-    Paper,
-    Stack,
-    Typography,
-} from '@mui/material';
-import { Search } from 'lucide-react';
+import { Alert, Box, Stack, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { ReactNode, useMemo } from 'react';
 import useDatatypesFilter from '../hooks/useDatatypesFilter';
 import DatatypeListItem from './DatatypeListItem';
+import DatatypesFilters from './DatatypesFilters';
 import DatatypesPageSkeleton from './DatatypesPageSkeleton';
+import PopularDatatypes from './PopularDatatypes';
 
 type DatatypesListViewProps = {
     title: string;
@@ -24,6 +20,8 @@ type DatatypesListViewProps = {
     isLoading: boolean;
     isError: boolean;
     emptyListMessage: string;
+    headerAction?: ReactNode;
+    showPopular?: boolean;
 };
 
 function DatatypesListView({
@@ -33,6 +31,8 @@ function DatatypesListView({
     isLoading,
     isError,
     emptyListMessage,
+    headerAction,
+    showPopular = false,
 }: DatatypesListViewProps) {
     const {
         nameSearch,
@@ -41,21 +41,47 @@ function DatatypesListView({
         setFilterByValidation,
         filterByJupyterNotebooks,
         setFilterByJupyterNotebooks,
+        selectedUsers,
+        setSelectedUsers,
+        adminIds,
         sortedDatatypes,
         filteredDatatypes,
     } = useDatatypesFilter(datatypes);
+    const {
+        data: usersData,
+        isLoading: isLoadingUsers,
+        isError: isUsersError,
+    } = useQuery(userQueries.byIds.ids(adminIds, false));
+    const usersById = useMemo(() => {
+        const usersById = new Map<string, IAvatarProfileUser>();
+
+        for (const profile of usersData?.profiles ?? []) {
+            const user = {
+                fullname: profile.fullname,
+                username: profile.username,
+                email: profile.email,
+                avatar: profile.avatar,
+                bio: profile.profile?.public?.bio,
+                institution: profile.profile?.public?.institution,
+            };
+            if (profile.sub != null) usersById.set(String(profile.sub), user);
+            if (profile._id) usersById.set(profile._id, user);
+        }
+
+        return usersById;
+    }, [usersData?.profiles]);
+
+    const hasActiveDatatypeFilters =
+        nameSearch.trim().length > 0 || filterByValidation || filterByJupyterNotebooks || selectedUsers.length > 0;
+    const filteredCount = filteredDatatypes.length;
+    const totalCount = sortedDatatypes.length;
+    const datatypeCountLabel =
+        filteredCount === totalCount
+            ? `${filteredCount} datatype${filteredCount === 1 ? '' : 's'}`
+            : `Showing ${filteredCount} of ${totalCount} datatypes`;
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={AppRoutesStyles.padding}>
-            <Stack sx={{ mb: 2 }}>
-                <Typography variant="h5" color="primary.main" sx={{ mb: 1 }}>
-                    {title}
-                </Typography>
-                <Typography variant="body1" color="text.secondary">
-                    {description}
-                </Typography>
-            </Stack>
-
+        <Page title={title} description={description} action={headerAction}>
             {isError && (
                 <Alert severity="error" sx={{ mb: 3 }}>
                     There was an error loading datatypes. Please refresh the page or try again later.
@@ -64,62 +90,27 @@ function DatatypesListView({
 
             {!isError && (
                 <Stack spacing={2}>
-                    <Paper elevation={0} sx={{ p: { xs: 2, md: 3 } }}>
-                        <Stack spacing={1}>
-                            <InputDebounced
-                                fullWidth
-                                debounceMs={250}
-                                value={nameSearch}
-                                size="small"
-                                onDebouncedChange={setNameSearch}
-                                placeholder="Search by name or description..."
-                                slotProps={{
-                                    input: {
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <Search size={18} />
-                                            </InputAdornment>
-                                        ),
-                                    },
-                                }}
-                            />
+                    <PageSection>
+                        <DatatypesFilters
+                            nameSearch={nameSearch}
+                            setNameSearch={setNameSearch}
+                            selectedUsers={selectedUsers}
+                            setSelectedUsers={setSelectedUsers}
+                            adminIds={adminIds}
+                            filterByValidation={filterByValidation}
+                            setFilterByValidation={setFilterByValidation}
+                            filterByJupyterNotebooks={filterByJupyterNotebooks}
+                            setFilterByJupyterNotebooks={setFilterByJupyterNotebooks}
+                        />
+                    </PageSection>
 
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
-                                <FormControlLabel
-                                    sx={{ m: 0, gap: 0.5 }}
-                                    control={
-                                        <Checkbox
-                                            size="small"
-                                            sx={{ p: 0.25 }}
-                                            checked={filterByValidation}
-                                            onChange={(_, checked) => setFilterByValidation(checked)}
-                                        />
-                                    }
-                                    label={
-                                        <Typography variant="body2" color="text.secondary">
-                                            Supports validation
-                                        </Typography>
-                                    }
-                                />
-                                <FormControlLabel
-                                    sx={{ m: 0, gap: 0.5 }}
-                                    control={
-                                        <Checkbox
-                                            size="small"
-                                            sx={{ p: 0.25 }}
-                                            checked={filterByJupyterNotebooks}
-                                            onChange={(_, checked) => setFilterByJupyterNotebooks(checked)}
-                                        />
-                                    }
-                                    label={
-                                        <Typography variant="body2" color="text.secondary">
-                                            Supports Jupyter notebooks
-                                        </Typography>
-                                    }
-                                />
-                            </Box>
-                        </Stack>
-                    </Paper>
+                    {showPopular && !hasActiveDatatypeFilters && <PopularDatatypes />}
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+                            {datatypeCountLabel}
+                        </Typography>
+                    </Box>
 
                     {isLoading && <DatatypesPageSkeleton />}
 
@@ -132,17 +123,24 @@ function DatatypesListView({
                     )}
 
                     {!isLoading && filteredDatatypes.length > 0 && (
-                        <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, overflow: 'hidden' }}>
-                            <Stack divider={<Divider sx={{ borderColor: 'divider', opacity: 0.4 }} />}>
-                                {filteredDatatypes.map((datatype) => (
-                                    <DatatypeListItem key={datatype._id} datatype={datatype} />
-                                ))}
-                            </Stack>
-                        </Paper>
+                        <PageSectionList>
+                            {filteredDatatypes.map((datatype) => (
+                                <DatatypeListItem
+                                    key={datatype._id}
+                                    datatype={datatype}
+                                    maintainers={[...new Set(datatype.admins ?? [])].filter(Boolean).map((id) => ({
+                                        id,
+                                        user: usersById.get(id),
+                                    }))}
+                                    isLoadingUsers={isLoadingUsers}
+                                    isUsersError={isUsersError}
+                                />
+                            ))}
+                        </PageSectionList>
                     )}
                 </Stack>
             )}
-        </Box>
+        </Page>
     );
 }
 

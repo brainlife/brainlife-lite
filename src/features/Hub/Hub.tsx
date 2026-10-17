@@ -1,87 +1,82 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
-import { Box, Typography } from '@mui/material';
-import CardAutomations from './components/CardAutomations';
-import CardLatestUpdates from './components/CardLatestUpdates';
+import Page from '@/components/Layout/Page';
+import { Box } from '@mui/material';
 import CardProjects from './components/CardProjects';
 import CardResources from './components/CardResources';
 import CardSkai from './components/CardSkai';
+import CardUpdates from './components/CardUpdates';
+
+const dashboardCellSx = {
+    minWidth: 0,
+    height: { xs: 400, md: '100%' },
+    minHeight: { md: 0 },
+    overflow: 'hidden',
+} as const;
 
 function Hub() {
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ ...AppRoutesStyles.padding, minHeight: '100vh' }}>
+        <Page
+            sx={{
+                boxSizing: 'border-box',
+                height: { md: '100dvh' },
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: { md: 'hidden' },
+            }}
+        >
             <Box
                 sx={{
+                    flex: { md: '1 1 auto' },
+                    minHeight: { md: 0 },
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(12, 1fr)',
-                    gridTemplateRows: {
-                        xs: 'auto auto 420px 400px 400px',
-                        md: '220px 420px 400px',
-                    },
+                    gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 2fr) minmax(0, 3fr)' },
+                    gridTemplateRows: { md: 'repeat(6, minmax(0, 1fr))' },
                     gap: 2,
                 }}
             >
                 <Box
                     sx={{
-                        gridArea: {
-                            xs: '1 / 1 / 2 / 13',
-                            md: '1 / 1 / 2 / 8',
-                            lg: '1 / 1 / 2 / 9',
-                        },
-                        height: '100%',
-                    }}
-                >
-                    <CardSkai />
-                </Box>
-                <Box
-                    sx={{
-                        gridArea: {
-                            xs: '3 / 1 / 4 / 13',
-                            md: '2 / 1 / 3 / 8',
-                            lg: '2 / 1 / 3 / 9',
-                        },
-                        height: '100%',
+                        ...dashboardCellSx,
+                        order: { xs: 2, md: 0 },
+                        height: { xs: 420, md: '100%' },
+                        gridColumn: { md: '2 / 3' },
+                        gridRow: { md: '3 / 7' },
                     }}
                 >
                     <CardProjects />
                 </Box>
                 <Box
                     sx={{
-                        gridArea: {
-                            xs: '2 / 1 / 3 / 13',
-                            md: '1 / 8 / 3 / 13',
-                            lg: '1 / 9 / 3 / 13',
-                        },
-                        height: '100%',
+                        ...dashboardCellSx,
+                        order: { xs: 1, md: 0 },
+                        height: { xs: 200, md: '100%' },
+                        gridColumn: { md: '2 / 3' },
+                        gridRow: { md: '1 / 3' },
                     }}
                 >
-                    <CardLatestUpdates />
+                    <CardSkai />
                 </Box>
                 <Box
                     sx={{
-                        gridArea: {
-                            xs: '4 / 1 / 5 / 13',
-                            md: '3 / 1 / 4 / 7',
-                            lg: '3 / 1 / 4 / 7',
-                        },
-                        height: '100%',
+                        ...dashboardCellSx,
+                        order: { xs: 3, md: 0 },
+                        gridColumn: { md: '1 / 2' },
+                        gridRow: { md: '1 / 4' },
                     }}
                 >
-                    <CardAutomations />
+                    <CardUpdates />
                 </Box>
                 <Box
                     sx={{
-                        gridArea: {
-                            xs: '5 / 1 / 6 / 13',
-                            md: '3 / 7 / 4 / 13',
-                            lg: '3 / 7 / 4 / 13',
-                        },
-                        height: '100%',
+                        ...dashboardCellSx,
+                        order: { xs: 4, md: 0 },
+                        gridColumn: { md: '1 / 2' },
+                        gridRow: { md: '4 / 7' },
                     }}
                 >
                     <CardResources />
                 </Box>
             </Box>
-        </Box>
+        </Page>
     );
 }
 

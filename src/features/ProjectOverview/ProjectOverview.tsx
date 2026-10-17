@@ -1,5 +1,5 @@
 import Markdown from '@/components/Markdown/Markdown';
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import ProjectOverviewAccordionItemCitations from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemRelatedArticles from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles';
 import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPageSidebar';
@@ -10,19 +10,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import ProjectPageHeader from './components/ProjectPageHeader';
 
-const overviewPaddingSx = { pt: 2, pb: 6 };
-
 function ProjectOverview() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isError } = useQuery(projectQueries.detail(projectId));
 
     if (isError) {
         return (
-            <Box sx={overviewPaddingSx}>
-                <Typography color="error" variant="body2">
-                    There was an error loading this project. Please try again.
-                </Typography>
-            </Box>
+            <Typography color="error" variant="body2">
+                There was an error loading this project. Please try again.
+            </Typography>
         );
     }
 
@@ -33,15 +29,13 @@ function ProjectOverview() {
     const relatedArticleCount = project.relatedPapers?.length || 0;
 
     return (
-        <Box sx={overviewPaddingSx}>
-            <Box sx={{ mt: 1, mb: 3, backgroundColor: 'grey.100', p: 2, borderRadius: 2 }}>
-                <ProjectPageHeader project={project} />
-            </Box>
+        <Stack gap={2} pb={4}>
+            <ProjectPageHeader project={project} />
 
-            <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
+            <Grid container spacing={2} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
-                    <Stack spacing={4}>
-                        <PageSection title="ReadMe" accent="projects">
+                    <Stack spacing={2}>
+                        <PageSection title="ReadMe">
                             {project.readme ? (
                                 <Markdown markdown={project.readme} />
                             ) : (
@@ -54,7 +48,6 @@ function ProjectOverview() {
                         <PageSection
                             title="Citations"
                             description="The following were used to generate the data in this project. Please use the given citations to cite the Apps/Resources used."
-                            accent="projects"
                         >
                             <ProjectOverviewAccordionItemCitations />
                         </PageSection>
@@ -62,7 +55,6 @@ function ProjectOverview() {
                         <PageSection
                             title={`Related Articles (${relatedArticleCount})`}
                             description="Journals and articles related to this project based on name and description."
-                            accent="projects"
                         >
                             <ProjectOverviewAccordionItemRelatedArticles project={project} />
                         </PageSection>
@@ -75,7 +67,7 @@ function ProjectOverview() {
                     </Box>
                 </Grid>
             </Grid>
-        </Box>
+        </Stack>
     );
 }
 

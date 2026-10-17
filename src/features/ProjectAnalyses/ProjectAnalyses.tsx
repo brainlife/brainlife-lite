@@ -152,18 +152,21 @@ function ProjectAnalyses() {
                     }}
                 >
                     <Box
-                        sx={{
-                            width: 48,
-                            height: 48,
-                            mx: 'auto',
-                            mb: 1.5,
-                            borderRadius: 1,
-                            bgcolor: 'secondary.light',
-                            color: 'primary.main',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
+                        sx={[
+                            {
+                                width: 48,
+                                height: 48,
+                                mx: 'auto',
+                                mb: 1.5,
+                                borderRadius: 1,
+                                bgcolor: 'secondary.light',
+                                color: 'primary.main',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            },
+                            (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                        ]}
                     >
                         <BrainCog size={24} strokeWidth={1.75} />
                     </Box>

@@ -1,22 +1,37 @@
-import AvatarProfile from '@/components/AvatarProfile/AvatarProfile';
-import Datatype from '@/components/Datatype';
+import AvatarGroup from '@/components/Avatar/AvatarGroup';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
+import { CHIP_STYLES } from '@/components/DatatypeNext';
+import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
+import PageSectionListItem from '@/components/Layout/PageSectionListItem';
+import { getAppLabel } from '@/components/selectors/AppSelector';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
-import { IPublication } from '@models/Publication.model';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { getId } from '@/utils/common';
-import { Box, Chip, Link, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { IPublication } from '@models/Publication.model';
+import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, ExternalLink, LayoutGrid } from 'lucide-react';
-import { useMemo } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
-import PublicationProjectAvatar from './PublicationProjectAvatar';
+import { Calendar, ExternalLink } from 'lucide-react';
+import { ReactNode, useMemo } from 'react';
 import { getPublicationAppIds } from '../hooks/useSearchPublications.helpers';
-import { getAppLabel } from '@/components/selectors/AppSelector';
+import PublicationProjectAvatar from './PublicationProjectAvatar';
 
-const MAX_VISIBLE_DATATYPES = 4;
+const MAX_VISIBLE_DATATYPES = 8;
 const MAX_VISIBLE_APPS = 3;
+
+const sideTagSx = {
+    height: 20,
+    maxWidth: 140,
+    borderRadius: '6px',
+    fontSize: '0.6875rem',
+    '& .MuiChip-label': {
+        px: 0.7,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+    },
+} as const;
 
 function ResearchPublicationListItem({
     publication,
@@ -82,268 +97,208 @@ function ResearchPublicationListItem({
             : 'Date unavailable';
 
     return (
-        <Paper
-            elevation={0}
-            sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
-                overflow: 'hidden',
-                transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-                '&:hover': {
-                    borderColor: 'primary.light',
-                    boxShadow: 1,
-                },
-            }}
-        >
+        <PageSectionListItem to={publicationRoute}>
             <Box
                 sx={{
                     display: 'flex',
-                    flexDirection: { xs: 'column', lg: 'row' },
-                    alignItems: { xs: 'stretch', lg: 'flex-start' },
-                    gap: { xs: 2, lg: 2 },
-                    p: { xs: 2, md: 3 },
-                    color: 'inherit',
+                    alignItems: 'stretch',
+                    flexDirection: { xs: 'column', md: 'row' },
+                    minWidth: 0,
                 }}
             >
                 <Box
                     sx={{
                         display: 'flex',
-                        justifyContent: { xs: 'center', lg: 'flex-start' },
-                        flexShrink: 0,
+                        alignItems: 'flex-start',
+                        gap: 1.5,
+                        flex: 1,
+                        minWidth: 0,
                     }}
                 >
                     <PublicationProjectAvatar
                         project={project}
                         variant="rounded"
                         sx={{
-                            width: { xs: 80, sm: 88, lg: 96 },
-                            height: { xs: 80, sm: 88, lg: 96 },
+                            width: 40,
+                            height: 40,
                             flexShrink: 0,
-                            bgcolor: 'secondary.light',
-                            color: 'primary.main',
-                            fontWeight: 600,
+                            bgcolor: 'secondary.main',
+                            color: 'secondary.contrastText',
                         }}
                     >
                         {(publication.name || 'P').charAt(0).toUpperCase()}
                     </PublicationProjectAvatar>
-                </Box>
 
-                <Stack spacing={1} sx={{ flex: 1, minWidth: 0 }}>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            flexDirection: { xs: 'column', xl: 'row' },
-                            justifyContent: { xs: 'center', lg: 'flex-start' },
-                            gap: { xs: 0, xl: 2 },
-                        }}
-                    >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
-                            <Calendar size={15} />
-                            <Typography variant="body2" noWrap color="text.secondary">
-                                {formattedCreateDate}
+                    <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0, mb: { xs: 1, md: 0 } }}>
+                        <Typography variant="body1" color="primary.main" sx={{ minWidth: 0, wordBreak: 'break-word' }}>
+                            {publication.name || 'Untitled publication'}
+                        </Typography>
+
+                        {publication.desc && (
+                            <Typography variant="body2" color="text.secondary">
+                                {publication.desc}
                             </Typography>
-                        </Box>
+                        )}
 
-                        <Box>
-                            {publication.doi ? (
+                        {(authors.length > 0 || (publication.tags || []).length > 0) && (
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
+                                <AvatarGroup
+                                    users={authors.map((authorId) => ({
+                                        id: authorId,
+                                        user: usersMap.get(authorId),
+                                    }))}
+                                    isLoading={isLoadingAuthors}
+                                />
+
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>
+                                    {(publication.tags || []).map((tag) => (
+                                        <Chip
+                                            key={tag}
+                                            size="small"
+                                            label={tag}
+                                            variant="filled"
+                                            sx={{ borderRadius: '3px', fontSize: '10px', height: 18 }}
+                                        />
+                                    ))}
+                                </Box>
+                            </Box>
+                        )}
+
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 2,
+                                color: 'text.secondary',
+                            }}
+                        >
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <Calendar size={13} />
+                                <Typography variant="caption" noWrap>
+                                    {formattedCreateDate}
+                                </Typography>
+                            </Box>
+                            {publication.doi && (
                                 <Link
                                     href={`https://doi.org/${publication.doi}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    underline="always"
-                                    color="text.secondary"
+                                    underline="hover"
+                                    color="inherit"
+                                    onClick={(event) => event.stopPropagation()}
                                     sx={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: 0.5,
-                                        typography: 'body2',
-                                        fontWeight: 500,
-                                        wordBreak: 'break-all',
+                                        typography: 'caption',
                                     }}
                                 >
-                                    DOI: {publication.doi}
-                                    <ExternalLink size={14} />
+                                    DOI
+                                    <ExternalLink size={12} />
                                 </Link>
-                            ) : (
-                                <Typography variant="body2" color="text.secondary">
-                                    No DOI
-                                </Typography>
                             )}
                         </Box>
-                    </Box>
-
-                    <Typography
-                        component={publicationRoute ? RouterLink : 'p'}
-                        to={publicationRoute}
-                        variant="h6"
-                        color="primary.main"
-                        fontWeight={600}
-                        sx={{
-                            fontSize: { xs: '1rem', sm: '1.125rem' },
-                            lineHeight: 'normal',
-                            wordBreak: 'break-word',
-                            textDecoration: 'none',
-                            '&:hover': publicationRoute ? { textDecoration: 'underline' } : undefined,
-                        }}
-                    >
-                        {publication.name || 'Untitled publication'}
-                    </Typography>
-
-                    {publication.desc && (
-                        <Typography
-                            variant="body2"
-                            color="text.secondary"
-                            sx={{
-                                lineHeight: 'normal',
-                                display: '-webkit-box',
-                                WebkitLineClamp: { xs: 2, sm: 3 },
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                            }}
-                        >
-                            {publication.desc}
-                        </Typography>
-                    )}
-
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, alignItems: 'center' }}>
-                        {authors.map((authorId) => {
-                            const author = usersMap.get(authorId);
-
-                            return (
-                                <AvatarProfile
-                                    key={authorId}
-                                    isLoading={isLoadingAuthors && !author}
-                                    user={
-                                        author
-                                            ? {
-                                                  fullname: author.fullname,
-                                                  username: author.username,
-                                                  email: author.email,
-                                                  avatar: author.avatar,
-                                                  bio: author.profile?.public?.bio,
-                                                  institution: author.profile?.public?.institution,
-                                              }
-                                            : undefined
-                                    }
-                                    displayName="fullname"
-                                    variant="dense"
-                                />
-                            );
-                        })}
-                        {authors.length === 0 && (
-                            <Typography variant="caption" color="text.secondary">
-                                No authors listed
-                            </Typography>
-                        )}
-                    </Box>
-
-                    {(publication.tags || []).length > 0 && (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-                            {(publication.tags || []).map((tag) => (
-                                <Chip
-                                    key={tag}
-                                    size="small"
-                                    label={tag}
-                                    variant="filled"
-                                    sx={{ borderRadius: '2px', fontSize: '0.7rem', height: 20 }}
-                                />
-                            ))}
-                        </Box>
-                    )}
-                </Stack>
-            </Box>
-
-            {(datatypes.length > 0 || resolvedApps.length > 0 || privateAppCount > 0) && (
-                <Box
-                    sx={{
-                        borderTop: '1px solid',
-                        borderColor: 'divider',
-                        px: { xs: 2, md: 3 },
-                        py: 1.5,
-                    }}
-                >
-                    <Stack spacing={0.75}>
-                        {datatypes.length > 0 && (
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    sx={{ mr: 0.5, fontSize: '13px', textTransform: 'uppercase', minWidth: 80 }}
-                                >
-                                    Datatypes
-                                </Typography>
-                                {visibleDatatypes.map((datatype) => (
-                                    <Datatype
-                                        key={datatype._id}
-                                        name={datatype.name || datatype._id || 'Datatype'}
-                                        datatypeTags={[]}
-                                        annotations={[]}
-                                        displayMode="single-line-all"
-                                        size="md"
-                                        useShortName
-                                        supportsGroupAnalysis={datatype.groupAnalysis ?? false}
-                                        supportsValidation={!!datatype.validator}
-                                    />
-                                ))}
-                                {hiddenDatatypeCount > 0 && (
-                                    <Typography sx={{ fontSize: '13px' }} variant="caption" color="text.secondary">
-                                        +{hiddenDatatypeCount} more
-                                    </Typography>
-                                )}
-                            </Box>
-                        )}
-
-                        {(resolvedApps.length > 0 || privateAppCount > 0) && (
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    sx={{ textTransform: 'uppercase', letterSpacing: 0.4, minWidth: 80 }}
-                                >
-                                    Apps
-                                </Typography>
-                                {visibleApps.map((app) => (
-                                    <Chip
-                                        key={app._id}
-                                        label={getAppLabel(app)}
-                                        size="small"
-                                        variant="outlined"
-                                        icon={<LayoutGrid size={10} />}
-                                        sx={{
-                                            borderRadius: '4px',
-                                            fontSize: '0.7rem',
-                                            padding: '4px 8px',
-                                            height: 20,
-                                            maxWidth: 220,
-                                        }}
-                                    />
-                                ))}
-                                {hiddenAppCount > 0 && (
-                                    <Tooltip
-                                        title={resolvedApps
-                                            .slice(MAX_VISIBLE_APPS)
-                                            .map((app) => getAppLabel(app))
-                                            .join(', ')}
-                                    >
-                                        <Typography variant="caption" color="text.secondary">
-                                            +{hiddenAppCount} more
-                                        </Typography>
-                                    </Tooltip>
-                                )}
-                                {privateAppCount > 0 && (
-                                    <Typography variant="caption" color="text.secondary">
-                                        {resolvedApps.length > 0
-                                            ? `(and ${privateAppCount} private app${privateAppCount === 1 ? '' : 's'})`
-                                            : `${privateAppCount} private app${privateAppCount === 1 ? '' : 's'}`}
-                                    </Typography>
-                                )}
-                            </Box>
-                        )}
                     </Stack>
                 </Box>
+
+                <SideCell label={datatypes.length > 0 ? 'Datatypes' : undefined}>
+                    {visibleDatatypes.map((datatype) => {
+                        const name = datatype.name || datatype._id || 'Datatype';
+                        return (
+                            <DatatypeOutlineChip
+                                key={datatype._id}
+                                label={formatDatatypeToShortName(name)}
+                                color={legacyBrainlifeStringToColor(name)}
+                                title={datatype.name}
+                                chipStyle={CHIP_STYLES.sm}
+                            />
+                        );
+                    })}
+                    {hiddenDatatypeCount > 0 && (
+                        <Tooltip
+                            title={datatypes
+                                .slice(MAX_VISIBLE_DATATYPES)
+                                .map((datatype) => datatype.name || datatype._id || 'Datatype')
+                                .join(', ')}
+                        >
+                            <Chip label={`+${hiddenDatatypeCount}`} size="small" variant="outlined" sx={sideTagSx} />
+                        </Tooltip>
+                    )}
+                </SideCell>
+
+                <SideCell label={resolvedApps.length > 0 || privateAppCount > 0 ? 'Apps' : undefined}>
+                    {visibleApps.map((app) => (
+                        <Chip
+                            key={app._id}
+                            label={getAppLabel(app)}
+                            size="small"
+                            variant="outlined"
+                            title={getAppLabel(app)}
+                            sx={{
+                                ...sideTagSx,
+                                color: 'text.secondary',
+                                borderColor: 'divider',
+                                bgcolor: 'background.paper',
+                            }}
+                        />
+                    ))}
+                    {hiddenAppCount > 0 && (
+                        <Tooltip
+                            title={resolvedApps
+                                .slice(MAX_VISIBLE_APPS)
+                                .map((app) => getAppLabel(app))
+                                .join(', ')}
+                        >
+                            <Chip label={`+${hiddenAppCount}`} size="small" variant="outlined" sx={sideTagSx} />
+                        </Tooltip>
+                    )}
+                    {privateAppCount > 0 && (
+                        <Typography variant="caption" color="text.secondary" sx={{ width: '100%' }}>
+                            {resolvedApps.length > 0
+                                ? `and ${privateAppCount} private app${privateAppCount === 1 ? '' : 's'}`
+                                : `${privateAppCount} private app${privateAppCount === 1 ? '' : 's'}`}
+                        </Typography>
+                    )}
+                </SideCell>
+            </Box>
+        </PageSectionListItem>
+    );
+}
+
+function SideCell({ label, children }: { label?: string; children: ReactNode }) {
+    return (
+        <Box
+            sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignContent: 'center',
+                alignItems: 'center',
+                alignSelf: 'stretch',
+                gap: 0.4,
+                pb: 0.5,
+                pl: { xs: 6.5, md: 1 },
+                pr: { md: 1 },
+                width: { xs: '100%', md: 150, lg: 180 },
+                flexShrink: 0,
+                overflow: 'hidden',
+            }}
+        >
+            {label && (
+                <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{
+                        display: { xs: 'inline', md: 'none' },
+                        fontSize: '11px',
+                        textTransform: 'uppercase',
+                        minWidth: 64,
+                    }}
+                >
+                    {label}
+                </Typography>
             )}
-        </Paper>
+            {children}
+        </Box>
     );
 }
 

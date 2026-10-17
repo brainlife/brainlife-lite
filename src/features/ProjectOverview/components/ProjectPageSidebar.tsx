@@ -6,7 +6,7 @@ import { Stack } from '@mui/material';
 
 function ProjectPageSidebar({ project }: { project: IProject }) {
     return (
-        <Stack spacing={4}>
+        <Stack spacing={2}>
             <ProjectSectionPeople project={project} />
             <ProjectSectionResources project={project} />
             <ProjectSectionDataAgreements project={project} />

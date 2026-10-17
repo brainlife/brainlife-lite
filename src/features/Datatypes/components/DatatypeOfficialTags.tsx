@@ -2,7 +2,7 @@ import DatatypeChipNext from '@/components/DatatypeChipNext';
 import { CHIP_STYLES } from '@/components/DatatypeNext';
 import Markdown from '@/components/Markdown/Markdown';
 import { IDataType } from '@/models/App.model';
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 
 function DatatypeOfficialTags({ datatype }: { datatype: IDataType }) {
     const tags = (datatype.datatype_tags ?? []).flatMap((tag) => {
@@ -21,28 +21,39 @@ function DatatypeOfficialTags({ datatype }: { datatype: IDataType }) {
     }
 
     return (
-        <Stack spacing={1.5}>
-            {tags.map((tag, index) => (
-                <Box key={`${tag.name}-${index}`}>
-                    <Box sx={{ display: 'inline-flex', alignSelf: 'flex-start' }}>
-                        <DatatypeChipNext tag={tag.name} chipStyle={CHIP_STYLES.lg} ignored={false} />
-                    </Box>
-                    {tag.desc && (
-                        <Box
+        <Table size="small" sx={{ '& td': { borderBottom: 0 } }}>
+            <TableBody>
+                {tags.map((tag, index) => (
+                    <TableRow key={`${tag.name}-${index}`}>
+                        <TableCell
+                            align="left"
                             sx={{
-                                mt: 0.5,
+                                width: '1%',
+                                whiteSpace: 'nowrap',
+                                verticalAlign: 'top',
+                                textAlign: 'left',
+                                pl: 0,
+                            }}
+                        >
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                <DatatypeChipNext tag={tag.name} chipStyle={CHIP_STYLES.lg} ignored={false} />
+                            </Box>
+                        </TableCell>
+                        <TableCell
+                            sx={{
+                                verticalAlign: 'top',
                                 color: 'text.secondary',
-                                '& p, & li, & a': { fontSize: '0.875rem' },
-                                '& p': { mb: 1 },
+                                '& p, & li, & a': { fontSize: '0.75rem' },
+                                '& p': { mt: 0, mb: 1 },
                                 '& p:last-child': { mb: 0 },
                             }}
                         >
-                            <Markdown markdown={tag.desc} />
-                        </Box>
-                    )}
-                </Box>
-            ))}
-        </Stack>
+                            {tag.desc ? <Markdown markdown={tag.desc} /> : null}
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
     );
 }
 

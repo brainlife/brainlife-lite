@@ -18,6 +18,8 @@ function Sidenav({
             sx={{
                 width: sidenavExpanded ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_SMALL,
                 minWidth: sidenavExpanded ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_SMALL,
+                borderRight: '1px solid',
+                borderColor: 'divider',
                 height: '100vh',
                 position: 'fixed',
                 top: 0,
@@ -42,38 +44,36 @@ function Sidenav({
                     flexShrink: 0,
                 }}
             >
-                <Stack direction="row" alignItems="center" gap={1.5} ml={1}>
+                <Stack
+                    direction="row"
+                    alignItems="center"
+                    gap={1.5}
+                    ml={1}
+                    sx={{ display: sidenavExpanded ? 'flex' : 'none' }}
+                >
                     <img
                         src={brainlifelogo}
                         alt="BrainLife"
                         style={{
                             width: '24px',
-                            display: sidenavExpanded ? 'block' : 'none',
                             height: '24px',
                         }}
                     />
                     <Typography
                         variant="subtitle2"
                         sx={{
-                            display: sidenavExpanded ? 'block' : 'none',
                             gap: 1,
                             minWidth: 0,
                             fontSize: '1rem',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
-                            color: 'common.white',
                         }}
                     >
                         Brainlife
                     </Typography>
                 </Stack>
-                <IconButton
-                    color="inherit"
-                    size="small"
-                    onClick={() => setSidenavExpanded(!sidenavExpanded)}
-                    sx={{ color: 'common.white', flexShrink: 0 }}
-                >
+                <IconButton size="small" onClick={() => setSidenavExpanded(!sidenavExpanded)} sx={{ flexShrink: 0 }}>
                     {sidenavExpanded ? (
                         <MenuIcon size={20} />
                     ) : (
@@ -82,8 +82,8 @@ function Sidenav({
                             src={brainlifelogo}
                             alt="BrainLife"
                             sx={{
-                                width: '28px',
-                                height: '28px',
+                                width: '24px',
+                                height: '24px',
                             }}
                         ></Box>
                     )}

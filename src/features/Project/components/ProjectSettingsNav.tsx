@@ -1,4 +1,4 @@
-import EditFormNavItem from '@/components/EditForm/EditFormNavItem';
+import EditFormNavItem from '@/components/Layout/EditFormNavItem';
 import { Divider } from '@mui/material';
 import { FileCheck, FileText, Server, Shield, UsersRound } from 'lucide-react';
 

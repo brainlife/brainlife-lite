@@ -1,24 +1,28 @@
-import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
+import PageSection from '@/components/Layout/PageSection';
+import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
+import UsersSelector from '@/components/selectors/UsersSelector';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import useDeleteAppById from '@/hooks/useDeleteAppById';
+import { userQueries } from '@/hooks/userQueries';
 import { getId } from '@/utils/common';
 import { Alert, Avatar, Box, Button, Checkbox, FormControlLabel, Link, Stack, TextField } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppDeprecatedBySearch from './AppDeprecatedBySearch';
-import AppMaintainersEditor from './AppMaintainersEditor';
 import AppProjectsEditor from './AppProjectsEditor';
-import { EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
-
-const textFieldSx = { maxWidth: '100%' };
 
 function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
-    const { draft, updateAppField, addMaintainer, removeMaintainer, setProjects } = editForm;
+    const { draft, updateAppField, setProjects } = editForm;
     const { app } = draft;
+    const { data: usersData, isLoading: isLoadingUsers } = useQuery(userQueries.byIds.ids([], true));
+    const selectedMaintainers = useMemo(() => {
+        const maintainerIdSet = new Set(app.admins ?? []);
+        return (usersData?.profiles ?? []).filter((user) => user.sub != null && maintainerIdSet.has(String(user.sub)));
+    }, [app.admins, usersData?.profiles]);
     const showMainBranchWarning = app.github_branch === 'master' || app.github_branch === 'main';
     const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false);
     const navigate = useNavigate();
@@ -46,43 +50,48 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
     };
 
     return (
-        <EditFormSection title="Details" description="Name, description, maintainers, GitHub source, and visibility.">
-            <EditFormField label="Name" required showDivider>
-                <TextField
-                    fullWidth
+        <>
+            <PageSection title="Details" description="Name and description shown for this app.">
+                <Stack spacing={2} mt={1}>
+                    <TextField
+                        fullWidth
+                        size="medium"
+                        label="Name"
+                        value={app.name || ''}
+                        onChange={(event) => updateAppField('name', event.target.value)}
+                        placeholder="Name of application"
+                        required
+                    />
+                    <TextField
+                        fullWidth
+                        size="medium"
+                        multiline
+                        minRows={3}
+                        label="Description override"
+                        value={app.desc_override || ''}
+                        onChange={(event) => updateAppField('desc_override', event.target.value)}
+                        placeholder="Leave empty to use the GitHub repo description"
+                        helperText="Normally pulled from the GitHub repo description. Enter here to override."
+                    />
+                </Stack>
+            </PageSection>
+
+            <PageSection title="Maintainers" description="Users maintaining this app on brainlife.">
+                <UsersSelector
                     size="medium"
-                    value={app.name || ''}
-                    onChange={(event) => updateAppField('name', event.target.value)}
-                    placeholder="Name of application"
-                    required
+                    placeholder="add maintainers..."
+                    isLoading={isLoadingUsers}
+                    selectedUsers={selectedMaintainers}
+                    onSelectedUsersChange={(users) =>
+                        updateAppField(
+                            'admins',
+                            users.flatMap((user) => (user.sub != null ? [String(user.sub)] : []))
+                        )
+                    }
                 />
-            </EditFormField>
+            </PageSection>
 
-            <EditFormField
-                label="Description Override"
-                helperText="Normally pulled from the GitHub repo description. Enter here to override."
-                showDivider
-            >
-                <TextField
-                    fullWidth
-                    size="medium"
-                    multiline
-                    minRows={3}
-                    value={app.desc_override || ''}
-                    onChange={(event) => updateAppField('desc_override', event.target.value)}
-                    placeholder="Leave empty to use the GitHub repo description"
-                />
-            </EditFormField>
-
-            <EditFormField label="Maintainers" helperText="Users maintaining this app on brainlife." showDivider>
-                <AppMaintainersEditor
-                    adminIds={app.admins || []}
-                    onAddMaintainer={addMaintainer}
-                    onRemoveMaintainer={removeMaintainer}
-                />
-            </EditFormField>
-
-            <EditFormField label="Avatar" showDivider>
+            <PageSection title="Avatar" description="Image URL for the app avatar.">
                 <Stack spacing={1.5}>
                     <TextField
                         fullWidth
@@ -100,12 +109,11 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
                         />
                     )}
                 </Stack>
-            </EditFormField>
+            </PageSection>
 
-            <EditFormField
-                label="Projects"
-                helperText="If a private project is selected, only members of the project can access this app."
-                showDivider
+            <PageSection
+                title="Projects"
+                description="Leave this empty to make this app available to all projects. If a private project is selected, only members of the project can access this app."
             >
                 <AppProjectsEditor
                     projectIds={(app.projects || [])
@@ -115,10 +123,10 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
                         .filter(Boolean)}
                     onChange={setProjects}
                 />
-            </EditFormField>
+            </PageSection>
 
-            <EditFormField label="Source Code" required showDivider>
-                <Stack spacing={2} sx={textFieldSx}>
+            <PageSection title="Source code" description="GitHub repository and branch or tag for this app.">
+                <Stack spacing={2}>
                     <SelectGithubRepoBranch
                         repo={app.github || ''}
                         branch={app.github_branch || ''}
@@ -141,64 +149,62 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
                         </Alert>
                     )}
                 </Stack>
-            </EditFormField>
+            </PageSection>
 
-            <EditFormField label="Deprecated By" showDivider={!app._id}>
-                <Box sx={textFieldSx}>
-                    <AppDeprecatedBySearch
-                        currentAppId={app._id}
-                        value={getId(app.deprecated_by)}
-                        onChange={(appId) => updateAppField('deprecated_by', appId)}
-                    />
-                </Box>
-            </EditFormField>
+            <PageSection title="Deprecated by" description="Point users to the app that replaces this one.">
+                <AppDeprecatedBySearch
+                    currentAppId={app._id}
+                    value={getId(app.deprecated_by)}
+                    onChange={(appId) => updateAppField('deprecated_by', appId)}
+                />
+            </PageSection>
 
             {app._id && (
-                <>
-                    <EditFormField
-                        label="Removed"
-                        helperText="This app won't be listed as available, but users can still find it through a direct URL or DOI."
-                        showDivider
-                    >
-                        <FormControlLabel
-                            control={
-                                <Checkbox
-                                    checked={!!app.removed}
-                                    onChange={(event) => updateAppField('removed', event.target.checked)}
-                                />
-                            }
-                            label="Mark as removed"
-                            sx={{ ml: 0 }}
-                        />
-                    </EditFormField>
+                <PageSection
+                    title="Removed"
+                    description="This app won't be listed as available, but users can still find it through a direct URL or DOI."
+                >
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                checked={!!app.removed}
+                                onChange={(event) => updateAppField('removed', event.target.checked)}
+                            />
+                        }
+                        label="Mark as removed"
+                        sx={{ ml: 0 }}
+                    />
+                </PageSection>
+            )}
 
-                    <EditFormField
-                        label="Delete App"
-                        helperText="Permanently delete this app. This action cannot be undone."
-                        showDivider
-                    >
-                        <ConfirmationDialog
-                            isOpen={deleteDialogIsOpen}
-                            onClose={handleDeleteApp}
-                            title="Are you sure you want to delete this app?"
-                            modalContent="This action cannot be undone."
-                            cancelButtonText="Cancel"
-                            okButtonText="Delete"
-                            isLoading={isDeletingApp}
-                        />
+            {app._id && (
+                <PageSection
+                    title="Delete app"
+                    description="Permanently delete this app. This action cannot be undone."
+                >
+                    <ConfirmationDialog
+                        isOpen={deleteDialogIsOpen}
+                        onClose={handleDeleteApp}
+                        title="Are you sure you want to delete this app?"
+                        modalContent="This action cannot be undone."
+                        cancelButtonText="Cancel"
+                        okButtonText="Delete"
+                        isLoading={isDeletingApp}
+                    />
+                    <Box>
                         <Button
                             color="error"
                             variant="contained"
                             disableElevation
+                            startIcon={<Trash2 size={16} />}
                             onClick={() => setDeleteDialogIsOpen(true)}
                         >
-                            <Trash2 size={14} style={{ marginRight: '4px' }} />
                             Delete app
                         </Button>
-                    </EditFormField>
-                </>
+                    </Box>
+                </PageSection>
             )}
-        </EditFormSection>
+        </>
     );
 }
 

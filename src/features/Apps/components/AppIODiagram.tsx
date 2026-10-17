@@ -1,5 +1,6 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import DatatypeNext from '@/components/DatatypeNext';
+import ExpandableText from '@/components/ExpandableText';
 import { IApp, IDataType } from '@/models/App.model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { ArrowDown, ArrowRight } from 'lucide-react';
@@ -22,18 +23,13 @@ function IOColumn({ title, children }: { title: string; children: ReactNode }) {
     return (
         <Box
             sx={{
-                bgcolor: 'surfaceMuted',
-                borderRadius: 1,
-                p: { xs: 0.5, sm: 0.5, md: 1, lg: 1, xl: 2.5 },
-                border: '1px solid',
-                borderColor: 'divider',
                 flex: '1 1 0',
                 minWidth: 0,
                 display: 'flex',
                 flexDirection: 'column',
             }}
         >
-            <Typography variant="body2" color="primary" fontWeight="bold" sx={{ mb: { xs: 1, md: 1.5 } }}>
+            <Typography variant="body2" color="primary" sx={{ mb: 1 }}>
                 {title}
             </Typography>
             {children}
@@ -41,46 +37,50 @@ function IOColumn({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
+function IOItem({ id, description, children }: { id?: string; description?: string; children: ReactNode }) {
+    return (
+        <Stack
+            spacing={0.25}
+            sx={{
+                bgcolor: 'surfaceMuted',
+                borderRadius: 1,
+                px: 1,
+                py: 0.75,
+                minWidth: 0,
+            }}
+        >
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
+                <Box sx={{ minWidth: 0, flex: 1 }}>{children}</Box>
+                {id ? (
+                    <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
+                        {id}
+                    </Typography>
+                ) : null}
+            </Stack>
+            {description ? (
+                <ExpandableText variant="caption" color="text.secondary">
+                    {description}
+                </ExpandableText>
+            ) : null}
+        </Stack>
+    );
+}
+
 function AppNode({ app }: { app: IApp }) {
     return (
         <Paper
-            elevation={1}
+            elevation={0}
             sx={{
-                p: { xs: 0.5, md: 1.25 },
-                my: { xs: 0, md: 0 },
+                p: 1,
                 flexShrink: 0,
                 alignSelf: 'center',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 textAlign: 'center',
-                width: { xs: 'auto', md: 72 },
-                border: '1px solid',
-                borderColor: 'primary.main',
             }}
         >
-            <AvatarBrainlife
-                {...app}
-                avatarProps={{
-                    sx: { width: 35, height: 35, mb: 0.5 },
-                    variant: 'rounded',
-                }}
-            />
-            <Typography
-                variant="caption"
-                fontWeight="bold"
-                color="primary"
-                sx={{
-                    lineHeight: 1.2,
-                    fontSize: '0.65rem',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                }}
-            >
-                {app.name}
-            </Typography>
+            <AvatarBrainlife {...app} avatarProps={{ sx: { width: 64, height: 64 } }} />
         </Paper>
     );
 }
@@ -93,8 +93,7 @@ function AppIODiagram({ app, annotations = [] }: { app: IApp; annotations?: stri
                 display: 'flex',
                 flexDirection: { xs: 'column', md: 'row' },
                 alignItems: 'stretch',
-                gap: { xs: 0, sm: 0, md: 0.5, lg: 0.5, xl: 3 },
-                p: { xs: 0, sm: 0, md: 0.5, lg: 0.5, xl: 1.5 },
+                gap: 2,
             }}
         >
             <IOColumn title="Inputs">
@@ -105,14 +104,11 @@ function AppIODiagram({ app, annotations = [] }: { app: IApp; annotations?: stri
                 ) : (
                     <Stack spacing={1} sx={{ minWidth: 0 }}>
                         {app.inputs.map((input) => (
-                            <Box key={input.id || input._id} sx={{ display: 'flex', flexDirection: 'column' }}>
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    style={{ lineHeight: '0.5', paddingLeft: '2px' }}
-                                >
-                                    <b>{input.id}</b>
-                                </Typography>
+                            <IOItem
+                                key={input.id || input._id}
+                                id={input.id}
+                                description={input.desc || (input.datatype as IDataType)?.desc}
+                            >
                                 <DatatypeNext
                                     size="md"
                                     optional={input.optional}
@@ -121,7 +117,7 @@ function AppIODiagram({ app, annotations = [] }: { app: IApp; annotations?: stri
                                     useShortName
                                     annotations={[]}
                                 />
-                            </Box>
+                            </IOItem>
                         ))}
                     </Stack>
                 )}
@@ -135,16 +131,13 @@ function AppIODiagram({ app, annotations = [] }: { app: IApp; annotations?: stri
                         No outputs
                     </Typography>
                 ) : (
-                    <Stack spacing={0.75} sx={{ minWidth: 0 }}>
+                    <Stack spacing={1} sx={{ minWidth: 0 }}>
                         {app.outputs.map((output) => (
-                            <Box key={output.id || output._id} sx={{ display: 'flex', flexDirection: 'column' }}>
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    style={{ lineHeight: '0.5', paddingLeft: '2px' }}
-                                >
-                                    <b>{output.id}</b>
-                                </Typography>
+                            <IOItem
+                                key={output.id || output._id}
+                                id={output.id}
+                                description={output.desc || (output.datatype as IDataType)?.desc}
+                            >
                                 <DatatypeNext
                                     size="md"
                                     optional={output.optional}
@@ -154,7 +147,7 @@ function AppIODiagram({ app, annotations = [] }: { app: IApp; annotations?: stri
                                     useShortName
                                     annotations={annotations}
                                 />
-                            </Box>
+                            </IOItem>
                         ))}
                     </Stack>
                 )}

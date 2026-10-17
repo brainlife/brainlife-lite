@@ -1,5 +1,6 @@
 import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, TextField, Tooltip, Typography } from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChatContent from './components/ChatContent';
@@ -266,7 +267,9 @@ function Assistant() {
         shareSession,
     } = useAssistantContext();
     const [userMessage, setUserMessage] = useState('');
-    const [isDark, setIsDark] = useState(false);
+    const { mode, systemMode } = useColorScheme();
+    const resolvedMode = mode === 'system' ? systemMode : mode;
+    const isDark = resolvedMode === 'dark';
     const [modalOpen, setModalOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
@@ -279,12 +282,6 @@ function Assistant() {
         sendMessage(EMessageType.TEXT, prompt);
         navigate(location.pathname, { replace: true, state: null });
     }, [location.pathname, location.state, navigate, sendMessage]);
-
-    useEffect(() => {
-        if (isLoading) return;
-        const t = setTimeout(() => setIsDark(true), 100);
-        return () => clearTimeout(t);
-    }, [isLoading]);
 
     // Resizable split between chat and panel area
     const containerRef = useRef<HTMLDivElement>(null);

@@ -1,4 +1,4 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import SelectProjectAnnotationsAutocomplete from '@/components/SelectProjectAnnotationsAutocomplete';
 import { IApp } from '@/models/App.model';
 import { Box, Stack, TextField, Typography } from '@mui/material';

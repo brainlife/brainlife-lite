@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import PipelineAppNodeActions from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeActions';
 import PipelineAppNodeHandles from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeHandles';
 import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';

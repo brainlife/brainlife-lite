@@ -22,47 +22,50 @@ function SummaryNeedsActionMissing({ item }: { item: NeedsActionItem }) {
     return (
         <Box
             sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 0.5,
+                bgcolor: 'surfaceMuted',
+                borderRadius: 1,
                 overflow: 'hidden',
             }}
         >
             <Box sx={{ px: 2.5, pt: 2.5, pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Chip size="small" color="warning" label="Missing data" sx={{ color: 'common.white' }} />
-                <Typography variant="body1" fontWeight="bold">
-                    {item.rule?.app?.name ?? 'Unknown app'}
-                </Typography>
+                <Chip size="small" color="secondary" label="Missing data" />
+                <Typography variant="body2">{item.rule?.app?.name ?? 'Unknown app'}</Typography>
             </Box>
 
             <Box sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
-                <Stack>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                        {item.affectedGroupCount} subject/session
-                        {item.affectedGroupCount === 1 ? '' : 's'} are missing{' '}
-                        {missingInputs.length === 1 ? 'the input' : 'the following inputs'}:
-                    </Typography>
-                    <Stack spacing={1}>
-                        {missingInputs.map((input) => {
-                            const datatype = datatypeMap?.get(getId(input.datatype) || '')?.datatype;
-                            return (
-                                <Box key={input.inputId}>
-                                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 0.5 }}>
-                                        {input.inputId}
-                                    </Typography>
-                                    <DatatypeNext
-                                        name={datatype?.name || input.inputId}
-                                        useShortName
-                                        size="md"
-                                        supportsGroupAnalysis={!!datatype?.groupAnalysis}
-                                        supportsValidation={!!datatype?.validator}
-                                        datatypeTags={input.datatypeTags}
-                                        annotations={[]}
-                                    />
-                                </Box>
-                            );
-                        })}
-                    </Stack>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                    {item.affectedGroupCount} subject/session
+                    {item.affectedGroupCount === 1 ? '' : 's'} are missing{' '}
+                    {missingInputs.length === 1 ? 'the input' : 'the following inputs'}:
+                </Typography>
+                <Stack spacing={1}>
+                    {missingInputs.map((input) => {
+                        const datatype = datatypeMap?.get(getId(input.datatype) || '')?.datatype;
+                        return (
+                            <Box
+                                key={input.inputId}
+                                sx={{
+                                    display: 'grid',
+                                    gridTemplateColumns: '30% 1fr',
+                                    columnGap: 2,
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <Typography variant="body2" color="text.secondary">
+                                    {input.inputId}
+                                </Typography>
+                                <DatatypeNext
+                                    name={datatype?.name || input.inputId}
+                                    useShortName
+                                    size="sm"
+                                    supportsGroupAnalysis={!!datatype?.groupAnalysis}
+                                    supportsValidation={!!datatype?.validator}
+                                    datatypeTags={input.datatypeTags}
+                                    annotations={[]}
+                                />
+                            </Box>
+                        );
+                    })}
                 </Stack>
             </Box>
 
@@ -78,7 +81,6 @@ function SummaryNeedsActionMissing({ item }: { item: NeedsActionItem }) {
                     px: 2.5,
                     py: 1.5,
                     gap: 1,
-                    bgcolor: 'surfaceMuted',
                 }}
             >
                 <Button
@@ -95,8 +97,7 @@ function SummaryNeedsActionMissing({ item }: { item: NeedsActionItem }) {
                 <Button
                     size="small"
                     variant="contained"
-                    color="warning"
-                    sx={{ color: 'common.white' }}
+                    color="secondary"
                     disableElevation
                     onClick={() => {
                         if (!projectId) return;

@@ -16,6 +16,7 @@ export interface IDatatypeNext {
     ignored?: boolean;
     optional?: boolean;
     datatypeTagsPassInputId?: string;
+    fullWidth?: boolean;
     onDeleteDatatypeTag?: (tag: string) => void;
     onDeleteAnnotation?: (annotation: string) => void;
 }
@@ -26,6 +27,8 @@ export const CHIP_STYLES = {
     lg: { fontSize: 13, padding: 6, margin: 5 },
     xl: { fontSize: 15, padding: 7, margin: 6 },
 } as const;
+
+export type ChipStyle = (typeof CHIP_STYLES)[keyof typeof CHIP_STYLES];
 
 export const NAME_STYLES = {
     sm: { fontSize: 12, padding: 0 },
@@ -58,6 +61,7 @@ function DatatypeNext({
     ignored = false,
     optional = false,
     datatypeTagsPassInputId = undefined,
+    fullWidth = true,
     onDeleteDatatypeTag,
     onDeleteAnnotation,
 }: IDatatypeNext) {
@@ -95,7 +99,10 @@ function DatatypeNext({
         if (!root || !fixed || !measure) return;
 
         const update = () => {
-            const availableWidth = Math.max(root.clientWidth - fixed.offsetWidth, 0);
+            const nameElement = fixed.querySelector<HTMLElement>('[data-datatype-name]');
+            const nameOverflow = nameElement ? Math.max(nameElement.scrollWidth - nameElement.clientWidth, 0) : 0;
+            const naturalFixedWidth = fixed.offsetWidth + nameOverflow;
+            const availableWidth = Math.max(root.clientWidth - Math.min(naturalFixedWidth, root.clientWidth), 0);
             if (availableWidth <= 0) {
                 setVisibleDatatypeTagCount(0);
                 setVisibleAnnotationCount(0);
@@ -162,14 +169,18 @@ function DatatypeNext({
                 position: 'relative',
                 display: 'flex',
                 alignItems: 'center',
-                width: '100%',
+                width: fullWidth ? '100%' : 'max-content',
                 maxWidth: '100%',
+                flexShrink: 1,
                 minWidth: 0,
                 boxSizing: 'border-box',
                 overflow: 'hidden',
             }}
         >
-            <Box ref={fixedRef} sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+            <Box
+                ref={fixedRef}
+                sx={{ display: 'flex', alignItems: 'center', flexShrink: 1, minWidth: 0, overflow: 'hidden' }}
+            >
                 {supportsValidation && (
                     <Tooltip title="This datatype supports validation" placement="top">
                         <ShieldCheck size={iconSize} />
@@ -191,8 +202,12 @@ function DatatypeNext({
                     </Tooltip>
                 )}
                 <Typography
+                    data-datatype-name
+                    noWrap
+                    title={displayName}
                     variant="body2"
                     sx={{
+                        minWidth: 0,
                         fontSize: `${nameStyle.fontSize}px`,
                         padding: `${nameStyle.padding}px`,
                         paddingLeft: '0px',

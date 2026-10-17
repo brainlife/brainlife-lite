@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import Page from '@/components/Layout/Page';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import {
     CollectionNavigationProvider,
@@ -24,40 +24,39 @@ function CollectionPageContent() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+            <Page>
                 <Typography color="error" variant="body2">
                     There was an error loading this collection. Please go back and try again.
                 </Typography>
-            </Box>
+            </Page>
         );
     }
 
     if (isLoading) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+            <Page>
                 <Skeleton height={24} width={240} sx={{ mb: 2 }} />
                 <Skeleton height={36} width={180} sx={{ mb: 3 }} />
                 <Skeleton variant="rectangular" height={160} sx={{ borderRadius: 1 }} />
-            </Box>
+            </Page>
         );
     }
 
     if (!collection) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+            <Page>
                 <Alert severity="info">This collection could not be found.</Alert>
-            </Box>
+            </Page>
         );
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+        <Page>
             <Breadcrumbs
                 breadcrumbs={[
                     { name: 'Dataset Library', onClick: goToLibrary },
                     { name: collection.dataset_description?.Name || collection.path || 'Collection' },
                 ]}
-                accent="datatypes"
             />
             <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
                 <Tabs value={selectedTab} onChange={handleSelectTab}>
@@ -66,7 +65,7 @@ function CollectionPageContent() {
                 </Tabs>
             </Box>
             <Outlet />
-        </Box>
+        </Page>
     );
 }
 

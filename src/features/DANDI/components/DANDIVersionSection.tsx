@@ -1,4 +1,4 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
 import { Box, Link, Stack, Typography } from '@mui/material';
 
@@ -28,7 +28,7 @@ function DANDIVersionSection({
             <DANDIContributors contributors={versionDetails?.contributor} />
 
             {(relatedResources.length > 0 || ethicsApprovals.length > 0) && (
-                <PageSection title="Related Resources" accent="datatypes">
+                <PageSection title="Related Resources">
                     <Stack spacing={1.75}>
                         {relatedResources.map((resource, index) => {
                             const href = resource.url || dandiIdentifierHref(resource.identifier);

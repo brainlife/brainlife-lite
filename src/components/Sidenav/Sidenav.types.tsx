@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { SkaiIcon } from '../SkaiIcon';
 
-export const SIDEBAR_WIDTH = 250;
+export const SIDEBAR_WIDTH = 240;
 export const SIDEBAR_WIDTH_SMALL = 60;
 export const SIDENAV_SIDE_PADDING = 1.25;
 
@@ -38,6 +38,7 @@ export interface ISidenavNavLink {
     action?: {
         path: string;
         ariaLabel?: string;
+        requiresWarehouseScope?: string;
     };
 }
 
@@ -102,6 +103,11 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Shapes size={NAV_ICON_SIZE} />,
                 matchPath: '/datatypes',
                 matchScope: 'mine',
+                action: {
+                    path: '/datatypes?scope=mine&new=true',
+                    ariaLabel: 'New datatype',
+                    requiresWarehouseScope: 'datatype.create',
+                },
             },
             {
                 name: 'Admin',
@@ -149,7 +155,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                         name: 'Dataset Library',
                         path: '/public-datasets/library',
                         matchPath: ['/public-datasets/library', '/public-datasets/library/:collectionId/*'],
-                        icon: <Globe size={NAV_ICON_SIZE} color="var(--mui-palette-secondary-main)" />,
+                        icon: <Globe size={NAV_ICON_SIZE} />,
                     },
                     {
                         name: 'DANDI',

@@ -1,15 +1,23 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
 import axiosInstance from '@/axios.config';
-import { beginSwitchUser, exitSwitchUser, isSwitchUserActive } from './switchUser.helpers';
-import { UserSearchField } from './UserSearchField';
+import Page from '@/components/Layout/Page';
+import PageSection from '@/components/Layout/PageSection';
+import Tabs from '@/components/Tabs';
+import { useAuth } from '@/contexts/AuthContext';
+import MuiPreviewPage from '@/features/MuiPreview/MuiPreviewPage';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import { Alert, Box, Button, IconButton, InputAdornment, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Alert, Button, Divider, IconButton, InputAdornment, Stack, TextField } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import MuiPreviewPage from '@/features/MuiPreview/MuiPreviewPage';
+import { beginSwitchUser, exitSwitchUser, isSwitchUserActive } from './switchUser.helpers';
+import { UserSearchField } from './UserSearchField';
+
+const ADMIN_TABS = [
+    { label: 'Switch User', value: 0 },
+    { label: 'Generate JWT', value: 1 },
+    { label: 'MUI', value: 2 },
+];
 
 function AdminPage() {
     const { enqueueSnackbar } = useSnackbar();
@@ -86,17 +94,16 @@ function AdminPage() {
     };
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack spacing={3} sx={{ maxWidth: tab === 2 ? undefined : 480 }}>
-                <Typography variant="h5" color="primary.main" fontWeight={700}>
-                    Admin
-                </Typography>
+        <Page title="Admin">
+            <Stack>
+                <Tabs tabs={ADMIN_TABS} value={tab} onChange={setTab} />
 
                 {isSwitchUserSession && (
                     <Alert
                         severity="warning"
+                        sx={{ mt: 2 }}
                         action={
-                            <Button color="inherit" size="small" onClick={handleExitSwitchUser}>
+                            <Button color="inherit" size="medium" onClick={handleExitSwitchUser}>
                                 Exit
                             </Button>
                         }
@@ -105,89 +112,106 @@ function AdminPage() {
                     </Alert>
                 )}
 
-                <Tabs value={tab} onChange={(_, value: number) => setTab(value)}>
-                    <Tab label="Switch User" />
-                    <Tab label="Generate JWT" />
-                    <Tab label="MUI" />
-                </Tabs>
-
                 {tab === 0 && (
-                    <Stack spacing={2}>
-                        <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                            Switch to another user to inspect the platform as them.
-                        </Typography>
+                    <Stack sx={{ mt: 2 }}>
+                        <PageSection
+                            title="Switch user"
+                            description="Switch to another user to inspect the platform as them."
+                        >
+                            <Stack spacing={2} sx={{ mt: 0.5 }}>
+                                <UserSearchField
+                                    label="Find a user"
+                                    value={null}
+                                    loading={isSwitchingUser}
+                                    disabled={isSwitchingUser}
+                                    onChange={(user) => void handleSwitchUser(user)}
+                                />
+                                <Divider />
+                                <Stack direction="row" spacing={1}>
+                                    <Button
+                                        variant="outlined"
+                                        onClick={handleRefreshToken}
+                                        disabled={isRefreshingToken}
+                                    >
+                                        Refresh Token
+                                    </Button>
+                                    {isSwitchUserSession && (
+                                        <Button
+                                            variant="contained"
+                                            disableElevation
+                                            color="warning"
+                                            onClick={handleExitSwitchUser}
+                                        >
+                                            Exit Switch User
+                                        </Button>
+                                    )}
+                                </Stack>
+                            </Stack>
+                        </PageSection>
+                    </Stack>
+                )}
 
-                        <UserSearchField
-                            label="Switch user"
-                            value={null}
-                            loading={isSwitchingUser}
-                            disabled={isSwitchingUser}
-                            onChange={(user) => void handleSwitchUser(user)}
-                        />
-
-                        <Stack direction="row" spacing={1}>
-                            <Button variant="outlined" onClick={handleRefreshToken} disabled={isRefreshingToken}>
-                                Refresh Token
-                            </Button>
-                            {isSwitchUserSession && (
-                                <Button variant="contained" color="warning" onClick={handleExitSwitchUser}>
-                                    Exit Switch User
+                {tab === 1 && (
+                    <Stack sx={{ mt: 2 }}>
+                        <PageSection
+                            title="Generate JWT"
+                            description="Generate a JWT for any user with a specific time-to-live."
+                        >
+                            <Stack spacing={2} sx={{ mt: 0.5 }}>
+                                <UserSearchField
+                                    label="User"
+                                    value={jwtUser}
+                                    disabled={isGenerating}
+                                    onChange={setJwtUser}
+                                />
+                                <TextField
+                                    label="Time to live"
+                                    value={ttl}
+                                    onChange={(e) => setTtl(e.target.value)}
+                                    placeholder="e.g. 1d 7h 3m"
+                                    helperText="Combine days (d), hours (h), minutes (m)"
+                                />
+                                {generatedJwt && (
+                                    <TextField
+                                        label="JWT"
+                                        value={generatedJwt}
+                                        multiline
+                                        minRows={3}
+                                        slotProps={{
+                                            input: {
+                                                readOnly: true,
+                                                endAdornment: (
+                                                    <InputAdornment
+                                                        position="end"
+                                                        sx={{ alignSelf: 'flex-start', mt: 1 }}
+                                                    >
+                                                        <IconButton onClick={() => void handleCopyJwt()} edge="end">
+                                                            <ContentCopyIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </InputAdornment>
+                                                ),
+                                            },
+                                        }}
+                                    />
+                                )}
+                                <Button
+                                    variant="contained"
+                                    disableElevation
+                                    size="large"
+                                    sx={{ maxWidth: 200 }}
+                                    onClick={() => void handleGenerateJwt()}
+                                    disabled={!jwtUser?.sub || isGenerating}
+                                >
+                                    Generate JWT
                                 </Button>
-                            )}
-                        </Stack>
+                            </Stack>
+                        </PageSection>
                     </Stack>
                 )}
 
                 {tab === 2 && <MuiPreviewPage />}
-
-                {tab === 1 && (
-                    <Stack spacing={2}>
-                        <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                            Generate a JWT for any user with a specific time-to-live.
-                        </Typography>
-
-                        <UserSearchField label="User" value={jwtUser} disabled={isGenerating} onChange={setJwtUser} />
-
-                        <TextField
-                            label="Time to live"
-                            value={ttl}
-                            onChange={(e) => setTtl(e.target.value)}
-                            placeholder="e.g. 1d 7h 3m"
-                            helperText="Combine days (d), hours (h), minutes (m)"
-                        />
-
-                        <Button
-                            variant="contained"
-                            onClick={() => void handleGenerateJwt()}
-                            disabled={!jwtUser?.sub || isGenerating}
-                        >
-                            Generate JWT
-                        </Button>
-
-                        {generatedJwt && (
-                            <TextField
-                                label="JWT"
-                                value={generatedJwt}
-                                multiline
-                                minRows={3}
-                                slotProps={{
-                                    input: {
-                                        readOnly: true,
-                                        endAdornment: (
-                                            <InputAdornment position="end" sx={{ alignSelf: 'flex-start', mt: 1 }}>
-                                                <IconButton onClick={() => void handleCopyJwt()} edge="end">
-                                                    <ContentCopyIcon fontSize="small" />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        ),
-                                    },
-                                }}
-                            />
-                        )}
-                    </Stack>
-                )}
             </Stack>
-        </Box>
+        </Page>
     );
 }
 

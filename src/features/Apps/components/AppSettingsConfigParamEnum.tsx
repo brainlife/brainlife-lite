@@ -2,7 +2,7 @@ import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { Box, Button, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';
 import { ReactNode } from 'react';
-import { EditFormCheckboxField, EditFormField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField, editFormDisabledInputSx } from '@/components/Layout/EditFormField';
 import {
     advancedOptionDescription,
     applyConfigParamDisableResets,
@@ -77,14 +77,13 @@ function AppSettingsConfigParamEnum({
 
     return (
         <>
-            <EditFormField label="Options" dense>
+            <EditFormField label="Enum Options" dense>
                 {options.length > 0 && (
                     <Stack direction="row" spacing={1} sx={{ display: { xs: 'none', md: 'flex' }, pr: 4.5 }}>
                         {['Label', 'Description', 'Value'].map((columnLabel) => (
                             <Typography
                                 key={columnLabel}
                                 variant="caption"
-                                fontWeight={600}
                                 color="text.secondary"
                                 sx={{ flex: 1, textTransform: 'uppercase', letterSpacing: 0.4 }}
                             >
@@ -157,49 +156,48 @@ function AppSettingsConfigParamEnum({
                 variant="outlined"
                 startIcon={<Plus size={14} />}
                 onClick={() => onUpdate({ options: [...options, { desc: '', label: '', value: '' }] })}
-                sx={{ mt: 1.5, mb: 1.5 }}
+                sx={{ mt: 1.5, mb: 2 }}
             >
                 Add option
             </Button>
 
-            <EditFormField label="Default value" dense disabled={options.length === 0}>
-                <TextField
-                    size="small"
-                    fullWidth
-                    select
-                    disabled={options.length === 0}
-                    sx={options.length === 0 ? editFormDisabledInputSx : undefined}
-                    value={(param.default as string) || ''}
-                    onChange={(event) =>
-                        onUpdate(
-                            applyConfigParamDisableResets(param, {
-                                default: event.target.value === '' ? '' : event.target.value,
-                            })
-                        )
-                    }
-                    slotProps={{
-                        select: {
-                            displayEmpty: true,
-                            renderValue: (selected) => {
-                                if (selected === '') {
-                                    return '(no default)';
-                                }
-                                const option = options.find((entry) => entry.value === selected);
-                                return option ? formatEnumOptionDisplay(option) : String(selected);
-                            },
+            <TextField
+                size="small"
+                fullWidth
+                select
+                label="Default Value"
+                disabled={options.length === 0}
+                sx={options.length === 0 ? editFormDisabledInputSx : undefined}
+                value={(param.default as string) || ''}
+                onChange={(event) =>
+                    onUpdate(
+                        applyConfigParamDisableResets(param, {
+                            default: event.target.value === '' ? '' : event.target.value,
+                        })
+                    )
+                }
+                slotProps={{
+                    select: {
+                        displayEmpty: true,
+                        renderValue: (selected) => {
+                            if (selected === '') {
+                                return '(no default)';
+                            }
+                            const option = options.find((entry) => entry.value === selected);
+                            return option ? formatEnumOptionDisplay(option) : String(selected);
                         },
-                    }}
-                >
-                    <MenuItem value="">(no default)</MenuItem>
-                    {options.map((option, optionIndex) => (
-                        <MenuItem key={optionIndex} value={option.value}>
-                            {formatEnumOptionDisplay(option)}
-                        </MenuItem>
-                    ))}
-                </TextField>
-            </EditFormField>
+                    },
+                }}
+            >
+                <MenuItem value="">(no default)</MenuItem>
+                {options.map((option, optionIndex) => (
+                    <MenuItem key={optionIndex} value={option.value}>
+                        {formatEnumOptionDisplay(option)}
+                    </MenuItem>
+                ))}
+            </TextField>
 
-            <Stack sx={{ mb: 0.5 }}>
+            <Stack gap={0.5} flexWrap="wrap" direction="row" sx={{ mt: 1 }}>
                 <EditFormCheckboxField
                     label="Optional Input"
                     description={optionalInputDescription}

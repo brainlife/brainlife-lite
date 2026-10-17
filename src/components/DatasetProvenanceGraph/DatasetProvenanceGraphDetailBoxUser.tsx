@@ -2,7 +2,7 @@ import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
 import { userQueries } from '@/hooks/userQueries';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { UserX } from 'lucide-react';
-import UserProfile from '../AvatarProfile/UserProfile';
+import UserProfile from '../Avatar/UserProfile';
 import { useQuery } from '@tanstack/react-query';
 
 function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) {
@@ -57,6 +57,7 @@ function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) 
                     fullname={user.fullname}
                     username={user.username}
                     avatar={user.avatar}
+                    email={user.email}
                 />
             </Box>
         </Box>

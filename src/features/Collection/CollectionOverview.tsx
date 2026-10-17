@@ -1,6 +1,6 @@
 import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
 import Markdown from '@/components/Markdown/Markdown';
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
@@ -58,7 +58,7 @@ function CollectionOverview() {
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
                     <Stack spacing={4}>
-                        <PageSection title="Overview" accent="datatypes">
+                        <PageSection title="Overview">
                             <Grid container spacing={2}>
                                 <Grid size={{ xs: 12, sm: 6 }}>
                                     <VersionField label="Name">
@@ -100,7 +100,7 @@ function CollectionOverview() {
                             </Grid>
                         </PageSection>
 
-                        <PageSection title="About" accent="datatypes">
+                        <PageSection title="About">
                             {collection.README ? (
                                 <Box sx={{ typography: 'body2', color: 'text.secondary' }}>
                                     <Markdown markdown={collection.README} />
@@ -112,7 +112,7 @@ function CollectionOverview() {
                             )}
                         </PageSection>
 
-                        <PageSection title="License" accent="datatypes">
+                        <PageSection title="License">
                             {license ? (
                                 <Stack spacing={1.5}>
                                     <Stack direction="row" spacing={1.5} alignItems="center">
@@ -170,7 +170,7 @@ function CollectionOverview() {
                             )}
                         </PageSection>
 
-                        <PageSection title="Acknowledgements" accent="datatypes">
+                        <PageSection title="Acknowledgements">
                             {acknowledgements.length === 0 ? (
                                 <Typography variant="body2" color="warning.main">
                                     No acknowledgements

@@ -52,7 +52,7 @@ vi.mock('./AwsBatchOutputViewer', () => ({
 }));
 vi.mock('./DatasetViewerSidebar', () => ({ default: () => null }));
 vi.mock('@/components/DatasetModal/DatasetModal', () => ({ default: () => null }));
-vi.mock('@/components/AvatarBrainlife', () => ({ default: () => null }));
+vi.mock('@/components/Avatar/AvatarBrainlife', () => ({ default: () => null }));
 vi.mock('@/components/DatatypeNext', () => ({ default: () => null }));
 vi.mock('@/components/DataStatusIcon', () => ({ default: () => null }));
 vi.mock('@/hooks/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));

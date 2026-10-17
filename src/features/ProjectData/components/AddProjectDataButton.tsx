@@ -41,8 +41,8 @@ function AddProjectDataButton() {
     return (
         <>
             <Button
-                size="small"
                 variant="contained"
+                size="large"
                 disableElevation
                 startIcon={<Plus size={14} />}
                 endIcon={<ChevronDown size={14} />}
@@ -51,15 +51,14 @@ function AddProjectDataButton() {
                 aria-expanded={open ? 'true' : undefined}
                 sx={{
                     fontSize: '0.65rem',
-                    py: 0.25,
-                    px: 1,
+                    whiteSpace: 'nowrap',
                     minHeight: 0,
                     flexShrink: 0,
                     '& .MuiButton-startIcon': { mr: 0.5 },
                     '& .MuiButton-endIcon': { ml: 0.5 },
                 }}
             >
-                Add Project Data
+                Project Data
             </Button>
             <Menu
                 anchorEl={anchorEl}

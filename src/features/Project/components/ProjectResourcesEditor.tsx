@@ -175,12 +175,15 @@ function ProjectResourcesEditor({ projectGroupId }: { projectGroupId: number }) 
                                     <Avatar
                                         variant="rounded"
                                         src={resource.avatar || undefined}
-                                        sx={{
-                                            width: 32,
-                                            height: 32,
-                                            bgcolor: 'secondary.light',
-                                            color: 'section.projects',
-                                        }}
+                                        sx={[
+                                            {
+                                                width: 32,
+                                                height: 32,
+                                                bgcolor: 'secondary.light',
+                                                color: 'primary.main',
+                                            },
+                                            (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                                        ]}
                                     >
                                         <Cloud size={16} />
                                     </Avatar>

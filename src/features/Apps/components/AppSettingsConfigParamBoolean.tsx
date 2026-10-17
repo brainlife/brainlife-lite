@@ -1,4 +1,4 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { MenuItem, Stack, TextField } from '@mui/material';
 import { advancedOptionDescription, readOnlyDescription } from './AppSettingsConfigParamCard';
@@ -12,20 +12,20 @@ function AppSettingsConfigParamBoolean({
 }) {
     return (
         <>
-            <EditFormField label="Default Value" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    select
-                    value={param.default === true ? 'true' : 'false'}
-                    onChange={(event) => onUpdate({ default: event.target.value === 'true' })}
-                >
-                    <MenuItem value="true">true</MenuItem>
-                    <MenuItem value="false">false</MenuItem>
-                </TextField>
-            </EditFormField>
+            <TextField
+                size="small"
+                fullWidth
+                label="Default Value"
+                sx={{ mb: 1 }}
+                select
+                value={param.default === true ? 'true' : 'false'}
+                onChange={(event) => onUpdate({ default: event.target.value === 'true' })}
+            >
+                <MenuItem value="true">true</MenuItem>
+                <MenuItem value="false">false</MenuItem>
+            </TextField>
 
-            <Stack sx={{ mb: 0.5 }}>
+            <Stack gap={0.5} flexWrap="wrap" direction="row">
                 <EditFormCheckboxField
                     label="Read Only"
                     description={readOnlyDescription}

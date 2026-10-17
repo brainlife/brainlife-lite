@@ -1,4 +1,4 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
+import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { projectQueries } from '@/hooks/projectQueries';
 import useDeleteProjectById from '@/hooks/useDeleteProjectById';
@@ -148,9 +148,7 @@ function ProjectOverviewSideContent({
                                     No admins
                                 </Typography>
                             )}
-                            {(data?.admins || []).map((adminId) => (
-                                <AvatarProfileProjectUser key={adminId} userId={adminId} displayName="default" />
-                            ))}
+                            <AvatarProfileList userIds={data?.admins || []} displayName="default" />
                         </Box>
                     </Box>
                     <Box mb="2">
@@ -161,9 +159,7 @@ function ProjectOverviewSideContent({
                                     No members
                                 </Typography>
                             )}
-                            {(data?.members || []).map((memberId) => (
-                                <AvatarProfileProjectUser key={memberId} userId={memberId} displayName="default" />
-                            ))}
+                            <AvatarProfileList userIds={data?.members || []} displayName="default" />
                         </Box>
                     </Box>
                     <Box>
@@ -174,9 +170,7 @@ function ProjectOverviewSideContent({
                                     No guests
                                 </Typography>
                             )}
-                            {(data?.guests || []).map((guestId) => (
-                                <AvatarProfileProjectUser key={guestId} userId={guestId} displayName="default" />
-                            ))}
+                            <AvatarProfileList userIds={data?.guests || []} displayName="default" />
                         </Box>
                     </Box>
                 </Box>

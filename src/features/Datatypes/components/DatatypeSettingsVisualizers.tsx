@@ -1,5 +1,4 @@
-import { EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+import PageSection from '@/components/Layout/PageSection';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Alert, Box, Checkbox, CircularProgress, FormControlLabel, Stack, Typography } from '@mui/material';
@@ -12,80 +11,81 @@ function DatatypeSettingsVisualizers({ editForm }: { editForm: DatatypeEditApi }
     const selected = new Set(draft.uis);
 
     return (
-        <EditFormSection title="Visualizers" description="Visualizers that can open datasets of this datatype.">
-            <EditFormField
-                label="Registered visualizers"
-                helperText="Select from the visualizers registered on brainlife."
+        <PageSection
+            title="Visualizers"
+            description="Select the visualizers registered on brainlife that can open datasets of this datatype."
+        >
+            {isLoading && <CircularProgress size={24} />}
+            {isError && <Alert severity="error">Visualizers could not be loaded.</Alert>}
+            {!isLoading && !isError && (visualizers?.length ?? 0) === 0 && (
+                <Typography variant="body2" color="text.secondary">
+                    No visualizers are registered.
+                </Typography>
+            )}
+            <Box
+                sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                    gap: 1,
+                }}
             >
-                {isLoading && <CircularProgress size={24} />}
-                {isError && <Alert severity="error">Visualizers could not be loaded.</Alert>}
-                {!isLoading && !isError && (visualizers?.length ?? 0) === 0 && (
-                    <Typography variant="body2" color="text.secondary">
-                        No visualizers are registered.
-                    </Typography>
-                )}
-                <Box
-                    sx={{
-                        display: 'grid',
-                        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                        gap: 1,
-                    }}
-                >
-                    {(visualizers ?? []).map((visualizer) => (
-                        <FormControlLabel
-                            key={visualizer._id}
-                            sx={{ alignItems: 'flex-start', mx: 0 }}
-                            control={
-                                <Checkbox
-                                    checked={selected.has(visualizer._id)}
-                                    onChange={(event) => setVisualizerSelected(visualizer._id, event.target.checked)}
-                                />
-                            }
-                            label={
-                                <Stack direction="row" spacing={1} sx={{ pt: 1, alignItems: 'flex-start' }}>
-                                    {visualizer.avatar ? (
-                                        <Box
-                                            component="img"
-                                            alt="image avatar"
-                                            src={visualizer.avatar}
-                                            sx={{ width: 60, flexShrink: 0, borderRadius: 0.5, objectFit: 'contain' }}
-                                        />
-                                    ) : (
-                                        <Box
-                                            sx={{
+                {(visualizers ?? []).map((visualizer) => (
+                    <FormControlLabel
+                        key={visualizer._id}
+                        sx={{ alignItems: 'flex-start', mx: 0 }}
+                        control={
+                            <Checkbox
+                                checked={selected.has(visualizer._id)}
+                                onChange={(event) => setVisualizerSelected(visualizer._id, event.target.checked)}
+                            />
+                        }
+                        label={
+                            <Stack direction="row" spacing={1} sx={{ pt: 1, alignItems: 'flex-start' }}>
+                                {visualizer.avatar ? (
+                                    <Box
+                                        component="img"
+                                        alt="image avatar"
+                                        src={visualizer.avatar}
+                                        sx={{ width: 60, flexShrink: 0, borderRadius: 0.5, objectFit: 'contain' }}
+                                    />
+                                ) : (
+                                    <Box
+                                        sx={[
+                                            {
                                                 width: 60,
                                                 height: 60,
                                                 flexShrink: 0,
                                                 borderRadius: 0.5,
                                                 bgcolor: 'secondary.light',
-                                                color: 'section.datatypes',
+                                                color: 'primary.main',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                            }}
-                                        >
-                                            <Eye size={28} strokeWidth={1.75} />
-                                        </Box>
-                                    )}
-                                    <Box>
-                                        <Typography variant="body2">{visualizer.name || visualizer.ui}</Typography>
-                                        {visualizer.desc && (
-                                            <Typography
-                                                variant="caption"
-                                                sx={{ display: 'block', lineHeight: 'normal' }}
-                                                color="text.secondary"
-                                            >
-                                                {visualizer.desc}
-                                            </Typography>
-                                        )}
+                                            },
+                                            (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                                        ]}
+                                    >
+                                        <Eye size={28} strokeWidth={1.75} />
                                     </Box>
-                                </Stack>
-                            }
-                        />
-                    ))}
-                </Box>
-            </EditFormField>
-        </EditFormSection>
+                                )}
+                                <Box>
+                                    <Typography variant="body2">{visualizer.name || visualizer.ui}</Typography>
+                                    {visualizer.desc && (
+                                        <Typography
+                                            variant="caption"
+                                            sx={{ display: 'block', lineHeight: 'normal' }}
+                                            color="text.secondary"
+                                        >
+                                            {visualizer.desc}
+                                        </Typography>
+                                    )}
+                                </Box>
+                            </Stack>
+                        }
+                    />
+                ))}
+            </Box>
+        </PageSection>
     );
 }
 

@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 import { IResource } from '@/models/Resource.model';
 import ResourceSectionConfiguration from './ResourceSectionConfiguration';
 
-vi.mock('@/components/PageSection', () => ({
+vi.mock('@/components/Layout/PageSection', () => ({
     default: ({ children }: { children: ReactNode }) => <section>{children}</section>,
 }));
 

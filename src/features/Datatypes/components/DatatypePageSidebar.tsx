@@ -1,5 +1,5 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import PageSection from '@/components/PageSection';
+import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
+import PageSection from '@/components/Layout/PageSection';
 import {
     getSampleDatasetLabel,
     getSampleDatasetPath,
@@ -25,22 +25,18 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
     const samplesById = new Map((sampleDatasets ?? []).map((dataset) => [dataset._id, dataset]));
 
     return (
-        <Stack spacing={4}>
-            <PageSection title="Maintainers" accent="datatypes">
+        <Stack spacing={2}>
+            <PageSection title="Maintainers">
                 {maintainerIds.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         No maintainers listed
                     </Typography>
                 ) : (
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        {maintainerIds.map((userId) => (
-                            <AvatarProfileProjectUser key={userId} userId={userId} displayName="default" />
-                        ))}
-                    </Box>
+                    <AvatarProfileList userIds={maintainerIds} displayName="default" />
                 )}
             </PageSection>
 
-            <PageSection title="Visualizers" accent="datatypes">
+            <PageSection title="Visualizers">
                 {visualizers.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         No visualizers listed
@@ -85,7 +81,7 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
                 )}
             </PageSection>
 
-            <PageSection title="Samples" accent="datatypes">
+            <PageSection title="Sample Data">
                 {sampleIds.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         No sample datasets

@@ -5,14 +5,10 @@ import useCreateProcess from '@/hooks/useCreateProcess';
 import useStageData from '@/hooks/useStageData';
 import { IInstance } from '@/models/Instance.model';
 import { isAutomation } from '@/utils/instance.helpers';
+import BaseModal from '@/components/Layout/BaseModal';
 import {
     Autocomplete,
     Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Divider,
     FormControl,
     FormControlLabel,
     OutlinedInput,
@@ -113,26 +109,20 @@ function DataTableActionAddToProcessDialog({
     };
 
     return (
-        <Dialog
+        <BaseModal
             open={open}
             onClose={handleClose}
-            maxWidth="sm"
-            fullWidth
             onClick={(event) => event.stopPropagation()}
-            slotProps={{ paper: { elevation: 0, sx: { borderRadius: 0.5 } } }}
-        >
-            <form onSubmit={handleSubmit}>
-                <DialogTitle sx={{ px: 2.5, pt: 2.5, pb: 1 }}>
-                    <Typography variant="subtitle1" component="div" sx={{ fontWeight: 600, lineHeight: 1.35, pr: 1 }}>
-                        Add to process
-                    </Typography>
-                </DialogTitle>
-                <DialogContent sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
-                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55, mb: 2 }}>
-                        {datasetCount === 1
-                            ? 'Stage this dataset into a process, then open the process editor.'
-                            : `Stage these ${datasetCount} datasets into a process, then open the process editor.`}
-                    </Typography>
+            title="Add to process"
+            description={
+                datasetCount === 1
+                    ? 'Stage this dataset into a process, then open the process editor.'
+                    : `Stage these ${datasetCount} datasets into a process, then open the process editor.`
+            }
+            component="form"
+            onSubmit={handleSubmit}
+            body={
+                <>
                     <RadioGroup
                         value={mode}
                         onChange={(event) => setMode(event.target.value as 'existing' | 'new')}
@@ -177,9 +167,10 @@ function DataTableActionAddToProcessDialog({
                             />
                         </FormControl>
                     )}
-                </DialogContent>
-                <Divider />
-                <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>
+                </>
+            }
+            actions={
+                <>
                     <Button
                         size="small"
                         onClick={handleClose}
@@ -199,9 +190,9 @@ function DataTableActionAddToProcessDialog({
                     >
                         Add and open editor
                     </Button>
-                </DialogActions>
-            </form>
-        </Dialog>
+                </>
+            }
+        />
     );
 }
 

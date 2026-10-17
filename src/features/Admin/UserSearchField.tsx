@@ -1,4 +1,4 @@
-import { getUserLabel } from '@/components/selectors/UserSelector';
+import { getUserLabel } from '@/components/selectors/UsersSelector';
 import { IBrainlifeLiteProfile, queryUsers } from '@/hooks/userQueries';
 import { Autocomplete, Box, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

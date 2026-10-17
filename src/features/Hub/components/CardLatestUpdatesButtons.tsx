@@ -26,7 +26,7 @@ function StatusButtons({
     };
 
     return (
-        <Box sx={{ display: 'flex', gap: 0.75 }}>
+        <Box sx={{ display: 'flex', gap: 0.5 }}>
             {Object.entries(statusCounts).map(([status, count]) => {
                 const color = getMuiPaletteColorForTaskStatus(status as ETaskStatus);
 
@@ -39,9 +39,11 @@ function StatusButtons({
                             disableElevation
                             onClick={(e) => handleStatusClick(status as ETaskStatus, e)}
                             sx={{
-                                minWidth: 28,
-                                height: 28,
-                                px: 0.75,
+                                minWidth: 20,
+                                height: 20,
+                                px: 0.5,
+                                py: 0,
+                                fontSize: '0.65rem',
                                 borderRadius: 999,
                                 lineHeight: 1,
                             }}

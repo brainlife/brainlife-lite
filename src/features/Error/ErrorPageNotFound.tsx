@@ -1,18 +1,13 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
-import { Box, Heading } from '@chakra-ui/react';
+import Page from '@/components/Layout/Page';
+import { Box, Typography } from '@mui/material';
 
 function ErrorPageNotFound() {
     return (
-        <Box
-            margin={AppRoutesStyles.margin}
-            color="primary"
-            height={300}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-        >
-            <Heading>404: Not found</Heading>
-        </Box>
+        <Page>
+            <Box color="primary.main" height={300} display="flex" alignItems="center" justifyContent="center">
+                <Typography variant="h2">404: Not found</Typography>
+            </Box>
+        </Page>
     );
 }
 

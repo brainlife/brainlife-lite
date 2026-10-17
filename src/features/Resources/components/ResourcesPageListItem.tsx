@@ -1,37 +1,54 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
+import AvatarGroup from '@/components/Avatar/AvatarGroup';
+import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IResource } from '@/models/Resource.model';
-import { Box, Chip, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { Box, Chip, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, AlertTriangle, CheckCircle2, CloudIcon, PauseCircle, Radar } from 'lucide-react';
-import { Link as RouterLink } from 'react-router-dom';
+import { ReactNode } from 'react';
 import { formatResourceLastChecked } from '../ResourcesPage.helpers';
 
+const statusChipSx = {
+    borderRadius: '12px',
+    height: 20,
+    fontSize: '0.6875rem',
+    px: 0.5,
+    flexShrink: 0,
+    '& .MuiChip-icon': {
+        marginRight: '0px',
+    },
+} as const;
+
 const avatarSx = {
-    width: { xs: 80, sm: 88, lg: 96 },
-    height: { xs: 80, sm: 88, lg: 96 },
+    width: 40,
+    height: 40,
     borderRadius: 1,
     flexShrink: 0,
 } as const;
 
-const cardSx = {
-    border: '1px solid',
-    borderColor: 'divider',
-    borderRadius: 1,
-    textDecoration: 'none',
-    color: 'inherit',
-    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-    '&:hover': {
-        borderColor: 'primary.light',
-        boxShadow: 1,
-    },
-} as const;
+function ResourceMeta({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+    return (
+        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, color: 'text.secondary' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>{icon}</Box>
+            <Typography variant="caption" sx={{ lineHeight: 1.2 }}>
+                {children}
+            </Typography>
+        </Box>
+    );
+}
 
-const responsiveTextAlignSx = {
-    textAlign: { xs: 'center', lg: 'left' },
-} as const;
-
-function ResourcesPageListItem({ resource }: { resource: IResource }) {
+function ResourcesPageListItem({
+    resource,
+    users,
+    isLoadingUsers,
+    isUsersError,
+}: {
+    resource: IResource;
+    users: { id: string; user?: IAvatarProfileUser }[];
+    isLoadingUsers: boolean;
+    isUsersError: boolean;
+}) {
     const { data: taskData, isLoading: isLoadingTasks } = useQuery(
         resourceQueries.tasks.byResourceId(resource.active ? resource._id : undefined)
     );
@@ -39,115 +56,109 @@ function ResourcesPageListItem({ resource }: { resource: IResource }) {
     const maxTasks = resource.config?.maxtask;
 
     const statusChip = !resource.active ? (
-        <Chip size="small" label="Inactive" icon={<PauseCircle size={14} />} variant="filled" />
+        <Chip size="small" label="Inactive" icon={<PauseCircle size={12} />} variant="filled" sx={statusChipSx} />
     ) : resource.status === 'failed' ? (
-        <Chip size="small" color="error" label="Failed" icon={<AlertTriangle size={14} />} variant="filled" />
+        <Chip
+            size="small"
+            color="error"
+            label="Failed"
+            icon={<AlertTriangle size={12} />}
+            variant="filled"
+            sx={statusChipSx}
+        />
     ) : resource.status === 'ok' ? (
-        <Chip size="small" color="success" label="Healthy" icon={<CheckCircle2 size={14} />} variant="filled" />
+        <Chip
+            size="small"
+            color="success"
+            label="Healthy"
+            icon={<CheckCircle2 size={12} />}
+            variant="filled"
+            sx={statusChipSx}
+        />
     ) : (
-        <Chip size="small" label="Unknown" variant="filled" />
+        <Chip size="small" label="Unknown" variant="filled" sx={statusChipSx} />
     );
 
     return (
-        <Paper component={RouterLink} to={`/resources/${resource._id}`} elevation={0} sx={cardSx}>
-            <Stack
-                direction={{ xs: 'column', lg: 'row' }}
-                spacing={2}
-                alignItems={{ lg: 'flex-start' }}
-                sx={{ p: { xs: 2, md: 3 } }}
-            >
-                <Box sx={{ display: 'flex', justifyContent: { xs: 'center', lg: 'flex-start' }, flexShrink: 0 }}>
-                    {resource.avatar ? (
-                        <Box
-                            component="img"
-                            src={resource.avatar}
-                            alt={resource.name}
-                            sx={{ ...avatarSx, objectFit: 'cover' }}
-                        />
-                    ) : (
-                        <Box
-                            sx={{
-                                ...avatarSx,
-                                bgcolor: 'secondary.light',
-                                color: 'primary.main',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                        >
-                            <CloudIcon size={36} strokeWidth={1.75} />
-                        </Box>
-                    )}
-                </Box>
-
-                <Stack spacing={1.25} sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography
-                        variant="h6"
-                        color="primary.main"
-                        fontWeight={600}
+        <PageSectionListItem to={resource._id ? `/resources/${resource._id}` : undefined}>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, minWidth: 0, minHeight: '70px' }}>
+                {resource.avatar ? (
+                    <Box component="img" src={resource.avatar} alt="" sx={{ ...avatarSx, objectFit: 'cover' }} />
+                ) : (
+                    <Box
+                        bgcolor="secondary.main"
                         sx={{
-                            fontSize: { xs: '1rem', sm: '1.125rem' },
-                            lineHeight: 1.3,
-                            wordBreak: 'break-word',
-                            ...responsiveTextAlignSx,
+                            ...avatarSx,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: 'secondary.contrastText',
                         }}
                     >
-                        {resource.name}
-                    </Typography>
+                        <CloudIcon size={20} strokeWidth={1.75} />
+                    </Box>
+                )}
+
+                <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, minWidth: 0 }}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: 'primary.main',
+                                flex: 1,
+                                minWidth: 0,
+                                wordBreak: 'break-word',
+                            }}
+                        >
+                            {resource.name}
+                        </Typography>
+                        {statusChip}
+                    </Box>
 
                     {resource.config?.desc && (
                         <Typography
-                            variant="body2"
+                            variant="caption"
                             color="text.secondary"
                             sx={{
-                                lineHeight: 1.7,
+                                lineHeight: 1.35,
                                 display: '-webkit-box',
-                                WebkitLineClamp: { xs: 2, sm: 3 },
+                                WebkitLineClamp: 1,
                                 WebkitBoxOrient: 'vertical',
                                 overflow: 'hidden',
-                                ...responsiveTextAlignSx,
+                                wordBreak: 'break-word',
                             }}
                         >
                             {resource.config.desc}
                         </Typography>
                     )}
 
-                    <Box>
-                        <AvatarProfileProjectUser
-                            userId={resource.user_id ?? ''}
-                            variant="dense"
-                            displayName="fullname"
-                        />
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            alignItems: 'center',
+                            gap: 1.25,
+                            pt: 0.25,
+                        }}
+                    >
+                        <AvatarGroup users={users} isLoading={isLoadingUsers} isError={isUsersError} />
+                        <ResourceMeta icon={<Radar size={13} />}>
+                            Last check: {formatResourceLastChecked(resource.lastok_date)}
+                        </ResourceMeta>
+                        <ResourceMeta icon={<Activity size={13} />}>
+                            {isLoadingTasks && resource.active ? (
+                                <Skeleton variant="text" width={72} sx={{ display: 'inline-block' }} />
+                            ) : (
+                                <>
+                                    {runningJobCount}
+                                    {maxTasks ? ` / ${maxTasks}` : ''} running
+                                </>
+                            )}
+                        </ResourceMeta>
                     </Box>
                 </Stack>
-
-                <Stack spacing={1.25} sx={{ color: 'text.secondary', width: { xs: '100%', lg: 270 } }}>
-                    {statusChip}
-
-                    <Stack direction="row" alignItems="center" spacing={0.75}>
-                        <Radar size={15} />
-                        <Typography variant="body2" noWrap>
-                            Last check: {formatResourceLastChecked(resource.lastok_date)}
-                        </Typography>
-                    </Stack>
-
-                    <Stack direction="row" alignItems="center" spacing={0.75}>
-                        <Activity size={15} />
-                        {isLoadingTasks && resource.active ? (
-                            <Skeleton variant="text" width={72} />
-                        ) : (
-                            <Typography variant="body2">
-                                <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                                    {runningJobCount}
-                                    {maxTasks ? ` / ${maxTasks}` : ''}
-                                </Box>{' '}
-                                running
-                            </Typography>
-                        )}
-                    </Stack>
-                </Stack>
-            </Stack>
-        </Paper>
+            </Box>
+        </PageSectionListItem>
     );
 }
 

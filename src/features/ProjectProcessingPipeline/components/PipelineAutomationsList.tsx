@@ -189,12 +189,12 @@ function PipelineAutomationsList({
             sx={{
                 width: EXPANDED_WIDTH,
                 flexShrink: 0,
-                borderLeft: '1px solid',
-                borderColor: 'divider',
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                backgroundColor: 'background.paper',
+                bgcolor: 'background.paper',
+                borderLeft: '1px solid',
+                borderColor: 'divider',
             }}
         >
             <Box
@@ -203,14 +203,13 @@ function PipelineAutomationsList({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     px: 1,
-                    py: 1,
+                    minHeight: '42.5px', // add 1px for border so its inline with the left flowchart
+                    boxSizing: 'border-box',
                     borderBottom: '1px solid',
                     borderColor: 'divider',
-                    minHeight: '49px', // add 1px for border so its inline with the left flowchart
-                    boxSizing: 'border-box',
                 }}
             >
-                <Typography variant="body1" sx={{ px: 1 }}>
+                <Typography variant="body2" sx={{ px: 1 }}>
                     Automations
                 </Typography>
                 <Tooltip title="Hide automations list">

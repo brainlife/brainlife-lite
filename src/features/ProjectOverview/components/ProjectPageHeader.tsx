@@ -1,62 +1,45 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
-import ExpandableText from '@/components/ExpandableText';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import EntityHeader from '@/components/Layout/EntityHeader';
 import { IProject } from '@/models/Project.model';
-import { Box, Chip, Typography } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 import { Globe, Lock } from 'lucide-react';
 import ProjectPageStatsBar from './ProjectPageStatsBar';
 
 function ProjectPageHeader({ project }: { project: IProject }) {
     const isPrivate = project.access === 'private';
+    const accessLabel = isPrivate ? (project.listed ? 'Private (listed)' : 'Private') : 'Public';
 
     return (
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-            <AvatarBrainlife
-                {...project}
-                avatarProps={{
-                    sx: {
-                        width: { xs: 70, md: 90 },
-                        height: { xs: 70, md: 90 },
-                        mr: 1,
-                        backgroundColor: 'background.paper',
-                        p: 1,
-                        borderRadius: 2,
-                        boxShadow: 1,
-                    },
-                    variant: 'rounded',
-                }}
-            />
-            <Box sx={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    {isPrivate ? (
-                        <Chip
-                            size="small"
-                            label={project.listed ? 'Private (listed)' : 'Private'}
-                            icon={<Lock size={14} />}
-                            variant="filled"
-                            sx={{ borderRadius: '4px' }}
-                        />
-                    ) : (
-                        <Chip
-                            size="small"
-                            label="Public"
-                            icon={<Globe size={14} />}
-                            color="success"
-                            variant="outlined"
-                            sx={{ borderRadius: '4px' }}
-                        />
-                    )}
-                    <Typography variant="h6" fontWeight="bold" sx={{ color: 'section.projects', display: 'block' }}>
-                        {project.name}
-                    </Typography>
-                </Box>
-                <ExpandableText variant="body2" sx={{ color: 'text.secondary', display: 'block' }}>
-                    {project.desc}
-                </ExpandableText>
-                <Box sx={{ mt: 2 }}>
-                    <ProjectPageStatsBar project={project} />
-                </Box>
-            </Box>
-        </Box>
+        <EntityHeader
+            title={project.name || 'Untitled project'}
+            description={project.desc}
+            titlePrefix={
+                <Tooltip title={accessLabel} arrow placement="top">
+                    <Box
+                        component="span"
+                        aria-label={accessLabel}
+                        sx={{
+                            display: 'inline-flex',
+                            flexShrink: 0,
+                            color: isPrivate ? 'text.secondary' : 'info.main',
+                        }}
+                    >
+                        {isPrivate ? <Lock size={20} /> : <Globe size={20} />}
+                    </Box>
+                </Tooltip>
+            }
+            avatar={
+                <AvatarBrainlife
+                    {...project}
+                    avatarProps={{
+                        variant: 'square',
+                        sx: { width: '100%', height: '100%' },
+                    }}
+                />
+            }
+        >
+            <ProjectPageStatsBar project={project} />
+        </EntityHeader>
     );
 }
 

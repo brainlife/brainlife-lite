@@ -1,11 +1,12 @@
+import BaseModal from '@/components/Layout/BaseModal';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
 import { deleteAutomationGroup, updateAutomationGroup } from '@/hooks/useUpdateProjectPipelines.helpers';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, TextField, Typography } from '@mui/material';
+import { Box, Button, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useParams } from 'react-router-dom';
 import { resolveGroupColor } from './PipelineGroupNode';
@@ -39,8 +40,14 @@ function EditAutomationGroupDialog({
         setDeleteConfirmOpen(false);
     }, [isOpen, initialName, initialColor]);
 
-    const handleSave = () => {
-        if (!projectId || !project?.pipelines) return;
+    const handleClose = () => {
+        if (updatePipelinesIsPending) return;
+        onClose();
+    };
+
+    const handleSave = (event?: FormEvent) => {
+        event?.preventDefault();
+        if (!projectId || !project?.pipelines || updatePipelinesIsPending) return;
         const trimmedName = name.trim();
         if (!trimmedName) return;
 
@@ -83,101 +90,95 @@ function EditAutomationGroupDialog({
 
     return (
         <>
-            <Dialog
+            <BaseModal
                 open={isOpen}
-                onClose={updatePipelinesIsPending ? undefined : onClose}
-                fullWidth
+                onClose={handleClose}
                 maxWidth="xs"
-                slotProps={{
-                    paper: {
-                        elevation: 0,
-                        sx: { borderRadius: 0.5 },
-                    },
-                }}
-            >
-                <DialogTitle sx={{ px: 2.5, pt: 2.5, pb: 1 }}>Edit automation group</DialogTitle>
-                <DialogContent sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
-                    <TextField
-                        autoFocus
-                        fullWidth
-                        label="Group name"
-                        margin="dense"
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        disabled={updatePipelinesIsPending}
-                        sx={{ mb: 2 }}
-                    />
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-                        Group color
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-                        <HexColorPicker color={color} onChange={setColor} style={{ width: '100%' }} />
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
-                            <Box
-                                sx={{
-                                    width: 28,
-                                    height: 28,
-                                    borderRadius: 0.5,
-                                    bgcolor: color,
-                                    border: '1px solid',
-                                    borderColor: 'divider',
-                                    flexShrink: 0,
-                                }}
-                            />
-                            <TextField
+                title="Edit automation group"
+                component="form"
+                onSubmit={handleSave}
+                body={
+                    <>
+                        <TextField
+                            autoFocus
+                            fullWidth
+                            label="Group name"
+                            margin="dense"
+                            value={name}
+                            onChange={(event) => setName(event.target.value)}
+                            disabled={updatePipelinesIsPending}
+                            sx={{ mb: 2 }}
+                        />
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                            Group color
+                        </Typography>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+                            <HexColorPicker color={color} onChange={setColor} style={{ width: '100%' }} />
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
+                                <Box
+                                    sx={{
+                                        width: 28,
+                                        height: 28,
+                                        borderRadius: 0.5,
+                                        bgcolor: color,
+                                        border: '1px solid',
+                                        borderColor: 'divider',
+                                        flexShrink: 0,
+                                    }}
+                                />
+                                <TextField
+                                    size="small"
+                                    fullWidth
+                                    value={color}
+                                    onChange={(event) => setColor(event.target.value)}
+                                    disabled={updatePipelinesIsPending}
+                                    slotProps={{ htmlInput: { maxLength: 7 } }}
+                                />
+                            </Box>
+                        </Box>
+                    </>
+                }
+                actions={
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            width: '100%',
+                        }}
+                    >
+                        <Button
+                            size="small"
+                            color="error"
+                            disabled={updatePipelinesIsPending}
+                            onClick={() => setDeleteConfirmOpen(true)}
+                        >
+                            Delete group
+                        </Button>
+                        <Box sx={{ display: 'flex', gap: 1 }}>
+                            <Button
                                 size="small"
-                                fullWidth
-                                value={color}
-                                onChange={(event) => setColor(event.target.value)}
+                                onClick={handleClose}
                                 disabled={updatePipelinesIsPending}
-                                slotProps={{ htmlInput: { maxLength: 7 } }}
-                            />
+                                color="inherit"
+                                sx={{ color: 'text.secondary' }}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                type="submit"
+                                size="small"
+                                variant="contained"
+                                disableElevation
+                                disabled={!name.trim()}
+                                loading={updatePipelinesIsPending}
+                            >
+                                Save
+                            </Button>
                         </Box>
                     </Box>
-                </DialogContent>
-
-                <Divider />
-
-                <DialogActions
-                    sx={{
-                        px: 2.5,
-                        py: 1.5,
-                        gap: 1,
-                        bgcolor: 'surfaceMuted',
-                        justifyContent: 'space-between',
-                    }}
-                >
-                    <Button
-                        size="small"
-                        color="error"
-                        disabled={updatePipelinesIsPending}
-                        onClick={() => setDeleteConfirmOpen(true)}
-                    >
-                        Delete group
-                    </Button>
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                        <Button
-                            size="small"
-                            onClick={onClose}
-                            disabled={updatePipelinesIsPending}
-                            color="inherit"
-                            sx={{ color: 'text.secondary' }}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            size="small"
-                            variant="contained"
-                            disableElevation
-                            disabled={!name.trim()}
-                            loading={updatePipelinesIsPending}
-                            onClick={handleSave}
-                        >
-                            Save
-                        </Button>
-                    </Box>
-                </DialogActions>
-            </Dialog>
+                }
+            />
 
             <ConfirmationDialog
                 isOpen={deleteConfirmOpen}

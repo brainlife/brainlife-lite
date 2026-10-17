@@ -2,7 +2,7 @@ import AutocompleteSelectUsers from '@/components/AutocompleteChakra/Autocomplet
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { Box, useToast } from '@chakra-ui/react';
-import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
+import { IAutocompleteBaseOption } from '@components/AutocompleteChakra/AutocompleteChakra.types';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import { useQuery } from '@tanstack/react-query';
 import { MultiValue } from 'chakra-react-select';

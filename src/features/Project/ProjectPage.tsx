@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import Page from '@/components/Layout/Page';
 import { reviewConfigs } from '@/features/CompetitionReview/review';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
@@ -7,11 +7,12 @@ import { projectQueries } from '@/hooks/projectQueries';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { usesS3Storage } from '@/utils/Project.helpers';
-import { Box, Button, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
-import { SyntheticEvent, useMemo } from 'react';
+import { useMemo } from 'react';
 import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
+import Tabs from '@/components/Tabs';
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -84,7 +85,7 @@ function ProjectPage() {
             });
     }, [data, isAdmin, isMember, pathname, processInstanceId, projectId]);
 
-    const handleSelectTab = (_event: SyntheticEvent, value: number) => {
+    const handleSelectTab = (value: number) => {
         switch (value) {
             case 0:
                 navigate(`/projects/${projectId}`);
@@ -111,32 +112,32 @@ function ProjectPage() {
 
     if (isError) {
         return (
-            <Box style={{ width: '100%', paddingTop: '1rem' }} margin={AppRoutesStyles.margin}>
+            <Page>
                 <Typography color="error">There was an error. Please refresh the page.</Typography>
-            </Box>
+            </Page>
         );
     }
 
     // Technically this is not needed as this should be covered by the ProjectRouteGuard...but lets keep it here just in case.
     if (projectIsLoading || projectPrivilegesIsLoading || participantsIsLoading) {
         return (
-            <Box margin={AppRoutesStyles.margin} style={{ paddingTop: '0.5rem' }}>
+            <Page>
                 <ProjectPageSkeleton />
-            </Box>
+            </Page>
         );
     }
 
     const breadcrumbsAndHeader = data ? (
         <>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-                <Breadcrumbs breadcrumbs={breadcrumbs} accent="projects" />
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Breadcrumbs breadcrumbs={breadcrumbs} />
                 {isAdmin && (
                     <Button
                         component={RouterLink}
                         to={`/projects/${data._id}/settings`}
                         variant="contained"
                         disableElevation
-                        size="small"
+                        size="medium"
                         startIcon={<Pencil size={16} />}
                         sx={{ flexShrink: 0 }}
                     >
@@ -149,59 +150,46 @@ function ProjectPage() {
 
     if (isLeanProject) {
         return (
-            <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
+            <Page>
                 <Box>
                     {breadcrumbsAndHeader}
                     <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
-                        <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
-                            {[
+                        <Tabs
+                            tabs={[
                                 { label: '1. Overview', value: 0 },
                                 { label: '2. Data', value: 1 },
                                 { label: '3. Processing', value: 2 },
                                 { label: '4. Publications', value: 4 },
                                 ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
-                            ].map((tab) => (
-                                <Tab
-                                    key={tab.value}
-                                    sx={{
-                                        fontSize: '0.8rem',
-                                        color: 'primary.main',
-                                        padding: '6px 8px',
-                                        minHeight: '0px',
-                                    }}
-                                    value={tab.value}
-                                    label={tab.label}
-                                />
-                            ))}
-                        </Tabs>
+                            ]}
+                            value={selectedTab}
+                            onChange={handleSelectTab}
+                        />
                     </Box>
                 </Box>
                 <Outlet />
-            </Box>
+            </Page>
         );
     }
 
     return (
-        <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
-            <Box>
+        <Page sx={{ paddingBottom: '0 !important' }}>
+            <Stack gap={2}>
                 {breadcrumbsAndHeader}
-                <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
-                    <Tabs value={selectedTab} onChange={handleSelectTab}>
-                        {[
-                            { label: '1. Overview', value: 0 },
-                            { label: '2. Data', value: 1 },
-                            { label: '3. Processing', value: 2 },
-                            { label: '4. Analysis', value: 3 },
-                            { label: '5. Publications', value: 4 },
-                            ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
-                        ].map((tab) => (
-                            <Tab key={tab.value} value={tab.value} sx={{ color: 'primary.main' }} label={tab.label} />
-                        ))}
-                    </Tabs>
-                </Box>
-            </Box>
-            <Outlet />
-        </Box>
+                <Tabs
+                    tabs={[
+                        { label: '1. Overview', value: 0 },
+                        { label: '2. Data', value: 1 },
+                        { label: '3. Processing', value: 2 },
+                        { label: '4. Publications', value: 4 },
+                        ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
+                    ]}
+                    value={selectedTab}
+                    onChange={handleSelectTab}
+                />
+                <Outlet />
+            </Stack>
+        </Page>
     );
 }
 

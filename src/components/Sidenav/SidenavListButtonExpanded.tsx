@@ -8,7 +8,7 @@ import ButtonThatAcceptsReactRouterDomLink from '../ButtonThatAcceptsReactRouter
 const NAV_ICON_SLOT_WIDTH = 20;
 
 const navButtonSx = {
-    color: 'common.white',
+    color: 'inherit',
     py: 0.75,
     minHeight: 36,
     borderRadius: 1,
@@ -17,13 +17,11 @@ const navButtonSx = {
 } as const;
 
 const disabledNavSx = {
-    color: 'text.secondary',
     cursor: 'default',
     pointerEvents: 'none',
     bgcolor: 'transparent',
     '&:hover': { bgcolor: 'transparent' },
     '&.Mui-disabled': {
-        color: 'text.secondary',
         bgcolor: 'transparent',
     },
 } as const;
@@ -79,8 +77,8 @@ function SidenavListButtonExpanded({
     const mainIsNavLink = !disabled && !!path;
 
     const interactiveSx = selected
-        ? { bgcolor: 'rgba(255,255,255,0.16)' }
-        : { bgcolor: 'transparent', '&:hover': { bgcolor: 'rgba(255,255,255,0.08)' } };
+        ? { bgcolor: 'action.selected' }
+        : { bgcolor: 'transparent', '&:hover': { bgcolor: 'action.hover' } };
 
     const mainLabel = (
         <>

@@ -17,7 +17,9 @@ import ProjectPublications from '@features/ProjectPublications/ProjectPublicatio
 import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import ScrollLock from './components/ScrollLock';
 import AdminPage from './features/Admin/AdminPage';
+import AppOverview from './features/Apps/components/AppOverview';
 import AppPage from './features/Apps/AppPage';
+import AppProcesses from './features/Apps/components/AppProcesses';
 import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
 import Assistant from './features/Assistant/Assistant';
@@ -49,7 +51,9 @@ import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/Pr
 import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
 import PublicDatasets from './features/PublicDatasets/PublicDatasets';
 import ResearchPage from './features/Research/ResearchPage';
+import ResourceOverview from './features/Resources/components/ResourceOverview';
 import ResourcePage from './features/Resources/ResourcePage';
+import ResourceProcesses from './features/Resources/components/ResourceProcesses';
 import ResourceSettings from './features/Resources/ResourceSettings';
 import ResourcesPage from './features/Resources/ResourcesPage';
 import AdminRouteGuard from './guards/AdminRouteGuard';
@@ -73,7 +77,10 @@ function AppRoutes() {
         <Routes>
             <Route path="/" element={<Navigate replace to={`/${homePath}?${searchParams.toString()}`} />} />
             <Route path="/apps" element={<AppsPage />} />
-            <Route path="/apps/:appId" element={<AppPage />} />
+            <Route path="/apps/:appId" element={<AppPage />}>
+                <Route index element={<AppOverview />} />
+                <Route path="processes" element={<AppProcesses />} />
+            </Route>
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
             <Route path="/research" element={<ResearchPage />} />
             <Route path="/datatypes" element={<DatatypesPage />} />
@@ -109,7 +116,10 @@ function AppRoutes() {
                         <ResourcePage />
                     </AuthRouteGuard>
                 }
-            />
+            >
+                <Route index element={<ResourceOverview />} />
+                <Route path="processes" element={<ResourceProcesses />} />
+            </Route>
             <Route path="/public-datasets" element={<PublicDatasets />} />
             <Route path="/public-datasets/library" element={<CollectionsSearchPage />} />
             <Route path="/public-datasets/library/:collectionId" element={<CollectionPage />}>
@@ -142,16 +152,6 @@ function AppRoutes() {
             />
             <Route
                 path="/admin"
-                element={
-                    <AuthRouteGuard>
-                        <AdminRouteGuard>
-                            <AdminPage />
-                        </AdminRouteGuard>
-                    </AuthRouteGuard>
-                }
-            />
-            <Route
-                path="/mui"
                 element={
                     <AuthRouteGuard>
                         <AdminRouteGuard>
@@ -349,14 +349,7 @@ function AppRoutes() {
                     />,
                 ]}
             />
-            <Route
-                path="/notallowed"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <ErrorPageNotAllowed />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/notallowed" element={<ErrorPageNotAllowed />} />
             <Route
                 path="/publications/:publicationId/edit"
                 element={
@@ -372,22 +365,8 @@ function AppRoutes() {
                 path="/pub-view/:publicationId/:groupRef/:visualizationIndex"
                 element={<PublicationVisualizationRoute />}
             />
-            <Route
-                path="/notfound"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <ErrorPageNotFound />
-                    </ChakraProvider>
-                }
-            />
-            <Route
-                path="*"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <ErrorPageNotFound />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/notfound" element={<ErrorPageNotFound />} />
+            <Route path="*" element={<ErrorPageNotFound />} />
         </Routes>
     );
 }

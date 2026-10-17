@@ -1,5 +1,5 @@
 import { Box, useToast } from '@chakra-ui/react';
-import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
+import { IAutocompleteBaseOption } from '@components/AutocompleteChakra/AutocompleteChakra.types';
 import AutocompleteSelectUsers from '@/components/AutocompleteChakra/AutocompleteSelectUsersChakra';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { useQuery } from '@tanstack/react-query';

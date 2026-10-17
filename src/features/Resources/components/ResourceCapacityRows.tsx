@@ -41,15 +41,15 @@ export default function ResourceCapacityRows({ resource }: { resource: IResource
     return (
         <>
             <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>Maximum capacity</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>Maximum capacity</TableCell>
                 <TableCell>{hasMaximum ? `${maximum.toLocaleString()} vCPUs` : unavailable}</TableCell>
             </TableRow>
             <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>Default per job</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>Default per job</TableCell>
                 <TableCell>{hasPerJob ? `${perJob.toLocaleString()} vCPUs` : 'Not configured'}</TableCell>
             </TableRow>
             <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>Estimated concurrent jobs</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>Estimated concurrent jobs</TableCell>
                 <TableCell>
                     {hasMaximum && hasPerJob ? Math.floor(maximum / perJob).toLocaleString() : unavailable}
                     <Typography variant="caption" color="text.secondary" display="block">

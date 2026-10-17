@@ -1,6 +1,6 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+import { EditFormField } from '@/components/Layout/EditFormField';
+import EditFormSection from '@/components/Layout/EditFormSection';
 import useDeleteProjectById from '@/hooks/useDeleteProjectById';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
 import { Avatar, Box, Button, Stack, TextField, Typography } from '@mui/material';

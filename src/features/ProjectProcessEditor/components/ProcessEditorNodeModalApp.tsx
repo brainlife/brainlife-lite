@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import ExpandableText from '@/components/ExpandableText';
 import Product from '@/components/Product';
 import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';

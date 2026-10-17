@@ -29,10 +29,7 @@ const swatches = [
     'action.disabledBackground',
     'nav',
     'surfaceMuted',
-    'section.projects',
-    'section.apps',
-    'section.resources',
-    'section.datatypes',
+    'surfaceMutedHover',
 ] as const;
 
 function Swatch({ token }: { token: string }) {

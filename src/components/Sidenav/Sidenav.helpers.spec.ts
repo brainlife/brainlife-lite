@@ -37,6 +37,11 @@ const myDatatypesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchScope: 'mine',
 };
 
+const publicDatatypesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
+    matchPath: '/datatypes',
+    matchScope: 'public',
+};
+
 const dashboardItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchPath: '/dashboard',
 };
@@ -222,6 +227,77 @@ describe('isSelected', () => {
         });
     });
 
+    describe('datatype detail page', () => {
+        it('highlights public datatypes on a public datatype detail page', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: false },
+            };
+
+            expect(isSelected(publicDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(
+                true
+            );
+            expect(isSelected(myDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(false);
+        });
+
+        it('highlights my datatypes when the user administers the datatype', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: true },
+            };
+
+            expect(isSelected(myDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(true);
+            expect(isSelected(publicDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+        });
+
+        it('highlights my datatypes on a datatype settings page', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: true },
+            };
+
+            expect(
+                isSelected(myDatatypesItem, '/datatypes/datatype-1/settings', new URLSearchParams(), navContext)
+            ).toBe(true);
+            expect(
+                isSelected(publicDatatypesItem, '/datatypes/datatype-1/settings', new URLSearchParams(), navContext)
+            ).toBe(false);
+        });
+
+        it('ignores scope query param', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: true },
+            };
+
+            expect(
+                isSelected(myDatatypesItem, '/datatypes/datatype-1', new URLSearchParams('scope=public'), navContext)
+            ).toBe(true);
+            expect(
+                isSelected(
+                    publicDatatypesItem,
+                    '/datatypes/datatype-1',
+                    new URLSearchParams('scope=public'),
+                    navContext
+                )
+            ).toBe(false);
+        });
+
+        it('does not highlight while datatype context is loading', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: null },
+            };
+
+            expect(isSelected(publicDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+            expect(isSelected(myDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(false);
+        });
+    });
+
     describe('scoped list pages', () => {
         it('matches by pathname and scope query param', () => {
             expect(isSelected(myProjectsItem, '/projects', new URLSearchParams('scope=mine'), listContext)).toBe(true);
@@ -236,6 +312,10 @@ describe('isSelected', () => {
             ).toBe(true);
             expect(isSelected(myAppsItem, '/apps', new URLSearchParams('scope=mine'), listContext)).toBe(true);
             expect(isSelected(publicAppsItem, '/apps', new URLSearchParams('scope=public'), listContext)).toBe(true);
+            expect(isSelected(myDatatypesItem, '/datatypes', new URLSearchParams('scope=mine'), listContext)).toBe(true);
+            expect(
+                isSelected(publicDatatypesItem, '/datatypes', new URLSearchParams('scope=public'), listContext)
+            ).toBe(true);
         });
 
         it('does not match when scope query param differs', () => {

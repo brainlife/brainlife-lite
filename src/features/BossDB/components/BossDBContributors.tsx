@@ -1,4 +1,4 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { IBossDBMetadataContributor } from '@/models/BossDB.model';
 import { Box, Chip, Link, Stack, Typography } from '@mui/material';
 
@@ -72,7 +72,7 @@ function BossDBContributors({
     if (people.length === 0) return null;
 
     return (
-        <PageSection title="Contributors" accent="datatypes">
+        <PageSection title="Contributors">
             <Stack spacing={1.75}>
                 {people.map((contributor, index) => (
                     <BossDBContributorItem key={`${contributor.Name}-${index}`} contributor={contributor} />

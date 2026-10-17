@@ -21,8 +21,6 @@ export type DatatypeEditApi = {
     addTag: () => void;
     updateTag: (index: number, updates: Partial<DatatypeTagDraft>) => void;
     removeTag: (index: number) => void;
-    addAdmin: (userSub: string) => void;
-    removeAdmin: (userSub: string) => void;
     setVisualizerSelected: (uiId: string, selected: boolean) => void;
     addSamples: (datasetIds: string[]) => void;
     removeSample: (datasetId: string) => void;
@@ -113,21 +111,6 @@ function useDatatypeEdit(datatype: IDataType | undefined): DatatypeEditApi | nul
         );
     }, []);
 
-    const addAdmin = useCallback((userSub: string) => {
-        setDraft((current) => {
-            if (!current || current.admins.includes(userSub)) return current;
-            return { ...current, admins: [...current.admins, userSub] };
-        });
-        setIsDirty(true);
-    }, []);
-
-    const removeAdmin = useCallback((userSub: string) => {
-        setIsDirty(true);
-        setDraft((current) =>
-            current ? { ...current, admins: current.admins.filter((adminId) => adminId !== userSub) } : current
-        );
-    }, []);
-
     const setVisualizerSelected = useCallback((uiId: string, selected: boolean) => {
         setIsDirty(true);
         setDraft((current) => {
@@ -199,8 +182,6 @@ function useDatatypeEdit(datatype: IDataType | undefined): DatatypeEditApi | nul
         addTag,
         updateTag,
         removeTag,
-        addAdmin,
-        removeAdmin,
         setVisualizerSelected,
         addSamples,
         removeSample,

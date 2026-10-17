@@ -15,39 +15,38 @@ declare module '@mui/material/styles' {
     interface Palette {
         nav: string;
         surfaceMuted: string;
-        section: {
-            projects: string;
-            apps: string;
-            resources: string;
-            datatypes: string;
-        };
+        surfaceMutedHover: string;
     }
 
     interface PaletteOptions {
         nav?: string;
         surfaceMuted?: string;
-        section?: {
-            projects?: string;
-            apps?: string;
-            resources?: string;
-            datatypes?: string;
-        };
+        surfaceMutedHover?: string;
     }
 }
-
-const PRIMARY_MAIN = '#2d3748';
 
 const sharedTypography = {
     fontFamily: appFontFamily,
     monospace: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+    h1: { fontSize: '1.25rem', fontWeight: 300 },
+    h2: { fontSize: '1.2rem', fontWeight: 300 },
+    h3: { fontSize: '1.15rem', fontWeight: 300 },
+    h4: { fontSize: '1.1rem', fontWeight: 300 },
+    h5: { fontSize: '1.05rem', fontWeight: 300 },
+    h6: { fontSize: '1rem', fontWeight: 300 },
     subtitle1: { fontWeight: 300 },
     subtitle2: { fontWeight: 300 },
-    body1: { fontWeight: 300 },
-    body2: { fontWeight: 300 },
+    body1: { fontWeight: 300, fontSize: '0.875rem' },
+    body2: { fontWeight: 300, fontSize: '0.8rem' },
     button: { fontWeight: 300 },
-    caption: { fontWeight: 300 },
+    caption: { fontWeight: 300, fontSize: '0.75rem' },
     overline: { fontWeight: 300 },
 } as const;
+
+const sharedPalette = {
+    surfaceMuted: { dark: '#2a3140', light: grey[50] },
+    surfaceMutedHover: { dark: '#3d4a5c', light: grey[200] },
+};
 
 const Theme = createTheme({
     cssVariables: {
@@ -58,11 +57,13 @@ const Theme = createTheme({
         light: {
             palette: {
                 primary: {
-                    main: PRIMARY_MAIN,
+                    main: '#1f4e79',
                     contrastText: '#fff',
                 },
                 secondary: {
-                    main: '#dfeaed',
+                    main: '#7a5433',
+                    light: '#c9a36a',
+                    contrastText: '#fff',
                 },
                 warning: {
                     main: '#caa913',
@@ -73,26 +74,27 @@ const Theme = createTheme({
                 text: {
                     primary: '#2D3748',
                     secondary: '#718096',
+                    disabled: '#A0AEC0',
                 },
-                nav: PRIMARY_MAIN,
-                surfaceMuted: grey[50],
+                nav: grey[50],
+                surfaceMuted: sharedPalette.surfaceMuted.light,
+                surfaceMutedHover: sharedPalette.surfaceMutedHover.light,
+                action: {
+                    hover: sharedPalette.surfaceMutedHover.light,
+                },
                 ...colors,
-                section: {
-                    projects: '#3a6f7c',
-                    apps: '#486c98',
-                    resources: '#5c8a6c',
-                    datatypes: '#5c4f6e',
-                },
             },
         },
         dark: {
             palette: {
                 primary: {
-                    main: '#d6dee8',
-                    contrastText: '#1a202c',
+                    main: '#96c4f5',
+                    contrastText: '#122033',
                 },
                 secondary: {
-                    main: '#3a4a52',
+                    main: '#f3e6d6',
+                    light: '#f3e6d6',
+                    contrastText: '#3f342c',
                 },
                 warning: {
                     main: '#e2c14a',
@@ -104,17 +106,16 @@ const Theme = createTheme({
                 text: {
                     primary: '#e8edf2',
                     secondary: '#a8b3c2',
+                    disabled: '#6e7a8a',
                 },
                 divider: 'rgba(255, 255, 255, 0.12)',
-                nav: '#12161c',
-                surfaceMuted: '#2a3140',
-                ...colors,
-                section: {
-                    projects: '#7eb4c0',
-                    apps: '#8aafd4',
-                    resources: '#8fbfa0',
-                    datatypes: '#b5a4c8',
+                nav: '#2a3140',
+                surfaceMuted: sharedPalette.surfaceMuted.dark,
+                surfaceMutedHover: sharedPalette.surfaceMutedHover.dark,
+                action: {
+                    hover: sharedPalette.surfaceMutedHover.dark,
                 },
+                ...colors,
             },
         },
     },
@@ -125,6 +126,250 @@ const Theme = createTheme({
                     borderRadius: 18,
                 },
             },
+        },
+        MuiButton: {
+            styleOverrides: {
+                iconSizeSmall: {
+                    '& > *:nth-of-type(1)': {
+                        fontSize: sharedTypography.body2.fontSize,
+                    },
+                },
+                iconSizeMedium: {
+                    '& > *:nth-of-type(1)': {
+                        fontSize: sharedTypography.body1.fontSize,
+                    },
+                },
+                iconSizeLarge: {
+                    '& > *:nth-of-type(1)': {
+                        fontSize: sharedTypography.h5.fontSize,
+                    },
+                },
+            },
+            variants: [
+                {
+                    props: { size: 'small' },
+                    style: {
+                        fontSize: sharedTypography.body2.fontSize,
+                        lineHeight: 1.6,
+                        minWidth: 48,
+                    },
+                },
+                {
+                    props: { size: 'small', variant: 'text' },
+                    style: { padding: '2px 4px' },
+                },
+                {
+                    props: { size: 'small', variant: 'outlined' },
+                    style: { padding: '1px 7px' },
+                },
+                {
+                    props: { size: 'small', variant: 'contained' },
+                    style: { padding: '2px 8px' },
+                },
+                {
+                    props: { size: 'medium' },
+                    style: {
+                        fontSize: sharedTypography.body1.fontSize,
+                        lineHeight: 1.6,
+                        minWidth: 56,
+                    },
+                },
+                {
+                    props: { size: 'medium', variant: 'text' },
+                    style: { padding: '4px 7px' },
+                },
+                {
+                    props: { size: 'medium', variant: 'outlined' },
+                    style: { padding: '3px 13px' },
+                },
+                {
+                    props: { size: 'medium', variant: 'contained' },
+                    style: { padding: '4px 14px' },
+                },
+                {
+                    props: { size: 'large' },
+                    style: {
+                        fontSize: sharedTypography.body1.fontSize,
+                        lineHeight: 1.6,
+                        minWidth: 64,
+                    },
+                },
+                {
+                    props: { size: 'large', variant: 'text' },
+                    style: { padding: '6px 10px' },
+                },
+                {
+                    props: { size: 'large', variant: 'outlined' },
+                    style: { padding: '5px 19px' },
+                },
+                {
+                    props: { size: 'large', variant: 'contained' },
+                    style: { padding: '6px 20px' },
+                },
+            ],
+        },
+        MuiIconButton: {
+            variants: [
+                {
+                    props: { size: 'small' },
+                    style: {
+                        padding: 4,
+                        fontSize: sharedTypography.body2.fontSize,
+                    },
+                },
+            ],
+        },
+        MuiInputBase: {
+            variants: [
+                {
+                    props: { size: 'small' },
+                    style: { fontSize: sharedTypography.body2.fontSize },
+                },
+            ],
+        },
+        MuiOutlinedInput: {
+            variants: [
+                {
+                    props: ({ ownerState }) => ownerState.size === 'small' && !ownerState.multiline,
+                    style: {
+                        '& .MuiOutlinedInput-input': {
+                            paddingTop: 6,
+                            paddingBottom: 6,
+                        },
+                    },
+                },
+                {
+                    props: { size: 'small', multiline: true },
+                    style: {
+                        paddingTop: 6,
+                        paddingBottom: 6,
+                    },
+                },
+            ],
+        },
+        MuiFilledInput: {
+            variants: [
+                {
+                    props: ({ ownerState }) =>
+                        ownerState.size === 'small' && ownerState.multiline !== true && ownerState.hiddenLabel !== true,
+                    style: {
+                        '& .MuiFilledInput-input': {
+                            paddingTop: 18,
+                            paddingBottom: 4,
+                        },
+                    },
+                },
+                {
+                    props: ({ ownerState }) =>
+                        ownerState.size === 'small' && ownerState.multiline === true && ownerState.hiddenLabel !== true,
+                    style: {
+                        paddingTop: 18,
+                        paddingBottom: 4,
+                    },
+                },
+            ],
+        },
+        MuiInputLabel: {
+            variants: [
+                {
+                    props: { size: 'small' },
+                    style: { fontSize: sharedTypography.body2.fontSize },
+                },
+                {
+                    props: ({ ownerState }) =>
+                        ownerState.size === 'small' && ownerState.variant === 'outlined' && !ownerState.shrink,
+                    style: { transform: 'translate(14px, 7px) scale(1)' },
+                },
+                {
+                    props: ({ ownerState }) =>
+                        ownerState.size === 'small' && ownerState.variant === 'filled' && !ownerState.shrink,
+                    style: { transform: 'translate(12px, 10px) scale(1)' },
+                },
+                {
+                    props: ({ ownerState }) =>
+                        ownerState.size === 'small' && ownerState.variant === 'standard' && !ownerState.shrink,
+                    style: { transform: 'translate(0, 15px) scale(1)' },
+                },
+            ],
+        },
+        MuiSelect: {
+            styleOverrides: {
+                icon: ({ ownerState }) => ({
+                    ...(ownerState.size === 'small' && { fontSize: sharedTypography.body2.fontSize }),
+                }),
+            },
+        },
+        MuiChip: {
+            variants: [
+                {
+                    props: { size: 'small' },
+                    style: {
+                        height: 20,
+                        fontSize: sharedTypography.caption.fontSize,
+                        '& .MuiChip-icon': {
+                            fontSize: 14,
+                            marginLeft: 4,
+                        },
+                        '& .MuiChip-deleteIcon': {
+                            fontSize: 12,
+                            marginLeft: 0,
+                        },
+                        '& .MuiChip-avatar': {
+                            width: 14,
+                            height: 14,
+                            fontSize: sharedTypography.caption.fontSize,
+                        },
+                        '& .MuiChip-label': {
+                            paddingLeft: 8,
+                            paddingRight: 6,
+                        },
+                    },
+                },
+                {
+                    props: { size: 'medium' },
+                    style: {
+                        '& .MuiChip-icon': {
+                            marginLeft: 8,
+                        },
+                    },
+                },
+            ],
+        },
+        MuiMenu: {
+            styleOverrides: {
+                paper: {
+                    '&.MuiPaper-rounded': {
+                        borderRadius: 0,
+                    },
+                },
+            },
+        },
+        MuiAutocomplete: {
+            styleOverrides: {
+                paper: {
+                    '&.MuiPaper-rounded': {
+                        borderRadius: 0,
+                    },
+                },
+            },
+            variants: [
+                {
+                    props: { size: 'small' },
+                    style: {
+                        '& .MuiOutlinedInput-root.MuiInputBase-sizeSmall': {
+                            paddingTop: 3,
+                            paddingBottom: 3,
+                            '& .MuiAutocomplete-input': {
+                                paddingTop: 3,
+                                paddingBottom: 3,
+                            },
+                        },
+                        '& .MuiFilledInput-root.MuiInputBase-sizeSmall': {
+                            paddingTop: 16,
+                        },
+                    },
+                },
+            ],
         },
     },
 });

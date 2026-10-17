@@ -1,4 +1,5 @@
-import { List, ListItem, ListItemAvatar, ListItemText, Skeleton, Stack, Typography } from '@mui/material';
+import ExpandableText from '@/components/ExpandableText';
+import { Box, List, ListItem, Skeleton, Stack, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
@@ -7,7 +8,7 @@ export type ProjectOverviewCitationListItem = {
     name: string;
     href?: string;
     avatar: ReactNode;
-    desc?: ReactNode;
+    desc?: string;
     copyAction: ReactNode;
 };
 
@@ -28,12 +29,12 @@ function ProjectOverviewAccordionItemCitationsList({
 }) {
     return (
         <Stack spacing={1}>
-            <Typography variant="subtitle2" color="text.secondary">
+            <Typography variant="body2" color="text.secondary">
                 {title}
             </Typography>
 
             {isLoading ? (
-                <Skeleton variant="rounded" height={72} />
+                <Skeleton variant="rounded" height={48} />
             ) : isError ? (
                 <Typography variant="body2" color="error">
                     {errorLabel}
@@ -43,54 +44,51 @@ function ProjectOverviewAccordionItemCitationsList({
                     {emptyLabel}
                 </Typography>
             ) : (
-                <List
-                    disablePadding
-                    dense
-                    sx={{
-                        maxHeight: 300,
-                        overflow: 'auto',
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        borderRadius: 1,
-                    }}
-                >
-                    {items.map((item, index) => (
-                        <ListItem
-                            key={item.key}
-                            alignItems="flex-start"
-                            divider={index < items.length - 1}
-                            secondaryAction={item.copyAction}
-                            sx={{ pr: 7 }}
-                        >
-                            <ListItemAvatar sx={{ minWidth: 48, mt: 0 }}>{item.avatar}</ListItemAvatar>
-                            <ListItemText
-                                primary={
-                                    item.href ? (
+                <List disablePadding sx={{ maxHeight: 300, overflow: 'auto' }} className="sleek-scrollbar">
+                    {items.map((item) => (
+                        <Box key={item.key} sx={{ pb: 0.5, pr: 0.5 }}>
+                            <ListItem
+                                disableGutters
+                                sx={{
+                                    bgcolor: 'surfaceMuted',
+                                    borderRadius: 1,
+                                    alignItems: 'flex-start',
+                                    gap: 1,
+                                    px: 1,
+                                    py: 0.75,
+                                }}
+                            >
+                                <Box sx={{ flexShrink: 0, display: 'flex' }}>{item.avatar}</Box>
+                                <Box sx={{ minWidth: 0, flex: 1 }}>
+                                    {item.href ? (
                                         <Typography
                                             component={RouterLink}
                                             to={item.href}
                                             variant="body2"
-                                            fontWeight={600}
-                                            color="text.primary"
-                                            sx={{ textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+                                            color="primary.main"
+                                            sx={{
+                                                display: 'block',
+                                                textDecoration: 'none',
+                                                wordBreak: 'break-word',
+                                                '&:hover': { textDecoration: 'underline' },
+                                            }}
                                         >
                                             {item.name}
                                         </Typography>
                                     ) : (
-                                        <Typography variant="body2" fontWeight={600}>
+                                        <Typography variant="body2" color="primary.main" sx={{ wordBreak: 'break-word' }}>
                                             {item.name}
                                         </Typography>
-                                    )
-                                }
-                                secondary={item.desc}
-                                slotProps={{
-                                    secondary: {
-                                        component: 'div',
-                                        sx: { mt: 0.5 },
-                                    },
-                                }}
-                            />
-                        </ListItem>
+                                    )}
+                                    {item.desc ? (
+                                        <ExpandableText variant="caption" color="text.secondary">
+                                            {item.desc}
+                                        </ExpandableText>
+                                    ) : null}
+                                </Box>
+                                <Box sx={{ flexShrink: 0 }}>{item.copyAction}</Box>
+                            </ListItem>
+                        </Box>
                     ))}
                 </List>
             )}

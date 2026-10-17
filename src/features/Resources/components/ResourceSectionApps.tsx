@@ -1,5 +1,5 @@
 import InputDebounced from '@/components/InputDebounced';
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { IResource } from '@/models/Resource.model';
 import {
     Avatar,
@@ -27,11 +27,9 @@ function ResourceAppListItem({ service }: { service: ResourceService }) {
         <ListItem
             disablePadding
             sx={{
-                border: '1px solid',
-                borderColor: 'divider',
+                bgcolor: 'surfaceMuted',
                 borderRadius: 1,
                 overflow: 'hidden',
-                '&:hover': { borderColor: 'section.resources' },
             }}
         >
             <ListItemButton
@@ -40,20 +38,24 @@ function ResourceAppListItem({ service }: { service: ResourceService }) {
                 target={githubUrl ? '_blank' : undefined}
                 rel={githubUrl ? 'noopener noreferrer' : undefined}
                 disabled={!githubUrl}
-                sx={{ py: 1, px: 1.5 }}
+                sx={{ py: 1, px: 1, minHeight: 0 }}
             >
-                <ListItemIcon sx={{ minWidth: 44, display: { xs: 'none', xl: 'block' } }}>
+                <ListItemIcon sx={{ minWidth: 28, display: { xs: 'none', xl: 'block' } }}>
                     <Avatar
                         variant="rounded"
-                        sx={{ width: 24, height: 24, bgcolor: 'secondary.light', color: 'section.resources' }}
+                        sx={[
+                            { width: 20, height: 20, bgcolor: 'secondary.light', color: 'primary.main' },
+                            (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                        ]}
                     >
-                        <Github size={14} />
+                        <Github size={12} />
                     </Avatar>
                 </ListItemIcon>
                 <ListItemText
                     primary={serviceName}
+                    sx={{ my: 0 }}
                     slotProps={{
-                        primary: { variant: 'body2', fontWeight: 600, color: 'section.resources', noWrap: true },
+                        primary: { variant: 'body2', color: 'primary.main', noWrap: true },
                     }}
                 />
                 {service.score !== undefined && (
@@ -61,15 +63,14 @@ function ResourceAppListItem({ service }: { service: ResourceService }) {
                         size="small"
                         label={
                             <>
-                                <Box component="span" sx={{ display: { xs: 'none', xl: 'inline' } }}>
+                                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
                                     Priority {service.score}
                                 </Box>
-                                <Box component="span" sx={{ display: { xs: 'inline', xl: 'none' } }}>
+                                <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
                                     {service.score}
                                 </Box>
                             </>
                         }
-                        variant="outlined"
                         sx={{ borderRadius: '4px', mr: 0.5 }}
                     />
                 )}
@@ -119,7 +120,7 @@ function ResourceSectionApps({ resource }: { resource: IResource }) {
 
     if (services.length === 0) {
         return (
-            <PageSection title="Apps" accent="resources">
+            <PageSection title="Apps">
                 <Typography variant="body2" color="text.secondary">
                     No apps are enabled on this resource.
                 </Typography>
@@ -128,12 +129,13 @@ function ResourceSectionApps({ resource }: { resource: IResource }) {
     }
 
     return (
-        <PageSection title={`Apps (${services.length})`} accent="resources">
+        <PageSection title={`Apps (${services.length})`}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                 Apps enabled to run on this resource.
             </Typography>
             <InputDebounced
                 fullWidth
+                size="small"
                 debounceMs={250}
                 value={searchTerm}
                 onDebouncedChange={setSearchTerm}
@@ -158,9 +160,9 @@ function ResourceSectionApps({ resource }: { resource: IResource }) {
                     No matching apps.
                 </Typography>
             ) : (
-                <List disablePadding sx={{ maxHeight: 600, overflow: 'auto' }} className="sleek-scrollbar">
+                <List disablePadding sx={{ maxHeight: 300, overflow: 'auto' }} className="sleek-scrollbar">
                     {filteredServices.map((service) => (
-                        <Box key={service.name ?? ''} sx={{ pb: 1, pr: 1 }}>
+                        <Box key={service.name ?? ''} sx={{ pb: 0.5 }}>
                             <ResourceAppListItem service={service} />
                         </Box>
                     ))}

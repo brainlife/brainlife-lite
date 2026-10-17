@@ -1,5 +1,5 @@
 import Markdown from '@/components/Markdown/Markdown';
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { IProject } from '@/models/Project.model';
 import { Box, FormControl, MenuItem, Select, Typography } from '@mui/material';
 
@@ -26,14 +26,14 @@ function ProjectSectionDataAgreements({ project }: { project: IProject }) {
     const selectedAgreement = agreementOptions.find((option) => option.key === activeKey);
 
     return (
-        <PageSection title="Data Agreements" accent="projects">
+        <PageSection title="Data Agreements">
             {agreementOptions.length === 0 ? (
                 <Typography variant="body2" color="text.secondary">
                     No data agreements
                 </Typography>
             ) : (
                 <Box>
-                    <FormControl fullWidth size="small" sx={{ mb: 2 }}>
+                    <FormControl fullWidth size="small" sx={{ mb: 1 }}>
                         <Select value={activeKey} onChange={(event) => setSelectedKey(event.target.value)} displayEmpty>
                             {agreementOptions.map((option) => (
                                 <MenuItem key={option.key} value={option.key}>
@@ -48,11 +48,9 @@ function ProjectSectionDataAgreements({ project }: { project: IProject }) {
                             sx={{
                                 maxHeight: 280,
                                 overflow: 'auto',
-                                pr: 1,
-                                border: '1px solid',
-                                borderColor: 'divider',
-                                borderRadius: 1,
-                                p: 1.5,
+                                bgcolor: 'surfaceMuted',
+                                borderRadius: 2,
+                                p: 1,
                             }}
                             className="sleek-scrollbar"
                         >

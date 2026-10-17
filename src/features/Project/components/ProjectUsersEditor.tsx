@@ -1,8 +1,10 @@
-import AutocompleteSelectUsersFromServer from '@/components/AutocompleteSelectUsersFromServer';
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import { Box, IconButton } from '@mui/material';
-import { X } from 'lucide-react';
+import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
+import UsersSelector from '@/components/selectors/UsersSelector';
+import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import { Box } from '@mui/material';
 import { ProjectUserRole } from '../hooks/useProjectEdit';
+
+const emptySelectedUsers: IBrainlifeLiteProfile[] = [];
 
 function ProjectUsersEditor({
     role,
@@ -37,43 +39,22 @@ function ProjectUsersEditor({
                         bgcolor: '#fafbfd',
                     }}
                 >
-                    {userIds.map((userId) => (
-                        <Box
-                            key={userId}
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                minWidth: 0,
-                                maxWidth: '100%',
-                                gap: 0.6,
-                                px: 0.9,
-                                py: 0.45,
-                                borderRadius: 999,
-                                bgcolor: 'background.paper',
-                                border: '1px solid',
-                                borderColor: '#e3e8ef',
-                                overflow: 'hidden',
-                            }}
-                        >
-                            <AvatarProfileProjectUser userId={userId} displayName="default" variant="dense" />
-                            <IconButton
-                                size="small"
-                                sx={{ color: 'text.secondary', flexShrink: 0 }}
-                                onClick={() => onRemoveUser(userId)}
-                                aria-label={`remove ${role}`}
-                            >
-                                <X size={14} />
-                            </IconButton>
-                        </Box>
-                    ))}
+                    <AvatarProfileList
+                        userIds={userIds}
+                        variant="dense"
+                        displayName="default"
+                        onDeleteUser={onRemoveUser}
+                    />
                 </Box>
             )}
             <Box sx={{ width: '100%' }}>
-                <AutocompleteSelectUsersFromServer
+                <UsersSelector
                     size="medium"
                     placeholder={placeholderByRole[role]}
-                    onSelectUser={(user) => {
-                        if (user.sub) onAddUser(user.sub.toString());
+                    selectedUsers={emptySelectedUsers}
+                    onSelectedUsersChange={(users) => {
+                        const addedUser = users[0];
+                        if (addedUser?.sub) onAddUser(addedUser.sub.toString());
                     }}
                 />
             </Box>

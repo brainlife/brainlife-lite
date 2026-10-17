@@ -1,4 +1,4 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import SelectGithubBranch from '@/components/SelectGithubBranch';
 import SelectPreferredResource from '@/components/SelectPreferredResource';
 import { IApp, IAppConfig } from '@/models/App.model';

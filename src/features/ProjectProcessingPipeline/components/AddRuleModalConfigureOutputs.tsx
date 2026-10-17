@@ -1,5 +1,5 @@
 import DatatypeNext from '@/components/DatatypeNext';
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import SelectProjectAnnotationsAutocomplete from '@/components/SelectProjectAnnotationsAutocomplete';
 import { IApp, IDataType } from '@/models/App.model';
 import { Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material';

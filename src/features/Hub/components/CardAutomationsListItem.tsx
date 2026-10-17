@@ -3,6 +3,8 @@ import { Link as RouterLink } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { buildPipelinePath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import { IAutomationRuleStatus } from '@/features/Hub/hooks/useAutomationStatus';
+import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { ETaskStatus } from '@/models/Instance.model';
 import { PieChart } from '@mui/x-charts/PieChart';
 import { useMemo } from 'react';
 
@@ -16,26 +18,25 @@ function RulePieChart({ status }: { status: IAutomationRuleStatus }) {
             color: string;
         }[] = [];
 
-        if (counts.archived) {
-            pieData.push({ id: 'archived', value: counts.archived, label: 'Archived', color: '#4caf50' });
-        }
-        if (counts.failed) {
-            pieData.push({ id: 'failed', value: counts.failed, label: 'Failed', color: '#f44336' });
-        }
-        if (counts.running) {
-            pieData.push({ id: 'running', value: counts.running, label: 'Running', color: '#2196f3' });
-        }
-        if (counts.finished) {
-            pieData.push({ id: 'finished', value: counts.finished, label: 'Finished', color: '#4caf50' });
-        }
-        if (counts.requested) {
-            pieData.push({ id: 'requested', value: counts.requested, label: 'Requested', color: '#ff9800' });
-        }
-        if (counts.waiting) {
-            pieData.push({ id: 'waiting', value: counts.waiting, label: 'Waiting', color: '#9e9e9e' });
-        }
-        if (counts.stopped) {
-            pieData.push({ id: 'stopped', value: counts.stopped, label: 'Stopped', color: '#757575' });
+        const slices: { id: string; label: string; value?: number; status?: ETaskStatus }[] = [
+            { id: 'archived', label: 'Archived', value: counts.archived },
+            { id: 'failed', label: 'Failed', value: counts.failed, status: ETaskStatus.FAILED },
+            { id: 'running', label: 'Running', value: counts.running, status: ETaskStatus.RUNNING },
+            { id: 'finished', label: 'Finished', value: counts.finished, status: ETaskStatus.FINISHED },
+            { id: 'requested', label: 'Requested', value: counts.requested, status: ETaskStatus.REQUESTED },
+            { id: 'waiting', label: 'Waiting', value: counts.waiting, status: ETaskStatus.WAITING },
+            { id: 'stopped', label: 'Stopped', value: counts.stopped, status: ETaskStatus.STOPPED },
+        ];
+
+        for (const slice of slices) {
+            if (!slice.value) continue;
+            const palette = slice.status ? getMuiPaletteColorForTaskStatus(slice.status) : 'success';
+            pieData.push({
+                id: slice.id,
+                value: slice.value,
+                label: slice.label,
+                color: `var(--mui-palette-${palette}-main)`,
+            });
         }
 
         if (pieData.length === 0) return [];
@@ -69,6 +70,51 @@ function RulePieChart({ status }: { status: IAutomationRuleStatus }) {
                 },
             ]}
         />
+    );
+}
+
+function AutomationRuleRow({ status, nested = false }: { status: IAutomationRuleStatus; nested?: boolean }) {
+    return (
+        <Box
+            sx={{
+                mb: nested ? 0 : 1,
+                px: 2,
+                py: 1,
+                display: 'flex',
+                alignItems: 'center',
+                bgcolor: nested ? 'background.paper' : 'surfaceMuted',
+                borderRadius: 1,
+            }}
+        >
+            <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+                <Link
+                    component={RouterLink}
+                    to={buildPipelinePath(status.projectId || '', { ruleId: status.ruleId || '' })}
+                    underline="hover"
+                    variant="body2"
+                    className="line-clamp-1"
+                >
+                    {status.name}
+                </Link>
+                <Link
+                    component={RouterLink}
+                    to={`/projects/${status.projectId}`}
+                    underline="hover"
+                    color="text.secondary"
+                    variant="caption"
+                    sx={{ fontSize: '12px' }}
+                    className="line-clamp-1"
+                >
+                    {status.projectName}
+                </Link>
+                <Typography variant="caption">
+                    Updated: {status.lastUpdated ? new Date(status.lastUpdated).toLocaleDateString() : ''}
+                </Typography>
+            </Box>
+            <Box sx={{ ml: 2, flexShrink: 0 }}>
+                <RulePieChart status={status} />
+            </Box>
+        </Box>
     );
 }
 
@@ -108,7 +154,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                         }}
                     >
                         <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                            <Typography variant="body2">
+                            <Typography variant="body2" className="line-clamp-1">
                                 {status.name} ({status.children.length})
                             </Typography>
                             <Link
@@ -118,6 +164,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                                 variant="body2"
                                 color="text.secondary"
                                 sx={{ fontSize: '12px' }}
+                                className="line-clamp-1"
                             >
                                 {status.projectName}
                             </Link>
@@ -132,53 +179,9 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                     </Box>
                 </AccordionSummary>
                 <AccordionDetails sx={{ px: 1.5, pt: 0, pb: 1.5 }}>
-                    <Box
-                        sx={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
-                            gap: 1,
-                        }}
-                    >
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         {status.children.map((rule) => (
-                            <Box
-                                key={rule.ruleId}
-                                component={RouterLink}
-                                to={buildPipelinePath(rule.projectId || '', { ruleId: rule.ruleId || '' })}
-                                sx={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    alignItems: 'stretch',
-                                    gap: 1,
-                                    p: 1.5,
-                                    bgcolor: 'background.paper',
-                                    borderRadius: 1,
-                                    textDecoration: 'none',
-                                    color: 'inherit',
-                                    transition: 'box-shadow 0.15s ease',
-                                    '&:hover': {
-                                        boxShadow: 1,
-                                    },
-                                }}
-                            >
-                                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                                    <RulePieChart status={rule} />
-                                </Box>
-                                <Typography
-                                    variant="caption"
-                                    sx={{
-                                        textAlign: 'left',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        display: '-webkit-box',
-                                        WebkitLineClamp: 2,
-                                        WebkitBoxOrient: 'vertical',
-                                        lineHeight: 1.3,
-                                        wordBreak: 'break-word',
-                                    }}
-                                >
-                                    {rule.name}
-                                </Typography>
-                            </Box>
+                            <AutomationRuleRow key={rule.ruleId} status={rule} nested />
                         ))}
                     </Box>
                 </AccordionDetails>
@@ -186,49 +189,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
         );
     }
 
-    return (
-        <Box
-            key={status.ruleId}
-            sx={{
-                mb: 1,
-                px: 2,
-                py: 1,
-                display: 'flex',
-                alignItems: 'center',
-                bgcolor: 'grey.100',
-                borderRadius: 1,
-            }}
-        >
-            <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
-                <Link
-                    component={RouterLink}
-                    to={buildPipelinePath(status.projectId || '', { ruleId: status.ruleId || '' })}
-                    underline="hover"
-                    variant="body2"
-                    sx={{ cursor: 'pointer' }}
-                    className="line-clamp-1"
-                >
-                    {status.name}
-                </Link>
-                <Link
-                    component={RouterLink}
-                    to={`/projects/${status.projectId}`}
-                    underline="hover"
-                    color="text.secondary"
-                    variant="caption"
-                    sx={{ fontSize: '12px', color: 'grey', cursor: 'pointer' }}
-                >
-                    {status.projectName}
-                </Link>
-                <Typography variant="caption" color="text.secondary">
-                    Updated: {status.lastUpdated ? new Date(status.lastUpdated).toLocaleDateString() : ''}
-                </Typography>
-            </Box>
-            <Box sx={{ ml: 2, flexShrink: 0 }}>
-                <RulePieChart status={status} />
-            </Box>
-        </Box>
-    );
+    return <AutomationRuleRow status={status} />;
 }
 
 export default CardAutomationsListItem;

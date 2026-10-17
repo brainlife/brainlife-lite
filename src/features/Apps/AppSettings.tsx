@@ -1,23 +1,24 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import Page from '@/components/Layout/Page';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/EditForm/EditFormContainer';
-import { editFormPagePaddingSx } from '@/components/EditForm/editFormPage.styles';
-import useEditFormSection from '@/components/EditForm/useEditFormSection';
+import EditFormContainer from '@/components/Layout/EditFormContainer';
+import useEditFormSection from '@/components/Layout/useEditFormSection';
+import Tabs from '@/components/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
 import useAppEdit from '@/features/Apps/hooks/useAppEdit';
 import { appQueries } from '@/hooks/appQueries';
-import { Box, Button, Typography } from '@mui/material';
+import { Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import AppSettingsConfigurations from './components/AppSettingsConfigurations';
 import AppSettingsDetails from './components/AppSettingsDetails';
 import AppSettingsInputs from './components/AppSettingsInputs';
 import AppSettingsLoadingSkeleton from './components/AppSettingsLoadingSkeleton';
-import AppSettingsNav, { AppSettingsNavSection } from './components/AppSettingsNav';
 import AppSettingsOutputs from './components/AppSettingsOutputs';
 
-const VALID_SECTIONS: AppSettingsNavSection[] = ['details', 'configurations', 'inputs', 'outputs'];
+type AppSettingsSection = 'details' | 'configurations' | 'inputs' | 'outputs';
+
+const VALID_SECTIONS: AppSettingsSection[] = ['details', 'configurations', 'inputs', 'outputs'];
 
 function AppSettings() {
     const { appId } = useParams<{ appId: string }>();
@@ -30,64 +31,68 @@ function AppSettings() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Typography color="error" variant="body2">
                     There was an error loading this app.
                 </Typography>
                 <Button component={RouterLink} to={appsListPath} size="small" sx={{ mt: 1 }}>
                     Back to Apps
                 </Button>
-            </Box>
+            </Page>
         );
     }
 
     if (isLoading || !app || !editForm) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <AppSettingsLoadingSkeleton section={activeSection} />
-            </Box>
+            </Page>
         );
     }
 
     if (!app._canedit) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Breadcrumbs
                     breadcrumbs={[
                         { name: 'Apps', path: appsListPath },
                         { name: app.name, path: `/apps/${app._id}` },
                         { name: 'Settings' },
                     ]}
-                    accent="apps"
                     sx={{ mb: 2 }}
                 />
                 <Typography color="error" variant="body2">
                     You do not have permission to edit this app.
                 </Typography>
-            </Box>
+            </Page>
         );
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+        <Page fillViewport sx={{ paddingBottom: '0 !important' }}>
             <Breadcrumbs
                 breadcrumbs={[
                     { name: 'Apps', path: appsListPath },
                     { name: app.name, path: `/apps/${app._id}` },
                     { name: 'Edit' },
                 ]}
-                accent="apps"
                 sx={{ mb: 2 }}
             />
 
             <EditFormContainer
-                nav={
-                    <AppSettingsNav
-                        activeSection={activeSection}
-                        numInputs={editForm.draft.inputs.length}
-                        numOutputs={editForm.draft.outputs.length}
-                        numConfigurations={editForm.draft.configParams.length}
-                        onSectionChange={handleSectionChange}
+                tabs={
+                    <Tabs
+                        tabs={[
+                            { label: 'Details', value: 'details' },
+                            {
+                                label: `Configurations (${editForm.draft.configParams.length})`,
+                                value: 'configurations',
+                            },
+                            { label: `Inputs (${editForm.draft.inputs.length})`, value: 'inputs' },
+                            { label: `Outputs (${editForm.draft.outputs.length})`, value: 'outputs' },
+                        ]}
+                        value={activeSection}
+                        onChange={handleSectionChange}
                     />
                 }
                 onCancel={editForm.handleCancel}
@@ -101,7 +106,7 @@ function AppSettings() {
                 {activeSection === 'inputs' && <AppSettingsInputs editForm={editForm} />}
                 {activeSection === 'outputs' && <AppSettingsOutputs editForm={editForm} />}
             </EditFormContainer>
-        </Box>
+        </Page>
     );
 }
 

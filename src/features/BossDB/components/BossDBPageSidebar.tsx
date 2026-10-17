@@ -1,4 +1,4 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import { IBossDBProject } from '@/models/BossDB.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
@@ -27,7 +27,7 @@ function BossDBPageSidebar({ collection }: { collection: IBossDBProject }) {
 
     return (
         <Stack spacing={4}>
-            <PageSection title="Details" accent="datatypes">
+            <PageSection title="Details">
                 <Stack spacing={2}>
                     {creator?.Name && <InfoRow label="Contact">{creator.Name}</InfoRow>}
                     <InfoRow label="Access">{collection.public ? 'Public' : 'Private'}</InfoRow>
@@ -58,7 +58,7 @@ function BossDBPageSidebar({ collection }: { collection: IBossDBProject }) {
                 </Stack>
             </PageSection>
 
-            <PageSection title="Collections" accent="datatypes">
+            <PageSection title="Collections">
                 {collectionIds.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         No collections found.

@@ -1,4 +1,5 @@
 import DatatypeNext from '@/components/DatatypeNext';
+import Tabs from '@/components/Tabs';
 import FilteredSubjectSessionByInputDisplayTable, {
     getSubjectSessionInclusionStatus,
     getSubjectSessionInputStatus,
@@ -8,7 +9,7 @@ import FilteredSubjectSessionByInputDisplayTable, {
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { IDatasetWithDatatypeAndUIs } from '@/hooks/datasetQueries';
 import { IApp, IDataType } from '@/models/App.model';
-import { Box, FormControl, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, FormControl, Stack, TextField, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from './ResolveAmbiguousCasesInputDatatypeTagFilter';
@@ -146,19 +147,18 @@ function ResolveAmbiguousCasesInput({
                 </Box>
             </Stack>
 
-            <Box sx={{ mt: 4 }}>
-                <ToggleButtonGroup
-                    exclusive
-                    size="small"
-                    value={statusFilter}
-                    onChange={(_event, nextStatus: SubjectSessionInputStatus | null) => {
-                        if (nextStatus !== null) setStatusFilter(nextStatus);
-                    }}
-                    sx={{ mb: 1.5, '& .MuiToggleButton-root': { px: 1.5, textTransform: 'none' } }}
-                >
-                    <ToggleButton value="ambiguous">Ambiguous: {statusCounts.ambiguous}</ToggleButton>
-                    <ToggleButton value="resolved">Resolved: {statusCounts.resolved}</ToggleButton>
-                </ToggleButtonGroup>
+            <Box sx={{ mt: 1 }}>
+                <Box sx={{ mb: 1 }}>
+                    <Tabs
+                        variant="dense"
+                        value={statusFilter}
+                        onChange={setStatusFilter}
+                        tabs={[
+                            { label: `Ambiguous: ${statusCounts.ambiguous}`, value: 'ambiguous' },
+                            { label: `Resolved: ${statusCounts.resolved}`, value: 'resolved' },
+                        ]}
+                    />
+                </Box>
                 <FilteredSubjectSessionByInputDisplayTable
                     projectId={projectId}
                     input={{

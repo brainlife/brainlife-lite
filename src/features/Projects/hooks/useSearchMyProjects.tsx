@@ -1,4 +1,3 @@
-import { getUserLabel } from '@/components/selectors/UserSelector';
 import { useAuth } from '@/contexts/AuthContext';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
 import { appQueries } from '@/hooks/appQueries';
@@ -11,11 +10,18 @@ import {
     projectQueries,
 } from '@/hooks/projectQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
-import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IResource } from '@/models/Resource.model';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import {
+    buildProjectAppFilterOptions,
+    buildProjectDatatypeFilterOptions,
+    extractProjectAppIds,
+    extractProjectDatatypeIds,
+    extractProjectUserIds,
+} from './useSearchMyProjects.helpers';
 
 export type { ProjectAccessFilter, ProjectSortBy, ProjectSortDirection };
 
@@ -40,9 +46,6 @@ export const EMPTY_MY_PROJECTS_FILTERS: IMyProjectsFilters = {
     sortBy: 'update_date',
     sortDirection: 'desc',
 };
-
-const DEFAULT_PAGE_SIZE = 20;
-const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
 
 function buildResourceFilter(resources: IResource[]): UserProjectsListParams['resourceFilter'] {
     if (resources.length === 0) return undefined;
@@ -69,9 +72,7 @@ function buildResourceFilter(resources: IResource[]): UserProjectsListParams['re
 function useSearchMyProjects() {
     const { auth } = useAuth();
     const userSub = auth.payload.sub?.toString();
-    const [filters, setFiltersState] = useState<IMyProjectsFilters>(EMPTY_MY_PROJECTS_FILTERS);
-    const [pageIndex, setPageIndex] = useState(0);
-    const [pageSize, setPageSizeState] = useState(DEFAULT_PAGE_SIZE);
+    const [filters, setFilters] = useState<IMyProjectsFilters>(EMPTY_MY_PROJECTS_FILTERS);
 
     const listParams = useMemo<UserProjectsListParams>(
         () => ({
@@ -79,76 +80,54 @@ function useSearchMyProjects() {
             access: filters.access,
             sortBy: filters.sortBy,
             sortDirection: filters.sortDirection,
-            skip: pageIndex * pageSize,
-            limit: pageSize,
+            skip: 0,
+            limit: 0,
             appIds: filters.apps.map((app) => app._id ?? '').filter(Boolean),
             datatypeIds: filters.datatypes.map((datatype) => datatype._id ?? '').filter(Boolean),
             userIds: filters.users.map((user) => user.sub?.toString() ?? '').filter(Boolean),
             resourceFilter: buildResourceFilter(filters.resources),
         }),
-        [filters, pageIndex, pageSize]
+        [filters]
     );
 
     const { data, isLoading, isFetching, isError } = useQuery(
         projectQueries.list.userProjectsPaginated(userSub, listParams)
     );
-    const { data: datatypesMap, isLoading: isLoadingDatatypes } = useQuery(datatypeQueries.datatypeMap());
+    const { data: referencedUserProjects, isLoading: isLoadingReferencedUsers } = useQuery(
+        projectQueries.list.referencedUserProjects(userSub)
+    );
+    const referencedUserIds = useMemo(
+        () => (referencedUserProjects ? extractProjectUserIds(referencedUserProjects) : []),
+        [referencedUserProjects]
+    );
+    const { data: referencedProjectStats, isLoading: isLoadingProjectStats } = useQuery(
+        projectQueries.list.referencedProjectStats(userSub, listParams)
+    );
+    const appIds = useMemo(
+        () => (referencedProjectStats ? extractProjectAppIds(referencedProjectStats).sort() : []),
+        [referencedProjectStats]
+    );
+    const datatypeIds = useMemo(
+        () => (referencedProjectStats ? extractProjectDatatypeIds(referencedProjectStats).sort() : []),
+        [referencedProjectStats]
+    );
+    const { data: datatypesMap, isLoading: isLoadingDatatypeMap } = useQuery(datatypeQueries.datatypeMap());
     const { data: resourcesData, isLoading: isLoadingResources } = useQuery(resourceQueries.list());
-    const { data: appsData, isLoading: isLoadingApps } = useQuery(appQueries.byIds.ids([], true));
-    const { data: usersData, isLoading: isLoadingUsers } = useQuery(userQueries.byIds.ids([], true));
-
+    const { data: appsData, isLoading: isLoadingAppsById } = useQuery(appQueries.byIds.ids(appIds, false));
     const projects = data?.projects ?? [];
     const count = data?.count ?? 0;
-    const pageCount = count === 0 ? 0 : Math.ceil(count / pageSize);
-
-    useEffect(() => {
-        if (pageCount > 0 && pageIndex > pageCount - 1) {
-            setPageIndex(pageCount - 1);
-        }
-    }, [pageCount, pageIndex]);
 
     const filterOptions = useMemo(
         () => ({
-            apps: [...(appsData?.apps ?? [])].sort((left, right) =>
-                (left.name || left._id || '').localeCompare(right.name || right._id || '', undefined, {
-                    sensitivity: 'base',
-                })
-            ),
-            datatypes: Array.from(datatypesMap?.values() ?? [])
-                .map((entry) => entry.datatype)
-                .filter((datatype): datatype is IDataType => !!datatype?._id)
-                .sort((left, right) =>
-                    (left.name ?? '').localeCompare(right.name ?? '', undefined, { sensitivity: 'base' })
-                ),
-            users: [...(usersData?.profiles ?? [])].sort((left, right) =>
-                getUserLabel(left).localeCompare(getUserLabel(right), undefined, { sensitivity: 'base' })
-            ),
+            apps: buildProjectAppFilterOptions(appIds, appsData?.apps ?? []),
+            datatypes: buildProjectDatatypeFilterOptions(datatypeIds, datatypesMap),
             resources: resourcesData?.resources ?? [],
         }),
-        [appsData?.apps, datatypesMap, usersData?.profiles, resourcesData?.resources]
+        [appIds, appsData?.apps, datatypeIds, datatypesMap, resourcesData?.resources]
     );
 
-    const setFilters = (nextFilters: IMyProjectsFilters) => {
-        setFiltersState(nextFilters);
-        setPageIndex(0);
-    };
-
     const clearFilters = () => {
-        setFiltersState(EMPTY_MY_PROJECTS_FILTERS);
-        setPageIndex(0);
-    };
-
-    const setPage = (nextPageIndex: number) => {
-        if (pageCount === 0) {
-            setPageIndex(0);
-            return;
-        }
-        setPageIndex(Math.min(Math.max(nextPageIndex, 0), pageCount - 1));
-    };
-
-    const setPageSize = (nextPageSize: number) => {
-        setPageSizeState(nextPageSize);
-        setPageIndex(0);
+        setFilters(EMPTY_MY_PROJECTS_FILTERS);
     };
 
     const filtersActive =
@@ -167,20 +146,15 @@ function useSearchMyProjects() {
         projects,
         filteredCount: count,
         totalCount: count,
-        pageIndex,
-        pageSize,
-        pageCount,
-        pageSizeOptions: PAGE_SIZE_OPTIONS,
-        setPage,
-        setPageSize,
         filtersActive,
         isLoading,
         isFetching,
         isError,
-        isLoadingApps,
-        isLoadingDatatypes,
-        isLoadingUsers,
+        isLoadingApps: isLoadingProjectStats || (appIds.length > 0 && isLoadingAppsById),
+        isLoadingDatatypes: isLoadingProjectStats || isLoadingDatatypeMap,
         isLoadingResources,
+        isLoadingReferencedUsers,
+        referencedUserIds,
         hasNoProjects: !isLoading && !isError && !filtersActive && count === 0,
     };
 }

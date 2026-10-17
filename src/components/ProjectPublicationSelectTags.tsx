@@ -1,6 +1,6 @@
 import { publicationQueries } from '@/hooks/publicationQueries';
 import AutocompleteCreatable from '@/components/AutocompleteChakra/AutocompleteCreatableChakra';
-import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
+import { IAutocompleteBaseOption } from '@components/AutocompleteChakra/AutocompleteChakra.types';
 import { useQuery } from '@tanstack/react-query';
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';

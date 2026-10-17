@@ -1,54 +1,34 @@
-import { Box, Paper, Skeleton, Stack } from '@mui/material';
+import { Box, Divider, Paper, Skeleton, Stack } from '@mui/material';
 
-function AppCardSkeleton() {
+function AppRowSkeleton() {
     return (
-        <Paper
-            elevation={0}
-            sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
-                overflow: 'hidden',
-            }}
-        >
-            <Box sx={{ display: 'flex', gap: 2, p: { xs: 2, md: 2.5 } }}>
-                <Skeleton variant="rounded" width={88} height={88} sx={{ flexShrink: 0 }} />
-                <Stack spacing={1} sx={{ flex: 1, minWidth: 0 }}>
-                    <Skeleton variant="text" width="55%" height={28} />
-                    <Skeleton variant="text" width="90%" />
-                    <Skeleton variant="text" width="75%" />
-                    <Box sx={{ display: 'flex', gap: 1, pt: 0.5 }}>
-                        <Skeleton variant="rounded" width={100} height={24} />
-                        <Skeleton variant="rounded" width={88} height={24} />
-                    </Box>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, px: 3.5, py: 1.25 }}>
+            <Skeleton variant="rounded" width={40} height={40} sx={{ flexShrink: 0 }} />
+            <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                    <Skeleton variant="text" width="36%" height={22} />
+                    <Skeleton variant="rounded" width={64} height={20} sx={{ borderRadius: '12px' }} />
+                </Box>
+                <Skeleton variant="text" width="72%" height={16} />
+                <Stack direction="row" spacing={1.25}>
+                    <Skeleton variant="text" width={88} height={14} />
+                    <Skeleton variant="text" width={120} height={14} />
+                    <Skeleton variant="rounded" width={56} height={20} sx={{ borderRadius: '6px' }} />
                 </Stack>
-            </Box>
-            <Box
-                sx={{
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    px: { xs: 2, md: 2.5 },
-                    py: 1.5,
-                    bgcolor: 'surfaceMuted',
-                    display: 'flex',
-                    gap: 0.5,
-                }}
-            >
-                <Skeleton variant="rounded" width={64} height={24} />
-                <Skeleton variant="rounded" width={80} height={24} />
-                <Skeleton variant="rounded" width={56} height={24} />
-            </Box>
-        </Paper>
+            </Stack>
+        </Box>
     );
 }
 
 function AppsPageSkeleton() {
     return (
-        <Stack spacing={2}>
-            <AppCardSkeleton />
-            <AppCardSkeleton />
-            <AppCardSkeleton />
-        </Stack>
+        <Paper elevation={0} sx={{ overflow: 'hidden' }}>
+            <Stack divider={<Divider sx={{ borderColor: 'divider', opacity: 0.4 }} />}>
+                <AppRowSkeleton />
+                <AppRowSkeleton />
+                <AppRowSkeleton />
+            </Stack>
+        </Paper>
     );
 }
 

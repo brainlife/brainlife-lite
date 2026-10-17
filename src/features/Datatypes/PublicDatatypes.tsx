@@ -13,6 +13,7 @@ function PublicDatatypes() {
             isLoading={isLoading}
             isError={isError}
             emptyListMessage="No datatypes are available yet."
+            showPopular
         />
     );
 }

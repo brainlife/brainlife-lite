@@ -1,15 +1,17 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
-import InputDebounced from '@/components/InputDebounced';
+import Page from '@/components/Layout/Page';
+import PageSection from '@/components/Layout/PageSection';
 import { useAuth } from '@/contexts/AuthContext';
 import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
-import useAppsFilter from '@/features/Apps/hooks/useAppsFilter';
 import { appQueries } from '@/hooks/appQueries';
-import { Alert, Box, Button, InputAdornment, Stack, Typography } from '@mui/material';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import useAppsFilter from '../hooks/useAppsFilter';
+import AppsListFilters from './AppsListFilters';
 import AppsPageListView from './AppsPageListView';
 import AppsPageSkeleton from './AppsPageSkeleton';
 import NewAppModal from './NewAppModal';
@@ -50,83 +52,73 @@ function MyApps() {
     }, [auth.payload.sub, enqueueSnackbar, searchParams, setSearchParams]);
 
     const myApps = useMemo(() => sortAppsByName(data?.apps ?? []), [data?.apps]);
-    const { searchTerm, setSearchTerm, filteredApps } = useAppsFilter(myApps);
+    const { data: datatypes, isLoading: isLoadingDatatypes } = useQuery(datatypeQueries.list());
+    const { filters, setFilters, clearFilters, filterOptions, filteredApps, appsByType } = useAppsFilter(
+        myApps,
+        datatypes ?? []
+    );
+    const hasNoApps = !isLoading && myApps.length === 0;
+    const filteredCount = filteredApps.length;
+    const totalCount = myApps.length;
+    const appCountLabel =
+        filteredCount === totalCount
+            ? `${filteredCount} app${filteredCount === 1 ? '' : 's'}`
+            : `Showing ${filteredCount} of ${totalCount} apps`;
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Box sx={{ mb: 4 }}>
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 2,
-                        mb: 1,
-                    }}
+        <Page
+            title="My Apps"
+            description="Apps you maintain. Apps process data, taking in specific datatypes as input and producing resulting datatypes."
+            action={
+                <Button
+                    onClick={handleNewAppClick}
+                    variant="contained"
+                    size="medium"
+                    disableElevation
+                    startIcon={<Plus size={16} />}
                 >
-                    <Typography variant="h5" color="section.apps" fontWeight={700}>
-                        My Apps
-                    </Typography>
-                    <Button
-                        onClick={handleNewAppClick}
-                        variant="contained"
-                        disableElevation
-                        startIcon={<Plus size={16} />}
-                        sx={{ flexShrink: 0 }}
-                    >
-                        New App
-                    </Button>
-                </Box>
-                <Typography variant="body1" color="section.apps" sx={{ lineHeight: 1.7 }}>
-                    Apps you maintain. Apps process data, taking in specific datatypes as input and producing resulting
-                    datatypes.
-                </Typography>
-            </Box>
-
+                    App
+                </Button>
+            }
+        >
             {isError && (
-                <Alert severity="error" sx={{ mb: 3 }}>
+                <Alert severity="error">
                     There was an error loading apps. Please refresh the page or try again later.
                 </Alert>
             )}
 
-            {!isError && (
-                <Stack spacing={3}>
-                    <InputDebounced
-                        fullWidth
-                        debounceMs={250}
-                        value={searchTerm}
-                        onDebouncedChange={setSearchTerm}
-                        placeholder="Search by name..."
-                        slotProps={{
-                            input: {
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <Search size={18} />
-                                    </InputAdornment>
-                                ),
-                            },
-                        }}
-                    />
+            {!isError && hasNoApps && <Typography color="warning">You do not maintain any apps yet.</Typography>}
+
+            {!isError && !hasNoApps && (
+                <Stack spacing={2}>
+                    <PageSection>
+                        <AppsListFilters
+                            filters={filters}
+                            filterOptions={filterOptions}
+                            isLoadingDatatypes={isLoadingDatatypes}
+                            onFiltersChange={setFilters}
+                            onClearFilters={clearFilters}
+                        />
+                    </PageSection>
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+                            {appCountLabel}
+                        </Typography>
+                    </Box>
 
                     {isLoading && <AppsPageSkeleton />}
 
-                    {!isLoading && myApps.length === 0 && (
-                        <Alert severity="info">You do not maintain any apps yet.</Alert>
+                    {!isLoading && filteredApps.length === 0 && (
+                        <Alert severity="info">No apps match your search or filters.</Alert>
                     )}
 
-                    {!isLoading && myApps.length > 0 && (
-                        <AppsPageListView
-                            apps={myApps}
-                            filteredApps={filteredApps}
-                            searchTerm={searchTerm}
-                            emptyMessage="You do not maintain any apps yet."
-                        />
-                    )}
+                    {!isLoading && appsByType.length > 0 && <AppsPageListView groups={appsByType} />}
                 </Stack>
             )}
 
             <NewAppModal isOpen={isNewAppModalOpen} onClose={() => setIsNewAppModalOpen(false)} />
-        </Box>
+        </Page>
     );
 }
 

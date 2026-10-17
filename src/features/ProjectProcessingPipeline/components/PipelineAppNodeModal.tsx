@@ -1,6 +1,6 @@
 import DisplayTaskConfigs from '@/components/DisplayTaskConfigs';
 import ExpandableText from '@/components/ExpandableText';
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import {
     useProjectProcessingNavigation,
     type PipelineModalView,

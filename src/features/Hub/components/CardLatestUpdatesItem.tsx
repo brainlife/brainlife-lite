@@ -29,7 +29,7 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
                 onChange={() => setIsExpanded(!isExpanded)}
                 sx={{
                     mb: 1,
-                    bgcolor: 'grey.100',
+                    bgcolor: 'surfaceMuted',
                     borderRadius: 1,
                     overflow: 'hidden',
                     '&:before': { display: 'none' },
@@ -150,13 +150,14 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
                         background: 'none',
                         padding: 0,
                     }}
+                    className="line-clamp-1"
                     underline="hover"
                     onClick={handleProjectClick}
                 >
                     {update.projectName}
                 </Link>
             </Box>
-            <Box>
+            <Box sx={{ ml: 1 }}>
                 <StatusButtons statusCounts={update.updates} projectId={update.projectId} ruleName={update.name} />
             </Box>
         </Paper>

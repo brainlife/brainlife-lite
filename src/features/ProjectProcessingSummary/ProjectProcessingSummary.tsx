@@ -1,5 +1,5 @@
-import PageSection from '@/components/PageSection';
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import PageSection from '@/components/Layout/PageSection';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import InitialPrompt from '@/features/ProjectProcessing/components/InitialPrompt';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction';
@@ -13,6 +13,15 @@ import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Alert, Box, Chip, CircularProgress, Grid, ListItemButton, Stack, Typography } from '@mui/material';
+
+const summaryListItemSx = {
+    px: 1,
+    py: 0.75,
+    gap: 1.25,
+    borderRadius: 1,
+    bgcolor: 'surfaceMuted',
+    '&:hover': { bgcolor: 'surfaceMutedHover' },
+} as const;
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Bot, ListIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -64,85 +73,56 @@ function ProjectProcessingSummary() {
     const hasNeedsActionItems = needsActionItems.length > 0;
 
     return (
-        <Box sx={{ pb: 6 }}>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
+        <Stack spacing={2} pb={4}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                 <Chip
-                    size="small"
-                    variant={hasNeedsActionItems ? 'filled' : 'outlined'}
+                    size="medium"
                     icon={<AlertTriangle size={14} />}
+                    variant="outlined"
                     color={hasNeedsActionItems ? 'warning' : 'default'}
                     label={`Needs action: ${needsActionItems.length}`}
-                    sx={{
-                        borderRadius: '14px',
-                        height: 'auto',
-                        py: 0.5,
-                        px: 1,
-                        color: hasNeedsActionItems ? 'common.white' : 'common.black',
-                        '& .MuiChip-icon': {
-                            color: hasNeedsActionItems ? 'common.white' : 'common.black',
-                        },
-                    }}
                 />
                 <Chip
-                    size="small"
+                    size="medium"
                     clickable
-                    variant={runningTasks.length > 0 ? 'filled' : 'outlined'}
                     icon={<ListIcon size={14} />}
                     label={`Running: ${runningTasks.length}`}
                     color={runningTasks.length > 0 ? 'info' : 'default'}
                     onClick={() => goToProcessesWithStatus({ status: ETaskStatus.RUNNING })}
-                    sx={{
-                        borderRadius: '14px',
-                        height: 'auto',
-                        py: 0.5,
-                        px: 1,
-                    }}
                 />
                 <Chip
-                    size="small"
+                    size="medium"
                     clickable
-                    variant={failedTasks.length > 0 ? 'filled' : 'outlined'}
                     icon={<ListIcon size={14} />}
                     color={failedTasks.length > 0 ? 'error' : 'default'}
                     label={`Failed: ${failedTasks.length}`}
                     onClick={() => goToProcessesWithStatus({ status: ETaskStatus.FAILED })}
-                    sx={{ borderRadius: '14px', height: 'auto', py: 0.5, px: 1 }}
                 />
                 <Chip
-                    size="small"
+                    size="medium"
                     clickable
-                    variant={completedTasks.length > 0 ? 'filled' : 'outlined'}
                     color={completedTasks.length > 0 ? 'success' : 'default'}
                     icon={<ListIcon size={14} />}
                     label={`Completed: ${completedTasks.length}`}
                     onClick={() => goToProcessesWithStatus({ status: ETaskStatus.FINISHED })}
-                    sx={{
-                        borderRadius: '14px',
-                        height: 'auto',
-                        py: 0.5,
-                        px: 1,
-                    }}
                 />
                 <Chip
-                    size="small"
+                    size="medium"
                     clickable
                     color={activeRules.length > 0 ? 'primary' : 'default'}
-                    variant={activeRules.length > 0 ? 'filled' : 'outlined'}
                     icon={<Bot size={14} />}
                     label={`Active automations: ${activeRules.length}`}
                     onClick={() => goToPipeline()}
-                    sx={{ borderRadius: '14px', height: 'auto', py: 0.5, px: 1 }}
                 />
             </Box>
 
-            <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
+            <Grid container spacing={2} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
-                    <Stack spacing={4}>
+                    <Stack spacing={2}>
                         {needsActionLoading ? (
                             <PageSection
                                 title="Needs Action"
                                 description="Blockers preventing your automations from running on subject/sessions."
-                                accent="projects"
                             >
                                 <Alert severity="info" icon={<CircularProgress size={18} color="inherit" />}>
                                     Fetching action items...
@@ -152,22 +132,17 @@ function ProjectProcessingSummary() {
                             <PageSection
                                 title="Needs Action"
                                 description="Blockers preventing your automations from running on subject/sessions."
-                                accent="projects"
                             >
                                 <SummaryNeedsAction items={needsActionItems} />
                             </PageSection>
                         ) : null}
 
-                        <PageSection
-                            title="Failed"
-                            description="Processes filtered by app and failed status."
-                            accent="projects"
-                        >
-                            <Stack spacing={0.5}>
+                        <PageSection title="Failed" description="Processes filtered by app and failed status.">
+                            <Stack spacing={1}>
                                 {failedGroupsByApp.map((group) => (
                                     <ListItemButton
                                         key={`failed-${group.appName}`}
-                                        sx={{ px: 0.5, gap: 1.25, borderRadius: 1 }}
+                                        sx={summaryListItemSx}
                                         onClick={() =>
                                             goToProcesses({
                                                 filters: {
@@ -200,16 +175,12 @@ function ProjectProcessingSummary() {
                             )}
                         </PageSection>
 
-                        <PageSection
-                            title="Completed"
-                            description="Processes filtered by app and completed status."
-                            accent="projects"
-                        >
-                            <Stack spacing={0.5}>
+                        <PageSection title="Completed" description="Processes filtered by app and completed status.">
+                            <Stack spacing={1}>
                                 {completedGroupsByApp.map((group) => (
                                     <ListItemButton
                                         key={`completed-${group.appName}`}
-                                        sx={{ px: 0.5, gap: 1.25, borderRadius: 1 }}
+                                        sx={summaryListItemSx}
                                         onClick={() =>
                                             goToProcesses({
                                                 filters: {
@@ -243,7 +214,7 @@ function ProjectProcessingSummary() {
                         </PageSection>
 
                         {!hasNeedsActionItems && (
-                            <PageSection title="No action needed" accent="projects">
+                            <PageSection title="No action needed">
                                 <Typography variant="body2" color="text.secondary">
                                     {activeRules.length === 0
                                         ? 'No active automations.'
@@ -256,18 +227,16 @@ function ProjectProcessingSummary() {
 
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Box sx={{ position: { md: 'sticky' }, top: 16 }}>
-                        <Stack spacing={4}>
+                        <Stack spacing={2}>
                             <PageSection
                                 title="Recent Updates"
                                 description="Most recently updated automations in this project."
-                                accent="projects"
                             >
                                 <SummaryRecentUpdates rules={activeRules ?? []} />
                             </PageSection>
                             <PageSection
                                 title="Resources in use"
                                 description="Jobs running in this project are using these resources."
-                                accent="projects"
                             >
                                 <SummaryResourcesInUse resourcesInUse={resourcesInUse} />
                             </PageSection>
@@ -275,7 +244,7 @@ function ProjectProcessingSummary() {
                     </Box>
                 </Grid>
             </Grid>
-        </Box>
+        </Stack>
     );
 }
 

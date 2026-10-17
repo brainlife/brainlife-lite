@@ -1,5 +1,5 @@
 import ResolveAmbiguousCasesInput from './ResolveAmbiguousCasesInput';
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import useResolveAmbiguousCases from '@/features/ProjectProcessingSummary/hooks/useResolveAmbiguousCases';
 import {
     Box,
@@ -56,7 +56,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
             }}
         >
             <DialogTitle sx={{ px: 8, pt: 4 }}>
-                <Typography variant="subtitle1" component="div" sx={{ fontWeight: 600, lineHeight: 1.35, pr: 1 }}>
+                <Typography variant="subtitle1" component="div" sx={{ pr: 1 }}>
                     Resolve {inputId} input ambiguity
                 </Typography>
                 <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mt: 1 }}>
@@ -114,8 +114,6 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
                 )}
             </DialogContent>
 
-            <Divider />
-
             <DialogActions
                 sx={{
                     px: 6,
@@ -134,7 +132,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
                 )}
                 <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
                     <Button
-                        size="small"
+                        size="medium"
                         onClick={handleClose}
                         disabled={isPending}
                         color="inherit"
@@ -143,7 +141,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
                         Cancel
                     </Button>
                     <Button
-                        size="small"
+                        size="medium"
                         variant="contained"
                         color="primary"
                         disableElevation

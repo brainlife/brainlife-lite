@@ -1,21 +1,22 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import Page from '@/components/Layout/Page';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/EditForm/EditFormContainer';
-import { editFormPagePaddingSx } from '@/components/EditForm/editFormPage.styles';
-import useEditFormSection from '@/components/EditForm/useEditFormSection';
+import EditFormContainer from '@/components/Layout/EditFormContainer';
+import useEditFormSection from '@/components/Layout/useEditFormSection';
+import Tabs from '@/components/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeSettingsAccess from '@/features/Datatypes/components/DatatypeSettingsAccess';
 import DatatypeSettingsDetails from '@/features/Datatypes/components/DatatypeSettingsDetails';
 import DatatypeSettingsDevelopment from '@/features/Datatypes/components/DatatypeSettingsDevelopment';
 import DatatypeSettingsExport from '@/features/Datatypes/components/DatatypeSettingsExport';
-import DatatypeSettingsNav, { DatatypeSettingsSection } from '@/features/Datatypes/components/DatatypeSettingsNav';
 import DatatypeSettingsVisualizers from '@/features/Datatypes/components/DatatypeSettingsVisualizers';
 import useDatatypeEdit from '@/features/Datatypes/hooks/useDatatypeEdit';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { Box, Button, Skeleton, Typography } from '@mui/material';
+import { Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
+
+type DatatypeSettingsSection = 'details' | 'access' | 'development' | 'visualizers' | 'export';
 
 const VALID_SECTIONS: DatatypeSettingsSection[] = ['details', 'access', 'development', 'visualizers', 'export'];
 
@@ -29,23 +30,23 @@ function DatatypeSettings() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Typography color="error" variant="body2">
                     There was an error loading this datatype.
                 </Typography>
                 <Button component={RouterLink} to="/datatypes?scope=public" size="small" sx={{ mt: 1 }}>
                     Back to Datatypes
                 </Button>
-            </Box>
+            </Page>
         );
     }
 
     if (isLoading || !datatype || !editForm) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Skeleton height={24} width={240} sx={{ mb: 2 }} />
                 <Skeleton variant="rectangular" height={420} sx={{ borderRadius: 1 }} />
-            </Box>
+            </Page>
         );
     }
 
@@ -53,36 +54,46 @@ function DatatypeSettings() {
 
     if (!canEdit) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Breadcrumbs
                     breadcrumbs={[
                         { name: 'Datatypes', path: '/datatypes?scope=public' },
                         { name: datatype.name, path: datatypePath },
                         { name: 'Settings' },
                     ]}
-                    accent="datatypes"
                     sx={{ mb: 2 }}
                 />
                 <Typography color="error" variant="body2">
                     You do not have permission to edit this datatype.
                 </Typography>
-            </Box>
+            </Page>
         );
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+        <Page fillViewport sx={{ paddingBottom: '0 !important' }}>
             <Breadcrumbs
                 breadcrumbs={[
                     { name: 'Datatypes', path: '/datatypes?scope=public' },
                     { name: datatype.name, path: datatypePath },
                     { name: 'Edit' },
                 ]}
-                accent="datatypes"
                 sx={{ mb: 2 }}
             />
             <EditFormContainer
-                nav={<DatatypeSettingsNav activeSection={activeSection} onSectionChange={handleSectionChange} />}
+                tabs={
+                    <Tabs
+                        tabs={[
+                            { label: 'Details', value: 'details' },
+                            { label: 'Access', value: 'access' },
+                            { label: 'Development', value: 'development' },
+                            { label: 'Visualizers', value: 'visualizers' },
+                            { label: 'Export', value: 'export' },
+                        ]}
+                        value={activeSection}
+                        onChange={handleSectionChange}
+                    />
+                }
                 onCancel={editForm.handleCancel}
                 onSubmit={editForm.handleSubmit}
                 isSubmitting={editForm.isSubmitting}
@@ -95,7 +106,7 @@ function DatatypeSettings() {
                 {activeSection === 'visualizers' && <DatatypeSettingsVisualizers editForm={editForm} />}
                 {activeSection === 'export' && <DatatypeSettingsExport editForm={editForm} />}
             </EditFormContainer>
-        </Box>
+        </Page>
     );
 }
 

@@ -4,19 +4,8 @@ import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/components/D
 import useDatasetPagination from '@/features/ProjectData/hooks/useDatasetPagination';
 import { IProject } from '@/models/Project.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import {
-    Box,
-    Button,
-    CircularProgress,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    InputAdornment,
-    Stack,
-    TablePagination,
-    Typography,
-} from '@mui/material';
+import BaseModal from '@/components/Layout/BaseModal';
+import { Box, Button, CircularProgress, InputAdornment, Stack, TablePagination, Typography } from '@mui/material';
 import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -80,12 +69,13 @@ function DatatypeSettingsSamplesDialog({
     );
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-            <DialogTitle>
-                Add {datatypeShortName} Datasets{project ? ` from ${project.name}` : ''}
-            </DialogTitle>
-            <DialogContent sx={{ pb: 0 }}>
-                <Stack spacing={2} sx={{ pt: 1 }}>
+        <BaseModal
+            open={open}
+            onClose={onClose}
+            maxWidth="md"
+            title={`Add ${datatypeShortName} Datasets${project ? ` from ${project.name}` : ''}`}
+            body={
+                <Stack spacing={2}>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <SelectUserProject
@@ -193,22 +183,24 @@ function DatatypeSettingsSamplesDialog({
                         </Stack>
                     )}
                 </Stack>
-            </DialogContent>
-            <DialogActions sx={{ px: 3, pb: 2 }}>
-                <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>
-                    {selectedIds.length > 0 && `${selectedIds.length} selected`}
-                </Typography>
-                <Button onClick={onClose}>Cancel</Button>
-                <Button
-                    variant="contained"
-                    disabled={selectedIds.length === 0}
-                    disableElevation
-                    onClick={() => onAdd(selectedIds)}
-                >
-                    Add selected
-                </Button>
-            </DialogActions>
-        </Dialog>
+            }
+            actions={
+                <>
+                    <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>
+                        {selectedIds.length > 0 && `${selectedIds.length} selected`}
+                    </Typography>
+                    <Button onClick={onClose}>Cancel</Button>
+                    <Button
+                        variant="contained"
+                        disabled={selectedIds.length === 0}
+                        disableElevation
+                        onClick={() => onAdd(selectedIds)}
+                    >
+                        Add selected
+                    </Button>
+                </>
+            }
+        />
     );
 }
 

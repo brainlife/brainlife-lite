@@ -1,9 +1,9 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
+import Page from '@/components/Layout/Page';
+import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import ExpandableText from '@/components/ExpandableText';
-import PageSection from '@/components/PageSection';
-import AppRoutesStyles from '@/AppRoutes.styles';
+import PageSection from '@/components/Layout/PageSection';
 import { projectQueries } from '@/hooks/projectQueries';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { resolveBannerImageUrl } from '@/utils/bannerImage';
@@ -32,6 +32,16 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom';
 import './ProjectPublication.pub2.css';
+
+function publicationUserSubs(people: unknown[] | undefined): string[] {
+    return (people ?? []).flatMap((person) => {
+        if (typeof person === 'string' || typeof person === 'number') return [String(person)];
+        if (!person || typeof person !== 'object' || !('sub' in person)) return [];
+        const sub = person.sub;
+        if (typeof sub !== 'string' && typeof sub !== 'number') return [];
+        return [String(sub)];
+    });
+}
 
 interface IDataSourceSummary {
     path?: string;
@@ -1083,7 +1093,7 @@ function ProjectPublication() {
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
+        <Page>
             {/* Hero Header Banner with S3 Dark Styling */}
             <Paper
                 elevation={0}
@@ -1219,7 +1229,7 @@ function ProjectPublication() {
 
             <Stack spacing={4} sx={{ maxWidth: '100%' }}>
                 {/* Citations Section */}
-                <PageSection title="Citations" accent="datatypes">
+                <PageSection title="Citations">
                     {publication?.doi ? (
                         <Box
                             sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}
@@ -1235,58 +1245,29 @@ function ProjectPublication() {
                 </PageSection>
 
                 {/* Authors Section */}
-                <PageSection title="Authors" accent="datatypes">
+                <PageSection title="Authors">
                     {(publication?.authors || []).length === 0 ? (
                         <Typography variant="body2" color="warning.main">
                             No authors specified
                         </Typography>
                     ) : (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-                            {((publication?.authors || []) as any[]).map((author, index) => {
-                                const key =
-                                    typeof author === 'object' && author !== null
-                                        ? author._id || author.sub || author.id || author.name || index
-                                        : author;
-                                return (
-                                    <AvatarProfileProjectUser
-                                        key={String(key)}
-                                        userId={author}
-                                        displayName="fullname"
-                                    />
-                                );
-                            })}
-                        </Box>
+                        <AvatarProfileList userIds={publicationUserSubs(publication?.authors)} displayName="fullname" />
                     )}
                 </PageSection>
 
                 {/* Contributors Section */}
                 {(publication?.contributors || []).length > 0 && (
-                    <PageSection title="Contributors" accent="datatypes">
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-                            {((publication?.contributors || []) as any[]).map((contributor, index) => {
-                                const key =
-                                    typeof contributor === 'object' && contributor !== null
-                                        ? contributor._id ||
-                                          contributor.sub ||
-                                          contributor.id ||
-                                          contributor.name ||
-                                          index
-                                        : contributor;
-                                return (
-                                    <AvatarProfileProjectUser
-                                        key={String(key)}
-                                        userId={contributor}
-                                        displayName="fullname"
-                                    />
-                                );
-                            })}
-                        </Box>
+                    <PageSection title="Contributors">
+                        <AvatarProfileList
+                            userIds={publicationUserSubs(publication?.contributors)}
+                            displayName="fullname"
+                        />
                     </PageSection>
                 )}
 
                 {/* Funding Sources Section */}
                 {(publication?.fundings || []).length > 0 && (
-                    <PageSection title="Funding Sources" accent="datatypes">
+                    <PageSection title="Funding Sources">
                         <Stack spacing={1}>
                             {(publication?.fundings || []).map(({ id, _id, funder }, index) => (
                                 <Paper
@@ -1312,7 +1293,7 @@ function ProjectPublication() {
 
                 {/* Readme Section */}
                 {publication?.readme && (
-                    <PageSection title="ReadMe" accent="datatypes">
+                    <PageSection title="ReadMe">
                         <Paper variant="outlined" sx={{ p: 2 }}>
                             <Markdown markdown={publication.readme} />
                         </Paper>
@@ -1320,7 +1301,7 @@ function ProjectPublication() {
                 )}
 
                 {/* Releases Section */}
-                <PageSection title="Releases" accent="datatypes">
+                <PageSection title="Releases">
                     {(publication?.releases || []).length === 0 ? (
                         <Typography variant="body2" color="warning.main">
                             No releases available
@@ -1334,12 +1315,12 @@ function ProjectPublication() {
 
                 {/* License Section */}
                 {publication?.license && (
-                    <PageSection title="License" accent="datatypes">
+                    <PageSection title="License">
                         <DisplayLicenseInfo licenseId={publication.license} />
                     </PageSection>
                 )}
             </Stack>
-        </Box>
+        </Page>
     );
 }
 

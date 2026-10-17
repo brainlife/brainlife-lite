@@ -105,6 +105,7 @@ function useSearchPublications() {
         isLoadingAuthors,
         isLoadingDatatypes,
         isLoadingApps,
+        authorIds,
         projectsMap,
         usersMap,
         appsMap,

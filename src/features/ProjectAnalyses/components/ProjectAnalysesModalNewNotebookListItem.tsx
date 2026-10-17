@@ -1,4 +1,4 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
+import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
 import Datatype from '@/components/Datatype';
 import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
 import { Box, Radio, Stack, Typography } from '@mui/material';
@@ -118,22 +118,13 @@ function ProjectAnalysesModalNewNotebookListItem({
                 )}
 
                 {authors.length > 0 && (
-                    <Stack
-                        direction="row"
-                        spacing={0.75}
-                        flexWrap="wrap"
-                        useFlexGap
-                        onClick={(event) => event.stopPropagation()}
-                    >
-                        {authors.map((authorId) => (
-                            <AvatarProfileProjectUser
-                                key={authorId}
-                                userId={authorId}
-                                variant="dense"
-                                displayName="fullname"
-                            />
-                        ))}
-                    </Stack>
+                    <Box onClick={(event) => event.stopPropagation()}>
+                        <AvatarProfileList
+                            userIds={authors.filter((authorId): authorId is string => typeof authorId === 'string')}
+                            variant="dense"
+                            displayName="fullname"
+                        />
+                    </Box>
                 )}
             </Stack>
         </Box>

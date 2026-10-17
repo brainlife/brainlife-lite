@@ -1,9 +1,6 @@
 import { BreadcrumbsProps, Link as MuiLink, Breadcrumbs as MuiBreadCrumbs, LinkProps, Typography } from '@mui/material';
-import { Theme } from '@mui/material/styles';
 
 import { Link } from 'react-router-dom';
-
-import { SectionAccent } from './PageSection';
 
 export interface IBreadcrumbItem {
     name: string | undefined;
@@ -17,13 +14,7 @@ function LinkThatAcceptsReactRouterDomLink(
     return <MuiLink {...props} />;
 }
 
-function Breadcrumbs({
-    breadcrumbs,
-    accent,
-    ...props
-}: { breadcrumbs: IBreadcrumbItem[]; accent?: SectionAccent } & BreadcrumbsProps) {
-    const accentColorSx = accent ? { color: (theme: Theme) => theme.palette.section[accent] } : undefined;
-
+function Breadcrumbs({ breadcrumbs, ...props }: { breadcrumbs: IBreadcrumbItem[] } & BreadcrumbsProps) {
     return (
         <MuiBreadCrumbs {...props}>
             {breadcrumbs.map((breadcrumb, index) => {
@@ -42,8 +33,8 @@ function Breadcrumbs({
                                 textWrap: 'nowrap',
                                 textOverflow: 'ellipsis',
                                 textTransform: 'capitalize',
-                                ...accentColorSx,
                             }}
+                            color="primary"
                         >
                             {breadcrumb.name}
                         </Typography>
@@ -62,8 +53,8 @@ function Breadcrumbs({
                                 breadcrumb.onClick();
                             }
                         }}
-                        sx={{ textTransform: 'capitalize', ...accentColorSx }}
-                        color={accent ? undefined : 'primary.dark'}
+                        sx={{ textTransform: 'capitalize' }}
+                        color="primary"
                     >
                         {breadcrumb.name}
                     </LinkThatAcceptsReactRouterDomLink>

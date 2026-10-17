@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import Page from '@/components/Layout/Page';
 import DatatypeNext from '@/components/DatatypeNext';
 import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
@@ -118,157 +118,152 @@ function CollectionsSearchPageContent() {
     };
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
-            <Typography variant="h5" color="primary.main" fontWeight={700}>
-                Dataset Library
-            </Typography>
-            <Box sx={{ mt: 3 }}>
-                <Box
-                    sx={{
-                        display: 'flex',
-                        gap: 2,
-                        alignItems: 'center',
-                        mb: 1,
-                        flexWrap: { xs: 'wrap', sm: 'nowrap' },
-                    }}
-                >
-                    <InputDebounced
-                        fullWidth
-                        size="small"
-                        variant="outlined"
-                        placeholder="Search the dataset library by name, author, path, or datatype"
-                        value={searchRequest.search}
-                        debounceMs={300}
-                        onDebouncedChange={handleSearchChange}
-                    />
-                    <FormControl size="small" sx={{ minWidth: 200, flexShrink: 0 }}>
-                        <InputLabel id="collection-sort-label">Sort by</InputLabel>
-                        <Select
-                            labelId="collection-sort-label"
-                            label="Sort by"
-                            value={searchRequest.ordering}
-                            onChange={(e) => handleOrderingChange(e.target.value as CollectionOrdering)}
-                        >
-                            {COLLECTION_SORT_OPTIONS.map((option) => (
-                                <MenuItem key={option.value} value={option.value}>
-                                    {option.label}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                </Box>
-                <Autocomplete
+        <Page title="Dataset Library">
+            <Box
+                sx={{
+                    display: 'flex',
+                    gap: 2,
+                    alignItems: 'center',
+                    mb: 1,
+                    flexWrap: { xs: 'wrap', sm: 'nowrap' },
+                }}
+            >
+                <InputDebounced
+                    fullWidth
                     size="small"
-                    options={datatypeOptions}
-                    value={selectedDatatype}
-                    onChange={(_event, value) => handleDatatypeChange(value)}
-                    getOptionLabel={(option) => option.name ?? ''}
-                    isOptionEqualToValue={(option, value) => (option._id ?? '') === (value._id ?? '')}
-                    renderOption={(props, option) => {
-                        const { key, ...optionProps } = props;
-                        return (
-                            <Box key={key} component="li" {...optionProps}>
-                                <DatatypeNext
-                                    name={option.name || ''}
-                                    useShortName
-                                    supportsGroupAnalysis={!!option.groupAnalysis}
-                                    supportsValidation={!!option.validator}
-                                    datatypeTags={[]}
-                                    annotations={[]}
-                                />
-                            </Box>
-                        );
-                    }}
-                    renderInput={(params) => (
-                        <TextField {...params} label="Filter by datatype" placeholder="All datatypes" />
-                    )}
-                    sx={{ mb: 1, maxWidth: 480, width: '200px' }}
+                    variant="outlined"
+                    placeholder="Search the dataset library by name, author, path, or datatype"
+                    value={searchRequest.search}
+                    debounceMs={300}
+                    onDebouncedChange={handleSearchChange}
                 />
-
-                {isError && (
-                    <Alert severity="error" sx={{ mb: 2 }}>
-                        There was an error loading the dataset library. Please try again.
-                    </Alert>
-                )}
-                <Box
-                    sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        mb: 1,
-                    }}
-                >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <PaginationBar
-                            pageIndex={currentPage - 1}
-                            pageCount={totalPages}
-                            pageSize={itemsPerPage}
-                            pageSizeOptions={COLLECTION_SEARCH_PAGE_SIZE_OPTIONS}
-                            disabled={isFetching}
-                            onPageChange={(pageIndex) => handlePageChange(null, pageIndex + 1)}
-                            onPageSizeChange={handleItemsPerPageChange}
-                        />
-                    </Box>
-                    <Box>
-                        <Typography variant="body2" color="text.secondary">
-                            {!isFetching && totalItems > 0 && (
-                                <>
-                                    Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
-                                    {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} collections
-                                    {searchRequest.search && ` matching "${searchRequest.search}"`}
-                                    {selectedDatatype?.name && ` with ${selectedDatatype.name}`}
-                                </>
-                            )}
-                        </Typography>
-                    </Box>
-                </Box>
-
-                {!isLoading && !isError && !isFetching && totalItems === 0 && (
-                    <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
-                        {searchRequest.search || searchRequest.datatype
-                            ? 'No collections found matching your search'
-                            : 'No collections found'}
-                    </Typography>
-                )}
-
-                {isLoading && (
-                    <>
-                        <CollectionsLoadingSkeleton />
-                        <CollectionsLoadingSkeleton />
-                        <CollectionsLoadingSkeleton />
-                    </>
-                )}
-                <Box aria-busy={isFetching} sx={{ opacity: isFetching ? 0.5 : 1 }}>
-                    {paginatedCollections.map((collection) => (
-                        <CollectionsPageListItem key={collection._id} {...collection} />
-                    ))}
-                </Box>
-
-                {totalPages > 1 && (
-                    <Box>
-                        <TablePagination
-                            component="div"
-                            count={totalItems}
-                            page={Math.max(0, currentPage - 1)}
-                            onPageChange={(_event, nextPage) => handlePageChange(null, nextPage + 1)}
-                            rowsPerPage={itemsPerPage}
-                            onRowsPerPageChange={(event) => handleItemsPerPageChange(Number(event.target.value))}
-                            rowsPerPageOptions={[...COLLECTION_SEARCH_PAGE_SIZE_OPTIONS]}
-                            disabled={isFetching}
-                            slotProps={{
-                                select: { disabled: isFetching },
-                            }}
-                            sx={{
-                                overflow: 'visible',
-                                '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 0, pr: 1 },
-                                '& .MuiTablePagination-spacer': { display: 'none' },
-                            }}
-                        />
-                    </Box>
-                )}
+                <FormControl size="small" sx={{ minWidth: 200, flexShrink: 0 }}>
+                    <InputLabel id="collection-sort-label">Sort by</InputLabel>
+                    <Select
+                        labelId="collection-sort-label"
+                        label="Sort by"
+                        value={searchRequest.ordering}
+                        onChange={(e) => handleOrderingChange(e.target.value as CollectionOrdering)}
+                    >
+                        {COLLECTION_SORT_OPTIONS.map((option) => (
+                            <MenuItem key={option.value} value={option.value}>
+                                {option.label}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
             </Box>
-        </Box>
+            <Autocomplete
+                size="small"
+                options={datatypeOptions}
+                value={selectedDatatype}
+                onChange={(_event, value) => handleDatatypeChange(value)}
+                getOptionLabel={(option) => option.name ?? ''}
+                isOptionEqualToValue={(option, value) => (option._id ?? '') === (value._id ?? '')}
+                renderOption={(props, option) => {
+                    const { key, ...optionProps } = props;
+                    return (
+                        <Box key={key} component="li" {...optionProps}>
+                            <DatatypeNext
+                                name={option.name || ''}
+                                useShortName
+                                supportsGroupAnalysis={!!option.groupAnalysis}
+                                supportsValidation={!!option.validator}
+                                datatypeTags={[]}
+                                annotations={[]}
+                            />
+                        </Box>
+                    );
+                }}
+                renderInput={(params) => (
+                    <TextField {...params} label="Filter by datatype" placeholder="All datatypes" />
+                )}
+                sx={{ mb: 1, maxWidth: 480, width: '200px' }}
+            />
+
+            {isError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    There was an error loading the dataset library. Please try again.
+                </Alert>
+            )}
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    mb: 1,
+                }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <PaginationBar
+                        pageIndex={currentPage - 1}
+                        pageCount={totalPages}
+                        pageSize={itemsPerPage}
+                        pageSizeOptions={COLLECTION_SEARCH_PAGE_SIZE_OPTIONS}
+                        disabled={isFetching}
+                        onPageChange={(pageIndex) => handlePageChange(null, pageIndex + 1)}
+                        onPageSizeChange={handleItemsPerPageChange}
+                    />
+                </Box>
+                <Box>
+                    <Typography variant="body2" color="text.secondary">
+                        {!isFetching && totalItems > 0 && (
+                            <>
+                                Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
+                                {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} collections
+                                {searchRequest.search && ` matching "${searchRequest.search}"`}
+                                {selectedDatatype?.name && ` with ${selectedDatatype.name}`}
+                            </>
+                        )}
+                    </Typography>
+                </Box>
+            </Box>
+
+            {!isLoading && !isError && !isFetching && totalItems === 0 && (
+                <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
+                    {searchRequest.search || searchRequest.datatype
+                        ? 'No collections found matching your search'
+                        : 'No collections found'}
+                </Typography>
+            )}
+
+            {isLoading && (
+                <>
+                    <CollectionsLoadingSkeleton />
+                    <CollectionsLoadingSkeleton />
+                    <CollectionsLoadingSkeleton />
+                </>
+            )}
+            <Box aria-busy={isFetching} sx={{ opacity: isFetching ? 0.5 : 1 }}>
+                {paginatedCollections.map((collection) => (
+                    <CollectionsPageListItem key={collection._id} {...collection} />
+                ))}
+            </Box>
+
+            {totalPages > 1 && (
+                <Box>
+                    <TablePagination
+                        component="div"
+                        count={totalItems}
+                        page={Math.max(0, currentPage - 1)}
+                        onPageChange={(_event, nextPage) => handlePageChange(null, nextPage + 1)}
+                        rowsPerPage={itemsPerPage}
+                        onRowsPerPageChange={(event) => handleItemsPerPageChange(Number(event.target.value))}
+                        rowsPerPageOptions={[...COLLECTION_SEARCH_PAGE_SIZE_OPTIONS]}
+                        disabled={isFetching}
+                        slotProps={{
+                            select: { disabled: isFetching },
+                        }}
+                        sx={{
+                            overflow: 'visible',
+                            '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 0, pr: 1 },
+                            '& .MuiTablePagination-spacer': { display: 'none' },
+                        }}
+                    />
+                </Box>
+            )}
+        </Page>
     );
 }
 

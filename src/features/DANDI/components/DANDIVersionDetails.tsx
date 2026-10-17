@@ -1,4 +1,4 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
 import { Grid, Link, Stack } from '@mui/material';
 
@@ -18,10 +18,7 @@ function DANDIVersionDetails({
     const isDraft = version.version === 'draft';
 
     return (
-        <PageSection
-            title={isDraft ? 'Draft Version' : `Latest Published Version (v${version.version})`}
-            accent="datatypes"
-        >
+        <PageSection title={isDraft ? 'Draft Version' : `Latest Published Version (v${version.version})`}>
             <Stack spacing={2}>
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 6 }}>

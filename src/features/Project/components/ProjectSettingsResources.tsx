@@ -1,5 +1,5 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
+import EditFormSection from '@/components/Layout/EditFormSection';
 import ProjectResourcesEditor from '@/features/Project/components/ProjectResourcesEditor';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
 import { Alert, Box } from '@mui/material';

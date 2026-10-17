@@ -29,7 +29,7 @@ function SelectGithubRepoBranch({
     error?: boolean;
 }) {
     return (
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap', mt: 1 }}>
             <Box sx={{ flex: '1 1 280px', minWidth: 0 }}>
                 <TextField
                     fullWidth

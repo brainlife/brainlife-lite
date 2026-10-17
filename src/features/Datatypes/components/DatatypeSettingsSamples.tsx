@@ -26,11 +26,9 @@ function DatatypeSettingsSamples({ editForm }: { editForm: DatatypeEditApi }) {
                         sx={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 1,
                             px: 1.25,
                             py: 0.75,
-                            border: '1px solid',
-                            borderColor: 'divider',
+                            bgcolor: 'surfaceMuted',
                             borderRadius: 1,
                         }}
                     >

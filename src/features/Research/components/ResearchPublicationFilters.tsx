@@ -1,29 +1,22 @@
+import InputDebounced from '@/components/InputDebounced';
+import SortBy, { SortByOption } from '@/components/SortBy';
 import AppSelector from '@/components/selectors/AppSelector';
 import DatatypeSelector from '@/components/selectors/DatatypeSelector';
-import UserSelector from '@/components/selectors/UserSelector';
+import UsersSelector from '@/components/selectors/UsersSelector';
 import {
     IResearchPublicationFilters,
     ResearchPublicationSortBy,
 } from '@/features/Research/hooks/useSearchPublications';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
-import {
-    Autocomplete,
-    Box,
-    Button,
-    FormControl,
-    InputLabel,
-    MenuItem,
-    Paper,
-    Select,
-    Stack,
-    TextField,
-    Typography,
-} from '@mui/material';
-import { X } from 'lucide-react';
+import { Autocomplete, Box, Button, InputAdornment, Stack, TextField } from '@mui/material';
+import { ArrowDownAZ, Calendar, Search, X } from 'lucide-react';
+
+const SORT_OPTIONS: SortByOption<ResearchPublicationSortBy>[] = [
+    { value: 'date', label: 'Newest', icon: <Calendar size={14} /> },
+    { value: 'alphabetical', label: 'A–Z', icon: <ArrowDownAZ size={14} /> },
+];
 
 type ResearchPublicationFilterOptions = {
-    authors: IBrainlifeLiteProfile[];
     datatypes: IDataType[];
     apps: IApp[];
     tags: string[];
@@ -32,21 +25,19 @@ type ResearchPublicationFilterOptions = {
 function ResearchPublicationFilters({
     filters,
     filterOptions,
+    authorIds,
     isLoadingAuthors = false,
     isLoadingDatatypes = false,
     isLoadingApps = false,
-    filteredCount,
-    totalCount,
     onFiltersChange,
     onClearFilters,
 }: {
     filters: IResearchPublicationFilters;
     filterOptions: ResearchPublicationFilterOptions;
+    authorIds: string[];
     isLoadingAuthors?: boolean;
     isLoadingDatatypes?: boolean;
     isLoadingApps?: boolean;
-    filteredCount: number;
-    totalCount: number;
     onFiltersChange: (filters: IResearchPublicationFilters) => void;
     onClearFilters: () => void;
 }) {
@@ -55,98 +46,102 @@ function ResearchPublicationFilters({
     };
 
     const hasActiveFilters =
-        filters.titleSearch.trim().length > 0 ||
         filters.authors.length > 0 ||
         filters.datatypes.length > 0 ||
         filters.apps.length > 0 ||
         filters.tags.length > 0;
 
     return (
-        <Paper
-            elevation={0}
-            sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                maxHeight: { md: 'calc(100vh - 32px)' },
-                border: '1px solid',
-                borderColor: 'divider',
-                borderTop: '2px solid',
-                borderTopColor: 'primary.light',
-                overflow: 'hidden',
-            }}
-        >
-            <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
-                <Stack spacing={2}>
-                    <UserSelector
-                        label="Authors"
-                        options={filterOptions.authors}
-                        value={filters.authors}
-                        isLoading={isLoadingAuthors}
-                        onChange={(authors) => updateFilters({ authors })}
-                    />
+        <Stack spacing={1.25}>
+            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+                <InputDebounced
+                    size="medium"
+                    debounceMs={250}
+                    value={filters.titleSearch}
+                    onDebouncedChange={(titleSearch) => updateFilters({ titleSearch })}
+                    placeholder="Search by title or description..."
+                    sx={{ flex: '1 1 220px', minWidth: 180 }}
+                    slotProps={{
+                        input: {
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <Search size={16} />
+                                </InputAdornment>
+                            ),
+                        },
+                    }}
+                />
 
-                    <DatatypeSelector
-                        options={filterOptions.datatypes}
-                        value={filters.datatypes}
-                        isLoading={isLoadingDatatypes}
-                        onChange={(datatypes) => updateFilters({ datatypes })}
-                    />
+                <SortBy
+                    value={filters.sortBy}
+                    options={SORT_OPTIONS}
+                    onChange={(sortBy) => updateFilters({ sortBy })}
+                />
+            </Stack>
 
-                    <AppSelector
-                        options={filterOptions.apps}
-                        value={filters.apps}
-                        isLoading={isLoadingApps}
-                        onChange={(apps) => updateFilters({ apps })}
-                    />
-
-                    <Autocomplete
-                        multiple
-                        size="medium"
-                        options={filterOptions.tags}
-                        value={filters.tags}
-                        onChange={(_, tags) => updateFilters({ tags })}
-                        renderInput={(params) => <TextField {...params} label="Tags" placeholder="Filter..." />}
-                    />
-
-                    <FormControl size="medium" fullWidth>
-                        <InputLabel id="research-publication-sort-label">Sort by</InputLabel>
-                        <Select
-                            labelId="research-publication-sort-label"
-                            label="Sort by"
-                            value={filters.sortBy}
-                            onChange={(event) =>
-                                updateFilters({ sortBy: event.target.value as ResearchPublicationSortBy })
-                            }
-                        >
-                            <MenuItem value="date">Date (newest first)</MenuItem>
-                            <MenuItem value="alphabetical">Alphabetical (A–Z)</MenuItem>
-                        </Select>
-                    </FormControl>
-                </Stack>
-            </Box>
-
-            <Stack
-                spacing={2}
+            <Box
                 sx={{
-                    flexShrink: 0,
-                    px: 2,
-                    py: 2,
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    bgcolor: 'background.paper',
+                    display: 'grid',
+                    gridTemplateColumns: {
+                        xs: '1fr',
+                        sm: '1fr 1fr',
+                        md: 'repeat(4, minmax(0, 1fr))',
+                    },
+                    gap: 1,
+                    alignItems: 'start',
                 }}
             >
-                {hasActiveFilters && (
-                    <Button size="small" color="inherit" startIcon={<X size={16} />} onClick={onClearFilters}>
+                <UsersSelector
+                    size="small"
+                    limitTags={1}
+                    placeholder="Authors"
+                    selectedUsers={filters.authors}
+                    userIds={authorIds}
+                    isLoading={isLoadingAuthors}
+                    filterSelectedOptions={false}
+                    onSelectedUsersChange={(authors) => updateFilters({ authors })}
+                />
+                <Autocomplete
+                    multiple
+                    size="small"
+                    limitTags={1}
+                    options={filterOptions.tags}
+                    value={filters.tags}
+                    onChange={(_, tags) => updateFilters({ tags })}
+                    renderInput={(params) => <TextField {...params} label="Tags" placeholder="Filter..." />}
+                />
+                <DatatypeSelector
+                    size="small"
+                    limitTags={1}
+                    options={filterOptions.datatypes}
+                    value={filters.datatypes}
+                    isLoading={isLoadingDatatypes}
+                    onChange={(datatypes) => updateFilters({ datatypes })}
+                />
+                <AppSelector
+                    size="small"
+                    limitTags={1}
+                    options={filterOptions.apps}
+                    value={filters.apps}
+                    isLoading={isLoadingApps}
+                    onChange={(apps) => updateFilters({ apps })}
+                />
+            </Box>
+
+            {hasActiveFilters && (
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <Button
+                        size="small"
+                        color="inherit"
+                        startIcon={<X size={14} />}
+                        onClick={onClearFilters}
+                        sx={{ flexShrink: 0, color: 'text.secondary' }}
+                    >
                         Clear filters
                     </Button>
-                )}
-
-                <Typography variant="body2" color="text.secondary">
-                    Showing {filteredCount} of {totalCount} publications
-                </Typography>
-            </Stack>
-        </Paper>
+                </Box>
+            )}
+        </Stack>
     );
 }
 

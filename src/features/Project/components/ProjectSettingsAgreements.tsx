@@ -1,5 +1,5 @@
 import { brainlifeDataUserAgreement } from '@/assets/consents/brainlifeDataUserAgreement';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+import EditFormSection from '@/components/Layout/EditFormSection';
 import EditMarkdown from '@/components/Markdown/EditMarkdown';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
 import { Box, Button, ButtonGroup, Menu, MenuItem, Stack, Typography } from '@mui/material';

@@ -1,4 +1,4 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { dandiQueries } from '@/hooks/dandiQueries';
 import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
 import { Stack, Typography } from '@mui/material';
@@ -49,7 +49,7 @@ function DANDIPageSidebar({
 
     return (
         <Stack spacing={4}>
-            <PageSection title="Details" accent="datatypes">
+            <PageSection title="Details">
                 <Stack spacing={2}>
                     {dandiset.contact_person && <InfoRow label="Contact">{dandiset.contact_person}</InfoRow>}
                     {versionDetails?.access?.map((access, index) => (
@@ -61,7 +61,7 @@ function DANDIPageSidebar({
                 </Stack>
             </PageSection>
 
-            <PageSection title="Versions" accent="datatypes">
+            <PageSection title="Versions">
                 {isLoading && versions.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         Loading versions…

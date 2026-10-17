@@ -1,6 +1,6 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { Stack, TextField } from '@mui/material';
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import { Box, Stack, TextField } from '@mui/material';
+import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import {
     advancedOptionDescription,
     applyConfigParamDisableResets,
@@ -21,32 +21,28 @@ function AppSettingsConfigParamString({
     const canUseAdvanced = hasDefault || !!param.optional;
 
     return (
-        <>
-            <EditFormField label="Placeholder" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    value={param.placeholder || ''}
-                    onChange={(event) => onUpdate({ placeholder: event.target.value })}
-                    placeholder="optional text to show inside the form element if no value is specified"
-                />
-            </EditFormField>
+        <Stack spacing={1.5}>
+            <TextField
+                label="Placeholder"
+                size="small"
+                fullWidth
+                value={param.placeholder || ''}
+                onChange={(event) => onUpdate({ placeholder: event.target.value })}
+                placeholder="optional text to show inside the form element if no value is specified"
+            />
 
-            <EditFormField label="Default Value" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    multiline={!!param.multiline}
-                    minRows={param.multiline ? 3 : undefined}
-                    value={defaultValue ?? ''}
-                    onChange={(event) =>
-                        onUpdate(applyConfigParamDisableResets(param, { default: event.target.value }))
-                    }
-                    placeholder="(no default)"
-                />
-            </EditFormField>
+            <TextField
+                size="small"
+                label="Default Value"
+                fullWidth
+                multiline={!!param.multiline}
+                minRows={param.multiline ? 3 : undefined}
+                value={defaultValue ?? ''}
+                onChange={(event) => onUpdate(applyConfigParamDisableResets(param, { default: event.target.value }))}
+                placeholder="(no default)"
+            />
 
-            <Stack sx={{ mb: 0.5 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', columnGap: 1 }}>
                 <EditFormCheckboxField
                     label="Optional Input"
                     description={optionalInputDescription}
@@ -73,8 +69,8 @@ function AppSettingsConfigParamString({
                     disabled={!hasDefault}
                     onChange={(checked) => onUpdate({ readonly: checked })}
                 />
-            </Stack>
-        </>
+            </Box>
+        </Stack>
     );
 }
 

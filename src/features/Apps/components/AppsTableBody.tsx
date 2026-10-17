@@ -34,24 +34,36 @@ function AppsTableBody({
             {table.getRowModel().rows.map((row) => (
                 <TableRow
                     key={row.id}
-                    sx={{
-                        backgroundColor: row.getIsSelected()
-                            ? 'secondary.light'
-                            : row.getCanSelect()
-                              ? 'white'
-                              : 'grey.100',
-                        '&:hover': {
-                            filter: row.getIsGrouped()
-                                ? 'default'
+                    sx={[
+                        {
+                            backgroundColor: row.getIsSelected()
+                                ? 'secondary.light'
                                 : row.getCanSelect()
-                                  ? 'brightness(0.9)'
-                                  : 'brightness(1)',
-                            cursor: row.getIsGrouped() ? 'default' : row.getCanSelect() ? 'pointer' : 'not-allowed',
+                                  ? 'white'
+                                  : 'grey.100',
+                            '&:hover': {
+                                filter: row.getIsGrouped()
+                                    ? 'default'
+                                    : row.getCanSelect()
+                                      ? 'brightness(0.9)'
+                                      : 'brightness(1)',
+                                cursor: row.getIsGrouped() ? 'default' : row.getCanSelect() ? 'pointer' : 'not-allowed',
+                            },
+                            '&:active': {
+                                backgroundColor: row.getCanSelect() ? 'secondary.main' : '',
+                            },
                         },
-                        '&:active': {
-                            backgroundColor: row.getCanSelect() ? 'secondary.main' : '',
-                        },
-                    }}
+                        (theme) =>
+                            theme.applyStyles(
+                                'dark',
+                                row.getIsSelected()
+                                    ? {
+                                          color: 'secondary.contrastText',
+                                          '& .MuiTableCell-root': { color: 'secondary.contrastText' },
+                                      }
+                                    : {}
+                            ),
+                    ]}
                     onClick={(event) => handleRowClick(row, event)}
                 >
                     {row.getVisibleCells().map((cell) => (

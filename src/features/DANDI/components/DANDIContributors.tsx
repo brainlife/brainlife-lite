@@ -1,4 +1,4 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { IDandiContributor } from '@/models/Dandi.model';
 import { Box, Chip, Link, Stack, Typography } from '@mui/material';
 
@@ -59,7 +59,7 @@ function DANDIContributors({ contributors }: { contributors?: IDandiContributor[
     if (people.length === 0 && organizations.length === 0) return null;
 
     return (
-        <PageSection title="Contributors" accent="datatypes">
+        <PageSection title="Contributors">
             <Stack spacing={2.5}>
                 {people.length > 0 && (
                     <Stack spacing={1.75}>

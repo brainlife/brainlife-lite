@@ -12,7 +12,7 @@ function DatatypeCardSkeleton() {
 
 function DatatypesPageSkeleton() {
     return (
-        <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, overflow: 'hidden' }}>
+        <Paper elevation={0} sx={{ overflow: 'hidden' }}>
             <Stack divider={<Divider />}>
                 <DatatypeCardSkeleton />
                 <DatatypeCardSkeleton />

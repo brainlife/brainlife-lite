@@ -1,0 +1,119 @@
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import { appQueries } from '@/hooks/appQueries';
+import { IApp } from '@/models/App.model';
+import { Box, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Link as RouterLink } from 'react-router-dom';
+
+const POPULAR_APP_COUNT = 6;
+
+function PopularAppCard({ app }: { app: IApp }) {
+    const description = app.desc_override || app.desc;
+
+    return (
+        <Paper
+            elevation={0}
+            component={RouterLink}
+            to={`/apps/${app._id}`}
+            sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+                maxHeight: 150,
+                overflow: 'hidden',
+                p: 1.5,
+                textDecoration: 'none',
+                color: 'inherit',
+                '&:hover': {
+                    bgcolor: 'surfaceMuted',
+                },
+            }}
+        >
+            <Stack spacing={1} sx={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+                <Stack direction="row" spacing={1.5} sx={{ minWidth: 0 }}>
+                    <AvatarBrainlife
+                        _id={app._id}
+                        avatar={app.avatar}
+                        avatarProps={{
+                            variant: 'rounded',
+                            alt: '',
+                            sx: { width: 40, height: 40, flexShrink: 0 },
+                        }}
+                    />
+                    <Stack spacing={0.5} sx={{ minWidth: 0 }}>
+                        <Typography variant="body2" color="primary" className="line-clamp-1">
+                            {app.name}
+                        </Typography>
+                        {description && (
+                            <Typography variant="body2" color="text.secondary" className="line-clamp-2">
+                                {description}
+                            </Typography>
+                        )}
+                    </Stack>
+                </Stack>
+            </Stack>
+        </Paper>
+    );
+}
+
+function PopularAppsSkeleton() {
+    return (
+        <Grid container spacing={1.5}>
+            {Array.from({ length: POPULAR_APP_COUNT }, (_, index) => (
+                <Grid key={index} size={{ xs: 12, sm: 6, md: 4 }}>
+                    <Paper elevation={0} sx={{ p: 1.5 }}>
+                        <Stack spacing={1}>
+                            <Stack direction="row" spacing={1.5}>
+                                <Skeleton variant="rounded" width={40} height={40} sx={{ flexShrink: 0 }} />
+                                <Stack spacing={0.75} sx={{ flex: 1, minWidth: 0 }}>
+                                    <Skeleton variant="text" width="70%" height={22} />
+                                    <Skeleton variant="text" width="90%" />
+                                </Stack>
+                            </Stack>
+                            <Stack direction="row" spacing={1.5}>
+                                <Stack spacing={0.5} sx={{ flex: 1 }}>
+                                    <Skeleton variant="text" width={48} height={16} />
+                                    <Skeleton variant="text" width="80%" height={18} />
+                                    <Skeleton variant="text" width="60%" height={18} />
+                                </Stack>
+                                <Stack spacing={0.5} sx={{ flex: 1 }}>
+                                    <Skeleton variant="text" width={56} height={16} />
+                                    <Skeleton variant="text" width="80%" height={18} />
+                                    <Skeleton variant="text" width="60%" height={18} />
+                                </Stack>
+                            </Stack>
+                        </Stack>
+                    </Paper>
+                </Grid>
+            ))}
+        </Grid>
+    );
+}
+
+function PopularApps() {
+    const { data: apps, isLoading, isError } = useQuery(appQueries.mostPopular(POPULAR_APP_COUNT));
+    const popularApps = (apps ?? []).slice(0, POPULAR_APP_COUNT);
+
+    if (isError || (!isLoading && popularApps.length === 0)) return null;
+
+    return (
+        <Box>
+            <Typography variant="subtitle1" color="primary" sx={{ mb: 1 }}>
+                Popular
+            </Typography>
+            {isLoading ? (
+                <PopularAppsSkeleton />
+            ) : (
+                <Grid container spacing={1.5}>
+                    {popularApps.map((app) => (
+                        <Grid key={app._id} size={{ xs: 12, sm: 6, md: 4 }}>
+                            <PopularAppCard app={app} />
+                        </Grid>
+                    ))}
+                </Grid>
+            )}
+        </Box>
+    );
+}
+
+export default PopularApps;

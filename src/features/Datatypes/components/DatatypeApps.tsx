@@ -1,63 +1,124 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
+import { CHIP_STYLES } from '@/components/DatatypeNext';
+import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import InputDebounced from '@/components/InputDebounced';
 import { DatatypeAppRole, getDatatypeAppRole } from '@/features/Datatypes/DatatypePage.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { IApp, IDataType } from '@/models/App.model';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import {
     Alert,
     Box,
     Chip,
     FormControl,
     InputAdornment,
+    InputLabel,
     MenuItem,
     Select,
     Skeleton,
     Stack,
+    Tooltip,
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
 const roleLabel: Record<DatatypeAppRole, string> = {
-    input: 'Input',
-    output: 'Output',
-    both: 'Input & output',
+    input: 'Apps that take this datatype as input',
+    output: 'Apps that produce this datatype as output',
+    both: 'Apps that both take and produce this datatype',
 };
 
-function AppIOColumn({ label, items }: { label: string; items: IApp['inputs'] | IApp['outputs'] }) {
+const maxVisibleIoItems = 4;
+
+const sideTagSx = {
+    height: 20,
+    maxWidth: 140,
+    borderRadius: '6px',
+    fontSize: '0.6875rem',
+    '& .MuiChip-label': {
+        px: 0.7,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+    },
+} as const;
+
+function getIoChips(items: IApp['inputs'] | IApp['outputs']) {
+    return items.flatMap((item, index) => {
+        const datatype = typeof item.datatype === 'string' ? undefined : (item.datatype as IDataType);
+        const name = datatype?.name || (typeof item.datatype === 'string' ? item.datatype : '');
+        if (!name) return [];
+        const tags = (item.datatype_tags ?? []).filter(Boolean);
+        const idPrefix = item.id ? `${item.id}: ` : '';
+        return [
+            {
+                key: item.id || item._id || `${name}-${index}`,
+                label: formatDatatypeToShortName(name),
+                title: `${idPrefix}${name}${tags.length > 0 ? ` (${tags.join(', ')})` : ''}`,
+                color: legacyBrainlifeStringToColor(name),
+            },
+        ];
+    });
+}
+
+function SideCell({ label, children }: { label: string; children: ReactNode }) {
     return (
-        <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
-            <Typography variant="caption" color="text.secondary">
+        <Box
+            sx={{
+                display: 'flex',
+                flexDirection: { xs: 'row', md: 'column' },
+                alignItems: { xs: 'center', md: 'flex-start' },
+                alignSelf: 'stretch',
+                gap: 0.5,
+                px: { xs: 1.5, md: 1 },
+                width: { xs: '100%', md: 110, lg: 150 },
+                flexShrink: 0,
+                overflow: 'hidden',
+            }}
+        >
+            <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ flexShrink: 0, fontSize: '11px', textTransform: 'uppercase', minWidth: { xs: 64, md: 0 } }}
+            >
                 {label}
             </Typography>
-            {items.length === 0 ? (
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.4, minWidth: 0 }}>
+                {children}
+            </Box>
+        </Box>
+    );
+}
+
+function IoSideCell({ label, items }: { label: string; items: IApp['inputs'] | IApp['outputs'] }) {
+    const chips = getIoChips(items);
+    const visibleChips = chips.slice(0, maxVisibleIoItems);
+    const hiddenChips = chips.slice(maxVisibleIoItems);
+
+    return (
+        <SideCell label={label}>
+            {visibleChips.map((chip) => (
+                <DatatypeOutlineChip
+                    key={chip.key}
+                    label={chip.label}
+                    color={chip.color}
+                    title={chip.title}
+                    chipStyle={CHIP_STYLES.sm}
+                />
+            ))}
+            {hiddenChips.length > 0 && (
+                <Tooltip title={hiddenChips.map((chip) => chip.label).join(', ')}>
+                    <Chip label={`+${hiddenChips.length}`} size="small" variant="outlined" sx={sideTagSx} />
+                </Tooltip>
+            )}
+            {chips.length === 0 && (
+                <Typography variant="caption" color="text.secondary">
                     None
                 </Typography>
-            ) : (
-                <Stack spacing={0.25}>
-                    {items.map((item) => {
-                        const datatype = typeof item.datatype === 'string' ? undefined : (item.datatype as IDataType);
-                        const name = datatype?.name || (typeof item.datatype === 'string' ? item.datatype : '');
-                        return (
-                            <DatatypeNext
-                                key={item.id || item._id || name}
-                                name={name}
-                                datatypeTags={item.datatype_tags || []}
-                                annotations={[]}
-                                useShortName
-                                size="sm"
-                                optional={item.optional}
-                                supportsGroupAnalysis={datatype?.groupAnalysis ?? false}
-                                supportsValidation={!!datatype?.validator}
-                            />
-                        );
-                    })}
-                </Stack>
             )}
-        </Box>
+        </SideCell>
     );
 }
 
@@ -103,8 +164,8 @@ function DatatypeApps({ datatypeId }: { datatypeId: string }) {
     }
 
     return (
-        <Stack spacing={1.5}>
-            <Stack direction="row" spacing={1} alignItems="center">
+        <Stack>
+            <Stack direction="row" spacing={1} alignItems="center" my={1}>
                 <InputDebounced
                     fullWidth
                     size="small"
@@ -123,11 +184,13 @@ function DatatypeApps({ datatypeId }: { datatypeId: string }) {
                         },
                     }}
                 />
-                <FormControl size="small" sx={{ minWidth: 148, flexShrink: 0 }}>
+                <FormControl size="small" sx={{ minWidth: 148 }}>
+                    <InputLabel id="filter-apps-label">Filter apps</InputLabel>
                     <Select
                         value={roleFilter}
                         onChange={(event) => setRoleFilter(event.target.value as DatatypeAppRole | 'all')}
                         aria-label="Filter apps by role"
+                        label="Filter apps"
                     >
                         <MenuItem value="all">All</MenuItem>
                         <MenuItem value="input">{roleLabel.input}</MenuItem>
@@ -142,55 +205,48 @@ function DatatypeApps({ datatypeId }: { datatypeId: string }) {
                 </Typography>
             ) : (
                 <Box sx={{ maxHeight: 360, overflow: 'auto' }} className="sleek-scrollbar">
-                    <Stack spacing={1}>
-                        {matchingApps.map(({ app, role }) => (
+                    <Stack spacing={0.75}>
+                        {matchingApps.map(({ app }) => (
                             <Box
                                 key={app._id}
                                 component={RouterLink}
                                 to={`/apps/${app._id}`}
                                 sx={{
                                     display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 0.75,
-                                    px: 1.5,
-                                    py: 1,
-                                    border: '1px solid',
-                                    borderColor: 'divider',
+                                    alignItems: 'stretch',
+                                    flexDirection: { xs: 'column', md: 'row' },
+                                    overflow: 'hidden',
+                                    pb: 0.5,
+                                    maxWidth: '100%',
                                     borderRadius: 1,
                                     textDecoration: 'none',
                                     color: 'inherit',
-                                    '&:hover': { borderColor: 'section.apps' },
+                                    bgcolor: 'surfaceMuted',
+                                    '&:hover': { bgcolor: 'surfaceMutedHover' },
                                 }}
                             >
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'flex-start',
-                                        justifyContent: 'space-between',
-                                        gap: 1,
-                                    }}
-                                >
-                                    <Box sx={{ minWidth: 0 }}>
-                                        <Typography variant="body2" fontWeight={600} noWrap>
+                                <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0, px: 1.5, py: 0.75 }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                                        {app.removed && (
+                                            <Chip
+                                                size="small"
+                                                label="Removed"
+                                                color="warning"
+                                                sx={{ flexShrink: 0, borderRadius: '4px' }}
+                                            />
+                                        )}
+                                        <Typography variant="body2" sx={{ minWidth: 0, wordBreak: 'break-word' }}>
                                             {app.name}
                                         </Typography>
-                                        {app.removed && (
-                                            <Typography variant="caption" color="warning.main">
-                                                Removed
-                                            </Typography>
-                                        )}
                                     </Box>
-                                    <Chip
-                                        size="small"
-                                        variant="outlined"
-                                        label={roleLabel[role]}
-                                        sx={{ flexShrink: 0 }}
-                                    />
-                                </Box>
-                                <Box sx={{ display: 'flex', width: '100%' }}>
-                                    <AppIOColumn label="Inputs" items={app.inputs ?? []} />
-                                    <AppIOColumn label="Outputs" items={app.outputs ?? []} />
-                                </Box>
+                                    {(app.desc_override || app.desc) && (
+                                        <Typography variant="caption" color="text.secondary" className="line-clamp-2">
+                                            {app.desc_override || app.desc}
+                                        </Typography>
+                                    )}
+                                </Stack>
+                                <IoSideCell label="Inputs" items={app.inputs ?? []} />
+                                <IoSideCell label="Outputs" items={app.outputs ?? []} />
                             </Box>
                         ))}
                     </Stack>
