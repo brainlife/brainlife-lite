@@ -1,3 +1,5 @@
+import jsonViewerLogo from '@/assets/json-viewer.svg';
+import { JSON_VIEWER_UI } from '@/utils/jsonViewer';
 import { EditFormField } from '@/components/EditForm/EditFormField';
 import EditFormSection from '@/components/EditForm/EditFormSection';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
@@ -43,11 +45,11 @@ function DatatypeSettingsVisualizers({ editForm }: { editForm: DatatypeEditApi }
                             }
                             label={
                                 <Stack direction="row" spacing={1} sx={{ pt: 1, alignItems: 'flex-start' }}>
-                                    {visualizer.avatar ? (
+                                    {visualizer.avatar || visualizer.ui === JSON_VIEWER_UI ? (
                                         <Box
                                             component="img"
-                                            alt="image avatar"
-                                            src={visualizer.avatar}
+                                            alt=""
+                                            src={visualizer.avatar || jsonViewerLogo}
                                             sx={{ width: 60, flexShrink: 0, borderRadius: 0.5, objectFit: 'contain' }}
                                         />
                                     ) : (

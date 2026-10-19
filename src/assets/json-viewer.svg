@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <rect width="80" height="80" rx="16" fill="#eff6ff"/>
+  <path d="M28 16h-5a5 5 0 0 0-5 5v7c0 4-2 6-5 6 3 0 5 2 5 6v7a5 5 0 0 0 5 5h5M52 16h5a5 5 0 0 1 5 5v7c0 4 2 6 5 6-3 0-5 2-5 6v7a5 5 0 0 1-5 5h-5" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="33" cy="28" r="3" fill="#0d9488"/>
+  <circle cx="33" cy="40" r="3" fill="#0d9488"/>
+  <path d="M42 28h7M42 40h7" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+  <text x="40" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1" fill="#1e40af">JSON</text>
+</svg>

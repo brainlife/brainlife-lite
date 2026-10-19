@@ -13,6 +13,7 @@ import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdIm
 import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import neurosiftLogo from '@/assets/neurosift.png';
+import jsonViewerLogo from '@/assets/json-viewer.svg';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
 import {
@@ -174,7 +175,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
 
         options = options.map((option) =>
-            option.ui === NEUROSIFT_OPTION.ui && !option.avatar ? { ...option, avatar: neurosiftLogo } : option
+            option.ui === JSON_VIEWER_UI && !option.avatar
+                ? { ...option, avatar: jsonViewerLogo }
+                : option.ui === NEUROSIFT_OPTION.ui && !option.avatar ? { ...option, avatar: neurosiftLogo } : option
         );
 
         const datatypeName = typeof dataset?.datatype === 'string' ? undefined : dataset?.datatype?.name;
