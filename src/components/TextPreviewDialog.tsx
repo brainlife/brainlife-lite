@@ -54,6 +54,7 @@ interface TextPreviewDialogProps {
     fileName: string;
     sourceUrl: string | null;
     onDownload?: () => void;
+    embedded?: boolean;
 }
 
 interface LoadedPreview {
@@ -289,7 +290,14 @@ function JsonTreeView({ value }: { value: JsonValue }) {
     );
 }
 
-function TextPreviewDialog({ open, onClose, fileName, sourceUrl, onDownload }: TextPreviewDialogProps) {
+function TextPreviewDialog({
+    open,
+    onClose,
+    fileName,
+    sourceUrl,
+    onDownload,
+    embedded = false,
+}: TextPreviewDialogProps) {
     const { enqueueSnackbar } = useSnackbar();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -462,7 +470,7 @@ function TextPreviewDialog({ open, onClose, fileName, sourceUrl, onDownload }: T
         monacoRef.current = monaco;
     };
 
-    return (
+    const preview = (
         <>
             <GlobalStyles
                 styles={{
@@ -478,240 +486,177 @@ function TextPreviewDialog({ open, onClose, fileName, sourceUrl, onDownload }: T
                     },
                 }}
             />
-            <Dialog
-                open={open}
-                onClose={onClose}
-                maxWidth="lg"
-                fullWidth
-                slotProps={{
-                    paper: {
-                        sx: {
-                            width: '90vw',
-                            height: '85vh',
-                            maxWidth: '90vw',
-                            maxHeight: '85vh',
-                        },
-                    },
+            <DialogTitle
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 2,
                 }}
             >
-                <DialogTitle
+                <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="subtitle1" noWrap>
+                        {fileName}
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75, mt: 0.25 }}>
+                        <Typography variant="caption" color="text.secondary">
+                            Read-only text preview
+                        </Typography>
+                        <Box
+                            component="span"
+                            sx={{
+                                px: 0.75,
+                                py: 0.1,
+                                borderRadius: 1,
+                                bgcolor: 'grey.200',
+                                color: 'text.secondary',
+                                fontSize: 11,
+                                fontWeight: 600,
+                                letterSpacing: 0.3,
+                                textTransform: 'uppercase',
+                            }}
+                        >
+                            {languageLabel}
+                        </Box>
+                        {!!contentBytes && (
+                            <Typography variant="caption" color="text.secondary">
+                                {prettyBytes(contentBytes)}
+                            </Typography>
+                        )}
+                        {!!lineCount && (
+                            <Typography variant="caption" color="text.secondary">
+                                {lineCount.toLocaleString()} lines
+                            </Typography>
+                        )}
+                        {!!contentType && (
+                            <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 240 }} noWrap>
+                                {contentType}
+                            </Typography>
+                        )}
+                    </Box>
+                </Box>
+                <Box
                     sx={{
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 2,
+                        gap: 1,
+                        flexWrap: 'wrap',
+                        justifyContent: 'flex-end',
                     }}
                 >
-                    <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="subtitle1" noWrap>
-                            {fileName}
-                        </Typography>
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75, mt: 0.25 }}>
-                            <Typography variant="caption" color="text.secondary">
-                                Read-only text preview
-                            </Typography>
-                            <Box
-                                component="span"
-                                sx={{
-                                    px: 0.75,
-                                    py: 0.1,
-                                    borderRadius: 1,
-                                    bgcolor: 'grey.200',
-                                    color: 'text.secondary',
-                                    fontSize: 11,
-                                    fontWeight: 600,
-                                    letterSpacing: 0.3,
-                                    textTransform: 'uppercase',
-                                }}
-                            >
-                                {languageLabel}
-                            </Box>
-                            {!!contentBytes && (
-                                <Typography variant="caption" color="text.secondary">
-                                    {prettyBytes(contentBytes)}
-                                </Typography>
-                            )}
-                            {!!lineCount && (
-                                <Typography variant="caption" color="text.secondary">
-                                    {lineCount.toLocaleString()} lines
-                                </Typography>
-                            )}
-                            {!!contentType && (
-                                <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 240 }} noWrap>
-                                    {contentType}
-                                </Typography>
-                            )}
-                        </Box>
-                    </Box>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1,
-                            flexWrap: 'wrap',
-                            justifyContent: 'flex-end',
-                        }}
-                    >
-                        {showSearchBar && (
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <TextField
-                                    size="small"
-                                    placeholder="Find"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <Search fontSize="small" sx={{ color: 'text.secondary' }} />
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                    sx={{ width: 180 }}
-                                />
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    sx={{ minWidth: 48, textAlign: 'center' }}
-                                >
-                                    {searchMatchCount ? `${activeMatchIndex + 1}/${searchMatchCount}` : '0/0'}
-                                </Typography>
-                                <IconButton
-                                    size="small"
-                                    onClick={handlePreviousMatch}
-                                    disabled={!searchMatchCount}
-                                    title="Previous match"
-                                >
-                                    <NavigateBefore fontSize="small" />
-                                </IconButton>
-                                <IconButton
-                                    size="small"
-                                    onClick={handleNextMatch}
-                                    disabled={!searchMatchCount}
-                                    title="Next match"
-                                >
-                                    <NavigateNext fontSize="small" />
-                                </IconButton>
-                            </Box>
-                        )}
-                        {previewKind === 'json' && parsedJson !== null && (
-                            <Button size="small" variant="outlined" onClick={() => setShowJsonTree((prev) => !prev)}>
-                                {showJsonTree ? 'View raw' : 'View tree'}
-                            </Button>
-                        )}
-                        {previewKind === 'markdown' && (
-                            <Button
+                    {showSearchBar && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <TextField
                                 size="small"
-                                variant="outlined"
-                                onClick={() => setShowMarkdownSource((prev) => !prev)}
+                                placeholder="Find"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search fontSize="small" sx={{ color: 'text.secondary' }} />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                sx={{ width: 180 }}
+                            />
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ minWidth: 48, textAlign: 'center' }}
                             >
-                                {showMarkdownSource ? 'View rendered' : 'View source'}
-                            </Button>
-                        )}
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<ContentCopy />}
-                            onClick={handleCopy}
-                            disabled={!content}
-                        >
-                            Copy
+                                {searchMatchCount ? `${activeMatchIndex + 1}/${searchMatchCount}` : '0/0'}
+                            </Typography>
+                            <IconButton
+                                size="small"
+                                onClick={handlePreviousMatch}
+                                disabled={!searchMatchCount}
+                                title="Previous match"
+                            >
+                                <NavigateBefore fontSize="small" />
+                            </IconButton>
+                            <IconButton
+                                size="small"
+                                onClick={handleNextMatch}
+                                disabled={!searchMatchCount}
+                                title="Next match"
+                            >
+                                <NavigateNext fontSize="small" />
+                            </IconButton>
+                        </Box>
+                    )}
+                    {previewKind === 'json' && parsedJson !== null && (
+                        <Button size="small" variant="outlined" onClick={() => setShowJsonTree((prev) => !prev)}>
+                            {showJsonTree ? 'View raw' : 'View tree'}
                         </Button>
-                        {onDownload && (
-                            <Button size="small" variant="outlined" startIcon={<Download />} onClick={onDownload}>
-                                Download
-                            </Button>
-                        )}
+                    )}
+                    {previewKind === 'markdown' && (
+                        <Button size="small" variant="outlined" onClick={() => setShowMarkdownSource((prev) => !prev)}>
+                            {showMarkdownSource ? 'View rendered' : 'View source'}
+                        </Button>
+                    )}
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<ContentCopy />}
+                        onClick={handleCopy}
+                        disabled={!content}
+                    >
+                        Copy
+                    </Button>
+                    {onDownload && (
+                        <Button size="small" variant="outlined" startIcon={<Download />} onClick={onDownload}>
+                            Download
+                        </Button>
+                    )}
+                    {!embedded && (
                         <IconButton onClick={onClose} aria-label="Close preview">
                             <Close />
                         </IconButton>
+                    )}
+                </Box>
+            </DialogTitle>
+            <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column' }}>
+                {loading ? (
+                    <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                        <CircularProgress size={24} />
+                        <Typography variant="body2" color="text.secondary">
+                            Loading preview...
+                        </Typography>
                     </Box>
-                </DialogTitle>
-                <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column' }}>
-                    {loading ? (
-                        <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                            <CircularProgress size={24} />
-                            <Typography variant="body2" color="text.secondary">
-                                Loading preview...
-                            </Typography>
+                ) : error ? (
+                    <Box sx={{ p: 2 }}>
+                        <Alert severity="warning">{error}</Alert>
+                    </Box>
+                ) : previewKind === 'text' || previewKind === 'code' ? (
+                    <Box sx={{ flex: 1 }}>
+                        <Editor
+                            height="100%"
+                            language={getMonacoLanguage(fileName)}
+                            value={content}
+                            onMount={handleEditorMount}
+                            options={{
+                                readOnly: true,
+                                lineNumbers: 'on',
+                                minimap: { enabled: false },
+                                scrollBeyondLastLine: false,
+                                wordWrap: 'on',
+                                fontSize: 13,
+                                lineHeight: 20,
+                                renderLineHighlight: 'line',
+                                folding: previewKind === 'code',
+                                glyphMargin: false,
+                                contextmenu: false,
+                                automaticLayout: true,
+                            }}
+                        />
+                    </Box>
+                ) : previewKind === 'json' ? (
+                    showJsonTree && parsedJson !== null ? (
+                        <Box sx={{ flex: 1, overflowY: 'auto', p: 2, bgcolor: 'background.default' }}>
+                            <JsonTreeView value={parsedJson} />
                         </Box>
-                    ) : error ? (
-                        <Box sx={{ p: 2 }}>
-                            <Alert severity="warning">{error}</Alert>
-                        </Box>
-                    ) : previewKind === 'text' || previewKind === 'code' ? (
-                        <Box sx={{ flex: 1 }}>
-                            <Editor
-                                height="100%"
-                                language={getMonacoLanguage(fileName)}
-                                value={content}
-                                onMount={handleEditorMount}
-                                options={{
-                                    readOnly: true,
-                                    lineNumbers: 'on',
-                                    minimap: { enabled: false },
-                                    scrollBeyondLastLine: false,
-                                    wordWrap: 'on',
-                                    fontSize: 13,
-                                    lineHeight: 20,
-                                    renderLineHighlight: 'line',
-                                    folding: previewKind === 'code',
-                                    glyphMargin: false,
-                                    contextmenu: false,
-                                    automaticLayout: true,
-                                }}
-                            />
-                        </Box>
-                    ) : previewKind === 'json' ? (
-                        showJsonTree && parsedJson !== null ? (
-                            <Box sx={{ flex: 1, overflowY: 'auto', p: 2, bgcolor: 'background.default' }}>
-                                <JsonTreeView value={parsedJson} />
-                            </Box>
-                        ) : (
-                            <Box
-                                component="pre"
-                                ref={preContainerRef}
-                                sx={{
-                                    m: 0,
-                                    p: 2,
-                                    flex: 1,
-                                    minWidth: 0,
-                                    overflowX: 'hidden',
-                                    overflowY: 'auto',
-                                    bgcolor: 'background.default',
-                                    fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                                    fontSize: 13,
-                                    lineHeight: 1.6,
-                                    whiteSpace: 'pre-wrap',
-                                    wordBreak: 'break-word',
-                                    overflowWrap: 'anywhere',
-                                    '& .json-key': {
-                                        color: 'primary.main',
-                                        fontWeight: 600,
-                                    },
-                                    '& .json-string': {
-                                        color: 'success.dark',
-                                    },
-                                    '& .json-number': {
-                                        color: 'warning.dark',
-                                    },
-                                    '& .json-boolean': {
-                                        color: 'secondary.main',
-                                        fontWeight: 600,
-                                    },
-                                    '& .json-null': {
-                                        color: 'text.secondary',
-                                        fontStyle: 'italic',
-                                    },
-                                }}
-                                dangerouslySetInnerHTML={{
-                                    __html:
-                                        canHighlightPre && previewKind === 'json'
-                                            ? searchHighlightedHtml
-                                            : highlightedJsonHtml,
-                                }}
-                            />
-                        )
-                    ) : showMarkdownRaw ? (
+                    ) : (
                         <Box
                             component="pre"
                             ref={preContainerRef}
@@ -729,49 +674,117 @@ function TextPreviewDialog({ open, onClose, fileName, sourceUrl, onDownload }: T
                                 whiteSpace: 'pre-wrap',
                                 wordBreak: 'break-word',
                                 overflowWrap: 'anywhere',
-                            }}
-                            dangerouslySetInnerHTML={canHighlightPre ? { __html: searchHighlightedHtml } : undefined}
-                        >
-                            {canHighlightPre ? undefined : content}
-                        </Box>
-                    ) : (
-                        <Box
-                            sx={{
-                                p: 3,
-                                flex: 1,
-                                overflow: 'auto',
-                                bgcolor: 'background.default',
-                                '& img': {
-                                    maxWidth: '100%',
+                                '& .json-key': {
+                                    color: 'primary.main',
+                                    fontWeight: 600,
                                 },
-                                '& pre': {
-                                    overflowX: 'auto',
-                                    p: 2,
-                                    borderRadius: 1,
-                                    bgcolor: 'grey.100',
+                                '& .json-string': {
+                                    color: 'success.dark',
                                 },
-                                '& code': {
-                                    fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                                    fontSize: 13,
+                                '& .json-number': {
+                                    color: 'warning.dark',
                                 },
-                                '& table': {
-                                    borderCollapse: 'collapse',
-                                    width: '100%',
+                                '& .json-boolean': {
+                                    color: 'secondary.main',
+                                    fontWeight: 600,
                                 },
-                                '& th, & td': {
-                                    border: '1px solid',
-                                    borderColor: 'divider',
-                                    p: 1,
-                                    textAlign: 'left',
+                                '& .json-null': {
+                                    color: 'text.secondary',
+                                    fontStyle: 'italic',
                                 },
                             }}
-                        >
-                            <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-                        </Box>
-                    )}
-                </DialogContent>
-            </Dialog>
+                            dangerouslySetInnerHTML={{
+                                __html:
+                                    canHighlightPre && previewKind === 'json'
+                                        ? searchHighlightedHtml
+                                        : highlightedJsonHtml,
+                            }}
+                        />
+                    )
+                ) : showMarkdownRaw ? (
+                    <Box
+                        component="pre"
+                        ref={preContainerRef}
+                        sx={{
+                            m: 0,
+                            p: 2,
+                            flex: 1,
+                            minWidth: 0,
+                            overflowX: 'hidden',
+                            overflowY: 'auto',
+                            bgcolor: 'background.default',
+                            fontFamily: 'Monaco, Menlo, Consolas, monospace',
+                            fontSize: 13,
+                            lineHeight: 1.6,
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                            overflowWrap: 'anywhere',
+                        }}
+                        dangerouslySetInnerHTML={canHighlightPre ? { __html: searchHighlightedHtml } : undefined}
+                    >
+                        {canHighlightPre ? undefined : content}
+                    </Box>
+                ) : (
+                    <Box
+                        sx={{
+                            p: 3,
+                            flex: 1,
+                            overflow: 'auto',
+                            bgcolor: 'background.default',
+                            '& img': {
+                                maxWidth: '100%',
+                            },
+                            '& pre': {
+                                overflowX: 'auto',
+                                p: 2,
+                                borderRadius: 1,
+                                bgcolor: 'grey.100',
+                            },
+                            '& code': {
+                                fontFamily: 'Monaco, Menlo, Consolas, monospace',
+                                fontSize: 13,
+                            },
+                            '& table': {
+                                borderCollapse: 'collapse',
+                                width: '100%',
+                            },
+                            '& th, & td': {
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                p: 1,
+                                textAlign: 'left',
+                            },
+                        }}
+                    >
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+                    </Box>
+                )}
+            </DialogContent>
         </>
+    );
+    if (embedded)
+        return (
+            <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>{preview}</Box>
+        );
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth="lg"
+            fullWidth
+            slotProps={{
+                paper: {
+                    sx: {
+                        width: '90vw',
+                        height: '85vh',
+                        maxWidth: '90vw',
+                        maxHeight: '85vh',
+                    },
+                },
+            }}
+        >
+            {preview}
+        </Dialog>
     );
 }
 

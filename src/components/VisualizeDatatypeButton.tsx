@@ -1,3 +1,6 @@
+import JsonDatatypeViewer from './JsonDatatypeViewer';
+import { JSON_VIEWER_UI, isJsonViewerFile, jsonTaskFiles, JsonViewerFile } from '@/utils/jsonViewer';
+import { signedTaskFile } from '@/utils/awsBatchOutput';
 import { stagedTractSource } from '@/utils/stagedTract.utils';
 import { stagedNiftiSource } from '@/utils/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
@@ -79,6 +82,7 @@ type DatasetViewerFrameState = {
     path?: string;
     directNiiVue?: DirectNiiVueSource;
     directTiff?: DirectTiffSource;
+    directJson?: JsonViewerFile[];
     directAws?: AwsBatchOutputSource;
     omeZarr?: {
         source: string;
@@ -217,7 +221,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             ];
         }
         return options;
-    }, [dataset, outputDatatype?.uis, runConfigs]);
+    }, [dataset, outputDatatype, runConfigs]);
 
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [viewerModal, setViewerModal] = useState<ViewerModalState>({
@@ -236,6 +240,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         },
         []
     );
+    const [directJson, setDirectJson] = useState<JsonViewerFile[]>();
     const [directTaskNiiVue, setDirectTaskNiiVue] = useState<DirectNiiVueSource>();
     const [directAws, setDirectAws] = useState<AwsBatchOutputSource>();
     const [viewerError, setViewerError] = useState<string | null>(null);
@@ -429,6 +434,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                 frame.path ||
                 frame.directNiiVue ||
                 frame.directTiff ||
+                frame.directJson ||
                 frame.directAws ||
                 frame.loading ||
                 frame.error
@@ -447,6 +453,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const closeViewerModal = () => {
         viewerRequest.current += 1;
         setDirectTaskNiiVue(undefined);
+        setDirectJson(undefined);
         setDirectAws(undefined);
         setViewerModal({ isOpen: false, path: '', title: '' });
         setViewerError(null);
@@ -475,6 +482,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                 path: current[datasetId]?.path,
                 directNiiVue: current[datasetId]?.directNiiVue,
                 directTiff: current[datasetId]?.directTiff,
+                directJson: current[datasetId]?.directJson,
                 omeZarr: current[datasetId]?.omeZarr,
                 reloadToken: current[datasetId]?.reloadToken,
                 loading: current[datasetId]?.loading ?? false,
@@ -726,6 +734,19 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return res.data.task;
     };
 
+    const taskJsonFiles = async (task: ITask, datatype?: IDataType, subdir?: string, files?: ViewerFiles): Promise<JsonViewerFile[]> => {
+        if (!task._id) throw new Error('No task id');
+        return Promise.all(jsonTaskFiles(datatype, files).map(async name => {
+            if (/^https:\/\//i.test(name)) return { name, url: name };
+            if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(name)) throw new Error('Unsupported JSON file URL');
+            const path = [subdir, name].filter(Boolean).join('/');
+            if (task.aws_job_id) return { name, url: await signedTaskFile(task._id!, path) };
+            const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+            const token = localStorage.getItem('jwt');
+            return { name, url: `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${encodeURIComponent(task._id!)}/${encodedPath}${token ? `?at=${encodeURIComponent(token)}` : ''}` };
+        }));
+    };
+
     const stagedNiiVue = async (
         task: ITask,
         datatype: IDataType | undefined,
@@ -799,11 +820,20 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         setViewerIsLoading(true);
         let nifti: DirectNiiVueSource | null;
         try {
+            if (option.ui === JSON_VIEWER_UI) {
+                const jsonFiles = await taskJsonFiles(task, datatype, subdir, files);
+                if (request !== viewerRequest.current) return;
+                setDirectJson(jsonFiles);
+                setDirectAws(undefined);
+                setViewerIsLoading(false);
+                setViewerError(null);
+                return;
+            }
             nifti = await stagedNiiVue(task, datatype, subdir, files, option);
         } catch (error) {
             if (request !== viewerRequest.current) return;
             setViewerIsLoading(false);
-            setViewerError(error instanceof Error ? error.message : 'Unable to load tract files');
+            setViewerError(error instanceof Error ? error.message : 'Unable to load viewer files');
             return;
         }
         if (request !== viewerRequest.current) return;
@@ -886,19 +916,28 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             if (directTiff) return { directTiff };
         }
 
+        if (option.ui === JSON_VIEWER_UI && ['s3fs', 's3fs-embargo'].includes(targetDataset.storage || '')) {
+            const response = await axiosInstance.get<{ files: { name: string }[] }>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${targetDataset._id}/viz-list`
+            );
+            const names = [...new Set((response.data.files || []).map(file => file.name).filter(isJsonViewerFile))];
+            return { directJson: names.map(name => ({ name, url: buildDirectVizFileUrl(targetDataset._id!, name) })) };
+        }
         const directNiiVue = await resolveDirectNiiVueSource(targetDataset, option);
         if (directNiiVue) return { directNiiVue };
 
         const { files, subdir, task } = await searchForExistingStagedTask(
             targetDataset,
-            option.ui === 'html' || option.ui === 'raw'
+            option.ui === 'html' || option.ui === 'raw' || option.ui === JSON_VIEWER_UI
         );
 
         if (task?._id) {
+            if (option.ui === JSON_VIEWER_UI && task.aws_job_id) return { directJson: await taskJsonFiles(task, targetDatatype, subdir, files) };
             const awsSource = awsOutputSource(task, subdir, files, option);
             if (awsSource) return { directAws: awsSource };
             const isAccessible = await isTaskAccessible(task._id);
             if (isAccessible) {
+                if (option.ui === JSON_VIEWER_UI) return { directJson: await taskJsonFiles(task, targetDatatype, subdir, files) };
                 const nifti = await stagedNiiVue(task, targetDatatype, subdir, files, option);
                 if (nifti) return { directNiiVue: nifti };
                 return { path: buildViewerPath(task, targetDatatype, subdir, files, option) };
@@ -906,6 +945,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
 
         const newStageTask = await stageData(targetDataset);
+        if (option.ui === JSON_VIEWER_UI) return { directJson: await taskJsonFiles(newStageTask, targetDatatype, targetDataset._id) };
         const nifti = await stagedNiiVue(newStageTask, targetDatatype, targetDataset._id, undefined, option);
         if (nifti) return { directNiiVue: nifti };
         return { path: buildViewerPath(newStageTask, targetDatatype, targetDataset._id, undefined, option) };
@@ -949,6 +989,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         closeVisualizerMenu();
         setSelectedOption(option);
         setDirectTaskNiiVue(undefined);
+        setDirectJson(undefined);
 
         if (runConfigs && option.ui !== ZARR_VECTORS_UI) {
             // Task outputs resolve from their task, even when an archived
@@ -960,7 +1001,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                 throw new Error('Tried to open visualizer with runConfigs but none found');
 
             let viewerTask = runConfigs.task;
-            if (!viewerTask.aws_job_id && (option.ui === 'html' || option.ui === 'raw')) {
+            if (!viewerTask.aws_job_id && (option.ui === 'html' || option.ui === 'raw' || option.ui === JSON_VIEWER_UI)) {
                 setViewerModal({ isOpen: true, path: '', title: option.name ?? option.ui ?? 'Viewer' });
                 setDirectAws(undefined);
                 setViewerIsLoading(true);
@@ -1504,7 +1545,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                 <Alert severity="error">{frame.error}</Alert>
                                                             </Box>
                                                         ) : null}
-                                                        {frame?.directAws ? (
+                                                        {frame?.directJson ? (
+                                                            <JsonDatatypeViewer key={`${itemId}-${frame.reloadToken || 0}`} files={frame.directJson} />
+                                                        ) : frame?.directAws ? (
                                                             <AwsBatchOutputViewer
                                                                 key={`${itemId}-${frame.reloadToken || 0}`}
                                                                 source={frame.directAws}
@@ -1558,6 +1601,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                             );
                                         })}
                                     </Box>
+                                ) : directJson ? (
+                                    <JsonDatatypeViewer files={directJson} />
                                 ) : directTaskNiiVue ? (
                                     <NiiVueViewer {...directTaskNiiVue} />
                                 ) : directAws ? (
