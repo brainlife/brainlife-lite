@@ -1,10 +1,10 @@
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
+import CatalogLayout from '@/components/Layout/CatalogLayout';
+import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
 import { userQueries } from '@/hooks/userQueries';
 import { IDataType } from '@/models/App.model';
-import { Alert, Box, Stack, Typography } from '@mui/material';
+import { Alert } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ReactNode, useMemo } from 'react';
 import useDatatypesFilter from '../hooks/useDatatypesFilter';
@@ -73,74 +73,55 @@ function DatatypesListView({
 
     const hasActiveDatatypeFilters =
         nameSearch.trim().length > 0 || filterByValidation || filterByJupyterNotebooks || selectedUsers.length > 0;
-    const filteredCount = filteredDatatypes.length;
-    const totalCount = sortedDatatypes.length;
-    const datatypeCountLabel =
-        filteredCount === totalCount
-            ? `${filteredCount} datatype${filteredCount === 1 ? '' : 's'}`
-            : `Showing ${filteredCount} of ${totalCount} datatypes`;
-
     return (
-        <Page title={title} description={description} action={headerAction}>
-            {isError && (
-                <Alert severity="error" sx={{ mb: 3 }}>
-                    There was an error loading datatypes. Please refresh the page or try again later.
+        <CatalogLayout
+            title={title}
+            description={description}
+            action={headerAction}
+            error={
+                isError
+                    ? 'There was an error loading datatypes. Please refresh the page or try again later.'
+                    : undefined
+            }
+            filters={
+                <DatatypesFilters
+                    nameSearch={nameSearch}
+                    setNameSearch={setNameSearch}
+                    selectedUsers={selectedUsers}
+                    setSelectedUsers={setSelectedUsers}
+                    adminIds={adminIds}
+                    filterByValidation={filterByValidation}
+                    setFilterByValidation={setFilterByValidation}
+                    filterByJupyterNotebooks={filterByJupyterNotebooks}
+                    setFilterByJupyterNotebooks={setFilterByJupyterNotebooks}
+                />
+            }
+            extras={showPopular && !hasActiveDatatypeFilters ? <PopularDatatypes /> : null}
+            countLabel={formatResultCount(filteredDatatypes.length, sortedDatatypes.length, 'datatype')}
+        >
+            {isLoading && <DatatypesPageSkeleton />}
+            {!isLoading && filteredDatatypes.length === 0 && (
+                <Alert severity="info">
+                    {sortedDatatypes.length === 0 ? emptyListMessage : 'No datatypes match your search or filters.'}
                 </Alert>
             )}
-
-            {!isError && (
-                <Stack spacing={2}>
-                    <PageSection>
-                        <DatatypesFilters
-                            nameSearch={nameSearch}
-                            setNameSearch={setNameSearch}
-                            selectedUsers={selectedUsers}
-                            setSelectedUsers={setSelectedUsers}
-                            adminIds={adminIds}
-                            filterByValidation={filterByValidation}
-                            setFilterByValidation={setFilterByValidation}
-                            filterByJupyterNotebooks={filterByJupyterNotebooks}
-                            setFilterByJupyterNotebooks={setFilterByJupyterNotebooks}
+            {!isLoading && filteredDatatypes.length > 0 && (
+                <PageSectionList>
+                    {filteredDatatypes.map((datatype) => (
+                        <DatatypeListItem
+                            key={datatype._id}
+                            datatype={datatype}
+                            maintainers={[...new Set(datatype.admins ?? [])].filter(Boolean).map((id) => ({
+                                id,
+                                user: usersById.get(id),
+                            }))}
+                            isLoadingUsers={isLoadingUsers}
+                            isUsersError={isUsersError}
                         />
-                    </PageSection>
-
-                    {showPopular && !hasActiveDatatypeFilters && <PopularDatatypes />}
-
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-                            {datatypeCountLabel}
-                        </Typography>
-                    </Box>
-
-                    {isLoading && <DatatypesPageSkeleton />}
-
-                    {!isLoading && filteredDatatypes.length === 0 && (
-                        <Alert severity="info">
-                            {sortedDatatypes.length === 0
-                                ? emptyListMessage
-                                : 'No datatypes match your search or filters.'}
-                        </Alert>
-                    )}
-
-                    {!isLoading && filteredDatatypes.length > 0 && (
-                        <PageSectionList>
-                            {filteredDatatypes.map((datatype) => (
-                                <DatatypeListItem
-                                    key={datatype._id}
-                                    datatype={datatype}
-                                    maintainers={[...new Set(datatype.admins ?? [])].filter(Boolean).map((id) => ({
-                                        id,
-                                        user: usersById.get(id),
-                                    }))}
-                                    isLoadingUsers={isLoadingUsers}
-                                    isUsersError={isUsersError}
-                                />
-                            ))}
-                        </PageSectionList>
-                    )}
-                </Stack>
+                    ))}
+                </PageSectionList>
             )}
-        </Page>
+        </CatalogLayout>
     );
 }
 

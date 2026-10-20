@@ -1,7 +1,8 @@
+import OverviewLayout from '@/components/Layout/OverviewLayout';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
 import { appQueries } from '@/hooks/appQueries';
-import { Box, Grid, Link, Skeleton, Stack, Typography } from '@mui/material';
+import { Link, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import AppExamples from './AppExamples';
@@ -19,52 +20,42 @@ function AppOverview() {
     const githubReadmeUrl = app.github ? `https://github.com/${app.github}#readme` : undefined;
 
     return (
-        <Stack spacing={2}>
-            <AppPageHeader app={app} />
-            <Grid container spacing={2} alignItems="flex-start">
-                <Grid size={12} sx={{ minWidth: 0 }}>
-                    <PageSection title="">
-                        <AppIODiagram app={app} />
+        <OverviewLayout
+            header={<AppPageHeader app={app} />}
+            banner={
+                <PageSection title="">
+                    <AppIODiagram app={app} />
+                </PageSection>
+            }
+            main={
+                <>
+                    <PageSection title="About">
+                        {isReadmeLoading ? (
+                            <Skeleton variant="rounded" height={200} />
+                        ) : readme ? (
+                            <Markdown markdown={readme} />
+                        ) : (
+                            <Typography variant="body2" color="text.secondary">
+                                No readme available.
+                                {githubReadmeUrl && (
+                                    <>
+                                        {' '}
+                                        <Link href={githubReadmeUrl} target="_blank" rel="noopener noreferrer">
+                                            View on GitHub
+                                        </Link>
+                                    </>
+                                )}
+                            </Typography>
+                        )}
                     </PageSection>
-                </Grid>
-            </Grid>
 
-            <Grid container spacing={2} alignItems="flex-start">
-                <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
-                    <Stack spacing={2}>
-                        <PageSection title="About">
-                            {isReadmeLoading ? (
-                                <Skeleton variant="rounded" height={200} />
-                            ) : readme ? (
-                                <Markdown markdown={readme} />
-                            ) : (
-                                <Typography variant="body2" color="text.secondary">
-                                    No readme available.
-                                    {githubReadmeUrl && (
-                                        <>
-                                            {' '}
-                                            <Link href={githubReadmeUrl} target="_blank" rel="noopener noreferrer">
-                                                View on GitHub
-                                            </Link>
-                                        </>
-                                    )}
-                                </Typography>
-                            )}
-                        </PageSection>
-
-                        <PageSection title="Example Workflows">
-                            <AppExamples app={app} />
-                        </PageSection>
-                    </Stack>
-                </Grid>
-
-                <Grid size={{ xs: 12, md: 4 }}>
-                    <Box sx={{ position: { md: 'sticky' }, top: 16 }}>
-                        <AppSidebar app={app} />
-                    </Box>
-                </Grid>
-            </Grid>
-        </Stack>
+                    <PageSection title="Example Workflows">
+                        <AppExamples app={app} />
+                    </PageSection>
+                </>
+            }
+            sidebar={<AppSidebar app={app} />}
+        />
     );
 }
 

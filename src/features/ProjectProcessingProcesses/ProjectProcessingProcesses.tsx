@@ -1,6 +1,6 @@
 import { SidePanelProvider } from '@/components/SidePanelProvider';
 import { projectQueries } from '@/hooks/projectQueries';
-import { Box, TablePagination } from '@mui/material';
+import { Box, Pagination, Paper, Stack, TablePagination } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
@@ -42,51 +42,44 @@ function ProjectProcessingProcesses() {
                 width: '100%',
             }}
         >
-            <Box
+            <Paper
+                elevation={0}
                 sx={{
+                    borderRadius: 2,
                     flex: '1 1 0',
                     minWidth: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
                     overflow: 'hidden',
                 }}
             >
-                <Box sx={{ pr: isSidePanelOpen ? 1 : 0 }}>
+                <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 1, pb: 1, gap: 2 }}>
                     <ProcessesTableFilters
                         filters={filters}
                         options={filterOptions}
                         onChange={updateFilter}
                         onClear={clearFilters}
                     />
-                </Box>
+                </Stack>
 
                 <Box
                     sx={{
                         display: 'flex',
                         alignItems: 'center',
-                        borderBottom: 1,
-                        borderColor: 'divider',
+                        justifyContent: 'space-between',
+                        px: 2,
                     }}
                 >
-                    <ProcessesTableDelete table={table} />
-                    <TablePagination
-                        component="div"
-                        count={filteredCount}
-                        page={pageIndex}
-                        onPageChange={(_event, nextPage) => table.setPageIndex(nextPage)}
-                        rowsPerPage={pageSize}
-                        onRowsPerPageChange={(event) => {
-                            table.setPageSize(Number(event.target.value));
-                        }}
-                        rowsPerPageOptions={[500, 1000, 3000]}
-                        sx={{ marginRight: 'auto' }}
-                    />
-                    <NewCustomProcessButton
-                        size="small"
-                        variant="contained"
-                        disableElevation
-                        sx={{ flexShrink: 0, mr: 1 }}
-                    >
+                    <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                        <ProcessesTableDelete table={table} />
+                        <Pagination
+                            size="small"
+                            count={Math.max(table.getPageCount(), 1)}
+                            boundaryCount={1}
+                            siblingCount={1}
+                            page={pageIndex + 1}
+                            onChange={(_, value) => table.setPageIndex(value - 1)}
+                        />
+                    </Box>
+                    <NewCustomProcessButton size="small" variant="contained" disableElevation sx={{ flexShrink: 0 }}>
                         <WrenchIcon size={14} style={{ marginRight: '4px' }} />
                         New Custom Process
                     </NewCustomProcessButton>
@@ -97,7 +90,32 @@ function ProjectProcessingProcesses() {
                 ) : (
                     <ProcessesTable table={table} />
                 )}
-            </Box>
+
+                <Box
+                    sx={{
+                        height: '60px',
+                        display: 'flex',
+                        alignItems: 'center',
+                    }}
+                >
+                    <TablePagination
+                        component="div"
+                        count={filteredCount}
+                        page={pageIndex}
+                        onPageChange={(_event, nextPage) => table.setPageIndex(nextPage)}
+                        rowsPerPage={pageSize}
+                        onRowsPerPageChange={(event) => {
+                            table.setPageSize(Number(event.target.value));
+                        }}
+                        rowsPerPageOptions={[500, 1000, 3000]}
+                        sx={{
+                            overflow: 'visible',
+                            '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 2, pr: 1 },
+                            '& .MuiTablePagination-spacer': { display: 'none' },
+                        }}
+                    />
+                </Box>
+            </Paper>
 
             <Box
                 sx={{

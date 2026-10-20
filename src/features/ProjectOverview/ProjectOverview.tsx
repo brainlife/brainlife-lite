@@ -1,10 +1,11 @@
-import Markdown from '@/components/Markdown/Markdown';
+import OverviewLayout from '@/components/Layout/OverviewLayout';
 import PageSection from '@/components/Layout/PageSection';
+import Markdown from '@/components/Markdown/Markdown';
 import ProjectOverviewAccordionItemCitations from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemRelatedArticles from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles';
 import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPageSidebar';
 import { projectQueries } from '@/hooks/projectQueries';
-import { Box, Grid, Stack, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
 import { useParams } from 'react-router-dom';
@@ -29,45 +30,38 @@ function ProjectOverview() {
     const relatedArticleCount = project.relatedPapers?.length || 0;
 
     return (
-        <Stack gap={2} pb={4}>
-            <ProjectPageHeader project={project} />
+        <OverviewLayout
+            sx={{ pb: 4 }}
+            header={<ProjectPageHeader project={project} />}
+            main={
+                <>
+                    <PageSection title="ReadMe">
+                        {project.readme ? (
+                            <Markdown markdown={project.readme} />
+                        ) : (
+                            <Typography variant="body2" color="text.secondary">
+                                No ReadMe
+                            </Typography>
+                        )}
+                    </PageSection>
 
-            <Grid container spacing={2} alignItems="flex-start">
-                <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
-                    <Stack spacing={2}>
-                        <PageSection title="ReadMe">
-                            {project.readme ? (
-                                <Markdown markdown={project.readme} />
-                            ) : (
-                                <Typography variant="body2" color="text.secondary">
-                                    No ReadMe
-                                </Typography>
-                            )}
-                        </PageSection>
+                    <PageSection
+                        title="Citations"
+                        description="The following were used to generate the data in this project. Please use the given citations to cite the Apps/Resources used."
+                    >
+                        <ProjectOverviewAccordionItemCitations />
+                    </PageSection>
 
-                        <PageSection
-                            title="Citations"
-                            description="The following were used to generate the data in this project. Please use the given citations to cite the Apps/Resources used."
-                        >
-                            <ProjectOverviewAccordionItemCitations />
-                        </PageSection>
-
-                        <PageSection
-                            title={`Related Articles (${relatedArticleCount})`}
-                            description="Journals and articles related to this project based on name and description."
-                        >
-                            <ProjectOverviewAccordionItemRelatedArticles project={project} />
-                        </PageSection>
-                    </Stack>
-                </Grid>
-
-                <Grid size={{ xs: 12, md: 4 }}>
-                    <Box sx={{ position: { md: 'sticky' }, top: 16 }}>
-                        <ProjectPageSidebar project={project} />
-                    </Box>
-                </Grid>
-            </Grid>
-        </Stack>
+                    <PageSection
+                        title={`Related Articles (${relatedArticleCount})`}
+                        description="Journals and articles related to this project based on name and description."
+                    >
+                        <ProjectOverviewAccordionItemRelatedArticles project={project} />
+                    </PageSection>
+                </>
+            }
+            sidebar={<ProjectPageSidebar project={project} />}
+        />
     );
 }
 

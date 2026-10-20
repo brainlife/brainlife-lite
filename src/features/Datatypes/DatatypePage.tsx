@@ -1,4 +1,5 @@
 import Breadcrumbs from '@/components/Breadcrumbs';
+import OverviewLayout from '@/components/Layout/OverviewLayout';
 import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
@@ -98,52 +99,44 @@ function DatatypePage() {
                     )}
                 </Box>
 
-                <Stack spacing={2}>
-                    <DatatypePageHeader datatype={datatype} />
+                <OverviewLayout
+                    header={<DatatypePageHeader datatype={datatype} />}
+                    main={
+                        <>
+                            <PageSection
+                                title="Files & directories"
+                                description="The following files/directories are expected to be part of this datatype"
+                            >
+                                <DatatypeFiles datatype={datatype} />
+                            </PageSection>
 
-                    <Grid container spacing={2} alignItems="flex-start">
-                        <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
-                            <Stack spacing={2}>
-                                <PageSection
-                                    title="Files & directories"
-                                    description="The following files/directories are expected to be part of this datatype"
-                                >
-                                    <DatatypeFiles datatype={datatype} />
-                                </PageSection>
+                            <PageSection
+                                title="Official tags"
+                                description="Tags officially supported for this datatype"
+                            >
+                                <DatatypeOfficialTags datatype={datatype} />
+                            </PageSection>
 
-                                <PageSection
-                                    title="Official tags"
-                                    description="Tags officially supported for this datatype"
-                                >
-                                    <DatatypeOfficialTags datatype={datatype} />
-                                </PageSection>
+                            <PageSection title="About">
+                                {datatype.readme ? (
+                                    <Markdown markdown={datatype.readme} />
+                                ) : (
+                                    <Typography variant="body2" color="text.secondary">
+                                        No description available.
+                                    </Typography>
+                                )}
+                            </PageSection>
 
-                                <PageSection title="About">
-                                    {datatype.readme ? (
-                                        <Markdown markdown={datatype.readme} />
-                                    ) : (
-                                        <Typography variant="body2" color="text.secondary">
-                                            No description available.
-                                        </Typography>
-                                    )}
-                                </PageSection>
-
-                                <PageSection
-                                    title="Apps"
-                                    description="Apps that take this datatype as input, or product this datatype as output"
-                                >
-                                    <DatatypeApps datatypeId={datatype._id || ''} />
-                                </PageSection>
-                            </Stack>
-                        </Grid>
-
-                        <Grid size={{ xs: 12, md: 4 }}>
-                            <Box sx={{ position: { md: 'sticky' }, top: 16 }}>
-                                <DatatypePageSidebar datatype={datatype} />
-                            </Box>
-                        </Grid>
-                    </Grid>
-                </Stack>
+                            <PageSection
+                                title="Apps"
+                                description="Apps that take this datatype as input, or product this datatype as output"
+                            >
+                                <DatatypeApps datatypeId={datatype._id || ''} />
+                            </PageSection>
+                        </>
+                    }
+                    sidebar={<DatatypePageSidebar datatype={datatype} />}
+                />
             </Stack>
         </Page>
     );

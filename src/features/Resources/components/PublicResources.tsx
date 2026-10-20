@@ -1,9 +1,9 @@
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
+import CatalogLayout from '@/components/Layout/CatalogLayout';
+import { formatResultCount } from '@/components/Layout/formatResultCount';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { userQueries } from '@/hooks/userQueries';
-import { Alert, Box, Link, Stack, Typography } from '@mui/material';
+import { Link, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
 import { useMemo } from 'react';
@@ -52,15 +52,8 @@ function PublicResources() {
     }, [usersData?.profiles]);
     const { searchTerm, setSearchTerm, status, setStatus, filteredResources, filtersActive } =
         useResourcesFilter(publicResources);
-    const filteredCount = filteredResources.length;
-    const totalCount = publicResources.length;
-    const resourceCountLabel =
-        filteredCount === totalCount
-            ? `${filteredCount} resource${filteredCount === 1 ? '' : 's'}`
-            : `Showing ${filteredCount} of ${totalCount} resources`;
-
     return (
-        <Page
+        <CatalogLayout
             title="Public Resources"
             description={
                 <>
@@ -84,47 +77,35 @@ function PublicResources() {
                     </Typography>
                 </>
             }
+            error={
+                isError
+                    ? 'There was an error loading resources. Please refresh the page or try again later.'
+                    : undefined
+            }
+            filters={
+                <ResourcesFilters
+                    searchTerm={searchTerm}
+                    setSearchTerm={setSearchTerm}
+                    status={status}
+                    setStatus={setStatus}
+                />
+            }
+            countLabel={formatResultCount(filteredResources.length, publicResources.length, 'resource')}
         >
-            {isError && (
-                <Alert severity="error">
-                    There was an error loading resources. Please refresh the page or try again later.
-                </Alert>
+            {isLoading && <ResourcesPageSkeleton />}
+            {!isLoading && (
+                <ResourcesPageListView
+                    resources={publicResources}
+                    filteredResources={filteredResources}
+                    searchTerm={searchTerm}
+                    filtersActive={filtersActive}
+                    emptyMessage="No public resources are available yet."
+                    usersById={usersById}
+                    isLoadingUsers={isLoadingUsers}
+                    isUsersError={isUsersError}
+                />
             )}
-
-            {!isError && (
-                <Stack spacing={2}>
-                    <PageSection>
-                        <ResourcesFilters
-                            searchTerm={searchTerm}
-                            setSearchTerm={setSearchTerm}
-                            status={status}
-                            setStatus={setStatus}
-                        />
-                    </PageSection>
-
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-                            {resourceCountLabel}
-                        </Typography>
-                    </Box>
-
-                    {isLoading && <ResourcesPageSkeleton />}
-
-                    {!isLoading && (
-                        <ResourcesPageListView
-                            resources={publicResources}
-                            filteredResources={filteredResources}
-                            searchTerm={searchTerm}
-                            filtersActive={filtersActive}
-                            emptyMessage="No public resources are available yet."
-                            usersById={usersById}
-                            isLoadingUsers={isLoadingUsers}
-                            isUsersError={isUsersError}
-                        />
-                    )}
-                </Stack>
-            )}
-        </Page>
+        </CatalogLayout>
     );
 }
 

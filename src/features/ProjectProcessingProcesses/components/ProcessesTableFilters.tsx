@@ -69,6 +69,20 @@ function ProcessesTableFilters({
     const filterSx = {
         flex: '1 1 0',
         minWidth: 0,
+        width: '100%',
+        '& .MuiOutlinedInput-root': {
+            fontSize: 12,
+            height: 30,
+        },
+        '& .MuiInputLabel-root': {
+            fontSize: 12,
+        },
+        '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': {
+            transform: 'translate(14px, 6px) scale(1)',
+        },
+        '& .MuiSvgIcon-root': {
+            fontSize: 16,
+        },
     };
 
     return (
@@ -78,7 +92,7 @@ function ProcessesTableFilters({
                 flexWrap: 'nowrap',
                 alignItems: 'center',
                 gap: 2,
-                mt: 0.5,
+                boxSizing: 'border-box',
                 width: '100%',
                 minWidth: 0,
             }}
@@ -151,7 +165,11 @@ function ProcessesTableFilters({
             </Tooltip>
 
             {hasActiveFilters && (
-                <Button size="small" onClick={onClear} sx={{ textTransform: 'none', flexShrink: 0 }}>
+                <Button
+                    size="small"
+                    onClick={onClear}
+                    sx={{ textTransform: 'none', flexShrink: 0, fontSize: 12, minWidth: 0, px: 1 }}
+                >
                     Clear all
                 </Button>
             )}

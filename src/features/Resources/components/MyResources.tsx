@@ -1,11 +1,11 @@
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import InputDebounced from '@/components/InputDebounced';
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
+import CatalogLayout from '@/components/Layout/CatalogLayout';
+import { formatResultCount } from '@/components/Layout/formatResultCount';
 import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { userQueries } from '@/hooks/userQueries';
-import { Alert, Box, Button, InputAdornment, Link, Stack, Typography } from '@mui/material';
+import { Button, InputAdornment, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Plus, Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
@@ -116,141 +116,123 @@ function MyResources() {
     const totalCount = myResources.length + administratedResources.length + sharedResources.length;
     const filteredCount =
         filteredResources.mine.length + filteredResources.administrated.length + filteredResources.shared.length;
-    const resourceCountLabel =
-        filteredCount === totalCount
-            ? `${filteredCount} resource${filteredCount === 1 ? '' : 's'}`
-            : `Showing ${filteredCount} of ${totalCount} resources`;
 
     return (
-        <Page
-            title="My Resources"
-            description={
-                <>
-                    <Typography variant="body1" color="text.secondary" sx={{ maxWidth: '80%' }}>
-                        Private computing resources you own, administer, or have been granted access to. These are
-                        available to your projects and are not shared with all Brainlife members.
-                    </Typography>
-                    <Typography variant="body1" color="text.secondary">
-                        To register a new resource, see{' '}
-                        <Link
-                            href={RESOURCE_REGISTRATION_DOCS_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            underline="hover"
-                            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-                        >
-                            Registering Resources
-                            <ExternalLink size={14} />
-                        </Link>
-                        .
-                    </Typography>
-                </>
-            }
-            action={
-                <Button
-                    onClick={handleNewResourceClick}
-                    variant="contained"
-                    size="medium"
-                    disableElevation
-                    startIcon={<Plus size={16} />}
-                >
-                    New Resource
-                </Button>
-            }
-        >
-            {isError && (
-                <Alert severity="error">
-                    There was an error loading resources. Please refresh the page or try again later.
-                </Alert>
-            )}
-
-            {!isError && hasNoResources && (
-                <Typography color="warning">You do not have access to any private resources yet.</Typography>
-            )}
-
-            {!isError && !hasNoResources && (
-                <Stack spacing={2}>
-                    <PageSection title="">
-                        <Stack spacing={1.25}>
-                            <InputDebounced
-                                fullWidth
-                                size="medium"
-                                debounceMs={250}
-                                value={filters.search}
-                                onDebouncedChange={(search) => setFilters({ ...filters, search })}
-                                placeholder="Search by name or description..."
-                                slotProps={{
-                                    input: {
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <Search size={16} />
-                                            </InputAdornment>
-                                        ),
-                                    },
-                                }}
-                            />
-                            <MyResourcesFilters
-                                filters={filters}
-                                userIds={referencedUserIds}
-                                isLoadingUsers={isLoading || isLoadingUsers}
-                                onFiltersChange={setFilters}
-                                onClearFilters={clearFilters}
-                            />
-                        </Stack>
-                    </PageSection>
-
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-                            {resourceCountLabel}
+        <>
+            <CatalogLayout
+                title="My Resources"
+                description={
+                    <>
+                        <Typography variant="body1" color="text.secondary" sx={{ maxWidth: '80%' }}>
+                            Private computing resources you own, administer, or have been granted access to. These are
+                            available to your projects and are not shared with all Brainlife members.
                         </Typography>
-                    </Box>
-
-                    {isLoading && <ResourcesPageSkeleton />}
-
-                    {!isLoading && (
-                        <>
-                            <ResourcesPageListView
-                                title="My Resources"
-                                resources={myResources}
-                                filteredResources={filteredResources.mine}
-                                searchTerm={filters.search}
-                                filtersActive={filtersActive}
-                                emptyMessage="You have not registered any private resources yet."
-                                usersById={usersById}
-                                isLoadingUsers={isLoadingUsers}
-                                isUsersError={isUsersError}
-                            />
-                            <ResourcesPageListView
-                                title="Resources I Administrate"
-                                resources={administratedResources}
-                                filteredResources={filteredResources.administrated}
-                                searchTerm={filters.search}
-                                filtersActive={filtersActive}
-                                emptyMessage="You do not administer any resources that you do not own."
-                                description="Resources you do not own but have administrator access to"
-                                usersById={usersById}
-                                isLoadingUsers={isLoadingUsers}
-                                isUsersError={isUsersError}
-                            />
-                            <ResourcesPageListView
-                                title="Shared Resources"
-                                resources={sharedResources}
-                                filteredResources={filteredResources.shared}
-                                searchTerm={filters.search}
-                                filtersActive={filtersActive}
-                                emptyMessage="You do not have access to any shared resources yet."
-                                description="Resources that are enabled on projects that you are part of"
-                                usersById={usersById}
-                                isLoadingUsers={isLoadingUsers}
-                                isUsersError={isUsersError}
-                            />
-                        </>
-                    )}
-                </Stack>
-            )}
-
+                        <Typography variant="body1" color="text.secondary">
+                            To register a new resource, see{' '}
+                            <Link
+                                href={RESOURCE_REGISTRATION_DOCS_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                underline="hover"
+                                sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+                            >
+                                Registering Resources
+                                <ExternalLink size={14} />
+                            </Link>
+                            .
+                        </Typography>
+                    </>
+                }
+                action={
+                    <Button
+                        onClick={handleNewResourceClick}
+                        variant="contained"
+                        size="medium"
+                        disableElevation
+                        startIcon={<Plus size={16} />}
+                    >
+                        New Resource
+                    </Button>
+                }
+                error={
+                    isError
+                        ? 'There was an error loading resources. Please refresh the page or try again later.'
+                        : undefined
+                }
+                empty={!isError && hasNoResources ? 'You do not have access to any private resources yet.' : undefined}
+                filters={
+                    <Stack spacing={1.25}>
+                        <InputDebounced
+                            fullWidth
+                            size="medium"
+                            debounceMs={250}
+                            value={filters.search}
+                            onDebouncedChange={(search) => setFilters({ ...filters, search })}
+                            placeholder="Search by name or description..."
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search size={16} />
+                                        </InputAdornment>
+                                    ),
+                                },
+                            }}
+                        />
+                        <MyResourcesFilters
+                            filters={filters}
+                            userIds={referencedUserIds}
+                            isLoadingUsers={isLoading || isLoadingUsers}
+                            onFiltersChange={setFilters}
+                            onClearFilters={clearFilters}
+                        />
+                    </Stack>
+                }
+                countLabel={formatResultCount(filteredCount, totalCount, 'resource')}
+            >
+                {isLoading && <ResourcesPageSkeleton />}
+                {!isLoading && (
+                    <>
+                        <ResourcesPageListView
+                            title="My Resources"
+                            resources={myResources}
+                            filteredResources={filteredResources.mine}
+                            searchTerm={filters.search}
+                            filtersActive={filtersActive}
+                            emptyMessage="You have not registered any private resources yet."
+                            usersById={usersById}
+                            isLoadingUsers={isLoadingUsers}
+                            isUsersError={isUsersError}
+                        />
+                        <ResourcesPageListView
+                            title="Resources I Administrate"
+                            resources={administratedResources}
+                            filteredResources={filteredResources.administrated}
+                            searchTerm={filters.search}
+                            filtersActive={filtersActive}
+                            emptyMessage="You do not administer any resources that you do not own."
+                            description="Resources you do not own but have administrator access to"
+                            usersById={usersById}
+                            isLoadingUsers={isLoadingUsers}
+                            isUsersError={isUsersError}
+                        />
+                        <ResourcesPageListView
+                            title="Shared Resources"
+                            resources={sharedResources}
+                            filteredResources={filteredResources.shared}
+                            searchTerm={filters.search}
+                            filtersActive={filtersActive}
+                            emptyMessage="You do not have access to any shared resources yet."
+                            description="Resources that are enabled on projects that you are part of"
+                            usersById={usersById}
+                            isLoadingUsers={isLoadingUsers}
+                            isUsersError={isUsersError}
+                        />
+                    </>
+                )}
+            </CatalogLayout>
             <NewResourceModal isOpen={isNewResourceModalOpen} onClose={() => setIsNewResourceModalOpen(false)} />
-        </Page>
+        </>
     );
 }
 

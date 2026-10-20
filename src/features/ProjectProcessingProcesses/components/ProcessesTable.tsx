@@ -12,9 +12,16 @@ function ProcessesTable({ table }: { table: TanstackTable<ProcessesTableRow> }) 
         <TableContainer
             component={Paper}
             elevation={0}
-            sx={{ scrollbarColor: 'grey white', overflowX: 'auto', width: '100%' }}
+            className="sleek-scrollbar"
+            sx={{
+                width: '100%',
+                borderRadius: 1,
+                px: 2,
+                maxHeight: 'calc(100vh - 330px)',
+                overflow: 'auto',
+            }}
         >
-            <MuiTable size="small">
+            <MuiTable size="small" stickyHeader>
                 <TableHead>
                     {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id}>
@@ -27,11 +34,9 @@ function ProcessesTable({ table }: { table: TanstackTable<ProcessesTableRow> }) 
                                     <TableCell
                                         key={header.id}
                                         sx={{
-                                            padding: '4px 8px',
-                                            position: 'sticky',
-                                            backgroundColor: 'grey.100',
+                                            padding: '4px',
+                                            bgcolor: 'background.paper',
                                             zIndex: header.column.id === 'select' ? 11 : 10,
-                                            top: 0,
                                             left: header.column.id === 'select' ? 0 : undefined,
                                         }}
                                     >

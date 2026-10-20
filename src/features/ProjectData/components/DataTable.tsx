@@ -62,7 +62,7 @@ function DataTable({
 
     return (
         <Paper sx={{ borderRadius: 2 }} elevation={0}>
-            <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 1, pb: 1, gap: 2 }}>
+            <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 2, pb: 1, gap: 2 }}>
                 <DataTableFilters filters={filters} updateFilter={updateFilter} clearFilters={clearFilters} />
                 <Box>{showHeaderActions && canEdit && <AddProjectDataButton />}</Box>
             </Stack>
@@ -97,7 +97,7 @@ function DataTable({
                     borderRadius: 1,
                     px: 2,
                     transition: 'opacity 0.15s ease',
-                    maxHeight: 'calc(100vh - 270px)',
+                    maxHeight: 'calc(100vh - 280px)',
                     overflow: 'auto',
                     ...tableContainerProps.sx,
                 }}

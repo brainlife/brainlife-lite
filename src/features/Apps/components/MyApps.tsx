@@ -1,10 +1,10 @@
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
+import CatalogLayout from '@/components/Layout/CatalogLayout';
+import { formatResultCount } from '@/components/Layout/formatResultCount';
 import { useAuth } from '@/contexts/AuthContext';
 import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { Alert, Box, Button, Stack, Typography } from '@mui/material';
+import { Alert, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';
@@ -58,67 +58,46 @@ function MyApps() {
         datatypes ?? []
     );
     const hasNoApps = !isLoading && myApps.length === 0;
-    const filteredCount = filteredApps.length;
-    const totalCount = myApps.length;
-    const appCountLabel =
-        filteredCount === totalCount
-            ? `${filteredCount} app${filteredCount === 1 ? '' : 's'}`
-            : `Showing ${filteredCount} of ${totalCount} apps`;
 
     return (
-        <Page
-            title="My Apps"
-            description="Apps you maintain. Apps process data, taking in specific datatypes as input and producing resulting datatypes."
-            action={
-                <Button
-                    onClick={handleNewAppClick}
-                    variant="contained"
-                    size="medium"
-                    disableElevation
-                    startIcon={<Plus size={16} />}
-                >
-                    App
-                </Button>
-            }
-        >
-            {isError && (
-                <Alert severity="error">
-                    There was an error loading apps. Please refresh the page or try again later.
-                </Alert>
-            )}
-
-            {!isError && hasNoApps && <Typography color="warning">You do not maintain any apps yet.</Typography>}
-
-            {!isError && !hasNoApps && (
-                <Stack spacing={2}>
-                    <PageSection>
-                        <AppsListFilters
-                            filters={filters}
-                            filterOptions={filterOptions}
-                            isLoadingDatatypes={isLoadingDatatypes}
-                            onFiltersChange={setFilters}
-                            onClearFilters={clearFilters}
-                        />
-                    </PageSection>
-
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-                            {appCountLabel}
-                        </Typography>
-                    </Box>
-
-                    {isLoading && <AppsPageSkeleton />}
-
-                    {!isLoading && filteredApps.length === 0 && (
-                        <Alert severity="info">No apps match your search or filters.</Alert>
-                    )}
-
-                    {!isLoading && appsByType.length > 0 && <AppsPageListView groups={appsByType} />}
-                </Stack>
-            )}
-
+        <>
+            <CatalogLayout
+                title="My Apps"
+                description="Apps you maintain. Apps process data, taking in specific datatypes as input and producing resulting datatypes."
+                action={
+                    <Button
+                        onClick={handleNewAppClick}
+                        variant="contained"
+                        size="medium"
+                        disableElevation
+                        startIcon={<Plus size={16} />}
+                    >
+                        App
+                    </Button>
+                }
+                error={
+                    isError ? 'There was an error loading apps. Please refresh the page or try again later.' : undefined
+                }
+                empty={!isError && hasNoApps ? 'You do not maintain any apps yet.' : undefined}
+                filters={
+                    <AppsListFilters
+                        filters={filters}
+                        filterOptions={filterOptions}
+                        isLoadingDatatypes={isLoadingDatatypes}
+                        onFiltersChange={setFilters}
+                        onClearFilters={clearFilters}
+                    />
+                }
+                countLabel={formatResultCount(filteredApps.length, myApps.length, 'app')}
+            >
+                {isLoading && <AppsPageSkeleton />}
+                {!isLoading && filteredApps.length === 0 && (
+                    <Alert severity="info">No apps match your search or filters.</Alert>
+                )}
+                {!isLoading && appsByType.length > 0 && <AppsPageListView groups={appsByType} />}
+            </CatalogLayout>
             <NewAppModal isOpen={isNewAppModalOpen} onClose={() => setIsNewAppModalOpen(false)} />
-        </Page>
+        </>
     );
 }
 

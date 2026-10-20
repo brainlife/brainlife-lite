@@ -11,7 +11,12 @@ import {
 
 function ProcessesTableSkeleton({ cols }: { cols: number }) {
     return (
-        <TableContainer component={Paper} elevation={0} sx={{ width: '100%' }}>
+        <TableContainer
+            component={Paper}
+            elevation={0}
+            className="sleek-scrollbar"
+            sx={{ width: '100%', borderRadius: 1, px: 2, maxHeight: 'calc(100vh - 330px)', overflow: 'auto' }}
+        >
             <MuiTable size="small">
                 <TableHead>
                     <TableRow>
