@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { SIDENAV_SECTIONS } from './Sidenav.types';
+import { canUseValidationEngine } from '@/features/ValidationEngine/validationEngine';
 import SidenavNavItem from './SidenavNavItem';
 
 import useSidenavProjectNavContext from './hooks/useSidenavProjectNavContext';
@@ -25,9 +26,10 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
         const isAuthenticated = !!auth.jwt;
         const isBrainlifeAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
 
-        const canAccessItem = (item: { requiresAuth?: boolean; requiresAdmin?: boolean }) => {
+        const canAccessItem = (item: { requiresAuth?: boolean; requiresAdmin?: boolean; requiresEngine?: boolean }) => {
             if (item.requiresAuth && !isAuthenticated) return false;
             if (item.requiresAdmin && !isBrainlifeAdmin) return false;
+            if (item.requiresEngine && !canUseValidationEngine(auth.payload.scopes?.warehouse)) return false;
             return true;
         };
 

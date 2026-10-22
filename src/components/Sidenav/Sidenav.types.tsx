@@ -8,6 +8,7 @@ import {
     LayoutDashboard,
     LayoutGrid,
     Server,
+    Settings,
     Shapes,
     Shield,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ export interface ISidenavNavLink {
     disabled?: boolean;
     requiresAuth?: boolean;
     requiresAdmin?: boolean;
+    requiresEngine?: boolean;
     buttonProps?: ButtonOwnProps;
     action?: {
         path: string;
@@ -100,6 +102,14 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     ariaLabel: 'New datatype',
                     requiresWarehouseScope: 'datatype.create',
                 },
+            },
+            {
+                name: 'Validation Engine',
+                path: '/connects-validation-engine',
+                icon: <Settings size={NAV_ICON_SIZE} />,
+                matchPath: '/connects-validation-engine',
+                requiresAuth: true,
+                requiresEngine: true,
             },
             {
                 name: 'Admin',

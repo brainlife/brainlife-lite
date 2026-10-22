@@ -1,6 +1,6 @@
 import '@/App.css';
 import AppRoutes from '@/AppRoutes';
-import { Box, IconButton, ThemeProvider } from '@mui/material';
+import { Box, IconButton, ThemeProvider, useMediaQuery } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
@@ -24,6 +24,7 @@ if (import.meta.hot) import.meta.hot.dispose(() => publicCatalogCache.stop());
 
 function AppLayout() {
     const { pathname } = useLocation();
+    const compactViewport = useMediaQuery('(max-width: 900px)');
     const isPublicationViewer = pathname.startsWith('/pub-view/');
     const LOCAL_STORAGE_KEY_PREFIX = 'sidenav-expanded-state';
     const shouldResetScroll =
@@ -47,6 +48,9 @@ function AppLayout() {
         if (!value) return true;
         return value === 'true';
     });
+    useEffect(() => {
+        if (compactViewport && pathname === '/connects-validation-engine') setSidenavExpanded(false);
+    }, [compactViewport, pathname]);
 
     return (
         <SnackbarProvider

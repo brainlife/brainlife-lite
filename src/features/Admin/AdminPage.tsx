@@ -2,6 +2,7 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import axiosInstance from '@/axios.config';
 import { beginSwitchUser, exitSwitchUser, isSwitchUserActive } from './switchUser.helpers';
 import { UserSearchField } from './UserSearchField';
+import EngineTeams from './EngineTeams';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Alert, Box, Button, IconButton, InputAdornment, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
@@ -106,8 +107,10 @@ function AdminPage() {
                 <Tabs value={tab} onChange={(_, value) => setTab(value)}>
                     <Tab label="Switch User" />
                     <Tab label="Generate JWT" />
+                    <Tab label="Engine teams" />
                 </Tabs>
 
+                {tab === 2 && <EngineTeams />}
                 {tab === 0 && (
                     <Stack spacing={2}>
                         <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>

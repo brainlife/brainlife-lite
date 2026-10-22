@@ -52,6 +52,8 @@ import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
 import ResourcesPage from './features/Resources/ResourcesPage';
 import AdminRouteGuard from './guards/AdminRouteGuard';
+import ValidationEngineRouteGuard from './guards/ValidationEngineRouteGuard';
+import ValidationEnginePage from './features/ValidationEngine/ValidationEnginePage';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
@@ -137,6 +139,16 @@ function AppRoutes() {
                 element={
                     <AuthRouteGuard>
                         <Hub />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/connects-validation-engine"
+                element={
+                    <AuthRouteGuard>
+                        <ValidationEngineRouteGuard>
+                            <ValidationEnginePage />
+                        </ValidationEngineRouteGuard>
                     </AuthRouteGuard>
                 }
             />

@@ -1,0 +1,228 @@
+import axios from 'axios';
+import api from '@/axios.config';
+
+export const ENGINE_PATH = '/connects-validation-engine';
+export function canUseValidationEngine(scopes?: string[]) {
+    return !!scopes?.some((scope) => scope === 'admin' || scope === 'engine-teams');
+}
+
+export type Metadata = { subject?: string; stain?: string; crop?: string; modality?: string; method?: string };
+export type GroundTruth = Metadata & { id: string; datatype: string; filename: string };
+export type Datatype = {
+    id: string;
+    name: string;
+    label: string;
+    supported: boolean;
+    reason?: string;
+    groundTruthDatatypes: string[];
+};
+export type EngineConfig = {
+    version?: number;
+    ready: boolean;
+    message?: string;
+    datatypes: Datatype[];
+    anonymousSubjects?: string[];
+    requiredFiles?: { filename: string; path: string; datatypes: string[] }[];
+    challengeRevision?: string;
+};
+export type Source = {
+    provider: 'local' | 'dandi' | 'ember';
+    filename: string;
+    size: number;
+    dandiset?: string;
+    version?: string;
+    assetId?: string;
+    label?: { filename: string; size: number };
+};
+export type Submission = {
+    id: string;
+    team: string;
+    batchId?: string;
+    filenameSubject?: string;
+    subject: string;
+    datatype: string;
+    filename: string;
+    status: string;
+    message?: string;
+    projectId?: string;
+    metricsDatasetId?: string;
+    createdAt: string;
+    metrics?: Record<string, number | null>;
+    comparisonLabel?: string;
+    provider?: Source['provider'];
+    imageSize?: number;
+    labelRequired?: boolean;
+};
+export const TERMINAL = new Set(['complete', 'failed', 'needs_attention']);
+export const STAGES = [
+    'provisioning',
+    'awaiting_upload',
+    'queued',
+    'importing',
+    'staging',
+    'evaluating',
+    'archiving',
+    'complete',
+];
+export const STATUS_LABELS: Record<string, string> = {
+    provisioning: 'Preparing team projects',
+    aggregating: 'Calculating team averages',
+    awaiting_upload: 'Waiting for upload',
+    queued: 'Queued',
+    importing: 'Saving data',
+    staging: 'Preparing app inputs',
+    evaluating: 'Running evaluation',
+    archiving: 'Saving metrics',
+    complete: 'Complete',
+    failed: 'Failed',
+    needs_attention: 'Needs administrator attention',
+};
+export const METRICS = ['dice', 'accuracy', 'precision', 'recall', 'specificity', 'iou'] as const;
+
+// A filename can suggest semantics; .nii/.nii.gz alone cannot identify a datatype.
+export function parseFilename(filename: string): Metadata {
+    const base = filename
+        .split('/')
+        .pop()!
+        .replace(/\.(?:nii(?:\.gz)?|tiff?)$/i, '');
+    const entity = (key: string) => base.match(new RegExp(`(?:^|_)${key}-([^_]+)`))?.[1];
+    const suffix = base.split('_').slice(-1)[0];
+    return {
+        subject: entity('sub'),
+        stain: entity('stain'),
+        crop: entity('seg'),
+        method: entity('method'),
+        modality: base.includes('_') && suffix && !suffix.includes('-') ? suffix : undefined,
+    };
+}
+
+export function matchingGroundTruth(records: GroundTruth[], datatypes: string[], subject: string, meta: Metadata) {
+    return records.filter(
+        (gt) =>
+            datatypes.includes(gt.datatype) &&
+            gt.subject === subject &&
+            (['stain', 'crop', 'modality'] as const).every((key) => !meta[key] || gt[key] === meta[key])
+    );
+}
+
+export function formatMetric(value: unknown) {
+    return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(4) : '—';
+}
+
+export function engineError(error: unknown) {
+    if (axios.isAxiosError(error)) {
+        if (error.response?.status === 404 || error.response?.status === 503)
+            return error.response?.data?.message || 'The validation engine service is not available yet.';
+        return error.response?.data?.message || 'The request failed. Please try again.';
+    }
+    return error instanceof Error ? error.message : 'The request failed.';
+}
+
+const endpoint = () => `${import.meta.env.VITE_WAREHOUSE_API_URL}validation-engine`;
+export const engineApi = {
+    config: async () => {
+        const { data } = await api.get<EngineConfig>(`${endpoint()}/config`);
+        if (typeof data.ready !== 'boolean' || !Array.isArray(data.datatypes))
+            throw new Error('The validation engine service returned an unexpected response.');
+        return data;
+    },
+    adminCatalogue: async () => (await api.get<{ datasets: GroundTruth[] }>(`${endpoint()}/catalogue`)).data.datasets,
+    adminMapping: async () => (await api.get<SubjectMapping>(`${endpoint()}/mapping`)).data,
+    saveMapping: async (subjects: SubjectMapping['subjects'], expectedRevision?: string) =>
+        (await api.post<SubjectMapping>(`${endpoint()}/mapping`, { subjects, expectedRevision })).data,
+    review: async (files: BatchRequest['files'], challengeRevision: string) =>
+        (
+            await api.post<{
+                results: { filename: string; valid: boolean; message?: string }[];
+                revision: string;
+                complete: boolean;
+                message?: string;
+            }>(`${endpoint()}/review`, { files, challengeRevision })
+        ).data,
+    teamAccess: async (team: string) =>
+        (await api.get<TeamAccess>(`${endpoint()}/teams/access`, { params: { team } })).data,
+    requestTeamAccess: async (team: string) =>
+        (await api.post<TeamAccess>(`${endpoint()}/teams/access`, { team })).data,
+    teamRequests: async () => (await api.get<TeamRequest[]>(`${endpoint()}/team-requests`)).data,
+    reviewTeamRequest: async (id: string, status: 'approved' | 'rejected') =>
+        api.post(`${endpoint()}/team-requests/${id}`, { status }),
+    createBatch: async (request: BatchRequest, key: string) =>
+        (await api.post<Batch>(`${endpoint()}/batches`, request, { headers: { 'Idempotency-Key': key } })).data,
+    batches: async () => (await api.get<Batch[]>(`${endpoint()}/batches`)).data,
+    resolve: async (source: Pick<Source, 'provider' | 'dandiset' | 'version' | 'assetId'>) =>
+        (await api.post<Source>(`${endpoint()}/archive/resolve`, source)).data,
+    leaderboard: async () => (await api.get<Batch[]>(`${endpoint()}/leaderboard`)).data,
+    completeUpload: async (id: string) => api.post(`${endpoint()}/submissions/${id}/complete-upload`),
+    async upload(id: string, kind: 'image' | 'label', file: File, progress: (value: number) => void) {
+        const { data } = await api.post<{ uploadId: string; partSize: number; size: number; urls: string[] }>(
+            `${endpoint()}/submissions/${id}/upload`,
+            { kind }
+        );
+        const parts: { ETag: string; PartNumber: number }[] = [];
+        try {
+            if (file.size !== data.size)
+                throw new Error('Reselect the original file: its size does not match this submission.');
+            for (let index = 0; index < data.urls.length; index++) {
+                const start = index * data.partSize;
+                // Bare axios: never send the Brainlife bearer token to object storage.
+                const response = await axios.put(data.urls[index], file.slice(start, start + data.partSize), {
+                    headers: { 'Content-Type': 'application/octet-stream' },
+                    onUploadProgress: (event) => progress(Math.round((100 * (start + event.loaded)) / file.size)),
+                });
+                const etag = response.headers.etag;
+                if (!etag)
+                    throw new Error('Storage did not expose its upload ETag. Check the bucket CORS configuration.');
+                parts.push({ ETag: etag, PartNumber: index + 1 });
+            }
+            await api.post(`${endpoint()}/submissions/${id}/upload/complete`, { kind, uploadId: data.uploadId, parts });
+        } catch (error) {
+            await api
+                .post(`${endpoint()}/submissions/${id}/upload/abort`, { kind, uploadId: data.uploadId })
+                .catch(() => undefined);
+            throw error;
+        }
+    },
+};
+
+export type MetricGroup = 'raw' | 'target_informed_neighbor_corrected';
+export type MetricSummary = { mean: number | null; std: number | null; n: number };
+export type Batch = {
+    id: string;
+    team: string;
+    description: string;
+    status: string;
+    message?: string;
+    fileCount: number;
+    files?: Submission[];
+    createdAt: string;
+    completedAt?: string;
+    projectId?: string;
+    aggregateDatasetId?: string;
+    comparisonKey: string;
+    summary?: Record<MetricGroup, Record<string, MetricSummary>>;
+};
+export type BatchRequest = {
+    team: string;
+    description: string;
+    challengeRevision: string;
+    files: { datatype: string; source: Source }[];
+};
+export type TeamAccess = { status: 'new' | 'approved' | 'required' | 'pending' | 'rejected'; team?: string };
+export type TeamRequest = { id: string; team: string; requester: string; createdAt: string };
+export const PREDICTION_PATTERN =
+    /^sub-(\d{2,})_stain-([A-Za-z0-9][A-Za-z0-9-]*)_seg-([A-Za-z0-9][A-Za-z0-9-]*(?:\+[A-Za-z0-9][A-Za-z0-9-]*)*)(?:_method-([A-Za-z0-9][A-Za-z0-9-]*))?_desc-pred_([A-Za-z0-9]+)\.nii\.gz$/;
+export function filenameIssue(filename: string): string | undefined {
+    const parts = filename.split('/');
+    const match = parts.at(-1)?.match(PREDICTION_PATTERN);
+    if (parts.some((part) => !part || part === '.' || part === '..' || /[\\\x00-\x1f]/.test(part)))
+        return 'Choose a relative subject folder path without empty folders or parent-directory references.';
+    if (!match)
+        return 'Rename this file to follow the example above, then select it again. Use the assigned numeric subject label and a compressed .nii.gz file.';
+    if (parts.length > 1 && parts.at(-2) !== `sub-${match[1]}`)
+        return 'The subject folder must match the subject in the filename.';
+}
+export function formatSummary(value?: MetricSummary) {
+    return value && value.n > 0 ? `${formatMetric(value.mean)} ± ${formatMetric(value.std)}` : '—';
+}
+
+export type SubjectMapping = { revision?: string; subjects: { alias: string; subject: string }[] };
