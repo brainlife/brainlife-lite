@@ -3,14 +3,11 @@ import { ChevronDown } from 'lucide-react';
 
 export default function SubmissionGuide({ aliases }: { aliases: string[] }) {
     return (
-        <Accordion defaultExpanded disableGutters elevation={0} sx={{ bgcolor: 'action.hover', borderRadius: 2 }}>
+        <Accordion disableGutters elevation={0} sx={{ bgcolor: 'action.hover', borderRadius: 2 }}>
             <AccordionSummary expandIcon={<ChevronDown size={18} />}>
                 <Box>
                     <Typography fontWeight={700}>Competition instructions</Typography>
-                    <Typography variant="body2">
-                        One .nii.gz prediction for every input. Keep the subject folders and replace desc-gt with
-                        desc-pred.
-                    </Typography>
+                    <Typography variant="body2">File naming, image requirements, and competition details.</Typography>
                 </Box>
             </AccordionSummary>
             <AccordionDetails sx={{ maxHeight: 420, overflowY: 'auto' }}>
