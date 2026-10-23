@@ -8,9 +8,13 @@ import {
     Box,
     Button,
     Checkbox,
+    Dialog,
+    DialogContent,
+    DialogTitle,
     FormControlLabel,
     IconButton,
     LinearProgress,
+    Link,
     MenuItem,
     Paper,
     Stack,
@@ -24,7 +28,7 @@ import { ChevronDown, CloudDownload, Info, Upload, X, ArrowRight, Plus } from 'l
 import { useAuth } from '@/contexts/AuthContext';
 import { Batch, engineApi, engineError, filenameIssue, parseFilename, Source, Submission } from './validationEngine';
 
-import SubmissionGuide from './SubmissionGuide';
+import SubmissionGuide, { SubmissionInstructions } from './SubmissionGuide';
 import InputImagesDownload from './InputImagesDownload';
 import EvaluationActivity from './EvaluationActivity';
 import EngineLeaderboard from './EngineLeaderboard';
@@ -50,6 +54,7 @@ export default function ValidationEnginePage() {
     const [team, setTeam] = useState('');
     const [description, setDescription] = useState('');
     const [step, setStep] = useState(0);
+    const [instructionsOpen, setInstructionsOpen] = useState(false);
     const [formOpen, setFormOpen] = useState(true);
     const [formFocusRequest, setFormFocusRequest] = useState(0);
     const formRef = useRef<HTMLDivElement>(null);
@@ -385,7 +390,15 @@ export default function ValidationEnginePage() {
                                 </li>
                                 <li>
                                     Upload one predicted segmentation mask (<Box component="code">.nii.gz</Box>) per
-                                    image.
+                                    image.{' '}
+                                    <Link
+                                        component="button"
+                                        type="button"
+                                        variant="inherit"
+                                        onClick={() => setInstructionsOpen(true)}
+                                    >
+                                        Full submission instructions
+                                    </Link>
                                 </li>
                             </Box>
                             <Typography variant="body2" sx={{ lineHeight: 1.7, color: '#334e68' }}>
@@ -394,6 +407,30 @@ export default function ValidationEnginePage() {
                                 each filename.
                             </Typography>
                             <InputImagesDownload />
+                            <Dialog
+                                open={instructionsOpen}
+                                onClose={() => setInstructionsOpen(false)}
+                                fullWidth
+                                maxWidth="md"
+                                aria-labelledby="submission-instructions-title"
+                            >
+                                <DialogTitle component="div">
+                                    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+                                        <Typography id="submission-instructions-title" variant="h6">
+                                            Full submission instructions
+                                        </Typography>
+                                        <IconButton
+                                            aria-label="Close submission instructions"
+                                            onClick={() => setInstructionsOpen(false)}
+                                        >
+                                            <X />
+                                        </IconButton>
+                                    </Stack>
+                                </DialogTitle>
+                                <DialogContent dividers>
+                                    <SubmissionInstructions aliases={config.data?.anonymousSubjects || []} />
+                                </DialogContent>
+                            </Dialog>
                         </Box>
                     </Stack>
                 </Paper>
