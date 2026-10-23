@@ -187,7 +187,11 @@ export const engineApi = {
     batches: async () => (await api.get<Batch[]>(`${endpoint()}/batches`)).data,
     resolve: async (source: Pick<Source, 'provider' | 'dandiset' | 'version' | 'assetId'>) =>
         (await api.post<Source>(`${endpoint()}/archive/resolve`, source)).data,
-    leaderboard: async () => (await api.get<Batch[]>(`${endpoint()}/leaderboard`)).data,
+    leaderboard: async (includeHidden = false) =>
+        (await api.get<Batch[]>(`${endpoint()}/leaderboard`, { params: includeHidden ? { includeHidden: true } : {} }))
+            .data,
+    setLeaderboardVisibility: async (id: string, hidden: boolean) =>
+        api.post(`${endpoint()}/batches/${id}/leaderboard-visibility`, { hidden }),
     completeUpload: async (id: string) => api.post(`${endpoint()}/submissions/${id}/complete-upload`),
     retryStorage: async (id: string) => api.post(`${endpoint()}/batches/${id}/retry-storage`),
     async upload(id: string, kind: 'image' | 'label', file: File, progress: (value: number) => void) {
@@ -224,6 +228,7 @@ export const engineApi = {
 export type MetricGroup = 'raw' | 'target_informed_neighbor_corrected';
 export type MetricSummary = { mean: number | null; std: number | null; n: number };
 export type Batch = {
+    leaderboardHidden?: boolean;
     id: string;
     team: string;
     description: string;

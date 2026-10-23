@@ -82,7 +82,7 @@ export default function InputImagesDownload() {
                     ? 'Checking available images…'
                     : manifest.isError
                       ? 'Input downloads are not available yet. Contact an administrator for the microscopy images.'
-                      : 'Unzip the images and keep their subject folders. Save your predictions with desc-pred in place of desc-input.'}
+                      : 'Microscopy images only; reference masks stay hidden.'}
             </Typography>
             {downloading && (
                 <Box sx={{ mt: 1.5 }}>

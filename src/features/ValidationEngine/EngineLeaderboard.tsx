@@ -6,21 +6,24 @@ import {
     Button,
     Chip,
     Dialog,
+    DialogActions,
     DialogContent,
     DialogTitle,
     IconButton,
+    FormControlLabel,
     LinearProgress,
     MenuItem,
     Paper,
     Stack,
+    Switch,
     Tab,
     Tabs,
     TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
-import { ArrowUpRight, ChevronRight, Trophy, X } from 'lucide-react';
-import { Batch, formatMetric, formatSummary, METRICS, MetricGroup } from './validationEngine';
+import { ArrowUpRight, ChevronRight, Eye, EyeOff, Trophy, X } from 'lucide-react';
+import { Batch, engineError, formatMetric, formatSummary, METRICS, MetricGroup } from './validationEngine';
 
 const lowerIsBetter = new Set(['fpr', 'fdr', 'fp_fraction', 'fn_fraction']);
 const label = (key: string) =>
@@ -38,25 +41,47 @@ export default function EngineLeaderboard({
     batches,
     loading,
     error,
+    isAdmin = false,
+    onVisibilityChange,
 }: {
     batches: Batch[];
     loading: boolean;
     error?: string;
+    isAdmin?: boolean;
+    onVisibilityChange?: (id: string, hidden: boolean) => Promise<void>;
 }) {
     const [group, setGroup] = useState<MetricGroup>('raw');
     const [comparison, setComparison] = useState('');
     const [sort, setSort] = useState('dice');
     const [details, setDetails] = useState<string>();
     const [detailsOpen, setDetailsOpen] = useState(false);
+    const [showHidden, setShowHidden] = useState(false);
+    const [confirmHide, setConfirmHide] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [visibilityError, setVisibilityError] = useState<string>();
+    const visible = batches.filter((batch) => !batch.leaderboardHidden);
+    const listed = isAdmin && showHidden ? batches : visible;
+    const changeVisibility = async (id: string, hidden: boolean) => {
+        if (!onVisibilityChange || saving) return;
+        setSaving(true);
+        setVisibilityError(undefined);
+        try {
+            await onVisibilityChange(id, hidden);
+            setConfirmHide(false);
+            setDetailsOpen(false);
+        } catch (error) {
+            setVisibilityError(engineError(error));
+        } finally {
+            setSaving(false);
+        }
+    };
     const sets = [
-        ...new Map(
-            batches.map((batch) => [batch.comparisonKey, `${batch.fileCount} images · ${batch.team}`])
-        ).entries(),
+        ...new Map(listed.map((batch) => [batch.comparisonKey, `${batch.fileCount} images · ${batch.team}`])).entries(),
     ];
     const selectedSet = comparison || (sets.length === 1 ? sets[0][0] : '');
     const keys = [...new Set([...METRICS, ...batches.flatMap((batch) => Object.keys(batch.summary?.[group] || {}))])];
     const columns = [sort, ...['dice', 'accuracy', 'precision'].filter((key) => key !== sort)].slice(0, 3);
-    const ranked = batches
+    const ranked = listed
         .filter((batch) => !selectedSet || batch.comparisonKey === selectedSet)
         .slice()
         .sort((a, b) => {
@@ -70,12 +95,16 @@ export default function EngineLeaderboard({
     const opened = batches.find((batch) => batch.id === details);
     const rank = (batch: Batch) => {
         const score = batch.summary?.[group]?.[sort]?.mean;
-        if (!selectedSet || !rankable || score == null) return '—';
+        if (batch.leaderboardHidden || !selectedSet || !rankable || score == null) return '—';
         return (
             1 +
             ranked.filter((other) => {
                 const value = other.summary?.[group]?.[sort]?.mean;
-                return value != null && (lowerIsBetter.has(sort) ? value < score : value > score);
+                return (
+                    !other.leaderboardHidden &&
+                    value != null &&
+                    (lowerIsBetter.has(sort) ? value < score : value > score)
+                );
             }).length
         );
     };
@@ -100,10 +129,19 @@ export default function EngineLeaderboard({
                 </Box>
                 <Chip
                     size="small"
-                    label={`${batches.length} ${batches.length === 1 ? 'team' : 'teams'}`}
+                    label={`${visible.length} ${visible.length === 1 ? 'team' : 'teams'}`}
                     sx={{ ml: 'auto' }}
                 />
             </Stack>
+            {isAdmin && (
+                <FormControlLabel
+                    sx={{ mt: 1 }}
+                    control={
+                        <Switch size="small" checked={showHidden} onChange={(_, checked) => setShowHidden(checked)} />
+                    }
+                    label="Show hidden results"
+                />
+            )}
             <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" gap={2} sx={{ my: 2 }}>
                 <Tabs
                     value={group}
@@ -190,6 +228,7 @@ export default function EngineLeaderboard({
                             <Typography fontWeight={700} sx={{ overflowWrap: 'anywhere' }}>
                                 {batch.team}
                             </Typography>
+                            {batch.leaderboardHidden && <Chip size="small" label="Hidden · admin only" />}
                             <Typography variant="caption" color="text.secondary">
                                 {batch.fileCount} images ·{' '}
                                 {new Date(batch.completedAt || batch.createdAt).toLocaleDateString([], {
@@ -312,6 +351,31 @@ export default function EngineLeaderboard({
                     </Stack>
                 </DialogTitle>
                 <DialogContent dividers>
+                    {isAdmin && opened && onVisibilityChange && (
+                        <Box sx={{ mb: 2 }}>
+                            {opened.leaderboardHidden && (
+                                <Alert severity="info" sx={{ mb: 1 }}>
+                                    This result is hidden from the leaderboard.
+                                </Alert>
+                            )}
+                            <Button
+                                startIcon={opened.leaderboardHidden ? <Eye size={16} /> : <EyeOff size={16} />}
+                                disabled={saving}
+                                onClick={() => {
+                                    setVisibilityError(undefined);
+                                    if (opened.leaderboardHidden) void changeVisibility(opened.id, false);
+                                    else setConfirmHide(true);
+                                }}
+                            >
+                                {saving
+                                    ? 'Saving…'
+                                    : opened.leaderboardHidden
+                                      ? 'Restore to leaderboard'
+                                      : 'Hide from leaderboard'}
+                            </Button>
+                            {visibilityError && !confirmHide && <Alert severity="error">{visibilityError}</Alert>}
+                        </Box>
+                    )}
                     <Typography variant="subtitle2">Method</Typography>
                     <Typography
                         variant="body2"
@@ -362,6 +426,41 @@ export default function EngineLeaderboard({
                         available.
                     </Typography>
                 </DialogContent>
+            </Dialog>
+            <Dialog
+                open={confirmHide && !!opened}
+                onClose={() => !saving && setConfirmHide(false)}
+                maxWidth="xs"
+                fullWidth
+                aria-labelledby="hide-result-title"
+            >
+                <DialogTitle id="hide-result-title">Hide {opened?.team} from the leaderboard?</DialogTitle>
+                <DialogContent>
+                    <Typography variant="body2">
+                        This submission’s scores will be hidden. Its projects and evaluation history stay available.
+                        Older scores won’t replace it. A new completed submission can appear again.
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1 }}>
+                        You can restore this result using Show hidden results.
+                    </Typography>
+                    {visibilityError && (
+                        <Alert severity="error" sx={{ mt: 2 }}>
+                            {visibilityError}
+                        </Alert>
+                    )}
+                </DialogContent>
+                <DialogActions>
+                    <Button disabled={saving} onClick={() => setConfirmHide(false)}>
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="contained"
+                        disabled={saving}
+                        onClick={() => opened && void changeVisibility(opened.id, true)}
+                    >
+                        {saving ? 'Saving…' : 'Hide result'}
+                    </Button>
+                </DialogActions>
             </Dialog>
         </Paper>
     );
