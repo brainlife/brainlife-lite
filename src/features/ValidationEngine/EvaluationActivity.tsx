@@ -155,10 +155,7 @@ export default function EvaluationActivity({
                 p: { xs: 2, md: 3 },
                 borderRadius: 3,
                 minWidth: 0,
-                height: 'fit-content',
                 order: { xs: batches.length ? -1 : 0, lg: 0 },
-                position: { lg: 'sticky' },
-                top: 16,
             }}
         >
             <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>

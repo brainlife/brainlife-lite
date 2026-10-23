@@ -34,6 +34,12 @@ export type Source = {
     assetId?: string;
     label?: { filename: string; size: number };
 };
+export type InputManifest = {
+    revision: string;
+    fileCount: number;
+    subjectCount: number;
+    files: { filename: string; path: string; predictionPath: string }[];
+};
 export type Submission = {
     id: string;
     team: string;
@@ -120,6 +126,28 @@ export function engineError(error: unknown) {
 
 const endpoint = () => `${import.meta.env.VITE_WAREHOUSE_API_URL}validation-engine`;
 export const engineApi = {
+    inputManifest: async () => {
+        const { data } = await api.get<InputManifest>(`${endpoint()}/inputs`);
+        if (
+            !data ||
+            typeof data.revision !== 'string' ||
+            !Array.isArray(data.files) ||
+            data.fileCount !== data.files.length ||
+            !Number.isInteger(data.subjectCount) ||
+            data.subjectCount < 1
+        )
+            throw new Error('The input image list is not available.');
+        return data;
+    },
+    downloadInputs: async (revision: string, signal: AbortSignal, progress: (bytes: number) => void) =>
+        (
+            await api.get<Blob>(`${endpoint()}/inputs/download`, {
+                params: { revision },
+                responseType: 'blob',
+                signal,
+                onDownloadProgress: (event) => progress(event.loaded),
+            })
+        ).data,
     config: async () => {
         const { data } = await api.get<EngineConfig>(`${endpoint()}/config`);
         if (typeof data.ready !== 'boolean' || !Array.isArray(data.datatypes))

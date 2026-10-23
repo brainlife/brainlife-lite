@@ -20,11 +20,12 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import { ChevronDown, CloudDownload, Settings, Upload, X, ArrowRight, Plus } from 'lucide-react';
+import { ChevronDown, CloudDownload, Info, Upload, X, ArrowRight, Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Batch, engineApi, engineError, filenameIssue, parseFilename, Source, Submission } from './validationEngine';
 
 import SubmissionGuide from './SubmissionGuide';
+import InputImagesDownload from './InputImagesDownload';
 import EvaluationActivity from './EvaluationActivity';
 import EngineLeaderboard from './EngineLeaderboard';
 
@@ -49,6 +50,17 @@ export default function ValidationEnginePage() {
     const [description, setDescription] = useState('');
     const [step, setStep] = useState(0);
     const [formOpen, setFormOpen] = useState(true);
+    const [formFocusRequest, setFormFocusRequest] = useState(0);
+    const formRef = useRef<HTMLDivElement>(null);
+    const teamInput = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        if (!formFocusRequest) return;
+        teamInput.current?.focus({ preventScroll: true });
+        formRef.current?.scrollIntoView({
+            block: 'start',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+    }, [formFocusRequest]);
     const [entries, setEntries] = useState<Entry[]>([]);
     const [defaultType, setDefaultType] = useState('');
     const [provider, setProvider] = useState<Source['provider']>('local');
@@ -282,6 +294,15 @@ export default function ValidationEnginePage() {
         batchKey.current = crypto.randomUUID();
         setError('');
     };
+    const openSubmission = () => {
+        initialized.current = true;
+        if (submitted) reset();
+        else {
+            setStep(0);
+            setFormOpen(true);
+        }
+        setFormFocusRequest((request) => request + 1);
+    };
     return (
         <Box sx={{ py: 3, mx: { xs: 1.5, md: 4 }, maxWidth: 1500, minWidth: 0 }}>
             <Stack spacing={2.5}>
@@ -292,20 +313,32 @@ export default function ValidationEnginePage() {
                         color: 'white',
                     }}
                 >
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
-                        <Stack direction="row" spacing={1} alignItems="center">
-                            <Settings size={19} />
-                            <Typography variant="overline" sx={{ letterSpacing: 2 }}>
-                                CONNECTS
+                    <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        justifyContent="space-between"
+                        alignItems={{ xs: 'flex-start', sm: 'center' }}
+                        gap={1}
+                    >
+                        <Box minWidth={0}>
+                            <Typography
+                                variant="h4"
+                                fontWeight={700}
+                                sx={{ fontSize: { xs: '1.65rem', md: '2.125rem' } }}
+                            >
+                                Validation Engine
                             </Typography>
-                        </Stack>
+                            <Typography sx={{ mt: 1, opacity: 0.85 }}>
+                                Submit predictions, follow evaluations, and compare results.
+                            </Typography>
+                        </Box>
                         <Button
                             size="small"
                             startIcon={<Plus size={16} />}
                             disabled={busy || !!current?.files?.some((row) => row.status === 'awaiting_upload')}
-                            onClick={() => (submitted ? reset() : setFormOpen(true))}
+                            onClick={openSubmission}
                             sx={{
                                 color: 'white',
+                                flexShrink: 0,
                                 border: '1px solid #ffffff55',
                                 '&.Mui-disabled': { color: '#ffffff66' },
                             }}
@@ -313,12 +346,33 @@ export default function ValidationEnginePage() {
                             New submission
                         </Button>
                     </Stack>
-                    <Typography variant="h4" fontWeight={700} sx={{ fontSize: { xs: '1.65rem', md: '2.125rem' } }}>
-                        Validation Engine
-                    </Typography>
-                    <Typography sx={{ mt: 1, opacity: 0.85 }}>
-                        Submit predictions, follow evaluations, and compare results.
-                    </Typography>
+                </Paper>
+                <Paper
+                    component="section"
+                    aria-labelledby="submission-introduction"
+                    variant="outlined"
+                    sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3, bgcolor: '#f0f6fc', borderColor: '#cbdced' }}
+                >
+                    <Stack direction="row" spacing={1.5} alignItems="flex-start">
+                        <Info size={21} color="#426b96" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+                        <Box minWidth={0}>
+                            <Typography
+                                id="submission-introduction"
+                                fontWeight={700}
+                                sx={{ mb: 0.5, color: '#243b53' }}
+                            >
+                                Before you submit
+                            </Typography>
+                            <Typography variant="body2" sx={{ lineHeight: 1.7, color: '#334e68' }}>
+                                Run your segmentation method on the provided microscopy images, then upload your
+                                predicted segmentation masks as <Box component="code">.nii.gz</Box> files. Each
+                                prediction should identify the requested structures and preserve the original image’s
+                                size and alignment. We’ll compare your predictions with hidden reference masks and
+                                summarize your results.
+                            </Typography>
+                            <InputImagesDownload />
+                        </Box>
+                    </Stack>
                 </Paper>
                 {config.isLoading && <LinearProgress />}
                 {(config.error || (!config.isLoading && (!config.data?.ready || config.data.version !== 3))) && (
@@ -341,11 +395,11 @@ export default function ValidationEnginePage() {
                             lg: formOpen ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)',
                         },
                         gap: 2.5,
-                        alignItems: 'start',
+                        alignItems: { xs: 'start', lg: 'stretch' },
                     }}
                 >
                     {formOpen && (
-                        <Paper sx={{ ...panel, minWidth: 0 }}>
+                        <Paper ref={formRef} sx={{ ...panel, minWidth: 0, scrollMarginTop: 24 }}>
                             <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
                                 <Typography variant="h6" fontWeight={700}>
                                     New submission
@@ -393,6 +447,7 @@ export default function ValidationEnginePage() {
                                         <Stack spacing={2}>
                                             <TextField
                                                 label="Team name"
+                                                inputRef={teamInput}
                                                 value={team}
                                                 disabled={locked}
                                                 required
@@ -475,7 +530,7 @@ export default function ValidationEnginePage() {
                                                 }}
                                             >
                                                 <Typography variant="body2" fontWeight={700}>
-                                                    Keep the filename. Change only gt → pred.
+                                                    Keep the filename. Change only input → pred.
                                                 </Typography>
                                                 <Typography
                                                     component="code"

@@ -29,18 +29,17 @@ export default function SubmissionGuide({ aliases }: { aliases: string[] }) {
                     </Typography>
                     <Typography component="h3">Input data</Typography>
                     <Typography>
-                        Participants receive microscopy images organized by anonymous subject. The reference
-                        segmentation masks are hidden and used only for evaluation. Each file follows this naming
-                        convention:
+                        Download the microscopy images using the button above. They are organized by anonymous subject.
+                        The reference segmentation masks are hidden and used only for evaluation. Each file follows this
+                        naming convention:
                     </Typography>
-                    <Box component="pre">sub-00001/sub-00001_stain-PV_seg-WM1_desc-gt_SPIM.nii.gz</Box>
+                    <Box component="pre">sub-00001/sub-00001_stain-PV_seg-WM1_desc-input_SPIM.nii.gz</Box>
                     <Box component="ul" sx={{ m: 0, pl: 3 }}>
                         <li>sub-00001: Anonymous subject identifier.</li>
                         <li>stain-PV: Staining marker.</li>
                         <li>seg-WM1: Segmentation target.</li>
                         <li>
-                            desc-gt: A label in the supplied image filename; the reference segmentation mask stays
-                            private.
+                            desc-input: The supplied microscopy image; the reference segmentation mask stays private.
                         </li>
                         <li>SPIM: Imaging modality.</li>
                         <li>.nii.gz: Compressed NIfTI file format.</li>
@@ -54,17 +53,17 @@ export default function SubmissionGuide({ aliases }: { aliases: string[] }) {
                     <Typography component="h3">Expected output</Typography>
                     <Typography>
                         For each provided file, generate one corresponding segmentation prediction. Keep the directory
-                        structure and filename, replacing only desc-gt with desc-pred.
+                        structure and filename, replacing only desc-input with desc-pred.
                     </Typography>
                     <Box component="pre">
                         {
-                            'Input:\nsub-00001/sub-00001_stain-PV_seg-WM1_desc-gt_SPIM.nii.gz\n\nExpected output:\nsub-00001/sub-00001_stain-PV_seg-WM1_desc-pred_SPIM.nii.gz'
+                            'Input:\nsub-00001/sub-00001_stain-PV_seg-WM1_desc-input_SPIM.nii.gz\n\nExpected output:\nsub-00001/sub-00001_stain-PV_seg-WM1_desc-pred_SPIM.nii.gz'
                         }
                     </Box>
                     <Box component="ol" sx={{ m: 0, pl: 3 }}>
                         <li>File format: Save all predictions as compressed NIfTI files (.nii.gz).</li>
                         <li>
-                            Naming convention: Preserve the original filename, replacing only desc-gt with desc-pred.
+                            Naming convention: Preserve the original filename, replacing only desc-input with desc-pred.
                         </li>
                         <li>Directory structure: Preserve the original subject directory structure.</li>
                         <li>
