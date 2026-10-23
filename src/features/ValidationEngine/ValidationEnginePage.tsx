@@ -364,11 +364,42 @@ export default function ValidationEnginePage() {
                                 Before you submit
                             </Typography>
                             <Typography variant="body2" sx={{ lineHeight: 1.7, color: '#334e68' }}>
-                                Run your segmentation method on the provided microscopy images, then upload your
-                                predicted segmentation masks as <Box component="code">.nii.gz</Box> files. Each
-                                prediction should identify the requested structures and preserve the original image’s
-                                size and alignment. We’ll compare your predictions with hidden reference masks and
-                                summarize your results.
+                                The Validation Engine helps teams evaluate and compare axonal segmentation methods using
+                                a shared set of microscopy images.
+                            </Typography>
+                            <Box
+                                component="ol"
+                                sx={{
+                                    my: 1,
+                                    pl: 2.5,
+                                    color: '#334e68',
+                                    typography: 'body2',
+                                    lineHeight: 1.7,
+                                    '& li + li': { mt: 0.5 },
+                                }}
+                            >
+                                <li>
+                                    <strong>Have an axonal segmentation method ready.</strong> You’ll run it on your own
+                                    computer or computing system.
+                                </li>
+                                <li>
+                                    <strong>Download the benchmark images below</strong> and run your method on every
+                                    image to predict the requested structures.
+                                </li>
+                                <li>
+                                    <strong>Save one prediction per image as a .nii.gz file.</strong> Keep the original
+                                    image’s size and alignment, preserve the subject folders, and replace{' '}
+                                    <Box component="code">desc-input</Box> with <Box component="code">desc-pred</Box> in
+                                    each filename.
+                                </li>
+                                <li>
+                                    <strong>Start a new submission.</strong> Enter your team name and method
+                                    description, then upload your prediction files or folder.
+                                </li>
+                            </Box>
+                            <Typography variant="body2" sx={{ lineHeight: 1.7, color: '#334e68' }}>
+                                We’ll compare your predictions with hidden reference masks. Follow progress in Your
+                                Evaluations and compare your results on the leaderboard.
                             </Typography>
                             <InputImagesDownload />
                         </Box>
