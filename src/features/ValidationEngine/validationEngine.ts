@@ -40,6 +40,13 @@ export type InputManifest = {
     subjectCount: number;
     files: { filename: string; path: string; predictionPath: string }[];
 };
+export type StorageRecovery = {
+    state: 'waiting' | 'retrying' | 'ready' | 'exhausted' | 'blocked';
+    canRetry: boolean;
+    attempts?: number;
+    nextRetryAt?: string;
+    retryRequested?: boolean;
+};
 export type Submission = {
     id: string;
     team: string;
@@ -50,6 +57,7 @@ export type Submission = {
     filename: string;
     status: string;
     message?: string;
+    storageRecovery?: StorageRecovery;
     projectId?: string;
     metricsDatasetId?: string;
     createdAt: string;
@@ -181,6 +189,7 @@ export const engineApi = {
         (await api.post<Source>(`${endpoint()}/archive/resolve`, source)).data,
     leaderboard: async () => (await api.get<Batch[]>(`${endpoint()}/leaderboard`)).data,
     completeUpload: async (id: string) => api.post(`${endpoint()}/submissions/${id}/complete-upload`),
+    retryStorage: async (id: string) => api.post(`${endpoint()}/batches/${id}/retry-storage`),
     async upload(id: string, kind: 'image' | 'label', file: File, progress: (value: number) => void) {
         const { data } = await api.post<{ uploadId: string; partSize: number; size: number; urls: string[] }>(
             `${endpoint()}/submissions/${id}/upload`,
@@ -220,6 +229,7 @@ export type Batch = {
     description: string;
     status: string;
     message?: string;
+    storageRecovery?: StorageRecovery;
     fileCount: number;
     files?: Submission[];
     createdAt: string;

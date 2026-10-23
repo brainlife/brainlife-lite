@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
 import {
     Alert,
@@ -28,7 +29,7 @@ import {
     Upload,
     X,
 } from 'lucide-react';
-import { Batch, Submission, TERMINAL } from './validationEngine';
+import { Batch, Submission, TERMINAL, engineApi, engineError } from './validationEngine';
 
 const phases = [
     { label: 'Upload', icon: Upload },
@@ -89,17 +90,39 @@ export default function EvaluationActivity({
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [issuesOnly, setIssuesOnly] = useState(false);
+    const cache = useQueryClient();
+    const [retryingId, setRetryingId] = useState('');
+    const [retryError, setRetryError] = useState<{ id: string; message: string }>();
     useEffect(() => {
         if (preferredId) setSelected(preferredId);
     }, [preferredId]);
     const batch =
         batches.find((row) => row.id === selected) || batches.find((row) => !TERMINAL.has(row.status)) || batches[0];
     const files = batch?.files || [];
-    const done = files.filter((file) => file.status === 'complete').length;
+    const done = files.filter((file) => ['complete', 'archiving'].includes(file.status) || file.storageRecovery).length;
     const issues = files.filter((file) => ['failed', 'needs_attention'].includes(file.status) || uploadErrors[file.id]);
     const waiting = files.filter((file) => file.status === 'awaiting_upload').length;
-    const failed = !!batch && (['failed', 'needs_attention'].includes(batch.status) || issues.length > 0);
+    const failed =
+        !!batch &&
+        !batch.storageRecovery?.retryRequested &&
+        (['failed', 'needs_attention'].includes(batch.status) || issues.length > 0);
     const complete = batch?.status === 'complete';
+    const recovering =
+        !!batch?.storageRecovery && ['waiting', 'retrying', 'ready'].includes(batch.storageRecovery.state);
+    const storageStopped = !!batch?.storageRecovery && ['exhausted', 'blocked'].includes(batch.storageRecovery.state);
+    const retryStorage = async () => {
+        if (!batch || retryingId) return;
+        setRetryingId(batch.id);
+        setRetryError(undefined);
+        try {
+            await engineApi.retryStorage(batch.id);
+            await cache.invalidateQueries({ queryKey: ['validation-engine', 'batches'] });
+        } catch (err) {
+            setRetryError({ id: batch.id, message: engineError(err) });
+        } finally {
+            setRetryingId('');
+        }
+    };
     const phase = batch ? phaseOf(batch) : -1;
     const uploaded = files.filter((file) => !['provisioning', 'awaiting_upload'].includes(file.status)).length;
     const uploadedProgress =
@@ -109,38 +132,52 @@ export default function EvaluationActivity({
             .reduce((sum, file) => sum + (progress[file.id] || 0) / 100, 0);
     const title = !batch
         ? 'Ready when you are'
-        : failed
-          ? 'Your submission needs attention'
-          : complete
-            ? 'Your results are ready'
-            : batch.status === 'provisioning'
-              ? 'Preparing your submission'
-              : waiting
-                ? busy && files.some((file) => progress[file.id] !== undefined)
-                    ? 'Uploading your predictions'
-                    : 'Waiting for your files'
-                : phase === 1
-                  ? 'Checking your predictions'
-                  : phase === 2
-                    ? 'Evaluating your predictions'
-                    : phase === 3
-                      ? 'Combining your scores'
-                      : 'Saving your results';
+        : recovering
+          ? 'Retrying result storage'
+          : storageStopped
+            ? 'We couldn’t finish saving your results'
+            : failed
+              ? 'Your submission needs attention'
+              : complete
+                ? 'Your results are ready'
+                : batch.status === 'provisioning'
+                  ? 'Preparing your submission'
+                  : waiting
+                    ? busy && files.some((file) => progress[file.id] !== undefined)
+                        ? 'Uploading your predictions'
+                        : 'Waiting for your files'
+                    : phase === 1
+                      ? 'Checking your predictions'
+                      : phase === 2
+                        ? done === batch.fileCount
+                            ? 'Saving evaluation results'
+                            : 'Evaluating your predictions'
+                        : phase === 3
+                          ? 'Combining your scores'
+                          : 'Saving your results';
     const subtitle = !batch
         ? 'Submit your predictions to follow every stage here.'
-        : failed
-          ? 'Open the file details to see what needs fixing. Completed work is kept.'
-          : complete
-            ? 'Your scores are saved. Compare your team’s latest complete result below.'
-            : waiting
-              ? 'Keep this page open until all uploads finish.'
-              : phase === 1
-                ? 'We’re checking each file before evaluation.'
-                : phase === 2
-                  ? 'Files may be queued or running. Scores appear as they finish.'
-                  : phase === 3
-                    ? 'The second app calculates an average and spread for every score.'
-                    : 'We’re saving the final scores to your team’s project.';
+        : recovering
+          ? 'Completed evaluations are kept. We’ll continue automatically when the results are saved.'
+          : storageStopped
+            ? batch.storageRecovery?.canRetry
+                ? 'Automatic retries did not finish saving the results. Try again below; no new upload is needed.'
+                : 'Contact support with the submission ID below. Your completed evaluations are kept; no new upload is needed.'
+            : failed
+              ? 'Open the file details to see what needs fixing. Completed work is kept.'
+              : complete
+                ? 'Your scores are saved. Compare your team’s latest complete result below.'
+                : waiting
+                  ? 'Keep this page open until all uploads finish.'
+                  : phase === 1
+                    ? 'We’re checking each file before evaluation.'
+                    : phase === 2
+                      ? done === batch.fileCount
+                          ? 'The evaluations are complete. We’re saving each result before combining the scores.'
+                          : 'Files may be queued or running. Scores appear as they finish.'
+                      : phase === 3
+                        ? 'The second app calculates an average and spread for every score.'
+                        : 'We’re saving the final scores to your team’s project.';
     const visible = files.filter(
         (file) =>
             (!issuesOnly || issues.some((issue) => issue.id === file.id)) &&
@@ -251,6 +288,30 @@ export default function EvaluationActivity({
                 <Alert severity="error" sx={{ mb: 2 }}>
                     {batch.message}
                 </Alert>
+            )}
+            {batch?.storageRecovery?.canRetry && (
+                <Button
+                    variant="contained"
+                    size="small"
+                    disabled={busy || !!retryingId}
+                    onClick={retryStorage}
+                    sx={{ mb: 2 }}
+                >
+                    {retryingId === batch.id ? 'Requesting retry…' : 'Retry saving results'}
+                </Button>
+            )}
+            {retryError && retryError.id === batch?.id && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    {retryError?.message}
+                </Alert>
+            )}
+            {batch && (failed || storageStopped) && (
+                <Typography variant="caption" component="p" sx={{ mb: 2, overflowWrap: 'anywhere' }}>
+                    Submission ID for support:{' '}
+                    <Box component="code" sx={{ userSelect: 'all' }}>
+                        {batch.id}
+                    </Box>
+                </Typography>
             )}
             <Box
                 component="ol"
@@ -410,6 +471,30 @@ export default function EvaluationActivity({
                         <X />
                     </IconButton>
                 </Stack>
+                {batch?.storageRecovery?.canRetry && (
+                    <Button
+                        variant="contained"
+                        size="small"
+                        disabled={busy || !!retryingId}
+                        onClick={retryStorage}
+                        sx={{ mt: 2, alignSelf: 'flex-start', flexShrink: 0 }}
+                    >
+                        {retryingId === batch.id ? 'Requesting retry…' : 'Retry saving results'}
+                    </Button>
+                )}
+                {retryError && retryError.id === batch?.id && (
+                    <Alert severity="error" sx={{ mt: 2, flexShrink: 0 }}>
+                        {retryError.message}
+                    </Alert>
+                )}
+                {batch && (failed || storageStopped) && (
+                    <Typography variant="caption" sx={{ mt: 1, overflowWrap: 'anywhere', flexShrink: 0 }}>
+                        Submission ID for support:{' '}
+                        <Box component="code" sx={{ userSelect: 'all' }}>
+                            {batch.id}
+                        </Box>
+                    </Typography>
+                )}
                 <TextField
                     size="small"
                     label="Find a file"
@@ -438,7 +523,12 @@ export default function EvaluationActivity({
                                 </Typography>
                                 <Chip
                                     size="small"
-                                    label={fileLabels[file.status] || 'In progress'}
+                                    label={
+                                        file.storageRecovery &&
+                                        ['waiting', 'retrying', 'ready'].includes(file.storageRecovery.state)
+                                            ? 'Retrying storage'
+                                            : fileLabels[file.status] || 'In progress'
+                                    }
                                     color={
                                         file.status === 'complete'
                                             ? 'success'
@@ -473,6 +563,12 @@ export default function EvaluationActivity({
                                         'An administrator can help with this file.'}
                                 </Alert>
                             )}
+                            {file.storageRecovery &&
+                                ['waiting', 'retrying', 'ready'].includes(file.storageRecovery.state) && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        Evaluation complete. We’re retrying result storage; no new upload is needed.
+                                    </Typography>
+                                )}
                             {resume(file)}
                         </Paper>
                     ))}
