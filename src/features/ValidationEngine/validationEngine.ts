@@ -132,7 +132,10 @@ export function engineError(error: unknown) {
     return error instanceof Error ? error.message : 'The request failed.';
 }
 
-const endpoint = () => `${import.meta.env.VITE_WAREHOUSE_API_URL}validation-engine`;
+const endpoint = () =>
+    import.meta.env.VALIDATION_ENGINE_DEV_PROXY
+        ? '/api/warehouse/validation-engine'
+        : `${import.meta.env.VITE_WAREHOUSE_API_URL}validation-engine`;
 export const engineApi = {
     inputManifest: async () => {
         const { data } = await api.get<InputManifest>(`${endpoint()}/inputs`);
@@ -206,7 +209,10 @@ export const engineApi = {
             for (let index = 0; index < data.urls.length; index++) {
                 const start = index * data.partSize;
                 // Bare axios: never send the Brainlife bearer token to object storage.
-                const response = await axios.put(data.urls[index], file.slice(start, start + data.partSize), {
+                const target = import.meta.env.VALIDATION_ENGINE_DEV_PROXY
+                    ? `/api/validation-engine-upload?url=${encodeURIComponent(data.urls[index])}`
+                    : data.urls[index];
+                const response = await axios.put(target, file.slice(start, start + data.partSize), {
                     headers: { 'Content-Type': 'application/octet-stream' },
                     onUploadProgress: (event) => progress(Math.round((100 * (start + event.loaded)) / file.size)),
                 });

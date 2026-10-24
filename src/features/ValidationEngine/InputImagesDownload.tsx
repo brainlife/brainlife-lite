@@ -5,7 +5,7 @@ import { Download } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { engineApi } from './validationEngine';
 
-export default function InputImagesDownload() {
+export default function InputImagesDownload({ compact = false }: { compact?: boolean }) {
     const { auth } = useAuth();
     const manifest = useQuery({
         queryKey: ['validation-engine', 'input-images', auth.payload.sub],
@@ -55,11 +55,21 @@ export default function InputImagesDownload() {
         }
     };
     return (
-        <Box sx={{ mt: 2 }}>
+        <Box sx={{ mt: compact ? 0 : 2, minWidth: 0 }}>
             <Stack direction="row" gap={1.5} flexWrap="wrap" alignItems="center">
                 <Button
                     variant="outlined"
                     size="small"
+                    sx={{
+                        textTransform: 'none',
+                        bgcolor: compact ? '#edf4fb' : 'background.paper',
+                        borderColor: compact ? '#9db7d2' : 'divider',
+                        color: compact ? '#183c63' : 'text.primary',
+                        fontWeight: compact ? 600 : undefined,
+                        '&:hover': compact ? { bgcolor: '#dfebf7', borderColor: '#426b96' } : undefined,
+                        px: 1.5,
+                        py: 0.75,
+                    }}
                     startIcon={<Download size={16} />}
                     disabled={downloading || !manifest.data?.fileCount || manifest.isError}
                     onClick={() => void download()}
@@ -77,13 +87,30 @@ export default function InputImagesDownload() {
                     </Typography>
                 )}
             </Stack>
-            <Typography variant="caption" sx={{ display: 'block', mt: 1, color: '#334e68' }}>
+            <Typography
+                variant="caption"
+                sx={{
+                    display: compact && !manifest.isLoading && !manifest.isError ? 'none' : 'block',
+                    mt: 1,
+                    color: 'text.secondary',
+                }}
+            >
                 {manifest.isLoading
                     ? 'Checking available images…'
                     : manifest.isError
                       ? 'Input downloads are not available yet. Contact an administrator for the microscopy images.'
-                      : 'Microscopy images only; reference masks stay hidden.'}
+                      : 'Microscopy images only; reference masks stay undisclosed.'}
             </Typography>
+            {manifest.isError && (
+                <Button
+                    size="small"
+                    onClick={() => {
+                        void manifest.refetch();
+                    }}
+                >
+                    Retry image list
+                </Button>
+            )}
             {downloading && (
                 <Box sx={{ mt: 1.5 }}>
                     <LinearProgress aria-label="Downloading microscopy images" />

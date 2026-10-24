@@ -2,13 +2,15 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
+import { validationEngineUploadProxy } from './dev/validationEngineProxy';
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
     const env = loadEnv(mode, process.cwd(), '');
 
     return {
-        plugins: [react(), svgr()],
+        plugins: [react(), svgr(), validationEngineUploadProxy()],
+        define: { 'import.meta.env.VALIDATION_ENGINE_DEV_PROXY': JSON.stringify(command === 'serve') },
         server: {
             port: Number(env.VITE_PORT) || 5173,
             host: true,

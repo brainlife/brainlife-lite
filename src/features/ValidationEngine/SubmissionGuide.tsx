@@ -36,9 +36,9 @@ export function SubmissionInstructions({ aliases }: { aliases: string[] }) {
             </Typography>
             <Typography component="h3">Input data</Typography>
             <Typography>
-                Download the microscopy images from “Before you submit.” They are organized by anonymous subject. The
-                reference segmentation masks are hidden and used only for evaluation. Each file follows this naming
-                convention:
+                Download the microscopy images from “Get started with the benchmark” or from this guide. They are
+                organized by anonymous subject. The reference segmentation masks are undisclosed and used only for
+                evaluation. Each file follows this naming convention:
             </Typography>
             <Box component="pre">sub-00001/sub-00001_stain-PV_seg-WM1_desc-input_SPIM.nii.gz</Box>
             <Box component="ul" sx={{ m: 0, pl: 3 }}>
@@ -83,8 +83,7 @@ export function SubmissionInstructions({ aliases }: { aliases: string[] }) {
             </Box>
             <Typography>
                 Each input file must have exactly one prediction. Choose the submission folder to keep its subject
-                folders. For a challenge with only one required file, you can choose that file directly. For
-                parcellations, also include label.json in the image’s subject folder.
+                folders. For a challenge with only one required file, you can choose that file directly.
             </Typography>
             <Typography component="h3">Evaluation</Typography>
             <Typography>

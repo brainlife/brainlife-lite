@@ -4,55 +4,62 @@ import {
     Alert,
     Box,
     Button,
-    Chip,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
-    IconButton,
+    Drawer,
     FormControlLabel,
-    LinearProgress,
+    IconButton,
+    InputAdornment,
     MenuItem,
-    Paper,
+    Skeleton,
     Stack,
     Switch,
     Tab,
     Tabs,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableRow,
     TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
-import { ArrowUpRight, ChevronRight, Eye, EyeOff, Trophy, X } from 'lucide-react';
-import { Batch, engineError, formatMetric, formatSummary, METRICS, MetricGroup } from './validationEngine';
+import { ArrowUpRight, ChevronRight, Eye, EyeOff, Search, Trophy, X } from 'lucide-react';
+import { Batch, engineError, formatMetric, METRICS, MetricGroup } from './validationEngine';
+import {
+    batchRank,
+    engineFilterSx,
+    engineTableSx,
+    metricDirection,
+    metricLabel,
+    metricTabsSx,
+    rankedBatches,
+    scoreValue,
+} from './enginePresentation';
+import MetricResults from './MetricResults';
 
-const lowerIsBetter = new Set(['fpr', 'fdr', 'fp_fraction', 'fn_fraction']);
-const label = (key: string) =>
-    key === 'iou' ? 'IoU' : key.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
-const grid = {
-    display: 'grid',
-    gridTemplateColumns: {
-        xs: '32px minmax(0, 1fr) auto',
-        md: '36px minmax(140px, 1.5fr) repeat(3, minmax(0, 1fr)) 42px',
-    },
-    gap: { xs: 1, md: 2 },
-    alignItems: 'center',
-};
 export default function EngineLeaderboard({
     batches,
     loading,
     error,
+    onRetry,
     isAdmin = false,
     onVisibilityChange,
 }: {
     batches: Batch[];
     loading: boolean;
     error?: string;
+    onRetry?: () => void;
     isAdmin?: boolean;
     onVisibilityChange?: (id: string, hidden: boolean) => Promise<void>;
 }) {
     const [group, setGroup] = useState<MetricGroup>('raw');
     const [comparison, setComparison] = useState('');
     const [sort, setSort] = useState('dice');
+    const [search, setSearch] = useState('');
     const [details, setDetails] = useState<string>();
     const [detailsOpen, setDetailsOpen] = useState(false);
     const [showHidden, setShowHidden] = useState(false);
@@ -61,6 +68,26 @@ export default function EngineLeaderboard({
     const [visibilityError, setVisibilityError] = useState<string>();
     const visible = batches.filter((batch) => !batch.leaderboardHidden);
     const listed = isAdmin && showHidden ? batches : visible;
+    // A comparison key includes the challenge revision, anonymous subjects, datatypes and image metadata.
+    // Never mix different comparison keys in a ranked table, including legacy results without a key.
+    const sets = [...new Set(listed.map((batch) => batch.comparisonKey || ''))].sort((a, b) =>
+        !a ? 1 : !b ? -1 : a.localeCompare(b)
+    );
+    const selectedSet = sets.includes(comparison) ? comparison : sets[0];
+    const sameSet = listed.filter((batch) => (batch.comparisonKey || '') === selectedSet);
+    const ranked = rankedBatches(sameSet, group, sort);
+    const shown = ranked.filter((batch) => batch.team.toLowerCase().includes(search.trim().toLowerCase()));
+    const keys = [
+        ...new Set([...METRICS, ...batches.flatMap((batch) => Object.keys(batch.summary?.[group] || {}))]),
+    ].filter((key) => metricDirection(key));
+    const columns = [sort, ...['dice', 'accuracy', 'precision'].filter((key) => key !== sort)].slice(0, 3);
+    const opened = batches.find((batch) => batch.id === details);
+    const rank = (batch: Batch) => batchRank(batch, sameSet, group, sort);
+    const open = (batch: Batch) => {
+        setDetails(batch.id);
+        setDetailsOpen(true);
+        setVisibilityError(undefined);
+    };
     const changeVisibility = async (id: string, hidden: boolean) => {
         if (!onVisibilityChange || saving) return;
         setSaving(true);
@@ -75,97 +102,73 @@ export default function EngineLeaderboard({
             setSaving(false);
         }
     };
-    const sets = [
-        ...new Map(listed.map((batch) => [batch.comparisonKey, `${batch.fileCount} images · ${batch.team}`])).entries(),
-    ];
-    const selectedSet = comparison || (sets.length === 1 ? sets[0][0] : '');
-    const keys = [...new Set([...METRICS, ...batches.flatMap((batch) => Object.keys(batch.summary?.[group] || {}))])];
-    const columns = [sort, ...['dice', 'accuracy', 'precision'].filter((key) => key !== sort)].slice(0, 3);
-    const ranked = listed
-        .filter((batch) => !selectedSet || batch.comparisonKey === selectedSet)
-        .slice()
-        .sort((a, b) => {
-            const x = a.summary?.[group]?.[sort]?.mean,
-                y = b.summary?.[group]?.[sort]?.mean;
-            if (x == null) return y == null ? 0 : 1;
-            if (y == null) return -1;
-            return lowerIsBetter.has(sort) ? x - y : y - x;
-        });
-    const rankable = [...METRICS, ...lowerIsBetter].includes(sort);
-    const opened = batches.find((batch) => batch.id === details);
-    const rank = (batch: Batch) => {
-        const score = batch.summary?.[group]?.[sort]?.mean;
-        if (batch.leaderboardHidden || !selectedSet || !rankable || score == null) return '—';
-        return (
-            1 +
-            ranked.filter((other) => {
-                const value = other.summary?.[group]?.[sort]?.mean;
-                return (
-                    !other.leaderboardHidden &&
-                    value != null &&
-                    (lowerIsBetter.has(sort) ? value < score : value > score)
-                );
-            }).length
-        );
-    };
     return (
-        <Paper
-            component="section"
-            aria-label="Leaderboard"
-            variant="outlined"
-            sx={{ p: { xs: 2, md: 3 }, borderRadius: 3, minWidth: 0 }}
-        >
-            <Stack direction="row" gap={1.5} alignItems="center">
-                <Box sx={{ p: 1, borderRadius: 2, bgcolor: '#fff5df', color: '#987018', display: 'flex' }}>
-                    <Trophy size={21} />
-                </Box>
+        <Box component="section" aria-label="Leaderboard" sx={{ minWidth: 0 }}>
+            <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                justifyContent="space-between"
+                gap={2}
+                alignItems={{ sm: 'center' }}
+                mb={2.5}
+            >
                 <Box>
-                    <Typography variant="h6" fontWeight={700}>
-                        Leaderboard
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Stack direction="row" alignItems="center" gap={1.25}>
+                        <Typography component="h2" fontSize="1.05rem" fontWeight={700}>
+                            Team rankings
+                        </Typography>
+                        {loading ? (
+                            <Skeleton width={48} />
+                        ) : !error ? (
+                            <Typography variant="caption" color="text.secondary">
+                                {visible.length} {visible.length === 1 ? 'team' : 'teams'}
+                            </Typography>
+                        ) : null}
+                    </Stack>
+                    <Typography variant="body2" color="text.secondary" mt={0.5}>
                         Each team’s latest complete submission.
                     </Typography>
                 </Box>
-                <Chip
-                    size="small"
-                    label={`${visible.length} ${visible.length === 1 ? 'team' : 'teams'}`}
-                    sx={{ ml: 'auto' }}
-                />
-            </Stack>
-            {isAdmin && (
-                <FormControlLabel
-                    sx={{ mt: 1 }}
-                    control={
-                        <Switch size="small" checked={showHidden} onChange={(_, checked) => setShowHidden(checked)} />
-                    }
-                    label="Show hidden results"
-                />
-            )}
-            <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" gap={2} sx={{ my: 2 }}>
                 <Tabs
                     value={group}
                     onChange={(_, value) => setGroup(value)}
                     aria-label="Metric results"
-                    sx={{ minHeight: 40, '& .MuiTab-root': { minHeight: 40, px: 2 } }}
+                    sx={metricTabsSx}
                 >
                     <Tab label="Raw" value="raw" />
                     <Tab label="Neighbor-corrected" value="target_informed_neighbor_corrected" />
                 </Tabs>
-                <Stack direction="row" gap={1} sx={{ width: { xs: '100%', md: 'auto' } }}>
+            </Stack>
+            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1} mb={1.5} sx={engineFilterSx}>
+                <TextField
+                    size="small"
+                    placeholder="Find a team"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    inputProps={{ 'aria-label': 'Find a team' }}
+                    sx={{ width: { xs: '100%', sm: 240 } }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <Search size={15} />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
+                <Stack direction="row" gap={1} flexWrap="wrap" sx={{ ml: { sm: 'auto' }, minWidth: 0 }}>
                     {sets.length > 1 && (
                         <TextField
                             select
                             size="small"
-                            label="Compare same images"
-                            value={selectedSet}
+                            label="Comparison set"
+                            value={selectedSet ?? ''}
                             onChange={(event) => setComparison(event.target.value)}
-                            sx={{ flex: 1, minWidth: 0, width: { md: 210 } }}
+                            sx={{ minWidth: 160, flex: { xs: '1 1 160px', sm: '0 0 auto' }, width: { sm: 190 } }}
                         >
-                            <MenuItem value="">All sets · no ranking</MenuItem>
-                            {sets.map(([key, name]) => (
+                            {sets.map((key, index) => (
                                 <MenuItem key={key} value={key}>
-                                    {name}
+                                    {key
+                                        ? `Set ${index + 1} · ${listed.find((b) => b.comparisonKey === key)?.fileCount} images`
+                                        : 'Unspecified conditions'}
                                 </MenuItem>
                             ))}
                         </TextField>
@@ -173,186 +176,308 @@ export default function EngineLeaderboard({
                     <TextField
                         select
                         size="small"
-                        label="Sort by"
+                        label="Rank by"
                         value={sort}
                         onChange={(event) => setSort(event.target.value)}
-                        sx={{ minWidth: 140, flex: { xs: 1, md: 'none' } }}
+                        sx={{ minWidth: 140, flex: { xs: '1 1 140px', sm: '0 0 auto' }, width: { sm: 170 } }}
                     >
                         {keys.map((key) => (
                             <MenuItem key={key} value={key}>
-                                {label(key)}
+                                {metricLabel(key)}
                             </MenuItem>
                         ))}
                     </TextField>
                 </Stack>
             </Stack>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
-                {group === 'raw'
-                    ? 'Direct comparison with the reference. Higher Dice means closer overlap.'
-                    : 'Scores after target-informed neighbor correction.'}{' '}
-                Scores show average ± variation across images.
-            </Typography>
-            {error && <Alert severity="warning">{error}</Alert>}
-            {loading && <LinearProgress aria-label="Loading leaderboard" />}
-            {!!ranked.length && (
-                <Box sx={{ ...grid, display: { xs: 'none', md: 'grid' }, px: 2, pb: 1, color: 'text.secondary' }}>
-                    <Typography variant="caption">Rank</Typography>
-                    <Typography variant="caption">Team</Typography>
-                    {columns.map((key) => (
-                        <Typography key={key} variant="caption" textAlign="right">
-                            {label(key)}
-                        </Typography>
-                    ))}
-                    <Box />
-                </Box>
+            <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                justifyContent="space-between"
+                gap={1}
+                alignItems={{ sm: 'center' }}
+                mb={1.5}
+            >
+                <Typography variant="caption" color="text.secondary">
+                    {metricDirection(sort) === 'lower' ? '↓ Lower' : '↑ Higher'} {metricLabel(sort)} is better · Mean ±
+                    standard deviation
+                </Typography>
+                {isAdmin && (
+                    <FormControlLabel
+                        sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: '.75rem' } }}
+                        control={
+                            <Switch
+                                size="small"
+                                checked={showHidden}
+                                onChange={(_, checked) => setShowHidden(checked)}
+                            />
+                        }
+                        label="Show hidden results"
+                    />
+                )}
+            </Stack>
+            {error && (
+                <Alert
+                    severity="warning"
+                    sx={{ mb: 2 }}
+                    action={
+                        onRetry ? (
+                            <Button size="small" onClick={onRetry}>
+                                Retry
+                            </Button>
+                        ) : undefined
+                    }
+                >
+                    {error} {batches.length ? 'Showing the last available results.' : ''}
+                </Alert>
             )}
-            <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
-                {ranked.map((batch) => (
-                    <Box
-                        component="li"
-                        key={batch.id}
-                        sx={{
-                            ...grid,
-                            border: '1px solid',
-                            borderColor: 'divider',
-                            borderRadius: 2,
-                            p: 2,
-                            transition: 'background-color 150ms',
-                            '&:hover': { bgcolor: 'action.hover' },
-                        }}
-                    >
-                        <Typography fontWeight={800} color={rank(batch) === 1 ? '#987018' : 'text.secondary'}>
-                            {rank(batch) === '—' ? '—' : `#${rank(batch)}`}
-                        </Typography>
-                        <Box minWidth={0}>
-                            <Typography fontWeight={700} sx={{ overflowWrap: 'anywhere' }}>
-                                {batch.team}
-                            </Typography>
-                            {batch.leaderboardHidden && <Chip size="small" label="Hidden · admin only" />}
-                            <Typography variant="caption" color="text.secondary">
-                                {batch.fileCount} images ·{' '}
-                                {new Date(batch.completedAt || batch.createdAt).toLocaleDateString([], {
-                                    month: 'short',
-                                    day: 'numeric',
-                                })}
-                            </Typography>
-                        </Box>
-                        <Box sx={{ display: { xs: 'flex', md: 'none' }, justifyContent: 'flex-end' }}>
-                            <IconButton
-                                aria-label={`View all scores for ${batch.team}`}
-                                onClick={() => {
-                                    setDetails(batch.id);
-                                    setDetailsOpen(true);
-                                }}
-                            >
-                                <ChevronRight size={19} />
-                            </IconButton>
-                        </Box>
-                        {columns.map((key, index) => (
-                            <Box
-                                key={key}
-                                sx={{
-                                    gridColumn: {
-                                        xs: '1 / -1',
-                                        md: 'auto',
-                                    },
-                                    display: { xs: 'flex', md: 'block' },
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    gap: 1,
-                                    textAlign: { xs: 'left', md: 'right' },
-                                    ...(index === 0 && { color: 'primary.main' }),
-                                }}
-                            >
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    sx={{ display: { xs: 'block', md: 'none' } }}
-                                >
-                                    {label(key)}
-                                </Typography>
-                                <Tooltip
-                                    title={`${batch.summary?.[group]?.[key]?.n || 0} images · mean ± standard deviation`}
-                                >
-                                    <Typography
-                                        component="span"
-                                        fontWeight={index === 0 ? 750 : 500}
-                                        sx={{
-                                            fontVariantNumeric: 'tabular-nums',
-                                            fontSize: index === 0 ? '1rem' : '.85rem',
-                                            whiteSpace: 'normal',
-                                            overflowWrap: 'anywhere',
-                                            minWidth: 0,
-                                        }}
-                                    >
-                                        {formatSummary(batch.summary?.[group]?.[key])}
-                                    </Typography>
-                                </Tooltip>
-                            </Box>
-                        ))}
-                        <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-                            <Tooltip title="All scores and method">
-                                <IconButton
-                                    aria-label={`View all scores for ${batch.team}`}
-                                    onClick={() => {
-                                        setDetails(batch.id);
-                                        setDetailsOpen(true);
+            {!selectedSet && sameSet.length > 0 && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                    These results have unspecified comparison conditions and are not ranked.
+                </Alert>
+            )}
+            {loading ? (
+                <Box role="status" aria-label="Loading leaderboard">
+                    {[0, 1, 2].map((i) => (
+                        <Skeleton key={i} height={66} sx={{ bgcolor: 'action.hover' }} />
+                    ))}
+                </Box>
+            ) : (
+                <Table aria-label="Team leaderboard" sx={engineTableSx}>
+                    <TableHead>
+                        <TableRow>
+                            <TableCell sx={{ width: { xs: 36, sm: 64 } }}>Rank</TableCell>
+                            <TableCell>Team / method</TableCell>
+                            {columns.map((key, i) => (
+                                <TableCell
+                                    key={key}
+                                    align="right"
+                                    sx={{
+                                        width: { xs: 88, md: 162 },
+                                        display: i ? { xs: 'none', md: 'table-cell' } : undefined,
+                                        color: i === 0 ? 'primary.main' : undefined,
                                     }}
                                 >
-                                    <ChevronRight size={19} />
-                                </IconButton>
-                            </Tooltip>
-                        </Box>
-                    </Box>
-                ))}
-            </Stack>
-            {!ranked.length && !loading && !error && (
-                <Box sx={{ textAlign: 'center', py: 4, bgcolor: 'action.hover', borderRadius: 2 }}>
-                    <Trophy size={28} color="#9aa8b8" />
+                                    {metricLabel(key)} {i === 0 ? (metricDirection(key) === 'lower' ? '↓' : '↑') : ''}
+                                </TableCell>
+                            ))}
+                            <TableCell sx={{ width: { xs: 28, sm: 42 } }}>
+                                <Box
+                                    component="span"
+                                    sx={{
+                                        position: 'absolute',
+                                        width: '1px',
+                                        height: '1px',
+                                        overflow: 'hidden',
+                                        clipPath: 'inset(50%)',
+                                    }}
+                                >
+                                    Details
+                                </Box>
+                            </TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {shown.map((batch) => (
+                            <TableRow key={batch.id} hover selected={detailsOpen && details === batch.id}>
+                                <TableCell
+                                    sx={{
+                                        fontVariantNumeric: 'tabular-nums',
+                                        fontWeight: 700,
+                                        color: rank(batch) === 1 ? '#987018' : 'text.secondary',
+                                    }}
+                                >
+                                    {rank(batch) ? `#${rank(batch)}` : '—'}
+                                </TableCell>
+                                <TableCell component="th" scope="row" sx={{ minWidth: 0 }}>
+                                    <Button
+                                        onClick={() => open(batch)}
+                                        sx={{
+                                            p: 0,
+                                            minWidth: 0,
+                                            textAlign: 'left',
+                                            justifyContent: 'flex-start',
+                                            textTransform: 'none',
+                                            fontWeight: 650,
+                                            color: 'text.primary',
+                                            overflowWrap: 'anywhere',
+                                            lineHeight: 1.5,
+                                        }}
+                                    >
+                                        {batch.team}
+                                    </Button>
+                                    {batch.leaderboardHidden && (
+                                        <Typography variant="caption" display="block" color="text.secondary">
+                                            Hidden · admin only
+                                        </Typography>
+                                    )}
+                                    <Typography
+                                        variant="caption"
+                                        color="text.secondary"
+                                        sx={{
+                                            display: 'block',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                            maxWidth: '100%',
+                                        }}
+                                    >
+                                        {batch.description || 'No method description'}
+                                    </Typography>
+                                    <Typography
+                                        variant="caption"
+                                        color="text.secondary"
+                                        sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.3 }}
+                                    >
+                                        {batch.fileCount} images ·{' '}
+                                        {new Date(batch.completedAt || batch.createdAt).toLocaleDateString([], {
+                                            month: 'short',
+                                            day: 'numeric',
+                                            year: 'numeric',
+                                        })}
+                                    </Typography>
+                                </TableCell>
+                                {columns.map((key, i) => (
+                                    <TableCell
+                                        key={key}
+                                        align="right"
+                                        sx={{
+                                            display: i ? { xs: 'none', md: 'table-cell' } : undefined,
+                                            fontVariantNumeric: 'tabular-nums',
+                                        }}
+                                    >
+                                        <Tooltip
+                                            title={`${batch.summary?.[group]?.[key]?.n || 0} images · mean ± standard deviation`}
+                                        >
+                                            <Box
+                                                component="span"
+                                                sx={{
+                                                    display: 'inline-flex',
+                                                    flexDirection: 'column',
+                                                    alignItems: 'flex-end',
+                                                }}
+                                            >
+                                                <Typography
+                                                    component="span"
+                                                    fontSize=".93rem"
+                                                    fontWeight={i === 0 ? 700 : 500}
+                                                    color={i === 0 ? 'primary.main' : 'text.primary'}
+                                                >
+                                                    {scoreValue(batch.summary?.[group]?.[key]) === undefined
+                                                        ? '—'
+                                                        : formatMetric(batch.summary?.[group]?.[key]?.mean)}
+                                                </Typography>
+                                                {scoreValue(batch.summary?.[group]?.[key]) !== undefined && (
+                                                    <Typography
+                                                        component="span"
+                                                        variant="caption"
+                                                        color="text.secondary"
+                                                    >
+                                                        ± {formatMetric(batch.summary?.[group]?.[key]?.std)}
+                                                    </Typography>
+                                                )}
+                                            </Box>
+                                        </Tooltip>
+                                    </TableCell>
+                                ))}
+                                <TableCell sx={{ px: '0 !important' }}>
+                                    <IconButton
+                                        aria-label={`View all scores for ${batch.team}`}
+                                        onClick={() => open(batch)}
+                                        size="small"
+                                    >
+                                        <ChevronRight size={17} />
+                                    </IconButton>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            )}
+            {!shown.length && !loading && !error && (
+                <Box sx={{ py: 6, textAlign: 'center' }}>
+                    <Trophy size={26} color="#718096" />
                     <Typography fontWeight={600} mt={1}>
-                        The first results start here
+                        {search ? 'No teams match your search' : 'The first results start here'}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" mt={0.5}>
-                        Teams appear once every file has been evaluated and their scores are combined.
+                        {search
+                            ? 'Try another team name or clear the search.'
+                            : 'Complete an evaluation to add your team’s results.'}
                     </Typography>
+                    {search && <Button onClick={() => setSearch('')}>Clear search</Button>}
                 </Box>
             )}
-            <Typography variant="caption" color="text.secondary" display="block" mt={2}>
-                {!selectedSet && sets.length > 1 ? 'Choose the same image set to compare ranks. ' : ''}Open a team for
-                all metrics and its method. Each image counts equally; incomplete submissions don’t replace a previous
-                result.
+            <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+                sx={{ pt: 2, mt: 1, borderTop: '1px solid', borderColor: 'divider', lineHeight: 1.8 }}
+            >
+                {group === 'raw'
+                    ? 'Raw scores compare predictions directly with the reference.'
+                    : 'Scores use target-informed neighbor correction.'}{' '}
+                Only matching benchmark revisions and image sets are ranked together. Exact ties share a rank; displayed
+                scores are rounded. Incomplete submissions don’t replace previous results.
             </Typography>
-            <Dialog
+            <Drawer
+                anchor="right"
                 open={!!opened && detailsOpen}
                 onClose={() => setDetailsOpen(false)}
-                fullWidth
-                maxWidth="md"
-                aria-labelledby="team-scores-title"
+                PaperProps={{
+                    role: 'dialog',
+                    'aria-modal': true,
+                    'aria-labelledby': 'team-scores-title',
+                    sx: {
+                        width: { xs: '100%', sm: 620 },
+                        maxWidth: '100%',
+                        boxSizing: 'border-box',
+                        bgcolor: 'background.paper',
+                        color: 'text.primary',
+                    },
+                }}
             >
-                <DialogTitle component="div">
-                    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
-                        <Box minWidth={0}>
-                            <Typography
-                                id="team-scores-title"
-                                variant="h6"
-                                fontWeight={700}
-                                sx={{ overflowWrap: 'anywhere' }}
-                            >
-                                {opened?.team}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                {opened?.fileCount} images ·{' '}
-                                {group === 'raw' ? 'Raw scores' : 'Target-informed neighbor-corrected scores'}
-                            </Typography>
-                        </Box>
-                        <IconButton aria-label="Close team results" onClick={() => setDetailsOpen(false)}>
-                            <X />
-                        </IconButton>
-                    </Stack>
-                </DialogTitle>
-                <DialogContent dividers>
+                <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    gap={2}
+                    sx={{ px: 3, py: 2.5, borderBottom: '1px solid', borderColor: 'divider' }}
+                >
+                    <Box minWidth={0}>
+                        <Typography variant="overline" color="text.secondary" fontSize=".65rem" letterSpacing=".12em">
+                            Submission results
+                        </Typography>
+                        <Typography
+                            id="team-scores-title"
+                            component="h2"
+                            fontSize="1.3rem"
+                            fontWeight={700}
+                            sx={{ overflowWrap: 'anywhere' }}
+                        >
+                            {opened?.team}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            {opened?.fileCount} images ·{' '}
+                            {opened && new Date(opened.completedAt || opened.createdAt).toLocaleDateString()}
+                        </Typography>
+                    </Box>
+                    <IconButton aria-label="Close team results" onClick={() => setDetailsOpen(false)}>
+                        <X size={20} />
+                    </IconButton>
+                </Stack>
+                <Box sx={{ p: 3, overflowY: 'auto', flex: 1 }}>
+                    <Typography variant="subtitle2" mb={0.5}>
+                        Method
+                    </Typography>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mb: 3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+                    >
+                        {opened?.description || 'No method description provided.'}
+                    </Typography>
+                    {opened && <MetricResults key={`${opened.id}-${group}`} batch={opened} initialGroup={group} />}
                     {isAdmin && opened && onVisibilityChange && (
-                        <Box sx={{ mb: 2 }}>
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
                             {opened.leaderboardHidden && (
                                 <Alert severity="info" sx={{ mb: 1 }}>
                                     This result is hidden from the leaderboard.
@@ -376,57 +501,19 @@ export default function EngineLeaderboard({
                             {visibilityError && !confirmHide && <Alert severity="error">{visibilityError}</Alert>}
                         </Box>
                     )}
-                    <Typography variant="subtitle2">Method</Typography>
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ mb: 3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
-                    >
-                        {opened?.description}
-                    </Typography>
-                    <Box
-                        sx={{
-                            display: 'grid',
-                            gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' },
-                            gap: 1.5,
-                        }}
-                    >
-                        {Object.entries(opened?.summary?.[group] || {}).map(([key, value]) => (
-                            <Box key={key} sx={{ p: 2, borderRadius: 2, bgcolor: 'action.hover' }}>
-                                <Typography variant="body2" color="text.secondary">
-                                    {label(key)}
-                                </Typography>
-                                <Typography
-                                    fontSize="1.2rem"
-                                    fontWeight={750}
-                                    sx={{ fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}
-                                >
-                                    {value.n ? formatMetric(value.mean) : '—'}
-                                </Typography>
-                                <Typography variant="caption" color="text.secondary">
-                                    {value.n
-                                        ? `± ${formatMetric(value.std)} · ${value.n} images`
-                                        : 'No score available'}
-                                </Typography>
-                            </Box>
-                        ))}
-                    </Box>
-                    {opened?.projectId && (
+                </Box>
+                {opened?.projectId && (
+                    <Box sx={{ px: 3, py: 2, borderTop: '1px solid', borderColor: 'divider' }}>
                         <Button
                             component={RouterLink}
                             to={`/projects/${opened.projectId}/data`}
                             endIcon={<ArrowUpRight size={16} />}
-                            sx={{ mt: 2 }}
                         >
                             Open public results
                         </Button>
-                    )}
-                    <Typography variant="caption" display="block" color="text.secondary" mt={2}>
-                        ± is the standard deviation: how much scores vary between images. A dash means no score is
-                        available.
-                    </Typography>
-                </DialogContent>
-            </Dialog>
+                    </Box>
+                )}
+            </Drawer>
             <Dialog
                 open={confirmHide && !!opened}
                 onClose={() => !saving && setConfirmHide(false)}
@@ -462,6 +549,6 @@ export default function EngineLeaderboard({
                     </Button>
                 </DialogActions>
             </Dialog>
-        </Paper>
+        </Box>
     );
 }

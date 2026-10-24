@@ -2,6 +2,9 @@ import { ReactNode, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
 import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
     Alert,
     Box,
     Button,
@@ -21,6 +24,7 @@ import {
     Check,
     CheckCheck,
     ChevronRight,
+    ChevronDown,
     CircleAlert,
     Files,
     FolderCheck,
@@ -30,6 +34,8 @@ import {
     X,
 } from 'lucide-react';
 import { Batch, Submission, TERMINAL, engineApi, engineError } from './validationEngine';
+
+import MetricResults from './MetricResults';
 
 const phases = [
     { label: 'Upload', icon: Upload },
@@ -166,7 +172,7 @@ export default function EvaluationActivity({
             : failed
               ? 'Open the file details to see what needs fixing. Completed work is kept.'
               : complete
-                ? 'Your scores are saved. Compare your team’s latest complete result below.'
+                ? 'Your scores are saved. Compare your team’s latest complete result on the leaderboard.'
                 : waiting
                   ? 'Keep this page open until all uploads finish.'
                   : phase === 1
@@ -176,7 +182,7 @@ export default function EvaluationActivity({
                           ? 'The evaluations are complete. We’re saving each result before combining the scores.'
                           : 'Files may be queued or running. Scores appear as they finish.'
                       : phase === 3
-                        ? 'The second app calculates an average and spread for every score.'
+                        ? 'We’re calculating your average scores across all images.'
                         : 'We’re saving the final scores to your team’s project.';
     const visible = files.filter(
         (file) =>
@@ -186,24 +192,29 @@ export default function EvaluationActivity({
     return (
         <Paper
             component="section"
-            aria-label="Your evaluations"
+            aria-label="Evaluation progress"
             variant="outlined"
             sx={{
-                p: { xs: 2, md: 3 },
+                p: 0,
+                border: 0,
                 borderRadius: 3,
                 minWidth: 0,
                 order: { xs: batches.length ? -1 : 0, lg: 0 },
             }}
         >
             <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-                <Typography variant="h6" fontWeight={700} sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-                    Your evaluations
+                <Typography
+                    variant="overline"
+                    color="text.secondary"
+                    sx={{ fontSize: '0.65rem', letterSpacing: '.1em' }}
+                >
+                    {complete ? 'Evaluation complete' : 'Evaluation progress'}
                 </Typography>
                 <Chip
                     size="small"
                     variant="outlined"
                     sx={{ fontSize: '0.7rem', flexShrink: 0 }}
-                    label={error ? 'Updates paused' : loading ? 'Loading' : 'Auto-updating'}
+                    label={error ? 'Updates paused' : loading ? 'Loading' : complete ? 'Saved' : 'Auto-updating'}
                     icon={
                         <Box
                             component="span"
@@ -224,7 +235,7 @@ export default function EvaluationActivity({
                 </Alert>
             )}
             {loading && <LinearProgress sx={{ mt: 2 }} aria-label="Loading evaluations" />}
-            {!!batches.length && (
+            {batches.length > 1 && (
                 <TextField
                     select
                     fullWidth
@@ -258,9 +269,9 @@ export default function EvaluationActivity({
                         display: 'grid',
                         placeItems: 'center',
                         flexShrink: 0,
-                        width: 54,
-                        height: 54,
-                        borderRadius: 3,
+                        width: 44,
+                        height: 44,
+                        borderRadius: 2,
                         bgcolor: failed ? 'error.main' : complete ? 'success.main' : '#e9f0f8',
                         color: failed || complete ? 'white' : '#426b96',
                     }}
@@ -313,73 +324,75 @@ export default function EvaluationActivity({
                     </Box>
                 </Typography>
             )}
-            <Box
-                component="ol"
-                aria-label="Evaluation stages"
-                sx={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-                    listStyle: 'none',
-                    p: 0,
-                    m: 0,
-                }}
-            >
-                {phases.map(({ label, icon: Icon }, index) => (
-                    <Box
-                        component="li"
-                        key={label}
-                        aria-current={phase === index && !complete ? 'step' : undefined}
-                        sx={{
-                            textAlign: 'center',
-                            position: 'relative',
-                            '&:not(:last-child)::after': {
-                                content: '""',
-                                position: 'absolute',
-                                height: 2,
-                                bgcolor: index < phase ? 'success.light' : 'divider',
-                                left: 'calc(50% + 21px)',
-                                right: 'calc(-50% + 21px)',
-                                top: 18,
-                            },
-                        }}
-                    >
+            {!complete && (
+                <Box
+                    component="ol"
+                    aria-label="Evaluation stages"
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+                        listStyle: 'none',
+                        p: 0,
+                        m: 0,
+                    }}
+                >
+                    {phases.map(({ label, icon: Icon }, index) => (
                         <Box
+                            component="li"
+                            key={label}
+                            aria-current={phase === index && !complete ? 'step' : undefined}
                             sx={{
+                                textAlign: 'center',
                                 position: 'relative',
-                                zIndex: 1,
-                                mx: 'auto',
-                                display: 'grid',
-                                placeItems: 'center',
-                                width: 38,
-                                height: 38,
-                                borderRadius: '50%',
-                                bgcolor:
-                                    complete || index < phase
-                                        ? 'success.main'
-                                        : index === phase
-                                          ? failed
-                                              ? 'error.main'
-                                              : 'primary.main'
-                                          : 'action.hover',
-                                color: complete || index <= phase ? 'white' : 'text.secondary',
+                                '&:not(:last-child)::after': {
+                                    content: '""',
+                                    position: 'absolute',
+                                    height: 2,
+                                    bgcolor: index < phase ? 'success.light' : 'divider',
+                                    left: 'calc(50% + 21px)',
+                                    right: 'calc(-50% + 21px)',
+                                    top: 18,
+                                },
                             }}
                         >
-                            {complete || index < phase ? <Check size={18} /> : <Icon size={18} />}
+                            <Box
+                                sx={{
+                                    position: 'relative',
+                                    zIndex: 1,
+                                    mx: 'auto',
+                                    display: 'grid',
+                                    placeItems: 'center',
+                                    width: 38,
+                                    height: 38,
+                                    borderRadius: '50%',
+                                    bgcolor:
+                                        complete || index < phase
+                                            ? 'success.main'
+                                            : index === phase
+                                              ? failed
+                                                  ? 'error.main'
+                                                  : 'primary.main'
+                                              : 'action.hover',
+                                    color: complete || index <= phase ? 'white' : 'text.secondary',
+                                }}
+                            >
+                                {complete || index < phase ? <Check size={18} /> : <Icon size={18} />}
+                            </Box>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    display: 'block',
+                                    mt: 1,
+                                    fontWeight: index === phase ? 700 : 500,
+                                    fontSize: { xs: '0.65rem', sm: '0.75rem' },
+                                }}
+                            >
+                                {label}
+                            </Typography>
                         </Box>
-                        <Typography
-                            variant="caption"
-                            sx={{
-                                display: 'block',
-                                mt: 1,
-                                fontWeight: index === phase ? 700 : 500,
-                                fontSize: { xs: '0.65rem', sm: '0.75rem' },
-                            }}
-                        >
-                            {label}
-                        </Typography>
-                    </Box>
-                ))}
-            </Box>
+                    ))}
+                </Box>
+            )}
             {batch ? (
                 <>
                     <Box sx={{ mt: 3, mb: 2 }}>
@@ -431,6 +444,14 @@ export default function EvaluationActivity({
                             </Link>
                         )}
                     </Stack>
+                    {complete && (
+                        <Box sx={{ mt: 3, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
+                            <Typography variant="subtitle2" mb={1.5}>
+                                Evaluation results
+                            </Typography>
+                            <MetricResults key={batch.id} batch={batch} />
+                        </Box>
+                    )}
                 </>
             ) : (
                 <Typography
@@ -442,7 +463,37 @@ export default function EvaluationActivity({
                     after upload.
                 </Typography>
             )}
+            {batch && (
+                <Accordion
+                    disableGutters
+                    elevation={0}
+                    sx={{ mt: 3, borderTop: '1px solid', borderColor: 'divider', '&::before': { display: 'none' } }}
+                >
+                    <AccordionSummary expandIcon={<ChevronDown size={16} />} sx={{ px: 0 }}>
+                        <Typography variant="body2" fontWeight={600}>
+                            Method & submission details
+                        </Typography>
+                    </AccordionSummary>
+                    <AccordionDetails sx={{ px: 0 }}>
+                        <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                            {batch.description || 'No method description provided.'}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" display="block" mt={2}>
+                            Submitted {new Date(batch.createdAt).toLocaleString()}
+                        </Typography>
+                        <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            display="block"
+                            sx={{ overflowWrap: 'anywhere' }}
+                        >
+                            Submission ID: {batch.id}
+                        </Typography>
+                    </AccordionDetails>
+                </Accordion>
+            )}
             <Drawer
+                sx={{ zIndex: (theme) => theme.zIndex.modal + 1 }}
                 anchor="right"
                 open={open}
                 onClose={() => setOpen(false)}

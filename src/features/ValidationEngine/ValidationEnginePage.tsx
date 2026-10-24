@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     Accordion,
@@ -8,6 +8,9 @@ import {
     Box,
     Button,
     Checkbox,
+    DialogActions,
+    useMediaQuery,
+    useTheme,
     Dialog,
     DialogContent,
     DialogTitle,
@@ -15,7 +18,6 @@ import {
     IconButton,
     LinearProgress,
     Link,
-    MenuItem,
     Paper,
     Stack,
     Step,
@@ -23,8 +25,12 @@ import {
     Stepper,
     TextField,
     Typography,
+    Tab,
+    Tabs,
+    ThemeProvider,
+    createTheme,
 } from '@mui/material';
-import { ChevronDown, CloudDownload, Info, Upload, X, ArrowRight, Plus } from 'lucide-react';
+import { ChevronDown, BookOpen, Upload, X, ArrowRight, Plus, Settings, Clock3 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Batch, engineApi, engineError, filenameIssue, parseFilename, Source, Submission } from './validationEngine';
 
@@ -32,9 +38,10 @@ import SubmissionGuide, { SubmissionInstructions } from './SubmissionGuide';
 import InputImagesDownload from './InputImagesDownload';
 import EvaluationActivity from './EvaluationActivity';
 import EngineLeaderboard from './EngineLeaderboard';
+import EvaluationHistory from './EvaluationHistory';
+import { evaluationStatus } from './enginePresentation';
 
 type Entry = { key: string; source: Source; file?: File; label?: File; datatype: string };
-const panel = { p: { xs: 2, md: 3 }, borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: 'none' };
 export default function ValidationEnginePage() {
     const { auth } = useAuth();
     const account = auth.payload.sub;
@@ -55,38 +62,38 @@ export default function ValidationEnginePage() {
     const [description, setDescription] = useState('');
     const [step, setStep] = useState(0);
     const [instructionsOpen, setInstructionsOpen] = useState(false);
-    const [formOpen, setFormOpen] = useState(true);
-    const [formFocusRequest, setFormFocusRequest] = useState(0);
-    const formRef = useRef<HTMLDivElement>(null);
-    const teamInput = useRef<HTMLInputElement>(null);
-    useEffect(() => {
-        if (!formFocusRequest) return;
-        teamInput.current?.focus({ preventScroll: true });
-        formRef.current?.scrollIntoView({
-            block: 'start',
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        });
-    }, [formFocusRequest]);
+    const [view, setView] = useState('leaderboard');
+    const [statusFilter, setStatusFilter] = useState('all');
+    // Keep the current content mounted throughout the dialog's exit animation.
+    // Closing must not select the evaluation branch or reveal a previously viewed batch.
+    const [modal, setModal] = useState<'submission' | 'evaluation'>('submission');
+    const [modalOpen, setModalOpen] = useState(false);
+    const openModal = (content: 'submission' | 'evaluation') => {
+        setModal(content);
+        setModalOpen(true);
+    };
+    const [viewingId, setViewingId] = useState('');
+    const appTheme = useTheme();
+    const engineTheme = useMemo(
+        () =>
+            createTheme(appTheme, {
+                palette: { text: { secondary: appTheme.palette.mode === 'dark' ? '#b3bfd1' : '#58677b' } },
+                components: {
+                    MuiButton: { styleOverrides: { root: { textTransform: 'none', borderRadius: 6 } } },
+                    MuiTab: { styleOverrides: { root: { textTransform: 'none' } } },
+                    MuiLink: { styleOverrides: { root: { fontFamily: appTheme.typography.fontFamily } } },
+                },
+            }),
+        [appTheme]
+    );
+    const fullScreen = useMediaQuery(appTheme.breakpoints.down('sm'));
     const [entries, setEntries] = useState<Entry[]>([]);
-    const [defaultType, setDefaultType] = useState('');
-    const [provider, setProvider] = useState<Source['provider']>('local');
-    const [dandiset, setDandiset] = useState('');
-    const [version, setVersion] = useState('draft');
-    const [assetId, setAssetId] = useState('');
     const [busy, setBusy] = useState(false);
-    const [resolving, setResolving] = useState(false);
     const [error, setError] = useState('');
     const [confirmed, setConfirmed] = useState(false);
     const [submitted, setSubmitted] = useState<Batch>();
     const [progress, setProgress] = useState<Record<string, number>>({});
     const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
-    const initialized = useRef(false);
-    useEffect(() => {
-        if (batches.isSuccess && !initialized.current) {
-            initialized.current = true;
-            if (batches.data.length && !team) setFormOpen(false);
-        }
-    }, [batches.isSuccess, batches.data, team]);
     const batchKey = useRef(crypto.randomUUID());
     const attempts = useRef(new Set<string>());
     const fileInput = useRef<HTMLInputElement>(null);
@@ -99,18 +106,9 @@ export default function ValidationEnginePage() {
     });
     const accessAllowed = ['new', 'approved'].includes(teamAccess.data?.status || '') && !teamAccess.isError;
     const locked = busy || !!submitted;
-    const types = config.data?.datatypes || [];
+    const maskType = config.data?.datatypes.find((type) => type.name === 'neuro/mask' && type.supported);
     const alias = (entry: Entry) => parseFilename(entry.source.filename).subject || '';
-    const filesForRequest = entries.map((entry) => ({
-        datatype: entry.datatype,
-        source: {
-            ...entry.source,
-            label:
-                types.find((type) => type.id === entry.datatype)?.name === 'neuro/parcellation/volume'
-                    ? entry.source.label
-                    : undefined,
-        },
-    }));
+    const filesForRequest = entries.map((entry) => ({ datatype: entry.datatype, source: entry.source }));
     const review = useQuery({
         queryKey: ['validation-engine', 'review', account, config.data?.challengeRevision, filesForRequest],
         queryFn: () => engineApi.review(filesForRequest, config.data!.challengeRevision!),
@@ -150,85 +148,38 @@ export default function ValidationEnginePage() {
         review.data?.complete === true &&
         review.data?.results.length === entries.length &&
         review.data.results.every((result) => result.valid) &&
-        entries.every((entry) => {
-            const type = types.find((type) => type.id === entry.datatype);
-            return (
+        entries.every(
+            (entry) =>
                 !filenameIssue(entry.source.filename) &&
-                type?.supported &&
-                (type.name === 'neuro/tiff-volume' ? /\.tiff?$/i : /\.nii(?:\.gz)?$/i).test(entry.source.filename) &&
-                (type.name !== 'neuro/parcellation/volume' || entry.source.label?.filename === 'label.json')
-            );
-        });
+                !!maskType &&
+                entry.datatype === maskType.id &&
+                /\.nii\.gz$/.test(entry.source.filename)
+        );
     const ready = filesReady && confirmed;
-    const update = (key: string, fields: Partial<Entry>) => {
-        setEntries((old) => old.map((entry) => (entry.key === key ? { ...entry, ...fields } : entry)));
-        setConfirmed(false);
-    };
     const addFiles = (list: FileList | null) => {
         if (!list) return;
         const files = Array.from(list);
         const images = files.filter((file) => /\.nii\.gz$/.test(file.name));
-        const unsupported = files.filter(
-            (file) => !/\.nii\.gz$/.test(file.name) && file.name !== 'label.json' && !file.name.startsWith('.')
-        );
+        const unsupported = files.filter((file) => !/\.nii\.gz$/.test(file.name) && !file.name.startsWith('.'));
         if (!images.length || images.length > 1000) {
             setError('Choose a single image or a folder with 1–1,000 compressed NIfTI (.nii.gz) predictions.');
             return;
         }
         setError(
             unsupported.length
-                ? `${unsupported.length} other file(s) were skipped. Only .nii.gz predictions and label.json files are used.`
+                ? `${unsupported.length} other file(s) were skipped. Only .nii.gz predictions are used.`
                 : ''
         );
         images.sort((a, b) => a.name.localeCompare(b.name));
         setEntries(
-            images.map((file) => {
-                const directory = file.webkitRelativePath.slice(0, file.webkitRelativePath.lastIndexOf('/') + 1);
-                const label = files.find(
-                    (candidate) =>
-                        candidate.name === 'label.json' &&
-                        candidate.webkitRelativePath.slice(0, candidate.webkitRelativePath.lastIndexOf('/') + 1) ===
-                            directory
-                );
-                return {
-                    key: crypto.randomUUID(),
-                    file,
-                    label,
-                    source: {
-                        provider: 'local',
-                        filename: file.webkitRelativePath || file.name,
-                        size: file.size,
-                        ...(label && { label: { filename: label.name, size: label.size } }),
-                    },
-                    datatype: /\.tiff?$/i.test(file.name)
-                        ? types.find((type) => type.name === 'neuro/tiff-volume')?.id || ''
-                        : defaultType,
-                };
-            })
+            images.map((file) => ({
+                key: crypto.randomUUID(),
+                file,
+                source: { provider: 'local', filename: file.webkitRelativePath || file.name, size: file.size },
+                datatype: maskType?.id || '',
+            }))
         );
         setConfirmed(false);
-    };
-    const resolveArchive = async () => {
-        setResolving(true);
-        setError('');
-        try {
-            const source = await engineApi.resolve({ provider, dandiset, version, assetId });
-            setEntries((old) => [
-                ...old,
-                {
-                    key: crypto.randomUUID(),
-                    source,
-                    datatype: /\.tiff?$/i.test(source.filename)
-                        ? types.find((type) => type.name === 'neuro/tiff-volume')?.id || ''
-                        : defaultType,
-                },
-            ]);
-            setConfirmed(false);
-        } catch (err) {
-            setError(engineError(err));
-        } finally {
-            setResolving(false);
-        }
     };
     const start = async () => {
         setBusy(true);
@@ -244,7 +195,10 @@ export default function ValidationEnginePage() {
                 batchKey.current
             );
             setSubmitted(batch);
-            setFormOpen(false);
+            setViewingId(batch.id);
+            openModal('evaluation');
+            setView('evaluations');
+            setStatusFilter('all');
             await cache.invalidateQueries({ queryKey: ['validation-engine', 'batches', account] });
         } catch (err) {
             setError(engineError(err));
@@ -296,195 +250,389 @@ export default function ValidationEnginePage() {
         setSubmitted(undefined);
         setConfirmed(false);
         setStep(0);
-        setFormOpen(true);
+        openModal('submission');
         batchKey.current = crypto.randomUUID();
         setError('');
     };
     const openSubmission = () => {
-        initialized.current = true;
         if (submitted) reset();
-        else {
-            setStep(0);
-            setFormOpen(true);
-        }
-        setFormFocusRequest((request) => request + 1);
+        else openModal('submission');
     };
+    const allBatches =
+        submitted && !batches.data?.some((batch) => batch.id === submitted.id)
+            ? [submitted, ...(batches.data || [])]
+            : batches.data || [];
+    const viewedBatch = allBatches.find((batch) => batch.id === viewingId);
+    const completedBatches = allBatches
+        .filter((batch) => batch.status === 'complete')
+        .map((batch) => batch.id)
+        .sort()
+        .join(',');
+    useEffect(() => {
+        if (completedBatches) void cache.invalidateQueries({ queryKey: ['validation-engine', 'leaderboard', account] });
+    }, [completedBatches, cache, account]);
+    const activityCounts = allBatches.reduce(
+        (counts, batch) => {
+            counts[evaluationStatus(batch, uploadErrors).kind]++;
+            return counts;
+        },
+        { active: 0, attention: 0, complete: 0 }
+    );
     return (
-        <Box sx={{ py: 3, mx: { xs: 1.5, md: 4 }, maxWidth: 1500, minWidth: 0 }}>
-            <Stack spacing={2.5}>
-                <Paper
-                    sx={{
-                        ...panel,
-                        background: 'linear-gradient(135deg, #071325 0%, #0b1a30 60%, #0f2545 100%)',
-                        color: 'white',
-                    }}
-                >
+        <ThemeProvider theme={engineTheme}>
+            <Box
+                sx={{
+                    py: { xs: 2, md: 3.5 },
+                    px: { xs: 2, md: 4 },
+                    maxWidth: 1500,
+                    mx: 'auto',
+                    minWidth: 0,
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    color: 'text.primary',
+                    '& .MuiButton-root': { textTransform: 'none', borderRadius: 1.5 },
+                    '& .MuiInputBase-root': { borderRadius: 1.5 },
+                    '& .MuiButtonBase-root.Mui-focusVisible': { outline: '2px solid #426b96', outlineOffset: 2 },
+                }}
+            >
+                <Stack spacing={{ xs: 2, sm: 3 }}>
                     <Stack
                         direction={{ xs: 'column', sm: 'row' }}
                         justifyContent="space-between"
                         alignItems={{ xs: 'flex-start', sm: 'center' }}
-                        gap={1}
+                        gap={2}
                     >
-                        <Box minWidth={0}>
-                            <Typography
-                                variant="h4"
-                                fontWeight={700}
-                                sx={{ fontSize: { xs: '1.65rem', md: '2.125rem' } }}
+                        <Stack direction="row" alignItems="center" gap={1.5}>
+                            <Box
+                                sx={{
+                                    display: { xs: 'none', sm: 'grid' },
+                                    placeItems: 'center',
+                                    width: 42,
+                                    height: 42,
+                                    bgcolor: '#10243e',
+                                    color: '#e3edf9',
+                                    borderRadius: 2,
+                                }}
                             >
-                                Validation Engine
-                            </Typography>
-                            <Typography sx={{ mt: 1, opacity: 0.85 }}>
-                                Submit predictions, follow evaluations, and compare results.
-                            </Typography>
-                        </Box>
+                                <Settings size={22} />
+                            </Box>
+                            <Box>
+                                <Typography
+                                    component="h1"
+                                    variant="h4"
+                                    sx={{
+                                        fontSize: { xs: '1.55rem', md: '1.8rem' },
+                                        fontWeight: 700,
+                                        letterSpacing: '-.035em',
+                                    }}
+                                >
+                                    Validation Engine
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" mt={0.5}>
+                                    Submit predictions, follow evaluations, and compare results.
+                                </Typography>
+                            </Box>
+                        </Stack>
                         <Button
-                            size="small"
-                            startIcon={<Plus size={16} />}
+                            variant="contained"
+                            disableElevation
+                            startIcon={<Plus size={17} />}
                             disabled={busy || !!current?.files?.some((row) => row.status === 'awaiting_upload')}
                             onClick={openSubmission}
                             sx={{
+                                bgcolor: '#10243e',
                                 color: 'white',
+                                px: 2.25,
+                                py: 1.1,
+                                fontWeight: 600,
                                 flexShrink: 0,
-                                border: '1px solid #ffffff55',
-                                '&.Mui-disabled': { color: '#ffffff66' },
+                                boxShadow: '0 2px 4px #10243e18',
+                                '&:hover': { bgcolor: '#1d3d63' },
                             }}
                         >
                             New submission
                         </Button>
                     </Stack>
-                </Paper>
-                <Paper
-                    component="section"
-                    aria-labelledby="submission-introduction"
-                    variant="outlined"
-                    sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3, bgcolor: '#f0f6fc', borderColor: '#cbdced' }}
-                >
-                    <Stack direction="row" spacing={1.5} alignItems="flex-start">
-                        <Info size={21} color="#426b96" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
-                        <Box minWidth={0}>
-                            <Typography
-                                id="submission-introduction"
-                                fontWeight={700}
-                                sx={{ mb: 0.5, color: '#243b53' }}
-                            >
-                                Before you submit
-                            </Typography>
-                            <Typography variant="body2" sx={{ lineHeight: 1.7, color: '#334e68' }}>
-                                This tool evaluates axonal segmentation methods by comparing your predictions with
-                                hidden reference masks.
-                            </Typography>
-                            <Box
-                                component="ol"
-                                sx={{
-                                    my: 1,
-                                    pl: 2.5,
-                                    color: '#334e68',
-                                    typography: 'body2',
-                                    lineHeight: 1.7,
-                                    '& li + li': { mt: 0.5 },
-                                }}
-                            >
-                                <li>Download the benchmark below.</li>
-                                <li>
-                                    Have an axonal segmentation method ready and run your method locally on every image.
-                                </li>
-                                <li>
-                                    Upload one predicted segmentation mask (<Box component="code">.nii.gz</Box>) per
-                                    image.{' '}
-                                    <Link
-                                        component="button"
-                                        type="button"
-                                        variant="inherit"
-                                        onClick={() => setInstructionsOpen(true)}
-                                    >
-                                        Full submission instructions
-                                    </Link>
-                                </li>
-                            </Box>
-                            <Typography variant="body2" sx={{ lineHeight: 1.7, color: '#334e68' }}>
-                                Keep each image’s size, alignment, and subject folder. Replace{' '}
-                                <Box component="code">desc-input</Box> with <Box component="code">desc-pred</Box> in
-                                each filename.
-                            </Typography>
-                            <InputImagesDownload />
-                            <Dialog
-                                open={instructionsOpen}
-                                onClose={() => setInstructionsOpen(false)}
-                                fullWidth
-                                maxWidth="md"
-                                aria-labelledby="submission-instructions-title"
-                            >
-                                <DialogTitle component="div">
-                                    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
-                                        <Typography id="submission-instructions-title" variant="h6">
-                                            Full submission instructions
-                                        </Typography>
-                                        <IconButton
-                                            aria-label="Close submission instructions"
-                                            onClick={() => setInstructionsOpen(false)}
-                                        >
-                                            <X />
-                                        </IconButton>
-                                    </Stack>
-                                </DialogTitle>
-                                <DialogContent dividers>
-                                    <SubmissionInstructions aliases={config.data?.anonymousSubjects || []} />
-                                </DialogContent>
-                            </Dialog>
-                        </Box>
-                    </Stack>
-                </Paper>
-                {config.isLoading && <LinearProgress />}
-                {(config.error || (!config.isLoading && (!config.data?.ready || config.data.version !== 3))) && (
-                    <Alert severity="warning">
-                        {config.error
-                            ? engineError(config.error)
-                            : config.data?.message || 'The updated evaluation service is not ready yet.'}
-                    </Alert>
-                )}
-                {error && (
-                    <Alert severity="error" onClose={() => setError('')}>
-                        {error}
-                    </Alert>
-                )}
-                <Box
-                    sx={{
-                        display: 'grid',
-                        gridTemplateColumns: {
-                            xs: 'minmax(0, 1fr)',
-                            lg: formOpen ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)',
-                        },
-                        gap: 2.5,
-                        alignItems: { xs: 'start', lg: 'stretch' },
-                    }}
-                >
-                    {formOpen && (
-                        <Paper ref={formRef} sx={{ ...panel, minWidth: 0, scrollMarginTop: 24 }}>
-                            <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                                <Typography variant="h6" fontWeight={700}>
-                                    New submission
+                    <Box
+                        component="section"
+                        aria-label="Axonal segmentation benchmark"
+                        sx={{ pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}
+                    >
+                        <Stack
+                            direction={{ xs: 'column', sm: 'row' }}
+                            alignItems={{ xs: 'flex-start', sm: 'center' }}
+                            justifyContent="space-between"
+                            gap={1}
+                            mb={2}
+                        >
+                            <Box>
+                                <Typography component="h2" fontSize="1rem" fontWeight={700}>
+                                    Get started with the benchmark
                                 </Typography>
-                                <Button size="small" onClick={() => setFormOpen(!formOpen)}>
-                                    {formOpen ? 'Hide form' : 'Show form'}
-                                </Button>
-                                {submitted && (
-                                    <Button
-                                        size="small"
-                                        disabled={
-                                            busy ||
-                                            (current?.files || []).some((row) => row.status === 'awaiting_upload')
-                                        }
-                                        onClick={reset}
+                                <Typography variant="caption" color="text.secondary">
+                                    Axonal segmentation · Microscopy images
+                                </Typography>
+                            </Box>
+                            <Button
+                                size="small"
+                                startIcon={<BookOpen size={15} />}
+                                endIcon={<ArrowRight size={14} />}
+                                onClick={() => setInstructionsOpen(true)}
+                                sx={{ px: 0, fontWeight: 600 }}
+                            >
+                                Read submission guide
+                            </Button>
+                        </Stack>
+                        <Box
+                            component="ol"
+                            aria-label="Getting started"
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+                                gap: { xs: 2, md: 3 },
+                                m: 0,
+                                p: 0,
+                                listStyle: 'none',
+                            }}
+                        >
+                            {[
+                                {
+                                    title: 'Download the images',
+                                    description: 'Get the benchmark below. Unzip it and keep the subject folders.',
+                                },
+                                {
+                                    title: 'Run your method',
+                                    description:
+                                        'Segment every image on your own system. Save each prediction as .nii.gz.',
+                                },
+                                {
+                                    title: 'Submit your predictions',
+                                    description:
+                                        'Choose New submission to upload your masks and follow the evaluation.',
+                                },
+                            ].map((step, index) => (
+                                <Box
+                                    component="li"
+                                    key={step.title}
+                                    sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, minWidth: 0 }}
+                                >
+                                    <Box
+                                        component="span"
+                                        sx={{
+                                            display: 'grid',
+                                            placeItems: 'center',
+                                            width: 24,
+                                            height: 24,
+                                            flexShrink: 0,
+                                            borderRadius: '50%',
+                                            bgcolor: 'action.hover',
+                                            color: 'text.secondary',
+                                            fontSize: '.75rem',
+                                            fontWeight: 700,
+                                        }}
                                     >
-                                        New submission
-                                    </Button>
-                                )}
+                                        {index + 1}
+                                    </Box>
+                                    <Box minWidth={0}>
+                                        <Typography variant="body2" fontWeight={650} lineHeight="24px">
+                                            {step.title}
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ mt: 0.5, fontSize: '.8rem', lineHeight: 1.65, maxWidth: 340 }}
+                                        >
+                                            {step.description}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                            ))}
+                        </Box>
+                        <Box sx={{ mt: 2.5 }}>
+                            <InputImagesDownload compact />
+                        </Box>
+                    </Box>
+                    {config.isLoading && <LinearProgress />}
+                    {(config.error || (!config.isLoading && (!config.data?.ready || config.data.version !== 3))) && (
+                        <Alert
+                            severity="warning"
+                            action={
+                                <Button
+                                    size="small"
+                                    onClick={() => {
+                                        void config.refetch();
+                                    }}
+                                >
+                                    Retry
+                                </Button>
+                            }
+                        >
+                            {config.error
+                                ? engineError(config.error)
+                                : config.data?.message || 'The updated evaluation service is not ready yet.'}
+                        </Alert>
+                    )}
+                    <Box>
+                        <Tabs
+                            value={view}
+                            onChange={(_, value) => setView(value)}
+                            aria-label="Validation views"
+                            sx={{
+                                borderBottom: '1px solid',
+                                borderColor: 'divider',
+                                mb: 3,
+                                minHeight: 44,
+                                '& .MuiTab-root': {
+                                    textTransform: 'none',
+                                    minHeight: 44,
+                                    px: { xs: 1, sm: 2 },
+                                    minWidth: 0,
+                                    flex: { xs: 1, sm: '0 1 auto' },
+                                    fontSize: '.85rem',
+                                    fontWeight: 600,
+                                },
+                                '& .MuiTabs-indicator': { height: 2, bgcolor: '#10243e' },
+                            }}
+                        >
+                            <Tab
+                                id="leaderboard-tab"
+                                aria-controls="leaderboard-panel"
+                                value="leaderboard"
+                                label="Leaderboard"
+                            />
+                            <Tab
+                                id="evaluations-tab"
+                                aria-controls="evaluations-panel"
+                                value="evaluations"
+                                label={
+                                    <Stack
+                                        direction="row"
+                                        gap={1}
+                                        rowGap={0.5}
+                                        flexWrap="wrap"
+                                        justifyContent="center"
+                                        alignItems="center"
+                                    >
+                                        Your evaluations{' '}
+                                        {!batches.isLoading && !batches.isError && activityCounts.active > 0 && (
+                                            <Box
+                                                component="span"
+                                                sx={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: 0.5,
+                                                    fontSize: '.7rem',
+                                                    bgcolor: 'action.hover',
+                                                    color: 'text.primary',
+                                                    px: 0.75,
+                                                    py: 0.25,
+                                                    borderRadius: 1,
+                                                }}
+                                            >
+                                                <Clock3 size={12} />
+                                                {activityCounts.active} active
+                                            </Box>
+                                        )}
+                                    </Stack>
+                                }
+                            />
+                        </Tabs>
+                        <Box
+                            role="tabpanel"
+                            id="leaderboard-panel"
+                            aria-labelledby="leaderboard-tab"
+                            hidden={view !== 'leaderboard'}
+                        >
+                            <EngineLeaderboard
+                                isAdmin={isAdmin}
+                                onVisibilityChange={async (id, hidden) => {
+                                    await engineApi.setLeaderboardVisibility(id, hidden);
+                                    await cache.invalidateQueries({ queryKey: ['validation-engine', 'leaderboard'] });
+                                }}
+                                batches={leaderboard.data || []}
+                                loading={leaderboard.isLoading}
+                                onRetry={() => {
+                                    void leaderboard.refetch();
+                                }}
+                                error={leaderboard.error ? engineError(leaderboard.error) : undefined}
+                            />
+                        </Box>
+                        <Box
+                            role="tabpanel"
+                            id="evaluations-panel"
+                            aria-labelledby="evaluations-tab"
+                            hidden={view !== 'evaluations'}
+                        >
+                            <EvaluationHistory
+                                filter={statusFilter}
+                                onFilterChange={setStatusFilter}
+                                batches={allBatches}
+                                loading={batches.isLoading}
+                                onRetry={() => {
+                                    void batches.refetch();
+                                }}
+                                error={batches.error ? engineError(batches.error) : undefined}
+                                uploadErrors={uploadErrors}
+                                onOpen={(id) => {
+                                    setViewingId(id);
+                                    openModal('evaluation');
+                                }}
+                            />
+                        </Box>
+                    </Box>
+                    <Dialog
+                        open={modalOpen}
+                        onClose={() => setModalOpen(false)}
+                        fullWidth
+                        maxWidth="md"
+                        fullScreen={fullScreen}
+                        aria-labelledby="engine-submission-title"
+                        PaperProps={{
+                            sx: {
+                                borderRadius: { xs: 0, sm: 2 },
+                                '& .MuiButton-root': { textTransform: 'none' },
+                                '& .MuiDialogContent-root': { px: { xs: 2, sm: 3 } },
+                            },
+                        }}
+                    >
+                        <DialogTitle component="div">
+                            <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2}>
+                                <Box minWidth={0}>
+                                    <Typography id="engine-submission-title" variant="h6" fontWeight={700}>
+                                        {modal === 'submission' ? 'New submission' : viewedBatch?.team || 'Evaluation'}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        {modal === 'submission'
+                                            ? 'Axonal segmentation · NIfTI masks (.nii.gz)'
+                                            : viewedBatch?.status === 'complete'
+                                              ? 'Completed evaluation · saved results'
+                                              : 'Live evaluation tracking'}
+                                    </Typography>
+                                </Box>
+                                <IconButton aria-label="Close submission" onClick={() => setModalOpen(false)}>
+                                    <X />
+                                </IconButton>
                             </Stack>
-                            {formOpen && (
+                        </DialogTitle>
+                        <DialogContent dividers>
+                            {error && (
+                                <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>
+                                    {error}
+                                </Alert>
+                            )}
+                            {modal === 'submission' ? (
                                 <>
                                     <Stepper
                                         activeStep={step}
-                                        sx={{ my: 3, '& .MuiStepLabel-label': { fontSize: '0.8rem' } }}
+                                        sx={{
+                                            mt: 1,
+                                            mb: 3,
+                                            pb: 2.5,
+                                            borderBottom: '1px solid',
+                                            borderColor: 'divider',
+                                            '& .MuiStepLabel-label': { fontSize: '0.8rem' },
+                                            '& .MuiStepIcon-root.Mui-active': { color: '#10243e' },
+                                        }}
                                     >
                                         <Step>
                                             <StepButton onClick={() => setStep(0)}>Team</StepButton>
@@ -505,9 +653,17 @@ export default function ValidationEnginePage() {
                                     </Stepper>
                                     {step === 0 ? (
                                         <Stack spacing={2}>
+                                            <Link
+                                                component="button"
+                                                type="button"
+                                                onClick={() => setInstructionsOpen(true)}
+                                                sx={{ alignSelf: 'flex-start' }}
+                                            >
+                                                Benchmark images & full instructions
+                                            </Link>
                                             <TextField
                                                 label="Team name"
-                                                inputRef={teamInput}
+                                                autoFocus
                                                 value={team}
                                                 disabled={locked}
                                                 required
@@ -564,50 +720,17 @@ export default function ValidationEnginePage() {
                                                     administrator if this needs to be reviewed.
                                                 </Alert>
                                             )}
-                                            <Box>
-                                                <Button
-                                                    variant="contained"
-                                                    disabled={!team.trim() || !description.trim() || !accessAllowed}
-                                                    onClick={() => setStep(1)}
-                                                >
-                                                    Continue
-                                                </Button>
-                                            </Box>
                                         </Stack>
                                     ) : step === 1 ? (
                                         <Stack spacing={2}>
                                             <Stack direction="row" spacing={2} alignItems="center">
-                                                <Button onClick={() => setStep(0)}>Back</Button>
-                                                <Typography variant="body2">{team}</Typography>
+                                                <Typography variant="subtitle2">Predictions for {team}</Typography>
                                             </Stack>
-                                            <Box
-                                                sx={{
-                                                    p: 1.5,
-                                                    border: '1px solid',
-                                                    borderColor: 'divider',
-                                                    borderRadius: 2,
-                                                    bgcolor: 'action.hover',
-                                                }}
-                                            >
-                                                <Typography variant="body2" fontWeight={700}>
-                                                    Keep the filename. Change only input → pred.
-                                                </Typography>
-                                                <Typography
-                                                    component="code"
-                                                    sx={{
-                                                        display: 'block',
-                                                        fontSize: '.75rem',
-                                                        overflowWrap: 'anywhere',
-                                                        my: 0.75,
-                                                    }}
-                                                >
-                                                    sub-{config.data?.anonymousSubjects?.[0] || '01'}
-                                                    _stain-PV_seg-WM1_desc-pred_SPIM.nii.gz
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    One prediction for each supplied image, in the same subject folders.
-                                                </Typography>
-                                            </Box>
+                                            {!maskType && (
+                                                <Alert severity="warning">
+                                                    Mask uploads are not available right now. Please try again later.
+                                                </Alert>
+                                            )}
                                             <SubmissionGuide aliases={config.data?.anonymousSubjects || []} />
                                             {!!config.data?.requiredFiles?.length && (
                                                 <Accordion
@@ -646,143 +769,52 @@ export default function ValidationEnginePage() {
                                                     </AccordionDetails>
                                                 </Accordion>
                                             )}
-                                            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-                                                <TextField
-                                                    select
-                                                    label="Default NIfTI type"
-                                                    value={defaultType}
-                                                    disabled={locked}
-                                                    sx={{ flex: 1 }}
-                                                    helperText="You can change the type for each file below."
-                                                    onChange={(event) => {
-                                                        setDefaultType(event.target.value);
-                                                        setEntries((old) =>
-                                                            old.map((entry) =>
-                                                                /\.nii(?:\.gz)?$/i.test(entry.source.filename)
-                                                                    ? {
-                                                                          ...entry,
-                                                                          datatype: event.target.value,
-                                                                      }
-                                                                    : entry
-                                                            )
-                                                        );
-                                                        setConfirmed(false);
-                                                    }}
-                                                >
-                                                    {types
-                                                        .filter((type) => type.name !== 'neuro/tiff-volume')
-                                                        .map((type) => (
-                                                            <MenuItem
-                                                                key={type.id}
-                                                                value={type.id}
-                                                                disabled={!type.supported}
-                                                            >
-                                                                {type.label}
-                                                            </MenuItem>
-                                                        ))}
-                                                    <MenuItem disabled>Zarr — coming later</MenuItem>
-                                                    <MenuItem disabled>OME-Zarr — coming later</MenuItem>
-                                                </TextField>
-                                                <TextField
-                                                    select
-                                                    label="Data source"
-                                                    value={provider}
-                                                    disabled={locked}
-                                                    sx={{ flex: 1 }}
-                                                    onChange={(event) => {
-                                                        setProvider(event.target.value as Source['provider']);
-                                                    }}
-                                                >
-                                                    <MenuItem value="local">Local files or folder</MenuItem>
-                                                    <MenuItem value="dandi">DANDI</MenuItem>
-                                                    <MenuItem value="ember">EMBER</MenuItem>
-                                                    <MenuItem disabled>BossDB — export to .nii.gz first</MenuItem>
-                                                </TextField>
-                                            </Stack>
-                                            {provider === 'local' ? (
-                                                <Box
-                                                    sx={{
-                                                        border: '1px dashed',
-                                                        borderColor: 'divider',
-                                                        borderRadius: 2,
-                                                        p: 2,
-                                                        textAlign: 'center',
-                                                    }}
-                                                >
-                                                    <Upload size={24} />
-                                                    <Typography sx={{ my: 1 }}>
-                                                        Choose one image or a folder with up to 1,000 predictions.
-                                                    </Typography>
-                                                    <Stack direction="row" justifyContent="center" spacing={1}>
-                                                        <Button
-                                                            variant="outlined"
-                                                            disabled={locked}
-                                                            onClick={() => fileInput.current?.click()}
-                                                        >
-                                                            Choose file
-                                                        </Button>
-                                                        <Button
-                                                            variant="outlined"
-                                                            disabled={locked}
-                                                            onClick={() => folderInput.current?.click()}
-                                                        >
-                                                            Choose folder
-                                                        </Button>
-                                                    </Stack>
-                                                    <input
-                                                        ref={fileInput}
-                                                        type="file"
-                                                        hidden
-                                                        accept=".nii.gz"
-                                                        onChange={(event) => addFiles(event.target.files)}
-                                                    />
-                                                    <input
-                                                        ref={folderInput}
-                                                        type="file"
-                                                        hidden
-                                                        multiple
-                                                        {...{ webkitdirectory: '', directory: '' }}
-                                                        onChange={(event) => addFiles(event.target.files)}
-                                                    />
-                                                </Box>
-                                            ) : (
-                                                <Stack direction={{ xs: 'column', md: 'row' }} spacing={1}>
-                                                    <TextField
-                                                        label="Dataset ID"
-                                                        value={dandiset}
-                                                        placeholder="000724"
-                                                        disabled={locked}
-                                                        onChange={(event) => setDandiset(event.target.value)}
-                                                    />
-                                                    <TextField
-                                                        label="Version"
-                                                        value={version}
-                                                        disabled={locked}
-                                                        onChange={(event) => setVersion(event.target.value)}
-                                                    />
-                                                    <TextField
-                                                        label="Asset ID"
-                                                        value={assetId}
-                                                        disabled={locked}
-                                                        onChange={(event) => setAssetId(event.target.value)}
-                                                        sx={{ flex: 1 }}
-                                                    />
+
+                                            <Box
+                                                sx={{
+                                                    border: '1px dashed',
+                                                    borderColor: 'divider',
+                                                    borderRadius: 2,
+                                                    p: 2,
+                                                    textAlign: 'center',
+                                                }}
+                                            >
+                                                <Upload size={24} />
+                                                <Typography sx={{ my: 1 }}>
+                                                    Upload NIfTI masks (.nii.gz) from your computer.
+                                                </Typography>
+                                                <Stack direction="row" justifyContent="center" spacing={1}>
                                                     <Button
-                                                        startIcon={<CloudDownload size={16} />}
-                                                        disabled={
-                                                            locked ||
-                                                            resolving ||
-                                                            entries.length >= 1000 ||
-                                                            !dandiset ||
-                                                            !version ||
-                                                            !assetId
-                                                        }
-                                                        onClick={() => void resolveArchive()}
+                                                        variant="outlined"
+                                                        disabled={locked || !maskType}
+                                                        onClick={() => fileInput.current?.click()}
                                                     >
-                                                        {resolving ? 'Finding file…' : 'Add file'}
+                                                        Choose file
+                                                    </Button>
+                                                    <Button
+                                                        variant="outlined"
+                                                        disabled={locked || !maskType}
+                                                        onClick={() => folderInput.current?.click()}
+                                                    >
+                                                        Choose folder
                                                     </Button>
                                                 </Stack>
-                                            )}
+                                                <input
+                                                    ref={fileInput}
+                                                    type="file"
+                                                    hidden
+                                                    accept=".nii.gz"
+                                                    onChange={(event) => addFiles(event.target.files)}
+                                                />
+                                                <input
+                                                    ref={folderInput}
+                                                    type="file"
+                                                    hidden
+                                                    multiple
+                                                    {...{ webkitdirectory: '', directory: '' }}
+                                                    onChange={(event) => addFiles(event.target.files)}
+                                                />
+                                            </Box>
                                             {review.error && (
                                                 <Alert severity="error">{engineError(review.error)}</Alert>
                                             )}
@@ -796,7 +828,7 @@ export default function ValidationEnginePage() {
                                                 </Typography>
                                             )}
                                             <Box sx={{ maxHeight: 260, overflowY: 'auto' }}>
-                                                <Stack spacing={2}>
+                                                <Stack spacing={0}>
                                                     {entries.map((entry) => {
                                                         const issue = filenameIssue(entry.source.filename);
                                                         const checked = review.data?.results.find(
@@ -806,7 +838,15 @@ export default function ValidationEnginePage() {
                                                             <Paper
                                                                 key={entry.key}
                                                                 variant="outlined"
-                                                                sx={{ p: 2, borderRadius: 2 }}
+                                                                sx={{
+                                                                    py: 1.5,
+                                                                    px: 1,
+                                                                    border: 0,
+                                                                    borderBottom: '1px solid',
+                                                                    borderColor: 'divider',
+                                                                    borderRadius: 0,
+                                                                    boxShadow: 'none',
+                                                                }}
                                                             >
                                                                 <Stack spacing={1.5}>
                                                                     <Stack
@@ -845,81 +885,19 @@ export default function ValidationEnginePage() {
                                                                             or remove the duplicate.
                                                                         </Alert>
                                                                     )}
-                                                                    <TextField
-                                                                        select
-                                                                        size="small"
-                                                                        label={`File type for ${entry.source.filename}`}
-                                                                        value={entry.datatype}
-                                                                        disabled={locked}
-                                                                        onChange={(event) =>
-                                                                            update(entry.key, {
-                                                                                datatype: event.target.value,
-                                                                            })
-                                                                        }
-                                                                    >
-                                                                        {types.map((type) => (
-                                                                            <MenuItem
-                                                                                key={type.id}
-                                                                                value={type.id}
-                                                                                disabled={
-                                                                                    !type.supported ||
-                                                                                    (type.name === 'neuro/tiff-volume'
-                                                                                        ? !/\.tiff?$/i.test(
-                                                                                              entry.source.filename
-                                                                                          )
-                                                                                        : !/\.nii(?:\.gz)?$/i.test(
-                                                                                              entry.source.filename
-                                                                                          ))
-                                                                                }
-                                                                            >
-                                                                                {type.label}
-                                                                            </MenuItem>
-                                                                        ))}
-                                                                    </TextField>
                                                                     {!issue && checked && !review.isFetching && (
-                                                                        <Alert
-                                                                            severity={
-                                                                                checked.valid ? 'success' : 'error'
+                                                                        <Typography
+                                                                            variant="caption"
+                                                                            color={
+                                                                                checked.valid
+                                                                                    ? 'success.main'
+                                                                                    : 'error.main'
                                                                             }
                                                                         >
                                                                             {checked.valid
                                                                                 ? `sub-${alias(entry)} · Filename checked`
                                                                                 : checked.message}
-                                                                        </Alert>
-                                                                    )}
-                                                                    {types.find((type) => type.id === entry.datatype)
-                                                                        ?.name === 'neuro/parcellation/volume' && (
-                                                                        <Button
-                                                                            component="label"
-                                                                            disabled={locked}
-                                                                            variant="outlined"
-                                                                            size="small"
-                                                                        >
-                                                                            {entry.label
-                                                                                ? `Labels: ${entry.label.name}`
-                                                                                : 'Add label.json'}
-                                                                            <input
-                                                                                hidden
-                                                                                type="file"
-                                                                                accept=".json"
-                                                                                onChange={(event) => {
-                                                                                    const label =
-                                                                                        event.target.files?.[0];
-                                                                                    if (label)
-                                                                                        update(entry.key, {
-                                                                                            label,
-                                                                                            source: {
-                                                                                                ...entry.source,
-                                                                                                label: {
-                                                                                                    filename:
-                                                                                                        label.name,
-                                                                                                    size: label.size,
-                                                                                                },
-                                                                                            },
-                                                                                        });
-                                                                                }}
-                                                                            />
-                                                                        </Button>
+                                                                        </Typography>
                                                                     )}
                                                                 </Stack>
                                                             </Paper>
@@ -933,14 +911,6 @@ export default function ValidationEnginePage() {
                                                     one prediction per comparison in this batch.
                                                 </Alert>
                                             )}
-                                            <Button
-                                                variant="contained"
-                                                endIcon={<ArrowRight size={16} />}
-                                                disabled={!filesReady || locked}
-                                                onClick={() => setStep(2)}
-                                            >
-                                                Review submission
-                                            </Button>
                                         </Stack>
                                     ) : (
                                         <Stack spacing={2}>
@@ -974,7 +944,7 @@ export default function ValidationEnginePage() {
                                             </Box>
                                             <Typography variant="body2" color="text.secondary">
                                                 We’ll check your files, run the evaluation, and combine the scores. You
-                                                can follow every stage in Your evaluations.
+                                                can follow every stage here, or reopen it from Your evaluations.
                                             </Typography>
                                             <FormControlLabel
                                                 control={
@@ -990,86 +960,147 @@ export default function ValidationEnginePage() {
                                                 We’ll save your uploads and scores in your team’s public project. Ground
                                                 truth and evaluation processing stay in a separate private project.
                                             </Typography>
-                                            <Stack direction="row" justifyContent="space-between" gap={1}>
-                                                <Button disabled={locked} onClick={() => setStep(1)}>
-                                                    Back to files
-                                                </Button>
-                                                <Button
-                                                    variant="contained"
-                                                    disabled={!ready || locked}
-                                                    onClick={() => void start()}
-                                                >
-                                                    {busy ? 'Working…' : 'Start validation'}
-                                                </Button>
-                                            </Stack>
                                         </Stack>
                                     )}
                                 </>
+                            ) : (
+                                <EvaluationActivity
+                                    key={viewingId}
+                                    batches={viewedBatch ? [viewedBatch] : []}
+                                    preferredId={viewingId}
+                                    loading={batches.isLoading}
+                                    error={batches.error ? engineError(batches.error) : undefined}
+                                    busy={busy}
+                                    progress={progress}
+                                    uploadErrors={uploadErrors}
+                                    resume={(row) =>
+                                        row.status === 'awaiting_upload' &&
+                                        !busy &&
+                                        (!attempts.current.has(row.id) || uploadErrors[row.id]) && (
+                                            <Button component="label" size="small">
+                                                Resume upload
+                                                <input
+                                                    hidden
+                                                    type="file"
+                                                    multiple
+                                                    accept=".nii.gz,.json"
+                                                    onChange={async (event) => {
+                                                        const files = Array.from(event.target.files || []);
+                                                        const file = files.find(
+                                                            (file) => file.name === row.filename.split('/').pop()
+                                                        );
+                                                        const label = files.find((file) => file.name === 'label.json');
+                                                        if (
+                                                            (row.provider === 'local' && !file) ||
+                                                            (row.labelRequired && !label)
+                                                        ) {
+                                                            setUploadErrors((old) => ({
+                                                                ...old,
+                                                                [row.id]:
+                                                                    'Choose the original image and its label.json if required.',
+                                                            }));
+                                                            return;
+                                                        }
+                                                        attempts.current.add(row.id);
+                                                        setBusy(true);
+                                                        try {
+                                                            await upload(row, file, label);
+                                                        } finally {
+                                                            setBusy(false);
+                                                        }
+                                                    }}
+                                                />
+                                            </Button>
+                                        )
+                                    }
+                                />
                             )}
-                        </Paper>
-                    )}
-                    <EvaluationActivity
-                        batches={
-                            submitted && !batches.data?.some((batch) => batch.id === submitted.id)
-                                ? [submitted, ...(batches.data || [])]
-                                : batches.data || []
-                        }
-                        preferredId={submitted?.id}
-                        loading={batches.isLoading}
-                        error={batches.error ? engineError(batches.error) : undefined}
-                        busy={busy}
-                        progress={progress}
-                        uploadErrors={uploadErrors}
-                        resume={(row) =>
-                            row.status === 'awaiting_upload' &&
-                            !busy &&
-                            (!attempts.current.has(row.id) || uploadErrors[row.id]) && (
-                                <Button component="label" size="small">
-                                    Resume upload
-                                    <input
-                                        hidden
-                                        type="file"
-                                        multiple
-                                        accept=".nii.gz,.json"
-                                        onChange={async (event) => {
-                                            const files = Array.from(event.target.files || []);
-                                            const file = files.find(
-                                                (file) => file.name === row.filename.split('/').pop()
-                                            );
-                                            const label = files.find((file) => file.name === 'label.json');
-                                            if ((row.provider === 'local' && !file) || (row.labelRequired && !label)) {
-                                                setUploadErrors((old) => ({
-                                                    ...old,
-                                                    [row.id]:
-                                                        'Choose the original image and its label.json if required.',
-                                                }));
-                                                return;
-                                            }
-                                            attempts.current.add(row.id);
-                                            setBusy(true);
-                                            try {
-                                                await upload(row, file, label);
-                                            } finally {
-                                                setBusy(false);
-                                            }
-                                        }}
-                                    />
+                        </DialogContent>
+                        <DialogActions
+                            sx={{ px: 3, py: 1.5, gap: 1.5, justifyContent: 'space-between', flexWrap: 'wrap' }}
+                        >
+                            <Typography variant="caption" color="text.secondary" sx={{ flex: '1 1 180px' }}>
+                                {busy
+                                    ? 'Keep this browser tab open while your files upload.'
+                                    : modal === 'submission'
+                                      ? 'Your draft stays here while this page is open.'
+                                      : viewedBatch?.files?.some((file) => file.status === 'awaiting_upload')
+                                        ? 'Open View files to finish any pending uploads.'
+                                        : viewedBatch?.status === 'complete'
+                                          ? 'Your results are saved in your evaluation history.'
+                                          : 'You can close this window and check back for updates.'}
+                            </Typography>
+                            {modal === 'submission' ? (
+                                <Stack direction="row" spacing={1} sx={{ flexShrink: 0, ml: 'auto' }}>
+                                    {step > 0 && (
+                                        <Button disabled={locked} onClick={() => setStep(step - 1)}>
+                                            {step === 2 ? 'Back to files' : 'Back'}
+                                        </Button>
+                                    )}
+                                    <Button
+                                        variant="contained"
+                                        endIcon={step === 1 ? <ArrowRight size={16} /> : undefined}
+                                        disabled={
+                                            locked ||
+                                            (step === 0
+                                                ? !team.trim() || !description.trim() || !accessAllowed
+                                                : step === 1
+                                                  ? !filesReady
+                                                  : !ready)
+                                        }
+                                        onClick={() => (step < 2 ? setStep(step + 1) : void start())}
+                                    >
+                                        {busy
+                                            ? 'Working…'
+                                            : step === 0
+                                              ? 'Continue'
+                                              : step === 1
+                                                ? 'Review submission'
+                                                : 'Start validation'}
+                                    </Button>
+                                </Stack>
+                            ) : (
+                                <Button
+                                    onClick={() => {
+                                        setModalOpen(false);
+                                        setView('leaderboard');
+                                    }}
+                                    sx={{ flexShrink: 0 }}
+                                >
+                                    Back to leaderboard
                                 </Button>
-                            )
-                        }
-                    />
-                </Box>
-                <EngineLeaderboard
-                    isAdmin={isAdmin}
-                    onVisibilityChange={async (id, hidden) => {
-                        await engineApi.setLeaderboardVisibility(id, hidden);
-                        await cache.invalidateQueries({ queryKey: ['validation-engine', 'leaderboard'] });
-                    }}
-                    batches={leaderboard.data || []}
-                    loading={leaderboard.isLoading}
-                    error={leaderboard.error ? engineError(leaderboard.error) : undefined}
-                />
-            </Stack>
-        </Box>
+                            )}
+                        </DialogActions>
+                    </Dialog>
+                    <Dialog
+                        open={instructionsOpen}
+                        onClose={() => setInstructionsOpen(false)}
+                        fullWidth
+                        maxWidth="md"
+                        aria-labelledby="submission-instructions-title"
+                    >
+                        <DialogTitle component="div">
+                            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+                                <Typography id="submission-instructions-title" variant="h6">
+                                    Full submission instructions
+                                </Typography>
+                                <IconButton
+                                    aria-label="Close submission instructions"
+                                    onClick={() => setInstructionsOpen(false)}
+                                >
+                                    <X />
+                                </IconButton>
+                            </Stack>
+                        </DialogTitle>
+                        <DialogContent dividers>
+                            <InputImagesDownload />
+                            <Box sx={{ mt: 3 }}>
+                                <SubmissionInstructions aliases={config.data?.anonymousSubjects || []} />
+                            </Box>
+                        </DialogContent>
+                    </Dialog>
+                </Stack>
+            </Box>
+        </ThemeProvider>
     );
 }
