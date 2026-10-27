@@ -15,6 +15,8 @@ export const COMBO_TYPES = [
     'neuro/tensor',
     'track/tck',
     'neuro/track/tck',
+    'tcks',
+    'neuro/tcks',
 ];
 
 export const ITKSNAP_TYPES = [
@@ -60,7 +62,7 @@ export function roleFor(dataset: IDataset, viewer: ComboViewer = 'mrview', baseI
             return 'segmentation';
         return undefined;
     }
-    if (name === 'track/tck' || name === 'neuro/track/tck') return 'tract';
+    if (['track/tck', 'neuro/track/tck', 'tcks', 'neuro/tcks'].includes(name)) return 'tract';
 }
 export function subjectKey(dataset: IDataset) {
     return dataset.meta?.subject || '';
@@ -156,7 +158,7 @@ export function selectionError(datasets: IDataset[], viewer: ComboViewer = 'mrvi
     if (datasets.some((dataset) => !roleFor(dataset, viewer)))
         return viewer === 'itksnap'
             ? 'Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.'
-            : 'Choose anat/t1w, dwi, tensor, and track/tck datasets only.';
+            : 'Choose anat/t1w, dwi, tensor, track/tck, and tcks datasets only.';
     if (datasets.some((dataset) => !dataset.meta?.subject)) return 'Each dataset needs a subject annotation.';
     if (new Set(datasets.map(subjectKey)).size !== 1) return 'Choose datasets from one subject.';
     if (datasets.some((dataset) => dataset.removed || dataset.status !== 'stored'))

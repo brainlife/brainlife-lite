@@ -207,7 +207,7 @@ export default function CompatibleViewerDialog({
             : initialDatasets.some((dataset) => !roleFor(dataset, viewer))
               ? isItk
                   ? 'Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.'
-                  : 'Choose anat/t1w, dwi, tensor, and track/tck datasets only.'
+                  : 'Choose anat/t1w, dwi, tensor, track/tck, and tcks datasets only.'
               : selectionError(selected, viewer);
     if (!problem && !files.isPending && !files.isFetching && !files.isError) {
         const missing = selected.filter((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id));

@@ -175,3 +175,31 @@ it('supports DWI bases and T1/DWI image pairs with viewer-specific layers', () =
         expect(layerFiles(dwi, ['dwi.mif'], 'itksnap', dwi._id)).toEqual([]);
     }
 });
+
+it.each(['tcks', 'neuro/tcks'])('loads selected bundle files from %s with anatomy and tensor', (type) => {
+    const bundles = dataset(type);
+    const inputs = [dataset('anat/t1w'), bundles, dataset('tensor')];
+    expect(COMBO_TYPES).toContain(type);
+    expect(isCompatibleSelection(inputs)).toBe(true);
+    expect(selectionError(inputs)).toBe('');
+    expect(isCompatibleSelection(inputs, 'itksnap')).toBe(false);
+    expect(isCompatibleSelection([inputs[0], dataset(type, '02')])).toBe(false);
+    const files = layerFiles(bundles, [
+        { name: 'tracts/left.tck', size: 100 },
+        { name: 'tracts/right.tck', size: 200 },
+        { name: 'tracts/left.tck', size: 100 },
+        { name: 'tracts/index.json', size: 50 },
+    ]);
+    expect(files.map(({ path, role }) => ({ path, role }))).toEqual([
+        { path: 'tracts/left.tck', role: 'tract' },
+        { path: 'tracts/right.tck', role: 'tract' },
+    ]);
+    expect(sceneSize(files)).toEqual({ bytes: 300, unknown: 0 });
+    expect(layerFiles(bundles, ['tracts/left.tck'], 'itksnap')).toEqual([]);
+    expect(() =>
+        validateScene({
+            version: 1,
+            layers: [...layerFiles(inputs[0], ['t1.nii.gz']), ...files, ...layerFiles(inputs[2], ['fa.nii.gz'])],
+        })
+    ).not.toThrow();
+});
