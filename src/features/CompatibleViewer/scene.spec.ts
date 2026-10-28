@@ -203,3 +203,33 @@ it.each(['tcks', 'neuro/tcks'])('loads selected bundle files from %s with anatom
         })
     ).not.toThrow();
 });
+
+it.each(['csd', 'neuro/csd'])('supports %s ODFs with T1 or a scalar tensor background', (name) => {
+    const csd = dataset(name),
+        t1 = dataset('anat/t1w'),
+        tensor = dataset('tensor');
+    expect(COMBO_TYPES).toContain(name);
+    for (const inputs of [
+        [t1, csd],
+        [csd, tensor],
+        [t1, tensor, csd],
+    ]) {
+        expect(isCompatibleSelection(inputs)).toBe(true);
+        expect(isCompatibleSelection(inputs, 'itksnap')).toBe(false);
+        expect(selectionError(inputs)).toBe('');
+    }
+    expect(isCompatibleSelection([csd])).toBe(false);
+    expect(isCompatibleSelection([tensor, dataset(name, '02')])).toBe(false);
+    const odfs = layerFiles(csd, ['lmax8.nii.gz', 'nested/lmax6.mif', 'response.txt', 'fa.nii.gz']);
+    expect(odfs.map(({ path, role }) => [path, role])).toEqual([
+        ['lmax8.nii.gz', 'odf'],
+        ['nested/lmax6.mif', 'odf'],
+    ]);
+    const scalars = layerFiles(tensor, ['fa.nii.gz', 'rd.nii.gz', 'tensor.nii.gz', 'v1.nii.gz'], 'mrview', tensor._id);
+    expect(scalars.map(({ path, role }) => [path, role])).toEqual([
+        ['fa.nii.gz', 'base'],
+        ['rd.nii.gz', 'base'],
+    ]);
+    expect(() => validateScene({ version: 1, layers: [scalars[0], ...odfs] })).not.toThrow();
+    expect(layerFiles(csd, ['lmax8.nii.gz'], 'itksnap')).toEqual([]);
+});

@@ -31,6 +31,7 @@ import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 import { launchCombo } from './launch';
 import {
     COMBO_TYPES,
+    isBaseCandidate,
     ITKSNAP_TYPES,
     ComboViewer,
     viewerName,
@@ -61,13 +62,15 @@ export default function CompatibleViewerDialog({
 }) {
     const name = viewerName(viewer);
     const isItk = viewer === 'itksnap';
+    const layerSections = isItk ? (['overlay', 'segmentation'] as const) : (['overlay', 'tract', 'odf'] as const);
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const group = subjectKey(initialDatasets[0] || {});
     const [chosen, setChosen] = useState(initialDatasets.map((dataset) => dataset._id!));
     const [base, setBase] = useState(
         (
             initialDatasets.find((dataset) => ['anat/t1w', 'neuro/anat/t1w'].includes(datatypeName(dataset))) ||
-            initialDatasets.find((dataset) => roleFor(dataset, viewer) === 'base')
+            initialDatasets.find((dataset) => roleFor(dataset, viewer) === 'base') ||
+            initialDatasets.find((dataset) => isBaseCandidate(dataset, viewer))
         )?._id || ''
     );
     const [showTensorOnStart, setShowTensorOnStart] = useState(
@@ -207,7 +210,7 @@ export default function CompatibleViewerDialog({
             : initialDatasets.some((dataset) => !roleFor(dataset, viewer))
               ? isItk
                   ? 'Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.'
-                  : 'Choose anat/t1w, dwi, tensor, track/tck, and tcks datasets only.'
+                  : 'Choose anat/t1w, dwi, tensor, track/tck, tcks, and csd datasets only.'
               : selectionError(selected, viewer);
     if (!problem && !files.isPending && !files.isFetching && !files.isError) {
         const missing = selected.filter((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id));
@@ -295,7 +298,7 @@ export default function CompatibleViewerDialog({
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                         {isItk
                             ? 'Choose a base image, additional images, and masks or parcellations for one subject. Segmentation geometry is checked before launch; possible mismatches show warnings and do not block the viewer.'
-                            : 'Choose the anatomy, maps, and tracks for one subject’s workspace.'}
+                            : 'Choose the background image, scalar maps, CSD, and tracks for one subject’s workspace.'}
                     </Typography>
                 )}
             </DialogTitle>
@@ -355,8 +358,11 @@ export default function CompatibleViewerDialog({
                                 <Chip size="small" label="Required" variant="outlined" />
                             </Stack>
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                                Choose a T1w or DWI image. DWI opens as a full series; use the viewer’s volume controls.
-                                The first volume is not necessarily b=0.
+                                {isItk
+                                    ? 'Choose a T1w or DWI image.'
+                                    : 'Choose a T1w, DWI, or tensor scalar image (such as FA).'}{' '}
+                                DWI opens as a full series; use the viewer’s volume controls. The first volume is not
+                                necessarily b=0.
                             </Typography>
                             <TextField
                                 select
@@ -372,7 +378,7 @@ export default function CompatibleViewerDialog({
                             >
                                 <MenuItem value="">Choose a base image</MenuItem>
                                 {current
-                                    .filter((dataset) => roleFor(dataset, viewer) === 'base')
+                                    .filter((dataset) => isBaseCandidate(dataset, viewer))
                                     .map((dataset) => (
                                         <MenuItem key={dataset._id} value={dataset._id}>
                                             {datasetLabel(dataset)} · Dataset ID: {dataset._id}
@@ -423,7 +429,7 @@ export default function CompatibleViewerDialog({
                                 </TextField>
                             )}
                         </Box>
-                        {(['overlay', isItk ? 'segmentation' : 'tract'] as const).map((role) => (
+                        {layerSections.map((role) => (
                             <Box
                                 key={role}
                                 component="section"
@@ -451,7 +457,9 @@ export default function CompatibleViewerDialog({
                                                 : 'Additional images'
                                             : isItk
                                               ? 'Masks and parcellations'
-                                              : 'Tractography'}
+                                              : role === 'odf'
+                                                ? 'CSD fiber orientations'
+                                                : 'Tractography'}
                                     </Typography>
                                     <Chip
                                         size="small"
@@ -464,7 +472,9 @@ export default function CompatibleViewerDialog({
                                         ? 'Select a dataset, then choose the images to load.'
                                         : isItk
                                           ? 'Choose how to open each mask or parcellation. Segmentation is selected by default.'
-                                          : 'Select the bundles you want to explore alongside the anatomy.'}
+                                          : role === 'odf'
+                                            ? 'Select CSD lmax files to display as spherical-harmonic ODFs over the background image.'
+                                            : 'Select the bundles you want to explore alongside the anatomy.'}
                                 </Typography>
                                 <Stack spacing={1} sx={{ maxHeight: { md: 420 }, overflowY: 'auto', pr: 0.5, mt: 2 }}>
                                     {current
@@ -588,7 +598,9 @@ export default function CompatibleViewerDialog({
                                                                             >
                                                                                 <Typography
                                                                                     variant="body2"
-                                                                                    sx={{ overflowWrap: 'anywhere' }}
+                                                                                    sx={{
+                                                                                        overflowWrap: 'anywhere',
+                                                                                    }}
                                                                                 >
                                                                                     {file.path}
                                                                                 </Typography>
@@ -727,7 +739,9 @@ export default function CompatibleViewerDialog({
                                                     : 'tensor'
                                                 : isItk
                                                   ? 'segmentation'
-                                                  : 'tract'}{' '}
+                                                  : role === 'odf'
+                                                    ? 'CSD'
+                                                    : 'tract'}{' '}
                                             datasets found for this subject.
                                         </Typography>
                                     )}
@@ -873,7 +887,7 @@ export default function CompatibleViewerDialog({
                                             return `${count} ${label}${count === 1 ? '' : 's'}`;
                                         })
                                         .join(' · ')
-                                  : `${scene.layers.filter((layer) => layer.role !== 'base').length} maps and tracts`
+                                  : `${scene.layers.filter((layer) => layer.role !== 'base').length} images, CSD files, and tracts`
                           } · ${formatBytes(size.bytes)}${size.unknown ? ' + unknown sizes' : ''}`}{' '}
                     Sessions last up to one hour.
                 </Typography>

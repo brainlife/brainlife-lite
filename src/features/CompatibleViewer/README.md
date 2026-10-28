@@ -116,3 +116,12 @@ Deploy the updated Warehouse `mrview-manifest.js` and `itksnap-grid.js` and the 
 MrView also accepts `tcks` / `neuro/tcks` (datatype `5dcf0047c4ae28d7f2298f48`) with T1w or DWI and optional scalar tensor maps. The file picker lists individual `.tck` files, including nested `tracts/` paths, and lets users deselect bundles before launch. Non-tract metadata files are excluded. These datasets remain unavailable in ITK-SNAP.
 
 Deploy the Warehouse `api/lib/mrview-manifest.js` datatype update before this frontend. Existing recursive file inventory, selected-object authorization, worker tract loading, and viewer image support multiple bundles without changes. A live session on the linked projects remains a deployment check.
+
+
+## CSD combinations
+
+MrView supports `csd` / `neuro/csd` with T1w or DWI, or with a tensor scalar map as the background when anatomy is absent. The base selector allows choosing the scalar file (FA is preferred initially); tensor coefficients and eigenvectors are excluded. With T1w as the base, tensor scalar maps remain selectable overlays.
+
+The CSD section selects individual `lmax<number>.nii[.gz]` or `lmax<number>.mif[.gz]` files. These load using MrView's `-odf.load_sh`, not scalar overlays. `response.txt` is metadata and is not loaded. CSD remains unavailable in ITK-SNAP. Images must already be spatially aligned; this viewer does not register them.
+
+Deploy the updated `abcd-novnc/mrview-combo.js` and Warehouse `api/lib/mrview-manifest.js` before this frontend. The existing MrView 5.2 image supports ODF loading; no image rebuild or S3 mount changes are required. Automated tests cover picker selection, scalar-base filtering, manifest authorization, and generated startup commands; live CSD rendering remains a deployment check.

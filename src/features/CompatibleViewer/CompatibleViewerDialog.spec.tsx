@@ -84,17 +84,19 @@ async function render(initialDatasets = [base, tensor, tract], viewer: ComboView
                 data: {
                     files: (url.includes('anatomy')
                         ? ['t1.nii.gz']
-                        : url.includes('dwi')
-                          ? ['dwi.nii.gz', 'dwi.bvals', 'dwi.bvecs']
-                          : url.includes('tensor')
-                            ? ['fa.nii.gz', 'rd.nii.gz']
-                            : url.includes('mask')
-                              ? ['mask.nii.gz']
-                              : url.includes('parc')
-                                ? ['parc.nii.gz']
-                                : url.includes('bundles')
-                                  ? ['tracts/left.tck', 'tracts/right.tck', 'tracts/index.json']
-                                  : ['track.tck']
+                        : url.includes('csd')
+                          ? ['lmax6.nii.gz', 'lmax8.nii.gz', 'response.txt']
+                          : url.includes('dwi')
+                            ? ['dwi.nii.gz', 'dwi.bvals', 'dwi.bvecs']
+                            : url.includes('tensor')
+                              ? ['fa.nii.gz', 'rd.nii.gz']
+                              : url.includes('mask')
+                                ? ['mask.nii.gz']
+                                : url.includes('parc')
+                                  ? ['parc.nii.gz']
+                                  : url.includes('bundles')
+                                    ? ['tracts/left.tck', 'tracts/right.tck', 'tracts/index.json']
+                                    : ['track.tck']
                     ).map((name) => ({ name, size: 1024 ** 3 })),
                 },
             } as never;
@@ -196,7 +198,9 @@ it('blocks a mixed-subject selection even when the modal is called directly', as
 it('blocks incompatible inputs instead of silently dropping them', async () => {
     await render([base, tract, dataset('unsupported', 'anat/t2w')]);
     expect(button('Open in MrView').disabled).toBe(true);
-    expect(document.body.textContent).toContain('Choose anat/t1w, dwi, tensor, track/tck, and tcks datasets only.');
+    expect(document.body.textContent).toContain(
+        'Choose anat/t1w, dwi, tensor, track/tck, tcks, and csd datasets only.'
+    );
 });
 it('starts T1w and tracks without requiring tensors, and adds optional maps hidden by default', async () => {
     await render([base, tract]);
@@ -407,5 +411,20 @@ it('launches T1 plus selected tcks bundles and a tensor map', async () => {
         ['t1.nii.gz', 'base'],
         ['tracts/left.tck', 'tract'],
         ['fa.nii.gz', 'overlay'],
+    ]);
+});
+
+it.each(['anatomy', 'tensor'])('launches CSD with a %s background', async (background) => {
+    const csd = dataset('csd-one', 'neuro/csd');
+    await render([csd, background === 'anatomy' ? base : tensor]);
+    await until(() => !!button('Open in MrView') && !button('Open in MrView').disabled);
+    expect(document.body.textContent).toContain('CSD fiber orientations');
+    expect(document.body.textContent).not.toContain('response.txt');
+    await clickFile('csd-one', 'lmax6.nii.gz');
+    vi.mocked(launchCombo).mockResolvedValue({ taskId: 'csd-task', url: 'https://worker.example/viewer' });
+    await act(async () => button('Open in MrView').click());
+    expect(vi.mocked(launchCombo).mock.calls[0][0].scene.layers.map(({ path, role }) => [path, role])).toEqual([
+        ['lmax8.nii.gz', 'odf'],
+        [background === 'anatomy' ? 't1.nii.gz' : 'fa.nii.gz', 'base'],
     ]);
 });
