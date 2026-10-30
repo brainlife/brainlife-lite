@@ -10,7 +10,7 @@ const NAV_ICON_SLOT_WIDTH = 20;
 const navButtonSx = {
     color: 'inherit',
     py: 0.75,
-    minHeight: 36,
+    minHeight: 34,
     borderRadius: 1,
     justifyContent: 'flex-start',
     textTransform: 'none',

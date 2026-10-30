@@ -31,7 +31,7 @@ function DataTableBodyRow({
             sx={{
                 cursor: 'pointer',
                 '&:hover td:not([data-group-cell])': {
-                    backgroundColor: 'grey.200',
+                    backgroundColor: 'action.hover',
                 },
             }}
             onMouseDown={(event: MouseEvent) => {
