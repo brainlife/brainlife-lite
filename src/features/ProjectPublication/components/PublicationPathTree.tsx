@@ -1,7 +1,10 @@
 import axiosInstance from '@/axios.config';
 import { Spinner } from '@chakra-ui/react';
-import { ChevronDown, ChevronRight, Download, File, Folder, Search } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
+import { ChevronDown, ChevronRight, Copy, Download, File, Folder, Search } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DownloadEntry, downloadCollection, downloadPath, getDirectoryPicker } from './publicationDownloads';
 
 interface PublicationPathTreeProps {
     paths: unknown[];
@@ -14,6 +17,7 @@ interface PublicationPathTreeProps {
     groupBySubject?: boolean;
     cohortRestrict?: boolean;
     allowedCohorts?: string[];
+    subjectLabel?: string;
 }
 
 interface BrowserItem {
@@ -53,6 +57,8 @@ interface SubjectFile extends BrowserItem {
 interface S3Level {
     folders: BrowserItem[];
     files: BrowserItem[];
+    isTruncated?: boolean;
+    nextContinuationToken?: string;
 }
 
 const DATASET_ID_PATTERN = /(?:^|\/)([0-9a-fA-F]{24})\/?$/;
@@ -182,6 +188,7 @@ function parseS3Level(xmlText: string, currentPath: string): S3Level {
     const xml = new DOMParser().parseFromString(xmlText, 'text/xml');
     const xmlError = xml.querySelector('Error > Message')?.textContent;
     if (xmlError) throw new Error(xmlError);
+    if (xml.querySelector('parsererror')) throw new Error('Invalid S3 listing response.');
 
     const folders: BrowserItem[] = [];
     const files: BrowserItem[] = [];
@@ -205,7 +212,12 @@ function parseS3Level(xmlText: string, currentPath: string): S3Level {
             lastModified: element.querySelector('LastModified')?.textContent || undefined,
         });
     });
-    return { folders, files };
+    return {
+        folders,
+        files,
+        isTruncated: xml.querySelector('IsTruncated')?.textContent === 'true',
+        nextContinuationToken: xml.querySelector('NextContinuationToken')?.textContent || undefined,
+    };
 }
 
 function formatSize(size?: number): string {
@@ -233,7 +245,9 @@ function PublicationPathTree({
     groupBySubject = false,
     cohortRestrict = false,
     allowedCohorts = EMPTY_COHORTS,
+    subjectLabel,
 }: PublicationPathTreeProps) {
+    const { enqueueSnackbar } = useSnackbar();
     const [currentFolder, setCurrentFolder] = useState('');
     const [items, setItems] = useState<BrowserItem[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -250,6 +264,16 @@ function PublicationPathTree({
     const [subjectError, setSubjectError] = useState<string | null>(null);
     const [downloadingKeys, setDownloadingKeys] = useState<Set<string>>(() => new Set());
     const [downloadError, setDownloadError] = useState<string | null>(null);
+    const [collectionStatus, setCollectionStatus] = useState('');
+    const [collectionKey, setCollectionKey] = useState<string | null>(null);
+    const [pendingDownload, setPendingDownload] = useState<{
+        entries: DownloadEntry[];
+        name: string;
+        key: string;
+    } | null>(null);
+    const [pickerError, setPickerError] = useState('');
+    const collectionController = useRef<AbortController | null>(null);
+    useEffect(() => () => collectionController.current?.abort(), []);
     const normalizedPrefix = useMemo(() => normalizePrefix(rootPrefix), [rootPrefix]);
     const rootEntries = useMemo(() => {
         const deduplicated = new Map<string, RootEntry>();
@@ -276,37 +300,54 @@ function PublicationPathTree({
     );
 
     const loadLevel = useCallback(
-        async (prefix: string): Promise<S3Level> => {
-            if (publicationId) {
-                const response = await axiosInstance.get<S3Level>(
-                    `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3view`,
-                    {
-                        params: {
-                            pubId: publicationId,
-                            ...(groupId ? { groupId } : { groupIdx: groupIndex }),
-                            prefix,
-                        },
-                    }
-                );
-                return {
-                    folders: (response.data.folders || []).map((folder) => ({
-                        ...folder,
-                        isFile: false,
-                        isFolder: true,
-                    })),
-                    files: (response.data.files || []).map((file) => ({
-                        ...file,
-                        isFile: true,
-                        isFolder: false,
-                    })),
-                };
-            }
-
-            if (!bucketName) return { folders: [], files: [] };
-            const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(prefix)}&delimiter=/`;
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
-            return parseS3Level(await response.text(), prefix);
+        async (prefix: string, signal?: AbortSignal): Promise<S3Level> => {
+            const result: S3Level = { folders: [], files: [] };
+            let continuationToken: string | undefined;
+            const seenTokens = new Set<string>();
+            do {
+                let level: S3Level;
+                if (publicationId) {
+                    const response = await axiosInstance.get<S3Level>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3view`,
+                        {
+                            signal,
+                            params: {
+                                pubId: publicationId,
+                                ...(groupId ? { groupId } : { groupIdx: groupIndex }),
+                                prefix,
+                                ...(continuationToken ? { continuationToken } : {}),
+                            },
+                        }
+                    );
+                    level = {
+                        ...response.data,
+                        folders: (response.data.folders || []).map((folder) => ({
+                            ...folder,
+                            isFile: false,
+                            isFolder: true,
+                        })),
+                        files: (response.data.files || []).map((file) => ({
+                            ...file,
+                            isFile: true,
+                            isFolder: false,
+                        })),
+                    };
+                } else {
+                    if (!bucketName) return { folders: [], files: [] };
+                    const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(prefix)}&delimiter=/${continuationToken ? `&continuation-token=${encodeURIComponent(continuationToken)}` : ''}`;
+                    const response = await fetch(url, { signal });
+                    if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
+                    level = parseS3Level(await response.text(), prefix);
+                }
+                result.folders.push(...level.folders);
+                result.files.push(...level.files);
+                continuationToken = level.isTruncated ? level.nextContinuationToken : undefined;
+                if (level.isTruncated && (!continuationToken || seenTokens.has(continuationToken))) {
+                    throw new Error('The file listing is incomplete. Please try again.');
+                }
+                if (continuationToken) seenTokens.add(continuationToken);
+            } while (continuationToken);
+            return result;
         },
         [bucketName, groupId, groupIndex, publicationId]
     );
@@ -571,7 +612,7 @@ function PublicationPathTree({
 
     if (rootEntries.length === 0) return <div className="publication-path-tree-empty">{emptyMessage}</div>;
 
-    const resolveDirectDownloadUrl = (item: BrowserItem) => {
+    const resolveDirectDownloadUrl = (item: DownloadEntry) => {
         if (publicationId) return undefined;
         if (item.url) return item.url;
         if (!bucketName) return undefined;
@@ -579,6 +620,218 @@ function PublicationPathTree({
             normalizedPrefix && item.key.startsWith(normalizedPrefix) ? item.key : `${normalizedPrefix}${item.key}`;
         return joinS3Url(bucketName, key);
     };
+
+    const getDownloadUrl = async (item: DownloadEntry, signal?: AbortSignal) => {
+        const directUrl = resolveDirectDownloadUrl(item);
+        if (directUrl) return directUrl;
+        if (!publicationId) throw new Error('No download URL is available.');
+        const response = await axiosInstance.get<{ url: string }>(
+            `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3download`,
+            {
+                signal,
+                params: {
+                    pubId: publicationId,
+                    ...(groupId ? { groupId } : { groupIdx: groupIndex }),
+                    key: item.key,
+                },
+            }
+        );
+        if (!response.data.url) throw new Error('No download URL is available.');
+        return response.data.url;
+    };
+
+    const copyPath = async (item: DownloadEntry) => {
+        try {
+            await navigator.clipboard.writeText(downloadPath(item.key, bucketName, rootPrefix));
+            enqueueSnackbar('Path copied to clipboard', { variant: 'success' });
+        } catch {
+            enqueueSnackbar('Unable to copy path to clipboard', { variant: 'error' });
+        }
+    };
+
+    const startDownload = async (entries: DownloadEntry[], name: string, key: string, mode: 'folder' | 'zip') => {
+        if (collectionController.current) return;
+        const controller = new AbortController();
+        collectionController.current = controller;
+        setCollectionKey(key);
+        setDownloadError(null);
+        setPickerError('');
+        setCollectionStatus('Preparing download…');
+        let savingToDirectory = false;
+        try {
+            // Open the picker while the click still has browser user activation.
+            const picker = mode === 'folder' ? getDirectoryPicker() : undefined;
+            const directory = picker
+                ? await picker.call(window, {
+                      mode: 'readwrite',
+                      id: 'publication-downloads',
+                      startIn: 'downloads',
+                  })
+                : undefined;
+            controller.signal.throwIfAborted();
+            savingToDirectory = !!directory;
+            setPendingDownload(null);
+            await downloadCollection({
+                entries,
+                name,
+                directory,
+                loadLevel,
+                getUrl: getDownloadUrl,
+                signal: controller.signal,
+                onProgress: setCollectionStatus,
+            });
+        } catch (caught) {
+            const cancelled =
+                controller.signal.aborted || (caught instanceof DOMException && caught.name === 'AbortError');
+            if (mode === 'folder' && !savingToDirectory && !controller.signal.aborted) {
+                // Browsers also report rejected directory selections as AbortError.
+                setCollectionStatus('');
+                setPickerError(
+                    'No folder was selected. Create or select a subfolder such as Downloads/Brainlife, then try again. You can also download a ZIP for datasets up to 256 MB.'
+                );
+                return;
+            }
+            setCollectionStatus(cancelled ? 'Download cancelled.' : '');
+            if (!cancelled) {
+                setDownloadError(caught instanceof Error ? caught.message : 'The download failed. Please try again.');
+            }
+            if (savingToDirectory) {
+                setCollectionStatus(
+                    `${cancelled ? 'Download cancelled.' : 'Download incomplete.'} Files already saved remain in the destination folder.`
+                );
+            }
+        } finally {
+            collectionController.current = null;
+            setCollectionKey(null);
+        }
+    };
+
+    const downloadEntries = (entries: DownloadEntry[], name: string, key: string) => {
+        if (collectionController.current) return;
+        if (getDirectoryPicker()) {
+            setPickerError('');
+            setPendingDownload({ entries, name, key });
+        } else {
+            void startDownload(entries, name, key, 'zip');
+        }
+    };
+
+    const pathActions = (item: BrowserItem) => (
+        <span className="pub2-path-browser-actions">
+            <button
+                type="button"
+                className="pub2-path-browser-download"
+                onClick={() => void copyPath(item)}
+                title={`Copy ${item.isFolder ? 'folder' : 'file'} path: ${item.name}`}
+                aria-label={`Copy ${item.isFolder ? 'folder' : 'file'} path: ${item.name}`}
+            >
+                <Copy size={14} />
+            </button>
+            {(publicationId || bucketName || (!item.isFolder && item.url)) && (
+                <button
+                    type="button"
+                    className="pub2-path-browser-download"
+                    onClick={() =>
+                        void (item.isFolder ? downloadEntries([item], item.name, item.key) : downloadItem(item))
+                    }
+                    disabled={item.isFolder ? collectionKey !== null : downloadingKeys.has(item.key)}
+                    title={`Download ${item.name}`}
+                    aria-label={`Download ${item.isFolder ? 'folder: ' : ''}${item.name}`}
+                >
+                    {collectionKey === item.key || downloadingKeys.has(item.key) ? (
+                        <Spinner size="xs" />
+                    ) : (
+                        <Download size={14} />
+                    )}
+                </button>
+            )}
+        </span>
+    );
+
+    const downloadFeedback = (
+        <>
+            <Dialog
+                open={pendingDownload !== null}
+                onClose={() => {
+                    if (!collectionKey) setPendingDownload(null);
+                }}
+                aria-labelledby="publication-download-title"
+                maxWidth="sm"
+                fullWidth
+            >
+                <DialogTitle id="publication-download-title">Download {pendingDownload?.name}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        For large downloads, create or select a subfolder such as Downloads/Brainlife. Your browser
+                        blocks selecting the entire Downloads or Desktop folder. In the folder picker, use New Folder to
+                        create one, then select it.
+                    </DialogContentText>
+                    <DialogContentText sx={{ mt: 2 }}>
+                        Files keep their folder structure. Keep this page open until the download finishes. For
+                        downloads up to 256 MB, you can download a ZIP without granting folder access.
+                    </DialogContentText>
+                    {pickerError && (
+                        <DialogContentText role="alert" color="error" sx={{ mt: 2 }}>
+                            {pickerError}
+                        </DialogContentText>
+                    )}
+                </DialogContent>
+                <DialogActions sx={{ flexWrap: 'wrap', gap: 1 }}>
+                    <Button disabled={collectionKey !== null} onClick={() => setPendingDownload(null)}>
+                        Cancel
+                    </Button>
+                    <Button
+                        disabled={collectionKey !== null}
+                        onClick={() => {
+                            if (pendingDownload)
+                                void startDownload(
+                                    pendingDownload.entries,
+                                    pendingDownload.name,
+                                    pendingDownload.key,
+                                    'zip'
+                                );
+                        }}
+                    >
+                        Download ZIP
+                    </Button>
+                    <Button
+                        variant="contained"
+                        disabled={collectionKey !== null}
+                        onClick={() => {
+                            if (pendingDownload)
+                                void startDownload(
+                                    pendingDownload.entries,
+                                    pendingDownload.name,
+                                    pendingDownload.key,
+                                    'folder'
+                                );
+                        }}
+                    >
+                        Choose subfolder
+                    </Button>
+                </DialogActions>
+            </Dialog>
+            {collectionStatus && (
+                <div className="pub2-path-browser-status" role="status">
+                    <span>{collectionStatus}</span>
+                    {collectionKey !== null && (
+                        <button
+                            type="button"
+                            className="pub2-path-browser-nav"
+                            onClick={() => collectionController.current?.abort()}
+                        >
+                            Cancel
+                        </button>
+                    )}
+                </div>
+            )}
+            {downloadError && (
+                <div className="pub2-path-browser-warning" role="alert">
+                    {downloadError}
+                </div>
+            )}
+        </>
+    );
 
     const downloadItem = async (item: BrowserItem) => {
         const directUrl = resolveDirectDownloadUrl(item);
@@ -591,17 +844,8 @@ function PublicationPathTree({
         setDownloadError(null);
         setDownloadingKeys((current) => new Set(current).add(item.key));
         try {
-            const response = await axiosInstance.get<{ url: string }>(
-                `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3download`,
-                {
-                    params: {
-                        pubId: publicationId,
-                        ...(groupId ? { groupId } : { groupIdx: groupIndex }),
-                        key: item.key,
-                    },
-                }
-            );
-            window.open(response.data.url, '_blank', 'noopener');
+            const url = await getDownloadUrl(item);
+            window.open(url, '_blank', 'noopener');
         } catch (caught) {
             const message =
                 typeof caught === 'object' &&
@@ -645,6 +889,7 @@ function PublicationPathTree({
 
         return (
             <div className="pub2-path-browser pub2-path-browser--subjects">
+                {downloadFeedback}
                 <div className="pub2-path-browser-toolbar">
                     <div className="pub2-path-browser-subject-heading">Datasets grouped by subject</div>
                 </div>
@@ -714,25 +959,47 @@ function PublicationPathTree({
                             return (
                                 <div className="pub2-subject-tree-group" key={subject}>
                                     <div className="pub2-path-browser-row pub2-path-browser-subject-row">
-                                        <button
-                                            type="button"
-                                            className="pub2-path-browser-item is-folder"
-                                            onClick={() => toggleSubject(subject, datasets)}
-                                            aria-expanded={expanded}
-                                        >
-                                            {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                                            <Folder size={14} />
-                                            <span>Subject: {subject}</span>
-                                            {cohorts.map((cohort) => (
-                                                <span
-                                                    className={`pub2-cohort-badge pub2-cohort-badge--${cohortClassName(cohort)}`}
-                                                    key={cohort}
-                                                    title={`Cohort: ${cohort}`}
-                                                >
-                                                    {cohort}
-                                                </span>
-                                            ))}
-                                        </button>
+                                        <div className="pub2-path-browser-name">
+                                            <button
+                                                type="button"
+                                                className="pub2-path-browser-item is-folder"
+                                                onClick={() => toggleSubject(subject, datasets)}
+                                                aria-expanded={expanded}
+                                            >
+                                                {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                                                <Folder size={14} />
+                                                <span>Subject: {subject}</span>
+                                                {cohorts.map((cohort) => (
+                                                    <span
+                                                        className={`pub2-cohort-badge pub2-cohort-badge--${cohortClassName(cohort)}`}
+                                                        key={cohort}
+                                                        title={`Cohort: ${cohort}`}
+                                                    >
+                                                        {cohort}
+                                                    </span>
+                                                ))}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="pub2-path-browser-download"
+                                                title={`Download subject ${subject}`}
+                                                aria-label={`Download subject ${subject}`}
+                                                disabled={collectionKey !== null}
+                                                onClick={() =>
+                                                    void downloadEntries(
+                                                        datasets,
+                                                        `subject-${subject}`,
+                                                        `subject:${subject}`
+                                                    )
+                                                }
+                                            >
+                                                {collectionKey === `subject:${subject}` ? (
+                                                    <Spinner size="xs" />
+                                                ) : (
+                                                    <Download size={14} />
+                                                )}
+                                            </button>
+                                        </div>
                                         <span className="pub2-path-browser-datatype-list">
                                             {datatypes.map((datatype) => (
                                                 <span
@@ -762,7 +1029,6 @@ function PublicationPathTree({
                                             </div>
                                         ) : (
                                             files.map((file) => {
-                                                const canDownload = !!publicationId || !!resolveDirectDownloadUrl(file);
                                                 return (
                                                     <div
                                                         className="pub2-path-browser-row pub2-path-browser-subject-child"
@@ -773,21 +1039,7 @@ function PublicationPathTree({
                                                                 <File size={14} />
                                                                 <span title={file.key}>{file.name}</span>
                                                             </span>
-                                                            {canDownload && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="pub2-path-browser-download"
-                                                                    onClick={() => void downloadItem(file)}
-                                                                    disabled={downloadingKeys.has(file.key)}
-                                                                    title={`Download ${file.name}`}
-                                                                >
-                                                                    {downloadingKeys.has(file.key) ? (
-                                                                        <Spinner size="xs" />
-                                                                    ) : (
-                                                                        <Download size={14} />
-                                                                    )}
-                                                                </button>
-                                                            )}
+                                                            {pathActions(file)}
                                                         </div>
                                                         <span className="pub2-path-browser-datatype-cell">
                                                             {file.datatype ? (
@@ -821,7 +1073,6 @@ function PublicationPathTree({
                 {subjectError && visibleSubjects.length > 0 && (
                     <div className="pub2-path-browser-warning">{subjectError}</div>
                 )}
-                {downloadError && <div className="pub2-path-browser-warning">{downloadError}</div>}
             </div>
         );
     }
@@ -843,6 +1094,7 @@ function PublicationPathTree({
 
     return (
         <div className="pub2-path-browser">
+            {downloadFeedback}
             <div className="pub2-path-browser-toolbar">
                 <button type="button" className="pub2-path-browser-nav" onClick={handleGoUp} disabled={!canGoUp}>
                     Up
@@ -863,6 +1115,30 @@ function PublicationPathTree({
                     ))}
                 </div>
             </div>
+            {(subjectLabel || currentFolder) && (
+                <div className="pub2-path-browser-bulk-actions">
+                    {subjectLabel && (publicationId || bucketName) && (
+                        <button
+                            type="button"
+                            className="pub2-path-browser-nav"
+                            disabled={collectionKey !== null}
+                            onClick={() =>
+                                void downloadEntries(rootEntries, `subject-${subjectLabel}`, 'selected-subject')
+                            }
+                        >
+                            {collectionKey === 'selected-subject' ? <Spinner size="xs" /> : <Download size={14} />}
+                            Download subject {subjectLabel}
+                        </button>
+                    )}
+                    {currentFolder &&
+                        pathActions({
+                            name: currentFolder.replace(/\/$/, '').split('/').pop() || currentFolder,
+                            key: currentFolder,
+                            isFolder: true,
+                            isFile: false,
+                        })}
+                </div>
+            )}
             <label className="pub2-path-browser-search">
                 <Search size={14} />
                 <input
@@ -887,7 +1163,6 @@ function PublicationPathTree({
                     <div className="pub2-path-browser-empty">No files found in this location.</div>
                 ) : (
                     visibleItems.map((item) => {
-                        const canDownload = item.isFile && (!!publicationId || !!resolveDirectDownloadUrl(item));
                         return (
                             <div key={item.key} className="pub2-path-browser-row">
                                 <div className="pub2-path-browser-name">
@@ -901,29 +1176,7 @@ function PublicationPathTree({
                                         {item.isFolder ? <Folder size={14} /> : <File size={14} />}
                                         <span>{item.name}</span>
                                     </button>
-                                    {item.isFile &&
-                                        (canDownload ? (
-                                            <button
-                                                type="button"
-                                                className="pub2-path-browser-download"
-                                                onClick={() => void downloadItem(item)}
-                                                disabled={downloadingKeys.has(item.key)}
-                                                title={`Download ${item.name}`}
-                                            >
-                                                {downloadingKeys.has(item.key) ? (
-                                                    <Spinner size="xs" />
-                                                ) : (
-                                                    <Download size={14} />
-                                                )}
-                                            </button>
-                                        ) : (
-                                            <span
-                                                className="pub2-path-browser-download is-disabled"
-                                                title="No download URL"
-                                            >
-                                                <Download size={14} />
-                                            </span>
-                                        ))}
+                                    {pathActions(item)}
                                 </div>
                                 <span className="pub2-path-browser-meta">
                                     {item.isFile ? formatSize(item.size) : ''}
@@ -933,7 +1186,6 @@ function PublicationPathTree({
                     })
                 )}
             </div>
-            {downloadError && <div className="pub2-path-browser-warning">{downloadError}</div>}
         </div>
     );
 }

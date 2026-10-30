@@ -1,7 +1,16 @@
 import axiosInstance from '@/axios.config';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicationPathTree from './PublicationPathTree';
+import { downloadCollection } from './publicationDownloads';
+
+const { enqueueSnackbar } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn() }));
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
+
+vi.mock('./publicationDownloads', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('./publicationDownloads')>()),
+    downloadCollection: vi.fn(),
+}));
 
 vi.mock('@/axios.config', () => ({
     default: {
@@ -49,14 +58,16 @@ function mockLevels() {
     };
 
     vi.mocked(axiosInstance.get).mockImplementation(async (_url, config) => {
-        const prefix = config?.params?.prefix as keyof typeof levels;
+        const prefix = (config?.params as { prefix?: string })?.prefix as keyof typeof levels;
         return { data: levels[prefix] } as never;
     });
 }
 
 describe('PublicationPathTree subject view', () => {
+    afterEach(() => vi.unstubAllGlobals());
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.mocked(downloadCollection).mockReset();
         mockLevels();
     });
 
@@ -256,5 +267,174 @@ describe('PublicationPathTree subject view', () => {
             expect(open).toHaveBeenCalledWith('https://signed.example/file.nii.gz', '_blank', 'noopener')
         );
         open.mockRestore();
+    });
+
+    it('copies full file and folder paths without navigating', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+        render(
+            <PublicationPathTree
+                paths={[folder('project/'), file('project/data.nii.gz', 1)]}
+                bucketName="bucket"
+                rootPrefix="project/"
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Copy folder path: project' }));
+        await waitFor(() => expect(writeText).toHaveBeenLastCalledWith('s3://bucket/project/'));
+        await waitFor(() =>
+            expect(enqueueSnackbar).toHaveBeenLastCalledWith('Path copied to clipboard', { variant: 'success' })
+        );
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Copy file path: data.nii.gz' }));
+        await waitFor(() => expect(writeText).toHaveBeenLastCalledWith('s3://bucket/project/data.nii.gz'));
+        await waitFor(() => expect(enqueueSnackbar).toHaveBeenCalledTimes(2));
+        expect(axiosInstance.get).not.toHaveBeenCalled();
+    });
+
+    it('reports clipboard denial', async () => {
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: {
+                writeText: vi.fn().mockRejectedValue(new Error('denied')),
+            },
+        });
+        render(<PublicationPathTree paths={[folder('project/')]} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Copy folder path: project' }));
+        await waitFor(() =>
+            expect(enqueueSnackbar).toHaveBeenCalledWith('Unable to copy path to clipboard', { variant: 'error' })
+        );
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('downloads the entire selected subject even while browsing a nested folder', async () => {
+        const paths = [folder(`project/datasets/${datasetOne}/`), folder(`project/datasets/${datasetTwo}/`)];
+        render(<PublicationPathTree paths={paths} subjectLabel="PO12" publicationId="pub" groupIndex={2} />);
+        fireEvent.click(screen.getByRole('button', { name: datasetOne }));
+        await screen.findByText('t1.nii.gz');
+        fireEvent.click(screen.getByRole('button', { name: 'Download subject PO12' }));
+        await waitFor(() => expect(downloadCollection).toHaveBeenCalled());
+        const options = vi.mocked(downloadCollection).mock.calls[0][0];
+        expect(options.entries.map((entry) => entry.key)).toEqual(paths.map((entry) => entry.key));
+        expect(options.name).toBe('subject-PO12');
+
+        vi.mocked(axiosInstance.get).mockResolvedValue({ data: { url: 'https://signed.example/data' } });
+        await options.getUrl(file('project/file.nii', 10), options.signal);
+        expect(axiosInstance.get).toHaveBeenLastCalledWith(
+            expect.stringContaining('pub/s3download'),
+            expect.objectContaining({
+                params: { pubId: 'pub', groupIdx: 2, key: 'project/file.nii' },
+            })
+        );
+    });
+
+    it('downloads only the selected cohorts for metadata-grouped subjects', async () => {
+        vi.mocked(axiosInstance.post).mockImplementation(async (url) => ({
+            data: {
+                byDataset: url.endsWith('meta-by-ids')
+                    ? {
+                          [datasetOne]: { subject: '01', cohort: 'HCP' },
+                          [datasetTwo]: { subject: '01', cohort: 'PING' },
+                      }
+                    : {},
+            },
+        }));
+        render(<PublicationPathTree paths={[folder('project/')]} publicationId="pub" groupBySubject />);
+        await screen.findByRole('button', { name: 'Download subject 01' });
+        fireEvent.click(screen.getByRole('button', { name: 'PING' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Download subject 01' }));
+        await waitFor(() => expect(downloadCollection).toHaveBeenCalled());
+        expect(vi.mocked(downloadCollection).mock.calls[0][0].entries.map((entry) => entry.key)).toEqual([
+            `project/datasets/${datasetOne}/`,
+        ]);
+    });
+
+    it('supports cancelling a folder download and retrying after a failure', async () => {
+        vi.mocked(downloadCollection).mockImplementation(
+            ({ signal }) =>
+                new Promise((_resolve, reject) => {
+                    signal.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')));
+                })
+        );
+        render(<PublicationPathTree paths={[folder('project/')]} publicationId="pub" />);
+        fireEvent.click(screen.getByRole('button', { name: 'Download folder: project' }));
+        expect(screen.getByRole('button', { name: 'Download folder: project' })).toBeDisabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Download cancelled'));
+        vi.mocked(downloadCollection).mockRejectedValue(new Error('Connection failed'));
+        fireEvent.click(screen.getByRole('button', { name: 'Download folder: project' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Connection failed');
+        expect(screen.getByRole('button', { name: 'Download folder: project' })).toBeEnabled();
+    });
+
+    it('explains subfolder selection before opening the native picker', async () => {
+        const directory = { name: 'Brainlife' } as FileSystemDirectoryHandle;
+        const picker = vi.fn().mockResolvedValue(directory);
+        vi.stubGlobal('showDirectoryPicker', picker);
+        render(<PublicationPathTree paths={[folder('project/')]} publicationId="pub" />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Download folder: project' }));
+        expect(screen.getByRole('dialog')).toHaveTextContent('Downloads/Brainlife');
+        expect(picker).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Choose subfolder' }));
+
+        expect(picker).toHaveBeenCalledWith({ mode: 'readwrite', id: 'publication-downloads', startIn: 'downloads' });
+        await waitFor(() => expect(downloadCollection).toHaveBeenCalledWith(expect.objectContaining({ directory })));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    it('keeps rejected picker selections retryable and offers ZIP without folder access', async () => {
+        const picker = vi.fn().mockRejectedValue(new DOMException('Blocked or cancelled', 'AbortError'));
+        vi.stubGlobal('showDirectoryPicker', picker);
+        render(<PublicationPathTree paths={[folder('project/')]} publicationId="pub" />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Download folder: project' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Choose subfolder' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Create or select a subfolder');
+        expect(downloadCollection).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Choose subfolder' })).toBeEnabled();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Download ZIP' }));
+        await waitFor(() =>
+            expect(downloadCollection).toHaveBeenCalledWith(expect.objectContaining({ directory: undefined }))
+        );
+        expect(picker).toHaveBeenCalledTimes(1);
+    });
+
+    it('cancels the download dialog without opening a picker or starting a download', () => {
+        const picker = vi.fn();
+        vi.stubGlobal('showDirectoryPicker', picker);
+        render(<PublicationPathTree paths={[folder('project/')]} publicationId="pub" />);
+        fireEvent.click(screen.getByRole('button', { name: 'Download folder: project' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel', exact: true }));
+        expect(picker).not.toHaveBeenCalled();
+        expect(downloadCollection).not.toHaveBeenCalled();
+    });
+
+    it('loads all listing pages before showing a folder', async () => {
+        vi.mocked(axiosInstance.get).mockImplementation(async (_url, config) => ({
+            data: (config?.params as { continuationToken?: string }).continuationToken
+                ? {
+                      folders: [],
+                      files: [file('project/second.txt', 2)],
+                      isTruncated: false,
+                  }
+                : {
+                      folders: [],
+                      files: [file('project/first.txt', 1)],
+                      isTruncated: true,
+                      nextContinuationToken: 'next',
+                  },
+        }));
+        render(<PublicationPathTree paths={[folder('project/')]} publicationId="pub" />);
+        fireEvent.click(screen.getByRole('button', { name: 'project' }));
+        expect(await screen.findByText('second.txt')).toBeInTheDocument();
+        expect(screen.getByText('first.txt')).toBeInTheDocument();
+        expect(axiosInstance.get).toHaveBeenLastCalledWith(
+            expect.stringContaining('pub/s3view'),
+            expect.objectContaining({
+                params: { pubId: 'pub', groupIdx: 0, prefix: 'project/', continuationToken: 'next' },
+            })
+        );
     });
 });

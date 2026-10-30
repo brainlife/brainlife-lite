@@ -535,6 +535,11 @@ function ProjectPublication() {
                                         groupBySubject={currentGroup.groupBySubject}
                                         cohortRestrict={currentGroup.cohortRestrict}
                                         allowedCohorts={currentGroup.allowedCohorts}
+                                        subjectLabel={
+                                            hasSubjectPaths
+                                                ? currentSubject?.label || `Subject ${activeSubjectView + 1}`
+                                                : undefined
+                                        }
                                     />
 
                                     {!!currentGroup.usageNotes && (
