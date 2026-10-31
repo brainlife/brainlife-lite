@@ -95,7 +95,6 @@ function CopyDatasetsToProjectButton({
                     </span>
                 ) : (
                     <Button
-                        disableElevation
                         size="small"
                         color="primary"
                         variant="contained"

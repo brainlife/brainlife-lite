@@ -173,7 +173,6 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                 </Button>
                 <Button
                     variant="contained"
-                    disableElevation
                     color="primary"
                     sx={{ width: '250px' }}
                     onClick={handleAddData}

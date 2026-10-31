@@ -201,7 +201,6 @@ function ProjectAnalysesModalNew({ isOpen, onClose }: { isOpen: boolean; onClose
                     <Button
                         size="small"
                         variant="contained"
-                        disableElevation
                         disabled={!selectedNotebook}
                         loading={isPending}
                         onClick={handleCreateAnalysis}

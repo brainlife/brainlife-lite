@@ -180,14 +180,7 @@ function DataTableActionAddToProcessDialog({
                     >
                         Cancel
                     </Button>
-                    <Button
-                        type="submit"
-                        size="small"
-                        variant="contained"
-                        disableElevation
-                        disabled={!canSubmit}
-                        loading={isSubmitting}
-                    >
+                    <Button type="submit" size="small" variant="contained" disabled={!canSubmit} loading={isSubmitting}>
                         Add and open editor
                     </Button>
                 </>

@@ -6,6 +6,7 @@ import { Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material
 import { FormikHelpers } from 'formik';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
+import EditFormSection from '@/components/Layout/EditFormSection';
 
 function AddRuleModalConfigureOutput({
     output,
@@ -27,11 +28,11 @@ function AddRuleModalConfigureOutput({
     };
 
     return (
-        <Paper variant="outlined" elevation={0} sx={{ p: 3, mb: 4 }}>
+        <Paper variant="paper" elevation={0} sx={{ px: 2, pt: 1, pb: 2, mb: 4 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', gap: 1, minWidth: 0, width: '100%', alignItems: 'flex-start' }}>
                     <Typography
-                        fontWeight={600}
+                        fontWeight={900}
                         sx={{
                             flexShrink: 0,
                             maxWidth: { xs: '45%', sm: 240 },
@@ -136,16 +137,12 @@ function AddRuleModalConfigureOutputs({
     setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
 }) {
     return (
-        <Stack spacing={5} sx={{ px: 2 }}>
-            <Box>
-                <Typography variant="body1" color="primary" sx={{ fontWeight: 600 }}>
-                    Configure outputs
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                    Choose which outputs to archive and optionally add annotations or a description to the archived
-                    datasets.
-                </Typography>
-                <Divider sx={{ mb: 2 }} />
+        <Stack spacing={5}>
+            <EditFormSection
+                title="Configure outputs"
+                description="Choose which outputs to archive and optionally add annotations or a description to the archived datasets."
+                showDivider={false}
+            >
                 {values.ruleOutputSettings.length === 0 ? (
                     <Typography color="warning.main" variant="body2">
                         This app has no outputs
@@ -161,7 +158,7 @@ function AddRuleModalConfigureOutputs({
                         />
                     ))
                 )}
-            </Box>
+            </EditFormSection>
         </Stack>
     );
 }

@@ -20,7 +20,7 @@ export function ProcessesTableSelectHeader({ table }: HeaderContext<ProcessesTab
     const isIndeterminate = table.getIsSomePageRowsSelected() && !isSelected;
 
     return (
-        <Box>
+        <Box sx={{ paddingLeft: '4px' }}>
             <Checkbox
                 indeterminate={isIndeterminate}
                 checked={isSelected}

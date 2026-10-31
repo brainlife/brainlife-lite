@@ -70,7 +70,6 @@ function ProcessesTableDelete({ table }: { table: Table<ProcessesTableRow> }) {
                     }}
                     size="small"
                     variant="contained"
-                    disableElevation
                     color="error"
                 >
                     <TrashIcon style={{ marginRight: '4px' }} size={14} />

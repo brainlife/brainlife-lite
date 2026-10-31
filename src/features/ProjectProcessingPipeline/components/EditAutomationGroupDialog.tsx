@@ -169,7 +169,6 @@ function EditAutomationGroupDialog({
                                 type="submit"
                                 size="small"
                                 variant="contained"
-                                disableElevation
                                 disabled={!name.trim()}
                                 loading={updatePipelinesIsPending}
                             >

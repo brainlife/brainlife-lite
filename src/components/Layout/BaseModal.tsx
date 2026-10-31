@@ -66,7 +66,9 @@ function BaseModal({
                     <DialogContent sx={{ px: 3, pt: 2, pb: 1 }}>{body}</DialogContent>
                 ) : null}
                 {actions ? (
-                    <DialogActions sx={{ px: 3, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>{actions}</DialogActions>
+                    <DialogActions sx={{ px: 3, py: 1.5, mt: 1, gap: 1, bgcolor: 'surfaceMuted' }}>
+                        {actions}
+                    </DialogActions>
                 ) : null}
             </Box>
         </Dialog>

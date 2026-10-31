@@ -259,7 +259,6 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                             </Button>
                             <Button
                                 variant="contained"
-                                disableElevation
                                 loading={isPending}
                                 color="primary"
                                 sx={{ flex: 1 }}

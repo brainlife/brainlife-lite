@@ -142,7 +142,6 @@ function NewDatatypeModal({ isOpen, onClose }: NewDatatypeModalProps) {
                         disabled={isNameError || visualizersLoading}
                         loading={isPending}
                         size="small"
-                        disableElevation
                         variant="contained"
                         color="primary"
                     >

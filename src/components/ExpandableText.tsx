@@ -74,6 +74,7 @@ function ExpandableText({
             sx={{
                 display: 'block',
                 minWidth: 0,
+                color: 'inherit',
                 ...sx,
                 ...(isClamped && {
                     maxHeight: `calc(${noOfLines} * 1lh)`,

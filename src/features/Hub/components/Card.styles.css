@@ -1,6 +1,6 @@
 .sleek-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: var(--mui-palette-surfaceMutedHover) transparent;
+    scrollbar-color: var(--mui-palette-divider) transparent;
     &::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -11,13 +11,10 @@
         background-color: transparent;
     }
     &::-webkit-scrollbar-thumb {
-        /* background-color: var(--mui-palette-surfaceMuted); */
-        background-color: red;
         border-radius: 3px;
     }
     &::-webkit-scrollbar-thumb:hover,
     &::-webkit-scrollbar-thumb:active {
-        /* background-color: var(--mui-palette-divider); */
         cursor: pointer;
     }
 }

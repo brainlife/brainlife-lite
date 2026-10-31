@@ -108,7 +108,6 @@ function CreateProcessModal({
                             size="small"
                             variant="contained"
                             color="primary"
-                            disableElevation
                             disabled={!trimmedName}
                             loading={isLoading}
                         >

@@ -97,7 +97,6 @@ function CollectionsPageCopyButton() {
                 variant="contained"
                 color="primary"
                 size="small"
-                disableElevation
                 endIcon={<ChevronDown size={16} />}
                 onClick={handleOpenPopover}
                 sx={{ minWidth: 120, flexShrink: 0 }}

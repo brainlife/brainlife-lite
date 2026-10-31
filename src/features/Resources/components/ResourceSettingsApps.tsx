@@ -1,3 +1,4 @@
+import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import { appQueries } from '@/hooks/appQueries';
 import { IResource } from '@/models/Resource.model';
@@ -46,96 +47,102 @@ function ResourceSettingsApps({
 
     return (
         <>
-            <PageSection
+            <EditFormSection
                 title={isAwsBatch ? 'Maximum waiting jobs' : 'Resource limits'}
                 description={
                     isAwsBatch
                         ? 'Shared across all users. Counts queued and starting jobs, not running jobs. Leave blank for unlimited; set 0 to block new submissions. Existing AWS jobs are unaffected.'
                         : 'Maximum number of jobs that can run concurrently on this resource. Use a higher value (e.g. 10) for batch schedulers.'
                 }
+                showDivider={false}
             >
-                {isAwsBatch ? (
-                    <TextField
-                        fullWidth
-                        size="medium"
-                        value={draft.config?.max_queued_jobs ?? ''}
-                        placeholder="Unlimited"
-                        onChange={(event) => {
-                            const value = event.target.value;
-                            if (value === '') {
-                                onUpdateConfig({ max_queued_jobs: null });
-                            } else if (/^\d+$/.test(value) && Number.isSafeInteger(Number(value))) {
-                                onUpdateConfig({ max_queued_jobs: Number(value) });
-                            }
-                        }}
-                        slotProps={{
-                            htmlInput: { inputMode: 'numeric', 'aria-label': 'Maximum waiting jobs' },
-                        }}
-                    />
-                ) : (
-                    <TextField
-                        fullWidth
-                        size="medium"
-                        value={draft.config?.maxtask ?? ''}
-                        onChange={(event) => onUpdateConfig({ maxtask: event.target.value })}
-                        placeholder="100"
-                        slotProps={{
-                            input: {
-                                startAdornment: <InputAdornment position="start">Max</InputAdornment>,
-                            },
-                        }}
-                    />
-                )}
-            </PageSection>
-
-            <PageSection
-                title="Allowed apps"
-                description="Only apps listed here are submitted to this resource. Amaretti uses this list to route jobs."
-            >
-                <Stack spacing={2}>
-                    {services.length > 0 && (
-                        <ResourceSettingsAppsList
-                            services={services}
-                            onUpdateService={onUpdateService}
-                            onRemoveService={onRemoveService}
+                <PageSection>
+                    {isAwsBatch ? (
+                        <TextField
+                            fullWidth
+                            size="medium"
+                            value={draft.config?.max_queued_jobs ?? ''}
+                            placeholder="Unlimited"
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                if (value === '') {
+                                    onUpdateConfig({ max_queued_jobs: null });
+                                } else if (/^\d+$/.test(value) && Number.isSafeInteger(Number(value))) {
+                                    onUpdateConfig({ max_queued_jobs: Number(value) });
+                                }
+                            }}
+                            slotProps={{
+                                htmlInput: { inputMode: 'numeric', 'aria-label': 'Maximum waiting jobs' },
+                            }}
+                        />
+                    ) : (
+                        <TextField
+                            fullWidth
+                            size="medium"
+                            value={draft.config?.maxtask ?? ''}
+                            onChange={(event) => onUpdateConfig({ maxtask: event.target.value })}
+                            placeholder="100"
+                            slotProps={{
+                                input: {
+                                    startAdornment: <InputAdornment position="start">Max</InputAdornment>,
+                                },
+                            }}
                         />
                     )}
+                </PageSection>
+            </EditFormSection>
 
-                    <Autocomplete
-                        size="small"
-                        options={availableAppOptions}
-                        value={null}
-                        inputValue={addAppInputValue}
-                        onInputChange={(_, newInputValue) => setAddAppInputValue(newInputValue)}
-                        onChange={handleAddApp}
-                        blurOnSelect
-                        disabled={availableAppOptions.length === 0}
-                        sx={{ maxWidth: 280 }}
-                        renderInput={(params) => (
-                            <TextField
-                                {...params}
-                                size="small"
-                                placeholder={
-                                    availableAppOptions.length === 0 ? 'All apps added' : 'Add allowed apps...'
-                                }
-                                slotProps={{
-                                    input: {
-                                        ...params.InputProps,
-                                        startAdornment: (
-                                            <>
-                                                <InputAdornment position="start" sx={{ mr: 0 }}>
-                                                    <Plus size={16} />
-                                                </InputAdornment>
-                                                {params.InputProps.startAdornment}
-                                            </>
-                                        ),
-                                    },
-                                }}
+            <EditFormSection
+                title="Allowed apps"
+                description="Only apps listed here are submitted to this resource. Amaretti uses this list to route jobs."
+                showDivider={false}
+            >
+                <PageSection>
+                    <Stack spacing={2}>
+                        {services.length > 0 && (
+                            <ResourceSettingsAppsList
+                                services={services}
+                                onUpdateService={onUpdateService}
+                                onRemoveService={onRemoveService}
                             />
                         )}
-                    />
-                </Stack>
-            </PageSection>
+
+                        <Autocomplete
+                            size="small"
+                            options={availableAppOptions}
+                            value={null}
+                            inputValue={addAppInputValue}
+                            onInputChange={(_, newInputValue) => setAddAppInputValue(newInputValue)}
+                            onChange={handleAddApp}
+                            blurOnSelect
+                            disabled={availableAppOptions.length === 0}
+                            sx={{ maxWidth: 280 }}
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    size="small"
+                                    placeholder={
+                                        availableAppOptions.length === 0 ? 'All apps added' : 'Add allowed apps...'
+                                    }
+                                    slotProps={{
+                                        input: {
+                                            ...params.InputProps,
+                                            startAdornment: (
+                                                <>
+                                                    <InputAdornment position="start" sx={{ mr: 0 }}>
+                                                        <Plus size={16} />
+                                                    </InputAdornment>
+                                                    {params.InputProps.startAdornment}
+                                                </>
+                                            ),
+                                        },
+                                    }}
+                                />
+                            )}
+                        />
+                    </Stack>
+                </PageSection>
+            </EditFormSection>
         </>
     );
 }

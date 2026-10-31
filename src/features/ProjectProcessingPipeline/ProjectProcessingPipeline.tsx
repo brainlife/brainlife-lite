@@ -144,21 +144,11 @@ function ProjectProcessingPipeline() {
                         </Typography>
                         <Box sx={{ display: 'flex', gap: 1 }}>
                             <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
-                            <Button
-                                size="small"
-                                variant="contained"
-                                onClick={() => setAddRuleModalIsOpen(true)}
-                                disableElevation
-                            >
+                            <Button size="small" variant="contained" onClick={() => setAddRuleModalIsOpen(true)}>
                                 <Plus size={16} style={{ marginRight: 8 }} />
                                 Automation
                             </Button>
-                            <Button
-                                size="small"
-                                variant="contained"
-                                onClick={() => setCreateGroupDialogIsOpen(true)}
-                                disableElevation
-                            >
+                            <Button size="small" variant="contained" onClick={() => setCreateGroupDialogIsOpen(true)}>
                                 <Plus size={16} style={{ marginRight: 8 }} />
                                 Automation Group
                             </Button>

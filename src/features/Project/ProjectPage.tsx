@@ -9,7 +9,7 @@ import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { usesS3Storage } from '@/utils/Project.helpers';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Pencil } from 'lucide-react';
+import { Settings } from '@mui/icons-material';
 import { useMemo } from 'react';
 import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Tabs from '@/components/Tabs';
@@ -136,9 +136,8 @@ function ProjectPage() {
                         component={RouterLink}
                         to={`/projects/${data._id}/settings`}
                         variant="contained"
-                        disableElevation
                         size="medium"
-                        startIcon={<Pencil size={16} />}
+                        startIcon={<Settings />}
                         sx={{ flexShrink: 0 }}
                     >
                         Edit

@@ -197,7 +197,6 @@ function DANDICopyMappingTable({
                     disabled={disabled || selectedIds.length === 0}
                     onClick={(event) => setAssignAnchor(event.currentTarget)}
                     startIcon={<ChevronDown />}
-                    disableElevation
                 >
                     Assign datatype ({selectedIds.length})
                 </Button>

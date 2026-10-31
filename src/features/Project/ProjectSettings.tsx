@@ -2,10 +2,10 @@ import Page from '@/components/Layout/Page';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import EditFormContainer from '@/components/Layout/EditFormContainer';
 import useEditFormSection from '@/components/Layout/useEditFormSection';
+import Tabs from '@/components/Tabs';
 import ProjectSettingsAccess from '@/features/Project/components/ProjectSettingsAccess';
 import ProjectSettingsAgreements from '@/features/Project/components/ProjectSettingsAgreements';
 import ProjectSettingsDetails from '@/features/Project/components/ProjectSettingsDetails';
-import ProjectSettingsNav, { ProjectSettingsSection } from '@/features/Project/components/ProjectSettingsNav';
 import ProjectSettingsParticipantsInfo from '@/features/Project/components/ProjectSettingsParticipantsInfo';
 import ProjectSettingsResources from '@/features/Project/components/ProjectSettingsResources';
 import useProjectEdit from '@/features/Project/hooks/useProjectEdit';
@@ -14,6 +14,8 @@ import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
+
+type ProjectSettingsSection = 'details' | 'access' | 'agreements' | 'participants' | 'resources';
 
 const VALID_SECTIONS: ProjectSettingsSection[] = ['details', 'access', 'agreements', 'participants', 'resources'];
 
@@ -76,11 +78,20 @@ function ProjectSettings() {
             />
 
             <EditFormContainer
-                nav={
-                    <ProjectSettingsNav
-                        activeSection={activeSection}
-                        onSectionChange={handleSectionChange}
-                        numAgreements={editForm.draft.agreements?.length ?? 0}
+                tabs={
+                    <Tabs
+                        tabs={[
+                            { label: 'Details', value: 'details' },
+                            { label: 'Access', value: 'access' },
+                            {
+                                label: `Data Use Agreements (${editForm.draft.agreements?.length ?? 0})`,
+                                value: 'agreements',
+                            },
+                            { label: 'Participants Info', value: 'participants' },
+                            { label: 'Resources', value: 'resources' },
+                        ]}
+                        value={activeSection}
+                        onChange={handleSectionChange}
                     />
                 }
                 onCancel={editForm.handleCancel}

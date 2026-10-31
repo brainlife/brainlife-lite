@@ -32,7 +32,6 @@ function SortBy<Value extends string>({
                 size="large"
                 variant="outlined"
                 color="inherit"
-                disableElevation
                 startIcon={selectedOption?.icon}
                 endIcon={<ChevronDown size={14} />}
                 sx={[

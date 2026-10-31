@@ -48,7 +48,6 @@ function ConfirmationDialog({
                             size="small"
                             variant="contained"
                             color="error"
-                            disableElevation
                             loading={isLoading}
                             onClick={() => onClose(true)}
                         >

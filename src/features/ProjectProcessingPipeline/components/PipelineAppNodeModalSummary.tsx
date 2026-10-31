@@ -181,7 +181,6 @@ function PipelineAppNodeModalSummary({
                 <Box sx={{ display: 'flex', gap: 1 }}>
                     <Button
                         size="small"
-                        disableElevation
                         variant="outlined"
                         sx={{ fontSize: '10px' }}
                         color="primary"

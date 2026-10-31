@@ -144,7 +144,6 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
                         size="medium"
                         variant="contained"
                         color="primary"
-                        disableElevation
                         disabled={!canSave}
                         loading={isPending}
                         onClick={handleSave}

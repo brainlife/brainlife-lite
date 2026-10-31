@@ -1,31 +1,22 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import EditFormSection from '@/components/Layout/EditFormSection';
+import PageSection from '@/components/Layout/PageSection';
 import ProjectResourcesEditor from '@/features/Project/components/ProjectResourcesEditor';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
-import { Alert, Box } from '@mui/material';
+import { Alert } from '@mui/material';
 
 function ProjectSettingsResources({ editForm }: { editForm: ProjectEditFormApi }) {
     const { draft, updateField } = editForm;
     const usesPublicResources = !draft.noPublicResource;
 
     return (
-        <EditFormSection
-            title="Resources"
-            description="Configure which computing resources this project is allowed to use."
-        >
-            <Box
-                sx={{
-                    p: 1.5,
-                    border: '1px solid',
-                    borderColor: '#e3e8ef',
-                    borderRadius: 2,
-                    bgcolor: '#fbfcfe',
-                }}
+        <>
+            <EditFormSection
+                title="Public resources"
+                description="Public resources are shared computing resources available to all projects."
+                showDivider={false}
             >
-                <EditFormField
-                    label="Public resources"
-                    helperText="Public resources are shared computing resources available to all projects."
-                >
+                <PageSection>
                     <EditFormCheckboxField
                         label="Allow this project to use public resources"
                         description="When unchecked, jobs in this project can only run on private resources enabled for this project."
@@ -41,26 +32,19 @@ function ProjectSettingsResources({ editForm }: { editForm: ProjectEditFormApi }
                             ? 'This project can use public (shared) computing resources.'
                             : 'This project cannot use public computing resources.'}
                     </Alert>
-                </EditFormField>
-            </Box>
+                </PageSection>
+            </EditFormSection>
 
-            <Box
-                sx={{
-                    p: 1.5,
-                    border: '1px solid',
-                    borderColor: '#e3e8ef',
-                    borderRadius: 2,
-                    bgcolor: 'background.paper',
-                }}
+            <EditFormSection
+                title="Private resources"
+                description="Enable private resources you administer so they can run jobs for this project."
+                showDivider={false}
             >
-                <EditFormField
-                    label="Private resources"
-                    helperText="Enable private resources you administer so they can run jobs for this project."
-                >
+                <PageSection>
                     <ProjectResourcesEditor projectGroupId={draft.group_id} />
-                </EditFormField>
-            </Box>
-        </EditFormSection>
+                </PageSection>
+            </EditFormSection>
+        </>
     );
 }
 

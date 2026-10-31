@@ -108,7 +108,6 @@ function ProjectAnalysisListItemModalEdit({
                         type="submit"
                         size="small"
                         variant="contained"
-                        disableElevation
                         disabled={nameIsInvalid || isLoading || isError}
                         loading={isPending}
                     >

@@ -31,14 +31,7 @@ function FormInput({
                 placeholder={placeholder}
                 endAdornment={
                     <>
-                        <Button
-                            disableElevation
-                            disabled={disabled}
-                            onClick={onSave}
-                            color="info"
-                            size="small"
-                            loading={isLoading}
-                        >
+                        <Button disabled={disabled} onClick={onSave} color="info" size="small" loading={isLoading}>
                             Save
                         </Button>
                         <Button onClick={onCancel} disabled={disabled} size="small" color="error">

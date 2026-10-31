@@ -1,6 +1,7 @@
-import { Avatar, Stack, StackProps, Typography } from '@mui/material';
-import { Mail, School } from 'lucide-react';
+import { Avatar, Box, Stack, StackProps, Typography } from '@mui/material';
+import { Mail } from 'lucide-react';
 import CopyButton from '../CopyButton/CopyButton';
+import ExpandableText from '../ExpandableText';
 
 interface UserProfileProps {
     bio?: string;
@@ -22,7 +23,7 @@ function UserProfile({ bio, institution, username, fullname, avatar, email, cont
         .join('');
 
     return (
-        <Stack spacing={1.25} p={1.5} {...containerBoxProps}>
+        <Stack spacing={1.25} p={1.5} className="sleek-scrollbar" {...containerBoxProps}>
             <Stack direction="row" spacing={1.5} alignItems="center">
                 <Avatar
                     src={avatar}
@@ -59,26 +60,17 @@ function UserProfile({ bio, institution, username, fullname, avatar, email, cont
                             alignItems="center"
                             gap={0.5}
                         >
-                            <School size={13} />
                             {institution}
                         </Typography>
                     )}
                 </Stack>
             </Stack>
             {bio && (
-                <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    lineHeight={1.45}
-                    sx={{
-                        display: '-webkit-box',
-                        WebkitLineClamp: 3,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                    }}
-                >
-                    {bio}
-                </Typography>
+                <Box sx={{ color: 'text.secondary' }}>
+                    <ExpandableText noOfLines={3} sx={{ fontSize: '11px' }}>
+                        {bio}
+                    </ExpandableText>
+                </Box>
             )}
             {email && (
                 <Stack

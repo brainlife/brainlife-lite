@@ -85,7 +85,6 @@ function EmberCopyToProject({
         <>
             <Tooltip title="Add data to project">
                 <Button
-                    disableElevation
                     size="small"
                     color="primary"
                     variant="contained"

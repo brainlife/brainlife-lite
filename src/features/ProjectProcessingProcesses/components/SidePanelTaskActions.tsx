@@ -39,7 +39,7 @@ function SidePanelTaskActions({
             {datasetId ? (
                 <>
                     <DatasetModal open={isOpen} onClose={close} datasetId={datasetId} />
-                    <Button onClick={open} variant="outlined" disableElevation size="small" sx={actionButtonSx}>
+                    <Button onClick={open} variant="outlined" size="small" sx={actionButtonSx}>
                         Open Dataset
                     </Button>
                 </>
@@ -51,7 +51,6 @@ function SidePanelTaskActions({
                         taskId={archive.taskId}
                         desc={archive.desc}
                         variant="contained"
-                        disableElevation
                         size="small"
                         disabled={!isFinished}
                         sx={actionButtonSx}
@@ -64,7 +63,6 @@ function SidePanelTaskActions({
                 <>
                     <DownloadOutputButton
                         variant="outlined"
-                        disableElevation
                         size="small"
                         disabled={!isFinished}
                         sx={actionButtonSx}
@@ -78,7 +76,6 @@ function SidePanelTaskActions({
                         openInModal
                         sx={actionButtonSx}
                         variant="outlined"
-                        disableElevation
                         size="small"
                         disabled={!isFinished}
                         runConfigs={{

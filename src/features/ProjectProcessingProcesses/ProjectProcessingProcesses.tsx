@@ -2,6 +2,7 @@ import { SidePanelProvider } from '@/components/SidePanelProvider';
 import { projectQueries } from '@/hooks/projectQueries';
 import { Box, Pagination, Paper, Stack, TablePagination } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
 import ProcessesTableDelete from './components/ProcessesTableActions';
@@ -33,6 +34,20 @@ function ProjectProcessingProcesses() {
 
     const { pageIndex, pageSize } = table.getState().pagination;
     const isSidePanelOpen = !!processesSidePanelInstance;
+
+    const sidePanelContainerRef = useRef<HTMLDivElement>(null);
+    const [offsetTop, setOffsetTop] = useState(0);
+
+    useEffect(() => {
+        const updateOffset = () => {
+            if (sidePanelContainerRef.current) {
+                setOffsetTop(sidePanelContainerRef.current.getBoundingClientRect().top + window.scrollY);
+            }
+        };
+        updateOffset();
+        window.addEventListener('resize', updateOffset);
+        return () => window.removeEventListener('resize', updateOffset);
+    }, []);
 
     return (
         <Box
@@ -79,7 +94,7 @@ function ProjectProcessingProcesses() {
                             onChange={(_, value) => table.setPageIndex(value - 1)}
                         />
                     </Box>
-                    <NewCustomProcessButton size="small" variant="contained" disableElevation sx={{ flexShrink: 0 }}>
+                    <NewCustomProcessButton size="small" variant="contained" sx={{ flexShrink: 0 }}>
                         <WrenchIcon size={14} style={{ marginRight: '4px' }} />
                         New Custom Process
                     </NewCustomProcessButton>
@@ -118,10 +133,11 @@ function ProjectProcessingProcesses() {
             </Paper>
 
             <Box
+                ref={sidePanelContainerRef}
                 sx={{
                     position: 'sticky',
                     top: 0,
-                    height: '100vh',
+                    height: `calc(100vh - ${offsetTop}px)`,
                     flexShrink: 0,
                     alignSelf: 'flex-start',
                 }}

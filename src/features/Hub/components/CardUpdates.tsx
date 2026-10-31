@@ -199,8 +199,8 @@ function CardUpdates() {
         <PageSection
             title="Updates"
             action={
-                <Button size="small" onClick={toggleView} variant="outlined" color="primary" sx={{ fontSize: '10px' }}>
-                    View {view === 'latest' ? 'automations' : 'updates'}
+                <Button size="small" onClick={toggleView} color="secondary" sx={{ fontSize: '10px' }}>
+                    View {view === 'latest' ? 'automations' : 'latest updates'}
                 </Button>
             }
         >

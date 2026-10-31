@@ -69,7 +69,6 @@ function MyApps() {
                         onClick={handleNewAppClick}
                         variant="contained"
                         size="medium"
-                        disableElevation
                         startIcon={<Plus size={16} />}
                     >
                         App

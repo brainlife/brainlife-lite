@@ -16,7 +16,6 @@ function ResolveAmbiguousCasesTaskPrompt({ task, onClose }: { task: ITask; onClo
             </Typography>
             <Button
                 variant="contained"
-                disableElevation
                 size="small"
                 disabled={!ruleId}
                 onClick={() => {

@@ -67,7 +67,6 @@ function MyDatatypes() {
                         <Button
                             onClick={handleNewDatatypeClick}
                             variant="contained"
-                            disableElevation
                             color="primary"
                             startIcon={<Plus size={16} />}
                             sx={{ flexShrink: 0 }}

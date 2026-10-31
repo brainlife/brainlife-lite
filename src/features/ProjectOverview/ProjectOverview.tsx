@@ -35,12 +35,12 @@ function ProjectOverview() {
             header={<ProjectPageHeader project={project} />}
             main={
                 <>
-                    <PageSection title="ReadMe">
+                    <PageSection title="About">
                         {project.readme ? (
                             <Markdown markdown={project.readme} />
                         ) : (
                             <Typography variant="body2" color="text.secondary">
-                                No ReadMe
+                                No about available.
                             </Typography>
                         )}
                     </PageSection>

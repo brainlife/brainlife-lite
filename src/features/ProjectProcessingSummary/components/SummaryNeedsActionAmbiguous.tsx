@@ -61,7 +61,6 @@ function SummaryNeedsActionAmbiguous({
                     size="small"
                     variant="contained"
                     color="warning"
-                    disableElevation
                     onClick={() => {
                         if (!item.inputId) return;
                         onResolve(ruleId, item.inputId);

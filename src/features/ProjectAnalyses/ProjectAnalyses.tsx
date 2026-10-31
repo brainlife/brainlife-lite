@@ -130,7 +130,6 @@ function ProjectAnalyses() {
                 <Button
                     onClick={() => setNewTaskIsOpen(true)}
                     variant="contained"
-                    disableElevation
                     size="small"
                     startIcon={<Plus size={16} />}
                     sx={{ flexShrink: 0 }}

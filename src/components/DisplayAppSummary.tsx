@@ -57,8 +57,8 @@ function DisplayAppSummary({
                     disableGutters
                     sx={{ minHeight: '0px' }}
                     expanded={ioExpanded}
+                    variant="paper"
                     onChange={(_event, expanded) => setIoExpanded(expanded)}
-                    variant="outlined"
                 >
                     <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
                         <Typography variant="body2">View App's Inputs and Outputs</Typography>

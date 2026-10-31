@@ -79,7 +79,6 @@ function ResourcePage() {
                             component={RouterLink}
                             to={`/resources/${resource._id}/settings`}
                             variant="contained"
-                            disableElevation
                             startIcon={<Settings />}
                             sx={{ flexShrink: 0 }}
                         >

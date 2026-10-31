@@ -7,12 +7,18 @@ import ProjectListItem from './ProjectListItem';
 
 export const PROJECT_ROW_HEIGHT = 120;
 export const NARROW_PROJECT_ROW_HEIGHT = 170;
+export const EXTRA_NARROW_PROJECT_ROW_HEIGHT = 230;
 
 function ProjectsList({ projects }: { projects: IProject[] }) {
     const listRef = useRef<HTMLDivElement>(null);
     const [scrollMargin, setScrollMargin] = useState(0);
-    const isNarrowWindow = useMediaQuery((theme) => theme.breakpoints.down('md'), { noSsr: true });
-    const rowHeight = isNarrowWindow ? NARROW_PROJECT_ROW_HEIGHT : PROJECT_ROW_HEIGHT;
+    const mdDown = useMediaQuery((theme) => theme.breakpoints.down('md'), { noSsr: true });
+    const smDown = useMediaQuery((theme) => theme.breakpoints.down('sm'), { noSsr: true });
+    const rowHeight = smDown
+        ? EXTRA_NARROW_PROJECT_ROW_HEIGHT
+        : mdDown
+          ? NARROW_PROJECT_ROW_HEIGHT
+          : PROJECT_ROW_HEIGHT;
 
     useLayoutEffect(() => {
         const listElement = listRef.current;
@@ -57,7 +63,6 @@ function ProjectsList({ projects }: { projects: IProject[] }) {
                                 key={virtualRow.key}
                                 sx={{
                                     boxSizing: 'border-box',
-                                    overflow: 'hidden',
                                     borderBottom: virtualRow.index < projects.length - 1 ? '1px solid' : 'none',
                                     borderColor: 'divider',
                                 }}

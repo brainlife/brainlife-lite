@@ -1,16 +1,13 @@
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import DatatypeNext from '@/components/DatatypeNext';
 import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IApp } from '@/models/App.model';
-import { getId } from '@/utils/common';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { GitBranch, Github, LayoutGrid } from 'lucide-react';
 import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import AppsPageListItemDatatypes from './AppsPageListItemDatatypes';
 
 const statusChipSx = {
     borderRadius: '12px',
@@ -26,52 +23,6 @@ const avatarSx = {
     borderRadius: 1,
     flexShrink: 0,
 } as const;
-
-type AppDatatypeEntry = {
-    id?: string;
-    _id?: string;
-    datatype?: IApp['inputs'][number]['datatype'];
-    datatype_tags?: string[];
-    optional?: boolean;
-    datatype_tags_pass?: string | null;
-};
-
-type AppDatatypeRow = {
-    key: string;
-    name: string;
-    tags: string[];
-    optional?: boolean;
-    datatypeTagsPassInputId?: string;
-};
-
-function getIoDatatypeName(datatype: AppDatatypeEntry['datatype'], datatypesMap: IDatatypesMap | undefined): string {
-    if (datatype && typeof datatype === 'object' && datatype.name) return datatype.name;
-    const datatypeId = getId(datatype);
-    return (datatypeId && datatypesMap?.get(datatypeId)?.datatype.name) || '';
-}
-
-function getAppDatatypeRows(entries: AppDatatypeEntry[], datatypesMap: IDatatypesMap | undefined): AppDatatypeRow[] {
-    return entries
-        .flatMap((entry, index) => {
-            const name = getIoDatatypeName(entry.datatype, datatypesMap);
-            if (!name) return [];
-
-            return [
-                {
-                    key: entry.id || entry._id || `${name}-${index}`,
-                    name,
-                    tags: (entry.datatype_tags ?? []).filter(Boolean),
-                    optional: entry.optional,
-                    datatypeTagsPassInputId: entry.datatype_tags_pass || undefined,
-                },
-            ];
-        })
-        .sort((left, right) =>
-            formatDatatypeToShortName(left.name).localeCompare(formatDatatypeToShortName(right.name), undefined, {
-                sensitivity: 'base',
-            })
-        );
-}
 
 function AppMeta({ icon, label, shrink = true }: { icon: ReactNode; label: string; shrink?: boolean }) {
     return (
@@ -93,77 +44,6 @@ function AppMeta({ icon, label, shrink = true }: { icon: ReactNode; label: strin
     );
 }
 
-function AppDatatypeSideCell({
-    label,
-    entries,
-    datatypesMap,
-}: {
-    label: string;
-    entries: AppDatatypeEntry[];
-    datatypesMap: IDatatypesMap | undefined;
-}) {
-    const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down('md'), { noSsr: true });
-
-    if (entries.length === 0) {
-        return <SideCell label={`no ${label.toLowerCase()}`}>{null}</SideCell>;
-    }
-
-    const datatypes = getAppDatatypeRows(entries, datatypesMap);
-
-    return (
-        <SideCell label={label}>
-            <OverflowItems
-                items={datatypes}
-                orientation={isNarrowScreen ? 'horizontal' : 'vertical'}
-                getItemKey={(datatype) => datatype.key}
-                gap={0}
-                getHiddenTitle={(hiddenDatatypes) =>
-                    hiddenDatatypes.map((datatype) => formatDatatypeToShortName(datatype.name)).join(', ')
-                }
-                renderItem={(datatype) => (
-                    <DatatypeNext
-                        name={datatype.name}
-                        datatypeTags={datatype.tags}
-                        optional={datatype.optional}
-                        useShortName
-                        size="sm"
-                        fullWidth={false}
-                    />
-                )}
-            />
-        </SideCell>
-    );
-}
-
-function SideCell({ label, children }: { label?: string; children: ReactNode }) {
-    return (
-        <Box
-            sx={{
-                display: 'flex',
-                flexDirection: { xs: 'row', md: 'column' },
-                alignItems: { xs: 'center', md: 'flex-start' },
-                justifyContent: 'flex-start',
-                alignSelf: 'stretch',
-                pl: { xs: 6.5, md: 0 },
-                width: { xs: '100%', md: 140, lg: 176 },
-                flexShrink: 0,
-                minHeight: 0,
-                maxHeight: '100%',
-                overflow: 'hidden',
-            }}
-        >
-            {label && (
-                <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0, minWidth: 64 }}>
-                    {label}
-                </Typography>
-            )}
-            {children && (
-                <Box sx={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0, width: '100%' }}>{children}</Box>
-            )}
-        </Box>
-    );
-}
-
 function AppsPageListItem({
     app,
     datatypesMap,
@@ -173,6 +53,10 @@ function AppsPageListItem({
     isFirst,
     isLast,
     height,
+    isMine = false,
+    isSelected = false,
+    isDisabled = false,
+    onSelect,
 }: {
     app: IApp;
     datatypesMap: IDatatypesMap | undefined;
@@ -182,10 +66,24 @@ function AppsPageListItem({
     isFirst: boolean;
     isLast: boolean;
     height: number;
+    isMine?: boolean;
+    isSelected?: boolean;
+    isDisabled?: boolean;
+    onSelect?: () => void;
 }) {
     const description = app.desc_override || app.desc;
     const tags = app.tags ?? [];
     const hasAuthorsOrGithub = admins.length > 0 || !!app.github || !!app.github_branch;
+    const interactionProps = onSelect
+        ? {
+              role: 'button',
+              'aria-pressed': isSelected,
+              'aria-disabled': isDisabled,
+              onClick: isDisabled ? undefined : onSelect,
+          }
+        : app._id
+          ? { component: RouterLink, to: `/apps/${app._id}` }
+          : {};
 
     return (
         <Paper
@@ -205,7 +103,7 @@ function AppsPageListItem({
             }}
         >
             <Box
-                {...(app._id ? { component: RouterLink, to: `/apps/${app._id}` } : {})}
+                {...interactionProps}
                 sx={{
                     height: '100%',
                     display: 'block',
@@ -214,7 +112,10 @@ function AppsPageListItem({
                     boxSizing: 'border-box',
                     textDecoration: 'none',
                     color: 'inherit',
-                    '&:hover': { bgcolor: 'surfaceMuted' },
+                    cursor: onSelect ? (isDisabled ? 'not-allowed' : 'pointer') : undefined,
+                    opacity: isDisabled ? 0.5 : undefined,
+                    bgcolor: isSelected ? 'action.selected' : undefined,
+                    '&:hover': { bgcolor: isDisabled ? undefined : isSelected ? 'action.selected' : 'surfaceMuted' },
                 }}
             >
                 <Box
@@ -277,11 +178,20 @@ function AppsPageListItem({
                                         sx={statusChipSx}
                                     />
                                 )}
+                                {isMine && (
+                                    <Chip
+                                        size="small"
+                                        label="My app"
+                                        color="primary"
+                                        variant="outlined"
+                                        sx={statusChipSx}
+                                    />
+                                )}
                                 <Typography
                                     variant="body2"
                                     sx={{
                                         minWidth: 0,
-                                        color: app.removed ? 'error.main' : 'primary.main',
+                                        color: app.removed ? 'warning.dark' : 'primary.main',
                                     }}
                                     className="line-clamp-1"
                                 >
@@ -339,8 +249,8 @@ function AppsPageListItem({
                             </Box>
                         </Stack>
                     </Box>
-                    <AppDatatypeSideCell label="Inputs" entries={app.inputs} datatypesMap={datatypesMap} />
-                    <AppDatatypeSideCell label="Outputs" entries={app.outputs} datatypesMap={datatypesMap} />
+                    <AppsPageListItemDatatypes label="Inputs" entries={app.inputs} datatypesMap={datatypesMap} />
+                    <AppsPageListItemDatatypes label="Outputs" entries={app.outputs} datatypesMap={datatypesMap} />
                 </Box>
             </Box>
         </Paper>

@@ -167,7 +167,6 @@ function PublicDatasets() {
                                         component={RouterLink}
                                         to={source.browsePath}
                                         variant="contained"
-                                        disableElevation
                                         size="medium"
                                         sx={{ px: 3, textAlign: 'center', minWidth: '100%', minHeight: 60 }}
                                     >

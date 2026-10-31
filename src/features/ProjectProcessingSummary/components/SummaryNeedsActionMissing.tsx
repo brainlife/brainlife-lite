@@ -98,7 +98,6 @@ function SummaryNeedsActionMissing({ item }: { item: NeedsActionItem }) {
                     size="small"
                     variant="contained"
                     color="secondary"
-                    disableElevation
                     onClick={() => {
                         if (!projectId) return;
                         const filters: { subject?: string; session?: string } = {};

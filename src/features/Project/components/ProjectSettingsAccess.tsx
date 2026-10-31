@@ -1,5 +1,6 @@
 import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import EditFormSection from '@/components/Layout/EditFormSection';
+import PageSection from '@/components/Layout/PageSection';
 import ProjectUsersEditor from '@/features/Project/components/ProjectUsersEditor';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
 import {
@@ -8,7 +9,6 @@ import {
     Radio,
     RadioGroup,
     TableContainer,
-    Stack,
     Table,
     TableBody,
     TableCell,
@@ -38,81 +38,70 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
     const { draft, updateField, addUser, removeUser } = editForm;
 
     return (
-        <EditFormSection
-            title="Access"
-            description="Control who can see this project and manage project collaborators."
-        >
-            <EditFormField
-                label="Access policy"
-                helperText="Controls who can read project details and datasets."
-                showDivider
+        <>
+            <EditFormSection
+                title="Access policy"
+                description="Controls who can read project details and datasets."
+                showDivider={false}
             >
-                <RadioGroup
-                    value={draft.access}
-                    onChange={(event) => {
-                        const access = event.target.value as 'public' | 'private';
-                        updateField('access', access);
-                        if (access === 'public') {
-                            updateField('listed', true);
-                        }
-                    }}
-                >
-                    <FormControlLabel
-                        value="public"
-                        control={<Radio />}
-                        label={
-                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="body2">Public</Typography>
-                                <Typography color="text.secondary" variant="caption">
-                                    Read access to datasets for all users. Only project admins and members can update
-                                    datasets.
-                                </Typography>
-                            </Box>
-                        }
-                    />
-                    <FormControlLabel
-                        value="private"
-                        control={<Radio />}
-                        label={
-                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="body2">Private</Typography>
-                                <Typography color="text.secondary" variant="caption">
-                                    Read access for admins, members, and guests. Only project admins and members can
-                                    update datasets.
-                                </Typography>
-                            </Box>
-                        }
-                    />
-                </RadioGroup>
-                {draft.access === 'private' && (
-                    <Box sx={{ mt: 2, pl: 1, borderLeft: '4px solid', borderColor: 'divider' }}>
-                        <EditFormCheckboxField
-                            label="Publicly list this private project"
-                            description="Project details (name, description, readme) will be publicly searchable, but project data stays hidden."
-                            checked={!!draft.listed}
-                            onChange={(checked) => updateField('listed', checked)}
+                <PageSection>
+                    <RadioGroup
+                        value={draft.access}
+                        onChange={(event) => {
+                            const access = event.target.value as 'public' | 'private';
+                            updateField('access', access);
+                            if (access === 'public') {
+                                updateField('listed', true);
+                            }
+                        }}
+                    >
+                        <FormControlLabel
+                            value="public"
+                            control={<Radio />}
+                            label={
+                                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                    <Typography variant="body2">Public</Typography>
+                                    <Typography color="text.secondary" variant="caption">
+                                        Read access to datasets for all users. Only project admins and members can
+                                        update datasets.
+                                    </Typography>
+                                </Box>
+                            }
                         />
-                    </Box>
-                )}
-            </EditFormField>
+                        <FormControlLabel
+                            value="private"
+                            control={<Radio />}
+                            label={
+                                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                    <Typography variant="body2">Private</Typography>
+                                    <Typography color="text.secondary" variant="caption">
+                                        Read access for admins, members, and guests. Only project admins and members can
+                                        update datasets.
+                                    </Typography>
+                                </Box>
+                            }
+                        />
+                    </RadioGroup>
+                    {draft.access === 'private' && (
+                        <Box sx={{ mt: 2, pl: 1, borderLeft: '4px solid', borderColor: 'divider' }}>
+                            <EditFormCheckboxField
+                                label="Publicly list this private project"
+                                description="Project details (name, description, readme) will be publicly searchable, but project data stays hidden."
+                                checked={!!draft.listed}
+                                onChange={(checked) => updateField('listed', checked)}
+                            />
+                        </Box>
+                    )}
+                </PageSection>
+            </EditFormSection>
 
-            <EditFormField
-                label="Project collaborators"
-                helperText="Assign admins, members, and guests. The project owner cannot be removed from admins."
-                showDivider
+            <EditFormSection
+                title="Project collaborators"
+                description="Assign admins, members, and guests. The project owner cannot be removed from admins."
+                showDivider={false}
             >
-                <Box
-                    sx={{
-                        mt: 0.75,
-                        mb: 2.25,
-                        border: '1px solid',
-                        borderColor: '#e3e8ef',
-                        borderRadius: 2,
-                        overflow: 'hidden',
-                        bgcolor: 'background.paper',
-                    }}
-                >
-                    <TableContainer>
+                <PageSection>
+                    <TableContainer sx={{ mb: 2 }}>
                         <Table
                             size="small"
                             sx={{
@@ -245,9 +234,6 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                             </TableBody>
                         </Table>
                     </TableContainer>
-                </Box>
-
-                <Stack spacing={3} sx={{ mt: 0.5 }}>
                     <EditFormField label="Edit Admins" required showDivider>
                         <ProjectUsersEditor
                             role="admins"
@@ -272,9 +258,9 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                             onRemoveUser={(userSub) => removeUser('guests', userSub)}
                         />
                     </EditFormField>
-                </Stack>
-            </EditFormField>
-        </EditFormSection>
+                </PageSection>
+            </EditFormSection>
+        </>
     );
 }
 

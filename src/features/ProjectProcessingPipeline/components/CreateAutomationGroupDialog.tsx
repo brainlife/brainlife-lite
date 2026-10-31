@@ -66,7 +66,6 @@ function CreateAutomationGroupDialog({
                         type="submit"
                         size="small"
                         variant="contained"
-                        disableElevation
                         disabled={!name.trim()}
                         loading={isSubmitting}
                     >

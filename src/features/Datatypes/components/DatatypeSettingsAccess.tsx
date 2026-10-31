@@ -1,3 +1,4 @@
+import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
@@ -14,22 +15,25 @@ function DatatypeSettingsAccess({ editForm }: { editForm: DatatypeEditApi }) {
     }, [draft.admins, usersData?.profiles]);
 
     return (
-        <PageSection
+        <EditFormSection
             title="Administrators"
             description="Users who can update this datatype. At least one admin is required."
+            showDivider={false}
         >
-            <UsersSelector
-                size="medium"
-                placeholder="add admins..."
-                isLoading={isLoadingUsers}
-                selectedUsers={selectedAdmins}
-                onSelectedUsersChange={(users) =>
-                    updateDraft({
-                        admins: users.flatMap((user) => (user.sub != null ? [String(user.sub)] : [])),
-                    })
-                }
-            />
-        </PageSection>
+            <PageSection>
+                <UsersSelector
+                    size="medium"
+                    placeholder="add admins..."
+                    isLoading={isLoadingUsers}
+                    selectedUsers={selectedAdmins}
+                    onSelectedUsersChange={(users) =>
+                        updateDraft({
+                            admins: users.flatMap((user) => (user.sub != null ? [String(user.sub)] : [])),
+                        })
+                    }
+                />
+            </PageSection>
+        </EditFormSection>
     );
 }
 

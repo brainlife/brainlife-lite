@@ -164,7 +164,6 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
                         disabled={isNameError || isGithubError || isGithubBranchError}
                         loading={isPending}
                         size="small"
-                        disableElevation
                         variant="contained"
                         color="primary"
                     >

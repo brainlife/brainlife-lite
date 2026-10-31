@@ -75,13 +75,17 @@ function ProjectProcessingSummary() {
     return (
         <Stack spacing={2} pb={4}>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                <Chip
-                    size="medium"
-                    icon={<AlertTriangle size={14} />}
-                    variant="outlined"
-                    color={hasNeedsActionItems ? 'warning' : 'default'}
-                    label={`Needs action: ${needsActionItems.length}`}
-                />
+                {!needsActionLoading && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mr: 1 }}>
+                        <Typography
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                            color={hasNeedsActionItems ? 'warning' : 'default'}
+                        >
+                            <AlertTriangle size={14} style={{ marginRight: '4px' }} />
+                            Needs action: {needsActionItems.length}
+                        </Typography>
+                    </Box>
+                )}
                 <Chip
                     size="medium"
                     clickable

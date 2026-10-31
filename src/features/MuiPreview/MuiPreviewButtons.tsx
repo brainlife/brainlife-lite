@@ -49,9 +49,7 @@ function MuiPreviewButtons() {
                 <Button size="large" variant="contained">
                     large
                 </Button>
-                <Button variant="contained" disableElevation>
-                    no elevation
-                </Button>
+                <Button variant="contained">no elevation</Button>
                 <Button variant="contained" startIcon={<AddIcon />}>
                     start
                 </Button>

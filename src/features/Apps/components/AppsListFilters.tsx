@@ -12,6 +12,7 @@ import {
     Typography,
 } from '@mui/material';
 import { Search, X } from 'lucide-react';
+import { ReactNode } from 'react';
 import { AppFilterOptions, IMyAppsFilters } from '../hooks/useAppsFilter';
 
 function StringMultiFilter({
@@ -42,12 +43,14 @@ function AppsListFilters({
     filters,
     filterOptions,
     isLoadingDatatypes = false,
+    extraCheckboxControls,
     onFiltersChange,
     onClearFilters,
 }: {
     filters: IMyAppsFilters;
     filterOptions: AppFilterOptions;
     isLoadingDatatypes?: boolean;
+    extraCheckboxControls?: ReactNode;
     onFiltersChange: (filters: IMyAppsFilters) => void;
     onClearFilters: () => void;
 }) {
@@ -122,17 +125,20 @@ function AppsListFilters({
             </Box>
 
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-                <FormControlLabel
-                    sx={{ m: 0 }}
-                    control={
-                        <Checkbox
-                            size="small"
-                            checked={filters.showDeprecated}
-                            onChange={(event) => updateFilters({ showDeprecated: event.target.checked })}
-                        />
-                    }
-                    label={<Typography variant="body2">Show deprecated apps</Typography>}
-                />
+                <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" alignItems="center">
+                    <FormControlLabel
+                        sx={{ m: 0 }}
+                        control={
+                            <Checkbox
+                                size="small"
+                                checked={filters.showDeprecated}
+                                onChange={(event) => updateFilters({ showDeprecated: event.target.checked })}
+                            />
+                        }
+                        label={<Typography variant="body2">Show deprecated apps</Typography>}
+                    />
+                    {extraCheckboxControls}
+                </Stack>
                 {hasActiveFilters && (
                     <Button
                         size="small"

@@ -97,13 +97,7 @@ function JupyterNotebookModal({
                 <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={onClose}>
                     Close
                 </Button>
-                <Button
-                    size="small"
-                    variant="contained"
-                    color="error"
-                    disableElevation
-                    onClick={onCloseAndDeactivateNotebook}
-                >
+                <Button size="small" variant="contained" color="error" onClick={onCloseAndDeactivateNotebook}>
                     Close and deactivate notebook
                 </Button>
             </DialogActions>

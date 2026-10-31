@@ -14,7 +14,7 @@ function AppPageHeader({ app }: { app: IApp }) {
                 <>
                     {app.removed && <Chip size="small" label="Removed" color="warning" />}
                     {app.deprecated_by && <Chip size="small" label="Deprecated" color="secondary" />}
-                    <Typography variant="h5" color="primary.main">
+                    <Typography variant="h5" color={app.removed ? 'warning.dark' : 'primary.main'}>
                         {app.name || 'Untitled app'}
                     </Typography>
                 </>

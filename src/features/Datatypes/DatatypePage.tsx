@@ -90,7 +90,6 @@ function DatatypePage() {
                             component={RouterLink}
                             to={`/datatypes/${datatype._id}/settings`}
                             variant="contained"
-                            disableElevation
                             startIcon={<Settings />}
                             sx={{ flexShrink: 0 }}
                         >

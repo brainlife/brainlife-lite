@@ -7,14 +7,31 @@ import { Link as RouterLink } from 'react-router-dom';
 
 const POPULAR_APP_COUNT = 6;
 
-function PopularAppCard({ app }: { app: IApp }) {
+function PopularAppCard({
+    app,
+    isSelected = false,
+    isDisabled = false,
+    onSelect,
+}: {
+    app: IApp;
+    isSelected?: boolean;
+    isDisabled?: boolean;
+    onSelect?: () => void;
+}) {
     const description = app.desc_override || app.desc;
+    const interactionProps = onSelect
+        ? {
+              role: 'button',
+              'aria-pressed': isSelected,
+              'aria-disabled': isDisabled,
+              onClick: isDisabled ? undefined : onSelect,
+          }
+        : { component: RouterLink, to: `/apps/${app._id}` };
 
     return (
         <Paper
             elevation={0}
-            component={RouterLink}
-            to={`/apps/${app._id}`}
+            {...interactionProps}
             sx={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -24,8 +41,11 @@ function PopularAppCard({ app }: { app: IApp }) {
                 p: 1.5,
                 textDecoration: 'none',
                 color: 'inherit',
+                cursor: onSelect ? (isDisabled ? 'not-allowed' : 'pointer') : undefined,
+                opacity: isDisabled ? 0.5 : undefined,
+                bgcolor: isSelected ? 'action.selected' : undefined,
                 '&:hover': {
-                    bgcolor: 'surfaceMuted',
+                    bgcolor: isDisabled ? undefined : isSelected ? 'action.selected' : 'surfaceMuted',
                 },
             }}
         >
@@ -90,7 +110,15 @@ function PopularAppsSkeleton() {
     );
 }
 
-function PopularApps() {
+function PopularApps({
+    selectedAppId,
+    disabledAppIds,
+    onSelectApp,
+}: {
+    selectedAppId?: string;
+    disabledAppIds?: Set<string>;
+    onSelectApp?: (app: IApp) => void;
+}) {
     const { data: apps, isLoading, isError } = useQuery(appQueries.mostPopular(POPULAR_APP_COUNT));
     const popularApps = (apps ?? []).slice(0, POPULAR_APP_COUNT);
 
@@ -107,7 +135,12 @@ function PopularApps() {
                 <Grid container spacing={1.5}>
                     {popularApps.map((app) => (
                         <Grid key={app._id} size={{ xs: 12, sm: 6, md: 4 }}>
-                            <PopularAppCard app={app} />
+                            <PopularAppCard
+                                app={app}
+                                isSelected={!!selectedAppId && app._id === selectedAppId}
+                                isDisabled={disabledAppIds?.has(app._id)}
+                                onSelect={onSelectApp ? () => onSelectApp(app) : undefined}
+                            />
                         </Grid>
                     ))}
                 </Grid>

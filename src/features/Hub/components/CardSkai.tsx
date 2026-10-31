@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
 
 const prompts = [
-    'Summarize ecent activity',
+    'Summarize recent activity',
     'Find public t1 weighted datasets',
     'Suggest a processing pipeline for data',
 ];

@@ -59,7 +59,6 @@ function DisplayTaskConfigs({
                         fullWidth
                         size="small"
                         sx={{ fontSize: '12px' }}
-                        disableElevation
                         onClick={() => setAdvancedSettingsExpanded(!advancedSettingsExpanded)}
                     >
                         {advancedSettingsExpanded ? (

@@ -37,7 +37,7 @@ function AppSettingsInputCard({
     const datatypeTagOptions = [...(entry?.datatypeTags ?? [])].sort((a, b) => a.localeCompare(b));
 
     return (
-        <Paper elevation={0} sx={{ p: 3, mb: 4, bgcolor: 'surfaceMuted', borderColor: 'divider' }}>
+        <Paper elevation={0} sx={{ p: 3 }}>
             <Box
                 sx={{
                     display: 'grid',

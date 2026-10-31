@@ -82,15 +82,7 @@ function AppSettingsConfigParamCard({
     const typeChip = getConfigTypeChip(param.type);
 
     return (
-        <Paper
-            elevation={0}
-            sx={{
-                p: 3,
-                mb: 4,
-                bgcolor: 'surfaceMuted',
-                borderColor: 'divider',
-            }}
-        >
+        <Paper elevation={0} sx={{ p: 3 }}>
             <Box
                 sx={{
                     display: 'grid',

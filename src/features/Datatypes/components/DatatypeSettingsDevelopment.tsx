@@ -1,4 +1,5 @@
 import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
 import { DatatypeFileDraft, DatatypeFileKind } from '@/features/Datatypes/DatatypeSettings.helpers';
@@ -64,7 +65,7 @@ function DatatypeFileEntry({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '9px',
-                bgcolor: 'surfaceMuted',
+                bgcolor: 'background.paper',
                 borderRadius: 1,
             }}
         >
@@ -152,100 +153,104 @@ function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }
 
     return (
         <>
-            <PageSection
+            <EditFormSection
                 title="Files and directories"
                 description="Ids are used by apps and must not contain a period."
+                showDivider={false}
             >
-                <Stack spacing={1}>
-                    {draft.files.map((file, index) => (
-                        <DatatypeFileEntry
-                            key={file._id ?? index}
-                            file={file}
-                            onChange={(updates) => updateFile(index, updates)}
-                            onRemove={() => removeFile(index)}
-                        />
-                    ))}
-                    <Box>
-                        <Button size="small" variant="outlined" onClick={addFile}>
-                            Add file or directory
-                        </Button>
-                    </Box>
-                </Stack>
-            </PageSection>
+                {draft.files.map((file, index) => (
+                    <DatatypeFileEntry
+                        key={file._id ?? index}
+                        file={file}
+                        onChange={(updates) => updateFile(index, updates)}
+                        onRemove={() => removeFile(index)}
+                    />
+                ))}
+                <Box>
+                    <Button size="small" variant="contained" onClick={addFile}>
+                        Add file or directory
+                    </Button>
+                </Box>
+            </EditFormSection>
 
-            <PageSection
+            <EditFormSection
                 title="Datatype tags"
                 description="Official tags app developers should use for this datatype. Tag descriptions are markdown."
+                showDivider={false}
             >
-                <Stack spacing={1.5}>
-                    {draft.datatype_tags.map((tag, index) => (
-                        <Box
-                            key={index}
-                            sx={{
-                                display: 'flex',
-                                gap: 1,
-                                alignItems: 'flex-start',
-                                p: 2,
-                                bgcolor: 'surfaceMuted',
-                                borderRadius: 1,
-                            }}
-                        >
-                            <Stack spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    label="Tag"
-                                    value={tag.datatype_tag}
-                                    onChange={(event) => updateTag(index, { datatype_tag: event.target.value })}
-                                />
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    multiline
-                                    minRows={2}
-                                    label="Description"
-                                    value={tag.desc}
-                                    onChange={(event) => updateTag(index, { desc: event.target.value })}
-                                />
-                            </Stack>
-                            <IconButton aria-label="remove tag" onClick={() => removeTag(index)}>
-                                <Trash2 size={16} />
-                            </IconButton>
-                        </Box>
-                    ))}
-                    <Box>
-                        <Button size="small" variant="outlined" onClick={addTag}>
-                            Add Datatype Tag
-                        </Button>
+                {draft.datatype_tags.map((tag, index) => (
+                    <Box
+                        key={index}
+                        sx={{
+                            display: 'flex',
+                            gap: 1,
+                            alignItems: 'flex-start',
+                            p: 2,
+                            bgcolor: 'background.paper',
+                            borderRadius: 1,
+                        }}
+                    >
+                        <Stack spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
+                            <TextField
+                                fullWidth
+                                size="small"
+                                label="Tag"
+                                value={tag.datatype_tag}
+                                onChange={(event) => updateTag(index, { datatype_tag: event.target.value })}
+                            />
+                            <TextField
+                                fullWidth
+                                size="small"
+                                multiline
+                                minRows={2}
+                                label="Description"
+                                value={tag.desc}
+                                onChange={(event) => updateTag(index, { desc: event.target.value })}
+                            />
+                        </Stack>
+                        <IconButton aria-label="remove tag" onClick={() => removeTag(index)}>
+                            <Trash2 size={16} />
+                        </IconButton>
                     </Box>
-                </Stack>
-            </PageSection>
+                ))}
+                <Box>
+                    <Button size="small" variant="contained" onClick={addTag}>
+                        Add Datatype Tag
+                    </Button>
+                </Box>
+            </EditFormSection>
 
-            <PageSection
+            <EditFormSection
                 title="Validator"
                 description="Required to let users upload this datatype through the UI. The repository must start with brainlife/validator-."
+                showDivider={false}
             >
-                <SelectGithubRepoBranch
-                    repo={draft.validator}
-                    branch={draft.validator_branch}
-                    onRepoChange={(validator) => updateDraft({ validator: validator.trim() })}
-                    onBranchChange={(validator_branch) => updateDraft({ validator_branch })}
-                    placeholder="brainlife/validator-neuro-anat-t1w"
-                    branchLabel="Branch or tag"
-                    size="small"
-                />
-            </PageSection>
+                <PageSection>
+                    <SelectGithubRepoBranch
+                        repo={draft.validator}
+                        branch={draft.validator_branch}
+                        onRepoChange={(validator) => updateDraft({ validator: validator.trim() })}
+                        onBranchChange={(validator_branch) => updateDraft({ validator_branch })}
+                        placeholder="brainlife/validator-neuro-anat-t1w"
+                        branchLabel="Branch or tag"
+                        size="small"
+                    />
+                </PageSection>
+            </EditFormSection>
 
-            <PageSection
+            <EditFormSection
                 title="Jupyter notebooks"
                 description="When enabled, output of this datatype is available for analysis in Jupyter notebooks. Each data object is limited to 64MB."
+                showDivider={false}
             >
-                <EditFormCheckboxField
-                    label="Supported by Jupyter notebooks"
-                    checked={draft.groupAnalysis}
-                    onChange={(groupAnalysis) => updateDraft({ groupAnalysis })}
-                />
-            </PageSection>
+                <PageSection>
+                    <EditFormCheckboxField
+                        label="Supported by Jupyter notebooks"
+                        checked={draft.groupAnalysis}
+                        onChange={(groupAnalysis) => updateDraft({ groupAnalysis })}
+                    />
+                </PageSection>
+            </EditFormSection>
         </>
     );
 }

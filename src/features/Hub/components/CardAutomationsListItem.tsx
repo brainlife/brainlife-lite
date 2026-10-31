@@ -121,18 +121,7 @@ function AutomationRuleRow({ status, nested = false }: { status: IAutomationRule
 function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) {
     if (status.children) {
         return (
-            <Accordion
-                disableGutters
-                elevation={0}
-                defaultExpanded
-                sx={{
-                    mb: 1,
-                    bgcolor: 'surfaceMuted',
-                    borderRadius: 1,
-                    overflow: 'hidden',
-                    '&:before': { display: 'none' },
-                }}
-            >
+            <Accordion variant="paper" disableGutters defaultExpanded sx={{ mb: 1 }}>
                 <AccordionSummary
                     expandIcon={<ChevronDown size={18} />}
                     sx={{

@@ -136,12 +136,7 @@ function AdminPage() {
                                         Refresh Token
                                     </Button>
                                     {isSwitchUserSession && (
-                                        <Button
-                                            variant="contained"
-                                            disableElevation
-                                            color="warning"
-                                            onClick={handleExitSwitchUser}
-                                        >
+                                        <Button variant="contained" color="warning" onClick={handleExitSwitchUser}>
                                             Exit Switch User
                                         </Button>
                                     )}
@@ -196,7 +191,6 @@ function AdminPage() {
                                 )}
                                 <Button
                                     variant="contained"
-                                    disableElevation
                                     size="large"
                                     sx={{ maxWidth: 200 }}
                                     onClick={() => void handleGenerateJwt()}

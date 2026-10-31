@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useQuery } from '@tanstack/react-query';
-import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppsByType } from '../hooks/useAppsFilter';
 import AppsPageListItem from './AppsPageListItem';
@@ -42,7 +42,21 @@ function buildAppsPageListRows(groups: AppsByType[]): AppsPageListRow[] {
     });
 }
 
-function AppsPageListView({ groups }: { groups: AppsByType[] }) {
+function AppsPageListView({
+    groups,
+    scrollElement,
+    selectedAppId,
+    disabledAppIds,
+    myAppIds,
+    onSelectApp,
+}: {
+    groups: AppsByType[];
+    scrollElement?: HTMLElement;
+    selectedAppId?: string;
+    disabledAppIds?: Set<string>;
+    myAppIds?: Set<string>;
+    onSelectApp?: (app: IApp) => void;
+}) {
     const listRef = useRef<HTMLDivElement>(null);
     const [scrollMargin, setScrollMargin] = useState(0);
     const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down('md'), { noSsr: true });
@@ -67,7 +81,6 @@ function AppsPageListView({ groups }: { groups: AppsByType[] }) {
     } = useQuery(userQueries.byIds.ids(adminIds, false));
     const usersById = useMemo(() => {
         const usersById = new Map<string, IAvatarProfileUser>();
-
         for (const profile of usersData?.profiles ?? []) {
             const user = {
                 fullname: profile.fullname,
@@ -80,7 +93,6 @@ function AppsPageListView({ groups }: { groups: AppsByType[] }) {
             if (profile.sub != null) usersById.set(String(profile.sub), user);
             if (profile._id) usersById.set(profile._id, user);
         }
-
         return usersById;
     }, [usersData?.profiles]);
 
@@ -89,32 +101,44 @@ function AppsPageListView({ groups }: { groups: AppsByType[] }) {
         if (!listElement) return;
 
         const updateScrollMargin = () => {
-            const nextScrollMargin = Math.round(listElement.getBoundingClientRect().top + window.scrollY);
+            const listTop = listElement.getBoundingClientRect().top;
+            const nextScrollMargin = Math.round(
+                scrollElement
+                    ? listTop - scrollElement.getBoundingClientRect().top + scrollElement.scrollTop
+                    : listTop + window.scrollY
+            );
             setScrollMargin((current) => (current === nextScrollMargin ? current : nextScrollMargin));
         };
 
         updateScrollMargin();
         const resizeObserver = new ResizeObserver(updateScrollMargin);
-        resizeObserver.observe(document.body);
+        resizeObserver.observe(scrollElement?.firstElementChild ?? document.body);
         window.addEventListener('resize', updateScrollMargin);
 
         return () => {
             resizeObserver.disconnect();
             window.removeEventListener('resize', updateScrollMargin);
         };
-    }, [rows]);
+    }, [rows, scrollElement]);
 
-    const virtualizer = useWindowVirtualizer({
+    const virtualizerOptions = {
         count: rows.length,
-        estimateSize: (index) => {
+        estimateSize: (index: number) => {
             const row = rows[index];
             if (!row || row.kind === 'header') return SECTION_TITLE_HEIGHT;
             return appRowHeight + (row.hasTrailingGap ? GROUP_GAP : 0);
         },
         overscan: 14,
         scrollMargin,
-        getItemKey: (index) => rows[index]?.key ?? index,
+        getItemKey: (index: number) => rows[index]?.key ?? index,
+    };
+    const windowVirtualizer = useWindowVirtualizer({ ...virtualizerOptions, enabled: !scrollElement });
+    const elementVirtualizer = useVirtualizer({
+        ...virtualizerOptions,
+        getScrollElement: () => scrollElement ?? null,
+        enabled: !!scrollElement,
     });
+    const virtualizer = scrollElement ? elementVirtualizer : windowVirtualizer;
 
     if (rows.length === 0) return null;
 
@@ -165,6 +189,10 @@ function AppsPageListView({ groups }: { groups: AppsByType[] }) {
                                     isFirst={row.isFirst}
                                     isLast={row.isLast}
                                     height={appRowHeight}
+                                    isMine={myAppIds?.has(row.app._id)}
+                                    isSelected={!!selectedAppId && row.app._id === selectedAppId}
+                                    isDisabled={disabledAppIds?.has(row.app._id)}
+                                    onSelect={onSelectApp ? () => onSelectApp(row.app) : undefined}
                                 />
                             )}
                         </Box>

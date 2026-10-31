@@ -62,7 +62,17 @@ function EditFormContainer({
                     </Box>
                 ) : null}
 
-                <Box sx={{ flex: 1, minWidth: 0, width: '100%', display: 'grid', gap: 2, pt: nav ? { md: 0.25 } : 0 }}>
+                <Box
+                    sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        width: '100%',
+                        display: 'grid',
+                        alignContent: 'start',
+                        gap: 2,
+                        pt: nav ? { md: 0.25 } : 0,
+                    }}
+                >
                     {children}
                 </Box>
             </Box>

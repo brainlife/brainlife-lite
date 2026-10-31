@@ -146,7 +146,7 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
             }
             actions={
                 <>
-                    <Button onClick={handleClose} disabled={isPending} size="small" disableElevation>
+                    <Button onClick={handleClose} disabled={isPending} size="small">
                         Cancel
                     </Button>
                     <Button
@@ -154,7 +154,6 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                         disabled={isNameError || isProjectsError}
                         loading={isPending}
                         size="small"
-                        disableElevation
                         variant="contained"
                         color="primary"
                     >

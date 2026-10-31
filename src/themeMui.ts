@@ -25,6 +25,12 @@ declare module '@mui/material/styles' {
     }
 }
 
+declare module '@mui/material/Paper' {
+    interface PaperPropsVariantOverrides {
+        paper: true;
+    }
+}
+
 const sharedTypography = {
     fontFamily: appFontFamily,
     monospace: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -128,6 +134,9 @@ const Theme = createTheme({
             },
         },
         MuiButton: {
+            defaultProps: {
+                disableElevation: true,
+            },
             styleOverrides: {
                 iconSizeSmall: {
                     '& > *:nth-of-type(1)': {
@@ -332,6 +341,25 @@ const Theme = createTheme({
                             marginLeft: 8,
                         },
                     },
+                },
+            ],
+        },
+        MuiAccordion: {
+            variants: [
+                {
+                    props: { variant: 'paper' },
+                    style: ({ theme }) => ({
+                        backgroundColor: theme.vars.palette.surfaceMuted,
+                        borderRadius: theme.shape.borderRadius,
+                        '&::before': { display: 'none' },
+                        '& .MuiAccordionDetails-root': {
+                            backgroundColor: theme.vars.palette.background.paper,
+                            border: `${theme.spacing(2)} solid ${theme.vars.palette.surfaceMuted}`,
+                            borderTop: 0,
+                            borderBottomLeftRadius: theme.shape.borderRadius,
+                            borderBottomRightRadius: theme.shape.borderRadius,
+                        },
+                    }),
                 },
             ],
         },

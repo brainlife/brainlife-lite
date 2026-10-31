@@ -36,7 +36,6 @@ function StatusButtons({
                             variant="contained"
                             color={color}
                             size="small"
-                            disableElevation
                             onClick={(e) => handleStatusClick(status as ETaskStatus, e)}
                             sx={{
                                 minWidth: 20,

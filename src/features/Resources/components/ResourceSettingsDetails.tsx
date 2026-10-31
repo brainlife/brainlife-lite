@@ -1,5 +1,6 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { useAuth } from '@/contexts/AuthContext';
@@ -76,103 +77,128 @@ function ResourceSettingsDetails({
 
     return (
         <>
-            <PageSection title="Details" description="Name and description shown for this resource.">
-                <Stack spacing={2} mt={1}>
-                    <TextField
-                        fullWidth
-                        size="medium"
-                        label="Name"
-                        value={draft.name || ''}
-                        onChange={(event) => onUpdateField('name', event.target.value)}
-                        placeholder="Resource Name"
-                        required
+            <EditFormSection
+                title="Details"
+                description="Name and description shown for this resource."
+                showDivider={false}
+            >
+                <PageSection>
+                    <Stack spacing={2} mt={1}>
+                        <TextField
+                            fullWidth
+                            size="medium"
+                            label="Name"
+                            value={draft.name || ''}
+                            onChange={(event) => onUpdateField('name', event.target.value)}
+                            placeholder="Resource Name"
+                            required
+                        />
+                        <TextField
+                            fullWidth
+                            size="medium"
+                            multiline
+                            minRows={3}
+                            label="Description"
+                            value={draft.config?.desc || ''}
+                            onChange={(event) => onUpdateConfig({ desc: event.target.value })}
+                            placeholder="Describe this resource"
+                        />
+                    </Stack>
+                </PageSection>
+            </EditFormSection>
+
+            <EditFormSection title="Resource type" description="Cannot be changed after creation." showDivider={false}>
+                <PageSection>
+                    <RadioGroup value={draft.resource_type ?? 'ssh'}>
+                        <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
+                        <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
+                    </RadioGroup>
+                </PageSection>
+            </EditFormSection>
+
+            <EditFormSection
+                title="Status"
+                description="Uncheck this to temporarily disable this resource."
+                showDivider={false}
+            >
+                <PageSection>
+                    <EditFormCheckboxField
+                        label="Active"
+                        checked={!!draft.active}
+                        onChange={(checked) => onUpdateField('active', checked)}
                     />
-                    <TextField
-                        fullWidth
+                </PageSection>
+            </EditFormSection>
+
+            <EditFormSection
+                title="Admins"
+                description="Users who can edit this resource. At least one admin is required."
+                showDivider={false}
+            >
+                <PageSection>
+                    <UsersSelector
                         size="medium"
-                        multiline
-                        minRows={3}
-                        label="Description"
-                        value={draft.config?.desc || ''}
-                        onChange={(event) => onUpdateConfig({ desc: event.target.value })}
-                        placeholder="Describe this resource"
+                        placeholder="add admins..."
+                        isLoading={isLoadingUsers}
+                        selectedUsers={selectedAdmins}
+                        onSelectedUsersChange={(users) =>
+                            onUpdateField(
+                                'admins',
+                                users.flatMap((user) => (user.sub != null ? [String(user.sub)] : []))
+                            )
+                        }
                     />
-                </Stack>
-            </PageSection>
+                </PageSection>
+            </EditFormSection>
 
-            <PageSection title="Resource type" description="Cannot be changed after creation.">
-                <RadioGroup value={draft.resource_type ?? 'ssh'}>
-                    <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
-                    <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
-                </RadioGroup>
-            </PageSection>
-
-            <PageSection title="Status" description="Uncheck this to temporarily disable this resource.">
-                <EditFormCheckboxField
-                    label="Active"
-                    checked={!!draft.active}
-                    onChange={(checked) => onUpdateField('active', checked)}
-                />
-            </PageSection>
-
-            <PageSection title="Admins" description="Users who can edit this resource. At least one admin is required.">
-                <UsersSelector
-                    size="medium"
-                    placeholder="add admins..."
-                    isLoading={isLoadingUsers}
-                    selectedUsers={selectedAdmins}
-                    onSelectedUsersChange={(users) =>
-                        onUpdateField(
-                            'admins',
-                            users.flatMap((user) => (user.sub != null ? [String(user.sub)] : []))
-                        )
-                    }
-                />
-            </PageSection>
-
-            <PageSection
+            <EditFormSection
                 title="Projects"
                 description="Any job submitted by a member of the selected projects can run on this resource. You must administer a project to select it."
+                showDivider={false}
             >
-                <Stack spacing={2}>
-                    <ResourceProjectsEditor groupIds={projectGroupIds} onChange={handleProjectGroupIdsChange} />
-                    {canConfigureAllProjects && (
-                        <EditFormCheckboxField
-                            label="Make this resource available to all projects (brainlife admins only)"
-                            description="This option sets this resource as public and allows all projects to run on it."
-                            checked={resourceIsAvailableToAllProjects}
-                            onChange={handleAllProjectsChange}
-                        />
-                    )}
-                </Stack>
-            </PageSection>
+                <PageSection>
+                    <Stack spacing={2}>
+                        <ResourceProjectsEditor groupIds={projectGroupIds} onChange={handleProjectGroupIdsChange} />
+                        {canConfigureAllProjects && (
+                            <EditFormCheckboxField
+                                label="Make this resource available to all projects (brainlife admins only)"
+                                description="This option sets this resource as public and allows all projects to run on it."
+                                checked={resourceIsAvailableToAllProjects}
+                                onChange={handleAllProjectsChange}
+                            />
+                        )}
+                    </Stack>
+                </PageSection>
+            </EditFormSection>
 
             {draft._id && (
-                <PageSection
+                <EditFormSection
                     title="Delete resource"
                     description="Permanently delete this resource. This action cannot be undone."
+                    showDivider={false}
                 >
-                    <ConfirmationDialog
-                        isOpen={deleteDialogIsOpen}
-                        onClose={handleDeleteResource}
-                        title="Are you sure you want to delete this resource?"
-                        modalContent="This action cannot be undone."
-                        cancelButtonText="Cancel"
-                        okButtonText="Delete"
-                        isLoading={isDeletingResource}
-                    />
-                    <Box>
-                        <Button
-                            color="error"
-                            variant="contained"
-                            disableElevation
-                            startIcon={<Trash2 size={16} />}
-                            onClick={() => setDeleteDialogIsOpen(true)}
-                        >
-                            Delete resource
-                        </Button>
-                    </Box>
-                </PageSection>
+                    <PageSection>
+                        <ConfirmationDialog
+                            isOpen={deleteDialogIsOpen}
+                            onClose={handleDeleteResource}
+                            title="Are you sure you want to delete this resource?"
+                            modalContent="This action cannot be undone."
+                            cancelButtonText="Cancel"
+                            okButtonText="Delete"
+                            isLoading={isDeletingResource}
+                        />
+                        <Box>
+                            <Button
+                                color="error"
+                                variant="contained"
+                                startIcon={<Trash2 size={16} />}
+                                onClick={() => setDeleteDialogIsOpen(true)}
+                            >
+                                Delete resource
+                            </Button>
+                        </Box>
+                    </PageSection>
+                </EditFormSection>
             )}
         </>
     );

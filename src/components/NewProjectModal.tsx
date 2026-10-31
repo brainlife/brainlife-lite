@@ -126,7 +126,6 @@ function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                         disabled={isTitleError || isDescriptionError}
                         loading={isPending}
                         size="medium"
-                        disableElevation
                         variant="contained"
                         color="primary"
                     >

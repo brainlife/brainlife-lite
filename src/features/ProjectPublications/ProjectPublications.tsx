@@ -29,14 +29,7 @@ function ProjectPublications() {
     return (
         <Box sx={{ mb: 6 }}>
             <Box sx={{ my: 2, display: 'flex', alignItems: 'center' }}>
-                <Button
-                    component={Link}
-                    to="new"
-                    variant="contained"
-                    size="small"
-                    startIcon={<Plus size={18} />}
-                    disableElevation
-                >
+                <Button component={Link} to="new" variant="contained" size="small" startIcon={<Plus size={18} />}>
                     New Publication
                 </Button>
             </Box>

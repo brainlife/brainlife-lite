@@ -149,7 +149,6 @@ function DANDICopyToProject({
                 <Button
                     variant="contained"
                     size="small"
-                    disableElevation
                     startIcon={<Copy size={14} />}
                     disabled={!canCopy || isPending}
                     onClick={openDialog}
@@ -206,7 +205,6 @@ function DANDICopyToProject({
                             <Button
                                 variant="contained"
                                 onClick={() => setStep(1)}
-                                disableElevation
                                 disabled={!mappingsValid || isPending}
                             >
                                 Next

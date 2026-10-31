@@ -47,7 +47,7 @@ export function EditFormField({
                     variant={dense ? 'caption' : 'body2'}
                     color={disabled ? 'text.disabled' : 'text.primary'}
                     sx={{
-                        lineHeight: dense ? 1.2 : 1.25,
+                        lineHeight: dense ? 1 : 1.25,
                         ...(dense && { textTransform: 'uppercase', letterSpacing: 0.4, fontSize: '0.72rem' }),
                         ...(!dense && { fontSize: '0.84rem', letterSpacing: '0.01em' }),
                     }}
@@ -63,12 +63,13 @@ export function EditFormField({
                     <Typography
                         variant={dense ? 'caption' : 'body2'}
                         color="text.secondary"
+                        lineHeight="normal"
                         sx={{ fontSize: dense ? '0.72rem' : '0.73rem' }}
                     >
                         {helperText}
                     </Typography>
                 )}
-                {dense ? children : <Box>{children}</Box>}
+                <Box>{dense ? children : <Box>{children}</Box>}</Box>
             </Stack>
         </Box>
     );

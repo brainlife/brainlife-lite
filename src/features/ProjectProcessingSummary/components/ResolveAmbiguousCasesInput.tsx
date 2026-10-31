@@ -13,6 +13,7 @@ import { Box, FormControl, Stack, TextField, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from './ResolveAmbiguousCasesInputDatatypeTagFilter';
+import { AlertTriangle, CheckCircle } from 'lucide-react';
 
 function ResolveAmbiguousCasesInput({
     projectId,
@@ -154,8 +155,22 @@ function ResolveAmbiguousCasesInput({
                         value={statusFilter}
                         onChange={setStatusFilter}
                         tabs={[
-                            { label: `Ambiguous: ${statusCounts.ambiguous}`, value: 'ambiguous' },
-                            { label: `Resolved: ${statusCounts.resolved}`, value: 'resolved' },
+                            {
+                                label: (
+                                    <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                        <AlertTriangle size={14} /> Ambiguous: {statusCounts.ambiguous}
+                                    </Typography>
+                                ),
+                                value: 'ambiguous',
+                            },
+                            {
+                                label: (
+                                    <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                        <CheckCircle size={14} /> Resolved: {statusCounts.resolved}
+                                    </Typography>
+                                ),
+                                value: 'resolved',
+                            },
                         ]}
                     />
                 </Box>

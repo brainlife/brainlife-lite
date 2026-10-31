@@ -190,12 +190,7 @@ function DatatypeSettingsSamplesDialog({
                         {selectedIds.length > 0 && `${selectedIds.length} selected`}
                     </Typography>
                     <Button onClick={onClose}>Cancel</Button>
-                    <Button
-                        variant="contained"
-                        disabled={selectedIds.length === 0}
-                        disableElevation
-                        onClick={() => onAdd(selectedIds)}
-                    >
+                    <Button variant="contained" disabled={selectedIds.length === 0} onClick={() => onAdd(selectedIds)}>
                         Add selected
                     </Button>
                 </>

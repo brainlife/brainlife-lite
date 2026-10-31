@@ -145,7 +145,6 @@ function CopyToProjectForm({
                     variant="outlined"
                     color="error"
                     size="small"
-                    disableElevation
                     sx={{ flex: 1 }}
                     disabled={pending}
                 >
@@ -154,7 +153,6 @@ function CopyToProjectForm({
                 <Button
                     type="submit"
                     variant="contained"
-                    disableElevation
                     color="primary"
                     size="small"
                     sx={{ flex: 1 }}

@@ -174,7 +174,6 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                     : {
                           height,
                           boxSizing: 'border-box',
-                          overflow: 'hidden',
                       }
             }
         >
@@ -191,7 +190,8 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                 <Box
                     sx={{
                         display: 'flex',
-                        alignItems: 'flex-start',
+                        flexDirection: { xs: 'column', sm: 'row' },
+                        alignItems: { xs: 'stretch', sm: 'flex-start' },
                         gap: 1.5,
                         flex: 1,
                         minWidth: 0,
@@ -200,16 +200,17 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                     <Box
                         sx={{
                             position: 'relative',
-                            width: 56,
-                            height: 56,
+                            width: 80,
+                            height: 80,
                             flexShrink: 0,
+                            alignSelf: { xs: 'center', sm: 'auto' },
                             mt: 0.25,
                             '& .apexcharts-canvas': {
                                 margin: '0 !important',
                             },
                         }}
                     >
-                        <DonutChart width="56px" height="56px" segments={statuses} />
+                        <DonutChart width="80px" height="80px" segments={statuses} />
                         <Avatar
                             src={avatar}
                             alt={name}
@@ -219,9 +220,9 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                                     position: 'absolute',
                                     inset: 0,
                                     m: 'auto',
-                                    width: 40,
-                                    height: 40,
-                                    bgcolor: 'secondary.main',
+                                    width: 55,
+                                    height: 55,
+                                    bgcolor: 'background',
                                     color: 'secondary.contrastText',
                                     zIndex: 0,
                                     fontWeight: 600,
@@ -231,7 +232,16 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                         />
                     </Box>
 
-                    <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0, mb: { xs: 1, md: 0 } }}>
+                    <Stack
+                        spacing={0.35}
+                        sx={{
+                            flex: 1,
+                            minWidth: 0,
+                            mb: { xs: 1, md: 0 },
+                            alignItems: { xs: 'center', sm: 'stretch' },
+                            textAlign: { xs: 'center', sm: 'left' },
+                        }}
+                    >
                         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5, minWidth: 0 }}>
                             <Tooltip title={accessLabel} arrow placement="top">
                                 <Box
@@ -253,6 +263,7 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                                     color: 'primary.main',
                                     wordBreak: 'break-word',
                                     minWidth: 0,
+                                    textAlign: 'left',
                                 }}
                                 className="line-clamp-1"
                             >
@@ -304,7 +315,15 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                             )}
                         </Box>
 
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, pt: 0.75 }}>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                justifyContent: { xs: 'center', sm: 'flex-start' },
+                                gap: 0.5,
+                                pt: 0.75,
+                            }}
+                        >
                             {membershipMeta && (
                                 <Chip
                                     icon={membershipMeta.icon}
@@ -339,7 +358,7 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                     </Stack>
                 </Box>
 
-                <SideCell label={datatypes.length > 0 ? 'Datatypes' : undefined}>
+                <SideCell label="Datatypes" isEmpty={datatypes.length === 0}>
                     <OverflowItems
                         items={datatypes}
                         orientation={chipOrientation}
@@ -363,7 +382,7 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                     />
                 </SideCell>
 
-                <SideCell label={apps.length > 0 ? 'Apps' : undefined}>
+                <SideCell label="Apps" isEmpty={apps.length === 0}>
                     <OverflowItems
                         items={apps}
                         orientation={chipOrientation}
@@ -380,7 +399,7 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
     );
 }
 
-function SideCell({ label, children }: { label?: string; children: ReactNode }) {
+function SideCell({ label, isEmpty, children }: { label: string; isEmpty: boolean; children: ReactNode }) {
     return (
         <Box
             sx={{
@@ -390,7 +409,7 @@ function SideCell({ label, children }: { label?: string; children: ReactNode }) 
                 alignSelf: 'stretch',
                 gap: 0.4,
                 px: { xs: 0, md: 1 },
-                pl: { xs: 8, md: 1 },
+                pl: { xs: 0, sm: 8, md: 1 },
                 width: { xs: '100%', md: 120, lg: 150 },
                 height: { xs: 'auto', md: '100%' },
                 flexShrink: 0,
@@ -399,21 +418,19 @@ function SideCell({ label, children }: { label?: string; children: ReactNode }) 
                 overflow: 'hidden',
             }}
         >
-            {label && (
-                <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{
-                        display: { xs: 'inline', md: 'none' },
-                        fontSize: '11px',
-                        textTransform: 'uppercase',
-                        flexShrink: 0,
-                        minWidth: 64,
-                    }}
-                >
-                    {label}
-                </Typography>
-            )}
+            <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{
+                    display: { xs: 'inline', md: 'none' },
+                    fontSize: '11px',
+                    textTransform: 'uppercase',
+                    flexShrink: 0,
+                    minWidth: 64,
+                }}
+            >
+                {isEmpty ? `No ${label}` : label}
+            </Typography>
             <Box sx={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}>
                 {children}
             </Box>

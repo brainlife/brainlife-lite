@@ -266,7 +266,6 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                     <Button
                         size="small"
                         variant="contained"
-                        disableElevation
                         disabled={!isDirty || !isValidJSON || datasetForm.subject === '' || !userCanEdit}
                         loading={updateDatsetIsPending}
                         onClick={handleSave}

@@ -43,7 +43,6 @@ function AddProjectDataButton() {
             <Button
                 variant="contained"
                 size="large"
-                disableElevation
                 startIcon={<Plus size={14} />}
                 endIcon={<ChevronDown size={14} />}
                 onClick={handleOpen}

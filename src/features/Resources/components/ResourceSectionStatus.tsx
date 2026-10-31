@@ -39,7 +39,6 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
                         variant="outlined"
                         size="small"
                         loading={isTesting}
-                        disableElevation
                         disabled={isTesting}
                         startIcon={<Radar size={16} />}
                         onClick={() => testResource()}

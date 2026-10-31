@@ -1,4 +1,4 @@
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Divider, Stack, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 
 function EditFormSection({
@@ -6,62 +6,27 @@ function EditFormSection({
     description,
     spacing = 2,
     children,
+    showDivider = true,
 }: {
-    title: string;
-    description: string;
+    title: string | ReactNode;
+    description: string | ReactNode;
     spacing?: number;
     children: ReactNode;
+    showDivider?: boolean;
 }) {
     return (
-        <Box
-            sx={{
-                overflow: 'hidden',
-                border: '1px solid',
-                borderColor: '#e3e8ef',
-                borderRadius: 2,
-                bgcolor: 'background.paper',
-                boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
-            }}
-        >
-            <Box
-                sx={{
-                    px: 4,
-                    py: 1.5,
-                    borderBottom: '1px solid',
-                    borderColor: '#eef1f6',
-                    bgcolor: '#fafbfd',
-                }}
-            >
-                <Typography
-                    variant="subtitle2"
-                    sx={{
-                        fontSize: '1.2rem',
-                        fontWeight: 500,
-                        letterSpacing: '0.02em',
-                        textTransform: 'none',
-                        color: '#1d2d42',
-                        lineHeight: 1.25,
-                    }}
-                >
+        <Box>
+            <Box>
+                <Typography color="primary" lineHeight="normal" variant="body1">
                     {title}
                 </Typography>
-                <Typography
-                    variant="body2"
-                    sx={{
-                        mt: 0.25,
-                        color: '#6b7a90',
-                        fontSize: '0.8rem',
-                        lineHeight: 1.45,
-                        maxWidth: '78ch',
-                    }}
-                >
+                <Typography lineHeight="normal" variant="caption" color="text.secondary">
                     {description}
                 </Typography>
             </Box>
-            <Box sx={{ px: 4, py: 1.5 }}>
-                <Stack spacing={spacing} sx={{ maxWidth: { xs: '100%', xl: 900 } }}>
-                    {children}
-                </Stack>
+            {showDivider && <Divider sx={{ my: 1 }} />}
+            <Box sx={{ mt: !showDivider ? 1 : 0 }}>
+                <Stack spacing={spacing}>{children}</Stack>
             </Box>
         </Box>
     );
