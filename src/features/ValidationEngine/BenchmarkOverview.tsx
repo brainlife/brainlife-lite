@@ -20,6 +20,7 @@ import { metricLabel, metricTabsSx, rankedBatches, scoreValue } from './enginePr
 import RankingChart from './RankingChart';
 import ConsistencyExplorer from './ConsistencyExplorer';
 import BenchmarkHistory from './BenchmarkHistory';
+import ScoreDistributions from './ScoreDistributions';
 
 const descriptions: Record<string, string> = {
     dice: 'Segmentation overlap',
@@ -184,9 +185,12 @@ export default function BenchmarkOverview({
                         value={view}
                         onChange={(_, v) => setView(v)}
                         aria-label="Ranking view"
+                        variant="scrollable"
+                        scrollButtons="auto"
                         sx={{ ...metricTabsSx, mb: 1.5 }}
                     >
                         <Tab label="Rankings" value="ranking" />
+                        <Tab label="Distributions" value="distribution" disabled={!comparisonKey} />
                         <Tab label="Progress over time" value="history" disabled={!comparisonKey} />
                     </Tabs>
                     {view === 'ranking' ? (
@@ -200,6 +204,15 @@ export default function BenchmarkOverview({
                             onSelect={select}
                             onOpen={onOpen}
                             rank={rank}
+                        />
+                    ) : view === 'distribution' ? (
+                        <ScoreDistributions
+                            rows={eligible}
+                            selected={selected}
+                            comparisonKey={comparisonKey}
+                            group={group}
+                            metric={metric}
+                            onOpen={onOpen}
                         />
                     ) : (
                         <BenchmarkHistory

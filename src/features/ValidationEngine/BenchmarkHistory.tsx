@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, LinearProgress, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { useAuth } from '@/contexts/AuthContext';
 import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine';
 import { metricDirection, metricLabel } from './enginePresentation';
 import { bestScoreHistory } from './historySeries';
+import { historyTimeAxis } from './historyTimeAxis';
 
 export default function BenchmarkHistory({
     comparisonKey,
@@ -22,6 +23,7 @@ export default function BenchmarkHistory({
 }) {
     const { auth } = useAuth();
     const cache = useQueryClient();
+    const compact = useMediaQuery(useTheme().breakpoints.down('sm'));
     const [pageBudget, setPageBudget] = useState(25);
     const key = ['validation-engine', 'history', auth.payload.sub, comparisonKey];
     const history = useInfiniteQuery({
@@ -47,6 +49,10 @@ export default function BenchmarkHistory({
     );
     const complete = !!pages.length && !history.hasNextPage && !history.isFetching && !history.isError && validScope;
     const points = complete ? bestScoreHistory(rows, group, metric, search) : [];
+    const timeAxis = historyTimeAxis(
+        points.map((point) => point.date),
+        compact
+    );
     const refresh = () => {
         setPageBudget(25);
         void cache.resetQueries({ queryKey: key, exact: true });
@@ -103,19 +109,19 @@ export default function BenchmarkHistory({
                     )}
                     <LineChart
                         height={290}
-                        margin={{ left: 0, right: 32, top: 20, bottom: 5 }}
+                        margin={{ left: 25, right: 60, top: 20, bottom: 5 }}
                         xAxis={[
                             {
                                 scaleType: 'time',
                                 data: points.map((p) => p.date),
-                                tickNumber: 3,
+                                min: timeAxis.min,
+                                max: timeAxis.max,
+                                domainLimit: 'strict',
+                                tickInterval: timeAxis.ticks,
+                                tickLabelInterval: () => true,
                                 valueFormatter: (date: Date, context) =>
                                     context.location === 'tick'
-                                        ? date.toLocaleDateString('en-US', {
-                                              month: 'short',
-                                              day: 'numeric',
-                                              timeZone: 'UTC',
-                                          })
+                                        ? timeAxis.formatTick(date)
                                         : date.toISOString().replace('T', ' ').replace('.000Z', ' UTC'),
                                 tickLabelStyle: { fontSize: 10 },
                             },

@@ -579,6 +579,7 @@ export default function ValidationEnginePage() {
                                     await engineApi.setLeaderboardVisibility(id, hidden);
                                     await cache.invalidateQueries({ queryKey: ['validation-engine', 'leaderboard'] });
                                     await cache.resetQueries({ queryKey: ['validation-engine', 'history'] });
+                                    await cache.resetQueries({ queryKey: ['validation-engine', 'distributions'] });
                                 }}
                                 batches={leaderboard.data || []}
                                 loading={leaderboard.isLoading}

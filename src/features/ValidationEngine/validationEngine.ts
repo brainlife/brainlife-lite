@@ -208,6 +208,27 @@ export const engineApi = {
             throw new Error('Comparable history is unavailable.');
         return data;
     },
+    distributions: async (comparisonKey: string, batchIds: string[], signal?: AbortSignal) => {
+        const { data } = await api.get<BenchmarkDistributions>(`${endpoint()}/leaderboard/distributions`, {
+            params: { comparisonKey, batchIds: batchIds.join(',') },
+            signal,
+        });
+        if (
+            !data ||
+            data.comparisonKey !== comparisonKey ||
+            !Array.isArray(data.rows) ||
+            data.rows.some(
+                (row) =>
+                    !batchIds.includes(row.batchId) ||
+                    !Array.isArray(row.cases) ||
+                    !Number.isInteger(row.expectedCaseCount) ||
+                    row.expectedCaseCount < 0 ||
+                    row.cases.some((item) => typeof item.caseId !== 'string' || !item.metrics)
+            )
+        )
+            throw new Error('Per-image scores are unavailable.');
+        return data;
+    },
     setLeaderboardVisibility: async (id: string, hidden: boolean) =>
         api.post(`${endpoint()}/batches/${id}/leaderboard-visibility`, { hidden }),
     completeUpload: async (id: string) => api.post(`${endpoint()}/submissions/${id}/complete-upload`),
@@ -247,6 +268,11 @@ export const engineApi = {
 };
 
 export type MetricGroup = 'raw' | 'target_informed_neighbor_corrected';
+export type CaseScore = { caseId: string; metrics: Partial<Record<MetricGroup, Record<string, number | null>>> };
+export type BenchmarkDistributions = {
+    comparisonKey: string;
+    rows: { batchId: string; expectedCaseCount: number; cases: CaseScore[] }[];
+};
 export type MetricSummary = { mean: number | null; std: number | null; n: number };
 export type Batch = {
     leaderboardHidden?: boolean;
