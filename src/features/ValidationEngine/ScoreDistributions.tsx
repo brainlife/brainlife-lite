@@ -166,10 +166,10 @@ export default function ScoreDistributions({
                             aria-label={`${label} distributions across images by team`}
                             style={{ display: 'block', overflow: 'visible' }}
                         >
-                            <title>
+                            <desc>
                                 {label} by team: mean diamonds, median lines, middle 50%, Tukey whiskers, and individual
                                 image scores
-                            </title>
+                            </desc>
                             <text
                                 x={12}
                                 y={(top + bottom) / 2}
