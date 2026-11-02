@@ -193,6 +193,21 @@ export const engineApi = {
     leaderboard: async (includeHidden = false) =>
         (await api.get<Batch[]>(`${endpoint()}/leaderboard`, { params: includeHidden ? { includeHidden: true } : {} }))
             .data,
+    history: async (comparisonKey: string, cursor?: string, signal?: AbortSignal) => {
+        const { data } = await api.get<BenchmarkHistoryPage>(`${endpoint()}/leaderboard/history`, {
+            params: { comparisonKey, limit: 200, ...(cursor ? { cursor } : {}) },
+            signal,
+        });
+        if (
+            !data ||
+            !Array.isArray(data.rows) ||
+            !data.scope?.id ||
+            typeof data.hasMore !== 'boolean' ||
+            (data.hasMore && (!data.nextCursor || data.nextCursor === cursor))
+        )
+            throw new Error('Comparable history is unavailable.');
+        return data;
+    },
     setLeaderboardVisibility: async (id: string, hidden: boolean) =>
         api.post(`${endpoint()}/batches/${id}/leaderboard-visibility`, { hidden }),
     completeUpload: async (id: string) => api.post(`${endpoint()}/submissions/${id}/complete-upload`),
@@ -275,3 +290,20 @@ export function formatSummary(value?: MetricSummary) {
 }
 
 export type SubjectMapping = { revision?: string; subjects: { alias: string; subject: string }[] };
+
+export type BenchmarkHistoryPage = {
+    rows: (Batch & { teamId: string })[];
+    scope: {
+        id: string;
+        challengeRevision: string;
+        evaluationCommit: string;
+        aggregationCommit: string;
+        aggregationAppId: string;
+        aggregationDatatypeId: string;
+    };
+    comparisonKey: string;
+    asOf: string;
+    hasMore: boolean;
+    nextCursor: string | null;
+    limit: number;
+};

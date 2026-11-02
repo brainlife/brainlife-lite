@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
     Alert,
@@ -22,6 +22,7 @@ import {
     TableBody,
     TableCell,
     TableHead,
+    TablePagination,
     TableRow,
     TextField,
     Tooltip,
@@ -40,6 +41,9 @@ import {
     scoreValue,
 } from './enginePresentation';
 import MetricResults from './MetricResults';
+import BenchmarkOverview from './BenchmarkOverview';
+import ScoringModeHelp from './ScoringModeHelp';
+import { LEADERBOARD_LIMIT } from './dashboardData';
 
 export default function EngineLeaderboard({
     batches,
@@ -61,6 +65,9 @@ export default function EngineLeaderboard({
     const [sort, setSort] = useState('dice');
     const [search, setSearch] = useState('');
     const [details, setDetails] = useState<string>();
+    const [historyDetails, setHistoryDetails] = useState<Batch>();
+    const [tablePage, setTablePage] = useState(0);
+    const [tableSize, setTableSize] = useState(20);
     const [detailsOpen, setDetailsOpen] = useState(false);
     const [showHidden, setShowHidden] = useState(false);
     const [confirmHide, setConfirmHide] = useState(false);
@@ -81,10 +88,16 @@ export default function EngineLeaderboard({
         ...new Set([...METRICS, ...batches.flatMap((batch) => Object.keys(batch.summary?.[group] || {}))]),
     ].filter((key) => metricDirection(key));
     const columns = [sort, ...['dice', 'accuracy', 'precision'].filter((key) => key !== sort)].slice(0, 3);
-    const opened = batches.find((batch) => batch.id === details);
+    const opened =
+        batches.find((batch) => batch.id === details) || (historyDetails?.id === details ? historyDetails : undefined);
+    const currentTablePage = Math.min(tablePage, Math.max(0, Math.ceil(shown.length / tableSize) - 1));
+    useEffect(() => {
+        setTablePage(0);
+    }, [group, sort, search, selectedSet]);
     const rank = (batch: Batch) => batchRank(batch, sameSet, group, sort);
     const open = (batch: Batch) => {
         setDetails(batch.id);
+        setHistoryDetails(batch);
         setDetailsOpen(true);
         setVisibilityError(undefined);
     };
@@ -109,7 +122,7 @@ export default function EngineLeaderboard({
                 justifyContent="space-between"
                 gap={2}
                 alignItems={{ sm: 'center' }}
-                mb={2.5}
+                mb={2}
             >
                 <Box>
                     <Stack direction="row" alignItems="center" gap={1.25}>
@@ -120,23 +133,27 @@ export default function EngineLeaderboard({
                             <Skeleton width={48} />
                         ) : !error ? (
                             <Typography variant="caption" color="text.secondary">
-                                {visible.length} {visible.length === 1 ? 'team' : 'teams'}
+                                {shown.filter((row) => !row.leaderboardHidden).length}{' '}
+                                {shown.filter((row) => !row.leaderboardHidden).length === 1 ? 'team' : 'teams'}
                             </Typography>
                         ) : null}
                     </Stack>
                     <Typography variant="body2" color="text.secondary" mt={0.5}>
-                        Each team’s latest complete submission.
+                        Latest complete submission per team.
                     </Typography>
                 </Box>
-                <Tabs
-                    value={group}
-                    onChange={(_, value) => setGroup(value)}
-                    aria-label="Metric results"
-                    sx={metricTabsSx}
-                >
-                    <Tab label="Raw" value="raw" />
-                    <Tab label="Neighbor-corrected" value="target_informed_neighbor_corrected" />
-                </Tabs>
+                <Stack direction="row" gap={0.5} alignItems="center" flexWrap="wrap">
+                    <Tabs
+                        value={group}
+                        onChange={(_, value) => setGroup(value)}
+                        aria-label="Metric results"
+                        sx={metricTabsSx}
+                    >
+                        <Tab label="Raw" value="raw" />
+                        <Tab label="Neighbor-corrected" value="target_informed_neighbor_corrected" />
+                    </Tabs>
+                    <ScoringModeHelp compact />
+                </Stack>
             </Stack>
             <Stack direction={{ xs: 'column', sm: 'row' }} gap={1} mb={1.5} sx={engineFilterSx}>
                 <TextField
@@ -234,6 +251,28 @@ export default function EngineLeaderboard({
                     These results have unspecified comparison conditions and are not ranked.
                 </Alert>
             )}
+            {batches.length >= LEADERBOARD_LIMIT && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                    Showing the API’s first 1,000 results. Counts and ranks describe this returned set.
+                </Alert>
+            )}
+            <BenchmarkOverview
+                key={selectedSet || 'unspecified'}
+                scopeRows={sameSet}
+                comparisonKey={selectedSet || ''}
+                search={search}
+                onMetricChange={setSort}
+                rank={rank}
+                rows={shown}
+                group={group}
+                metric={sort}
+                loading={loading}
+                unavailable={!!error && !batches.length}
+                onOpen={open}
+            />
+            <Typography component="h3" fontSize=".9rem" fontWeight={650} mb={1.25}>
+                Leaderboard results
+            </Typography>
             {loading ? (
                 <Box role="status" aria-label="Loading leaderboard">
                     {[0, 1, 2].map((i) => (
@@ -276,7 +315,7 @@ export default function EngineLeaderboard({
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {shown.map((batch) => (
+                        {shown.slice(currentTablePage * tableSize, (currentTablePage + 1) * tableSize).map((batch) => (
                             <TableRow key={batch.id} hover selected={detailsOpen && details === batch.id}>
                                 <TableCell
                                     sx={{
@@ -374,6 +413,15 @@ export default function EngineLeaderboard({
                                                         ± {formatMetric(batch.summary?.[group]?.[key]?.std)}
                                                     </Typography>
                                                 )}
+                                                {i === 0 && (
+                                                    <Typography
+                                                        component="span"
+                                                        variant="caption"
+                                                        color="text.secondary"
+                                                    >
+                                                        n={batch.summary?.[group]?.[key]?.n ?? '—'} images
+                                                    </Typography>
+                                                )}
                                             </Box>
                                         </Tooltip>
                                     </TableCell>
@@ -391,6 +439,22 @@ export default function EngineLeaderboard({
                         ))}
                     </TableBody>
                 </Table>
+            )}
+            {shown.length > 20 && !loading && (
+                <TablePagination
+                    component="div"
+                    count={shown.length}
+                    page={currentTablePage}
+                    rowsPerPage={tableSize}
+                    rowsPerPageOptions={[20, 50, 100]}
+                    onPageChange={(_, v) => setTablePage(v)}
+                    onRowsPerPageChange={(e) => {
+                        setTableSize(Number(e.target.value));
+                        setTablePage(0);
+                    }}
+                    labelRowsPerPage="Teams"
+                    sx={{ '& .MuiTablePagination-toolbar': { flexWrap: 'wrap' } }}
+                />
             )}
             {!shown.length && !loading && !error && (
                 <Box sx={{ py: 6, textAlign: 'center' }}>
@@ -444,7 +508,9 @@ export default function EngineLeaderboard({
                 >
                     <Box minWidth={0}>
                         <Typography variant="overline" color="text.secondary" fontSize=".65rem" letterSpacing=".12em">
-                            Submission results
+                            {opened && !batches.some((row) => row.id === opened.id)
+                                ? 'Historical submission results'
+                                : 'Submission results'}
                         </Typography>
                         <Typography
                             id="team-scores-title"
@@ -475,8 +541,30 @@ export default function EngineLeaderboard({
                     >
                         {opened?.description || 'No method description provided.'}
                     </Typography>
+                    {opened && (
+                        <Box sx={{ mb: 2, pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                                Submitted {new Date(opened.createdAt).toLocaleString()}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                                Completed{' '}
+                                {opened.completedAt ? new Date(opened.completedAt).toLocaleString() : 'Not recorded'}
+                            </Typography>
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                display="block"
+                                sx={{ overflowWrap: 'anywhere' }}
+                            >
+                                Comparison set: {opened.comparisonKey || 'Unspecified'}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                                Rankings use the current configured benchmark and workflow versions.
+                            </Typography>
+                        </Box>
+                    )}
                     {opened && <MetricResults key={`${opened.id}-${group}`} batch={opened} initialGroup={group} />}
-                    {isAdmin && opened && onVisibilityChange && (
+                    {isAdmin && opened && batches.some((row) => row.id === opened.id) && onVisibilityChange && (
                         <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
                             {opened.leaderboardHidden && (
                                 <Alert severity="info" sx={{ mb: 1 }}>

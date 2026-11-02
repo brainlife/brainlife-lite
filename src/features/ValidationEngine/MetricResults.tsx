@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Box, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, Stack, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { Batch, formatMetric, METRICS, MetricGroup } from './validationEngine';
+import ScoringModeHelp from './ScoringModeHelp';
 import {
     engineTableSx,
     metricDirection,
@@ -16,19 +17,22 @@ export default function MetricResults({ batch, initialGroup = 'raw' }: { batch: 
     const keys = [...new Set([...METRICS, ...Object.keys(scores)])];
     return (
         <Box>
-            <Tabs
-                value={group}
-                onChange={(_, value) => setGroup(value)}
-                aria-label="Result detail metrics"
-                sx={metricTabsSx}
-            >
-                <Tab label="Raw" value="raw" />
-                <Tab label="Neighbor-corrected" value="target_informed_neighbor_corrected" />
-            </Tabs>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1}>
+                <Tabs
+                    value={group}
+                    onChange={(_, value) => setGroup(value)}
+                    aria-label="Result detail metrics"
+                    sx={metricTabsSx}
+                >
+                    <Tab label="Raw" value="raw" />
+                    <Tab label="Neighbor-corrected" value="target_informed_neighbor_corrected" />
+                </Tabs>
+                <ScoringModeHelp compact />
+            </Stack>
             <Typography variant="body2" color="text.secondary" sx={{ my: 2, fontSize: '.8rem' }}>
                 {group === 'raw'
                     ? 'Direct comparison with the undisclosed reference masks.'
-                    : 'Target-informed neighbor-corrected results.'}{' '}
+                    : 'Local neighbor tolerance uses the reference during scoring, rather than improving the submitted prediction.'}{' '}
                 Each image has equal weight. ± is the standard deviation across images, not a confidence interval.
             </Typography>
             <Table size="small" aria-label="All evaluation metrics" sx={engineTableSx}>

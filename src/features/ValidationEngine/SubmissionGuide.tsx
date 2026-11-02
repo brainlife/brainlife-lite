@@ -36,9 +36,9 @@ export function SubmissionInstructions({ aliases }: { aliases: string[] }) {
             </Typography>
             <Typography component="h3">Input data</Typography>
             <Typography>
-                Download the microscopy images from “Get started with the benchmark” or from this guide. They are
-                organized by anonymous subject. The reference segmentation masks are undisclosed and used only for
-                evaluation. Each file follows this naming convention:
+                Download the microscopy images from this page or from this guide. They are organized by anonymous
+                subject. The reference segmentation masks are undisclosed and used only for evaluation. Each file
+                follows this naming convention:
             </Typography>
             <Box component="pre">sub-00001/sub-00001_stain-PV_seg-WM1_desc-input_SPIM.nii.gz</Box>
             <Box component="ul" sx={{ m: 0, pl: 3 }}>

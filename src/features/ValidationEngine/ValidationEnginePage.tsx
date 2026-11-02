@@ -40,6 +40,8 @@ import EvaluationActivity from './EvaluationActivity';
 import EngineLeaderboard from './EngineLeaderboard';
 import EvaluationHistory from './EvaluationHistory';
 import { evaluationStatus } from './enginePresentation';
+import EvaluationOverview from './EvaluationOverview';
+import { ActivityScope, activityRows } from './dashboardData';
 
 type Entry = { key: string; source: Source; file?: File; label?: File; datatype: string };
 export default function ValidationEnginePage() {
@@ -62,6 +64,7 @@ export default function ValidationEnginePage() {
     const [description, setDescription] = useState('');
     const [step, setStep] = useState(0);
     const [instructionsOpen, setInstructionsOpen] = useState(false);
+    const [activityScope, setActivityScope] = useState<ActivityScope>({ period: '30', team: '', day: '' });
     const [view, setView] = useState('leaderboard');
     const [statusFilter, setStatusFilter] = useState('all');
     // Keep the current content mounted throughout the dialog's exit animation.
@@ -278,6 +281,29 @@ export default function ValidationEnginePage() {
         },
         { active: 0, attention: 0, complete: 0 }
     );
+    const exploreActivity = (status: string, day = '') => {
+        setStatusFilter(status);
+        setActivityScope((scope) => ({ ...scope, day }));
+        setView('evaluations');
+        requestAnimationFrame(() => {
+            document.getElementById('evaluations-tab')?.focus();
+            document.getElementById('evaluations-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    };
+    const activityPanel = (
+        <EvaluationOverview
+            batches={allBatches}
+            loading={batches.isLoading}
+            error={batches.error ? engineError(batches.error) : undefined}
+            scope={activityScope}
+            onScope={setActivityScope}
+            onExplore={exploreActivity}
+            uploadErrors={uploadErrors}
+            onRetry={() => {
+                void batches.refetch();
+            }}
+        />
+    );
     return (
         <ThemeProvider theme={engineTheme}>
             <Box
@@ -295,7 +321,7 @@ export default function ValidationEnginePage() {
                     '& .MuiButtonBase-root.Mui-focusVisible': { outline: '2px solid #426b96', outlineOffset: 2 },
                 }}
             >
-                <Stack spacing={{ xs: 2, sm: 3 }}>
+                <Stack spacing={2}>
                     <Stack
                         direction={{ xs: 'column', sm: 'row' }}
                         justifyContent="space-between"
@@ -329,7 +355,7 @@ export default function ValidationEnginePage() {
                                     Validation Engine
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary" mt={0.5}>
-                                    Submit predictions, follow evaluations, and compare results.
+                                    Benchmark axonal segmentation against undisclosed reference masks.
                                 </Typography>
                             </Box>
                         </Stack>
@@ -363,16 +389,21 @@ export default function ValidationEnginePage() {
                             alignItems={{ xs: 'flex-start', sm: 'center' }}
                             justifyContent="space-between"
                             gap={1}
-                            mb={2}
+                            mb={0}
                         >
                             <Box>
                                 <Typography component="h2" fontSize="1rem" fontWeight={700}>
-                                    Get started with the benchmark
+                                    Axonal segmentation benchmark
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
-                                    Axonal segmentation · Microscopy images
+                                    Microscopy images · Predicted NIfTI masks
                                 </Typography>
                             </Box>
+                            <Box sx={{ maxWidth: { sm: 520 } }}>
+                                <InputImagesDownload compact />
+                            </Box>
+                        </Stack>
+                        <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap" sx={{ mt: 1, mb: 2 }}>
                             <Button
                                 size="small"
                                 startIcon={<BookOpen size={15} />}
@@ -383,6 +414,7 @@ export default function ValidationEnginePage() {
                                 Read submission guide
                             </Button>
                         </Stack>
+
                         <Box
                             component="ol"
                             aria-label="Getting started"
@@ -398,17 +430,18 @@ export default function ValidationEnginePage() {
                             {[
                                 {
                                     title: 'Download the images',
-                                    description: 'Get the benchmark below. Unzip it and keep the subject folders.',
+                                    description:
+                                        'Download the benchmark images. Unzip them and keep the subject folders.',
                                 },
                                 {
                                     title: 'Run your method',
                                     description:
-                                        'Segment every image on your own system. Save each prediction as .nii.gz.',
+                                        'Segment every image locally. Keep its size and alignment; save one .nii.gz mask per image.',
                                 },
                                 {
                                     title: 'Submit your predictions',
                                     description:
-                                        'Choose New submission to upload your masks and follow the evaluation.',
+                                        'Replace desc-input with desc-pred in each filename. Choose New submission to upload and track your masks.',
                                 },
                             ].map((step, index) => (
                                 <Box
@@ -447,9 +480,6 @@ export default function ValidationEnginePage() {
                                     </Box>
                                 </Box>
                             ))}
-                        </Box>
-                        <Box sx={{ mt: 2.5 }}>
-                            <InputImagesDownload compact />
                         </Box>
                     </Box>
                     {config.isLoading && <LinearProgress />}
@@ -548,6 +578,7 @@ export default function ValidationEnginePage() {
                                 onVisibilityChange={async (id, hidden) => {
                                     await engineApi.setLeaderboardVisibility(id, hidden);
                                     await cache.invalidateQueries({ queryKey: ['validation-engine', 'leaderboard'] });
+                                    await cache.resetQueries({ queryKey: ['validation-engine', 'history'] });
                                 }}
                                 batches={leaderboard.data || []}
                                 loading={leaderboard.isLoading}
@@ -563,10 +594,31 @@ export default function ValidationEnginePage() {
                             aria-labelledby="evaluations-tab"
                             hidden={view !== 'evaluations'}
                         >
+                            <Box sx={{ mb: 3, pb: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
+                                {activityPanel}
+                            </Box>
+                            <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" mb={2}>
+                                <Typography variant="caption" color="text.secondary">
+                                    Your submissions ·{' '}
+                                    {activityScope.period === 'all'
+                                        ? 'Loaded history'
+                                        : `Last ${activityScope.period} days`}{' '}
+                                    · {activityScope.team || 'All your teams'}
+                                    {activityScope.day ? ` · ${activityScope.day} UTC` : ''}
+                                </Typography>
+                                {activityScope.day && (
+                                    <Button
+                                        size="small"
+                                        onClick={() => setActivityScope((scope) => ({ ...scope, day: '' }))}
+                                    >
+                                        Clear day filter
+                                    </Button>
+                                )}
+                            </Stack>
                             <EvaluationHistory
                                 filter={statusFilter}
                                 onFilterChange={setStatusFilter}
-                                batches={allBatches}
+                                batches={activityRows(allBatches, activityScope)}
                                 loading={batches.isLoading}
                                 onRetry={() => {
                                     void batches.refetch();
