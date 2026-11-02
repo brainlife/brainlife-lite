@@ -722,7 +722,7 @@ export default function ValidationEnginePage() {
                                                 required
                                                 inputProps={{ maxLength: 80 }}
                                                 onChange={(event) => setTeam(event.target.value)}
-                                                helperText="Your team name appears on the leaderboard and your public project."
+                                                helperText="Your team name appears on the leaderboard and your private team project."
                                             />
                                             <TextField
                                                 label="Description"
@@ -1007,11 +1007,12 @@ export default function ValidationEnginePage() {
                                                         onChange={(event) => setConfirmed(event.target.checked)}
                                                     />
                                                 }
-                                                label="I used the assigned anonymous subject labels and kept the original image size, spacing, and alignment. I understand my uploaded files, description, and scores will be public."
+                                                label="I used the assigned anonymous subject labels and kept the original image size, spacing, and alignment. I understand my description and summary scores will be shared on the leaderboard."
                                             />
                                             <Typography variant="body2" color="text.secondary">
-                                                We’ll save your uploads and scores in your team’s public project. Ground
-                                                truth and evaluation processing stay in a separate private project.
+                                                We’ll save your uploads and result files in a private team project where
+                                                you’re an administrator. Reference masks and evaluation processing stay
+                                                in a separate restricted project.
                                             </Typography>
                                         </Stack>
                                     )}

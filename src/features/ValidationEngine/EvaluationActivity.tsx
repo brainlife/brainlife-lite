@@ -440,7 +440,7 @@ export default function EvaluationActivity({
                                     ml: 'auto',
                                 }}
                             >
-                                Public project <ArrowUpRight size={14} />
+                                Team project <ArrowUpRight size={14} />
                             </Link>
                         )}
                     </Stack>

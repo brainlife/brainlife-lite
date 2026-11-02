@@ -40,7 +40,7 @@ export default function EngineTeams() {
             <Typography variant="h6">Team membership requests</Typography>
             <Typography color="text.secondary">
                 Approve membership only after confirming that the user belongs to the team. Approved users can submit
-                evaluations for that team and become administrators of its public project.
+                evaluations for that team and become administrators of its private team project.
             </Typography>
             {(requests.error || review.error) && (
                 <Alert severity="error">{engineError(requests.error || review.error)}</Alert>

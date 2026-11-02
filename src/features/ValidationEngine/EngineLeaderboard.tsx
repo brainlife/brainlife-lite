@@ -596,7 +596,7 @@ export default function EngineLeaderboard({
                             to={`/projects/${opened.projectId}/data`}
                             endIcon={<ArrowUpRight size={16} />}
                         >
-                            Open public results
+                            Open team project
                         </Button>
                     </Box>
                 )}
