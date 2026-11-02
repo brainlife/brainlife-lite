@@ -90,32 +90,21 @@ export default function ConsistencyExplorer({
 
     return (
         <Box component="section" aria-label="Consistency explorer" sx={{ minWidth: 0 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1} flexWrap="wrap">
+            <Stack sx={{ minHeight: 64 }}>
                 <Box>
-                    <Typography component="h3" fontSize=".9rem" fontWeight={650}>
+                    <Typography
+                        component="h3"
+                        fontSize=".95rem"
+                        fontWeight={650}
+                        sx={{ minHeight: 38, display: 'flex', alignItems: 'center' }}
+                    >
                         {distribution ? 'Where teams stand' : 'Performance vs. consistency'}
                     </Typography>
                     <Typography variant="caption" color="text.secondary" display="block">
                         {label} · {group === 'raw' ? 'Raw' : 'Neighbor-corrected'}
                     </Typography>
                 </Box>
-                {distributionAvailable && (
-                    <ToggleButtonGroup
-                        exclusive
-                        size="small"
-                        value={distribution ? 'distribution' : 'scatter'}
-                        aria-label="Consistency visualization"
-                        onChange={(_, value: 'scatter' | 'distribution' | null) => value && setView(value)}
-                        sx={{
-                            '& .MuiToggleButton-root': { py: 0.4, px: 1, fontSize: '.71rem', textTransform: 'none' },
-                        }}
-                    >
-                        <ToggleButton value="scatter">Consistency</ToggleButton>
-                        <ToggleButton value="distribution">Field distribution</ToggleButton>
-                    </ToggleButtonGroup>
-                )}
             </Stack>
-
             {loading ? (
                 <Skeleton height={260} />
             ) : unavailable || !(distribution ? points.length : plotted.length) ? (
@@ -210,8 +199,8 @@ export default function ConsistencyExplorer({
             ) : (
                 <>
                     <ScatterChart
-                        height={255}
-                        margin={{ top: 15, right: 20, bottom: 4, left: 0 }}
+                        height={275}
+                        margin={{ top: 24, right: 20, bottom: 0, left: 0 }}
                         xAxis={[
                             {
                                 min: 0,
@@ -263,8 +252,8 @@ export default function ConsistencyExplorer({
                         sx={{ '& .MuiScatter-marker': { cursor: 'pointer' } }}
                     />
                     <Typography variant="caption" color="text.secondary" display="block">
-                        Better averages are to the {axisDirection}; more consistent scores are lower down. Low variation
-                        alone does not mean accurate predictions. Select a point to compare a team.
+                        Better averages: {axisDirection}. Lower points vary less, but are not necessarily more accurate.
+                        Select a point to pin a team.
                     </Typography>
                     {samePositions > 0 && (
                         <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
@@ -279,7 +268,21 @@ export default function ConsistencyExplorer({
                     )}
                 </>
             )}
-
+            {distributionAvailable && (
+                <ToggleButtonGroup
+                    exclusive
+                    size="small"
+                    value={distribution ? 'distribution' : 'scatter'}
+                    aria-label="Consistency visualization"
+                    onChange={(_, value: 'scatter' | 'distribution' | null) => value && setView(value)}
+                    sx={{
+                        '& .MuiToggleButton-root': { py: 0.4, px: 1, fontSize: '.71rem', textTransform: 'none' },
+                    }}
+                >
+                    <ToggleButton value="scatter">Consistency</ToggleButton>
+                    <ToggleButton value="distribution">Field distribution</ToggleButton>
+                </ToggleButtonGroup>
+            )}
             {!loading && !unavailable && selected.length > 0 && (
                 <Stack direction="row" flexWrap="wrap" gap={0.5} mt={1} aria-label="Selected consistency teams">
                     {selected.slice(0, 5).map((point) => (

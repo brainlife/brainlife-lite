@@ -1,4 +1,4 @@
-import { CaseScore, MetricGroup } from './validationEngine';
+import { CaseScore, MetricGroup, MetricSummary } from './validationEngine';
 
 // Linear interpolation at (n - 1) * p (R type 7), using each image once.
 function quantile(sorted: number[], p: number) {
@@ -28,6 +28,7 @@ export function imageDistribution(cases: CaseScore[], group: MetricGroup, metric
     return {
         points,
         n: points.length,
+        mean: points.reduce((sum, point) => sum + point.value, 0) / points.length,
         q1,
         median,
         q3,
@@ -35,4 +36,28 @@ export function imageDistribution(cases: CaseScore[], group: MetricGroup, metric
         upper,
         outliers: points.filter((p) => p.value < lower || p.value > upper),
     };
+}
+
+// Match the precision displayed in the leaderboard, but only for equal case counts.
+export function distributionMatchesSummary(data: { mean: number; n: number }, summary: MetricSummary | undefined) {
+    return (
+        !!summary &&
+        summary.n === data.n &&
+        typeof summary.mean === 'number' &&
+        Number.isFinite(summary.mean) &&
+        data.mean.toFixed(4) === summary.mean.toFixed(4)
+    );
+}
+
+// Resolve shared anonymous identities only through the API's declared comparison-set manifest.
+// Unmapped scores keep submission-local labels and must not imply a cross-team match.
+export function distributionCaseLabels(cases: CaseScore[], benchmarkCases?: { id: string; label: string }[]) {
+    const sharedLabels = new Map((benchmarkCases || []).map((item) => [item.id, item.label]));
+    return new Map(
+        cases.map((item, index) => {
+            const shared = item.benchmarkCaseId ? sharedLabels.get(item.benchmarkCaseId) : undefined;
+            const localNumber = /^case-(\d+)$/.exec(item.caseId)?.[1] || String(index + 1).padStart(3, '0');
+            return [item.caseId, { label: shared || `Submission image ${localNumber}`, shared: !!shared }];
+        })
+    );
 }

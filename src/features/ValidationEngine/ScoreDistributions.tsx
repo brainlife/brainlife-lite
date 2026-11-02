@@ -5,7 +5,12 @@ import {
     Box,
     Button,
     Checkbox,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
     FormControlLabel,
+    IconButton,
     Pagination,
     Skeleton,
     Stack,
@@ -13,10 +18,12 @@ import {
     Typography,
     useMediaQuery,
 } from '@mui/material';
+import PushPinIcon from '@mui/icons-material/PushPin';
+import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import { useAuth } from '@/contexts/AuthContext';
 import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine';
 import { metricLabel } from './enginePresentation';
-import { imageDistribution } from './distributionData';
+import { distributionCaseLabels, distributionMatchesSummary, imageDistribution } from './distributionData';
 
 export default function ScoreDistributions({
     rows,
@@ -25,6 +32,7 @@ export default function ScoreDistributions({
     group,
     metric,
     onOpen,
+    onSelect,
 }: {
     rows: Batch[];
     selected: Batch[];
@@ -32,12 +40,14 @@ export default function ScoreDistributions({
     group: MetricGroup;
     metric: string;
     onOpen: (batch: Batch) => void;
+    onSelect: (batch: Batch) => void;
 }) {
     const { auth } = useAuth();
     const narrow = useMediaQuery('(max-width:600px)');
     const [pinnedOnly, setPinnedOnly] = useState(false);
     const [page, setPage] = useState(1);
     const [showData, setShowData] = useState(false);
+    const [showGuide, setShowGuide] = useState(false);
     const source = pinnedOnly && selected.length ? selected : rows;
     const pageSize = narrow ? 3 : 5;
     const pages = Math.max(1, Math.ceil(source.length / pageSize));
@@ -65,17 +75,20 @@ export default function ScoreDistributions({
     }, []);
     const chartRows = visible.map((row) => {
         const entry = query.data?.rows.find((item) => item.batchId === row.id);
+        const data = entry ? imageDistribution(entry.cases, group, metric) : undefined;
         return {
             row,
+            labels: distributionCaseLabels(entry?.cases || [], query.data?.benchmarkCases),
+            matchesSummary: data ? distributionMatchesSummary(data, row.summary?.[group]?.[metric]) : false,
             expected: entry?.expectedCaseCount ?? row.fileCount,
-            data: entry ? imageDistribution(entry.cases, group, metric) : undefined,
+            data,
         };
     });
     const color = group === 'raw' ? '#244c73' : '#18877c';
     const left = 55,
         right = Math.max(left, width - 12),
         top = 24,
-        bottom = 258;
+        bottom = 230;
     const y = (value: number) => bottom - value * (bottom - top);
     const slot = (right - left) / Math.max(visible.length, 1);
     const boxWidth = Math.min(44, slot * 0.4);
@@ -88,23 +101,41 @@ export default function ScoreDistributions({
             minWidth={0}
             sx={(theme) => ({ fontFamily: theme.typography.fontFamily })}
         >
-            <Stack direction="row" gap={1} alignItems="center" justifyContent="space-between" flexWrap="wrap">
-                <Typography component="h3" fontSize=".95rem" fontWeight={650}>
-                    How do scores vary across images?
+            <Box sx={{ minHeight: 64 }}>
+                <Stack
+                    direction="row"
+                    gap={1}
+                    alignItems="center"
+                    justifyContent="space-between"
+                    flexWrap="wrap"
+                    sx={{ minHeight: 38 }}
+                >
+                    <Typography
+                        component="h3"
+                        fontSize=".95rem"
+                        fontWeight={650}
+                        sx={{ minHeight: 38, display: 'flex', alignItems: 'center' }}
+                    >
+                        How do scores vary across images?
+                    </Typography>
+                    {!!selected.length && (
+                        <FormControlLabel
+                            sx={{ mr: 0, my: 0 }}
+                            control={
+                                <Checkbox
+                                    size="small"
+                                    checked={pinnedOnly}
+                                    onChange={(_, value) => setPinnedOnly(value)}
+                                />
+                            }
+                            label={<Typography variant="caption">Pinned teams only</Typography>}
+                        />
+                    )}
+                </Stack>
+                <Typography variant="caption" color="text.secondary" display="block">
+                    {label} · {group === 'raw' ? 'Raw' : 'Neighbor-corrected'} · One dot per image
                 </Typography>
-                {!!selected.length && (
-                    <FormControlLabel
-                        sx={{ mr: 0 }}
-                        control={
-                            <Checkbox size="small" checked={pinnedOnly} onChange={(_, value) => setPinnedOnly(value)} />
-                        }
-                        label={<Typography variant="caption">Pinned teams only</Typography>}
-                    />
-                )}
-            </Stack>
-            <Typography variant="caption" color="text.secondary">
-                {label} · {group === 'raw' ? 'Raw' : 'Neighbor-corrected'} · One dot per image
-            </Typography>
+            </Box>
             {!source.length ? (
                 <Typography variant="body2" color="text.secondary" py={4}>
                     No eligible teams match these filters.
@@ -119,8 +150,8 @@ export default function ScoreDistributions({
                         </Button>
                     }
                 >
-                    Per-image scores are unavailable. This view requires the warehouse distributions API. Rankings and
-                    history remain available.
+                    Per-image scores are unavailable. This view requires the warehouse distributions API. The
+                    leaderboard and history remain available.
                 </Alert>
             ) : query.isPending ? (
                 <Skeleton variant="rectangular" height={300} sx={{ my: 2 }} />
@@ -129,14 +160,15 @@ export default function ScoreDistributions({
                     {width > 0 && (
                         <svg
                             width="100%"
-                            height={324}
-                            viewBox={`0 0 ${width} 324`}
+                            height={275}
+                            viewBox={`0 0 ${width} 275`}
                             role="img"
                             aria-label={`${label} distributions across images by team`}
                             style={{ display: 'block', overflow: 'visible' }}
                         >
                             <title>
-                                {label} by team: median, middle 50%, Tukey whiskers, and individual image scores
+                                {label} by team: mean diamonds, median lines, middle 50%, Tukey whiskers, and individual
+                                image scores
                             </title>
                             <text
                                 x={12}
@@ -156,11 +188,8 @@ export default function ScoreDistributions({
                                     </text>
                                 </g>
                             ))}
-                            {chartRows.map(({ row, expected, data }, index) => {
+                            {chartRows.map(({ row, data, labels, matchesSummary }, index) => {
                                 const x = left + slot * (index + 0.5);
-                                const maxChars = Math.max(5, Math.floor(slot / 7));
-                                const shortName =
-                                    row.team.length > maxChars ? `${row.team.slice(0, maxChars - 1)}…` : row.team;
                                 return (
                                     <g key={row.id}>
                                         {data ? (
@@ -218,7 +247,7 @@ export default function ScoreDistributions({
                                                     return (
                                                         <Tooltip
                                                             key={point.caseId}
-                                                            title={`${row.team} · ${point.caseId.replace('case-', 'Image ')}: ${formatMetric(point.value)}${outlier ? ' · Outlier' : ''}`}
+                                                            title={`${row.team} · ${labels.get(point.caseId)?.label}: ${formatMetric(point.value)}${outlier ? ' · Outlier' : ''}`}
                                                             arrow
                                                         >
                                                             <circle
@@ -234,28 +263,93 @@ export default function ScoreDistributions({
                                                         </Tooltip>
                                                     );
                                                 })}
+                                                <Tooltip
+                                                    title={`${row.team} · Mean of plotted images: ${formatMetric(data.mean)} · n=${data.n}${matchesSummary ? ' · Matches leaderboard at displayed precision' : ' · Differs from leaderboard summary or case count'}`}
+                                                    arrow
+                                                >
+                                                    <path
+                                                        data-testid="distribution-mean"
+                                                        d={`M ${x} ${y(data.mean) - 6} L ${x + 5} ${y(data.mean)} L ${x} ${y(data.mean) + 6} L ${x - 5} ${y(data.mean)} Z`}
+                                                        fill="#fff"
+                                                        stroke={color}
+                                                        strokeWidth={2}
+                                                    />
+                                                </Tooltip>
                                             </>
                                         ) : (
                                             <text x={x} y={150} textAnchor="middle" fontSize={11} fill="#566377">
                                                 No scores
                                             </text>
                                         )}
-                                        <Tooltip title={row.team}>
-                                            <text x={x} y={283} textAnchor="middle" fontSize={11} fill="#334155">
-                                                {shortName}
-                                            </text>
-                                        </Tooltip>
-                                        <text x={x} y={300} textAnchor="middle" fontSize={11} fill="#566377">
-                                            n={data?.n || 0}/{expected}
-                                        </text>
                                     </g>
                                 );
                             })}
-                            <text x={(left + right) / 2} y={321} textAnchor="middle" fontSize={11} fill="#566377">
-                                Team
-                            </text>
                         </svg>
                     )}
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: `repeat(${Math.max(visible.length, 1)}, minmax(0, 1fr))`,
+                            pl: `${left}px`,
+                            pr: '12px',
+                            mt: -4,
+                            position: 'relative',
+                            mb: 1,
+                        }}
+                    >
+                        {chartRows.map(({ row, data, expected }) => {
+                            const pinned = selected.some((item) => item.id === row.id);
+                            const limitReached = !pinned && selected.length >= 5;
+                            return (
+                                <Stack key={row.id} alignItems="center" minWidth={0} px={0.25}>
+                                    <Button
+                                        size="small"
+                                        onClick={() => onOpen(row)}
+                                        aria-label={`Inspect ${row.team} distribution result`}
+                                        sx={{
+                                            minWidth: 0,
+                                            maxWidth: '100%',
+                                            fontSize: '.7rem',
+                                            lineHeight: 1.4,
+                                            textTransform: 'none',
+                                            overflowWrap: 'anywhere',
+                                        }}
+                                    >
+                                        {row.team}
+                                    </Button>
+                                    <Typography variant="caption" color="text.secondary">
+                                        n={data?.n || 0}/{expected}
+                                    </Typography>
+                                    <Tooltip
+                                        title={
+                                            limitReached
+                                                ? 'Unpin a team to compare another (maximum 5)'
+                                                : pinned
+                                                  ? 'Unpin team'
+                                                  : 'Pin team for comparison'
+                                        }
+                                    >
+                                        <span>
+                                            <IconButton
+                                                size="small"
+                                                aria-label={`${pinned ? 'Unpin' : 'Pin'} ${row.team} for comparison`}
+                                                aria-pressed={pinned}
+                                                disabled={limitReached}
+                                                onClick={() => onSelect(row)}
+                                                color={pinned ? 'primary' : 'default'}
+                                            >
+                                                {pinned ? (
+                                                    <PushPinIcon fontSize="small" />
+                                                ) : (
+                                                    <PushPinOutlinedIcon fontSize="small" />
+                                                )}
+                                            </IconButton>
+                                        </span>
+                                    </Tooltip>
+                                </Stack>
+                            );
+                        })}
+                    </Box>
                     <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center" justifyContent="space-between">
                         <Typography variant="caption" color="text.secondary">
                             {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, source.length)} of{' '}
@@ -274,10 +368,32 @@ export default function ScoreDistributions({
                             />
                         )}
                     </Stack>
-                    <Typography variant="caption" color="text.secondary" display="block" mt={1}>
-                        Box = middle 50%; line = median. Whiskers reach the outer scores within 1.5× the box’s range;
-                        hollow dots are outliers. These are not standard deviations. Rankings still use the mean.
-                    </Typography>
+                    <Stack
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        gap={1}
+                        flexWrap="wrap"
+                        mt={1}
+                    >
+                        <Typography variant="caption" color="text.secondary">
+                            ◇ Mean · ━ Median · ● Image
+                        </Typography>
+                        <Button
+                            size="small"
+                            onClick={() => setShowGuide(true)}
+                            aria-haspopup="dialog"
+                            sx={{ px: 0, fontSize: '.72rem' }}
+                        >
+                            How to read this chart
+                        </Button>
+                    </Stack>
+                    {chartRows.some(({ data, matchesSummary }) => data && !matchesSummary) && (
+                        <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+                            Some plotted means or image counts differ from the leaderboard summary. Diamonds describe
+                            only the available per-image scores; the leaderboard retains its saved aggregate.
+                        </Typography>
+                    )}
                     {chartRows.some(({ data, expected }) => !data || data.n < expected || data.n < 4) && (
                         <Typography variant="caption" color="text.secondary" display="block" mt={1}>
                             Only available scores are plotted. Fewer than four scores are shown as dots without a box;
@@ -290,31 +406,35 @@ export default function ScoreDistributions({
                     {showData && (
                         <Box sx={{ mt: 1 }}>
                             <Typography variant="caption" color="text.secondary">
-                                Image numbers are local to each submission, not matched identities across teams.
+                                {query.data?.benchmarkCases?.length
+                                    ? 'Shared Image labels identify the same benchmark image across teams. Labels beginning with “Submission image” are local to that submission and have no verified cross-team match.'
+                                    : 'Submission image numbers are local to each submission, not matched identities across teams.'}
                             </Typography>
-                            {chartRows.map(({ row, data, expected }) => (
+                            {chartRows.map(({ row, data, labels, expected }) => (
                                 <Box key={row.id} sx={{ py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
                                     <Button
                                         size="small"
                                         onClick={() => onOpen(row)}
-                                        aria-label={`Inspect ${row.team} distribution result`}
+                                        aria-label={`Inspect ${row.team} image score details`}
                                     >
                                         {row.team}
                                     </Button>
                                     <Typography variant="caption" display="block">
-                                        {data?.n || 0}/{expected} images · Median {formatMetric(data?.median)}
+                                        {data?.n || 0}/{expected} images · Mean {formatMetric(data?.mean)} · Median{' '}
+                                        {formatMetric(data?.median)}
                                         {data && data.n >= 4
                                             ? ` · Q1 ${formatMetric(data.q1)} · Q3 ${formatMetric(data.q3)}`
                                             : ''}
                                     </Typography>
                                     {!!data && (
                                         <Box
-                                            component="ol"
+                                            component="ul"
                                             aria-label={`${row.team} image scores`}
                                             sx={{
                                                 display: 'grid',
-                                                gridTemplateColumns: 'repeat(auto-fit,minmax(115px,1fr))',
-                                                pl: 3,
+                                                gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))',
+                                                pl: 0,
+                                                listStyle: 'none',
                                                 gap: 0.5,
                                                 my: 1,
                                                 fontSize: '.75rem',
@@ -322,11 +442,8 @@ export default function ScoreDistributions({
                                             }}
                                         >
                                             {data.points.map((point) => (
-                                                <li
-                                                    key={point.caseId}
-                                                    value={Number(point.caseId.replace('case-', '')) || undefined}
-                                                >
-                                                    {formatMetric(point.value)}
+                                                <li key={point.caseId}>
+                                                    {labels.get(point.caseId)?.label}: {formatMetric(point.value)}
                                                 </li>
                                             ))}
                                         </Box>
@@ -337,6 +454,38 @@ export default function ScoreDistributions({
                     )}
                 </>
             )}
+            <Dialog
+                open={showGuide}
+                onClose={() => setShowGuide(false)}
+                maxWidth="sm"
+                fullWidth
+                aria-labelledby="distribution-guide-title"
+            >
+                <DialogTitle id="distribution-guide-title">Reading score distributions</DialogTitle>
+                <DialogContent>
+                    <Stack spacing={1.5}>
+                        <Typography variant="body2">
+                            Each dot is one image’s score. Every image has equal weight. The diamond shows their mean;
+                            the line inside the box shows their median.
+                        </Typography>
+                        <Typography variant="body2">
+                            The box contains the middle 50% of scores. Whiskers reach the outer scores within 1.5 times
+                            that box’s range. Hollow dots mark scores beyond the whiskers.
+                        </Typography>
+                        <Typography variant="body2">
+                            Whiskers show spread, not standard deviation or confidence intervals. The leaderboard ranks
+                            by mean; the diamond matches it when the same image scores are available.
+                        </Typography>
+                        <Typography variant="body2">
+                            Missing scores are omitted, never replaced with zero. With fewer than four scores, only dots
+                            and the mean are shown. Use the pin buttons to compare up to five teams.
+                        </Typography>
+                    </Stack>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setShowGuide(false)}>Close chart guide</Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 }

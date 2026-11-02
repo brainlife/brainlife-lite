@@ -227,6 +227,15 @@ export const engineApi = {
             )
         )
             throw new Error('Per-image scores are unavailable.');
+        if (
+            data.benchmarkCases !== undefined &&
+            (!Array.isArray(data.benchmarkCases) ||
+                data.benchmarkCases.some(
+                    (item) => !item || typeof item.id !== 'string' || typeof item.label !== 'string'
+                ) ||
+                new Set(data.benchmarkCases.map((item) => item.id)).size !== data.benchmarkCases.length)
+        )
+            throw new Error('Comparable image identities are unavailable.');
         return data;
     },
     setLeaderboardVisibility: async (id: string, hidden: boolean) =>
@@ -268,9 +277,14 @@ export const engineApi = {
 };
 
 export type MetricGroup = 'raw' | 'target_informed_neighbor_corrected';
-export type CaseScore = { caseId: string; metrics: Partial<Record<MetricGroup, Record<string, number | null>>> };
+export type CaseScore = {
+    caseId: string;
+    benchmarkCaseId?: string | null;
+    metrics: Partial<Record<MetricGroup, Record<string, number | null>>>;
+};
 export type BenchmarkDistributions = {
     comparisonKey: string;
+    benchmarkCases?: { id: string; label: string }[];
     rows: { batchId: string; expectedCaseCount: number; cases: CaseScore[] }[];
 };
 export type MetricSummary = { mean: number | null; std: number | null; n: number };

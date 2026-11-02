@@ -262,7 +262,6 @@ export default function EngineLeaderboard({
                 comparisonKey={selectedSet || ''}
                 search={search}
                 onMetricChange={setSort}
-                rank={rank}
                 rows={shown}
                 group={group}
                 metric={sort}

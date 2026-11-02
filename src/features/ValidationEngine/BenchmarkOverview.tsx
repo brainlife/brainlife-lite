@@ -17,10 +17,10 @@ import {
 } from '@mui/material';
 import { Batch, formatMetric, METRICS, MetricGroup } from './validationEngine';
 import { metricLabel, metricTabsSx, rankedBatches, scoreValue } from './enginePresentation';
-import RankingChart from './RankingChart';
 import ConsistencyExplorer from './ConsistencyExplorer';
 import BenchmarkHistory from './BenchmarkHistory';
 import ScoreDistributions from './ScoreDistributions';
+import BenchmarkHeatmap from './BenchmarkHeatmap';
 
 const descriptions: Record<string, string> = {
     dice: 'Segmentation overlap',
@@ -37,7 +37,6 @@ export default function BenchmarkOverview({
     unavailable,
     onOpen,
     onMetricChange,
-    rank,
     comparisonKey,
     search,
 }: {
@@ -49,12 +48,11 @@ export default function BenchmarkOverview({
     unavailable: boolean;
     onOpen: (batch: Batch) => void;
     onMetricChange: (metric: string) => void;
-    rank: (batch: Batch) => number | undefined;
     comparisonKey: string;
     search: string;
 }) {
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
-    const [view, setView] = useState('ranking');
+    const [view, setView] = useState('distribution');
     const eligible = rows.filter((row) => row.comparisonKey && !row.leaderboardHidden && row.status === 'complete');
     const selected = scopeRows.filter(
         (row) => !row.leaderboardHidden && row.status === 'complete' && selectedIds.includes(row.id)
@@ -172,40 +170,27 @@ export default function BenchmarkOverview({
                     Dice and recall too.
                 </Typography>
             )}
+            <Tabs
+                value={view}
+                onChange={(_, v) => setView(v)}
+                aria-label="Results view"
+                variant="scrollable"
+                scrollButtons="auto"
+                sx={{ ...metricTabsSx, mb: 1.5 }}
+            >
+                <Tab label="Score distributions" value="distribution" />
+                <Tab label="Progress over time" value="history" disabled={!comparisonKey} />
+            </Tabs>
             <Box
                 sx={{
                     display: 'grid',
-                    gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.3fr) minmax(0,1fr)' },
+                    gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.65fr) minmax(0,1fr)' },
                     gap: 3,
                     mb: 3,
                 }}
             >
                 <Box minWidth={0}>
-                    <Tabs
-                        value={view}
-                        onChange={(_, v) => setView(v)}
-                        aria-label="Ranking view"
-                        variant="scrollable"
-                        scrollButtons="auto"
-                        sx={{ ...metricTabsSx, mb: 1.5 }}
-                    >
-                        <Tab label="Rankings" value="ranking" />
-                        <Tab label="Distributions" value="distribution" disabled={!comparisonKey} />
-                        <Tab label="Progress over time" value="history" disabled={!comparisonKey} />
-                    </Tabs>
-                    {view === 'ranking' ? (
-                        <RankingChart
-                            rows={eligible}
-                            group={group}
-                            metric={metric}
-                            loading={loading}
-                            unavailable={unavailable}
-                            selectedIds={validSelectedIds}
-                            onSelect={select}
-                            onOpen={onOpen}
-                            rank={rank}
-                        />
-                    ) : view === 'distribution' ? (
+                    {view === 'distribution' ? (
                         <ScoreDistributions
                             rows={eligible}
                             selected={selected}
@@ -213,6 +198,7 @@ export default function BenchmarkOverview({
                             group={group}
                             metric={metric}
                             onOpen={onOpen}
+                            onSelect={select}
                         />
                     ) : (
                         <BenchmarkHistory
@@ -245,30 +231,33 @@ export default function BenchmarkOverview({
                     />
                 </Box>
             </Box>
-            <Box
-                component="section"
-                aria-label="Selected team comparison"
-                sx={{ py: 2, mb: 2, borderTop: '1px solid', borderBottom: '1px solid', borderColor: 'divider' }}
-            >
-                <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-                    <Typography component="h3" fontSize=".9rem" fontWeight={650}>
-                        Compare selected teams
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                        {selected.length}/5 pinned
-                    </Typography>
-                    {!!selected.length && (
-                        <Button size="small" onClick={() => setSelectedIds([])}>
-                            Clear selection
-                        </Button>
-                    )}
-                </Stack>
-                {!selected.length ? (
-                    <Typography variant="body2" color="text.secondary" fontSize=".8rem" mt={1}>
-                        Pin teams in the ranking chart or select points in the consistency plot to compare their full
-                        metric profiles here.
-                    </Typography>
-                ) : (
+            <BenchmarkHeatmap
+                rows={eligible}
+                selected={selected}
+                comparisonKey={comparisonKey}
+                group={group}
+                metric={metric}
+                onOpen={onOpen}
+            />
+            {!!selected.length && (
+                <Box
+                    component="section"
+                    aria-label="Selected team comparison"
+                    sx={{ py: 2, mb: 2, borderTop: '1px solid', borderBottom: '1px solid', borderColor: 'divider' }}
+                >
+                    <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+                        <Typography component="h3" fontSize=".9rem" fontWeight={650}>
+                            Compare selected teams
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            {selected.length}/5 pinned
+                        </Typography>
+                        {!!selected.length && (
+                            <Button size="small" onClick={() => setSelectedIds([])}>
+                                Clear selection
+                            </Button>
+                        )}
+                    </Stack>
                     <>
                         <Stack direction="row" flexWrap="wrap" gap={1} my={1}>
                             {selected.map((row) => (
@@ -334,8 +323,8 @@ export default function BenchmarkOverview({
                             </Table>
                         </Box>
                     </>
-                )}
-            </Box>
+                </Box>
+            )}
         </>
     );
 }

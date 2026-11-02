@@ -59,18 +59,31 @@ export default function BenchmarkHistory({
     };
     return (
         <Box component="section" aria-label="Benchmark progress" sx={{ minWidth: 0 }}>
-            <Stack direction="row" justifyContent="space-between" gap={1}>
-                <Typography component="h3" fontSize=".95rem" fontWeight={650}>
-                    Best eligible score over time
+            <Box sx={{ minHeight: 64 }}>
+                <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                    gap={1}
+                    sx={{ minHeight: 38 }}
+                >
+                    <Typography
+                        component="h3"
+                        fontSize=".95rem"
+                        fontWeight={650}
+                        sx={{ minHeight: 38, display: 'flex', alignItems: 'center' }}
+                    >
+                        Best eligible score over time
+                    </Typography>
+                    <Button size="small" onClick={refresh} disabled={history.isFetching}>
+                        Refresh history
+                    </Button>
+                </Stack>
+                <Typography variant="caption" color="text.secondary" display="block">
+                    {metricLabel(metric)} · {group === 'raw' ? 'Raw' : 'Neighbor-corrected'} · Completion time (UTC)
+                    {search ? ` · Teams matching “${search}”` : ''}
                 </Typography>
-                <Button size="small" onClick={refresh} disabled={history.isFetching}>
-                    Refresh history
-                </Button>
-            </Stack>
-            <Typography variant="caption" color="text.secondary">
-                {metricLabel(metric)} · {group === 'raw' ? 'Raw' : 'Neighbor-corrected'} · Completion time (UTC)
-                {search ? ` · Teams matching “${search}”` : ''}
-            </Typography>
+            </Box>
             {history.isError || !validScope ? (
                 <Alert
                     severity="info"
@@ -101,18 +114,13 @@ export default function BenchmarkHistory({
                 </Typography>
             ) : (
                 <>
-                    {points.length < 2 && (
-                        <Typography variant="body2" color="text.secondary" mt={2}>
-                            One completion time is available. More comparable submissions are needed to establish a
-                            trend.
-                        </Typography>
-                    )}
                     <LineChart
-                        height={290}
-                        margin={{ left: 25, right: 60, top: 20, bottom: 5 }}
+                        height={275}
+                        margin={{ left: 25, right: 60, top: 24, bottom: 0 }}
                         xAxis={[
                             {
                                 scaleType: 'time',
+                                height: 45,
                                 data: points.map((p) => p.date),
                                 min: timeAxis.min,
                                 max: timeAxis.max,
@@ -147,6 +155,12 @@ export default function BenchmarkHistory({
                         grid={{ horizontal: true }}
                         aria-label="Best eligible score by completion time"
                     />
+                    {points.length < 2 && (
+                        <Typography variant="body2" color="text.secondary" mt={2}>
+                            One completion time is available. More comparable submissions are needed to establish a
+                            trend.
+                        </Typography>
+                    )}
                     <Stack direction="row" flexWrap="wrap" gap={1}>
                         <Button size="small" onClick={() => onOpen(points[points.length - 1].row)}>
                             Inspect best historical result
