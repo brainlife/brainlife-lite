@@ -1,7 +1,6 @@
 import axios from 'axios';
 import api from '@/axios.config';
 
-export const ENGINE_PATH = '/connects-validation-engine';
 export function canUseValidationEngine(scopes?: string[]) {
     return !!scopes?.some((scope) => scope === 'admin' || scope === 'engine-teams');
 }
@@ -318,6 +317,7 @@ export const PREDICTION_PATTERN =
 export function filenameIssue(filename: string): string | undefined {
     const parts = filename.split('/');
     const match = parts.at(-1)?.match(PREDICTION_PATTERN);
+    // eslint-disable-next-line no-control-regex -- control characters are what this check rejects
     if (parts.some((part) => !part || part === '.' || part === '..' || /[\\\x00-\x1f]/.test(part)))
         return 'Choose a relative subject folder path without empty folders or parent-directory references.';
     if (!match)

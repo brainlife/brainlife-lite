@@ -152,7 +152,7 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/connects-validation-engine"
+                path="/validation-engine"
                 element={
                     <AuthRouteGuard>
                         <ValidationEngineRouteGuard>
@@ -161,6 +161,7 @@ function AppRoutes() {
                     </AuthRouteGuard>
                 }
             />
+            <Route path="/connects-validation-engine" element={<Navigate replace to="/validation-engine" />} />
             <Route
                 path="/admin"
                 element={
