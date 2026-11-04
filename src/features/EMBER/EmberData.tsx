@@ -52,7 +52,7 @@ function EmberData() {
     }
 
     return (
-        <Box sx={{ pt: 2, pb: 4 }}>
+        <Paper sx={{ p: 2, mt: 2, borderRadius: 2 }} variant="paper">
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end' }}>
                 <FormControl size="small" sx={{ minWidth: 220 }}>
                     <InputLabel>Version</InputLabel>
@@ -185,7 +185,7 @@ function EmberData() {
                     }}
                 />
             </Box>
-        </Box>
+        </Paper>
     );
 }
 

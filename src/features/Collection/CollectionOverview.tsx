@@ -1,10 +1,10 @@
 import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
-import Markdown from '@/components/Markdown/Markdown';
 import PageSection from '@/components/Layout/PageSection';
-import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
+import Markdown from '@/components/Markdown/Markdown';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
-import { Box, Button, Divider, Grid, Link, Stack, Typography } from '@mui/material';
+import { Box, Button, Grid, Link, Stack, Typography } from '@mui/material';
 import { ExternalLink } from 'lucide-react';
 import CollectionPageHeader from './components/CollectionPageHeader';
 import CollectionPageSidebar from './components/CollectionPageSidebar';
@@ -52,7 +52,6 @@ function CollectionOverview() {
         <Box sx={overviewPaddingSx}>
             <Box sx={{ mb: 3.5 }}>
                 <CollectionPageHeader collection={collection} />
-                <Divider sx={{ my: 3 }} />
             </Box>
 
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">

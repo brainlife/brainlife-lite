@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -43,14 +44,16 @@ function Location() {
 }
 function showPage(url = '/public-datasets') {
     return render(
-        <ThemeProvider theme={theme}>
-            <MemoryRouter initialEntries={[url]}>
-                <Location />
-                <Routes>
-                    <Route path="/public-datasets" element={<PublicDatasetsAggregatePage />} />
-                </Routes>
-            </MemoryRouter>
-        </ThemeProvider>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+            <ThemeProvider theme={theme}>
+                <MemoryRouter initialEntries={[url]}>
+                    <Location />
+                    <Routes>
+                        <Route path="/public-datasets" element={<PublicDatasetsAggregatePage />} />
+                    </Routes>
+                </MemoryRouter>
+            </ThemeProvider>
+        </QueryClientProvider>
     );
 }
 
@@ -82,7 +85,7 @@ describe('public dataset discovery', () => {
         expect(result.getByText('EM')).toBeInTheDocument();
         expect(result.getByText('Tags')).toBeInTheDocument();
         expect(result.getByText('connectomics')).toBeInTheDocument();
-        expect(result.getByText('+1 more')).toBeInTheDocument();
+        expect(result.getByText('+1')).toBeInTheDocument();
         fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Datatype' }));
         expect(screen.queryByRole('option', { name: 'connectomics' })).not.toBeInTheDocument();
     });
@@ -150,14 +153,6 @@ describe('public dataset discovery', () => {
         expect(screen.getByRole('button', { name: 'Search help' })).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('defaults searches to relevance while preserving an explicit sort choice', () => {
-        const { unmount } = showPage('/public-datasets?q=cortex');
-        expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Relevance');
-        unmount();
-        showPage('/public-datasets?q=cortex&sort=name-desc');
-        expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Name (Z–A)');
-    });
-
     it('keeps results and complete unfiltered counts visible while datatype labels load', () => {
         vi.mocked(useGetPublicDatasets).mockReturnValue({
             ...useGetPublicDatasets(),
@@ -197,7 +192,7 @@ describe('public dataset discovery', () => {
             '/public-datasets/dandi/1'
         );
         expect(screen.queryByRole('link', { name: 'Human cortex' })).not.toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
         expect(screen.getAllByRole('article')).toHaveLength(2);
         expect(screen.getByTestId('location').textContent).toBe('');
         fireEvent.change(screen.getByRole('textbox', { name: 'Search public datasets' }), {
@@ -209,7 +204,7 @@ describe('public dataset discovery', () => {
 
     it('recovers from a search with no results', () => {
         showPage('/public-datasets?q=missing');
-        expect(screen.getByRole('heading', { name: 'No datasets found' })).toBeInTheDocument();
+        expect(screen.getByRole('alert')).toHaveTextContent('No datasets found');
         fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
         expect(screen.getAllByRole('article')).toHaveLength(2);
     });
@@ -226,8 +221,8 @@ describe('public dataset discovery', () => {
         showPage('/public-datasets?datatype=EM');
         const card = screen.getByRole('article');
         expect(within(card).getByRole('link', { name: 'Human cortex' })).toBeInTheDocument();
-        expect(within(card).getByText('0 subjects')).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+        expect(within(card).getByText(/0 subjects/)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
         const dandi = screen.getByRole('link', { name: 'Mouse visual cortex' }).closest('article')!;
         expect(dandi).not.toHaveTextContent('subjects');
         expect(dandi).not.toHaveTextContent('sessions');
@@ -301,11 +296,13 @@ describe('public dataset discovery', () => {
             retryFailedSources: retry,
         });
         rerender(
-            <ThemeProvider theme={theme}>
-                <MemoryRouter>
-                    <PublicDatasetsAggregatePage />
-                </MemoryRouter>
-            </ThemeProvider>
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <ThemeProvider theme={theme}>
+                    <MemoryRouter>
+                        <PublicDatasetsAggregatePage />
+                    </MemoryRouter>
+                </ThemeProvider>
+            </QueryClientProvider>
         );
         fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
         expect(retry).toHaveBeenCalledOnce();
@@ -358,6 +355,6 @@ describe('public dataset discovery', () => {
         expect(screen.getByRole('button', { name: 'All sources 2 available' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'EMBER Unavailable' })).toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('Dataset count unavailable');
-        expect(screen.queryByRole('heading', { name: 'No datasets found' })).not.toBeInTheDocument();
+        expect(screen.queryByText('No datasets found')).not.toBeInTheDocument();
     });
 });

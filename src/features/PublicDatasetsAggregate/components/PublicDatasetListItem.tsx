@@ -1,25 +1,61 @@
-import { Avatar, Box, Chip, Link, Paper, Stack, Tooltip, Typography } from '@mui/material';
-import { ArrowUpRight } from 'lucide-react';
-import { memo } from 'react';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
+import { CHIP_STYLES } from '@/components/DatatypeNext';
+import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
+import PageSectionListItem from '@/components/Layout/PageSectionListItem';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
+import { ReactNode, memo } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { PublicDataset } from '../hooks/useGetPublicDatasets';
+import { rememberDatasetSearch } from '../publicDatasetNavigation';
 import { SOURCE_ICONS } from '../sourceIcons';
 
-import { rememberDatasetSearch } from '../publicDatasetNavigation';
-
+const MAX_VISIBLE_DATATYPES = 8;
 const MAX_VISIBLE_TERMS = 4;
+
+const aboveRowLinkSx = {
+    position: 'relative',
+    zIndex: 1,
+} as const;
+
+const sideTagSx = {
+    ...aboveRowLinkSx,
+    height: 20,
+    maxWidth: 140,
+    borderRadius: '6px',
+    fontSize: '0.6875rem',
+    color: 'text.secondary',
+    borderColor: 'divider',
+    bgcolor: 'background.paper',
+    '& .MuiChip-label': {
+        px: 0.7,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+    },
+} as const;
 
 function formatCreated(created?: string) {
     if (!created) return undefined;
     const date = new Date(created);
     if (Number.isNaN(date.getTime())) return undefined;
-    return `Created ${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`;
+    return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
-function PublicDatasetListItem({ dataset }: { dataset: PublicDataset }) {
+function termSide(dataset: PublicDataset, keywords: string[] | undefined) {
+    if (dataset.source === 'dandi' || dataset.source === 'ember') {
+        return { label: 'Keywords', values: keywords ?? dataset.keywords ?? [] };
+    }
+    if (dataset.source === 'bossdb') {
+        return { label: 'Tags', values: dataset.tags ?? [] };
+    }
+    return { label: undefined, values: [] as string[] };
+}
+
+function PublicDatasetListItem({ dataset, keywords }: { dataset: PublicDataset; keywords?: string[] }) {
     const location = useLocation();
     const rememberSearch = () => rememberDatasetSearch(dataset.href, location.pathname + location.search);
     const meta = [
+        dataset.caption,
         dataset.subjects == null
             ? undefined
             : `${dataset.subjects.toLocaleString()} ${dataset.subjects === 1 ? 'subject' : 'subjects'}`,
@@ -29,139 +65,120 @@ function PublicDatasetListItem({ dataset }: { dataset: PublicDataset }) {
         dataset.metaPrimary,
         formatCreated(dataset.created),
     ].filter(Boolean);
+    const terms = termSide(dataset, keywords);
+    const visibleDatatypes = dataset.datatypes.slice(0, MAX_VISIBLE_DATATYPES);
+    const hiddenDatatypes = dataset.datatypes.slice(MAX_VISIBLE_DATATYPES);
+    const visibleTerms = terms.values.slice(0, MAX_VISIBLE_TERMS);
+    const hiddenTerms = terms.values.slice(MAX_VISIBLE_TERMS);
 
     return (
-        <Paper
-            component="article"
-            variant="outlined"
-            sx={{
-                position: 'relative',
-                borderRadius: 2,
-                p: { xs: 2, md: 2.5 },
-                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-                '&:hover, &:focus-within': {
-                    borderColor: 'primary.light',
-                    boxShadow: '0 3px 14px rgba(45,55,72,0.07)',
-                },
-            }}
-        >
-            <Stack direction="row" spacing={2} alignItems="flex-start">
-                <Avatar
-                    src={SOURCE_ICONS[dataset.source]}
-                    alt=""
-                    variant="rounded"
-                    sx={{
-                        width: 44,
-                        height: 44,
-                        bgcolor: 'grey.50',
-                        '& img': { objectFit: 'contain' },
-                        display: { xs: 'none', sm: 'flex' },
-                    }}
-                />
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} alignItems="center" sx={{ mb: 0.75 }}>
-                        <Chip
-                            size="small"
-                            label={dataset.sourceLabel}
-                            sx={{ height: 22, fontSize: 11, fontWeight: 600, bgcolor: 'secondary.main' }}
-                        />
-                        <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
-                            {dataset.caption}
-                        </Typography>
-                    </Stack>
-                    <Typography
-                        component="h2"
-                        variant="subtitle1"
-                        fontWeight={600}
-                        sx={{ lineHeight: 1.45, mb: 0.75, overflowWrap: 'anywhere' }}
-                    >
+        <PageSectionListItem sx={{ position: 'relative', '&:hover': { bgcolor: 'surfaceMuted' } }}>
+            <Box
+                component="article"
+                sx={{ display: 'flex', alignItems: 'stretch', flexDirection: { xs: 'column', md: 'row' }, minWidth: 0 }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flex: 1, minWidth: 0 }}>
+                    <Box
+                        component="img"
+                        src={SOURCE_ICONS[dataset.source]}
+                        alt=""
+                        sx={{ width: 40, height: 40, borderRadius: 1, objectFit: 'contain', flexShrink: 0 }}
+                    />
+                    <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
                         <Link
                             component={RouterLink}
                             to={dataset.href}
+                            variant="body1"
+                            underline="none"
                             onClick={rememberSearch}
                             onAuxClick={rememberSearch}
                             onContextMenu={rememberSearch}
-                            underline="hover"
                             sx={{
-                                '&::after': { content: '""', position: 'absolute', inset: 0, borderRadius: 2 },
-                                '&:focus-visible': { outline: 'none' },
-                                '&:focus-visible::after': {
-                                    outline: '2px solid',
-                                    outlineColor: 'primary.main',
-                                    outlineOffset: 3,
-                                },
+                                minWidth: 0,
+                                wordBreak: 'break-word',
+                                '&::after': { content: '""', position: 'absolute', inset: 0 },
                             }}
                         >
                             {dataset.name}
                         </Link>
-                    </Typography>
-                    {dataset.description && (
-                        <Typography
-                            variant="body2"
-                            color="text.secondary"
-                            sx={{
-                                display: '-webkit-box',
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                                overflowWrap: 'anywhere',
-                                mb: 1,
-                            }}
-                        >
-                            {dataset.description}
-                        </Typography>
-                    )}
-                    {meta.length > 0 && (
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            {meta.join(' · ')}
-                        </Typography>
-                    )}
-                    {[
-                        { label: 'Datatypes', values: dataset.datatypes },
-                        { label: 'Tags', values: dataset.tags ?? [] },
-                    ]
-                        .filter(({ values }) => values.length > 0)
-                        .map(({ label, values }) => (
-                            <Stack
-                                key={label}
-                                direction="row"
-                                useFlexGap
-                                flexWrap="wrap"
-                                spacing={0.75}
-                                alignItems="center"
-                                sx={{ mt: 1.5 }}
-                            >
-                                <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
-                                    {label}
-                                </Typography>
-                                {values.slice(0, MAX_VISIBLE_TERMS).map((datatype) => (
-                                    <Chip
-                                        key={datatype}
-                                        size="small"
-                                        variant="outlined"
-                                        label={datatype}
-                                        sx={{ fontSize: 11, height: 23, maxWidth: '100%' }}
-                                    />
-                                ))}
-                                {values.length > MAX_VISIBLE_TERMS && (
-                                    <Tooltip title={values.slice(MAX_VISIBLE_TERMS).join(', ')}>
-                                        <Typography
-                                            tabIndex={0}
-                                            variant="caption"
-                                            sx={{ position: 'relative', zIndex: 1 }}
-                                        >
-                                            +{values.length - MAX_VISIBLE_TERMS} more
-                                        </Typography>
-                                    </Tooltip>
-                                )}
-                            </Stack>
-                        ))}
+                        {dataset.description && (
+                            <Typography variant="body2" color="text.secondary" className="line-clamp-1">
+                                {dataset.description}
+                            </Typography>
+                        )}
+                        {meta.length > 0 && (
+                            <Typography variant="caption" color="text.secondary">
+                                {meta.join(' · ')}
+                            </Typography>
+                        )}
+                    </Stack>
                 </Box>
-                <Box sx={{ color: 'text.secondary', pt: 0.5, flexShrink: 0 }}>
-                    <ArrowUpRight size={19} aria-hidden="true" />
-                </Box>
-            </Stack>
-        </Paper>
+                <SideCell label={dataset.datatypes.length > 0 ? 'Datatypes' : undefined}>
+                    {visibleDatatypes.map((datatype) => (
+                        <Box key={datatype} sx={aboveRowLinkSx}>
+                            <DatatypeOutlineChip
+                                label={formatDatatypeToShortName(datatype)}
+                                color={legacyBrainlifeStringToColor(datatype)}
+                                title={datatype}
+                                chipStyle={CHIP_STYLES.sm}
+                            />
+                        </Box>
+                    ))}
+                    {hiddenDatatypes.length > 0 && (
+                        <Tooltip title={hiddenDatatypes.join(', ')}>
+                            <Chip label={`+${hiddenDatatypes.length}`} size="small" variant="outlined" sx={sideTagSx} />
+                        </Tooltip>
+                    )}
+                </SideCell>
+                <SideCell label={terms.values.length > 0 ? terms.label : undefined}>
+                    {visibleTerms.map((term) => (
+                        <Chip key={term} label={term} size="small" variant="outlined" title={term} sx={sideTagSx} />
+                    ))}
+                    {hiddenTerms.length > 0 && (
+                        <Tooltip title={hiddenTerms.join(', ')}>
+                            <Chip label={`+${hiddenTerms.length}`} size="small" variant="outlined" sx={sideTagSx} />
+                        </Tooltip>
+                    )}
+                </SideCell>
+            </Box>
+        </PageSectionListItem>
+    );
+}
+
+function SideCell({ label, children }: { label?: string; children: ReactNode }) {
+    return (
+        <Box
+            sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignContent: 'center',
+                alignItems: 'center',
+                alignSelf: 'stretch',
+                gap: 0.4,
+                pb: 0.5,
+                pl: { xs: 6.5, md: 1 },
+                pr: { md: 1 },
+                width: { xs: '100%', md: 150, lg: 180 },
+                flexShrink: 0,
+                overflow: 'hidden',
+            }}
+        >
+            {label && (
+                <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{
+                        display: { xs: 'inline', md: 'none' },
+                        fontSize: '11px',
+                        textTransform: 'uppercase',
+                        minWidth: 64,
+                    }}
+                >
+                    {label}
+                </Typography>
+            )}
+            {children}
+        </Box>
     );
 }
 

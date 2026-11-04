@@ -38,6 +38,7 @@ export interface ISidenavNavLink {
         path: string;
         ariaLabel?: string;
         requiresWarehouseScope?: string;
+        requiresAmarettiScope?: string;
     };
 }
 
@@ -93,6 +94,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 action: {
                     path: '/resources?scope=mine&new=true',
                     ariaLabel: 'New resource',
+                    requiresAmarettiScope: 'resource.create',
                 },
             },
             {

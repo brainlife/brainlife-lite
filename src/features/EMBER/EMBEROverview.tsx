@@ -1,10 +1,10 @@
-import { Box, Button, Divider, Grid, Typography } from '@mui/material';
+import { emberQueries } from '@/hooks/emberQueries';
+import { Box, Button, Grid, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import { emberQueries } from '@/hooks/emberQueries';
+import EMBERPageHeader from './components/EMBERPageHeader';
 import EMBERPageSidebar from './components/EMBERPageSidebar';
 import EMBERVersionSection from './components/EMBERVersionSection';
-import EMBERPageHeader from './components/EMBERPageHeader';
 
 const overviewPaddingSx = { pt: 2, pb: 6 };
 
@@ -37,7 +37,6 @@ function EmberOverview() {
         <Box sx={overviewPaddingSx}>
             <Box sx={{ mb: 3.5 }}>
                 <EMBERPageHeader dandiset={dandiset} displayVersion={displayVersion} versionDetails={versionDetails} />
-                <Divider sx={{ my: 3 }} />
             </Box>
 
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">

@@ -1,10 +1,10 @@
-import { Box, Button, Divider, Grid, Typography } from '@mui/material';
+import { dandiQueries } from '@/hooks/dandiQueries';
+import { Box, Button, Grid, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import { dandiQueries } from '@/hooks/dandiQueries';
+import DANDIPageHeader from './components/DANDIPageHeader';
 import DANDIPageSidebar from './components/DANDIPageSidebar';
 import DANDIVersionSection from './components/DANDIVersionSection';
-import DANDIPageHeader from './components/DANDIPageHeader';
 
 const overviewPaddingSx = { pt: 2, pb: 6 };
 
@@ -37,7 +37,6 @@ function DANDIOverview() {
         <Box sx={overviewPaddingSx}>
             <Box sx={{ mb: 3.5 }}>
                 <DANDIPageHeader dandiset={dandiset} displayVersion={displayVersion} versionDetails={versionDetails} />
-                <Divider sx={{ my: 3 }} />
             </Box>
 
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
