@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, QueryObserver, useQuery } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import axios from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,6 +24,25 @@ describe('BossDB catalog cache', () => {
                 second: { id: 'second', name: 'Second collection' },
             },
         });
+    });
+    it('keeps one in-flight download across an unmount/remount', async () => {
+        const client = new QueryClient();
+        let finish!: (response: unknown) => void;
+        vi.mocked(axios.get).mockReturnValue(
+            new Promise((resolve) => {
+                finish = resolve;
+            })
+        );
+        const observer = new QueryObserver(client, bossDBQueries.list());
+        const unsubscribe = observer.subscribe(() => {});
+        unsubscribe();
+        const unsubscribeAgain = observer.subscribe(() => {});
+        expect(axios.get).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(axios.get).mock.calls[0][1]?.signal).toBeUndefined();
+        finish({ data: { first: { id: 'first', name: 'First collection' } } });
+        await client.fetchQuery(bossDBQueries.list());
+        unsubscribeAgain();
+        client.clear();
     });
     it('shares one request across the list and different detail pages', async () => {
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -169,5 +188,36 @@ describe('BossDB metadata queries', () => {
         expect(
             result.map(({ experiment, channels }) => [experiment.attributes.ID, channels[0]?.attributes.Name])
         ).toEqual(experiments.map((experiment) => [experiment.attributes.ID, 'em']));
+    });
+});
+
+describe('BossDB channel totals', () => {
+    it('counts unique channels across experiments and reuses the compact index', async () => {
+        const client = new QueryClient();
+        vi.mocked(axios.post).mockReset();
+        const channel = (id: string, experiment: string) => ({ id, attributes: { ID: id, Experiment: experiment } });
+        vi.mocked(axios.post).mockResolvedValue({
+            data: {
+                count: 4,
+                data: [
+                    channel('a', 'bossdb://bloss18/image'),
+                    channel('b', 'bossdb://bloss18/image'),
+                    channel('b', 'bossdb://bloss18/image'),
+                    channel('c', 'bossdb://bloss18/another'),
+                ],
+            },
+        });
+        expect(await client.fetchQuery(bossDBQueries.channelCounts())).toEqual({ bloss18: 3 });
+        await client.fetchQuery(bossDBQueries.channelCounts());
+        expect(axios.post).toHaveBeenCalledTimes(1);
+        client.clear();
+    });
+    it('rejects a truncated index instead of publishing partial totals', async () => {
+        const client = new QueryClient();
+        vi.mocked(axios.post).mockResolvedValue({ data: { count: 5, data: [] } });
+        await expect(client.fetchQuery({ ...bossDBQueries.channelCounts(), retry: false })).rejects.toThrow(
+            'incomplete'
+        );
+        client.clear();
     });
 });

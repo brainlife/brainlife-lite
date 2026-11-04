@@ -9,7 +9,7 @@ function Tabs<T extends string | number>({
     variant = 'default',
     scrollable = false,
 }: {
-    tabs: readonly { label: ReactNode; value: T; actions?: ReactNode }[];
+    tabs: readonly { id?: string; label: ReactNode; value: T; actions?: ReactNode }[];
     value: T;
     onChange: (value: T) => void;
     variant?: 'default' | 'dense';
@@ -49,6 +49,7 @@ function Tabs<T extends string | number>({
                         }}
                     >
                         <Button
+                            id={tab.id}
                             size={isDense ? 'small' : 'medium'}
                             onClick={() => onChange(tab.value)}
                             sx={{

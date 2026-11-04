@@ -175,3 +175,61 @@ it('supports DWI bases and T1/DWI image pairs with viewer-specific layers', () =
         expect(layerFiles(dwi, ['dwi.mif'], 'itksnap', dwi._id)).toEqual([]);
     }
 });
+
+it.each(['tcks', 'neuro/tcks'])('loads selected bundle files from %s with anatomy and tensor', (type) => {
+    const bundles = dataset(type);
+    const inputs = [dataset('anat/t1w'), bundles, dataset('tensor')];
+    expect(COMBO_TYPES).toContain(type);
+    expect(isCompatibleSelection(inputs)).toBe(true);
+    expect(selectionError(inputs)).toBe('');
+    expect(isCompatibleSelection(inputs, 'itksnap')).toBe(false);
+    expect(isCompatibleSelection([inputs[0], dataset(type, '02')])).toBe(false);
+    const files = layerFiles(bundles, [
+        { name: 'tracts/left.tck', size: 100 },
+        { name: 'tracts/right.tck', size: 200 },
+        { name: 'tracts/left.tck', size: 100 },
+        { name: 'tracts/index.json', size: 50 },
+    ]);
+    expect(files.map(({ path, role }) => ({ path, role }))).toEqual([
+        { path: 'tracts/left.tck', role: 'tract' },
+        { path: 'tracts/right.tck', role: 'tract' },
+    ]);
+    expect(sceneSize(files)).toEqual({ bytes: 300, unknown: 0 });
+    expect(layerFiles(bundles, ['tracts/left.tck'], 'itksnap')).toEqual([]);
+    expect(() =>
+        validateScene({
+            version: 1,
+            layers: [...layerFiles(inputs[0], ['t1.nii.gz']), ...files, ...layerFiles(inputs[2], ['fa.nii.gz'])],
+        })
+    ).not.toThrow();
+});
+
+it.each(['csd', 'neuro/csd'])('supports %s ODFs with T1 or a scalar tensor background', (name) => {
+    const csd = dataset(name),
+        t1 = dataset('anat/t1w'),
+        tensor = dataset('tensor');
+    expect(COMBO_TYPES).toContain(name);
+    for (const inputs of [
+        [t1, csd],
+        [csd, tensor],
+        [t1, tensor, csd],
+    ]) {
+        expect(isCompatibleSelection(inputs)).toBe(true);
+        expect(isCompatibleSelection(inputs, 'itksnap')).toBe(false);
+        expect(selectionError(inputs)).toBe('');
+    }
+    expect(isCompatibleSelection([csd])).toBe(false);
+    expect(isCompatibleSelection([tensor, dataset(name, '02')])).toBe(false);
+    const odfs = layerFiles(csd, ['lmax8.nii.gz', 'nested/lmax6.mif', 'response.txt', 'fa.nii.gz']);
+    expect(odfs.map(({ path, role }) => [path, role])).toEqual([
+        ['lmax8.nii.gz', 'odf'],
+        ['nested/lmax6.mif', 'odf'],
+    ]);
+    const scalars = layerFiles(tensor, ['fa.nii.gz', 'rd.nii.gz', 'tensor.nii.gz', 'v1.nii.gz'], 'mrview', tensor._id);
+    expect(scalars.map(({ path, role }) => [path, role])).toEqual([
+        ['fa.nii.gz', 'base'],
+        ['rd.nii.gz', 'base'],
+    ]);
+    expect(() => validateScene({ version: 1, layers: [scalars[0], ...odfs] })).not.toThrow();
+    expect(layerFiles(csd, ['lmax8.nii.gz'], 'itksnap')).toEqual([]);
+});

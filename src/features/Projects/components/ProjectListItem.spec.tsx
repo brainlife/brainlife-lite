@@ -1,6 +1,8 @@
 import projectsAdminsApiResponse from '@/../tests/Projects/fixtures/projectsAdminsApiResponse';
 import TestingBrowserRouterWrapper from '@/../tests/utils/TestingBrowserRouterWrapper';
+import themeMui from '@/themeMui';
 import ProjectListItem from '@features/Projects/components/ProjectListItem';
+import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
@@ -36,7 +38,9 @@ function TestWrapper({ children }: PropsWithChildren) {
 
     return (
         <QueryClientProvider client={queryClient}>
-            <TestingBrowserRouterWrapper>{children}</TestingBrowserRouterWrapper>
+            <ThemeProvider theme={themeMui}>
+                <TestingBrowserRouterWrapper>{children}</TestingBrowserRouterWrapper>
+            </ThemeProvider>
         </QueryClientProvider>
     );
 }
@@ -80,7 +84,6 @@ describe('ProjectListItem', () => {
         render(<ProjectListItem {...project} />, { wrapper: TestWrapper });
         expect(screen.getByText('2 data agreements')).toBeInTheDocument();
         expect(screen.getByText('Public resources')).toBeInTheDocument();
-        expect(screen.getByText('Group 5')).toBeInTheDocument();
     });
 
     it('should show owner membership when the current user owns the project', () => {

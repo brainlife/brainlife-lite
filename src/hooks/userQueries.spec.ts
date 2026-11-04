@@ -18,7 +18,7 @@ describe('buildUserSearchParams', () => {
                 { username: { $regex: 'ada', $options: 'i' } },
             ],
         });
-        expect(buildUserSearchParams('ada').limit).toBe(50);
+        expect(buildUserSearchParams('ada').limit).toBe(200);
     });
 
     it('also matches sub when the query is all digits', () => {

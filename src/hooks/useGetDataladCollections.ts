@@ -3,13 +3,18 @@ import { ICollection } from '@/models/Collection.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-function useGetDataladCollections() {
+function useGetDataladCollections(
+    options: { staleTime?: number; refetchOnWindowFocus?: boolean; enabled?: boolean } = {}
+) {
     return useQuery<ICollection[], AxiosError, ICollection[]>({
         queryKey: ['collections'],
+        ...options,
+        // Keep the shared catalog request alive across navigation/development remounts.
         queryFn: async () => {
             const res = await axiosInstance.get<ICollection[]>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}datalad/datasets`,
                 {
+                    timeout: 30_000,
                     params: {
                         find: JSON.stringify({
                             removed: false,

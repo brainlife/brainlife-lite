@@ -192,7 +192,7 @@ describe('PublicationSettingsGroups interactive viewers', () => {
         expect(screen.getByText('neuro/anat/t1w')).toBeInTheDocument();
         expect(screen.getByText('dataset-1')).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Add Interactive Viewer' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Interactive Viewer' }));
 
         const datasetSelect = await screen.findByRole('combobox', { name: '1. Select Dataset' });
         await waitFor(() => expect(screen.getByRole('option', { name: /subject-1.*dataset-1/ })).toBeInTheDocument());
@@ -238,7 +238,7 @@ describe('PublicationSettingsGroups interactive viewers', () => {
         expect(screen.queryByRole('button', { name: 'Add Link / Asset' })).not.toBeInTheDocument();
 
         fireEvent.change(screen.getByRole('combobox', { name: 'Media type' }), { target: { value: 'video' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Add media item' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Media item' }));
 
         expect(screen.getByRole('button', { name: 'Add Video' })).toBeInTheDocument();
         expect(screen.getByPlaceholderText('https://example.com/movie.mp4')).toBeInTheDocument();
@@ -365,7 +365,8 @@ describe('PublicationSettingsGroups interactive viewers', () => {
         fireEvent.click(screen.getByRole('button', { name: '2 Subject 2' }));
         expect(screen.getByPlaceholderText('One path per line')).toHaveValue('participant-2/');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Remove Subject 2' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Remove subject' }));
         expect(screen.queryByRole('button', { name: '2 Subject 2' })).not.toBeInTheDocument();
         expect(screen.getByPlaceholderText('One path per line')).toHaveValue('participant-1/');
     });

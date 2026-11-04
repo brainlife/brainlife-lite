@@ -1,6 +1,6 @@
 import '@/App.css';
 import AppRoutes from '@/AppRoutes';
-import { Box, CssBaseline, GlobalStyles, IconButton, ThemeProvider } from '@mui/material';
+import { Box, CssBaseline, IconButton, ThemeProvider, useMediaQuery } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
@@ -13,14 +13,23 @@ import LoadingSnackbar from './components/LoadingSnackbar.tsx';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/components/Sidenav/Sidenav.types';
 import SwitchUserBadge from './features/Admin/SwitchUserBadge';
 
+import {
+    PublicCatalogCacheReadyContext,
+    startPublicCatalogCache,
+} from './features/PublicDatasetsAggregate/publicDatasetCache';
+
 const queryClient = new QueryClient();
+const publicCatalogCache = startPublicCatalogCache(queryClient);
+if (import.meta.hot) import.meta.hot.dispose(() => publicCatalogCache.stop());
 
 function AppLayout() {
     const { pathname } = useLocation();
+    const compactViewport = useMediaQuery('(max-width: 900px)');
     const isPublicationViewer = pathname.startsWith('/pub-view/');
     const LOCAL_STORAGE_KEY_PREFIX = 'sidenav-expanded-state';
     const shouldResetScroll =
         /^\/apps(\/|$)/.test(pathname) ||
+        /^\/public-datasets\/(dandi|ember|bossdb|library)\/[^/]+(\/|$)/.test(pathname) ||
         /^\/datatypes(\/|$)/.test(pathname) ||
         /^\/projects(\/|$)/.test(pathname) ||
         /^\/resources(\/|$)/.test(pathname) ||
@@ -38,6 +47,9 @@ function AppLayout() {
         if (!value) return true;
         return value === 'true';
     });
+    useEffect(() => {
+        if (compactViewport && pathname === '/connects-validation-engine') setSidenavExpanded(false);
+    }, [compactViewport, pathname]);
 
     return (
         <SnackbarProvider
@@ -81,23 +93,39 @@ function AppLayout() {
 }
 
 function App() {
+    const [catalogCacheReady, setCatalogCacheReady] = useState(false);
+    useEffect(() => {
+        let active = true;
+        // Slow or blocked storage must not hold up live requests.
+        const timeout = window.setTimeout(() => setCatalogCacheReady(true), 250);
+        void publicCatalogCache.restored.then(() => {
+            if (active) setCatalogCacheReady(true);
+            window.clearTimeout(timeout);
+        });
+        return () => {
+            active = false;
+            window.clearTimeout(timeout);
+        };
+    }, []);
+
     return (
         <QueryClientProvider client={queryClient}>
-            <BrowserRouter>
-                <AuthProvider>
-                    <ThemeProvider
-                        theme={themeMui}
-                        defaultMode="system"
-                        modeStorageKey="brainlife-color-mode"
-                        disableTransitionOnChange
-                        noSsr
-                    >
-                        <CssBaseline />
-                        <GlobalStyles styles={(theme) => ({ html: { fontFamily: theme.typography.fontFamily } })} />
-                        <AppLayout />
-                    </ThemeProvider>
-                </AuthProvider>
-            </BrowserRouter>
+            <PublicCatalogCacheReadyContext.Provider value={catalogCacheReady}>
+                <BrowserRouter>
+                    <AuthProvider>
+                        <ThemeProvider
+                            theme={themeMui}
+                            defaultMode="system"
+                            modeStorageKey="brainlife-color-mode"
+                            disableTransitionOnChange
+                            noSsr
+                        >
+                            <CssBaseline />
+                            <AppLayout />
+                        </ThemeProvider>
+                    </AuthProvider>
+                </BrowserRouter>
+            </PublicCatalogCacheReadyContext.Provider>
         </QueryClientProvider>
     );
 }

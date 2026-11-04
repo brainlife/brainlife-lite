@@ -1,7 +1,9 @@
+import jsonViewerLogo from '@/assets/json-viewer.svg';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { JSON_VIEWER_UI } from '@/utils/jsonViewer';
 import { Alert, Box, Checkbox, CircularProgress, FormControlLabel, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Eye } from 'lucide-react';
@@ -44,11 +46,11 @@ function DatatypeSettingsVisualizers({ editForm }: { editForm: DatatypeEditApi }
                             }
                             label={
                                 <Stack direction="row" spacing={1} sx={{ pt: 1, alignItems: 'flex-start' }}>
-                                    {visualizer.avatar ? (
+                                    {visualizer.avatar || visualizer.ui === JSON_VIEWER_UI ? (
                                         <Box
                                             component="img"
-                                            alt="image avatar"
-                                            src={visualizer.avatar}
+                                            alt=""
+                                            src={visualizer.avatar || jsonViewerLogo}
                                             sx={{ width: 60, flexShrink: 0, borderRadius: 0.5, objectFit: 'contain' }}
                                         />
                                     ) : (

@@ -158,7 +158,8 @@ function ProjectPage() {
                                 { label: '1. Overview', value: 0 },
                                 { label: '2. Data', value: 1 },
                                 { label: '3. Processing', value: 2 },
-                                { label: '4. Publications', value: 4 },
+                                { label: '4. Analysis', value: 3 },
+                                { label: '5. Publications', value: 4 },
                                 ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
                             ]}
                             value={selectedTab}
@@ -180,7 +181,8 @@ function ProjectPage() {
                         { label: '1. Overview', value: 0 },
                         { label: '2. Data', value: 1 },
                         { label: '3. Processing', value: 2 },
-                        { label: '4. Publications', value: 4 },
+                        { label: '4. Analysis', value: 3 },
+                        { label: '5. Publications', value: 4 },
                         ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
                     ]}
                     value={selectedTab}

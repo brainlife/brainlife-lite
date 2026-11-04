@@ -31,7 +31,7 @@ function ProjectPublications() {
 
     return (
         <Box sx={{ mb: 6 }}>
-            <Box sx={{ width: '100%', justifyContent: 'flex-end', display: 'flex' }}>
+            <Box sx={{ width: '100%', justifyContent: 'flex-end', display: 'flex', mb: 1 }}>
                 <Button
                     onClick={() => setIsNewPublicationModalOpen(true)}
                     variant="contained"

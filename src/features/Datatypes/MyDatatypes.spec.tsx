@@ -71,7 +71,7 @@ describe('MyDatatypes', () => {
     it('shows New Datatype for users with datatype.create', async () => {
         renderMyDatatypes();
 
-        expect(await screen.findByRole('button', { name: 'New Datatype' })).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Datatype' })).toBeInTheDocument();
     });
 
     it('hides New Datatype without datatype.create', async () => {
@@ -79,13 +79,13 @@ describe('MyDatatypes', () => {
         renderMyDatatypes();
 
         expect(await screen.findByText('My Datatypes')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'New Datatype' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Datatype' })).not.toBeInTheDocument();
     });
 
     it('creates a datatype from the New Datatype button', async () => {
         renderMyDatatypes();
 
-        fireEvent.click(await screen.findByRole('button', { name: 'New Datatype' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Datatype' }));
         fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: ' neuro/anat/t1w ' } });
         fireEvent.change(screen.getByRole('textbox', { name: 'Description' }), { target: { value: ' T1 weighted ' } });
         const createButton = screen.getByRole('button', { name: 'Create datatype' });
@@ -115,7 +115,7 @@ describe('MyDatatypes', () => {
         });
         renderMyDatatypes();
 
-        fireEvent.click(await screen.findByRole('button', { name: 'New Datatype' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Datatype' }));
         fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'neuro/anat/t1w' } });
         const createButton = screen.getByRole('button', { name: 'Create datatype' });
         await waitFor(() => expect(createButton).toBeEnabled());
@@ -123,7 +123,7 @@ describe('MyDatatypes', () => {
 
         expect(mockEnqueueSnackbar).toHaveBeenCalledWith('Datatype created successfully!', { variant: 'success' });
         await waitFor(() => {
-            expect(screen.queryByRole('heading', { name: 'Create datatype' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('heading', { name: /^Create datatype/ })).not.toBeInTheDocument();
         });
     });
 
@@ -135,7 +135,7 @@ describe('MyDatatypes', () => {
         renderMyDatatypes();
 
         try {
-            fireEvent.click(await screen.findByRole('button', { name: 'New Datatype' }));
+            fireEvent.click(await screen.findByRole('button', { name: 'Datatype' }));
             fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'neuro/anat/t1w' } });
             const createButton = screen.getByRole('button', { name: 'Create datatype' });
             await waitFor(() => expect(createButton).toBeEnabled());
@@ -144,7 +144,7 @@ describe('MyDatatypes', () => {
             expect(mockEnqueueSnackbar).toHaveBeenCalledWith('Failed to create datatype. Please try again.', {
                 variant: 'error',
             });
-            expect(screen.getByRole('heading', { name: 'Create datatype' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: /^Create datatype/ })).toBeInTheDocument();
         } finally {
             consoleError.mockRestore();
         }
@@ -153,7 +153,7 @@ describe('MyDatatypes', () => {
     it('opens the create dialog from the sidenav new=true link', async () => {
         renderMyDatatypes('/datatypes?scope=mine&new=true');
 
-        expect(await screen.findByRole('heading', { name: 'Create datatype' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: /^Create datatype/ })).toBeInTheDocument();
         expect(mockEnqueueSnackbar).not.toHaveBeenCalled();
     });
 
@@ -167,6 +167,6 @@ describe('MyDatatypes', () => {
                 message: 'You do not have permission to create a datatype',
             });
         });
-        expect(screen.queryByRole('heading', { name: 'Create datatype' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: /^Create datatype/ })).not.toBeInTheDocument();
     });
 });

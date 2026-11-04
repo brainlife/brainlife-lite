@@ -49,7 +49,6 @@ import ProjectProcessEditor from './features/ProjectProcessEditor/ProjectProcess
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
 import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
-import PublicDatasets from './features/PublicDatasets/PublicDatasets';
 import PublicationsPage from './features/Publications/PublicationsPage';
 import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
@@ -57,9 +56,12 @@ import ResourcesPage from './features/Resources/ResourcesPage';
 import ResourceOverview from './features/Resources/components/ResourceOverview';
 import ResourceProcesses from './features/Resources/components/ResourceProcesses';
 import AdminRouteGuard from './guards/AdminRouteGuard';
+import ValidationEngineRouteGuard from './guards/ValidationEngineRouteGuard';
+import ValidationEnginePage from './features/ValidationEngine/ValidationEnginePage';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
+import PublicDatasetsAggregatePage from './features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
 
 function AppRoutes() {
     const { auth } = useAuth();
@@ -118,7 +120,8 @@ function AppRoutes() {
                 <Route index element={<ResourceOverview />} />
                 <Route path="processes" element={<ResourceProcesses />} />
             </Route>
-            <Route path="/public-datasets" element={<PublicDatasets />} />
+
+            <Route path="/public-datasets" element={<PublicDatasetsAggregatePage />} />
             <Route path="/public-datasets/library" element={<CollectionsSearchPage />} />
             <Route path="/public-datasets/library/:collectionId" element={<CollectionPage />}>
                 <Route index element={<CollectionOverview />} />
@@ -145,6 +148,16 @@ function AppRoutes() {
                 element={
                     <AuthRouteGuard>
                         <Hub />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/connects-validation-engine"
+                element={
+                    <AuthRouteGuard>
+                        <ValidationEngineRouteGuard>
+                            <ValidationEnginePage />
+                        </ValidationEngineRouteGuard>
                     </AuthRouteGuard>
                 }
             />

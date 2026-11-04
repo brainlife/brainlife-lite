@@ -1,11 +1,17 @@
 import { IDataset } from '@/models/Dataset.model';
 
-export type LayerRole = 'base' | 'overlay' | 'tract' | 'segmentation';
+export type LayerRole = 'base' | 'overlay' | 'tract' | 'segmentation' | 'odf';
 export type SceneLayer = { datasetId: string; path: string; label: string; role: LayerRole; size?: number };
 export type ComboViewer = 'mrview' | 'itksnap';
 export const viewerName = (viewer: ComboViewer) => (viewer === 'itksnap' ? 'ITK-SNAP' : 'MrView');
 export type MrViewScene = { version: 1; layers: SceneLayer[]; showTensorOnStart?: boolean };
 export const BASE_TYPES = ['anat/t1w', 'neuro/anat/t1w', 'dwi', 'neuro/dwi'];
+export function isBaseCandidate(dataset: IDataset, viewer: ComboViewer = 'mrview') {
+    return (
+        BASE_TYPES.includes(datatypeName(dataset)) ||
+        (viewer === 'mrview' && ['tensor', 'neuro/tensor'].includes(datatypeName(dataset)))
+    );
+}
 export const COMBO_TYPES = [
     'dwi',
     'neuro/dwi',
@@ -15,6 +21,10 @@ export const COMBO_TYPES = [
     'neuro/tensor',
     'track/tck',
     'neuro/track/tck',
+    'csd',
+    'neuro/csd',
+    'tcks',
+    'neuro/tcks',
 ];
 
 export const ITKSNAP_TYPES = [
@@ -42,7 +52,8 @@ export function datatypeName(dataset: IDataset) {
 export function roleFor(dataset: IDataset, viewer: ComboViewer = 'mrview', baseId?: string): LayerRole | undefined {
     const name = datatypeName(dataset);
     if (BASE_TYPES.includes(name)) return baseId === undefined || dataset._id === baseId ? 'base' : 'overlay';
-    if (name === 'tensor' || name === 'neuro/tensor') return 'overlay';
+    if (name === 'tensor' || name === 'neuro/tensor')
+        return viewer === 'mrview' && baseId !== undefined && dataset._id === baseId ? 'base' : 'overlay';
     if (viewer === 'itksnap') {
         if (['anat/t2w', 'neuro/anat/t2w'].includes(name)) return 'overlay';
         if (
@@ -60,13 +71,19 @@ export function roleFor(dataset: IDataset, viewer: ComboViewer = 'mrview', baseI
             return 'segmentation';
         return undefined;
     }
-    if (name === 'track/tck' || name === 'neuro/track/tck') return 'tract';
+    if (['csd', 'neuro/csd'].includes(name)) return 'odf';
+    if (['track/tck', 'neuro/track/tck', 'tcks', 'neuro/tcks'].includes(name)) return 'tract';
 }
 export function subjectKey(dataset: IDataset) {
     return dataset.meta?.subject || '';
 }
 export function isCompatibleSelection(datasets: IDataset[], viewer: ComboViewer = 'mrview') {
-    const bases = datasets.filter((dataset) => BASE_TYPES.includes(datatypeName(dataset)));
+    const imageBases = datasets.filter((dataset) => BASE_TYPES.includes(datatypeName(dataset)));
+    const bases = imageBases.length
+        ? imageBases
+        : viewer === 'mrview' && datasets.some((dataset) => roleFor(dataset, viewer) === 'odf')
+          ? datasets.filter((dataset) => isBaseCandidate(dataset, viewer)).slice(0, 1)
+          : [];
     const kinds = bases.map((dataset) => datatypeName(dataset).replace(/^neuro\//, ''));
     const roles = datasets.map((dataset) => roleFor(dataset, viewer, bases[0]?._id));
     return (
@@ -75,7 +92,7 @@ export function isCompatibleSelection(datasets: IDataset[], viewer: ComboViewer 
         new Set(kinds).size === kinds.length &&
         roles.every((role) => role !== undefined) &&
         roles.filter((role) => role === 'base').length === 1 &&
-        roles.some((role) => role === 'overlay' || role === 'tract' || role === 'segmentation') &&
+        roles.some((role) => role === 'overlay' || role === 'tract' || role === 'segmentation' || role === 'odf') &&
         datasets.every((dataset) => !!subjectKey(dataset)) &&
         new Set(datasets.map(subjectKey)).size === 1
     );
@@ -121,11 +138,11 @@ export function layerFiles(
     return [...new Set(candidates)]
         .filter((path) => {
             if (viewer === 'itksnap' && !/\.nii(\.gz)?$/i.test(path)) return false;
+            if (role === 'odf') return /(^|\/)lmax\d+\.(nii|mif)(\.gz)?$/i.test(path);
             if (role === 'tract') return /\.tck$/i.test(path);
             if (!/\.(nii(\.gz)?|mif(\.gz)?)$/i.test(path)) return false;
             if (
                 BASE_TYPES.includes(datatypeName(dataset)) ||
-                role === 'base' ||
                 role === 'segmentation' ||
                 (viewer === 'itksnap' && !['tensor', 'neuro/tensor'].includes(datatypeName(dataset)))
             )
@@ -136,6 +153,13 @@ export function layerFiles(
                 .replace(/\.(nii|mif)(\.gz)?$/i, '');
             const id = files.find((file) => file.filename === path)?.id || '';
             return /(^|[_-])(fa|ad|md|rd|adc|cl|cp|cs)([_-]|$)/i.test(stem) || /^(fa|ad|md|rd|adc|cl|cp|cs)$/i.test(id);
+        })
+        .sort((a, b) => {
+            if (role !== 'base' || !['tensor', 'neuro/tensor'].includes(datatypeName(dataset))) return 0;
+            const isFa = (path: string) =>
+                /(^|[/_.-])fa[_.-]/i.test(path) ||
+                files.some((file) => file.filename === path && file.id?.toLowerCase() === 'fa');
+            return Number(isFa(b)) - Number(isFa(a));
         })
         .map((path) => ({
             datasetId: dataset._id!,
@@ -152,11 +176,11 @@ export function selectionError(datasets: IDataset[], viewer: ComboViewer = 'mrvi
     if (!datasets.length)
         return viewer === 'itksnap'
             ? 'Select a T1w or DWI image and at least one additional image or segmentation.'
-            : 'Select a T1w or DWI image and at least one tensor map or tract.';
+            : 'Select a T1w or DWI image and at least one tensor map, CSD, or tract; or select CSD with a tensor scalar background.';
     if (datasets.some((dataset) => !roleFor(dataset, viewer)))
         return viewer === 'itksnap'
             ? 'Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.'
-            : 'Choose anat/t1w, dwi, tensor, and track/tck datasets only.';
+            : 'Choose anat/t1w, dwi, tensor, track/tck, tcks, and csd datasets only.';
     if (datasets.some((dataset) => !dataset.meta?.subject)) return 'Each dataset needs a subject annotation.';
     if (new Set(datasets.map(subjectKey)).size !== 1) return 'Choose datasets from one subject.';
     if (datasets.some((dataset) => dataset.removed || dataset.status !== 'stored'))
@@ -176,21 +200,24 @@ export function validateScene(scene: MrViewScene, viewer: ComboViewer = 'mrview'
         scene.layers.length > 1000 ||
         scene.layers.filter((layer) => layer.role === 'base').length !== 1 ||
         !scene.layers.some(
-            (layer) => layer.role === 'overlay' || layer.role === (viewer === 'itksnap' ? 'segmentation' : 'tract')
+            (layer) =>
+                layer.role === 'overlay' ||
+                layer.role === (viewer === 'itksnap' ? 'segmentation' : 'tract') ||
+                (viewer === 'mrview' && layer.role === 'odf')
         )
     )
         throw new Error(
             viewer === 'itksnap'
                 ? 'Choose one T1w or DWI base and between 1 and 999 additional image or segmentation files.'
-                : 'Choose one T1w or DWI base and between 1 and 999 overlay or tract files.'
+                : 'Choose one T1w, DWI, or scalar tensor base and between 1 and 999 overlay, CSD, or tract files.'
         );
     const keys = new Set<string>();
     for (const layer of scene.layers) {
         if (
             !layer.datasetId ||
-            !(viewer === 'itksnap' ? ['base', 'overlay', 'segmentation'] : ['base', 'overlay', 'tract']).includes(
-                layer.role
-            )
+            !(
+                viewer === 'itksnap' ? ['base', 'overlay', 'segmentation'] : ['base', 'overlay', 'tract', 'odf']
+            ).includes(layer.role)
         )
             throw new Error('Invalid scene layer.');
         relativePath(layer.path);

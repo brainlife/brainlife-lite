@@ -1,4 +1,5 @@
 import Page from '@/components/Layout/Page';
+import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { dandiQueries } from '@/hooks/dandiQueries';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
@@ -8,6 +9,7 @@ import { Outlet } from 'react-router-dom';
 import { DANDINavigationProvider, useDANDINavigation } from './contexts/DANDINavigationContext';
 
 function DANDIPageContent() {
+    const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
     const { identifier, currentView, goToOverview, goToData } = useDANDINavigation();
     const { data: dandiset, isLoading, isError } = useQuery(dandiQueries.detail(identifier));
     const displayName = dandiset?.most_recent_published_version?.name || dandiset?.draft_version?.name;
@@ -52,10 +54,7 @@ function DANDIPageContent() {
     return (
         <Page>
             <Breadcrumbs
-                breadcrumbs={[
-                    { name: 'DANDI Archive', path: '/public-datasets/dandi' },
-                    { name: displayName || `Dataset ${dandiset.identifier}` },
-                ]}
+                breadcrumbs={[publicDatasetBreadcrumb, { name: displayName || `Dataset ${dandiset.identifier}` }]}
             />
             <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
                 <Tabs value={selectedTab} onChange={handleSelectTab}>

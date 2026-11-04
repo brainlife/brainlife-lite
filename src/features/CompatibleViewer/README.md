@@ -109,3 +109,19 @@ Both viewers accept `dwi` and `neuro/dwi` as a base or additional image. ITK-SNA
 DWI loads as the original series with native viewer volume controls, supported by ITK-SNAP 4.2.2 ([release notes](https://github.com/pyushkevich/itksnap/blob/master/ReleaseNotes.md)). The first volume is not assumed to be b=0. No b-value/b-vector sidecars are selected or staged, no b=0 image is synthesized, and no registration is performed. For segmentation compatibility, Warehouse compares the first three dimensions and spatial transforms of a 4D base against each 3D segmentation; the volume dimension does not cause an unverifiable-geometry warning. Segmentation files remain subject to the single-volume check.
 
 Deploy the updated Warehouse `mrview-manifest.js` and `itksnap-grid.js` and the worker `mrview-combo.js` before this frontend. The existing combined-viewer images and manifest protocol are retained. Automated selection, role-switching, authorization, spatial-grid, and worker launch tests cover these additions; a live session with real DWI remains a deployment check.
+
+
+## Tract bundles (`tcks`)
+
+MrView also accepts `tcks` / `neuro/tcks` (datatype `5dcf0047c4ae28d7f2298f48`) with T1w or DWI and optional scalar tensor maps. The file picker lists individual `.tck` files, including nested `tracts/` paths, and lets users deselect bundles before launch. Non-tract metadata files are excluded. These datasets remain unavailable in ITK-SNAP.
+
+Deploy the Warehouse `api/lib/mrview-manifest.js` datatype update before this frontend. Existing recursive file inventory, selected-object authorization, worker tract loading, and viewer image support multiple bundles without changes. A live session on the linked projects remains a deployment check.
+
+
+## CSD combinations
+
+MrView supports `csd` / `neuro/csd` with T1w or DWI, or with a tensor scalar map as the background when anatomy is absent. The base selector allows choosing the scalar file (FA is preferred initially); tensor coefficients and eigenvectors are excluded. With T1w as the base, tensor scalar maps remain selectable overlays.
+
+The CSD section selects individual `lmax<number>.nii[.gz]` or `lmax<number>.mif[.gz]` files. These load using MrView's `-odf.load_sh`, not scalar overlays. `response.txt` is metadata and is not loaded. CSD remains unavailable in ITK-SNAP. Images must already be spatially aligned; this viewer does not register them.
+
+Deploy the updated `abcd-novnc/mrview-combo.js` and Warehouse `api/lib/mrview-manifest.js` before this frontend. The existing MrView 5.2 image supports ODF loading; no image rebuild or S3 mount changes are required. Automated tests cover picker selection, scalar-base filtering, manifest authorization, and generated startup commands; live CSD rendering remains a deployment check.

@@ -23,6 +23,8 @@ Reuse existing components before creating new ones. Shared layout lives in `src/
 -   `EditFormContainer`, `EditFormSection`, `EditFormField`, `EditFormFooter`, `EditFormNavItem` for settings forms
 -   `EntityHeader`, `BaseModal` for headers and dialogs
 
+New dialogs use `BaseModal`. Use a custom `Dialog` only when the modal needs more than a title, description, body, and actions, or when that layout does not fit.
+
 Also look in `src/components` for inputs and display pieces (`FormInput`, `Datatype`, `Avatar`, selectors) before inventing a new one.
 
 Global MUI styles belong in `src/themeMui.ts` only. Do not create a second theme, and do not add new global styles to the older Chakra theme in `src/theme.ts`.

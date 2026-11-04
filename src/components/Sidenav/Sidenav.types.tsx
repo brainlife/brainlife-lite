@@ -1,18 +1,15 @@
-import bossdbLogo from '@/assets/bossdb.png';
-import dandiLogo from '@/assets/dandi.png';
-import emberLogo from '@/assets/ember.png';
 import { ButtonOwnProps } from '@mui/material';
 import {
     BookOpen,
     Database,
     Folder,
     FolderOpen,
-    Globe,
     HardDrive,
     LayoutDashboard,
     LayoutGrid,
     Library,
     Server,
+    Settings,
     Shapes,
     Shield,
 } from 'lucide-react';
@@ -35,6 +32,7 @@ export interface ISidenavNavLink {
     disabled?: boolean;
     requiresAuth?: boolean;
     requiresAdmin?: boolean;
+    requiresEngine?: boolean;
     buttonProps?: ButtonOwnProps;
     action?: {
         path: string;
@@ -121,6 +119,14 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 },
             },
             {
+                name: 'Validation Engine',
+                path: '/connects-validation-engine',
+                icon: <Settings size={NAV_ICON_SIZE} />,
+                matchPath: '/connects-validation-engine',
+                requiresAuth: true,
+                requiresEngine: true,
+            },
+            {
                 name: 'Admin',
                 path: '/admin',
                 icon: <Shield size={NAV_ICON_SIZE} />,
@@ -160,38 +166,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     '/public-datasets/ember/:identifier/*',
                     '/public-datasets/bossdb',
                     '/public-datasets/bossdb/:identifier/*',
-                ],
-                children: [
-                    {
-                        name: 'Dataset Library',
-                        path: '/public-datasets/library',
-                        matchPath: ['/public-datasets/library', '/public-datasets/library/:collectionId/*'],
-                        icon: <Globe size={NAV_ICON_SIZE} />,
-                    },
-                    {
-                        name: 'DANDI',
-                        path: '/public-datasets/dandi',
-                        matchPath: ['/public-datasets/dandi', '/public-datasets/dandi/:identifier/*'],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={dandiLogo} alt="DANDI" />
-                        ),
-                    },
-                    {
-                        name: 'EMBER',
-                        path: '/public-datasets/ember',
-                        matchPath: ['/public-datasets/ember', '/public-datasets/ember/:identifier/*'],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={emberLogo} alt="EMBER" />
-                        ),
-                    },
-                    {
-                        name: 'BossDB',
-                        path: '/public-datasets/bossdb',
-                        matchPath: ['/public-datasets/bossdb', '/public-datasets/bossdb/:identifier/*'],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={bossdbLogo} alt="BossDB" />
-                        ),
-                    },
                 ],
             },
             {

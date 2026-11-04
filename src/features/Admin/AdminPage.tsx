@@ -12,11 +12,13 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { beginSwitchUser, exitSwitchUser, isSwitchUserActive } from './switchUser.helpers';
 import { UserSearchField } from './UserSearchField';
+import EngineTeams from './EngineTeams';
 
 const ADMIN_TABS = [
     { label: 'Switch User', value: 0 },
     { label: 'Generate JWT', value: 1 },
     { label: 'MUI', value: 2 },
+    { label: 'Engine teams', value: 3 },
 ];
 
 function AdminPage() {
@@ -204,6 +206,8 @@ function AdminPage() {
                 )}
 
                 {tab === 2 && <MuiPreviewPage />}
+
+                {tab === 3 && <EngineTeams />}
             </Stack>
         </Page>
     );

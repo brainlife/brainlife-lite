@@ -87,3 +87,13 @@ test('native OME-Zarr viewer renders a real store', async ({ page }) => {
     await page.screenshot({path:'test-results/niivue-native-zarr.png'});
     expect(errors).toEqual([]);
 });
+
+// Importing the viewer is part of the app route graph, including discovery pages.
+test('universal dataset search boots with the upgraded viewer installed', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/public-datasets');
+    await expect(page.getByRole('heading', { name: 'Public datasets', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Search public datasets' })).toBeVisible();
+    expect(errors).toEqual([]);
+});

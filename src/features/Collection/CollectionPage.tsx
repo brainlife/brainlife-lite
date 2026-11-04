@@ -1,16 +1,18 @@
-import Page from '@/components/Layout/Page';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import Page from '@/components/Layout/Page';
 import {
     CollectionNavigationProvider,
     useCollectionNavigation,
 } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { SyntheticEvent } from 'react';
 import { Outlet } from 'react-router-dom';
 
 function CollectionPageContent() {
-    const { collectionId, currentView, goToLibrary, goToOverview, goToData } = useCollectionNavigation();
+    const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
+    const { collectionId, currentView, goToOverview, goToData } = useCollectionNavigation();
     const { data: collection, isLoading, isError } = useGetDataladCollectionById(collectionId);
     const selectedTab = currentView === 'data' ? 1 : 0;
 
@@ -54,7 +56,7 @@ function CollectionPageContent() {
         <Page>
             <Breadcrumbs
                 breadcrumbs={[
-                    { name: 'Dataset Library', onClick: goToLibrary },
+                    publicDatasetBreadcrumb,
                     { name: collection.dataset_description?.Name || collection.path || 'Collection' },
                 ]}
             />

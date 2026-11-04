@@ -6,7 +6,12 @@ import type { DataTableInstance, DataTableRowInstance } from '../hooks/useDataTa
 vi.mock('@/hooks/datatypeQueries', () => ({ datatypeQueries: { datatypeMap: () => ({}) } }));
 vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({
-        data: new Map(['dwi', 'anat/t1w', 'tensor', 'mask', 'track/tck'].map((name) => [name, { datatype: { name } }])),
+        data: new Map(
+            ['dwi', 'anat/t1w', 'tensor', 'mask', 'track/tck', 'tcks', 'neuro/tcks', 'csd', 'neuro/csd'].map((name) => [
+                name,
+                { datatype: { name } },
+            ])
+        ),
     }),
 }));
 vi.mock('react-router-dom', () => ({ useParams: () => ({ projectId: 'project' }) }));
@@ -47,8 +52,8 @@ it('offers ITK-SNAP for masks and disables the incompatible MrView option', () =
     fireEvent.click(screen.getByRole('menuitem', { name: 'ITK-SNAP' }));
     expect(screen.getByText('Selected viewer: itksnap')).toBeInTheDocument();
 });
-it('keeps tract combinations in MrView', () => {
-    show(['anat/t1w', 'track/tck']);
+it.each(['track/tck', 'tcks', 'neuro/tcks', 'csd', 'neuro/csd'])('keeps %s combinations in MrView', (type) => {
+    show(['anat/t1w', type, 'tensor']);
     fireEvent.click(screen.getByRole('button', { name: 'Visualize together' }));
     expect(screen.getByRole('menuitem', { name: 'ITK-SNAP' })).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(screen.getByRole('menuitem', { name: 'MrView' }));
@@ -69,4 +74,14 @@ it('offers only ITK-SNAP for DWI and mask', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Visualize together' }));
     expect(screen.getByRole('menuitem', { name: 'MrView' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('menuitem', { name: 'ITK-SNAP' })).not.toHaveAttribute('aria-disabled', 'true');
+});
+
+it.each([
+    ['anat/t1w', 'csd'],
+    ['tensor', 'neuro/csd'],
+])('offers MrView for %s + %s', (...types) => {
+    show(types);
+    fireEvent.click(screen.getByRole('button', { name: 'Visualize together' }));
+    expect(screen.getByRole('menuitem', { name: 'MrView' })).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('menuitem', { name: 'ITK-SNAP' })).toHaveAttribute('aria-disabled', 'true');
 });
