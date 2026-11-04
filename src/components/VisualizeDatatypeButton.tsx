@@ -120,6 +120,11 @@ const DATASET_COMPARE_CODE_COLORS = ['#2563eb', '#d97706', '#059669', '#dc2626',
 const formatViewerFrameError = (viewerName: string) =>
     `Viewer failed to load (${viewerName}). Try again or open in a new window.`;
 
+function readStoredJwt(): string | null {
+    if (typeof localStorage === 'undefined' || !localStorage) return null;
+    return localStorage.getItem('jwt');
+}
+
 const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     {
         dataset: rawDataset, // either dataset OR runConfigs
@@ -501,7 +506,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const buildDirectVizFileUrl = (datasetId: string, fileName: string) => {
         const encodedPath = fileName.split('/').map(encodeURIComponent).join('/');
-        const token = localStorage.getItem('jwt');
+        const token = readStoredJwt();
         const query = token ? `?at=${encodeURIComponent(token)}` : '';
         return `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${datasetId}/viz-file/${encodedPath}${query}`;
     };
@@ -759,7 +764,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                 const path = [subdir, name].filter(Boolean).join('/');
                 if (task.aws_job_id) return { name, url: await signedTaskFile(task._id!, path) };
                 const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-                const token = localStorage.getItem('jwt');
+                const token = readStoredJwt();
                 return {
                     name,
                     url: `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${encodeURIComponent(task._id!)}/${encodedPath}${token ? `?at=${encodeURIComponent(token)}` : ''}`,
@@ -782,7 +787,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             subdir,
             files,
             apiUrl: import.meta.env.VITE_AMARETTI_API_URL,
-            token: localStorage.getItem('jwt'),
+            token: readStoredJwt(),
         };
         if (['neuro/track/tck', 'neuro/tcks'].includes(datatype?.name || '')) {
             return stagedTractSource({
