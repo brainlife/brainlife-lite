@@ -1,74 +1,43 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import Datatype from '@/components/Datatype';
+import AvatarGroup from '@/components/Avatar/AvatarGroup';
+import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import DatatypeNext from '@/components/DatatypeNext';
+import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import { IDataType } from '@/models/App.model';
-import { Box, Paper, Stack, Typography } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
+import { Stack, Typography } from '@mui/material';
 
-function DatatypeListItem({ datatype }: { datatype: IDataType }) {
-    const maintainerIds = [...new Set(datatype.admins ?? [])].filter(Boolean);
-
+function DatatypeListItem({
+    datatype,
+    maintainers,
+    isLoadingUsers,
+    isUsersError,
+}: {
+    datatype: IDataType;
+    maintainers: { id: string; user?: IAvatarProfileUser }[];
+    isLoadingUsers: boolean;
+    isUsersError: boolean;
+}) {
     return (
-        <Paper
-            elevation={0}
-            {...(datatype._id ? { component: RouterLink, to: `/datatypes/${datatype._id}` } : {})}
-            sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
-                overflow: 'hidden',
-                display: 'block',
-                textDecoration: 'none',
-                color: 'inherit',
-                transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-                '&:hover': {
-                    borderColor: 'section.datatypes',
-                    boxShadow: 1,
-                },
-            }}
-        >
-            <Box sx={{ p: { xs: 2, md: 3 } }}>
-                <Stack spacing={1}>
-                    <Datatype
-                        name={datatype.name || ''}
-                        useShortName
-                        displayMode="single-line-all"
-                        datatypeTags={[]}
-                        annotations={[]}
-                        size="lg"
-                        supportsGroupAnalysis={datatype.groupAnalysis ?? false}
-                        supportsValidation={!!datatype.validator}
-                    />
+        <PageSectionListItem to={datatype._id ? `/datatypes/${datatype._id}` : undefined}>
+            <Stack sx={{ minWidth: 0 }}>
+                <DatatypeNext
+                    name={datatype.name || ''}
+                    useShortName
+                    datatypeTags={[]}
+                    annotations={[]}
+                    size="md"
+                    supportsGroupAnalysis={datatype.groupAnalysis ?? false}
+                    supportsValidation={!!datatype.validator}
+                />
 
-                    {datatype.desc && (
-                        <Typography
-                            variant="body2"
-                            color="text.secondary"
-                            sx={{
-                                display: '-webkit-box',
-                                WebkitLineClamp: { xs: 2, sm: 3 },
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                            }}
-                        >
-                            {datatype.desc}
-                        </Typography>
-                    )}
+                {datatype.desc && (
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>
+                        {datatype.desc}
+                    </Typography>
+                )}
 
-                    {maintainerIds.length > 0 && (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
-                            {maintainerIds.map((userId) => (
-                                <AvatarProfileProjectUser
-                                    key={userId}
-                                    userId={userId}
-                                    variant="dense"
-                                    displayName="fullname"
-                                />
-                            ))}
-                        </Box>
-                    )}
-                </Stack>
-            </Box>
-        </Paper>
+                <AvatarGroup users={maintainers} isLoading={isLoadingUsers} isError={isUsersError} />
+            </Stack>
+        </PageSectionListItem>
     );
 }
 

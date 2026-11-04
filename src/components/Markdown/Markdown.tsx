@@ -19,11 +19,14 @@ function Markdown({ markdown = '' }: { markdown: string | undefined }) {
                         </blockquote>
                     );
                 },
-                code: (props) => {
+                pre: (props) => {
+                    return <pre {...props} className="sleek-scrollbar" />;
+                },
+                table: (props) => {
                     return (
-                        <code {...props} className={styles.code}>
-                            {props.children}
-                        </code>
+                        <div className={`${styles.tableScroll} sleek-scrollbar`}>
+                            <table {...props} />
+                        </div>
                     );
                 },
             }}

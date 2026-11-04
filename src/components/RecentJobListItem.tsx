@@ -1,4 +1,4 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
+import AvatarProfile, { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import TaskStatusIcon from '@/components/TaskStatusIcon';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Box, Link, ListItem, Stack, Typography } from '@mui/material';
@@ -22,83 +22,100 @@ function formatStatusLabel(status: ETaskStatus | undefined) {
 function RecentJobListItem({
     status,
     statusMsg,
-    userId,
+    user,
+    isLoadingUser = false,
+    isUserError = false,
     submittedAt,
     project,
     service,
 }: {
     status?: ETaskStatus;
     statusMsg?: string;
-    userId?: string;
+    user?: IAvatarProfileUser;
+    isLoadingUser?: boolean;
+    isUserError?: boolean;
     submittedAt?: string;
     project?: RecentJobListItemProject | null;
     service?: string;
 }) {
     return (
-        <ListItem disableGutters sx={{ display: 'block', py: 1.5 }}>
-            <Stack spacing={0.5}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <ListItem disableGutters sx={{ display: 'block', py: 0.75 }}>
+            <Stack>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     <TaskStatusIcon
                         status={status}
+                        iconSize={14}
                         iconContainerBoxProps={{
                             sx: { display: 'inline-flex', flexShrink: 0 },
                         }}
                     />
-                    <Typography variant="body2" sx={{ textTransform: 'capitalize', fontWeight: 500 }}>
+                    <Typography variant="caption" sx={{ textTransform: 'capitalize' }}>
                         {formatStatusLabel(status)}
                     </Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto', whiteSpace: 'nowrap' }}>
-                        Started at: {formatSubmittedDate(submittedAt)}
+                        Started: {formatSubmittedDate(submittedAt)}
                     </Typography>
                 </Box>
 
                 {service && (
-                    <Typography variant="body2" color="text.secondary">
-                        Service: {service}
+                    <Typography variant="caption" color="text.secondary">
+                        {service}
                     </Typography>
                 )}
 
-                <Typography variant="body2" color="text.secondary">
-                    Project:{' '}
-                    {project ? (
-                        <Link component={RouterLink} to={`/projects/${project.id}`} variant="body2">
-                            {project.name}
-                        </Link>
-                    ) : (
-                        '—'
-                    )}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        columnGap: 2,
+                        rowGap: 0.25,
+                        mb: 0.5,
+                    }}
+                >
+                    <Typography variant="caption" color="text.secondary">
+                        Project:{' '}
+                        {project ? (
+                            <Link component={RouterLink} to={`/projects/${project.id}`} variant="caption">
+                                {project.name}
+                            </Link>
+                        ) : (
+                            '—'
+                        )}
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 'auto' }}>
+                        {user || isLoadingUser || isUserError ? (
+                            <AvatarProfile
+                                user={user}
+                                displayName="default"
+                                variant="dense"
+                                isLoading={isLoadingUser}
+                                isError={isUserError}
+                            />
+                        ) : (
+                            <Typography variant="caption" color="text.secondary">
+                                —
+                            </Typography>
+                        )}
+                    </Box>
+                </Box>
+
+                <Typography
+                    variant="caption"
+                    color={statusMsg ? 'text.secondary' : 'text.disabled'}
+                    title={statusMsg || undefined}
+                    className="line-clamp-3"
+                    sx={{
+                        fontFamily: 'monospace',
+                        bgcolor: 'surfaceMuted',
+                        borderRadius: 1,
+                        p: 0.5,
+                        my: 0.5,
+                        fontSize: '0.65rem',
+                    }}
+                >
+                    {statusMsg || 'No status message'}
                 </Typography>
-
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Typography variant="body2" color="text.secondary">
-                        User:
-                    </Typography>
-                    {userId ? (
-                        <AvatarProfileProjectUser userId={userId} displayName="default" variant="dense" />
-                    ) : (
-                        <Typography variant="body2" color="text.secondary">
-                            —
-                        </Typography>
-                    )}
-                </Box>
-
-                <Box sx={{ pt: 0.5 }}>
-                    <Typography
-                        variant="caption"
-                        color={statusMsg ? 'text.secondary' : 'text.disabled'}
-                        title={statusMsg || undefined}
-                        className="line-clamp-2"
-                        sx={{
-                            fontFamily: 'monospace',
-                            bgcolor: 'grey.100',
-                            borderRadius: 1,
-                            px: 1,
-                            py: 0.5,
-                        }}
-                    >
-                        {statusMsg || 'No status message'}
-                    </Typography>
-                </Box>
             </Stack>
         </ListItem>
     );

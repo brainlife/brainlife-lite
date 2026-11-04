@@ -1,4 +1,4 @@
-import { Box, Spinner, Text, Tooltip } from '@chakra-ui/react';
+import { CircularProgress, Tooltip, Typography } from '@mui/material';
 import { IBLEditablePreview } from './BLEditable.models';
 
 function BlEditableTextPreview({
@@ -6,42 +6,32 @@ function BlEditableTextPreview({
     isEditing,
     CustomPreview,
     valueToPreview,
-    previewProps,
     onIsEditing,
     placeholder = '',
+    preserveWhitespace = false,
 }: IBLEditablePreview<string>) {
-    if (isLoading) {
-        return <Spinner color="primary" />;
-    }
-
-    if (CustomPreview) {
-        return isEditing ? <></> : <>{CustomPreview}</>;
-    }
+    if (isLoading) return <CircularProgress size={18} />;
+    if (CustomPreview) return isEditing ? null : CustomPreview;
 
     return (
-        <Tooltip placement="top-end" label="click to edit">
-            <Box overflowY="auto" maxH="200px" mr="4" bgColor="currBgColor">
-                <Text
-                    {...previewProps}
-                    minH="32px"
-                    onClick={onIsEditing}
-                    transition="ease-out 200ms"
-                    py="1"
-                    display="flex"
-                    alignItems="center"
-                    pl="2"
-                    _hover={{
-                        bgColor: 'hover',
-                        transition: 'ease-in 200ms',
-                        pl: 4,
-                        cursor: 'pointer',
-                        borderRadius: 'sm',
-                    }}
-                    color={valueToPreview ? 'black' : 'muted'}
-                >
-                    {valueToPreview || placeholder}
-                </Text>
-            </Box>
+        <Tooltip title="click to edit" placement="top-end">
+            <Typography
+                variant="body2"
+                onClick={onIsEditing}
+                sx={{
+                    minHeight: 32,
+                    px: 1,
+                    py: 0.5,
+                    mr: 1,
+                    cursor: 'pointer',
+                    whiteSpace: preserveWhitespace ? 'pre-wrap' : 'normal',
+                    color: valueToPreview ? 'text.primary' : 'text.secondary',
+                    borderRadius: 1,
+                    '&:hover': { bgcolor: 'action.hover' },
+                }}
+            >
+                {valueToPreview || placeholder}
+            </Typography>
         </Tooltip>
     );
 }

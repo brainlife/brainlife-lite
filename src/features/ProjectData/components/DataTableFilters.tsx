@@ -81,8 +81,8 @@ function DataTableFilters({
                 display: 'flex',
                 flexWrap: 'nowrap',
                 alignItems: 'center',
-                gap: 2.5,
-                mt: 1,
+                gap: 2,
+                boxSizing: 'border-box',
                 width: '100%',
                 minWidth: 0,
             }}

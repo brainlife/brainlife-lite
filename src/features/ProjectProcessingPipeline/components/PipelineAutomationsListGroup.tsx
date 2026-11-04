@@ -51,6 +51,7 @@ function PipelineAutomationsListGroup({
                     justifyContent: 'space-between',
                     gap: 1,
                     lineHeight: '36px',
+                    bgcolor: 'background.paper',
                 }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>

@@ -1,9 +1,9 @@
+import Page from '@/components/Layout/Page';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
-import { Alert, AlertTitle, Box } from '@mui/material';
+import { Alert, AlertTitle } from '@mui/material';
 import { PropsWithChildren } from 'react';
 import { useParams } from 'react-router-dom';
 import useProjectPrivileges from '../hooks/useProjectPrivileges';
-import AppRoutesStyles from '@/AppRoutes.styles';
 
 /**
  * all: allow all roles including authenticated users that are not part of the project
@@ -26,9 +26,9 @@ function ProjectRouteGuard({
 
     if (isLoading) {
         return (
-            <Box sx={{ margin: AppRoutesStyles.margin, paddingTop: '0.5rem' }}>
+            <Page>
                 <ProjectPageSkeleton />
-            </Box>
+            </Page>
         );
     }
 

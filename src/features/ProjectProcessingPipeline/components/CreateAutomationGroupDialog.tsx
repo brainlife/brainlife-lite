@@ -1,5 +1,6 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, TextField } from '@mui/material';
-import { useEffect, useState } from 'react';
+import BaseModal from '@/components/Layout/BaseModal';
+import { Button, TextField } from '@mui/material';
+import { FormEvent, useEffect, useState } from 'react';
 
 function CreateAutomationGroupDialog({
     isOpen,
@@ -18,27 +19,27 @@ function CreateAutomationGroupDialog({
         if (isOpen) setName('');
     }, [isOpen]);
 
-    const handleSubmit = () => {
+    const handleClose = () => {
+        if (isSubmitting) return;
+        onClose();
+    };
+
+    const handleSubmit = (event?: FormEvent) => {
+        event?.preventDefault();
         const trimmedName = name.trim();
-        if (!trimmedName) return;
-        onSubmit(name.trim());
+        if (!trimmedName || isSubmitting) return;
+        onSubmit(trimmedName);
     };
 
     return (
-        <Dialog
+        <BaseModal
             open={isOpen}
-            onClose={isSubmitting ? undefined : onClose}
-            fullWidth
+            onClose={handleClose}
             maxWidth="xs"
-            slotProps={{
-                paper: {
-                    elevation: 0,
-                    sx: { borderRadius: 0.5 },
-                },
-            }}
-        >
-            <DialogTitle sx={{ px: 2.5, pt: 2.5, pb: 1 }}>Create automation group</DialogTitle>
-            <DialogContent sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
+            title="Create automation group"
+            component="form"
+            onSubmit={handleSubmit}
+            body={
                 <TextField
                     autoFocus
                     fullWidth
@@ -47,47 +48,32 @@ function CreateAutomationGroupDialog({
                     margin="dense"
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                            event.preventDefault();
-                            handleSubmit();
-                        }
-                    }}
                     disabled={isSubmitting}
                 />
-            </DialogContent>
-
-            <Divider />
-
-            <DialogActions
-                sx={{
-                    px: 2.5,
-                    py: 1.5,
-                    gap: 1,
-                    bgcolor: 'grey.50',
-                }}
-            >
-                <Button
-                    size="small"
-                    onClick={onClose}
-                    disabled={isSubmitting}
-                    color="inherit"
-                    sx={{ color: 'text.secondary' }}
-                >
-                    Cancel
-                </Button>
-                <Button
-                    size="small"
-                    variant="contained"
-                    disableElevation
-                    disabled={!name.trim()}
-                    loading={isSubmitting}
-                    onClick={handleSubmit}
-                >
-                    Create
-                </Button>
-            </DialogActions>
-        </Dialog>
+            }
+            actions={
+                <>
+                    <Button
+                        size="small"
+                        onClick={handleClose}
+                        disabled={isSubmitting}
+                        color="inherit"
+                        sx={{ color: 'text.secondary' }}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        size="small"
+                        variant="contained"
+                        disabled={!name.trim()}
+                        loading={isSubmitting}
+                    >
+                        Create
+                    </Button>
+                </>
+            }
+        />
     );
 }
 

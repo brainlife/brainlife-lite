@@ -5,9 +5,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { clearSwitchUserJwt, exitSwitchUser, isSwitchUserActive } from '@/features/Admin/switchUser.helpers';
 import { userQueries } from '@/hooks/userQueries';
 import { Avatar, Box, Skeleton, Typography } from '@mui/material';
-import { LogIn, LogOut, Plus, Undo2, X } from 'lucide-react';
+import { LogIn, LogOut, Undo2, X } from 'lucide-react';
+import ColorModeToggle from './ColorModeToggle';
 import { useState } from 'react';
-import NewProjectModal from '../NewProjectModal';
 import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +15,6 @@ import { useQuery } from '@tanstack/react-query';
 function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { auth } = useAuth();
     const { data, isLoading, isError } = useQuery(userQueries.detail(auth.payload?.sub?.toString()));
-    const [isOpen, setIsOpen] = useState(false);
     const [isSwitchUserSession] = useState(() => isSwitchUserActive());
 
     const handleLogout = () => {
@@ -48,7 +47,7 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                     sidenavExpanded={sidenavExpanded}
                     name="Error. Click to login"
                     sx={{ color: 'error.light', textWrap: 'nowrap' }}
-                    icon={<X />}
+                    icon={<X size={15} />}
                     onClick={handleLogin}
                 />
             </Box>
@@ -56,16 +55,8 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     }
 
     return (
-        <Box sx={{ color: 'primary.contrastText', width: '100%' }}>
-            <NewProjectModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
-            <SidenavListButton
-                sidenavExpanded={sidenavExpanded}
-                name="New project"
-                icon={<Plus size={18} />}
-                onClick={() => {
-                    setIsOpen(true);
-                }}
-            />
+        <Box sx={{ width: '100%' }}>
+            <ColorModeToggle sidenavExpanded={sidenavExpanded} />
             {auth.payload.sub ? (
                 <SidenavListItemPopupMenu
                     name={`${data?.fullname ?? ''} ${isSwitchUserSession ? ' (Impersonating)' : ''}`}
@@ -86,19 +77,19 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                             icon: <LogOut />,
                         },
                     ]}
-                    icon={<Avatar sx={{ width: 20, height: 20 }} src={data?.sub?.toString()} />}
+                    icon={<Avatar sx={{ width: 16, height: 16 }} src={data?.sub?.toString()} />}
                 />
             ) : (
                 <SidenavListButton
                     sidenavExpanded={sidenavExpanded}
                     name="Login"
-                    icon={<LogIn size={18} />}
+                    icon={<LogIn size={15} />}
                     onClick={handleLogin}
                 />
             )}
             {sidenavExpanded && (
                 <Box py={1} sx={{ width: '100%', px: 0.5 }}>
-                    <Typography variant="body2" sx={{ fontSize: '12px', color: 'text.secondary' }} mb={1}>
+                    <Typography variant="body2" sx={{ fontSize: '12px' }} mb={1}>
                         Powered by
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 1 }}>

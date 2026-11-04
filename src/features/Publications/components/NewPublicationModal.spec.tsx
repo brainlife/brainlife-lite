@@ -1,0 +1,114 @@
+import themeMui from '@/themeMui';
+import { ThemeProvider } from '@mui/material';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { PropsWithChildren } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import NewPublicationModal from './NewPublicationModal';
+
+const { createPublication } = vi.hoisted(() => ({
+    createPublication: vi.fn(),
+}));
+
+vi.mock('@/contexts/AuthContext', () => ({
+    useAuth: () => ({
+        auth: {
+            jwt: 'token',
+            payload: { sub: 101 },
+        },
+    }),
+}));
+
+vi.mock('notistack', () => ({
+    enqueueSnackbar: vi.fn(),
+    useSnackbar: () => ({ enqueueSnackbar: vi.fn() }),
+}));
+
+vi.mock('@/hooks/useCreatePublication', () => ({
+    default: () => ({ mutate: createPublication, isPending: false }),
+}));
+
+vi.mock('@/axios.config', () => ({
+    default: {
+        get: vi.fn(async (url: string) => {
+            if (String(url).includes('profile')) {
+                return {
+                    data: {
+                        count: 1,
+                        profiles: [{ sub: 101, fullname: 'Ada Author', email: 'ada@example.com' }],
+                    },
+                };
+            }
+            return { data: {} };
+        }),
+    },
+}));
+
+function renderModal() {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    function Wrapper({ children }: PropsWithChildren) {
+        return (
+            <QueryClientProvider client={queryClient}>
+                <MemoryRouter>
+                    <ThemeProvider theme={themeMui}>{children}</ThemeProvider>
+                </MemoryRouter>
+            </QueryClientProvider>
+        );
+    }
+
+    return render(<NewPublicationModal isOpen onClose={vi.fn()} projectId="project-1" />, { wrapper: Wrapper });
+}
+
+describe('NewPublicationModal authors', () => {
+    beforeEach(() => {
+        createPublication.mockReset();
+    });
+
+    it('requires at least one author before creating a publication', async () => {
+        renderModal();
+
+        fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), { target: { value: 'Study' } });
+        fireEvent.change(screen.getByRole('textbox', { name: 'Description' }), {
+            target: { value: 'About the study' },
+        });
+
+        expect(await screen.findByText('Ada Author')).toBeInTheDocument();
+        const createButton = screen.getByRole('button', { name: 'Create publication' });
+        expect(createButton).toBeEnabled();
+
+        const authorChip = screen.getByText('Ada Author').closest('.MuiChip-root');
+        fireEvent.click(authorChip!.querySelector('.MuiChip-deleteIcon')!);
+
+        expect(createButton).toBeDisabled();
+        expect(screen.getByText('At least one author is required')).toBeInTheDocument();
+
+        fireEvent.submit(document.querySelector('form')!);
+        expect(createPublication).not.toHaveBeenCalled();
+    });
+
+    it('creates a publication with the selected author', async () => {
+        renderModal();
+
+        fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), { target: { value: 'Study' } });
+        fireEvent.change(screen.getByRole('textbox', { name: 'Description' }), {
+            target: { value: 'About the study' },
+        });
+        expect(await screen.findByText('Ada Author')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Create publication' }));
+
+        await waitFor(() =>
+            expect(createPublication).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    name: 'Study',
+                    desc: 'About the study',
+                    project: 'project-1',
+                    authors: ['101'],
+                }),
+                expect.any(Object)
+            )
+        );
+    });
+});

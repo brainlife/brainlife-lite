@@ -1,6 +1,5 @@
-import { CloseIcon } from '@chakra-ui/icons';
-import { ButtonGroup, IconButton, Box, Tooltip } from '@chakra-ui/react';
-import { CheckIcon, EditIcon } from 'lucide-react';
+import { IconButton, Stack, Tooltip } from '@mui/material';
+import { Check, Pencil, X } from 'lucide-react';
 
 export interface IBLEditableControls {
     isEditing: boolean;
@@ -11,41 +10,27 @@ export interface IBLEditableControls {
 }
 
 function BLEditableControls({ isEditing, onIsEditing, onSave, onCancel, isLoading }: IBLEditableControls) {
-    if (isLoading) {
-        return <></>;
+    if (isLoading) return null;
+
+    if (isEditing) {
+        return (
+            <Stack direction="row" spacing={0.5}>
+                <IconButton aria-label="save" color="success" size="small" onClick={onSave}>
+                    <Check size={18} />
+                </IconButton>
+                <IconButton aria-label="cancel" color="error" size="small" onClick={onCancel}>
+                    <X size={18} />
+                </IconButton>
+            </Stack>
+        );
     }
 
     return (
-        <Box>
-            {isEditing ? (
-                <ButtonGroup size="sm">
-                    <IconButton
-                        onClick={() => onSave()}
-                        colorScheme="green"
-                        aria-label="save"
-                        icon={<CheckIcon />}
-                    ></IconButton>
-                    <IconButton
-                        onClick={() => onCancel()}
-                        colorScheme="red"
-                        aria-label="cancel"
-                        icon={<CloseIcon />}
-                    ></IconButton>
-                </ButtonGroup>
-            ) : (
-                <Box>
-                    <Tooltip label="Click to edit" placement="top">
-                        <IconButton
-                            onClick={() => onIsEditing(true)}
-                            colorScheme="orange"
-                            aria-label="edit"
-                            size="sm"
-                            icon={<EditIcon size={20} />}
-                        ></IconButton>
-                    </Tooltip>
-                </Box>
-            )}
-        </Box>
+        <Tooltip title="Click to edit">
+            <IconButton aria-label="edit" color="warning" size="small" onClick={() => onIsEditing(true)}>
+                <Pencil size={18} />
+            </IconButton>
+        </Tooltip>
     );
 }
 

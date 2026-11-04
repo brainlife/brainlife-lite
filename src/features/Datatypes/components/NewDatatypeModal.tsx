@@ -1,18 +1,9 @@
+import BaseModal from '@/components/Layout/BaseModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { getFileViewerId } from '@/features/Datatypes/DatatypePage.helpers';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useCreateDatatype from '@/hooks/useCreateDatatype';
-import {
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Divider,
-    Stack,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { Button, Stack, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';
@@ -105,71 +96,44 @@ function NewDatatypeModal({ isOpen, onClose }: NewDatatypeModalProps) {
     };
 
     return (
-        <Dialog
+        <BaseModal
             open={isOpen}
             onClose={handleClose}
-            maxWidth="sm"
-            fullWidth
-            slotProps={{
-                paper: {
-                    elevation: 0,
-                    sx: {
-                        borderRadius: 0.5,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                    },
-                },
-            }}
-        >
-            <form onSubmit={handleCreateDatatype}>
-                <DialogTitle sx={{ px: 3, pt: 3, pb: 1 }}>Create datatype</DialogTitle>
-
-                <DialogContent sx={{ px: 3, pt: 0, pb: 2 }}>
-                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
-                        Register a datatype that apps can accept as input and produce as output. You can add files,
-                        tags, and a validator after it is created.
-                    </Typography>
-                    <Stack spacing={2.5} sx={{ mt: 2.5 }}>
-                        <TextField
-                            label="Name"
-                            value={name}
-                            onChange={(event) => {
-                                setNameTouched(true);
-                                setName(event.target.value);
-                            }}
-                            error={isNameError && nameTouched}
-                            helperText={
-                                isNameError && nameTouched ? 'A name is required' : 'For example, neuro/anat/t1w'
-                            }
-                            fullWidth
-                            required
-                            autoFocus
-                            placeholder="neuro/anat/t1w"
-                            disabled={isPending}
-                        />
-                        <TextField
-                            label="Description"
-                            value={description}
-                            onChange={(event) => setDescription(event.target.value)}
-                            fullWidth
-                            multiline
-                            minRows={3}
-                            placeholder="Short description of this datatype"
-                            disabled={isPending}
-                        />
-                    </Stack>
-                </DialogContent>
-
-                <Divider />
-
-                <DialogActions
-                    sx={{
-                        px: 3,
-                        py: 1.5,
-                        gap: 1,
-                        bgcolor: 'grey.50',
-                    }}
-                >
+            title="Create datatype"
+            description="Register a datatype that apps can accept as input and produce as output. You can add files, tags, and a validator after it is created."
+            component="form"
+            onSubmit={handleCreateDatatype}
+            body={
+                <Stack spacing={2.5}>
+                    <TextField
+                        label="Name"
+                        value={name}
+                        onChange={(event) => {
+                            setNameTouched(true);
+                            setName(event.target.value);
+                        }}
+                        error={isNameError && nameTouched}
+                        helperText={isNameError && nameTouched ? 'A name is required' : 'For example, neuro/anat/t1w'}
+                        fullWidth
+                        required
+                        autoFocus
+                        placeholder="neuro/anat/t1w"
+                        disabled={isPending}
+                    />
+                    <TextField
+                        label="Description"
+                        value={description}
+                        onChange={(event) => setDescription(event.target.value)}
+                        fullWidth
+                        multiline
+                        minRows={3}
+                        placeholder="Short description of this datatype"
+                        disabled={isPending}
+                    />
+                </Stack>
+            }
+            actions={
+                <>
                     <Button onClick={handleClose} disabled={isPending} color="inherit" size="small">
                         Cancel
                     </Button>
@@ -178,26 +142,14 @@ function NewDatatypeModal({ isOpen, onClose }: NewDatatypeModalProps) {
                         disabled={isNameError || visualizersLoading}
                         loading={isPending}
                         size="small"
-                        disableElevation
                         variant="contained"
-                        sx={{
-                            bgcolor: 'section.datatypes',
-                            '&:hover': {
-                                bgcolor: 'section.datatypes',
-                                backgroundImage: 'linear-gradient(rgba(255,255,255,0.14), rgba(255,255,255,0.14))',
-                            },
-                            '&.Mui-disabled': {
-                                bgcolor: 'grey.100',
-                                color: 'grey.400',
-                                backgroundImage: 'none',
-                            },
-                        }}
+                        color="primary"
                     >
                         Create datatype
                     </Button>
-                </DialogActions>
-            </form>
-        </Dialog>
+                </>
+            }
+        />
     );
 }
 

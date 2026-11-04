@@ -1,7 +1,7 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
 import { Box, Link, Stack, Typography } from '@mui/material';
-import { BookOpen } from 'lucide-react';
+
 import DANDIContributors from '@/features/DANDI/components/DANDIContributors';
 import DANDIDatasetSummary from '@/features/DANDI/components/DANDIDatasetSummary';
 import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
@@ -28,7 +28,7 @@ function EMBERVersionSection({
             <DANDIContributors contributors={versionDetails?.contributor} />
 
             {(relatedResources.length > 0 || ethicsApprovals.length > 0) && (
-                <PageSection title="Related Resources" icon={<BookOpen size={20} />} accent="datatypes">
+                <PageSection title="Related Resources">
                     <Stack spacing={1.75}>
                         {relatedResources.map((resource, index) => {
                             const href = resource.url || dandiIdentifierHref(resource.identifier);

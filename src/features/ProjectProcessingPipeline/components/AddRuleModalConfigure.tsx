@@ -1,12 +1,14 @@
 import DisplayAppSummary from '@/components/DisplayAppSummary';
+import PageSection from '@/components/Layout/PageSection';
 import { IApp } from '@/models/App.model';
-import { Box, Button, DialogActions, DialogContent } from '@mui/material';
+import { Button, DialogActions, DialogContent, Stack } from '@mui/material';
 import { FormikProps } from 'formik';
 import { useSnackbar } from 'notistack';
 import { IRuleModalConfigureState, TWizardStep } from './AddRuleModal.types';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
+import Page from '@/components/Layout/Page';
 
 function AddRuleModalConfigure({
     formik,
@@ -27,45 +29,36 @@ function AddRuleModalConfigure({
 
     return (
         <>
-            <DialogContent
-                sx={{
-                    padding: '0 6rem',
-                    flex: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    overflow: 'hidden',
-                    bgcolor: 'grey.50',
-                }}
-            >
-                <Box>
-                    <DisplayAppSummary app={selectedApp} />
-                </Box>
-                <Box sx={{ overflow: 'auto', mt: 2 }} className="sleek-scrollbar">
-                    {currentStep === TWizardStep.CONFIGURE_SETTINGS ? (
-                        <AddRuleModalConfigureSettings {...formik} selectedApp={selectedApp} />
-                    ) : currentStep === TWizardStep.CONFIGURE_INPUTS ? (
-                        <AddRuleModalConfigureInputs {...formik} />
-                    ) : currentStep === TWizardStep.CONFIGURE_OUTPUTS ? (
-                        <AddRuleModalConfigureOutputs {...formik} />
-                    ) : null}
-                </Box>
+            <DialogContent sx={{ flex: 1, minHeight: 0, padding: 0 }} className="sleek-scrollbar">
+                <Page>
+                    <Stack spacing={2}>
+                        <PageSection>
+                            <DisplayAppSummary app={selectedApp} />
+                        </PageSection>
+                        {currentStep === TWizardStep.CONFIGURE_SETTINGS ? (
+                            <AddRuleModalConfigureSettings {...formik} selectedApp={selectedApp} />
+                        ) : currentStep === TWizardStep.CONFIGURE_INPUTS ? (
+                            <AddRuleModalConfigureInputs {...formik} />
+                        ) : currentStep === TWizardStep.CONFIGURE_OUTPUTS ? (
+                            <AddRuleModalConfigureOutputs {...formik} />
+                        ) : null}
+                    </Stack>
+                </Page>
             </DialogContent>
             <DialogActions
                 sx={{
-                    padding: '1rem 6rem',
+                    padding: '1rem 4rem',
+                    marginRight: '6px',
                     display: 'flex',
                     justifyContent: 'space-between',
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    backgroundColor: 'background.paper',
+                    backgroundColor: 'surfaceMuted',
                 }}
             >
-                <Button variant="outlined" color="error" sx={{ width: '250px' }} onClick={onBack}>
+                <Button color="error" onClick={onBack}>
                     {currentStep === TWizardStep.CONFIGURE_SETTINGS ? 'Back to Select App' : 'Back'}
                 </Button>
                 <Button
                     variant="contained"
-                    disableElevation
                     disabled={!formik.isValid}
                     loading={isPending}
                     color="primary"
@@ -83,7 +76,7 @@ function AddRuleModalConfigure({
                         }
                     }}
                 >
-                    {currentStep === TWizardStep.CONFIGURE_OUTPUTS ? 'Add Automation' : 'Next'}
+                    {currentStep === TWizardStep.CONFIGURE_OUTPUTS ? 'Complete' : 'Next'}
                 </Button>
             </DialogActions>
         </>

@@ -1,3 +1,7 @@
+# brainlife-lite
+
+Conventions for UI, folder layout, file size, modularity, and tests are in [AGENTS.md](./AGENTS.md). Read that file before changing code.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

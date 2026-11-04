@@ -67,23 +67,11 @@ function MyDatatypes() {
                         <Button
                             onClick={handleNewDatatypeClick}
                             variant="contained"
-                            disableElevation
+                            color="primary"
                             startIcon={<Plus size={16} />}
-                            sx={{
-                                flexShrink: 0,
-                                bgcolor: 'section.datatypes',
-                                '&:hover': {
-                                    bgcolor: 'section.datatypes',
-                                    backgroundImage: 'linear-gradient(rgba(255,255,255,0.14), rgba(255,255,255,0.14))',
-                                },
-                                '&.Mui-disabled': {
-                                    bgcolor: 'grey.100',
-                                    color: 'grey.400',
-                                    backgroundImage: 'none',
-                                },
-                            }}
+                            sx={{ flexShrink: 0 }}
                         >
-                            New Datatype
+                            Datatype
                         </Button>
                     ) : undefined
                 }

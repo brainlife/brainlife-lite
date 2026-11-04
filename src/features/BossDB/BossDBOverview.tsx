@@ -1,11 +1,11 @@
 import Markdown from '@/components/Markdown/Markdown';
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import { IBossDBPublication } from '@/models/BossDB.model';
 import { Box, Button, Divider, Grid, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { AlignLeft, BookOpen, FileText } from 'lucide-react';
+
 import { Link as RouterLink } from 'react-router-dom';
 import BossDBContributors from './components/BossDBContributors';
 import BossDBPageHeader from './components/BossDBPageHeader';
@@ -64,7 +64,7 @@ function BossDBOverview() {
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
                     <Stack spacing={4}>
-                        <PageSection title="Overview" icon={<FileText size={20} />} accent="datatypes">
+                        <PageSection title="Overview">
                             <Grid container spacing={2}>
                                 <Grid size={{ xs: 12, sm: 6 }}>
                                     <VersionField label="Name">{collection.name}</VersionField>
@@ -110,7 +110,7 @@ function BossDBOverview() {
                         </PageSection>
 
                         {publications.length > 0 && (
-                            <PageSection title="Publications" icon={<BookOpen size={20} />} accent="datatypes">
+                            <PageSection title="Publications">
                                 <Stack spacing={1.75}>
                                     {publications.map((publication, index) => {
                                         const href = publicationHref(publication);
@@ -154,7 +154,7 @@ function BossDBOverview() {
                         )}
 
                         {about && (
-                            <PageSection title="About" icon={<AlignLeft size={20} />} accent="datatypes">
+                            <PageSection title="About">
                                 <Box sx={{ typography: 'body2', color: 'text.secondary' }}>
                                     <Markdown markdown={about} />
                                 </Box>

@@ -33,11 +33,7 @@ function AppExamples({ app }: { app: IApp }) {
     }
 
     if (isError || !provs?.length) {
-        return (
-            <Alert severity="info" variant="outlined">
-                No example workflows found
-            </Alert>
-        );
+        return <Alert severity="info">No example workflows found</Alert>;
     }
 
     const selectedProv = provs[selected];

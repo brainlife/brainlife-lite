@@ -37,11 +37,21 @@ const myDatatypesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchScope: 'mine',
 };
 
+const publicDatatypesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
+    matchPath: '/datatypes',
+    matchScope: 'public',
+};
+
 const dashboardItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchPath: '/dashboard',
 };
 
-const researchItem = SIDENAV_SECTIONS.flatMap((section) => section.items).find((item) => item.name === 'Research')!;
+const publicPublicationsItem = SIDENAV_SECTIONS.flatMap((section) => section.items).find(
+    (item) => item.name === 'Public Publications'
+)!;
+const myPublicationsItem = SIDENAV_SECTIONS.flatMap((section) => section.items).find(
+    (item) => item.name === 'My Publications'
+)!;
 
 const listContext = defaultSidenavNavContext;
 
@@ -222,6 +232,77 @@ describe('isSelected', () => {
         });
     });
 
+    describe('datatype detail page', () => {
+        it('highlights public datatypes on a public datatype detail page', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: false },
+            };
+
+            expect(isSelected(publicDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(
+                true
+            );
+            expect(isSelected(myDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(false);
+        });
+
+        it('highlights my datatypes when the user administers the datatype', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: true },
+            };
+
+            expect(isSelected(myDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(true);
+            expect(isSelected(publicDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+        });
+
+        it('highlights my datatypes on a datatype settings page', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: true },
+            };
+
+            expect(
+                isSelected(myDatatypesItem, '/datatypes/datatype-1/settings', new URLSearchParams(), navContext)
+            ).toBe(true);
+            expect(
+                isSelected(publicDatatypesItem, '/datatypes/datatype-1/settings', new URLSearchParams(), navContext)
+            ).toBe(false);
+        });
+
+        it('ignores scope query param', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: true },
+            };
+
+            expect(
+                isSelected(myDatatypesItem, '/datatypes/datatype-1', new URLSearchParams('scope=public'), navContext)
+            ).toBe(true);
+            expect(
+                isSelected(
+                    publicDatatypesItem,
+                    '/datatypes/datatype-1',
+                    new URLSearchParams('scope=public'),
+                    navContext
+                )
+            ).toBe(false);
+        });
+
+        it('does not highlight while datatype context is loading', () => {
+            const navContext = {
+                ...listContext,
+                datatype: { isOnDatatypeDetailPage: true, isDatatypeMember: null },
+            };
+
+            expect(isSelected(publicDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+            expect(isSelected(myDatatypesItem, '/datatypes/datatype-1', new URLSearchParams(), navContext)).toBe(false);
+        });
+    });
+
     describe('scoped list pages', () => {
         it('matches by pathname and scope query param', () => {
             expect(isSelected(myProjectsItem, '/projects', new URLSearchParams('scope=mine'), listContext)).toBe(true);
@@ -236,6 +317,12 @@ describe('isSelected', () => {
             ).toBe(true);
             expect(isSelected(myAppsItem, '/apps', new URLSearchParams('scope=mine'), listContext)).toBe(true);
             expect(isSelected(publicAppsItem, '/apps', new URLSearchParams('scope=public'), listContext)).toBe(true);
+            expect(isSelected(myDatatypesItem, '/datatypes', new URLSearchParams('scope=mine'), listContext)).toBe(
+                true
+            );
+            expect(
+                isSelected(publicDatatypesItem, '/datatypes', new URLSearchParams('scope=public'), listContext)
+            ).toBe(true);
         });
 
         it('does not match when scope query param differs', () => {
@@ -256,13 +343,66 @@ describe('isSelected', () => {
     });
 
     describe('plain path items', () => {
-        it('highlights Research on publication detail and editor pages', () => {
-            expect(isSelected(researchItem, '/publications/publication-1', new URLSearchParams(), listContext)).toBe(
-                true
-            );
+        it('highlights my publications when the signed-in user is associated with the publication', () => {
+            const navContext = {
+                ...listContext,
+                publication: { isOnPublicationDetailPage: true, isPublicationMine: true },
+            };
+
             expect(
-                isSelected(researchItem, '/publications/publication-1/edit', new URLSearchParams(), listContext)
+                isSelected(myPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
             ).toBe(true);
+            expect(
+                isSelected(
+                    publicPublicationsItem,
+                    '/publications/publication-1/edit',
+                    new URLSearchParams(),
+                    navContext
+                )
+            ).toBe(false);
+        });
+
+        it('highlights public publications when the signed-in user is not associated', () => {
+            const navContext = {
+                ...listContext,
+                publication: { isOnPublicationDetailPage: true, isPublicationMine: false },
+            };
+
+            expect(
+                isSelected(publicPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
+            ).toBe(true);
+            expect(
+                isSelected(myPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
+            ).toBe(false);
+        });
+
+        it('does not highlight a publication detail page while ownership is loading', () => {
+            const navContext = {
+                ...listContext,
+                publication: { isOnPublicationDetailPage: true, isPublicationMine: null },
+            };
+
+            expect(
+                isSelected(myPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
+            ).toBe(false);
+            expect(
+                isSelected(publicPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
+            ).toBe(false);
+        });
+
+        it('highlights the publications list by scope', () => {
+            expect(
+                isSelected(myPublicationsItem, '/publications', new URLSearchParams('scope=mine'), listContext)
+            ).toBe(true);
+            expect(
+                isSelected(publicPublicationsItem, '/publications', new URLSearchParams('scope=mine'), listContext)
+            ).toBe(false);
+            expect(
+                isSelected(publicPublicationsItem, '/publications', new URLSearchParams('scope=public'), listContext)
+            ).toBe(true);
+            expect(
+                isSelected(myPublicationsItem, '/publications', new URLSearchParams('scope=public'), listContext)
+            ).toBe(false);
         });
 
         it('matches by pathname when item has no scope', () => {

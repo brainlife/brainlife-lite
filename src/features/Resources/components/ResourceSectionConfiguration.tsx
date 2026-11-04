@@ -1,8 +1,7 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import ResourceCapacityRows from './ResourceCapacityRows';
 import { IResource } from '@/models/Resource.model';
 import { Box, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
-import { Settings2 } from 'lucide-react';
 
 function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
     const isAwsBatch = resource.resource_type === 'aws_batch';
@@ -18,38 +17,38 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
     if (!hasConfig) return null;
 
     return (
-        <PageSection title="Configuration" icon={<Settings2 size={20} />} accent="resources">
-            <Stack spacing={3}>
+        <PageSection title="Configuration">
+            <Stack spacing={2}>
                 {isAwsBatch && resource.aws_config && (
                     <Table size="small">
                         <TableBody>
                             <TableRow>
-                                <TableCell sx={{ fontWeight: 600, width: 200 }}>Region</TableCell>
+                                <TableCell sx={{ color: 'text.secondary', width: 200 }}>Region</TableCell>
                                 <TableCell>{resource.aws_config.region ?? '—'}</TableCell>
                             </TableRow>
                             <TableRow>
-                                <TableCell sx={{ fontWeight: 600 }}>Job queue</TableCell>
+                                <TableCell sx={{ color: 'text.secondary' }}>Job queue</TableCell>
                                 <TableCell>{resource.aws_config.batch_queue ?? '—'}</TableCell>
                             </TableRow>
                             {resource.config?.validation_batch_queue && (
                                 <TableRow>
-                                    <TableCell sx={{ fontWeight: 600 }}>Validation queue</TableCell>
+                                    <TableCell sx={{ color: 'text.secondary' }}>Validation queue</TableCell>
                                     <TableCell>{resource.config.validation_batch_queue}</TableCell>
                                 </TableRow>
                             )}
                             {resource.aws_config.batch_compute_environment && (
                                 <TableRow>
-                                    <TableCell sx={{ fontWeight: 600 }}>Compute environment</TableCell>
+                                    <TableCell sx={{ color: 'text.secondary' }}>Compute environment</TableCell>
                                     <TableCell>{resource.aws_config.batch_compute_environment}</TableCell>
                                 </TableRow>
                             )}
                             <TableRow>
-                                <TableCell sx={{ fontWeight: 600 }}>Job definition</TableCell>
+                                <TableCell sx={{ color: 'text.secondary' }}>Job definition</TableCell>
                                 <TableCell>{resource.aws_config.job_definition_name ?? '—'}</TableCell>
                             </TableRow>
                             <ResourceCapacityRows resource={resource} />
                             <TableRow>
-                                <TableCell sx={{ fontWeight: 600 }}>Default memory</TableCell>
+                                <TableCell sx={{ color: 'text.secondary' }}>Default memory</TableCell>
                                 <TableCell>
                                     {resource.aws_config.default_memory !== undefined
                                         ? `${resource.aws_config.default_memory} MiB`
@@ -57,7 +56,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                                 </TableCell>
                             </TableRow>
                             <TableRow>
-                                <TableCell sx={{ fontWeight: 600 }}>Default timeout</TableCell>
+                                <TableCell sx={{ color: 'text.secondary' }}>Default timeout</TableCell>
                                 <TableCell>
                                     {resource.aws_config.default_timeout !== undefined
                                         ? `${resource.aws_config.default_timeout}s`
@@ -70,7 +69,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
 
                 {!isAwsBatch && resource.config?.io_hostname && (
                     <Box>
-                        <Typography variant="subtitle2" color="primary" fontWeight="bold">
+                        <Typography variant="body2" color="text.secondary">
                             IO hostname
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
@@ -88,7 +87,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
 
                 {!isAwsBatch && resource.config?.workdir && (
                     <Box>
-                        <Typography variant="subtitle2" color="primary" fontWeight="bold">
+                        <Typography variant="body2" color="text.secondary">
                             Workdir
                         </Typography>
                         <Typography
@@ -103,7 +102,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
 
                 {envEntries.length > 0 && (
                     <Box>
-                        <Typography variant="subtitle2" color="primary" fontWeight="bold" gutterBottom>
+                        <Typography variant="body2" color="text.secondary" gutterBottom>
                             Environment variables
                         </Typography>
                         <Typography
@@ -112,12 +111,12 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                             sx={{
                                 m: 0,
                                 p: 1.5,
-                                bgcolor: 'grey.50',
+                                bgcolor: 'surfaceMuted',
                                 borderRadius: 1,
                                 maxHeight: 250,
                                 overflow: 'auto',
                                 fontFamily: 'monospace',
-                                fontSize: '0.8rem',
+                                fontSize: '0.65rem',
                             }}
                         >
                             {JSON.stringify(visibleEnvs, null, 4)}
@@ -127,7 +126,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
 
                 {resource.citation && (
                     <Box>
-                        <Typography variant="subtitle2" color="primary" fontWeight="bold">
+                        <Typography variant="body2" color="text.secondary">
                             Citation
                         </Typography>
                         <Typography variant="body2" color="text.secondary" fontStyle="italic">

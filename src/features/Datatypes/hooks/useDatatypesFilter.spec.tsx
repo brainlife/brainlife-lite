@@ -86,6 +86,41 @@ describe('useDatatypesFilter', () => {
         expect(result.current.filteredDatatypes.map((datatype) => datatype._id)).toEqual(['3', '4']);
     });
 
+    it('filters to datatypes that include any selected user', () => {
+        const datatypes = [
+            buildDatatype({ _id: '1', name: 'Alpha', admins: ['10', '20'] }),
+            buildDatatype({ _id: '2', name: 'Beta', admins: ['20'] }),
+            buildDatatype({ _id: '3', name: 'Gamma', admins: ['30'] }),
+            buildDatatype({ _id: '4', name: 'Delta' }),
+        ];
+        const { result } = renderHook(() => useDatatypesFilter(datatypes));
+
+        expect(result.current.adminIds).toEqual(['10', '20', '30']);
+
+        act(() => {
+            result.current.setSelectedUsers([{ sub: 20, fullname: 'Second User' }]);
+        });
+
+        expect(result.current.filteredDatatypes.map((datatype) => datatype._id)).toEqual(['1', '2']);
+    });
+
+    it('matches a datatype when any of several selected users is an admin', () => {
+        const datatypes = [
+            buildDatatype({ _id: '1', name: 'Alpha', admins: ['10'] }),
+            buildDatatype({ _id: '2', name: 'Beta', admins: ['30'] }),
+        ];
+        const { result } = renderHook(() => useDatatypesFilter(datatypes));
+
+        act(() => {
+            result.current.setSelectedUsers([
+                { sub: 10, fullname: 'First User' },
+                { sub: 30, fullname: 'Third User' },
+            ]);
+        });
+
+        expect(result.current.filteredDatatypes.map((datatype) => datatype._id)).toEqual(['1', '2']);
+    });
+
     it('applies search and checkbox filters together', () => {
         const { result } = renderHook(() => useDatatypesFilter(sampleDatatypes));
 

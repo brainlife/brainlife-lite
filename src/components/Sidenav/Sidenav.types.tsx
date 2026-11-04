@@ -1,12 +1,13 @@
 import { ButtonOwnProps } from '@mui/material';
 import {
+    BookOpen,
     Database,
-    FlaskConical,
     Folder,
     FolderOpen,
     HardDrive,
     LayoutDashboard,
     LayoutGrid,
+    Library,
     Server,
     Settings,
     Shapes,
@@ -14,11 +15,11 @@ import {
 } from 'lucide-react';
 import { SkaiIcon } from '../SkaiIcon';
 
-export const SIDEBAR_WIDTH = 250;
+export const SIDEBAR_WIDTH = 240;
 export const SIDEBAR_WIDTH_SMALL = 60;
 export const SIDENAV_SIDE_PADDING = 1.25;
 
-const NAV_ICON_SIZE = 18;
+const NAV_ICON_SIZE = 15;
 
 export type ProjectListScope = 'mine' | 'public';
 
@@ -60,7 +61,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 path: '/dashboard',
                 icon: <LayoutDashboard size={NAV_ICON_SIZE} />,
                 matchPath: '/dashboard',
-                requiresAuth: true,
             },
             {
                 name: 'My Projects',
@@ -68,6 +68,21 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Folder size={NAV_ICON_SIZE} />,
                 matchPath: '/projects',
                 matchScope: 'mine',
+                action: {
+                    path: '/projects?scope=mine&new=true',
+                    ariaLabel: 'New project',
+                },
+            },
+            {
+                name: 'My Publications',
+                path: '/publications?scope=mine',
+                icon: <BookOpen size={NAV_ICON_SIZE} />,
+                matchPath: '/publications',
+                matchScope: 'mine',
+                action: {
+                    path: '/publications?scope=mine&new=true',
+                    ariaLabel: 'New publication',
+                },
             },
             {
                 name: 'My Resources',
@@ -115,8 +130,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 name: 'Admin',
                 path: '/admin',
                 icon: <Shield size={NAV_ICON_SIZE} />,
-                matchPath: '/admin',
-                requiresAuth: true,
+                matchPath: ['/admin', '/mui'],
                 requiresAdmin: true,
             },
         ],
@@ -132,10 +146,11 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 requiresAuth: true,
             },
             {
-                name: 'Research',
-                path: '/research',
-                icon: <FlaskConical size={NAV_ICON_SIZE} />,
-                matchPath: ['/research', '/publications/:publicationId', '/publications/:publicationId/*'],
+                name: 'Public Publications',
+                path: '/publications?scope=public',
+                icon: <Library size={NAV_ICON_SIZE} />,
+                matchPath: '/publications',
+                matchScope: 'public',
             },
             {
                 name: 'Public Datasets',

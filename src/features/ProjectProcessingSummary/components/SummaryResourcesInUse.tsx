@@ -25,14 +25,13 @@ function ResourceStatusLinks({ group }: { group: ResourceInUseGroup }) {
     }
 
     return (
-        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={1} flexWrap="wrap">
             {statusCounts.map(([status, count]) => (
                 <Chip
                     key={status}
                     size="small"
                     color={getMuiPaletteColorForTaskStatus(status)}
                     clickable
-                    variant="outlined"
                     label={`${status}: ${count}`}
                     sx={{ textTransform: 'capitalize' }}
                 />
@@ -57,26 +56,17 @@ function SummaryResourcesInUse({ resourcesInUse }: { resourcesInUse: ResourceInU
                     <Box
                         key={group.resourceId}
                         sx={{
-                            border: '1px solid',
-                            borderColor: 'divider',
+                            bgcolor: 'surfaceMuted',
                             borderRadius: 1,
+                            px: 1.5,
+                            py: 1.25,
                         }}
                     >
-                        <Stack
-                            direction="row"
-                            alignItems="center"
-                            spacing={1}
-                            sx={{
-                                px: 1.5,
-                                py: 1.25,
-                                borderBottom: '1px solid',
-                                borderColor: 'divider',
-                            }}
-                        >
+                        <Stack direction="row" alignItems="center" spacing={1}>
                             <Box
                                 sx={{
                                     display: 'flex',
-                                    color: 'section.resources',
+                                    color: 'primary.main',
                                     flexShrink: 0,
                                 }}
                             >
@@ -85,14 +75,14 @@ function SummaryResourcesInUse({ resourcesInUse }: { resourcesInUse: ResourceInU
                             <Typography
                                 variant="body2"
                                 fontWeight="medium"
-                                color="section.resources"
+                                color="primary"
                                 sx={{ flexGrow: 1, minWidth: 0 }}
                                 noWrap
                             >
                                 {group.resourceName}
                             </Typography>
                         </Stack>
-                        <Box sx={{ px: 1.5, py: 1.25 }}>
+                        <Box sx={{ mt: 1 }}>
                             <ResourceStatusLinks group={group} />
                         </Box>
                     </Box>

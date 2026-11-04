@@ -15,17 +15,14 @@ function SummaryNeedsActionAmbiguous({
     return (
         <Box
             sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 0.5,
+                bgcolor: 'surfaceMuted',
+                borderRadius: 1,
                 overflow: 'hidden',
             }}
         >
             <Box sx={{ px: 2.5, pt: 2.5, pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Chip size="small" color="warning" label="Ambiguous input" sx={{ color: 'common.white' }} />
-                <Typography variant="body1" fontWeight="bold">
-                    {item.rule?.app?.name ?? 'Unknown app'}
-                </Typography>
+                <Typography variant="body1">{item.rule?.app?.name ?? 'Unknown app'}</Typography>
             </Box>
 
             <Box sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
@@ -47,7 +44,6 @@ function SummaryNeedsActionAmbiguous({
                     px: 2.5,
                     py: 1.5,
                     gap: 1,
-                    bgcolor: 'grey.50',
                 }}
             >
                 <Button
@@ -65,8 +61,6 @@ function SummaryNeedsActionAmbiguous({
                     size="small"
                     variant="contained"
                     color="warning"
-                    sx={{ color: 'common.white' }}
-                    disableElevation
                     onClick={() => {
                         if (!item.inputId) return;
                         onResolve(ruleId, item.inputId);

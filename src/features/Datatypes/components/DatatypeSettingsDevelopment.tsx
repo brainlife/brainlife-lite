@@ -1,20 +1,22 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import EditFormSection from '@/components/Layout/EditFormSection';
+import PageSection from '@/components/Layout/PageSection';
 import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
-import { DatatypeFileDraft, DatatypeFileKind } from '@/features/Datatypes/DatatypeSettings.helpers';
+import { DatatypeFileDraft, DatatypeFileKind, DatatypeTagDraft } from '@/features/Datatypes/DatatypeSettings.helpers';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import {
     Box,
     Button,
     Checkbox,
     FormControlLabel,
+    FormLabel,
     IconButton,
-    Stack,
     TextField,
     ToggleButton,
     ToggleButtonGroup,
 } from '@mui/material';
-import { File, Folder, Trash2 } from 'lucide-react';
+import { File, Folder, Plus, Trash2, XIcon } from 'lucide-react';
+import { useId } from 'react';
 
 const ROW_HEIGHT = 32;
 const KIND_BUTTON_WIDTH = 112;
@@ -39,10 +41,9 @@ const kindToggleSx = {
         fontWeight: 600,
         fontSize: 12,
         lineHeight: 1,
-        color: 'text.secondary',
         '&.Mui-selected': {
-            color: 'text.primary',
-            bgcolor: 'grey.100',
+            color: 'primary.main',
+            bgcolor: 'action.selected',
         },
     },
 } as const;
@@ -61,14 +62,11 @@ function DatatypeFileEntry({
     return (
         <Box
             sx={{
-                px: 1,
-                pt: '9px',
-                pb: 0.75,
+                p: 2,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '9px',
-                border: '1px solid',
-                borderColor: 'divider',
+                bgcolor: 'background.paper',
                 borderRadius: 1,
             }}
         >
@@ -101,7 +99,7 @@ function DatatypeFileEntry({
                     onClick={onRemove}
                     sx={{ width: ROW_HEIGHT, height: ROW_HEIGHT, flexShrink: 0 }}
                 >
-                    <Trash2 size={16} />
+                    <XIcon size={16} />
                 </IconButton>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -134,7 +132,7 @@ function DatatypeFileEntry({
                 />
                 <Box sx={{ width: ROW_HEIGHT, flexShrink: 0 }} />
             </Box>
-            <Box sx={{ display: 'flex', gap: 1 }}>
+            <Box sx={{ display: 'flex', gap: 1, mt: 0.5 }}>
                 <TextField
                     size="small"
                     multiline
@@ -151,113 +149,136 @@ function DatatypeFileEntry({
     );
 }
 
+function DatatypeTagEntry({
+    tag,
+    onChange,
+    onRemove,
+}: {
+    tag: DatatypeTagDraft;
+    onChange: (updates: Partial<DatatypeTagDraft>) => void;
+    onRemove: () => void;
+}) {
+    const tagId = useId();
+    const descriptionId = useId();
+
+    return (
+        <PageSection layout="dualColumn">
+            <FormLabel htmlFor={tagId}>Tag</FormLabel>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', minWidth: 0 }}>
+                <TextField
+                    id={tagId}
+                    fullWidth
+                    size="small"
+                    value={tag.datatype_tag}
+                    onChange={(event) => onChange({ datatype_tag: event.target.value })}
+                />
+                <IconButton aria-label="remove tag" onClick={onRemove} sx={{ flexShrink: 0 }}>
+                    <Trash2 size={16} />
+                </IconButton>
+            </Box>
+            <FormLabel htmlFor={descriptionId}>Description</FormLabel>
+            <TextField
+                id={descriptionId}
+                fullWidth
+                size="small"
+                multiline
+                minRows={2}
+                value={tag.desc}
+                onChange={(event) => onChange({ desc: event.target.value })}
+            />
+        </PageSection>
+    );
+}
+
 function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }) {
     const { draft, updateDraft, addFile, updateFile, removeFile, addTag, updateTag, removeTag } = editForm;
 
     return (
-        <EditFormSection
-            title="Development"
-            description="Files, official datatype tags, validation, and Jupyter notebook support."
-        >
-            <EditFormField
-                label="Files and directories"
-                helperText="Ids are used by apps and must not contain a period."
-                showDivider
+        <>
+            <EditFormSection
+                title="Files and directories"
+                description="Ids are used by apps and must not contain a period."
+                showDivider={false}
             >
-                <Stack spacing={1}>
-                    {draft.files.map((file, index) => (
-                        <DatatypeFileEntry
-                            key={file._id ?? index}
-                            file={file}
-                            onChange={(updates) => updateFile(index, updates)}
-                            onRemove={() => removeFile(index)}
-                        />
-                    ))}
-                    <Box>
-                        <Button size="small" variant="outlined" onClick={addFile}>
-                            Add file or directory
-                        </Button>
-                    </Box>
-                </Stack>
-            </EditFormField>
+                {draft.files.map((file, index) => (
+                    <DatatypeFileEntry
+                        key={file._id ?? index}
+                        file={file}
+                        onChange={(updates) => updateFile(index, updates)}
+                        onRemove={() => removeFile(index)}
+                    />
+                ))}
+                <Box>
+                    <Button
+                        startIcon={<Plus size={16} />}
+                        size="small"
+                        variant="contained"
+                        color="secondary"
+                        onClick={addFile}
+                    >
+                        File or directory
+                    </Button>
+                </Box>
+            </EditFormSection>
 
-            <EditFormField
-                label="Datatype tags"
-                helperText="Official tags app developers should use for this datatype. Tag descriptions are markdown."
-                showDivider
+            <EditFormSection
+                title="Datatype tags"
+                description="Official tags app developers should use for this datatype. Tag descriptions are markdown."
+                showDivider={false}
             >
-                <Stack spacing={1.5}>
-                    {draft.datatype_tags.map((tag, index) => (
-                        <Box
-                            key={index}
-                            sx={{
-                                display: 'flex',
-                                gap: 1,
-                                alignItems: 'flex-start',
-                                p: 1.5,
-                                border: '1px solid',
-                                borderColor: 'divider',
-                                borderRadius: 1,
-                            }}
-                        >
-                            <Stack spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    label="Tag"
-                                    value={tag.datatype_tag}
-                                    onChange={(event) => updateTag(index, { datatype_tag: event.target.value })}
-                                />
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    multiline
-                                    minRows={2}
-                                    label="Description"
-                                    value={tag.desc}
-                                    onChange={(event) => updateTag(index, { desc: event.target.value })}
-                                />
-                            </Stack>
-                            <IconButton aria-label="remove tag" onClick={() => removeTag(index)}>
-                                <Trash2 size={16} />
-                            </IconButton>
-                        </Box>
-                    ))}
-                    <Box>
-                        <Button size="small" variant="outlined" onClick={addTag}>
-                            Add Datatype Tag
-                        </Button>
-                    </Box>
-                </Stack>
-            </EditFormField>
+                {draft.datatype_tags.map((tag, index) => (
+                    <DatatypeTagEntry
+                        key={index}
+                        tag={tag}
+                        onChange={(updates) => updateTag(index, updates)}
+                        onRemove={() => removeTag(index)}
+                    />
+                ))}
+                <Box>
+                    <Button
+                        startIcon={<Plus size={16} />}
+                        size="small"
+                        variant="contained"
+                        color="secondary"
+                        onClick={addTag}
+                    >
+                        Datatype Tag
+                    </Button>
+                </Box>
+            </EditFormSection>
 
-            <EditFormField
-                label="Validator / normalizer"
-                helperText="Required to let users upload this datatype through the UI. The repository must start with brainlife/validator-."
-                showDivider
+            <EditFormSection
+                title="Validator"
+                description="Required to let users upload this datatype through the UI. The repository must start with brainlife/validator-."
+                showDivider={false}
             >
-                <SelectGithubRepoBranch
-                    repo={draft.validator}
-                    branch={draft.validator_branch}
-                    onRepoChange={(validator) => updateDraft({ validator: validator.trim() })}
-                    onBranchChange={(validator_branch) => updateDraft({ validator_branch })}
-                    placeholder="brainlife/validator-neuro-anat-t1w"
-                    branchLabel="Branch or tag"
-                    size="small"
-                />
-            </EditFormField>
+                <PageSection>
+                    <SelectGithubRepoBranch
+                        repo={draft.validator}
+                        branch={draft.validator_branch}
+                        onRepoChange={(validator) => updateDraft({ validator: validator.trim() })}
+                        onBranchChange={(validator_branch) => updateDraft({ validator_branch })}
+                        placeholder="brainlife/validator-neuro-anat-t1w"
+                        branchLabel="Branch or tag"
+                        size="small"
+                    />
+                </PageSection>
+            </EditFormSection>
 
-            <EditFormField
-                label="Jupyter notebooks"
-                helperText="When enabled, output of this datatype is available for analysis in Jupyter notebooks. Each data object is limited to 64MB."
+            <EditFormSection
+                title="Jupyter notebooks"
+                description="When enabled, output of this datatype is available for analysis in Jupyter notebooks. Each data object is limited to 64MB."
+                showDivider={false}
             >
-                <EditFormCheckboxField
-                    label="Supported by Jupyter notebooks"
-                    checked={draft.groupAnalysis}
-                    onChange={(groupAnalysis) => updateDraft({ groupAnalysis })}
-                />
-            </EditFormField>
-        </EditFormSection>
+                <PageSection>
+                    <EditFormCheckboxField
+                        label="Supported by Jupyter notebooks"
+                        checked={draft.groupAnalysis}
+                        onChange={(groupAnalysis) => updateDraft({ groupAnalysis })}
+                    />
+                </PageSection>
+            </EditFormSection>
+        </>
     );
 }
 

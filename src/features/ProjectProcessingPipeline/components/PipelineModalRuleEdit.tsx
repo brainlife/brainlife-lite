@@ -231,7 +231,7 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                 onSubmit={handleSubmit}
             >
                 {(formikProps) => (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1, bgcolor: 'grey.50' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1, bgcolor: 'surfaceMuted' }}>
                         <Box sx={{ overflow: 'auto', px: 2, py: 4, maxHeight: '55vh' }}>
                             {currentStep === TWizardStep.CONFIGURE_SETTINGS ? (
                                 <AddRuleModalConfigureSettings {...formikProps} selectedApp={app} />
@@ -259,7 +259,6 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                             </Button>
                             <Button
                                 variant="contained"
-                                disableElevation
                                 loading={isPending}
                                 color="primary"
                                 sx={{ flex: 1 }}

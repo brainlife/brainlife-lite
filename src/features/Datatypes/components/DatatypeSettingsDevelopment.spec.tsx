@@ -39,8 +39,6 @@ function TagEditor() {
             setDatatypeTags((tags) => tags.map((tag, tagIndex) => (tagIndex === index ? { ...tag, ...updates } : tag)));
         },
         removeTag: () => {},
-        addAdmin: () => {},
-        removeAdmin: () => {},
         setVisualizerSelected: () => {},
         addSamples: () => {},
         removeSample: () => {},

@@ -1,7 +1,7 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { IDandiAssetsSummary } from '@/models/Dandi.model';
 import { Grid, Stack } from '@mui/material';
-import { Database } from 'lucide-react';
+
 import { ChipField, NamedTypeChips, TermChip, VersionField } from './DANDIMetadataFields';
 
 function DANDIDatasetSummary({ assetsSummary }: { assetsSummary?: IDandiAssetsSummary }) {
@@ -19,7 +19,7 @@ function DANDIDatasetSummary({ assetsSummary }: { assetsSummary?: IDandiAssetsSu
     if (!hasScientificSummary || !assetsSummary) return null;
 
     return (
-        <PageSection title="Dataset Summary" icon={<Database size={20} />} accent="datatypes">
+        <PageSection title="Dataset Summary">
             <Stack spacing={2}>
                 <Grid container spacing={2}>
                     {assetsSummary.numberOfSubjects != null && (

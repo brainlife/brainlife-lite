@@ -277,7 +277,14 @@ export default function CompatibleViewerDialog({
             fullScreen={!!url}
             maxWidth="lg"
             aria-labelledby="combo-title"
-            PaperProps={{ sx: url ? undefined : { maxWidth: 1120, borderRadius: 3 } }}
+            slotProps={{
+                paper: {
+                    elevation: 0,
+                    sx: url
+                        ? { bgcolor: 'background.default' }
+                        : { maxWidth: 1120, borderRadius: 3, bgcolor: 'background.default' },
+                },
+            }}
         >
             <DialogTitle id="combo-title" sx={url ? { py: 1, px: 2 } : { px: { xs: 2, sm: 3 }, pt: 3, pb: 2 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
@@ -307,7 +314,7 @@ export default function CompatibleViewerDialog({
                 sx={
                     url
                         ? { p: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }
-                        : { p: { xs: 2, sm: 3 }, bgcolor: 'action.hover' }
+                        : { p: { xs: 2, sm: 3 }, bgcolor: 'background.default' }
                 }
             >
                 {!url && (

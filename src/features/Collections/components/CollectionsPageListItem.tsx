@@ -123,7 +123,7 @@ function CollectionsPageListItem(collection: ICollection) {
                         borderColor: 'divider',
                         px: 3,
                         py: 1,
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                     }}
                 >
                     <Box

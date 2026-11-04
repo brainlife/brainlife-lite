@@ -1,12 +1,17 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
-import InputDebounced from '@/components/InputDebounced';
+import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import CatalogLayout from '@/components/Layout/CatalogLayout';
+import { formatResultCount } from '@/components/Layout/formatResultCount';
+import PageSectionList from '@/components/Layout/PageSectionList';
+import { userQueries } from '@/hooks/userQueries';
 import { IDataType } from '@/models/App.model';
-import { Alert, Box, Checkbox, FormControlLabel, InputAdornment, Stack, Typography } from '@mui/material';
-import { Search } from 'lucide-react';
-import { ReactNode } from 'react';
-import DatatypeListItem from './DatatypeListItem';
-import DatatypesPageSkeleton from './DatatypesPageSkeleton';
+import { Alert } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { ReactNode, useMemo } from 'react';
 import useDatatypesFilter from '../hooks/useDatatypesFilter';
+import DatatypeListItem from './DatatypeListItem';
+import DatatypesFilters from './DatatypesFilters';
+import DatatypesPageSkeleton from './DatatypesPageSkeleton';
+import PopularDatatypes from './PopularDatatypes';
 
 type DatatypesListViewProps = {
     title: string;
@@ -16,6 +21,7 @@ type DatatypesListViewProps = {
     isError: boolean;
     emptyListMessage: string;
     headerAction?: ReactNode;
+    showPopular?: boolean;
 };
 
 function DatatypesListView({
@@ -26,6 +32,7 @@ function DatatypesListView({
     isError,
     emptyListMessage,
     headerAction,
+    showPopular = false,
 }: DatatypesListViewProps) {
     const {
         nameSearch,
@@ -34,122 +41,87 @@ function DatatypesListView({
         setFilterByValidation,
         filterByJupyterNotebooks,
         setFilterByJupyterNotebooks,
+        selectedUsers,
+        setSelectedUsers,
+        adminIds,
         sortedDatatypes,
         filteredDatatypes,
     } = useDatatypesFilter(datatypes);
+    const {
+        data: usersData,
+        isLoading: isLoadingUsers,
+        isError: isUsersError,
+    } = useQuery(userQueries.byIds.ids(adminIds, false));
+    const usersById = useMemo(() => {
+        const usersById = new Map<string, IAvatarProfileUser>();
 
+        for (const profile of usersData?.profiles ?? []) {
+            const user = {
+                fullname: profile.fullname,
+                username: profile.username,
+                email: profile.email,
+                avatar: profile.avatar,
+                bio: profile.profile?.public?.bio,
+                institution: profile.profile?.public?.institution,
+            };
+            if (profile.sub != null) usersById.set(String(profile.sub), user);
+            if (profile._id) usersById.set(profile._id, user);
+        }
+
+        return usersById;
+    }, [usersData?.profiles]);
+
+    const hasActiveDatatypeFilters =
+        nameSearch.trim().length > 0 || filterByValidation || filterByJupyterNotebooks || selectedUsers.length > 0;
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Box sx={{ mb: 4 }}>
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 2,
-                        mb: 1,
-                    }}
-                >
-                    <Typography variant="h5" color="section.datatypes" fontWeight={700}>
-                        {title}
-                    </Typography>
-                    {headerAction}
-                </Box>
-                <Typography variant="body1" color="section.datatypes" sx={{ lineHeight: 1.7 }}>
-                    {description}
-                </Typography>
-            </Box>
-
-            {isError && (
-                <Alert severity="error" sx={{ mb: 3 }}>
-                    There was an error loading datatypes. Please refresh the page or try again later.
+        <CatalogLayout
+            title={title}
+            description={description}
+            action={headerAction}
+            error={
+                isError
+                    ? 'There was an error loading datatypes. Please refresh the page or try again later.'
+                    : undefined
+            }
+            filters={
+                <DatatypesFilters
+                    nameSearch={nameSearch}
+                    setNameSearch={setNameSearch}
+                    selectedUsers={selectedUsers}
+                    setSelectedUsers={setSelectedUsers}
+                    adminIds={adminIds}
+                    filterByValidation={filterByValidation}
+                    setFilterByValidation={setFilterByValidation}
+                    filterByJupyterNotebooks={filterByJupyterNotebooks}
+                    setFilterByJupyterNotebooks={setFilterByJupyterNotebooks}
+                />
+            }
+            extras={showPopular && !hasActiveDatatypeFilters ? <PopularDatatypes /> : null}
+            countLabel={formatResultCount(filteredDatatypes.length, sortedDatatypes.length, 'datatype')}
+        >
+            {isLoading && <DatatypesPageSkeleton />}
+            {!isLoading && filteredDatatypes.length === 0 && (
+                <Alert severity="info">
+                    {sortedDatatypes.length === 0 ? emptyListMessage : 'No datatypes match your search or filters.'}
                 </Alert>
             )}
-
-            {!isError && (
-                <Stack spacing={3}>
-                    <Stack spacing={1}>
-                        <InputDebounced
-                            fullWidth
-                            debounceMs={250}
-                            value={nameSearch}
-                            onDebouncedChange={setNameSearch}
-                            placeholder="Search by name or description..."
-                            slotProps={{
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Search size={18} />
-                                        </InputAdornment>
-                                    ),
-                                },
-                            }}
+            {!isLoading && filteredDatatypes.length > 0 && (
+                <PageSectionList>
+                    {filteredDatatypes.map((datatype) => (
+                        <DatatypeListItem
+                            key={datatype._id}
+                            datatype={datatype}
+                            maintainers={[...new Set(datatype.admins ?? [])].filter(Boolean).map((id) => ({
+                                id,
+                                user: usersById.get(id),
+                            }))}
+                            isLoadingUsers={isLoadingUsers}
+                            isUsersError={isUsersError}
                         />
-
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
-                            <FormControlLabel
-                                sx={{ m: 0, gap: 0.5 }}
-                                control={
-                                    <Checkbox
-                                        size="small"
-                                        sx={{
-                                            p: 0.25,
-                                            color: 'section.datatypes',
-                                            '&.Mui-checked': { color: 'section.datatypes' },
-                                        }}
-                                        checked={filterByValidation}
-                                        onChange={(_, checked) => setFilterByValidation(checked)}
-                                    />
-                                }
-                                label={
-                                    <Typography variant="body2" color="text.secondary">
-                                        Supports validation
-                                    </Typography>
-                                }
-                            />
-                            <FormControlLabel
-                                sx={{ m: 0, gap: 0.5 }}
-                                control={
-                                    <Checkbox
-                                        size="small"
-                                        sx={{
-                                            p: 0.25,
-                                            color: 'section.datatypes',
-                                            '&.Mui-checked': { color: 'section.datatypes' },
-                                        }}
-                                        checked={filterByJupyterNotebooks}
-                                        onChange={(_, checked) => setFilterByJupyterNotebooks(checked)}
-                                    />
-                                }
-                                label={
-                                    <Typography variant="body2" color="text.secondary">
-                                        Supports Jupyter notebooks
-                                    </Typography>
-                                }
-                            />
-                        </Box>
-                    </Stack>
-
-                    {isLoading && <DatatypesPageSkeleton />}
-
-                    {!isLoading && filteredDatatypes.length === 0 && (
-                        <Alert severity="info">
-                            {sortedDatatypes.length === 0
-                                ? emptyListMessage
-                                : 'No datatypes match your search or filters.'}
-                        </Alert>
-                    )}
-
-                    {!isLoading && filteredDatatypes.length > 0 && (
-                        <Stack spacing={2}>
-                            {filteredDatatypes.map((datatype) => (
-                                <DatatypeListItem key={datatype._id} datatype={datatype} />
-                            ))}
-                        </Stack>
-                    )}
-                </Stack>
+                    ))}
+                </PageSectionList>
             )}
-        </Box>
+        </CatalogLayout>
     );
 }
 

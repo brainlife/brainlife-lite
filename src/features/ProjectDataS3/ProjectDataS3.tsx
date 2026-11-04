@@ -487,7 +487,6 @@ function ProjectDataS3() {
                 <Box sx={{ mb: 1 }}>
                     <Button
                         onClick={() => setS3Items((prev) => prev.map((item) => ({ ...item, selected: false })))}
-                        disableElevation
                         size="small"
                         variant="contained"
                         color="error"
@@ -496,13 +495,7 @@ function ProjectDataS3() {
                         <XCircle size={16} style={{ marginRight: '4px' }} />
                         Unselect all
                     </Button>
-                    <Button
-                        disableElevation
-                        size="small"
-                        variant="contained"
-                        color="primary"
-                        onClick={() => downloadSelected()}
-                    >
+                    <Button size="small" variant="contained" color="primary" onClick={() => downloadSelected()}>
                         <DownloadIcon style={{ marginRight: '4px' }} size={16} />
                         Download{' '}
                         {selectedItems.length > 1
@@ -511,18 +504,10 @@ function ProjectDataS3() {
                               ? `${selectedItems[0].name}`
                               : `${selectedItems[0].name} folder`}
                     </Button>
-                    <Button
-                        disableElevation
-                        size="small"
-                        variant="contained"
-                        color="primary"
-                        onClick={copySelectedPaths}
-                        sx={{ ml: 1 }}
-                    >
+                    <Button size="small" variant="contained" color="primary" onClick={copySelectedPaths} sx={{ ml: 1 }}>
                         Copy Path
                     </Button>
                     <Button
-                        disableElevation
                         size="small"
                         variant="contained"
                         color="secondary"

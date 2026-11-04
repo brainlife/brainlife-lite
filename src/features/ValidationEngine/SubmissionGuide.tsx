@@ -1,5 +1,7 @@
+import BaseModal from '@/components/Layout/BaseModal';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Stack, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
+import InputImagesDownload from './InputImagesDownload';
 
 export default function SubmissionGuide({ aliases }: { aliases: string[] }) {
     return (
@@ -14,6 +16,31 @@ export default function SubmissionGuide({ aliases }: { aliases: string[] }) {
                 <SubmissionInstructions aliases={aliases} />
             </AccordionDetails>
         </Accordion>
+    );
+}
+
+export function SubmissionInstructionsModal({
+    open,
+    onClose,
+    aliases,
+}: {
+    open: boolean;
+    onClose: () => void;
+    aliases: string[];
+}) {
+    return (
+        <BaseModal
+            open={open}
+            onClose={onClose}
+            maxWidth="md"
+            title="Full submission instructions"
+            body={
+                <Stack spacing={3}>
+                    <InputImagesDownload />
+                    <SubmissionInstructions aliases={aliases} />
+                </Stack>
+            }
+        />
     );
 }
 

@@ -1,5 +1,5 @@
 import { appQueries } from '@/hooks/appQueries';
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import { Autocomplete, Box, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, useEffect } from 'react';
@@ -74,13 +74,7 @@ function AppDeprecatedBySearch({
                         </Box>
                     );
                 }}
-                renderInput={(params) => (
-                    <TextField
-                        {...params}
-                        placeholder="Search app by name"
-                        helperText="This app has been deprecated by the following app."
-                    />
-                )}
+                renderInput={(params) => <TextField {...params} placeholder="Search app by name" />}
             />
             {selectedApp && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>

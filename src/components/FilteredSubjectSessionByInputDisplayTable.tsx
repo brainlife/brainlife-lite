@@ -1,9 +1,10 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { IDataset } from '@/models/Dataset.model';
+import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/hooks/datasetQueries';
+import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
+import { getId } from '@/utils/common';
 import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
 import {
+    alpha,
     Box,
     Button,
     Skeleton,
@@ -37,7 +38,7 @@ type SubjectSessionCase = {
     candidates: {
         numIncluded: number;
         subjectSessionCount: {
-            dataset: IDataset;
+            dataset: IDatasetWithDatatypeAndUIs;
             included: boolean;
         }[];
     };
@@ -72,7 +73,7 @@ export function selectSubjectSessionCases(
 
 export const getSubjectSessionInclusionStatus = (
     input: { datatypeId: string; datatypeTags: string[] },
-    datasets: IDataset[],
+    datasets: IDatasetWithDatatypeAndUIs[],
     globalSubjectFilter: string | undefined,
     globalSessionFilter: string | undefined,
     inputSubject: string | undefined,
@@ -84,7 +85,7 @@ export const getSubjectSessionInclusionStatus = (
     candidates: {
         numIncluded: number;
         subjectSessionCount: {
-            dataset: IDataset;
+            dataset: IDatasetWithDatatypeAndUIs;
             included: boolean;
         }[];
     };
@@ -92,13 +93,13 @@ export const getSubjectSessionInclusionStatus = (
     if (!datasets) return [];
     const map = new Map<
         string,
-        { numIncluded: number; subjectSessionCount: { dataset: IDataset; included: boolean }[] }
+        { numIncluded: number; subjectSessionCount: { dataset: IDatasetWithDatatypeAndUIs; included: boolean }[] }
     >();
     try {
         datasets.forEach((dataset) => {
             if (!dataset.meta?.subject && !dataset.meta?.session) return;
 
-            const datasetDatatypeId = dataset.datatype?._id || '';
+            const datasetDatatypeId = getId(dataset.datatype) || '';
             const datasetDatatypeTags = dataset.datatype_tags || [];
 
             const sessionString = dataset.meta.session ? `/${dataset.meta.session}` : '';
@@ -192,7 +193,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     /** When set, only include these subject/session ids (e.g. rule-log ambiguous groups). */
     subjectSessionIds?: string[];
     /** When set, use these datasets instead of fetching all project datasets. */
-    datasets?: IDataset[];
+    datasets?: IDatasetWithDatatypeAndUIs[];
     hasAmbiguousCases?: boolean;
 }) {
     const theme = useTheme();
@@ -283,59 +284,58 @@ function FilteredSubjectSessionByInputDisplayTable({
                                 </Typography>
                             </TableCell>
                             <TableCell></TableCell>
-                            <TableCell>
-                                <Typography variant="caption" fontSize="10px">
-                                    Status
-                                </Typography>
-                            </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {subjectSessionCases.map(({ subjectSession, candidates }) => {
                             let infoMessage = '';
-                            let rowColor = '';
+                            let rowPaletteColor: ReturnType<typeof getMuiPaletteColorForTaskStatus> | undefined;
                             let textColor = '';
                             let icon;
                             if (candidates.numIncluded === 0) {
                                 infoMessage = `Ambiguity Resolved - The automation will not process data for this subject/session`;
                                 textColor = theme.palette.text.secondary;
-                                icon = <CheckCircle color="gray" />;
+                                icon = <CheckCircle size={14} color={theme.palette.text.secondary} />;
                             } else if (candidates.numIncluded === 1) {
                                 infoMessage = `Ready`;
-                                rowColor = getPastelColorForTaskStatus(ETaskStatus.FINISHED) ?? '';
-                                textColor = theme.palette.success.dark;
-                                icon = <CheckCircle color="green" />;
+                                rowPaletteColor = getMuiPaletteColorForTaskStatus(ETaskStatus.FINISHED);
+                                textColor = theme.palette.success.light;
+                                icon = <CheckCircle size={14} color={theme.palette.success.light} />;
                             } else {
                                 infoMessage = `Ambiguous: ${candidates.numIncluded} matches found`;
-                                rowColor = getPastelColorForTaskStatus(ETaskStatus.UNKNOWN) ?? '';
-                                textColor = theme.palette.primary.dark;
-                                icon = <AlertTriangle color="#b7791f" />;
+                                rowPaletteColor = getMuiPaletteColorForTaskStatus(ETaskStatus.UNKNOWN);
+                                textColor = theme.palette.primary.light;
+                                icon = <AlertTriangle size={14} color={theme.palette.primary.light} />;
                             }
+                            const rowColor = rowPaletteColor ? alpha(theme.palette[rowPaletteColor].light, 0.1) : '';
+                            const subjectSessionWithStatus = (
+                                <>
+                                    {subjectSession}
+                                    <Box display="flex" alignItems="center" gap={1} mt={0.5}>
+                                        <Box display="flex" flexShrink={0}>
+                                            {icon}
+                                        </Box>
+                                        <Typography
+                                            color={textColor}
+                                            maxWidth="300px"
+                                            whiteSpace="wrap"
+                                            fontSize="10px"
+                                            lineHeight="normal"
+                                        >
+                                            {infoMessage}
+                                        </Typography>
+                                    </Box>
+                                </>
+                            );
 
                             if (candidates.subjectSessionCount.length === 0) {
                                 return (
                                     <TableRow key={subjectSession} sx={{ backgroundColor: rowColor }}>
-                                        <TableCell>{subjectSession}</TableCell>
+                                        <TableCell>{subjectSessionWithStatus}</TableCell>
                                         <TableCell></TableCell>
                                         <TableCell></TableCell>
                                         <TableCell></TableCell>
                                         <TableCell></TableCell>
-                                        <TableCell>
-                                            <Box display="flex" alignItems="center">
-                                                <Box mr={2} fontSize="12px">
-                                                    {icon}
-                                                </Box>
-                                                <Typography
-                                                    color={textColor}
-                                                    maxWidth="300px"
-                                                    whiteSpace="wrap"
-                                                    fontSize="10px"
-                                                    lineHeight="normal"
-                                                >
-                                                    {infoMessage}
-                                                </Typography>
-                                            </Box>
-                                        </TableCell>
                                     </TableRow>
                                 );
                             }
@@ -346,7 +346,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                                         <TableRow key={dataset._id} sx={{ backgroundColor: rowColor }}>
                                             {index === 0 && (
                                                 <TableCell rowSpan={candidates.subjectSessionCount.length}>
-                                                    {subjectSession}
+                                                    {subjectSessionWithStatus}
                                                 </TableCell>
                                             )}
                                             <TableCell
@@ -419,24 +419,6 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                     Edit
                                                 </Button>
                                             </TableCell>
-                                            {index === 0 && (
-                                                <TableCell rowSpan={candidates.subjectSessionCount.length}>
-                                                    <Box display="flex" alignItems="center">
-                                                        <Box mr={2} fontSize="12px">
-                                                            {icon}
-                                                        </Box>
-                                                        <Typography
-                                                            color={textColor}
-                                                            maxWidth="300px"
-                                                            whiteSpace="wrap"
-                                                            fontSize="10px"
-                                                            lineHeight="normal"
-                                                        >
-                                                            {infoMessage}
-                                                        </Typography>
-                                                    </Box>
-                                                </TableCell>
-                                            )}
                                         </TableRow>
                                     ))}
                                 </React.Fragment>

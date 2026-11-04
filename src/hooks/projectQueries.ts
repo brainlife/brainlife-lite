@@ -1,12 +1,23 @@
 import axiosInstance from '@/axios.config';
-import { IProject } from '@/models/Project.model';
+import { IApp } from '@/models/App.model';
+import { IDatatypeDetail, IProject } from '@/models/Project.model';
 import { escapeRegExp } from '@/utils/common';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type IProjectLite = Pick<IProject, 'name' | 'group_id' | '_id' | 'access'>;
 
+/** Project fields returned by `select: 'stats.apps.app stats.datasets.datatypes_detail.type'`. */
+export type IProjectReferencedStats = {
+    stats?: {
+        apps?: { app?: IApp | string }[];
+        datasets?: {
+            datatypes_detail?: { type?: IDatatypeDetail['type'] }[];
+        };
+    };
+};
+
 export type ProjectAccessFilter = 'public' | 'private_listed' | 'private';
-export type ProjectSortBy = 'create_date' | 'update_date' | 'name';
+export type ProjectSortBy = 'create_date' | 'update_date' | 'name' | 'size' | 'subjects' | 'data_objects';
 export type ProjectSortDirection = 'asc' | 'desc';
 
 export type UserProjectsListParams = {
@@ -26,7 +37,21 @@ export type UserProjectsListParams = {
     };
 };
 
-export function buildUserProjectsFind(userSub: string, params: UserProjectsListParams): Record<string, unknown> {
+const UNFILTERED_USER_PROJECTS_FIND: Pick<
+    UserProjectsListParams,
+    'search' | 'access' | 'appIds' | 'datatypeIds' | 'userIds'
+> = {
+    search: '',
+    access: '',
+    appIds: [],
+    datatypeIds: [],
+    userIds: [],
+};
+
+export function buildUserProjectsFind(
+    userSub: string,
+    params: Pick<UserProjectsListParams, 'search' | 'access' | 'appIds' | 'datatypeIds' | 'userIds' | 'resourceFilter'>
+): Record<string, unknown> {
     const clauses: Record<string, unknown>[] = [
         { $or: [{ user_id: userSub }, { admins: userSub }, { members: userSub }, { guests: userSub }] },
         { removed: false },
@@ -83,8 +108,18 @@ export function buildUserProjectsFind(userSub: string, params: UserProjectsListP
     return clauses.length === 1 ? clauses[0] : { $and: clauses };
 }
 
+const PROJECT_SORT_FIELD: Record<ProjectSortBy, string> = {
+    create_date: 'create_date',
+    update_date: 'update_date',
+    name: 'name',
+    size: 'stats.datasets.size',
+    subjects: 'stats.datasets.subject_count',
+    data_objects: 'stats.datasets.count',
+};
+
 export function buildUserProjectsSort(sortBy: ProjectSortBy, sortDirection: ProjectSortDirection): string {
-    return sortDirection === 'desc' ? `-${sortBy}` : sortBy;
+    const field = PROJECT_SORT_FIELD[sortBy];
+    return sortDirection === 'desc' ? `-${field}` : field;
 }
 
 export const getProjectByIdHelper = async (projectId: string | undefined) => {
@@ -139,10 +174,7 @@ export const projectQueries = {
                         `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
                         {
                             params: {
-                                find: JSON.stringify({
-                                    $or: [{ user_id: sub }, { admins: sub }, { members: sub }, { guests: sub }],
-                                    removed: false,
-                                }),
+                                find: JSON.stringify(buildUserProjectsFind(sub, UNFILTERED_USER_PROJECTS_FIND)),
                                 limit: 0,
                             },
                         }
@@ -179,6 +211,51 @@ export const projectQueries = {
                         guestOf: guestProjects,
                     };
                 },
+                enabled: !!sub,
+            });
+        },
+        /** User subs on every project the user belongs to. Independent of the My Projects filters. */
+        referencedUserProjects: (userSub: string | undefined) => {
+            const sub = userSub ?? '';
+
+            return queryOptions({
+                queryKey: [...projectQueries.list.root(), 'referenced-users', sub],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{
+                        projects: Pick<IProject, 'user_id' | 'admins' | 'members' | 'guests'>[];
+                    }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
+                        params: {
+                            find: JSON.stringify(buildUserProjectsFind(sub, UNFILTERED_USER_PROJECTS_FIND)),
+                            select: 'user_id admins members guests',
+                            limit: 0,
+                        },
+                    });
+                    return res.data.projects ?? [];
+                },
+                enabled: !!sub,
+            });
+        },
+        /** App and datatype stats for projects matching the list filters, ignoring pagination and those two filters. */
+        referencedProjectStats: (userSub: string | undefined, params: UserProjectsListParams) => {
+            const sub = userSub ?? '';
+            const find = buildUserProjectsFind(sub, { ...params, appIds: [], datatypeIds: [] });
+
+            return queryOptions({
+                queryKey: [...projectQueries.list.root(), 'referenced-stats', sub, find],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ projects: IProjectReferencedStats[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
+                        {
+                            params: {
+                                find: JSON.stringify(find),
+                                select: 'stats.apps.app stats.datasets.datatypes_detail.type',
+                                limit: 0,
+                            },
+                        }
+                    );
+                    return res.data.projects ?? [];
+                },
+                placeholderData: keepPreviousData,
                 enabled: !!sub,
             });
         },

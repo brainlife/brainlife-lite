@@ -28,7 +28,7 @@ function EditMarkdown({
 
     return (
         <Box>
-            <Box sx={{ display: 'flex', borderBottom: '1px solid', borderColor: 'divider', mb: '-1px' }}>
+            <Box sx={{ display: 'flex', mb: '-1px' }}>
                 <Tabs value={tabIndex} onChange={(_, nextTab) => setTabIndex(nextTab)}>
                     <Tab label="Edit" />
                     <Tab label="Preview" />
@@ -52,7 +52,7 @@ function EditMarkdown({
 
             {tabIndex === 0 && (
                 <OutlinedInput
-                    sx={{ borderRadius: 0 }}
+                    sx={{ borderRadius: 0, backgroundColor: 'surfaceMuted', borderColor: 'transparent' }}
                     slotProps={{
                         input: {
                             sx: {

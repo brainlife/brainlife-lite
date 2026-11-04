@@ -118,12 +118,12 @@ export default function BenchmarkOverview({
                                 textAlign: 'left',
                                 minWidth: 0,
                                 p: 1.5,
-                                border: '1px solid',
-                                borderColor: metric === key ? '#244c73' : 'divider',
-                                borderRadius: 1,
-                                bgcolor: metric === key ? '#edf3f8' : 'transparent',
+                                backgroundColor: metric === key ? 'surfaceMutedHover' : 'surfaceMuted',
+                                borderRadius: 2,
+                                border: metric === key ? '1px solid' : 'none',
+                                borderColor: metric === key ? 'primary.main' : 'transparent',
                                 '&.Mui-focusVisible': { outline: '2px solid #244c73', outlineOffset: 2 },
-                                '&:hover': { bgcolor: '#f0f4f8' },
+                                '&:hover': { bgcolor: 'action.hover' },
                             }}
                         >
                             <Typography fontSize=".82rem" fontWeight={650}>

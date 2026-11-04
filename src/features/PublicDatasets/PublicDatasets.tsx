@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import Page from '@/components/Layout/Page';
 import bossdbLogo from '@/assets/bossdb.png';
 import dandiLogo from '@/assets/dandi.png';
 import emberLogo from '@/assets/ember.png';
@@ -89,16 +89,19 @@ function PublicDatasetLogo({ logo }: { logo: PublicDatasetSource['logo'] }) {
 
     return (
         <Box
-            sx={{
-                width: 72,
-                height: 72,
-                borderRadius: '50%',
-                bgcolor: 'secondary.light',
-                color: 'primary.main',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-            }}
+            sx={[
+                {
+                    width: 72,
+                    height: 72,
+                    borderRadius: '50%',
+                    bgcolor: 'secondary.light',
+                    color: 'primary.main',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                },
+                (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+            ]}
         >
             <LibraryBig size={36} strokeWidth={1.75} />
         </Box>
@@ -107,17 +110,10 @@ function PublicDatasetLogo({ logo }: { logo: PublicDatasetSource['logo'] }) {
 
 function PublicDatasets() {
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack spacing={1} sx={{ mb: 5 }}>
-                <Typography variant="h5" color="primary.main" fontWeight={700}>
-                    Public Datasets
-                </Typography>
-                <Typography variant="body1" color="text.secondary">
-                    Discover and browse publicly available neuroscience datasets from partner archives and the Brainlife
-                    library.
-                </Typography>
-            </Stack>
-
+        <Page
+            title="Public Datasets"
+            description="Discover and browse publicly available neuroscience datasets from partner archives and the Brainlife library."
+        >
             <Grid container spacing={{ xs: 3, md: 4 }} sx={{ alignItems: { xs: 'flex-start', sm: 'stretch' } }}>
                 {PUBLIC_DATASET_SOURCES.map((source) => (
                     <Grid key={source.title} size={{ xs: 12, sm: 6, xl: 3 }} sx={{ display: 'flex', minWidth: 0 }}>
@@ -171,7 +167,6 @@ function PublicDatasets() {
                                         component={RouterLink}
                                         to={source.browsePath}
                                         variant="contained"
-                                        disableElevation
                                         size="medium"
                                         sx={{ px: 3, textAlign: 'center', minWidth: '100%', minHeight: 60 }}
                                     >
@@ -183,7 +178,7 @@ function PublicDatasets() {
                     </Grid>
                 ))}
             </Grid>
-        </Box>
+        </Page>
     );
 }
 

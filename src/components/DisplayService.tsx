@@ -26,16 +26,19 @@ function DisplayService({
                 <Typography
                     variant="caption"
                     {...serviceTypographyProps}
-                    sx={{
-                        bgcolor: 'secondary.light',
-                        padding: '2px 8px',
-                        fontSize: '10px',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        maxWidth: '50%',
-                        ...serviceTypographyProps?.sx,
-                    }}
+                    sx={[
+                        {
+                            bgcolor: 'secondary.light',
+                            padding: '2px 8px',
+                            fontSize: '10px',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            maxWidth: '50%',
+                            ...serviceTypographyProps?.sx,
+                        },
+                        (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                    ]}
                 >
                     {service}
                 </Typography>

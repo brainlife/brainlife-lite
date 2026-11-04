@@ -130,7 +130,6 @@ function ProjectAnalyses() {
                 <Button
                     onClick={() => setNewTaskIsOpen(true)}
                     variant="contained"
-                    disableElevation
                     size="small"
                     startIcon={<Plus size={16} />}
                     sx={{ flexShrink: 0 }}
@@ -148,22 +147,25 @@ function ProjectAnalyses() {
                         textAlign: 'center',
                         border: '1px dashed',
                         borderColor: 'divider',
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                     }}
                 >
                     <Box
-                        sx={{
-                            width: 48,
-                            height: 48,
-                            mx: 'auto',
-                            mb: 1.5,
-                            borderRadius: 1,
-                            bgcolor: 'secondary.light',
-                            color: 'primary.main',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
+                        sx={[
+                            {
+                                width: 48,
+                                height: 48,
+                                mx: 'auto',
+                                mb: 1.5,
+                                borderRadius: 1,
+                                bgcolor: 'secondary.light',
+                                color: 'primary.main',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            },
+                            (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                        ]}
                     >
                         <BrainCog size={24} strokeWidth={1.75} />
                     </Box>

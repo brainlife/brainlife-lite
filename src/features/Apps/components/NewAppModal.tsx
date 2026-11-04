@@ -1,21 +1,9 @@
+import BaseModal from '@/components/Layout/BaseModal';
 import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
 import { useAuth } from '@/contexts/AuthContext';
 import { createNewAppEditDraft, serializeEditDraft } from '@/features/Apps/AppSettings.helpers';
 import useCreateApp from '@/hooks/useCreateApp';
-import {
-    Alert,
-    Box,
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Divider,
-    Link,
-    Stack,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Link, Stack, TextField, Typography } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -92,115 +80,82 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
     };
 
     return (
-        <Dialog
+        <BaseModal
             open={isOpen}
             onClose={handleClose}
-            maxWidth="sm"
-            fullWidth
-            slotProps={{
-                paper: {
-                    elevation: 0,
-                    sx: {
-                        borderRadius: 0.5,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                    },
-                },
-            }}
-        >
-            <form onSubmit={handleCreateApp}>
-                <DialogTitle sx={{ px: 3, pt: 3, pb: 1 }}>
-                    <Typography variant="h6" fontWeight="bold">
-                        Create app
-                    </Typography>
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ mt: 0.75, lineHeight: 1.55, fontWeight: 400 }}
-                    >
-                        Register a processing app from a GitHub repository. Apps accept specific datatypes as input and
-                        produce resulting datatypes.
-                    </Typography>
-                </DialogTitle>
+            title="Create app"
+            description="Register a processing app from a GitHub repository. Apps accept specific datatypes as input and produce resulting datatypes."
+            component="form"
+            onSubmit={handleCreateApp}
+            body={
+                <Stack spacing={2.5}>
+                    <TextField
+                        label="Name"
+                        value={name}
+                        onChange={(event) => {
+                            setNameTouched(true);
+                            setName(event.target.value);
+                        }}
+                        error={isNameError && nameTouched}
+                        helperText={isNameError && nameTouched ? 'A name is required' : undefined}
+                        fullWidth
+                        required
+                        autoFocus
+                        placeholder="e.g. Freesurfer recon-all"
+                        disabled={isPending}
+                    />
 
-                <DialogContent sx={{ px: 3, pt: 2, pb: 2 }}>
-                    <Stack spacing={2.5} sx={{ mt: 1 }}>
-                        <TextField
-                            label="Name"
-                            value={name}
-                            onChange={(event) => {
-                                setNameTouched(true);
-                                setName(event.target.value);
+                    <Box>
+                        <SelectGithubRepoBranch
+                            repo={github}
+                            branch={githubBranch}
+                            onRepoChange={(value) => {
+                                setGithubTouched(true);
+                                setGithub(value);
+                                setGithubBranch('');
+                                setGithubBranchTouched(false);
                             }}
-                            error={isNameError && nameTouched}
-                            helperText={isNameError && nameTouched ? 'A name is required' : undefined}
-                            fullWidth
+                            onBranchChange={(branch) => {
+                                setGithubBranchTouched(true);
+                                setGithubBranch(branch);
+                            }}
+                            placeholder="orgname/reponame"
+                            prefix="github.com/"
+                            branchLabel="Branch or tag"
                             required
-                            autoFocus
-                            placeholder="e.g. Freesurfer recon-all"
                             disabled={isPending}
+                            error={isGithubError && githubTouched}
+                            helperText={
+                                isGithubError && githubTouched
+                                    ? trimmedGithub.length === 0
+                                        ? 'A GitHub repository is required'
+                                        : "Use the 'orgname/reponame' format"
+                                    : 'Source code used to run this app.'
+                            }
                         />
-
-                        <Box>
-                            <SelectGithubRepoBranch
-                                repo={github}
-                                branch={githubBranch}
-                                onRepoChange={(value) => {
-                                    setGithubTouched(true);
-                                    setGithub(value);
-                                    setGithubBranch('');
-                                    setGithubBranchTouched(false);
-                                }}
-                                onBranchChange={(branch) => {
-                                    setGithubBranchTouched(true);
-                                    setGithubBranch(branch);
-                                }}
-                                placeholder="orgname/reponame"
-                                prefix="github.com/"
-                                branchLabel="Branch or tag"
-                                required
-                                disabled={isPending}
-                                error={isGithubError && githubTouched}
-                                helperText={
-                                    isGithubError && githubTouched
-                                        ? trimmedGithub.length === 0
-                                            ? 'A GitHub repository is required'
-                                            : "Use the 'orgname/reponame' format"
-                                        : 'Source code used to run this app.'
-                                }
-                            />
-                            {isGithubBranchError && githubBranchTouched && (
-                                <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
-                                    Select a GitHub branch or tag
-                                </Typography>
-                            )}
-                            {showMainBranchWarning && (
-                                <Alert severity="warning" sx={{ mt: 1.5 }}>
-                                    Avoid releasing an app from master or main. See{' '}
-                                    <Link
-                                        href="https://brainlife.io/docs/apps/versioning/"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        versioning tips
-                                    </Link>
-                                    .
-                                </Alert>
-                            )}
-                        </Box>
-                    </Stack>
-                </DialogContent>
-
-                <Divider />
-
-                <DialogActions
-                    sx={{
-                        px: 3,
-                        py: 1.5,
-                        gap: 1,
-                        bgcolor: 'grey.50',
-                    }}
-                >
+                        {isGithubBranchError && githubBranchTouched && (
+                            <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
+                                Select a GitHub branch or tag
+                            </Typography>
+                        )}
+                        {showMainBranchWarning && (
+                            <Alert severity="warning" sx={{ mt: 1.5 }}>
+                                Avoid releasing an app from master or main. See{' '}
+                                <Link
+                                    href="https://brainlife.io/docs/apps/versioning/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    versioning tips
+                                </Link>
+                                .
+                            </Alert>
+                        )}
+                    </Box>
+                </Stack>
+            }
+            actions={
+                <>
                     <Button onClick={handleClose} disabled={isPending} color="inherit" size="small">
                         Cancel
                     </Button>
@@ -209,15 +164,14 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
                         disabled={isNameError || isGithubError || isGithubBranchError}
                         loading={isPending}
                         size="small"
-                        disableElevation
                         variant="contained"
                         color="primary"
                     >
                         Create app
                     </Button>
-                </DialogActions>
-            </form>
-        </Dialog>
+                </>
+            }
+        />
     );
 }
 

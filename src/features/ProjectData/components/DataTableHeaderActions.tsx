@@ -181,7 +181,6 @@ function DataTableHeaderActions({
                                     onClick={() => setAddToProcessIsOpen(true)}
                                     size="small"
                                     variant="contained"
-                                    disableElevation
                                     startIcon={<List size={14} />}
                                 >
                                     Stage to process ({selectedItems.length})
@@ -198,7 +197,6 @@ function DataTableHeaderActions({
                                     color="error"
                                     size="small"
                                     variant="contained"
-                                    disableElevation
                                     startIcon={<Trash size={14} />}
                                 >
                                     Delete ({selectedItems.length})

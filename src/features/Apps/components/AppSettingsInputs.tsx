@@ -1,9 +1,19 @@
+import EditFormSection from '@/components/Layout/EditFormSection';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { Button } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import AppSettingsInputCard from './AppSettingsInputCard';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+
+function AddInputButton({ onAdd }: { onAdd: () => void }) {
+    return (
+        <Box>
+            <Button size="medium" variant="contained" onClick={onAdd}>
+                Add Input
+            </Button>
+        </Box>
+    );
+}
 
 function AppSettingsInputs({ editForm }: { editForm: AppEditApi }) {
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
@@ -20,12 +30,15 @@ function AppSettingsInputs({ editForm }: { editForm: AppEditApi }) {
     } = editForm;
 
     const map = datatypesMap || new Map();
+    const showAddButtonsAboveList = draft.inputs.length > 1;
 
     return (
         <EditFormSection
-            title={`Inputs (${draft.inputs.length})`}
+            title="Inputs"
             description="Input datasets, datatypes, file mappings, and optional filters."
+            showDivider={false}
         >
+            {showAddButtonsAboveList && <AddInputButton onAdd={addInput} />}
             {draft.inputs.map((input, index) => (
                 <AppSettingsInputCard
                     key={input.pid}
@@ -46,9 +59,7 @@ function AppSettingsInputs({ editForm }: { editForm: AppEditApi }) {
                     onUpdateFile={(fileIndex, updates) => updateInputFile(input.pid, fileIndex, updates)}
                 />
             ))}
-            <Button size="small" variant="outlined" onClick={addInput}>
-                Add Input
-            </Button>
+            <AddInputButton onAdd={addInput} />
         </EditFormSection>
     );
 }

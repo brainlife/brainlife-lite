@@ -123,7 +123,6 @@ function SidePanelContentsActions({
                         color={action.color}
                         sx={{ fontSize: 10, px: 1.5, py: 0.5 }}
                         variant="contained"
-                        disableElevation
                         onClick={action.onClick}
                         startIcon={action.icon}
                     >

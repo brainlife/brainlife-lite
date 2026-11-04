@@ -1,5 +1,6 @@
 import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, TextField, Tooltip, Typography } from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChatContent from './components/ChatContent';
@@ -10,6 +11,10 @@ import TaskStatusBar from './components/TaskStatusBar';
 import { useAssistantContext } from './contexts/AssistantContext';
 import { EMessageType, IForm, IFormResponse, IPanel, IPlanStep } from './contexts/AssistantContext.types';
 import { useSnackbar } from 'notistack';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { SkaiLocationState } from './contexts/AssistantContext.types';
+
+const consumedSkaiPromptIds = new Set<string>();
 
 type DemoStep = IPlanStep & { status: string };
 
@@ -262,14 +267,21 @@ function Assistant() {
         shareSession,
     } = useAssistantContext();
     const [userMessage, setUserMessage] = useState('');
-    const [isDark, setIsDark] = useState(false);
+    const { mode, systemMode } = useColorScheme();
+    const resolvedMode = mode === 'system' ? systemMode : mode;
+    const isDark = resolvedMode === 'dark';
     const [modalOpen, setModalOpen] = useState(false);
+    const location = useLocation();
+    const navigate = useNavigate();
 
     useEffect(() => {
-        if (isLoading) return;
-        const t = setTimeout(() => setIsDark(true), 100);
-        return () => clearTimeout(t);
-    }, [isLoading]);
+        const state = location.state as SkaiLocationState | null;
+        const prompt = state?.prompt?.trim();
+        if (!prompt || !state?.id || consumedSkaiPromptIds.has(state.id)) return;
+        consumedSkaiPromptIds.add(state.id);
+        sendMessage(EMessageType.TEXT, prompt);
+        navigate(location.pathname, { replace: true, state: null });
+    }, [location.pathname, location.state, navigate, sendMessage]);
 
     // Resizable split between chat and panel area
     const containerRef = useRef<HTMLDivElement>(null);

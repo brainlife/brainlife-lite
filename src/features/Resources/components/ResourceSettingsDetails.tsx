@@ -1,16 +1,30 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import EditFormSection from '@/components/Layout/EditFormSection';
+import PageSection from '@/components/Layout/PageSection';
+import UsersSelector from '@/components/selectors/UsersSelector';
 import { useAuth } from '@/contexts/AuthContext';
 import useDeleteResource from '@/hooks/useDeleteResource';
+import { userQueries } from '@/hooks/userQueries';
 import { IResource } from '@/models/Resource.model';
-import { Box, Button, FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
+import {
+    Box,
+    Button,
+    Checkbox,
+    FormControlLabel,
+    FormHelperText,
+    FormLabel,
+    Radio,
+    RadioGroup,
+    Stack,
+    TextField,
+} from '@mui/material';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
-import ProjectUsersEditor from '@/features/Project/components/ProjectUsersEditor';
 
 const PUBLIC_RESOURCE_GROUP_ID = 1;
 
@@ -30,6 +44,19 @@ function ResourceSettingsDetails({
     const { auth } = useAuth();
 
     const isBrainlifeAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
+    const nameId = useId();
+    const descriptionId = useId();
+    const activeId = useId();
+    const adminsId = useId();
+    const adminIds = draft.admins ?? [];
+    const { data: usersData, isLoading: isLoadingUsers } = useQuery({
+        ...userQueries.byIds.ids(adminIds, false),
+        placeholderData: keepPreviousData,
+    });
+    const selectedAdmins = useMemo(() => {
+        const adminIdSet = new Set(draft.admins ?? []);
+        return (usersData?.profiles ?? []).filter((user) => user.sub != null && adminIdSet.has(String(user.sub)));
+    }, [draft.admins, usersData?.profiles]);
     const currentGroupIds = draft.gids ?? [];
     const resourceIsAvailableToAllProjects = currentGroupIds.includes(PUBLIC_RESOURCE_GROUP_ID);
     const canConfigureAllProjects = isBrainlifeAdmin || resourceIsAvailableToAllProjects;
@@ -68,109 +95,147 @@ function ResourceSettingsDetails({
     };
 
     return (
-        <EditFormSection
-            title="Details"
-            description="Resource type, name, and the projects that can use this resource."
-        >
-            <EditFormField label="Resource Type" helperText="Cannot be changed after creation." required showDivider>
-                <RadioGroup value={draft.resource_type ?? 'ssh'}>
-                    <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
-                    <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
-                </RadioGroup>
-            </EditFormField>
+        <>
+            <EditFormSection title="Resource type" description="Cannot be changed after creation." showDivider={false}>
+                <PageSection layout="dualColumn">
+                    <FormLabel>Type</FormLabel>
+                    <RadioGroup value={draft.resource_type ?? 'ssh'}>
+                        <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
+                        <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
+                    </RadioGroup>
+                </PageSection>
+            </EditFormSection>
 
-            <EditFormField label="Active" helperText="Check or uncheck to enable/disable this resource." showDivider>
-                <EditFormCheckboxField
-                    label={draft.active ? 'This resource is currently active' : 'This resource is currently inactive'}
-                    checked={!!draft.active}
-                    onChange={(checked) => onUpdateField('active', checked)}
-                />
-            </EditFormField>
-
-            <EditFormField label="Resource Details" required showDivider>
-                <TextField
-                    fullWidth
-                    size="medium"
-                    label="Name"
-                    sx={{ mt: 2 }}
-                    value={draft.name || ''}
-                    onChange={(event) => onUpdateField('name', event.target.value)}
-                    placeholder="Resource Name"
-                    required
-                />
-                <TextField
-                    fullWidth
-                    size="medium"
-                    multiline
-                    minRows={3}
-                    sx={{ mt: 3 }}
-                    label="Description"
-                    value={draft.config?.desc || ''}
-                    onChange={(event) => onUpdateConfig({ desc: event.target.value })}
-                    placeholder="Describe this resource"
-                />
-            </EditFormField>
-
-            <EditFormField label="Edit Admins" required showDivider>
-                <ProjectUsersEditor
-                    role="admins"
-                    userIds={draft.admins || []}
-                    onAddUser={(userSub) => onUpdateField('admins', [...(draft.admins || []), userSub])}
-                    onRemoveUser={(userSub) =>
-                        onUpdateField(
-                            'admins',
-                            (draft.admins || []).filter((id) => id !== userSub)
-                        )
-                    }
-                />
-            </EditFormField>
-
-            <EditFormField
-                label="Projects"
-                helperText="Any job submitted by a member of the selected projects can run on this resource. You must administer a project to select it."
-                required
-                showDivider
+            <EditFormSection
+                title="Details"
+                description="Name and description shown for this resource."
+                showDivider={false}
             >
-                <ResourceProjectsEditor groupIds={projectGroupIds} onChange={handleProjectGroupIdsChange} />
-                {canConfigureAllProjects && (
-                    <Box sx={{ mt: 3 }}>
-                        <EditFormCheckboxField
-                            label="Make this resource available to all projects (brainlife admins only)"
-                            description="This option sets this resource as public and allows all projects to run on it."
-                            checked={resourceIsAvailableToAllProjects}
-                            onChange={handleAllProjectsChange}
-                        />
+                <PageSection layout="dualColumn">
+                    <FormLabel htmlFor={nameId} required>
+                        Name
+                    </FormLabel>
+                    <TextField
+                        id={nameId}
+                        fullWidth
+                        size="medium"
+                        value={draft.name || ''}
+                        onChange={(event) => onUpdateField('name', event.target.value)}
+                        placeholder="Resource Name"
+                        required
+                    />
+                    <FormLabel htmlFor={descriptionId}>Description</FormLabel>
+                    <TextField
+                        id={descriptionId}
+                        fullWidth
+                        size="medium"
+                        multiline
+                        minRows={3}
+                        value={draft.config?.desc || ''}
+                        onChange={(event) => onUpdateConfig({ desc: event.target.value })}
+                        placeholder="Describe this resource"
+                    />
+                </PageSection>
+            </EditFormSection>
+
+            <EditFormSection
+                title="Status"
+                description="Uncheck this to temporarily disable this resource."
+                showDivider={false}
+            >
+                <PageSection layout="dualColumn">
+                    <FormLabel htmlFor={activeId}>Active</FormLabel>
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                id={activeId}
+                                checked={!!draft.active}
+                                onChange={(event) => onUpdateField('active', event.target.checked)}
+                            />
+                        }
+                        label="Active"
+                        sx={{ ml: 0 }}
+                    />
+                </PageSection>
+            </EditFormSection>
+
+            <EditFormSection
+                title="Access"
+                description="Who can edit this resource, and which projects can run on it."
+                showDivider={false}
+            >
+                <PageSection layout="dualColumn">
+                    <Box>
+                        <FormLabel htmlFor={adminsId}>Admins</FormLabel>
+                        <FormHelperText sx={{ mx: 0, lineHeight: 'normal' }}>
+                            At least one admin is required.
+                        </FormHelperText>
                     </Box>
-                )}
-            </EditFormField>
+                    <UsersSelector
+                        id={adminsId}
+                        size="medium"
+                        placeholder="add admins..."
+                        isLoading={isLoadingUsers}
+                        selectedUsers={selectedAdmins}
+                        onSelectedUsersChange={(users) =>
+                            onUpdateField(
+                                'admins',
+                                users.flatMap((user) => (user.sub != null ? [String(user.sub)] : []))
+                            )
+                        }
+                    />
+                    <Box>
+                        <FormLabel>Projects</FormLabel>
+                        <FormHelperText sx={{ mx: 0, lineHeight: 'normal' }}>
+                            Any job submitted by a member of the selected projects can run on this resource. You must
+                            administer a project to select it.
+                        </FormHelperText>
+                    </Box>
+                    <Stack spacing={2}>
+                        <ResourceProjectsEditor groupIds={projectGroupIds} onChange={handleProjectGroupIdsChange} />
+                        {canConfigureAllProjects && (
+                            <EditFormCheckboxField
+                                label="Make this resource available to all projects (brainlife admins only)"
+                                description="This option sets this resource as public and allows all projects to run on it."
+                                checked={resourceIsAvailableToAllProjects}
+                                onChange={handleAllProjectsChange}
+                            />
+                        )}
+                    </Stack>
+                </PageSection>
+            </EditFormSection>
 
             {draft._id && (
-                <EditFormField
-                    label="Delete Resource"
-                    helperText="Permanently delete this resource. This action cannot be undone."
+                <EditFormSection
+                    title="Delete resource"
+                    description="Permanently delete this resource. This action cannot be undone."
                     showDivider={false}
                 >
-                    <ConfirmationDialog
-                        isOpen={deleteDialogIsOpen}
-                        onClose={handleDeleteResource}
-                        title="Are you sure you want to delete this resource?"
-                        modalContent="This action cannot be undone."
-                        cancelButtonText="Cancel"
-                        okButtonText="Delete"
-                        isLoading={isDeletingResource}
-                    />
-                    <Button
-                        color="error"
-                        variant="contained"
-                        disableElevation
-                        onClick={() => setDeleteDialogIsOpen(true)}
-                    >
-                        <Trash2 size={14} style={{ marginRight: '4px' }} />
-                        Delete resource
-                    </Button>
-                </EditFormField>
+                    <PageSection layout="dualColumn">
+                        <FormLabel>Delete resource</FormLabel>
+                        <Box>
+                            <ConfirmationDialog
+                                isOpen={deleteDialogIsOpen}
+                                onClose={handleDeleteResource}
+                                title="Are you sure you want to delete this resource?"
+                                modalContent="This action cannot be undone."
+                                cancelButtonText="Cancel"
+                                okButtonText="Delete"
+                                isLoading={isDeletingResource}
+                            />
+                            <Button
+                                color="error"
+                                variant="contained"
+                                startIcon={<Trash2 size={16} />}
+                                onClick={() => setDeleteDialogIsOpen(true)}
+                            >
+                                Delete resource
+                            </Button>
+                        </Box>
+                    </PageSection>
+                </EditFormSection>
             )}
-        </EditFormSection>
+        </>
     );
 }
 

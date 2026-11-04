@@ -1,20 +1,21 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import Page from '@/components/Layout/Page';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/EditForm/EditFormContainer';
-import { editFormPagePaddingSx } from '@/components/EditForm/editFormPage.styles';
-import useEditFormSection from '@/components/EditForm/useEditFormSection';
+import EditFormContainer from '@/components/Layout/EditFormContainer';
+import useEditFormSection from '@/components/Layout/useEditFormSection';
+import Tabs from '@/components/Tabs';
 import ProjectSettingsAccess from '@/features/Project/components/ProjectSettingsAccess';
 import ProjectSettingsAgreements from '@/features/Project/components/ProjectSettingsAgreements';
 import ProjectSettingsDetails from '@/features/Project/components/ProjectSettingsDetails';
-import ProjectSettingsNav, { ProjectSettingsSection } from '@/features/Project/components/ProjectSettingsNav';
 import ProjectSettingsParticipantsInfo from '@/features/Project/components/ProjectSettingsParticipantsInfo';
 import ProjectSettingsResources from '@/features/Project/components/ProjectSettingsResources';
 import useProjectEdit from '@/features/Project/hooks/useProjectEdit';
 import { projectQueries } from '@/hooks/projectQueries';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { Box, Button, Skeleton, Typography } from '@mui/material';
+import { Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
+
+type ProjectSettingsSection = 'details' | 'access' | 'agreements' | 'participants' | 'resources';
 
 const VALID_SECTIONS: ProjectSettingsSection[] = ['details', 'access', 'agreements', 'participants', 'resources'];
 
@@ -27,63 +28,70 @@ function ProjectSettings() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Typography color="error" variant="body2">
                     There was an error loading this project.
                 </Typography>
                 <Button component={RouterLink} to="/projects" size="small" sx={{ mt: 1 }}>
                     Back to Projects
                 </Button>
-            </Box>
+            </Page>
         );
     }
 
     if (isLoading || privilegesLoading || !project || !editForm) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Skeleton height={24} width={240} sx={{ mb: 2 }} />
                 <Skeleton variant="rectangular" height={400} sx={{ borderRadius: 1 }} />
-            </Box>
+            </Page>
         );
     }
 
     if (!isAdmin) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Breadcrumbs
                     breadcrumbs={[
                         { name: 'Projects', path: '/projects' },
                         { name: project.name, path: `/projects/${project._id}` },
                         { name: 'Settings' },
                     ]}
-                    accent="projects"
                     sx={{ mb: 2 }}
                 />
                 <Typography color="error" variant="body2">
                     You do not have permission to edit this project.
                 </Typography>
-            </Box>
+            </Page>
         );
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+        <Page fillViewport sx={{ paddingBottom: '0 !important' }}>
             <Breadcrumbs
                 breadcrumbs={[
                     { name: 'Projects', path: '/projects?scope=mine' },
                     { name: project.name, path: `/projects/${project._id}` },
                     { name: 'Edit' },
                 ]}
-                accent="projects"
                 sx={{ mb: 2 }}
             />
 
             <EditFormContainer
-                nav={
-                    <ProjectSettingsNav
-                        activeSection={activeSection}
-                        onSectionChange={handleSectionChange}
-                        numAgreements={editForm.draft.agreements?.length ?? 0}
+                tabs={
+                    <Tabs
+                        tabs={[
+                            { label: 'Details', value: 'details' },
+                            { label: 'Access', value: 'access' },
+                            {
+                                label: `Data Use Agreements (${editForm.draft.agreements?.length ?? 0})`,
+                                value: 'agreements',
+                            },
+                            { label: 'Participants Info', value: 'participants' },
+                            { label: 'Resources', value: 'resources' },
+                        ]}
+                        value={activeSection}
+                        onChange={handleSectionChange}
                     />
                 }
                 onCancel={editForm.handleCancel}
@@ -98,7 +106,7 @@ function ProjectSettings() {
                 {activeSection === 'participants' && <ProjectSettingsParticipantsInfo editForm={editForm} />}
                 {activeSection === 'resources' && <ProjectSettingsResources editForm={editForm} />}
             </EditFormContainer>
-        </Box>
+        </Page>
     );
 }
 

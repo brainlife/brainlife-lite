@@ -1,11 +1,10 @@
-import Datatype from '@/components/Datatype';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import { getDatatypeMapEntry } from '@/features/Apps/AppSettings.helpers';
-import { IAppEditOutput } from '@/features/Apps/AppSettings.types';
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { IAppEditOutput, IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IDataType } from '@/models/App.model';
-import { Box, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Box, Divider, FormLabel, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import { useId } from 'react';
 import DatatypeTagEditor from './DatatypeTagEditor';
 import SelectDatatype from './SelectDatatype';
 
@@ -33,164 +32,144 @@ function AppSettingsOutputCard({
     const entry = getDatatypeMapEntry(output.datatype, datatypesMap);
     const datatype = entry?.datatype;
     const tagOptions = [...(entry?.datatypeTags ?? [])].sort((a, b) => a.localeCompare(b));
+    const descriptionId = useId();
+    const datatypeTagsId = useId();
+    const passthroughId = useId();
 
     return (
-        <Paper
-            variant="outlined"
-            sx={{ p: 3, mb: 4, bgcolor: 'background.paper', boxShadow: 2, borderColor: 'divider' }}
-        >
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
-                <Box sx={{ display: 'flex', alignItems: 'start', gap: 2, minWidth: 0, flex: 1 }}>
-                    <Typography
-                        fontWeight={600}
-                        sx={{
-                            flexShrink: 0,
-                            maxWidth: { xs: '45%', sm: 240 },
-                            marginTop: '4px',
-                            wordBreak: 'break-word',
-                            color: output.id ? 'primary.main' : 'warning.dark',
-                        }}
-                    >
-                        {output.id || 'No id specified'}
-                    </Typography>
-                    {datatype && (
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Datatype
-                                name={datatype.name || ''}
-                                useShortName
-                                size="lg"
-                                displayMode="multi-line"
-                                datatypeTags={output.datatype_tags || []}
-                                annotations={[]}
-                            />
-                            {datatype.desc && (
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    sx={{
-                                        display: 'block',
-                                        lineHeight: 1.45,
-                                        marginLeft: '3px',
-                                        wordBreak: 'break-word',
-                                    }}
-                                >
-                                    {datatype.desc}
-                                </Typography>
-                            )}
-                        </Box>
-                    )}
-                </Box>
-                <Box sx={{ display: 'flex', gap: 0.25, flexShrink: 0 }}>
-                    {index > 0 && (
-                        <IconButton size="small" onClick={() => onSwap('up')} aria-label="move up">
-                            <ArrowUp size={15} />
-                        </IconButton>
-                    )}
-                    {index < totalCount - 1 && (
-                        <IconButton size="small" onClick={() => onSwap('down')} aria-label="move down">
-                            <ArrowDown size={15} />
-                        </IconButton>
-                    )}
-                    <IconButton size="small" color="error" onClick={onRemove} aria-label="delete">
-                        <Trash2 size={15} />
-                    </IconButton>
-                </Box>
-            </Box>
-
-            <Divider sx={{ mb: 1.5 }} />
-
-            <EditFormField label="Output Directory" dense required>
+        <Paper elevation={0} sx={{ p: 3 }}>
+            <Box
+                sx={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) auto',
+                    columnGap: 1,
+                    alignItems: 'start',
+                }}
+            >
                 <TextField
                     size="small"
                     fullWidth
                     required
+                    error={!output.id}
+                    label="Output Directory"
                     value={output.id || ''}
                     onChange={(event) => onUpdate({ id: event.target.value })}
                 />
-            </EditFormField>
-
-            <EditFormField label="Description" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    multiline
-                    minRows={2}
-                    value={output.desc || ''}
-                    onChange={(event) => onUpdate({ desc: event.target.value })}
-                    placeholder="Describe what this output is, and what the user can do with it"
+                <SelectDatatype
+                    label="Datatype"
+                    value={output.datatype}
+                    error={!output.datatype}
+                    onChange={onDatatypeChange}
+                    placeholder="Select output datatype"
                 />
-            </EditFormField>
 
-            <EditFormField
-                label="Datatype"
-                dense
-                required
-                helperText="Type of data for this app output. Add datatype tags to constrain valid output datasets to datatypes
-                    that also have those tags. Prefix tags with ! to exclude datasets with those tags."
-            >
-                <Stack
-                    direction={{ xs: 'column', md: 'row' }}
-                    spacing={1}
-                    alignItems={{ md: 'flex-start' }}
-                    sx={{ gap: { md: 1 } }}
+                {datatype?.desc && (
+                    <Typography
+                        variant="caption"
+                        color="primary.main"
+                        sx={{ gridColumn: '1 / 3', display: 'block', mt: 1 }}
+                    >
+                        {datatype.desc}
+                    </Typography>
+                )}
+
+                <Box sx={{ display: 'flex', gap: 0.25, flexShrink: 0, gridColumn: 3, gridRow: 1 }}>
+                    <IconButton disabled={index === 0} size="small" onClick={() => onSwap('up')} aria-label="move up">
+                        <ArrowUp size={15} />
+                    </IconButton>
+                    <IconButton
+                        disabled={index === totalCount - 1}
+                        size="small"
+                        onClick={() => onSwap('down')}
+                        aria-label="move down"
+                    >
+                        <ArrowDown size={15} />
+                    </IconButton>
+                    <IconButton size="small" color="error" onClick={onRemove} aria-label="delete">
+                        <Trash2 size={15} />
+                    </IconButton>
+                </Box>
+
+                <Box
+                    sx={{
+                        gridColumn: '1 / 3',
+                        display: 'grid',
+                        gridTemplateColumns: { xs: '1fr', md: '200px minmax(0, 1fr)' },
+                        columnGap: 2,
+                        rowGap: 2,
+                        alignItems: 'start',
+                        minWidth: 0,
+                        mt: 2,
+                    }}
                 >
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <SelectDatatype value={output.datatype} onChange={onDatatypeChange} error={!output.datatype} />
-                    </Box>
+                    <FormLabel htmlFor={descriptionId}>Description</FormLabel>
+                    <TextField
+                        id={descriptionId}
+                        size="small"
+                        fullWidth
+                        multiline
+                        minRows={2}
+                        value={output.desc || ''}
+                        onChange={(event) => onUpdate({ desc: event.target.value })}
+                        placeholder="Describe what this output is, and what the user can do with it"
+                    />
+
                     {datatype && (
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <>
+                            <FormLabel htmlFor={datatypeTagsId}>Datatype tags</FormLabel>
                             <DatatypeTagEditor
+                                id={datatypeTagsId}
+                                placeholder="Start typing to add datatype tags"
+                                helperText="Add datatype tags to constrain valid output datasets to datatypes that also have those tags. Prefix tags with ! to exclude datasets with those tags."
                                 value={output.datatype_tags || []}
                                 options={tagOptions}
                                 onChange={(tags) => onUpdate({ datatype_tags: tags })}
                             />
-                        </Box>
+                            <FormLabel htmlFor={passthroughId}>Datatype tags/metadata passthrough</FormLabel>
+                            <TextField
+                                id={passthroughId}
+                                size="small"
+                                fullWidth
+                                select
+                                value={output.datatype_tags_pass || ''}
+                                onChange={(event) =>
+                                    onUpdate({
+                                        datatype_tags_pass: event.target.value || null,
+                                    })
+                                }
+                                helperText="Take all datatype tags and metadata associated with the specified app input, and apply it to this output"
+                                slotProps={{
+                                    select: {
+                                        displayEmpty: true,
+                                        renderValue: (selected) => {
+                                            const selectedId = typeof selected === 'string' ? selected : '';
+                                            return selectedId || 'No passthrough';
+                                        },
+                                    },
+                                }}
+                            >
+                                <MenuItem value="">No passthrough</MenuItem>
+                                {inputIds.map((inputId) => (
+                                    <MenuItem key={inputId} value={inputId}>
+                                        {inputId}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                        </>
                     )}
-                </Stack>
-            </EditFormField>
 
-            {datatype && (
-                <EditFormField
-                    label="Datatype Tags/Metadata Passthrough"
-                    dense
-                    helperText="Take all datatype tags and metadata associated with the specified app input, and apply it to this output"
-                >
-                    <TextField
-                        size="small"
-                        fullWidth
-                        select
-                        value={output.datatype_tags_pass || ''}
-                        onChange={(event) =>
-                            onUpdate({
-                                datatype_tags_pass: event.target.value || null,
-                            })
-                        }
-                        slotProps={{
-                            select: {
-                                displayEmpty: true,
-                                renderValue: (selected) => (selected ? (selected as string) : 'No passthrough'),
-                            },
-                        }}
-                    >
-                        <MenuItem value="">No passthrough</MenuItem>
-                        {inputIds.map((inputId) => (
-                            <MenuItem key={inputId} value={inputId}>
-                                {inputId}
-                            </MenuItem>
-                        ))}
-                    </TextField>
-                </EditFormField>
-            )}
-
-            <Divider sx={{ mt: 1.5, mb: 1.5 }} />
-            <Stack sx={{ mb: 0.5 }}>
-                <EditFormCheckboxField
-                    label="Archive this output by default"
-                    description="Uncheck this if this output is rarely used to reduce the size of archive."
-                    checked={output.archive !== false}
-                    onChange={(checked) => onUpdate({ archive: checked })}
-                />
-            </Stack>
+                    <Divider sx={{ gridColumn: '1 / -1' }} />
+                    <FormLabel component="span">Options</FormLabel>
+                    <Stack gap={0.5} flexDirection="row" flexWrap="wrap">
+                        <EditFormCheckboxField
+                            label="Archive this output by default"
+                            description="Uncheck this if this output is rarely used to reduce the size of archive."
+                            checked={output.archive !== false}
+                            onChange={(checked) => onUpdate({ archive: checked })}
+                        />
+                    </Stack>
+                </Box>
+            </Box>
         </Paper>
     );
 }

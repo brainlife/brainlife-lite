@@ -1,8 +1,7 @@
 import { buildProcessesPath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
-import { Badge, Box, IconButton, Tooltip } from '@mui/material';
-import { CircleCheck, CirclePause, CircleSlash, CircleX, LoaderCircle, Send } from 'lucide-react';
+import { Box, Button, Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
 function StatusButtons({
@@ -27,48 +26,29 @@ function StatusButtons({
     };
 
     return (
-        <Box sx={{ display: 'flex' }}>
+        <Box sx={{ display: 'flex', gap: 0.5 }}>
             {Object.entries(statusCounts).map(([status, count]) => {
                 const color = getMuiPaletteColorForTaskStatus(status as ETaskStatus);
 
                 return (
                     <Tooltip key={status} title={`${count} new task(s) ${status}`} placement="top">
-                        <IconButton
+                        <Button
+                            variant="contained"
                             color={color}
                             size="small"
                             onClick={(e) => handleStatusClick(status as ETaskStatus, e)}
+                            sx={{
+                                minWidth: 20,
+                                height: 20,
+                                px: 0.5,
+                                py: 0,
+                                fontSize: '0.65rem',
+                                borderRadius: 999,
+                                lineHeight: 1,
+                            }}
                         >
-                            <Badge
-                                badgeContent={statusCounts[status as ETaskStatus]}
-                                color={color}
-                                slotProps={{
-                                    badge: {
-                                        sx: {
-                                            top: '-3px',
-                                            right: '-3px',
-                                            fontSize: '8px',
-                                            padding: '0',
-                                            height: '16px',
-                                            minWidth: '16px',
-                                        },
-                                    },
-                                }}
-                            >
-                                {status === ETaskStatus.FINISHED ? (
-                                    <CircleCheck size={20} />
-                                ) : status === ETaskStatus.FAILED ? (
-                                    <CircleX size={20} />
-                                ) : status === ETaskStatus.STOPPED || status === ETaskStatus.STOP_REQUESTED ? (
-                                    <CirclePause size={20} />
-                                ) : status === ETaskStatus.REMOVE_REQUESTED || status === ETaskStatus.REMOVED ? (
-                                    <CircleSlash size={20} />
-                                ) : status === ETaskStatus.REQUESTED ? (
-                                    <Send size={20} />
-                                ) : status === ETaskStatus.RUNNING ? (
-                                    <LoaderCircle size={20} />
-                                ) : null}
-                            </Badge>
-                        </IconButton>
+                            {count}
+                        </Button>
                     </Tooltip>
                 );
             })}

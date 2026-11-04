@@ -78,7 +78,6 @@ function BossDBCopyToProjectButton({ selectedChannels }: { selectedChannels: Bos
         <>
             <Tooltip title="Add data to project">
                 <Button
-                    disableElevation
                     size="small"
                     color="primary"
                     variant="contained"

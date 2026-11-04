@@ -11,11 +11,15 @@ function SelectDatatype({
     onChange,
     size = 'small',
     error = false,
+    label,
+    placeholder = 'Select datatype',
 }: {
     value: IDataType | string | undefined;
     onChange: (datatype: IDataType | null) => void;
     size?: 'small' | 'medium';
     error?: boolean;
+    label?: string;
+    placeholder?: string;
 }) {
     const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
 
@@ -34,6 +38,7 @@ function SelectDatatype({
 
     return (
         <Autocomplete
+            fullWidth
             size={size}
             loading={isLoading}
             options={options}
@@ -55,7 +60,7 @@ function SelectDatatype({
                     </Box>
                 );
             }}
-            renderInput={(params) => <TextField {...params} error={!!error} placeholder="Select datatype" />}
+            renderInput={(params) => <TextField {...params} label={label} error={!!error} placeholder={placeholder} />}
         />
     );
 }

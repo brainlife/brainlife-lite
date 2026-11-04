@@ -35,9 +35,7 @@ function AppProjectsEditor({
             getOptionKey={(option) => option._id}
             getOptionLabel={(option) => option.name}
             onChange={(_, newValue) => onChange(newValue.map((project) => project._id))}
-            renderInput={(params) => (
-                <TextField {...params} placeholder="Leave empty to make available for all users" />
-            )}
+            renderInput={(params) => <TextField {...params} placeholder="Restrict access to selected projects" />}
         />
     );
 }

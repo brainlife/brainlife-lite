@@ -1,4 +1,4 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IProject } from '@/models/Project.model';
@@ -17,7 +17,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Cloud, Globe, Lock, Server } from 'lucide-react';
+import { ChevronRight, Cloud, Globe, Lock } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
@@ -37,7 +37,7 @@ function ProjectSectionResources({ project }: { project: IProject }) {
     }, [data?.resources, project.group_id]);
 
     return (
-        <PageSection title="Resources" icon={<Server size={20} />} accent="projects">
+        <PageSection title="Resources">
             <Stack spacing={2}>
                 <Alert
                     severity={usesPublicResources ? 'success' : 'warning'}
@@ -55,7 +55,7 @@ function ProjectSectionResources({ project }: { project: IProject }) {
                 </Alert>
 
                 <Box>
-                    <Typography variant="subtitle2" color="primary" fontWeight="bold">
+                    <Typography variant="subtitle2" color="primary">
                         Private resources
                     </Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }} gutterBottom>
@@ -88,28 +88,31 @@ function ProjectSectionResources({ project }: { project: IProject }) {
                                     disablePadding
                                     sx={{
                                         mb: 1,
-                                        border: '1px solid',
-                                        borderColor: 'divider',
+                                        bgcolor: 'surfaceMuted',
                                         borderRadius: 1,
                                         overflow: 'hidden',
-                                        '&:hover': { borderColor: 'section.projects' },
+                                        '&:hover': { bgcolor: 'surfaceMutedHover' },
                                     }}
                                 >
                                     <ListItemButton
                                         component={RouterLink}
                                         to={`/resources/${resource._id}`}
-                                        sx={{ py: 1, px: 1.5 }}
+                                        sx={{ p: 1 }}
                                     >
                                         <ListItemIcon sx={{ minWidth: 44 }}>
                                             <Avatar
                                                 variant="rounded"
                                                 src={resource.avatar || undefined}
-                                                sx={{
-                                                    width: 32,
-                                                    height: 32,
-                                                    bgcolor: 'secondary.light',
-                                                    color: 'section.projects',
-                                                }}
+                                                sx={[
+                                                    {
+                                                        width: 32,
+                                                        height: 32,
+                                                        bgcolor: 'secondary.main',
+                                                        color: 'secondary.contrastText',
+                                                    },
+                                                    (theme) =>
+                                                        theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                                                ]}
                                             >
                                                 <Cloud size={16} />
                                             </Avatar>
@@ -126,7 +129,7 @@ function ProjectSectionResources({ project }: { project: IProject }) {
                                                     component: 'span',
                                                     variant: 'body2',
                                                     fontWeight: 600,
-                                                    color: 'section.projects',
+                                                    color: 'primary.main',
                                                     noWrap: true,
                                                 },
                                                 secondary: {

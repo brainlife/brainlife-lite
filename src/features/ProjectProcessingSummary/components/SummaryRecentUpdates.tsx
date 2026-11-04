@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { RuleWithApp } from '@/hooks/ruleQueries';
 import { IApp } from '@/models/App.model';
@@ -28,14 +28,21 @@ function SummaryRecentUpdates({ rules }: { rules: RuleWithApp[] }) {
     }
 
     return (
-        <Stack spacing={0.5}>
+        <Stack spacing={1}>
             {recentRules.map((rule) => {
                 const app = rule.app as IApp | undefined;
                 const appName = app?.name || rule.name || 'Unknown app';
                 return (
                     <ListItemButton
                         key={rule._id}
-                        sx={{ px: 0.5, gap: 1.25, borderRadius: 1 }}
+                        sx={{
+                            px: 1,
+                            py: 0.75,
+                            gap: 1.25,
+                            borderRadius: 1,
+                            bgcolor: 'surfaceMuted',
+                            '&:hover': { bgcolor: 'surfaceMutedHover' },
+                        }}
                         onClick={() => {
                             if (!rule._id) return;
                             goToPipeline({ ruleId: rule._id, view: 'summary' });

@@ -1,21 +1,26 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
-import ProjectUsersEditor from '@/features/Project/components/ProjectUsersEditor';
-import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import EditFormSection from '@/components/Layout/EditFormSection';
+import PageSection from '@/components/Layout/PageSection';
+import UsersSelector from '@/components/selectors/UsersSelector';
+import { ProjectEditFormApi, ProjectUserRole } from '@/features/Project/hooks/useProjectEdit';
+import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import {
     Box,
     FormControlLabel,
+    FormLabel,
     Radio,
     RadioGroup,
     TableContainer,
-    Stack,
     Table,
     TableBody,
     TableCell,
     TableHead,
     TableRow,
     Typography,
+    Chip,
 } from '@mui/material';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Fragment, useId, useMemo, useState } from 'react';
 
 const ROLE_PERMISSIONS: { role: string; permissions: boolean[] }[] = [
     { role: 'Admins', permissions: [true, true, true, true, true, true] },
@@ -34,96 +39,133 @@ const PERMISSION_COLUMNS = [
 
 const ROLE_COLUMNS = ROLE_PERMISSIONS.map((row) => row.role);
 
+const COLLABORATOR_FIELDS: { role: ProjectUserRole; label: string; placeholder: string }[] = [
+    { role: 'admins', label: 'Edit Admins', placeholder: 'add admins...' },
+    { role: 'members', label: 'Edit Members', placeholder: 'add members...' },
+    { role: 'guests', label: 'Edit Guests', placeholder: 'add guests...' },
+];
+
+function idsForUsers(users: IBrainlifeLiteProfile[]): string[] {
+    return users.flatMap((user) => (user.sub != null ? [String(user.sub)] : []));
+}
+
+function profilesForIds(ids: string[], profilesBySub: Map<string, IBrainlifeLiteProfile>): IBrainlifeLiteProfile[] {
+    return ids.flatMap((id) => {
+        const profile = profilesBySub.get(id);
+        return profile ? [profile] : [];
+    });
+}
+
 function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
-    const { draft, updateField, addUser, removeUser } = editForm;
+    const { draft, updateField, removeUser } = editForm;
+    const collaboratorFieldId = useId();
+    const collaboratorIds = useMemo(
+        () => [...new Set([...draft.admins, ...draft.members, ...draft.guests])].sort(),
+        [draft.admins, draft.guests, draft.members]
+    );
+    const { data: usersData, isLoading: isLoadingUsers } = useQuery({
+        ...userQueries.byIds.ids(collaboratorIds, false),
+        placeholderData: keepPreviousData,
+    });
+    const [addedProfilesBySub, setAddedProfilesBySub] = useState<Map<string, IBrainlifeLiteProfile>>(() => new Map());
+    const profilesBySub = useMemo(() => {
+        const nextProfilesBySub = new Map(addedProfilesBySub);
+        for (const profile of usersData?.profiles ?? []) {
+            if (profile.sub != null) nextProfilesBySub.set(String(profile.sub), profile);
+        }
+        return nextProfilesBySub;
+    }, [addedProfilesBySub, usersData?.profiles]);
+
+    const handleRoleUsersChange = (role: ProjectUserRole, users: IBrainlifeLiteProfile[]) => {
+        setAddedProfilesBySub((current) => {
+            const next = new Map(current);
+            for (const user of users) {
+                if (user.sub != null) next.set(String(user.sub), user);
+            }
+            return next;
+        });
+
+        const nextIds = idsForUsers(users);
+        const currentIds = draft[role];
+        const ownerId = draft.user_id;
+        const ownerMustStay = role === 'admins' && currentIds.includes(ownerId) && !nextIds.includes(ownerId);
+        const idsToSave = [...nextIds];
+        if (ownerMustStay) {
+            removeUser('admins', ownerId);
+            idsToSave.splice(Math.min(currentIds.indexOf(ownerId), idsToSave.length), 0, ownerId);
+        }
+        if (idsToSave.length === currentIds.length && idsToSave.every((id, index) => id === currentIds[index])) return;
+        updateField(role, idsToSave);
+    };
 
     return (
-        <EditFormSection
-            title="Access"
-            description="Control who can see this project and manage project collaborators."
-        >
-            <EditFormField
-                label="Access policy"
-                helperText="Controls who can read project details and datasets."
-                showDivider
+        <>
+            <EditFormSection
+                title="Access policy"
+                description="Controls who can read project details and datasets."
+                showDivider={false}
             >
-                <RadioGroup
-                    value={draft.access}
-                    onChange={(event) => {
-                        const access = event.target.value as 'public' | 'private';
-                        updateField('access', access);
-                        if (access === 'public') {
-                            updateField('listed', true);
-                        }
-                    }}
-                >
-                    <FormControlLabel
-                        value="public"
-                        control={<Radio />}
-                        label={
-                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="body2">Public</Typography>
-                                <Typography color="text.secondary" variant="caption">
-                                    Read access to datasets for all users. Only project admins and members can update
-                                    datasets.
-                                </Typography>
-                            </Box>
-                        }
-                    />
-                    <FormControlLabel
-                        value="private"
-                        control={<Radio />}
-                        label={
-                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="body2">Private</Typography>
-                                <Typography color="text.secondary" variant="caption">
-                                    Read access for admins, members, and guests. Only project admins and members can
-                                    update datasets.
-                                </Typography>
-                            </Box>
-                        }
-                    />
-                </RadioGroup>
-                {draft.access === 'private' && (
-                    <Box sx={{ mt: 2, pl: 1, borderLeft: '4px solid', borderColor: 'divider' }}>
-                        <EditFormCheckboxField
-                            label="Publicly list this private project"
-                            description="Project details (name, description, readme) will be publicly searchable, but project data stays hidden."
-                            checked={!!draft.listed}
-                            onChange={(checked) => updateField('listed', checked)}
+                <PageSection>
+                    <RadioGroup
+                        value={draft.access}
+                        onChange={(event) => {
+                            const access = event.target.value as 'public' | 'private';
+                            updateField('access', access);
+                            if (access === 'public') {
+                                updateField('listed', true);
+                            }
+                        }}
+                    >
+                        <FormControlLabel
+                            value="public"
+                            control={<Radio />}
+                            label={
+                                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                    <Typography variant="body2">Public</Typography>
+                                    <Typography color="text.secondary" variant="caption">
+                                        Read access to datasets for all users. Only project admins and members can
+                                        update datasets.
+                                    </Typography>
+                                </Box>
+                            }
                         />
-                    </Box>
-                )}
-            </EditFormField>
+                        <FormControlLabel
+                            value="private"
+                            control={<Radio />}
+                            label={
+                                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                    <Typography variant="body2">Private</Typography>
+                                    <Typography color="text.secondary" variant="caption">
+                                        Read access for admins, members, and guests. Only project admins and members can
+                                        update datasets.
+                                    </Typography>
+                                </Box>
+                            }
+                        />
+                    </RadioGroup>
+                    {draft.access === 'private' && (
+                        <Box sx={{ mt: 2, pl: 1, borderLeft: '4px solid', borderColor: 'divider' }}>
+                            <EditFormCheckboxField
+                                label="Publicly list this private project"
+                                description="Project details (name, description, readme) will be publicly searchable, but project data stays hidden."
+                                checked={!!draft.listed}
+                                onChange={(checked) => updateField('listed', checked)}
+                            />
+                        </Box>
+                    )}
+                </PageSection>
+            </EditFormSection>
 
-            <EditFormField
-                label="Project collaborators"
-                helperText="Assign admins, members, and guests. The project owner cannot be removed from admins."
-                showDivider
+            <EditFormSection
+                title="Project collaborators"
+                description="Assign admins, members, and guests. The project owner cannot be removed from admins."
+                showDivider={false}
             >
-                <Box
-                    sx={{
-                        mt: 0.75,
-                        mb: 2.25,
-                        border: '1px solid',
-                        borderColor: '#e3e8ef',
-                        borderRadius: 2,
-                        overflow: 'hidden',
-                        bgcolor: '#fff',
-                    }}
-                >
-                    <TableContainer>
-                        <Table
-                            size="small"
-                            sx={{
-                                tableLayout: 'fixed',
-                                '& .MuiTableCell-root': {
-                                    borderColor: '#edf1f5',
-                                },
-                            }}
-                        >
+                <PageSection layout="dualColumn">
+                    <TableContainer sx={{ gridColumn: '1 / -1' }}>
+                        <Table size="small" sx={{ tableLayout: 'fixed' }}>
                             <TableHead>
-                                <TableRow sx={{ bgcolor: '#f8fafc' }}>
+                                <TableRow>
                                     <TableCell
                                         sx={{
                                             width: 220,
@@ -139,10 +181,6 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                                             variant="caption"
                                             sx={{
                                                 display: 'block',
-                                                fontSize: '0.7rem',
-                                                fontWeight: 700,
-                                                color: '#3f536b',
-                                                lineHeight: 1.2,
                                                 textAlign: 'left',
                                             }}
                                         >
@@ -167,9 +205,6 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                                                 sx={{
                                                     display: 'block',
                                                     fontSize: '0.7rem',
-                                                    fontWeight: 700,
-                                                    color: '#3f536b',
-                                                    lineHeight: 1.25,
                                                     textAlign: 'center',
                                                     whiteSpace: 'normal',
                                                     overflowWrap: 'anywhere',
@@ -186,19 +221,15 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                                     <TableRow
                                         key={permissionLabel}
                                         sx={{
-                                            bgcolor: permissionIndex % 2 === 0 ? '#fff' : '#fbfcfe',
                                             '&:last-child .MuiTableCell-root': { borderBottom: 0 },
                                         }}
                                     >
                                         <TableCell sx={{ px: 1.1, py: 0.95, textAlign: 'center' }}>
                                             <Typography
-                                                variant="body2"
+                                                variant="caption"
                                                 sx={{
+                                                    lineHeight: 'normal',
                                                     display: 'block',
-                                                    fontSize: '0.78rem',
-                                                    fontWeight: 700,
-                                                    color: '#1d2d42',
-                                                    lineHeight: 1.25,
                                                     textAlign: 'left',
                                                 }}
                                             >
@@ -212,31 +243,15 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                                                 <TableCell
                                                     key={`${roleRow.role}-${index}`}
                                                     sx={{
-                                                        px: 1.1,
-                                                        py: 0.95,
                                                         textAlign: 'center',
                                                         verticalAlign: 'middle',
                                                     }}
                                                 >
-                                                    <Typography
-                                                        variant="caption"
-                                                        sx={{
-                                                            display: 'inline-flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center',
-                                                            minWidth: 34,
-                                                            px: 0.8,
-                                                            py: 0.3,
-                                                            borderRadius: 999,
-                                                            bgcolor: allowed ? '#e8f5ee' : '#f3f5f8',
-                                                            color: allowed ? '#0f7a3b' : '#7b8794',
-                                                            fontSize: '0.68rem',
-                                                            fontWeight: 700,
-                                                            lineHeight: 1,
-                                                        }}
-                                                    >
-                                                        {allowed ? 'Yes' : 'No'}
-                                                    </Typography>
+                                                    <Chip
+                                                        label={allowed ? 'Yes' : 'No'}
+                                                        color={allowed ? 'success' : 'default'}
+                                                        size="small"
+                                                    />
                                                 </TableCell>
                                             );
                                         })}
@@ -245,36 +260,24 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                             </TableBody>
                         </Table>
                     </TableContainer>
-                </Box>
-
-                <Stack spacing={3} sx={{ mt: 0.5 }}>
-                    <EditFormField label="Edit Admins" required showDivider>
-                        <ProjectUsersEditor
-                            role="admins"
-                            userIds={draft.admins || []}
-                            onAddUser={(userSub) => addUser('admins', userSub)}
-                            onRemoveUser={(userSub) => removeUser('admins', userSub)}
-                        />
-                    </EditFormField>
-                    <EditFormField label="Edit Members" required showDivider>
-                        <ProjectUsersEditor
-                            role="members"
-                            userIds={draft.members || []}
-                            onAddUser={(userSub) => addUser('members', userSub)}
-                            onRemoveUser={(userSub) => removeUser('members', userSub)}
-                        />
-                    </EditFormField>
-                    <EditFormField label="Edit Guests" required showDivider>
-                        <ProjectUsersEditor
-                            role="guests"
-                            userIds={draft.guests || []}
-                            onAddUser={(userSub) => addUser('guests', userSub)}
-                            onRemoveUser={(userSub) => removeUser('guests', userSub)}
-                        />
-                    </EditFormField>
-                </Stack>
-            </EditFormField>
-        </EditFormSection>
+                    {COLLABORATOR_FIELDS.map(({ role, label, placeholder }) => (
+                        <Fragment key={role}>
+                            <FormLabel htmlFor={`${collaboratorFieldId}-${role}`} required>
+                                {label}
+                            </FormLabel>
+                            <UsersSelector
+                                id={`${collaboratorFieldId}-${role}`}
+                                size="medium"
+                                placeholder={placeholder}
+                                isLoading={isLoadingUsers}
+                                selectedUsers={profilesForIds(draft[role], profilesBySub)}
+                                onSelectedUsersChange={(users) => handleRoleUsersChange(role, users)}
+                            />
+                        </Fragment>
+                    ))}
+                </PageSection>
+            </EditFormSection>
+        </>
     );
 }
 

@@ -159,19 +159,19 @@ function AppComputingResources({ app }: { app: IApp }) {
     return (
         <Stack spacing={1.5}>
             {considered.length === 0 && (
-                <Alert severity="info" variant="outlined">
+                <Alert severity="info">
                     This App is not registered to run on any resource that you have access to.
                 </Alert>
             )}
 
             {considered.length > 0 && !preferredResource && (
-                <Alert severity="info" variant="outlined">
+                <Alert severity="info">
                     This App can not run on any resources that you have access to at the moment.
                 </Alert>
             )}
 
             {considered.length > 0 && preferredResource && sharedResources.length === 0 && (
-                <Alert severity="info" variant="outlined">
+                <Alert severity="info">
                     This App is only enabled on your private resource(s). Other users may not be able to run this App.
                 </Alert>
             )}

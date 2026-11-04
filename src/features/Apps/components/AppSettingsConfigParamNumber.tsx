@@ -1,5 +1,6 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { Box, Stack, TextField } from '@mui/material';
+import { Box, FormLabel, Stack, TextField } from '@mui/material';
+import { useId } from 'react';
 import {
     advancedOptionDescription,
     applyConfigParamDisableResets,
@@ -7,7 +8,7 @@ import {
     optionalInputDescription,
     readOnlyDescription,
 } from './AppSettingsConfigParamCard';
-import { EditFormCheckboxField, EditFormField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, editFormDisabledInputSx } from '@/components/Layout/EditFormField';
 
 function AppSettingsConfigParamNumber({
     param,
@@ -74,77 +75,79 @@ function AppSettingsConfigParamNumber({
 
     const minInputProps = typeof param.max === 'number' && Number.isFinite(param.max) ? { max: param.max } : undefined;
     const maxInputProps = typeof param.min === 'number' && Number.isFinite(param.min) ? { min: param.min } : undefined;
+    const placeholderId = useId();
+    const defaultId = useId();
 
     return (
-        <>
-            <EditFormField label="Placeholder" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    value={param.placeholder || ''}
-                    onChange={(event) => onUpdate({ placeholder: event.target.value })}
-                    placeholder="optional text to show inside the form element if no value is specified"
-                />
-            </EditFormField>
+        <Box sx={{ display: 'contents' }}>
+            <FormLabel htmlFor={placeholderId}>Placeholder</FormLabel>
+            <TextField
+                id={placeholderId}
+                size="small"
+                fullWidth
+                value={param.placeholder || ''}
+                onChange={(event) => onUpdate({ placeholder: event.target.value })}
+                placeholder="optional text to show inside the form element if no value is specified"
+            />
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 0.5 }}>
+            <FormLabel component="span">Range</FormLabel>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
                 <Box sx={{ flex: 1 }}>
-                    <EditFormField label="Min" dense disabled={isMinMaxDisabled}>
-                        <TextField
-                            size="small"
-                            fullWidth
-                            type="number"
-                            disabled={isMinMaxDisabled}
-                            sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
-                            value={param.min ?? ''}
-                            onChange={(event) => handleMinChange(event.target.value)}
-                            slotProps={{ htmlInput: minInputProps }}
-                        />
-                    </EditFormField>
+                    <TextField
+                        size="small"
+                        fullWidth
+                        label="Min"
+                        type="number"
+                        disabled={isMinMaxDisabled}
+                        sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
+                        value={param.min ?? ''}
+                        onChange={(event) => handleMinChange(event.target.value)}
+                        slotProps={{ htmlInput: minInputProps }}
+                    />
                 </Box>
                 <Box sx={{ flex: 1 }}>
-                    <EditFormField label="Max" dense disabled={isMinMaxDisabled}>
-                        <TextField
-                            size="small"
-                            fullWidth
-                            type="number"
-                            disabled={isMinMaxDisabled}
-                            sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
-                            value={param.max ?? ''}
-                            onChange={(event) => handleMaxChange(event.target.value)}
-                            slotProps={{ htmlInput: maxInputProps }}
-                        />
-                    </EditFormField>
+                    <TextField
+                        size="small"
+                        label="Max"
+                        fullWidth
+                        type="number"
+                        disabled={isMinMaxDisabled}
+                        sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
+                        value={param.max ?? ''}
+                        onChange={(event) => handleMaxChange(event.target.value)}
+                        slotProps={{ htmlInput: maxInputProps }}
+                    />
                 </Box>
             </Stack>
 
-            <EditFormField label="Default Value" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    type="number"
-                    value={hasDefault ? defaultValue : ''}
-                    onChange={(event) => handleDefaultChange(event.target.value)}
-                    placeholder="(no default)"
-                />
-            </EditFormField>
+            <FormLabel htmlFor={defaultId}>Default value</FormLabel>
+            <TextField
+                id={defaultId}
+                size="small"
+                fullWidth
+                type="number"
+                value={hasDefault ? defaultValue : ''}
+                onChange={(event) => handleDefaultChange(event.target.value)}
+                placeholder="(no default)"
+            />
 
-            <Stack sx={{ mb: 0.5 }}>
+            <FormLabel component="span">Options</FormLabel>
+            <Stack gap={0.5} flexWrap="wrap" direction="row">
                 <EditFormCheckboxField
-                    label="Optional Input"
+                    label="This is an optional Input"
                     description={optionalInputDescription}
                     checked={!!param.optional}
                     onChange={(checked) => onUpdate(applyConfigParamDisableResets(param, { optional: checked }))}
                 />
                 <EditFormCheckboxField
-                    label="Advanced Option"
+                    label="This is an advanced option"
                     description={advancedOptionDescription}
                     checked={!!param.advanced}
                     disabled={!canUseAdvanced}
                     onChange={(checked) => onUpdate({ advanced: checked })}
                 />
                 <EditFormCheckboxField
-                    label="Read Only"
+                    label="This is read-only"
                     description={readOnlyDescription}
                     checked={!!param.readonly}
                     disabled={!hasDefault}
@@ -153,7 +156,7 @@ function AppSettingsConfigParamNumber({
                     }
                 />
             </Stack>
-        </>
+        </Box>
     );
 }
 

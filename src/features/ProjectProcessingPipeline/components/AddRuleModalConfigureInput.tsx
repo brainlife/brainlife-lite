@@ -1,5 +1,5 @@
 import DatatypeNext, { NAME_STYLES } from '@/components/DatatypeNext';
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import SelectUserProject from '@/components/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputDatatypeTagFilter';
@@ -67,7 +67,7 @@ function AddRuleModalConfigureInput({
     };
 
     return (
-        <Paper variant="outlined" elevation={0} sx={{ p: 3, mb: 4 }}>
+        <Paper elevation={0} sx={{ px: 2, pt: 1, pb: 2, mb: 4 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', gap: 1, minWidth: 0, width: '100%', alignItems: 'center' }}>
                     <Typography
@@ -109,7 +109,6 @@ function AddRuleModalConfigureInput({
                     {value.includeInput && (
                         <Typography
                             variant="body2"
-                            color="text.secondary"
                             sx={{
                                 flexShrink: 0,
                                 mt: '4px',
@@ -132,140 +131,142 @@ function AddRuleModalConfigureInput({
 
             <Divider sx={{ my: 1 }} />
 
-            {input.optional && (
-                <EditFormCheckboxField
-                    label="Use this input"
-                    description="Optional inputs can be excluded from this automation."
-                    checked={value.includeInput}
-                    onChange={(checked) => {
-                        updateValue({
-                            ...value,
-                            includeInput: checked,
-                            filterByExtraDatatypeTags: checked ? value.filterByExtraDatatypeTags : [],
-                            filterByTags: checked ? value.filterByTags : [],
-                        });
-                    }}
-                />
-            )}
+            <Paper sx={{ backgroundColor: 'background.paper' }} elevation={0}>
+                {input.optional && (
+                    <EditFormCheckboxField
+                        label="Use this input"
+                        description="Optional inputs can be excluded from this automation."
+                        checked={value.includeInput}
+                        onChange={(checked) => {
+                            updateValue({
+                                ...value,
+                                includeInput: checked,
+                                filterByExtraDatatypeTags: checked ? value.filterByExtraDatatypeTags : [],
+                                filterByTags: checked ? value.filterByTags : [],
+                            });
+                        }}
+                    />
+                )}
 
-            {value.includeInput && (
-                <Stack spacing={0}>
-                    {input.multi && (
+                {value.includeInput && (
+                    <Stack spacing={0}>
+                        {input.multi && (
+                            <EditFormField
+                                label="Expected dataset count"
+                                helperText="This input accepts multiple datasets. Enter how many datasets are expected for each subject/session."
+                                dense
+                            >
+                                <TextField
+                                    fullWidth
+                                    size="medium"
+                                    type="number"
+                                    placeholder="Number of inputs"
+                                    value={value.inputMultiCount || ''}
+                                    onChange={(event) => {
+                                        const parsed = parseInt(event.target.value, 10);
+                                        updateValue({
+                                            ...value,
+                                            inputMultiCount: Number.isNaN(parsed) ? undefined : parsed,
+                                        });
+                                    }}
+                                />
+                            </EditFormField>
+                        )}
+
                         <EditFormField
-                            label="Expected dataset count"
-                            helperText="This input accepts multiple datasets. Enter how many datasets are expected for each subject/session."
+                            label=""
+                            helperText="Use the below filters to select the correct datasets when a subject/session has more than one match"
                             dense
                         >
-                            <TextField
-                                fullWidth
-                                size="medium"
-                                type="number"
-                                placeholder="Number of inputs"
-                                value={value.inputMultiCount || ''}
-                                onChange={(event) => {
-                                    const parsed = parseInt(event.target.value, 10);
-                                    updateValue({
-                                        ...value,
-                                        inputMultiCount: Number.isNaN(parsed) ? undefined : parsed,
-                                    });
-                                }}
-                            />
+                            <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 800 }, mt: 1 }}>
+                                <ResolveAmbiguousCasesInputDatatypeTagFilter
+                                    value={value}
+                                    onChange={updateValue}
+                                    datasets={datasets}
+                                />
+                                <ResolveAmbiguousCasesInputAnnotationFilter value={value} onChange={updateValue} />
+                            </Box>
                         </EditFormField>
-                    )}
 
-                    <EditFormField
-                        label="Dataset filters"
-                        helperText="Use datatype tags and annotations to select the correct datasets when a subject/session has more than one match."
-                        dense
-                    >
-                        <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 800 }, mt: 0.5 }}>
-                            <ResolveAmbiguousCasesInputDatatypeTagFilter
-                                value={value}
-                                onChange={updateValue}
-                                datasets={datasets}
-                            />
-                            <ResolveAmbiguousCasesInputAnnotationFilter value={value} onChange={updateValue} />
+                        <Box sx={{ mt: 2 }}>
+                            <Accordion variant="paper" disableGutters>
+                                <AccordionSummary expandIcon={<ChevronDown size={18} />}>
+                                    <Typography variant="body2" sx={{ fontWeight: 'bold', textTransform: 'uppercase' }}>
+                                        Advanced
+                                    </Typography>
+                                </AccordionSummary>
+                                <AccordionDetails>
+                                    <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 350 } }}>
+                                        <EditFormField
+                                            label="Project override"
+                                            helperText="Source datasets from another project instead of the current one."
+                                            dense
+                                        >
+                                            <SelectUserProject
+                                                size="small"
+                                                value={value.inputProjectOverride}
+                                                omitProjectIds={projectId ? [projectId] : undefined}
+                                                placeholder="No override"
+                                                onChange={(projectIdOverride) => {
+                                                    updateValue({
+                                                        ...value,
+                                                        inputProjectOverride: projectIdOverride,
+                                                    });
+                                                }}
+                                            />
+                                        </EditFormField>
+                                    </Box>
+
+                                    <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 640 } }}>
+                                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                                            <EditFormField
+                                                label="Subject"
+                                                helperText="For every subject/session, look for data from this specific subject instead."
+                                                dense
+                                            >
+                                                <TextField
+                                                    fullWidth
+                                                    size="small"
+                                                    placeholder="Exact subject id"
+                                                    value={value.inputSubject || ''}
+                                                    onChange={(event) => {
+                                                        const nextSubject = event.target.value;
+                                                        updateValue({
+                                                            ...value,
+                                                            inputSubject: nextSubject || undefined,
+                                                        });
+                                                    }}
+                                                />
+                                            </EditFormField>
+                                        </Box>
+                                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                                            <EditFormField
+                                                label="Session"
+                                                helperText="For every subject/session, look for data from this specific session instead."
+                                                dense
+                                            >
+                                                <TextField
+                                                    fullWidth
+                                                    size="small"
+                                                    placeholder="Exact session id"
+                                                    value={value.inputSession || ''}
+                                                    onChange={(event) => {
+                                                        const nextSession = event.target.value;
+                                                        updateValue({
+                                                            ...value,
+                                                            inputSession: nextSession || undefined,
+                                                        });
+                                                    }}
+                                                />
+                                            </EditFormField>
+                                        </Box>
+                                    </Box>
+                                </AccordionDetails>
+                            </Accordion>
                         </Box>
-                    </EditFormField>
-
-                    <Box>
-                        <Accordion variant="outlined" disableGutters sx={{ mt: 2 }}>
-                            <AccordionSummary expandIcon={<ChevronDown size={18} />}>
-                                <Typography variant="body2" sx={{ fontWeight: 'bold', textTransform: 'uppercase' }}>
-                                    Advanced
-                                </Typography>
-                            </AccordionSummary>
-                            <AccordionDetails>
-                                <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 350 } }}>
-                                    <EditFormField
-                                        label="Project override"
-                                        helperText="Source datasets from another project instead of the current one."
-                                        dense
-                                    >
-                                        <SelectUserProject
-                                            size="small"
-                                            value={value.inputProjectOverride}
-                                            omitProjectIds={projectId ? [projectId] : undefined}
-                                            placeholder="No override"
-                                            onChange={(projectIdOverride) => {
-                                                updateValue({
-                                                    ...value,
-                                                    inputProjectOverride: projectIdOverride,
-                                                });
-                                            }}
-                                        />
-                                    </EditFormField>
-                                </Box>
-
-                                <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 640 } }}>
-                                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                                        <EditFormField
-                                            label="Subject"
-                                            helperText="For every subject/session, look for data from this specific subject instead."
-                                            dense
-                                        >
-                                            <TextField
-                                                fullWidth
-                                                size="small"
-                                                placeholder="Exact subject id"
-                                                value={value.inputSubject || ''}
-                                                onChange={(event) => {
-                                                    const nextSubject = event.target.value;
-                                                    updateValue({
-                                                        ...value,
-                                                        inputSubject: nextSubject || undefined,
-                                                    });
-                                                }}
-                                            />
-                                        </EditFormField>
-                                    </Box>
-                                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                                        <EditFormField
-                                            label="Session"
-                                            helperText="For every subject/session, look for data from this specific session instead."
-                                            dense
-                                        >
-                                            <TextField
-                                                fullWidth
-                                                size="small"
-                                                placeholder="Exact session id"
-                                                value={value.inputSession || ''}
-                                                onChange={(event) => {
-                                                    const nextSession = event.target.value;
-                                                    updateValue({
-                                                        ...value,
-                                                        inputSession: nextSession || undefined,
-                                                    });
-                                                }}
-                                            />
-                                        </EditFormField>
-                                    </Box>
-                                </Box>
-                            </AccordionDetails>
-                        </Accordion>
-                    </Box>
-                </Stack>
-            )}
+                    </Stack>
+                )}
+            </Paper>
         </Paper>
     );
 }

@@ -1,23 +1,11 @@
+import BaseModal from '@/components/Layout/BaseModal';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import { useAuth } from '@/contexts/AuthContext';
-import { EditFormCheckboxField } from '@/components/EditForm/EditFormField';
 import useCreateResource from '@/hooks/useCreateResource';
 import { ResourceType } from '@/models/Resource.model';
-import {
-    Box,
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    FormControl,
-    FormControlLabel,
-    Radio,
-    RadioGroup,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { Box, Button, FormControl, FormControlLabel, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
-import { useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
 
@@ -51,10 +39,11 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
         onClose();
     };
 
-    const handleCreateResource = () => {
+    const handleCreateResource = (event?: FormEvent) => {
+        event?.preventDefault();
         setNameTouched(true);
         setProjectsTouched(true);
-        if (isNameError || isProjectsError) return;
+        if (isNameError || isProjectsError || isPending) return;
 
         const sub = auth.payload.sub?.toString();
         createResource(
@@ -81,11 +70,14 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
     };
 
     return (
-        <Dialog open={isOpen} onClose={handleClose} maxWidth="sm" fullWidth>
-            <DialogTitle variant="h6">Create New Resource</DialogTitle>
-
-            <DialogContent>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '6px 0' }}>
+        <BaseModal
+            open={isOpen}
+            onClose={handleClose}
+            title="Create New Resource"
+            component="form"
+            onSubmit={handleCreateResource}
+            body={
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                     <FormControl size="small">
                         <Typography>Resource Type</Typography>
                         <Typography variant="caption" color="text.secondary">
@@ -93,7 +85,7 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                         </Typography>
                         <RadioGroup
                             value={resourceType}
-                            onChange={(e) => setResourceType(e.target.value as ResourceType)}
+                            onChange={(event) => setResourceType(event.target.value as ResourceType)}
                         >
                             <FormControlLabel
                                 value="ssh"
@@ -112,9 +104,9 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                         <Typography gutterBottom>Resource Name *</Typography>
                         <TextField
                             value={name}
-                            onChange={(e) => {
+                            onChange={(event) => {
                                 setNameTouched(true);
-                                setName(e.target.value);
+                                setName(event.target.value);
                             }}
                             error={isNameError && nameTouched}
                             helperText={isNameError && nameTouched ? 'Resource name is required' : ''}
@@ -151,26 +143,25 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                         disabled={isPending}
                     />
                 </Box>
-            </DialogContent>
-
-            <DialogActions sx={{ padding: '1rem 1.5rem', display: 'flex', justifyContent: 'space-between' }}>
-                <Button onClick={handleClose} disabled={isPending} color="error" size="small" disableElevation>
-                    Cancel
-                </Button>
-                <Button
-                    disabled={isNameError || isProjectsError}
-                    onClick={handleCreateResource}
-                    loading={isPending}
-                    sx={{ width: 'initial' }}
-                    size="small"
-                    disableElevation
-                    variant="contained"
-                    color="primary"
-                >
-                    Create Resource
-                </Button>
-            </DialogActions>
-        </Dialog>
+            }
+            actions={
+                <>
+                    <Button onClick={handleClose} disabled={isPending} size="small">
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        disabled={isNameError || isProjectsError}
+                        loading={isPending}
+                        size="small"
+                        variant="contained"
+                        color="primary"
+                    >
+                        Create Resource
+                    </Button>
+                </>
+            }
+        />
     );
 }
 

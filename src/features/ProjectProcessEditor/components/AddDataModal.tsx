@@ -92,7 +92,15 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
     }, [isOpen]);
 
     return (
-        <Dialog open={isOpen} onClose={onClose} fullScreen slots={{ transition: Transition }}>
+        <Dialog
+            open={isOpen}
+            onClose={onClose}
+            fullScreen
+            slots={{ transition: Transition }}
+            slotProps={{
+                paper: { elevation: 0, sx: { bgcolor: 'background.default' } },
+            }}
+        >
             <DialogTitle sx={{ padding: '1rem 4rem 0.5rem 4rem' }}>
                 <Box
                     sx={{
@@ -173,7 +181,6 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                 </Button>
                 <Button
                     variant="contained"
-                    disableElevation
                     color="primary"
                     sx={{ width: '250px' }}
                     onClick={handleAddData}

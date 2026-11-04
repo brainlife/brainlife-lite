@@ -1,6 +1,7 @@
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { Stack, TextField } from '@mui/material';
-import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import { Box, FormLabel, TextField } from '@mui/material';
+import { useId } from 'react';
 import {
     advancedOptionDescription,
     applyConfigParamDisableResets,
@@ -19,62 +20,63 @@ function AppSettingsConfigParamString({
     const defaultValue = param.default;
     const hasDefault = configParamHasDefault(param);
     const canUseAdvanced = hasDefault || !!param.optional;
+    const placeholderId = useId();
+    const defaultId = useId();
 
     return (
-        <>
-            <EditFormField label="Placeholder" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    value={param.placeholder || ''}
-                    onChange={(event) => onUpdate({ placeholder: event.target.value })}
-                    placeholder="optional text to show inside the form element if no value is specified"
-                />
-            </EditFormField>
+        <Box sx={{ display: 'contents' }}>
+            <FormLabel htmlFor={placeholderId}>Placeholder</FormLabel>
+            <TextField
+                id={placeholderId}
+                size="small"
+                fullWidth
+                value={param.placeholder || ''}
+                onChange={(event) => onUpdate({ placeholder: event.target.value })}
+                placeholder="optional text to show inside the form element if no value is specified"
+            />
 
-            <EditFormField label="Default Value" dense>
-                <TextField
-                    size="small"
-                    fullWidth
-                    multiline={!!param.multiline}
-                    minRows={param.multiline ? 3 : undefined}
-                    value={defaultValue ?? ''}
-                    onChange={(event) =>
-                        onUpdate(applyConfigParamDisableResets(param, { default: event.target.value }))
-                    }
-                    placeholder="(no default)"
-                />
-            </EditFormField>
+            <FormLabel htmlFor={defaultId}>Default value</FormLabel>
+            <TextField
+                id={defaultId}
+                size="small"
+                fullWidth
+                multiline={!!param.multiline}
+                minRows={param.multiline ? 3 : undefined}
+                value={defaultValue ?? ''}
+                onChange={(event) => onUpdate(applyConfigParamDisableResets(param, { default: event.target.value }))}
+                placeholder="(no default)"
+            />
 
-            <Stack sx={{ mb: 0.5 }}>
+            <FormLabel component="span">Options</FormLabel>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', columnGap: 1 }}>
                 <EditFormCheckboxField
-                    label="Optional Input"
+                    label="This is an optional Input"
                     description={optionalInputDescription}
                     checked={!!param.optional}
                     onChange={(checked) => onUpdate(applyConfigParamDisableResets(param, { optional: checked }))}
                 />
                 <EditFormCheckboxField
-                    label="Multi-line"
+                    label="This is a multi-line input"
                     description="Allow user to enter text in multiple line"
                     checked={!!param.multiline}
                     onChange={(checked) => onUpdate({ multiline: checked })}
                 />
                 <EditFormCheckboxField
-                    label="Advanced Option"
+                    label="This is an advanced option"
                     description={advancedOptionDescription}
                     checked={!!param.advanced}
                     disabled={!canUseAdvanced}
                     onChange={(checked) => onUpdate({ advanced: checked })}
                 />
                 <EditFormCheckboxField
-                    label="Read Only"
+                    label="This is read-only"
                     description={readOnlyDescription}
                     checked={!!param.readonly}
                     disabled={!hasDefault}
                     onChange={(checked) => onUpdate({ readonly: checked })}
                 />
-            </Stack>
-        </>
+            </Box>
+        </Box>
     );
 }
 

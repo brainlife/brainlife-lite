@@ -1,7 +1,7 @@
-import AppsTable from '@/features/Apps/components/AppsTable';
+import AppsPicker from '@/features/Apps/components/AppsPicker';
 import useGetAppByIdImperative from '@/hooks/useGetAppByIdImperative';
 import { IApp } from '@/models/App.model';
-import { Box, Button, DialogActions, DialogContent } from '@mui/material';
+import { Button, DialogActions, DialogContent } from '@mui/material';
 import { useState } from 'react';
 
 function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
@@ -18,33 +18,24 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
         <>
             <DialogContent
                 sx={{
-                    padding: '0 6rem',
                     flex: 1,
                     display: 'flex',
                     flexDirection: 'column',
                     boxSizing: 'border-box',
+                    padding: 0,
                 }}
             >
-                <Box sx={{ width: '100%' }}>
-                    <AppsTable
-                        onSelectItem={setSelectedApp}
-                        tableContainerProps={{
-                            sx: { height: `calc(100vh - 300px)` },
-                        }}
-                    />
-                </Box>
+                <AppsPicker selectedAppId={selectedApp?._id} onSelectApp={setSelectedApp} />
             </DialogContent>
             <DialogActions
                 sx={{
-                    padding: '1rem 6rem',
+                    padding: '1rem 4rem',
                     display: 'flex',
                     justifyContent: 'space-between',
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    backgroundColor: 'background.paper',
+                    backgroundColor: 'surfaceMuted',
                 }}
             >
-                <Button variant="outlined" color="error" onClick={onClose} sx={{ width: '120px' }}>
+                <Button color="error" onClick={onClose} sx={{ width: '120px' }}>
                     Cancel
                 </Button>
                 <Button
@@ -52,11 +43,11 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
                     color="primary"
                     onClick={handleSelectApp}
                     disabled={!selectedApp}
-                    disableElevation
                     loading={isPending}
-                    sx={{ width: '140px' }}
+                    sx={{ maxWidth: '400px' }}
+                    className="line-clamp-1"
                 >
-                    Select App
+                    {selectedApp?.name ? `Continue with ${selectedApp?.name}` : 'Select App'}
                 </Button>
             </DialogActions>
         </>

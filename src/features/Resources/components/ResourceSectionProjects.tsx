@@ -1,4 +1,4 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import InputDebounced from '@/components/InputDebounced';
 import { projectQueries } from '@/hooks/projectQueries';
 import { IProject } from '@/models/Project.model';
@@ -20,35 +20,37 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Folder, FolderKanban, Globe, Search } from 'lucide-react';
+import { ChevronRight, Folder, Globe, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
-function ResourceProjectListItem({ project }: { project: IProject }) {
+function ResourceProjectListItem({ project }: { project: Pick<IProject, 'name' | '_id'> }) {
     return (
         <ListItem
             disablePadding
             sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
+                backgroundColor: 'surfaceMuted',
+                borderRadius: 3,
                 overflow: 'hidden',
-                '&:hover': { borderColor: 'section.resources' },
+                '&:hover': { borderColor: 'primary.main' },
             }}
         >
             <ListItemButton component={RouterLink} to={`/projects/${project._id}`} sx={{ py: 1, px: 1.5 }}>
                 <ListItemIcon sx={{ minWidth: 44 }}>
                     <Avatar
                         variant="rounded"
-                        sx={{ width: 32, height: 32, bgcolor: 'secondary.light', color: 'section.resources' }}
+                        sx={[
+                            { width: 24, height: 24, bgcolor: 'secondary.light', color: 'primary.main' },
+                            (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                        ]}
                     >
-                        <Folder size={16} />
+                        <Folder size={12} />
                     </Avatar>
                 </ListItemIcon>
                 <ListItemText
                     primary={project.name}
                     slotProps={{
-                        primary: { variant: 'body2', fontWeight: 600, color: 'section.resources', noWrap: true },
+                        primary: { variant: 'body2', color: 'primary.main', noWrap: true },
                     }}
                 />
                 <ChevronRight size={16} style={{ opacity: 0.45, flexShrink: 0 }} />
@@ -92,10 +94,13 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
     if (!resource.gids?.length) return null;
 
     return (
-        <PageSection title="Projects" icon={<FolderKanban size={20} />} accent="resources">
+        <PageSection
+            title="Projects"
+            description="This resource is enabled for jobs submitted to the following projects."
+        >
             {resource.gids.includes(1) && (
                 <Alert severity="success" icon={<Globe size={18} />} sx={{ mb: 2 }}>
-                    <AlertTitle sx={{ fontWeight: 'bold', mb: 0.25 }}>Public Resource</AlertTitle>
+                    <AlertTitle sx={{ mb: 0.25 }}>Public Resource</AlertTitle>
                     All projects have access to this resource
                 </Alert>
             )}
@@ -103,10 +108,11 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
             {!isLoading && hasSearchableItems && (
                 <InputDebounced
                     fullWidth
+                    size="small"
                     debounceMs={250}
                     value={searchTerm}
                     onDebouncedChange={setSearchTerm}
-                    placeholder="Search projects or private groups..."
+                    placeholder="Search projects..."
                     sx={{ mb: 2 }}
                     slotProps={{
                         input: {
@@ -130,9 +136,6 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
 
             {!isLoading && filteredProjects.length > 0 && (
                 <>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                        This resource is enabled for jobs submitted to the following projects.
-                    </Typography>
                     <List disablePadding sx={{ maxHeight: 300, overflow: 'auto' }} className="sleek-scrollbar">
                         {filteredProjects.map((project) => (
                             <Box key={project._id} sx={{ pb: 1, pr: 1 }}>
@@ -144,9 +147,9 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
             )}
 
             {!isLoading && filteredPrivateGroupIds.length > 0 && (
-                <Box sx={{ mt: filteredProjects.length > 0 ? 2 : 0 }}>
+                <Box sx={{ mt: filteredProjects.length > 0 ? 1 : 0 }}>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                        This resource is enabled on private projects you do not have access to.
+                        This resource is enabled on private projects you do not have access to:
                     </Typography>
                     <Stack
                         direction="row"
@@ -156,7 +159,7 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
                         className="sleek-scrollbar"
                     >
                         {filteredPrivateGroupIds.map((groupId) => (
-                            <Chip key={groupId} size="small" label={`Private group ${groupId}`} variant="outlined" />
+                            <Chip key={groupId} size="small" label={`Private group ${groupId}`} />
                         ))}
                     </Stack>
                 </Box>

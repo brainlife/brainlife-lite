@@ -8,14 +8,27 @@ interface TagOption {
 
 const filter = createFilterOptions<TagOption>();
 
+function getTagTitle(option: TagOption | string): string {
+    if (typeof option === 'string') return option;
+    return option.inputValue ?? option.title;
+}
+
 function DatatypeTagEditor({
+    id,
+    label,
+    placeholder,
     value,
     options,
     onChange,
+    helperText,
 }: {
+    id?: string;
+    label?: string;
+    placeholder?: string;
     value: string[];
     options: string[];
     onChange: (tags: string[]) => void;
+    helperText?: string;
 }) {
     const selectedOptions = useMemo(() => value.map((tag) => ({ title: tag })), [value]);
     const availableOptions = useMemo(() => options.map((tag) => ({ title: tag })), [options]);
@@ -27,29 +40,36 @@ function DatatypeTagEditor({
             size="small"
             options={availableOptions}
             value={selectedOptions}
+            isOptionEqualToValue={(option, selected) => getTagTitle(option) === getTagTitle(selected)}
             filterOptions={(opts, params) => {
                 const filtered = filter(opts, params);
                 const { inputValue } = params;
-                const isExisting = opts.some((option) => inputValue === option.title);
-                if (inputValue !== '' && !isExisting) {
-                    filtered.push({ inputValue, title: `Add "${inputValue}"` });
+                const trimmedInput = inputValue.trim();
+                if (trimmedInput === '') return filtered;
+
+                const isExisting = opts.some((option) => trimmedInput === option.title);
+                if (isExisting) return filtered;
+
+                if (value.includes(trimmedInput)) {
+                    filtered.push({ title: trimmedInput });
+                } else {
+                    filtered.push({ inputValue: trimmedInput, title: `Add "${trimmedInput}"` });
                 }
                 return filtered;
             }}
-            getOptionLabel={(option) => {
-                if (typeof option === 'string') return option;
-                if (option.inputValue) return option.inputValue;
-                return option.title;
-            }}
+            getOptionLabel={(option) => getTagTitle(option)}
             onChange={(_, newValue) => {
-                const tags = newValue.map((option) => {
-                    if (typeof option === 'string') return option;
-                    if (option.inputValue) return option.inputValue;
-                    return option.title;
-                });
-                onChange(tags);
+                const nextTags = newValue.map((option) => getTagTitle(option));
+                const duplicateTag = nextTags.find((tag, index) => nextTags.indexOf(tag) !== index);
+                if (duplicateTag) {
+                    onChange(value.filter((tag) => tag !== duplicateTag));
+                    return;
+                }
+                onChange(nextTags);
             }}
-            renderInput={(params) => <TextField {...params} placeholder="Datatype Tags" />}
+            renderInput={(params) => (
+                <TextField {...params} id={id} label={label} placeholder={placeholder} helperText={helperText} />
+            )}
         />
     );
 }

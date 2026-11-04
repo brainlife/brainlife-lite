@@ -5,25 +5,23 @@ import { Link } from 'react-router-dom';
 import { ISidenavNavLink } from './Sidenav.types';
 import ButtonThatAcceptsReactRouterDomLink from '../ButtonThatAcceptsReactRouterDomLink';
 
-const NAV_ICON_SLOT_WIDTH = 20;
+const NAV_ICON_SLOT_WIDTH = 16;
 
 const navButtonSx = {
-    color: 'primary.contrastText',
-    py: 0.75,
-    minHeight: 36,
+    color: 'inherit',
+    py: 0.25,
+    minHeight: 28,
     borderRadius: 1,
     justifyContent: 'flex-start',
     textTransform: 'none',
 } as const;
 
 const disabledNavSx = {
-    color: 'text.secondary',
     cursor: 'default',
     pointerEvents: 'none',
     bgcolor: 'transparent',
     '&:hover': { bgcolor: 'transparent' },
     '&.Mui-disabled': {
-        color: 'text.secondary',
         bgcolor: 'transparent',
     },
 } as const;
@@ -39,8 +37,8 @@ const expandableMainButtonSx = {
 
 const expandableChevronButtonSx = {
     ...navButtonSx,
-    minWidth: 32,
-    width: 32,
+    minWidth: 26,
+    width: 26,
     px: 0,
     borderRadius: '0 4px 4px 0',
     justifyContent: 'center',
@@ -79,8 +77,8 @@ function SidenavListButtonExpanded({
     const mainIsNavLink = !disabled && !!path;
 
     const interactiveSx = selected
-        ? { bgcolor: 'primary.light' }
-        : { bgcolor: 'transparent', '&:hover': { bgcolor: 'primary.dark' } };
+        ? { bgcolor: 'action.selected' }
+        : { bgcolor: 'transparent', '&:hover': { bgcolor: 'action.hover' } };
 
     const mainLabel = (
         <>
@@ -103,7 +101,6 @@ function SidenavListButtonExpanded({
                 variant="body2"
                 sx={{
                     color: 'inherit',
-                    fontWeight: selected ? 600 : 400,
                     lineHeight: 1.3,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -156,7 +153,7 @@ function SidenavListButtonExpanded({
                     sx={chevronSx}
                 >
                     <ChevronRight
-                        size={16}
+                        size={14}
                         style={{
                             transition: 'transform 0.2s ease',
                             transform: childrenOpen ? 'rotate(90deg)' : 'rotate(0deg)',
@@ -223,7 +220,7 @@ function SidenavListButtonExpanded({
             <Box sx={{ display: 'flex', width: '100%', minWidth: 0, alignItems: 'stretch' }}>
                 {navLink}
                 <IconButton component={Link} to={action.path} aria-label={action.ariaLabel} sx={actionButtonSx}>
-                    <Plus size={16} />
+                    <Plus size={14} />
                 </IconButton>
             </Box>
         );

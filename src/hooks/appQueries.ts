@@ -70,6 +70,28 @@ export const appQueries = {
                 return data;
             },
         }),
+    mostPopular: (limit = 5) =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'most-popular', limit],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ count: number; apps: IAppWithInputOutputDatatypes[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}app`,
+                    {
+                        params: {
+                            find: JSON.stringify({
+                                deprecated_by: null,
+                                removed: { $ne: true },
+                            }),
+                            sort: '-stats.users',
+                            limit,
+                            populate: 'inputs.datatype outputs.datatype',
+                            select: 'name desc desc_override avatar stats.users deprecated_by removed inputs outputs',
+                        },
+                    }
+                );
+                return res.data.apps ?? [];
+            },
+        }),
     byUserId: (userId: string | undefined) =>
         queryOptions({
             queryKey: [...appQueries.all(), 'byUserId', userId],

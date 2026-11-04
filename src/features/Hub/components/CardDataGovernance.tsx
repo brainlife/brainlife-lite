@@ -15,12 +15,15 @@ function CardDataGovernance() {
         >
             <Box sx={{ display: 'flex', alignItems: 'center' }} mb={2}>
                 <Icon
-                    sx={{
-                        marginRight: '8px',
-                        bgcolor: 'secondary.light',
-                        padding: '4px',
-                        borderRadius: '4px',
-                    }}
+                    sx={[
+                        {
+                            marginRight: '8px',
+                            bgcolor: 'secondary.light',
+                            padding: '4px',
+                            borderRadius: '4px',
+                        },
+                        (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                    ]}
                 >
                     <ShieldCheckIcon size={20} />
                 </Icon>

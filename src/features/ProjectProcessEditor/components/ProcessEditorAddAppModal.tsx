@@ -1,4 +1,6 @@
 import DisplayAppSummary from '@/components/DisplayAppSummary';
+import Page from '@/components/Layout/Page';
+import PageSection from '@/components/Layout/PageSection';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { getAppNodeId } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import { projectQueries } from '@/hooks/projectQueries';
@@ -16,6 +18,7 @@ import {
     IconButton,
     Paper,
     Slide,
+    Stack,
     Step,
     StepLabel,
     Stepper,
@@ -197,103 +200,123 @@ function ProcessEditorAddAppModal({
     };
 
     return (
-        <Dialog open={isOpen} onClose={handleClose} fullScreen slots={{ transition: Transition }}>
-            <DialogTitle sx={{ padding: '1rem 6rem 0.5rem 6rem', borderBottom: '1px solid', borderColor: 'divider' }}>
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-                    <Typography variant="h6">Run App on Data</Typography>
-                    <IconButton onClick={handleClose} color="error">
-                        <XIcon size={20} />
-                    </IconButton>
-                </Box>
-                <Stepper activeStep={currentStepIndex} sx={{ marginTop: '0.5rem' }}>
-                    {processEditorAddAppSteps.map((step) => (
-                        <Step key={step.key}>
-                            <StepLabel>{step.label}</StepLabel>
-                        </Step>
-                    ))}
-                </Stepper>
-            </DialogTitle>
-            {currentStep === ProcessEditorAddAppStep.SELECT_APP || !selectedApp ? (
-                <ProcessEditorAddAppModalSelectApp
-                    dataNodes={dataNodes}
-                    onClose={handleClose}
-                    onNext={handleAppSelected}
-                />
-            ) : (
-                <>
-                    <DialogContent
-                        sx={{
-                            padding: '0 6rem',
-                            flex: 1,
-                            bgcolor: 'grey.50',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            overflow: 'hidden',
-                        }}
-                    >
-                        <Box sx={{ overflow: 'auto', px: 2, mt: 2, mb: 4 }}>
-                            <Paper sx={{ my: 2, px: 2, pt: 1, pb: 2, bgcolor: 'background.paper' }} variant="outlined">
-                                <DisplayAppSummary
-                                    app={selectedApp}
-                                    outputAnnotations={outputsConfig.archive ? outputsConfig.annotations : []}
-                                />
-                            </Paper>
-                            {currentStep === ProcessEditorAddAppStep.CONFIGURE_SETTINGS ? (
-                                <ProcessEditorAddAppModalSettings
-                                    selectedApp={selectedApp}
-                                    appConfig={appConfig}
-                                    errors={errors.appConfig}
-                                    onChange={(nextAppConfig) => {
-                                        setAppConfig(nextAppConfig);
-                                        setErrors(validateConfigureSettings(nextAppConfig));
-                                    }}
-                                />
-                            ) : currentStep === ProcessEditorAddAppStep.SELECT_INPUTS ? (
-                                <ProcessEditorAddAppModalInputs
-                                    inputsConfig={inputsConfig}
-                                    dataNodes={dataNodes}
-                                    tasksById={tasksById}
-                                    errors={errors.inputsConfig}
-                                    onChange={(nextInputsConfig) => {
-                                        setInputsConfig(nextInputsConfig);
-                                        setErrors(validateSelectInputs(nextInputsConfig));
-                                    }}
-                                />
-                            ) : (
-                                <ProcessEditorAddAppModalOutputs
-                                    selectedApp={selectedApp}
-                                    outputsConfig={outputsConfig}
-                                    onChange={setOutputsConfig}
-                                />
-                            )}
+        <Dialog
+            open={isOpen}
+            onClose={handleClose}
+            fullScreen
+            slots={{ transition: Transition }}
+            slotProps={{
+                paper: {
+                    elevation: 0,
+                    sx: {
+                        bgcolor: 'background.default',
+                        containerType: 'inline-size',
+                    },
+                },
+            }}
+        >
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: 1,
+                    minHeight: 0,
+                }}
+            >
+                <DialogTitle sx={{ mx: { '@': '2rem', '@lg': '3rem', padding: '2rem 1rem 1rem 1rem' } }}>
+                    <Paper elevation={0} sx={{ bgcolor: 'background.paper', px: 2, py: 2 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Typography variant="h6" color="primary">
+                                Run App on Data
+                            </Typography>
+                            <IconButton onClick={handleClose} color="error">
+                                <XIcon size={24} />
+                            </IconButton>
                         </Box>
-                    </DialogContent>
-                    <DialogActions
-                        sx={{
-                            padding: '1rem 6rem',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            borderTop: '1px solid',
-                            borderColor: 'divider',
-                            backgroundColor: 'background.paper',
-                        }}
-                    >
-                        <Button variant="outlined" color="error" sx={{ width: '250px' }} onClick={handleBack}>
-                            {currentStep === ProcessEditorAddAppStep.CONFIGURE_SETTINGS ? 'Back to Select App' : 'Back'}
-                        </Button>
-                        <Button
-                            variant="contained"
-                            disableElevation
-                            loading={isPending}
-                            color="primary"
-                            sx={{ width: '250px' }}
-                            onClick={handleNext}
+                        <Stepper activeStep={currentStepIndex} sx={{ marginTop: '0.5rem' }}>
+                            {processEditorAddAppSteps.map((step) => (
+                                <Step key={step.key}>
+                                    <StepLabel>{step.label}</StepLabel>
+                                </Step>
+                            ))}
+                        </Stepper>
+                    </Paper>
+                </DialogTitle>
+                {currentStep === ProcessEditorAddAppStep.SELECT_APP || !selectedApp ? (
+                    <ProcessEditorAddAppModalSelectApp
+                        dataNodes={dataNodes}
+                        onClose={handleClose}
+                        onNext={handleAppSelected}
+                    />
+                ) : (
+                    <>
+                        <DialogContent sx={{ flex: 1, minHeight: 0, padding: 0 }} className="sleek-scrollbar">
+                            <Page>
+                                <Stack spacing={2}>
+                                    <PageSection>
+                                        <DisplayAppSummary
+                                            app={selectedApp}
+                                            outputAnnotations={outputsConfig.archive ? outputsConfig.annotations : []}
+                                        />
+                                    </PageSection>
+                                    {currentStep === ProcessEditorAddAppStep.CONFIGURE_SETTINGS ? (
+                                        <ProcessEditorAddAppModalSettings
+                                            selectedApp={selectedApp}
+                                            appConfig={appConfig}
+                                            errors={errors.appConfig}
+                                            onChange={(nextAppConfig) => {
+                                                setAppConfig(nextAppConfig);
+                                                setErrors(validateConfigureSettings(nextAppConfig));
+                                            }}
+                                        />
+                                    ) : currentStep === ProcessEditorAddAppStep.SELECT_INPUTS ? (
+                                        <ProcessEditorAddAppModalInputs
+                                            inputsConfig={inputsConfig}
+                                            dataNodes={dataNodes}
+                                            tasksById={tasksById}
+                                            errors={errors.inputsConfig}
+                                            onChange={(nextInputsConfig) => {
+                                                setInputsConfig(nextInputsConfig);
+                                                setErrors(validateSelectInputs(nextInputsConfig));
+                                            }}
+                                        />
+                                    ) : (
+                                        <ProcessEditorAddAppModalOutputs
+                                            selectedApp={selectedApp}
+                                            outputsConfig={outputsConfig}
+                                            onChange={setOutputsConfig}
+                                        />
+                                    )}
+                                </Stack>
+                            </Page>
+                        </DialogContent>
+                        <DialogActions
+                            sx={{
+                                padding: '1rem 4rem',
+                                marginRight: '6px',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                backgroundColor: 'surfaceMuted',
+                            }}
                         >
-                            {currentStep === ProcessEditorAddAppStep.CONFIGURE_OUTPUTS ? 'Add App' : 'Next'}
-                        </Button>
-                    </DialogActions>
-                </>
-            )}
+                            <Button color="error" onClick={handleBack}>
+                                {currentStep === ProcessEditorAddAppStep.CONFIGURE_SETTINGS
+                                    ? 'Back to Select App'
+                                    : 'Back'}
+                            </Button>
+                            <Button
+                                variant="contained"
+                                loading={isPending}
+                                color="primary"
+                                sx={{ width: '250px' }}
+                                onClick={handleNext}
+                            >
+                                {currentStep === ProcessEditorAddAppStep.CONFIGURE_OUTPUTS ? 'Add App' : 'Next'}
+                            </Button>
+                        </DialogActions>
+                    </>
+                )}
+            </Box>
         </Dialog>
     );
 }

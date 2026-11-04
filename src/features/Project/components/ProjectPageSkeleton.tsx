@@ -20,7 +20,7 @@ function ProjectPageSkeleton() {
                     mb: 3,
                     p: 2,
                     borderRadius: 2,
-                    bgcolor: 'grey.100',
+                    bgcolor: 'background.paper',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: 2,

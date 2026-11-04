@@ -37,7 +37,7 @@ function CollectionsTable() {
                     position: 'sticky',
                     top: 0,
                     zIndex: 1000,
-                    backgroundColor: 'white',
+                    backgroundColor: 'background.paper',
                     padding: '1rem',
                 }}
             >
@@ -64,7 +64,7 @@ function CollectionsTable() {
                     marginTop: '1rem',
                     position: 'sticky',
                     bottom: 0,
-                    backgroundColor: 'white',
+                    backgroundColor: 'background.paper',
                     padding: '1rem',
                 }}
             >

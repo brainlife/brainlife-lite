@@ -1,6 +1,6 @@
 .sleek-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #d1d5db transparent;
+    scrollbar-color: var(--mui-palette-divider) transparent;
     &::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -11,15 +11,10 @@
         background-color: transparent;
     }
     &::-webkit-scrollbar-thumb {
-        background-color: #d1d5db;
         border-radius: 3px;
     }
-    &::-webkit-scrollbar-thumb:hover {
-        background-color: #9ca3af;
-        cursor: pointer;
-    }
+    &::-webkit-scrollbar-thumb:hover,
     &::-webkit-scrollbar-thumb:active {
-        background-color: #4b5563;
         cursor: pointer;
     }
 }

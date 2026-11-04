@@ -9,8 +9,9 @@ describe('AppRoutesStyles.margin', () => {
             .map((s) => s.textContent)
             .join('\n');
         expect(css).toMatch(/@container/);
-        expect(css).toMatch(/margin:\s*0 6rem/);
+        expect(css).toMatch(/margin:\s*0 2rem/);
+        expect(css).toMatch(/margin:\s*0 4rem/);
         // margins must no longer be viewport-scoped
-        expect(css).not.toMatch(/@media[^{]*\{[^}]*margin:\s*0 6rem/);
+        expect(css).not.toMatch(/@media[^{]*\{[^}]*margin:/);
     });
 });

@@ -20,10 +20,10 @@ function DatatypeChipNext({
         <Box
             {...boxProps}
             sx={{
-                bgcolor: ignored ? 'gray' : 'info.main',
+                bgcolor: ignored ? 'gray' : 'info.dark',
                 color: 'white',
                 px: `${chipStyle.padding}px`,
-                paddingBottom: '1px',
+                lineHeight: 'normal',
                 borderRadius: '4px',
                 marginRight: `${chipStyle.margin}px`,
                 ...boxProps?.sx,
@@ -45,6 +45,9 @@ function DatatypeChipNext({
                             p: `0px 0px 0px ${chipStyle.padding}px`,
                             m: 0,
                             color: 'white',
+                            ':hover': {
+                                color: 'grey.400',
+                            },
                         }}
                     >
                         <XIcon size={chipStyle.fontSize} />

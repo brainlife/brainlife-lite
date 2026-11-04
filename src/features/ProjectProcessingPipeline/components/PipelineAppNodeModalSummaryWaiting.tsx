@@ -37,7 +37,7 @@ function PipelineAppNodeModalSummaryWaiting({ groups, rule }: { groups: IRuleLog
                             });
 
                             return (
-                                <TableRow key={group.subSesId} sx={{ backgroundColor: 'secondary.light' }}>
+                                <TableRow key={group.subSesId}>
                                     <TableCell>{group.subSesId}</TableCell>
                                     <TableCell width="100%">
                                         <Box>

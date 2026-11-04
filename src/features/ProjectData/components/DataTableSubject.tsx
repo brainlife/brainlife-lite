@@ -34,7 +34,7 @@ export function DataTableSubjectHeader({ table, column }: DataTableHeaderContext
                             onClick={table.getToggleAllRowsExpandedHandler()}
                             size="small"
                             aria-label="collapse"
-                            sx={{ color: 'secondary.main' }}
+                            sx={{ color: 'text.secondary' }}
                         >
                             <ChevronsDownUp size={20} />
                         </IconButton>
@@ -43,7 +43,7 @@ export function DataTableSubjectHeader({ table, column }: DataTableHeaderContext
                             onClick={table.getToggleAllRowsExpandedHandler()}
                             size="small"
                             aria-label="expand"
-                            sx={{ color: 'secondary.main' }}
+                            sx={{ color: 'text.secondary' }}
                         >
                             <ChevronsUpDown size={20} />
                         </IconButton>

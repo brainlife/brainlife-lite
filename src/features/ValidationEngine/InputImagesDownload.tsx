@@ -59,17 +59,9 @@ export default function InputImagesDownload({ compact = false }: { compact?: boo
             <Stack direction="row" gap={1.5} flexWrap="wrap" alignItems="center">
                 <Button
                     variant="outlined"
-                    size="small"
-                    sx={{
-                        textTransform: 'none',
-                        bgcolor: compact ? '#edf4fb' : 'background.paper',
-                        borderColor: compact ? '#9db7d2' : 'divider',
-                        color: compact ? '#183c63' : 'text.primary',
-                        fontWeight: compact ? 600 : undefined,
-                        '&:hover': compact ? { bgcolor: '#dfebf7', borderColor: '#426b96' } : undefined,
-                        px: 1.5,
-                        py: 0.75,
-                    }}
+                    size="medium"
+                    color="secondary"
+                    sx={{ textTransform: 'none' }}
                     startIcon={<Download size={16} />}
                     disabled={downloading || !manifest.data?.fileCount || manifest.isError}
                     onClick={() => void download()}

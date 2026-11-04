@@ -1,5 +1,5 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { getUserLabel } from '@/components/selectors/UserSelector';
+import { getUserLabel } from '@/components/selectors/UsersSelector';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
 import { ProjectAccessFilter } from '@/hooks/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
@@ -9,7 +9,17 @@ import { IResource } from '@/models/Resource.model';
 import { getId } from '@/utils/common';
 import { IMyProjectsFilters } from './useSearchMyProjects';
 
-export function getProjectAppIds(project: IProject): string[] {
+type ProjectAppDatatypeStats = {
+    stats?: {
+        apps?: { app?: IApp | string }[];
+        datasets?: {
+            datatypes?: string[];
+            datatypes_detail?: { type?: string | { _id?: string } }[];
+        };
+    };
+};
+
+export function getProjectAppIds(project: ProjectAppDatatypeStats): string[] {
     const appIds = new Set<string>();
 
     (project.stats?.apps || []).forEach((entry) => {
@@ -20,7 +30,7 @@ export function getProjectAppIds(project: IProject): string[] {
     return Array.from(appIds);
 }
 
-export function getProjectDatatypeIds(project: IProject): string[] {
+export function getProjectDatatypeIds(project: ProjectAppDatatypeStats): string[] {
     const datatypeIds = new Set<string>();
 
     (project.stats?.datasets?.datatypes || []).forEach((datatypeId) => {
@@ -35,29 +45,33 @@ export function getProjectDatatypeIds(project: IProject): string[] {
     return Array.from(datatypeIds);
 }
 
-export function getProjectUserIds(project: IProject): string[] {
+export function getProjectUserIds(project: Pick<IProject, 'user_id' | 'admins' | 'members' | 'guests'>): string[] {
     const userIds = new Set<string>();
 
-    [...(project.admins || []), ...(project.members || []), ...(project.guests || [])].forEach((userId) => {
-        if (userId) userIds.add(userId);
-    });
+    [project.user_id, ...(project.admins || []), ...(project.members || []), ...(project.guests || [])].forEach(
+        (userId) => {
+            if (userId) userIds.add(userId);
+        }
+    );
 
     return Array.from(userIds);
 }
 
-export function extractProjectAppIds(projects: IProject[]): string[] {
+export function extractProjectAppIds(projects: ProjectAppDatatypeStats[]): string[] {
     const appIds = new Set<string>();
     projects.forEach((project) => getProjectAppIds(project).forEach((appId) => appIds.add(appId)));
     return Array.from(appIds);
 }
 
-export function extractProjectDatatypeIds(projects: IProject[]): string[] {
+export function extractProjectDatatypeIds(projects: ProjectAppDatatypeStats[]): string[] {
     const datatypeIds = new Set<string>();
     projects.forEach((project) => getProjectDatatypeIds(project).forEach((id) => datatypeIds.add(id)));
     return Array.from(datatypeIds);
 }
 
-export function extractProjectUserIds(projects: IProject[]): string[] {
+export function extractProjectUserIds(
+    projects: Pick<IProject, 'user_id' | 'admins' | 'members' | 'guests'>[]
+): string[] {
     const userIds = new Set<string>();
     projects.forEach((project) => getProjectUserIds(project).forEach((userId) => userIds.add(userId)));
     return Array.from(userIds);
@@ -164,8 +178,13 @@ export function filterMyProjects(projects: IProject[], filters: IMyProjectsFilte
                 const leftDate = new Date(left.update_date || left.create_date || 0).getTime();
                 const rightDate = new Date(right.update_date || right.create_date || 0).getTime();
                 comparison = leftDate - rightDate;
+            } else if (filters.sortBy === 'size') {
+                comparison = (left.stats?.datasets?.size || 0) - (right.stats?.datasets?.size || 0);
+            } else if (filters.sortBy === 'subjects') {
+                comparison = (left.stats?.datasets?.subject_count || 0) - (right.stats?.datasets?.subject_count || 0);
+            } else if (filters.sortBy === 'data_objects') {
+                comparison = (left.stats?.datasets?.count || 0) - (right.stats?.datasets?.count || 0);
             } else {
-                // sort by create date
                 const leftDate = new Date(left.create_date || 0).getTime();
                 const rightDate = new Date(right.create_date || 0).getTime();
                 comparison = leftDate - rightDate;

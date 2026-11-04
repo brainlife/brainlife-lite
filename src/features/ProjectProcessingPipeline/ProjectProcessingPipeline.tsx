@@ -116,7 +116,16 @@ function ProjectProcessingPipeline() {
                     overflow: 'hidden',
                 }}
             >
-                <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                <Box
+                    sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        minHeight: 0,
+                        backgroundColor: 'background.paper',
+                    }}
+                >
                     <Box
                         sx={{
                             px: 2,
@@ -126,6 +135,8 @@ function ProjectProcessingPipeline() {
                             alignItems: 'center',
                             gap: 2,
                             flexShrink: 0,
+                            borderBottom: '1px solid',
+                            borderColor: 'divider',
                         }}
                     >
                         <Typography variant="h6" sx={{ flexShrink: 0 }}>
@@ -133,11 +144,11 @@ function ProjectProcessingPipeline() {
                         </Typography>
                         <Box sx={{ display: 'flex', gap: 1 }}>
                             <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
-                            <Button size="small" onClick={() => setAddRuleModalIsOpen(true)} disableElevation>
+                            <Button size="small" variant="contained" onClick={() => setAddRuleModalIsOpen(true)}>
                                 <Plus size={16} style={{ marginRight: 8 }} />
                                 Automation
                             </Button>
-                            <Button size="small" onClick={() => setCreateGroupDialogIsOpen(true)} disableElevation>
+                            <Button size="small" variant="contained" onClick={() => setCreateGroupDialogIsOpen(true)}>
                                 <Plus size={16} style={{ marginRight: 8 }} />
                                 Automation Group
                             </Button>
@@ -157,8 +168,6 @@ function ProjectProcessingPipeline() {
                     <Box
                         sx={{
                             flex: 1,
-                            borderTop: '1px solid',
-                            borderColor: 'divider',
                             display: 'flex',
                             flexDirection: 'column',
                             minHeight: 0,

@@ -1,7 +1,7 @@
 import { DataTableFiltersState } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import { projectQueries } from '@/hooks/projectQueries';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { Box, Pagination, Paper, Table, TableContainer, TablePagination, Typography } from '@mui/material';
+import { Box, Pagination, Paper, Stack, Table, TableContainer, TablePagination, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
@@ -61,16 +61,17 @@ function DataTable({
     }
 
     return (
-        <Box>
-            <DataTableFilters filters={filters} updateFilter={updateFilter} clearFilters={clearFilters} />
+        <Paper sx={{ borderRadius: 2 }} elevation={0}>
+            <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 2, pb: 1, gap: 2 }}>
+                <DataTableFilters filters={filters} updateFilter={updateFilter} clearFilters={clearFilters} />
+                <Box>{showHeaderActions && canEdit && <AddProjectDataButton />}</Box>
+            </Stack>
             <Box
                 sx={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: 1,
-                    bgcolor: 'background.paper',
-                    padding: '0.5rem 0rem',
+                    px: 2,
                 }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
@@ -85,7 +86,6 @@ function DataTable({
                         disabled={isFetching}
                     />
                 </Box>
-                {showHeaderActions && canEdit && <AddProjectDataButton />}
             </Box>
             <TableContainer
                 component={Paper}
@@ -94,8 +94,10 @@ function DataTable({
                 className="sleek-scrollbar"
                 sx={{
                     opacity: isFetching ? 0.6 : 1,
+                    borderRadius: 1,
+                    px: 2,
                     transition: 'opacity 0.15s ease',
-                    maxHeight: 'calc(100vh - 228px)',
+                    maxHeight: 'calc(100vh - 280px)',
                     overflow: 'auto',
                     ...tableContainerProps.sx,
                 }}
@@ -118,10 +120,9 @@ function DataTable({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    bgcolor: 'background.paper',
                 }}
             >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 2 }}>
                     <TablePagination
                         component="div"
                         count={count}
@@ -141,7 +142,7 @@ function DataTable({
                         }}
                     />
                 </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, pr: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, pr: 2 }}>
                     {[
                         { label: 'Subjects', value: project?.stats?.datasets?.subject_count ?? 0 },
                         {
@@ -174,7 +175,7 @@ function DataTable({
                     ))}
                 </Box>
             </Box>
-        </Box>
+        </Paper>
     );
 }
 export default DataTable;

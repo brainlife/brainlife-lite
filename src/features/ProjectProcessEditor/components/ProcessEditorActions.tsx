@@ -130,21 +130,15 @@ function ProcessEditorActions({
                     isOpen={deleteDialogIsOpen}
                     onClose={handleDelete}
                 />
-                <Button size="small" onClick={() => setAddDataModalIsOpen(true)} disableElevation>
+                <Button size="small" onClick={() => setAddDataModalIsOpen(true)}>
                     <Plus size={16} style={{ marginRight: 8 }} />
                     Add Data
                 </Button>
-                <Button size="small" onClick={() => setAddAppModalIsOpen(true)} disableElevation>
+                <Button size="small" onClick={() => setAddAppModalIsOpen(true)}>
                     <Plus size={16} style={{ marginRight: 8 }} />
                     Add App
                 </Button>
-                <Button
-                    size="small"
-                    color="error"
-                    variant="outlined"
-                    onClick={() => setDeleteDialogIsOpen(true)}
-                    disableElevation
-                >
+                <Button size="small" color="error" variant="outlined" onClick={() => setDeleteDialogIsOpen(true)}>
                     <Trash size={16} style={{ marginRight: 8 }} />
                     Delete Process
                 </Button>

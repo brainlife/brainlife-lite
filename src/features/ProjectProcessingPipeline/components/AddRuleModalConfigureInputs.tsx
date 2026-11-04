@@ -1,5 +1,7 @@
+import EditFormSection from '@/components/Layout/EditFormSection';
+import PageSection from '@/components/Layout/PageSection';
 import AddRuleModalGlobalSubjectSessionFilter from '@/features/ProjectProcessingPipeline/components/AddRuleModalGlobalSubjectSessionFilter';
-import { Box, Divider, Link, Stack, Typography } from '@mui/material';
+import { Link, Typography } from '@mui/material';
 import { FormikProps } from 'formik';
 import { useCallback } from 'react';
 import { IRuleModalConfigureState } from './AddRuleModal.types';
@@ -20,41 +22,46 @@ function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRul
     );
 
     return (
-        <Stack spacing={5} sx={{ px: 2 }}>
-            <Box>
-                <Typography variant="body1" color="primary" sx={{ fontWeight: 600 }}>
-                    Subject & session filters
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                    Identify which subjects and sessions this automation should analyze. Brainlife uses{' '}
-                    <Link
-                        href="https://en.wikipedia.org/wiki/Regular_expression"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{ textDecoration: 'underline' }}
-                    >
-                        regex
-                    </Link>{' '}
-                    to match subjects and sessions.
-                </Typography>
-                <Divider sx={{ mb: 2 }} />
-                <AddRuleModalGlobalSubjectSessionFilter
-                    subjectFilter={values.globalInputSubjectFilter || ''}
-                    sessionFilter={values.globalInputSessionFilter || ''}
-                    onSubjectFilterChange={updateSubjectFilter}
-                    onSessionFilterChange={updateSessionFilter}
-                />
-            </Box>
+        <>
+            <EditFormSection
+                title="Global Subject & session filters"
+                showDivider={false}
+                description={
+                    <Typography variant="body2" color="text.secondary">
+                        Identify which subjects and sessions in your project this automation should run on. Brainlife
+                        uses{' '}
+                        <Link
+                            href="https://en.wikipedia.org/wiki/Regular_expression"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{ textDecoration: 'underline' }}
+                        >
+                            regex
+                        </Link>{' '}
+                        to match subjects and sessions.
+                    </Typography>
+                }
+            >
+                <PageSection>
+                    <AddRuleModalGlobalSubjectSessionFilter
+                        subjectFilter={values.globalInputSubjectFilter || ''}
+                        sessionFilter={values.globalInputSessionFilter || ''}
+                        onSubjectFilterChange={updateSubjectFilter}
+                        onSessionFilterChange={updateSessionFilter}
+                    />
+                </PageSection>
+            </EditFormSection>
 
-            <Box>
-                <Typography variant="body1" color="primary" sx={{ fontWeight: 600 }}>
-                    Configure inputs
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                    Brainlife searches each included subject/session for the inputs below. When multiple datasets of the
-                    same datatype exist, use filters to select the intended data.
-                </Typography>
-                <Divider sx={{ mb: 2 }} />
+            <EditFormSection
+                title="Configure inputs"
+                showDivider={false}
+                description={
+                    <Typography variant="body2" color="text.secondary">
+                        Brainlife searches all included subject/sessions for the inputs below. When multiple datasets of
+                        the same datatype exist, use filters to select the intended data.
+                    </Typography>
+                }
+            >
                 {values.ruleInputSettings.length === 0 ? (
                     <Typography color="warning.main" variant="body2">
                         This app has no inputs
@@ -72,8 +79,8 @@ function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRul
                         />
                     ))
                 )}
-            </Box>
-        </Stack>
+            </EditFormSection>
+        </>
     );
 }
 

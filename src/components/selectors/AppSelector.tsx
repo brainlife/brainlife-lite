@@ -12,17 +12,22 @@ function AppSelector({
     isLoading = false,
     onChange,
     label = 'Apps',
+    size = 'medium',
+    limitTags,
 }: {
     options: IApp[];
     value: IApp[];
     isLoading?: boolean;
     onChange: (apps: IApp[]) => void;
     label?: string;
+    size?: 'small' | 'medium';
+    limitTags?: number;
 }) {
     return (
         <Autocomplete
             multiple
-            size="medium"
+            size={size}
+            limitTags={limitTags}
             loading={isLoading}
             options={options}
             value={value}
@@ -49,12 +54,10 @@ function AppSelector({
                 const appId = getId(app);
                 return (
                     <Box key={appId} component="li" {...optionProps} width="100%" minWidth={0}>
-                        <Stack width="100%" py={1}>
-                            <Typography variant="body1" fontWeight="bold">
-                                {app.name}
-                            </Typography>
+                        <Stack width="100%" py={0.5}>
+                            <Typography variant="caption">{app.name}</Typography>
                             {app.desc && (
-                                <Typography variant="body2" color="text.secondary" className="line-clamp-2">
+                                <Typography variant="caption" color="text.secondary" className="line-clamp-2">
                                     {app.desc}
                                 </Typography>
                             )}

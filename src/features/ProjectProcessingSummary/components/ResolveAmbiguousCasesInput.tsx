@@ -1,4 +1,5 @@
 import DatatypeNext from '@/components/DatatypeNext';
+import Tabs from '@/components/Tabs';
 import FilteredSubjectSessionByInputDisplayTable, {
     getSubjectSessionInclusionStatus,
     getSubjectSessionInputStatus,
@@ -8,10 +9,11 @@ import FilteredSubjectSessionByInputDisplayTable, {
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { IDatasetWithDatatypeAndUIs } from '@/hooks/datasetQueries';
 import { IApp, IDataType } from '@/models/App.model';
-import { Box, FormControl, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, FormControl, Stack, TextField, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from './ResolveAmbiguousCasesInputDatatypeTagFilter';
+import { AlertTriangle, CheckCircle } from 'lucide-react';
 
 function ResolveAmbiguousCasesInput({
     projectId,
@@ -115,7 +117,7 @@ function ResolveAmbiguousCasesInput({
                     sx={{
                         px: 1.5,
                         py: 1.25,
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                         border: 1,
                         borderColor: 'divider',
                         borderRadius: 1,
@@ -146,19 +148,32 @@ function ResolveAmbiguousCasesInput({
                 </Box>
             </Stack>
 
-            <Box sx={{ mt: 4 }}>
-                <ToggleButtonGroup
-                    exclusive
-                    size="small"
-                    value={statusFilter}
-                    onChange={(_event, nextStatus: SubjectSessionInputStatus | null) => {
-                        if (nextStatus !== null) setStatusFilter(nextStatus);
-                    }}
-                    sx={{ mb: 1.5, '& .MuiToggleButton-root': { px: 1.5, textTransform: 'none' } }}
-                >
-                    <ToggleButton value="ambiguous">Ambiguous: {statusCounts.ambiguous}</ToggleButton>
-                    <ToggleButton value="resolved">Resolved: {statusCounts.resolved}</ToggleButton>
-                </ToggleButtonGroup>
+            <Box sx={{ mt: 1 }}>
+                <Box sx={{ mb: 1 }}>
+                    <Tabs
+                        variant="dense"
+                        value={statusFilter}
+                        onChange={setStatusFilter}
+                        tabs={[
+                            {
+                                label: (
+                                    <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                        <AlertTriangle size={14} /> Ambiguous: {statusCounts.ambiguous}
+                                    </Typography>
+                                ),
+                                value: 'ambiguous',
+                            },
+                            {
+                                label: (
+                                    <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                        <CheckCircle size={14} /> Resolved: {statusCounts.resolved}
+                                    </Typography>
+                                ),
+                                value: 'resolved',
+                            },
+                        ]}
+                    />
+                </Box>
                 <FilteredSubjectSessionByInputDisplayTable
                     projectId={projectId}
                     input={{

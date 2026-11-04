@@ -1,9 +1,9 @@
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { useAuth } from '@/contexts/AuthContext';
 import useTestResource from '@/hooks/useTestResource';
 import { IResource } from '@/models/Resource.model';
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
-import { AlertTriangle, CheckCircle2, Info, Radar } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Radar } from 'lucide-react';
 import { formatResourceLastChecked, isResourceAdmin, isResourceOwner } from '../ResourcesPage.helpers';
 
 function ResourceSectionStatus({ resource }: { resource: IResource }) {
@@ -18,7 +18,7 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
         }
         if (resource.status === 'failed') {
             return (
-                <Chip size="small" color="error" label="Failed" icon={<AlertTriangle size={14} />} variant="filled" />
+                <Chip size="small" color="error" label="Failed" icon={<AlertTriangle size={12} />} variant="filled" />
             );
         }
         if (resource.status === 'ok') {
@@ -32,16 +32,13 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
     return (
         <PageSection
             title="Status"
-            icon={<Info size={20} />}
-            accent="resources"
             action={
                 canTestResource ? (
                     <Button
-                        color="primary"
+                        color="secondary"
                         variant="outlined"
                         size="small"
                         loading={isTesting}
-                        disableElevation
                         disabled={isTesting}
                         startIcon={<Radar size={16} />}
                         onClick={() => testResource()}
@@ -67,15 +64,17 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
                         color="error"
                         component="pre"
                         sx={{
+                            fontSize: '0.65rem',
                             m: 0,
-                            p: 1.5,
-                            bgcolor: 'error.50',
-                            borderRadius: 1,
+                            bgcolor: 'error.light',
+                            color: 'primary.contrastText',
+                            p: 1,
+                            borderRadius: 2,
                             maxHeight: 300,
                             overflow: 'auto',
+                            wordBreak: 'break-all',
                             whiteSpace: 'pre-wrap',
                             fontFamily: 'monospace',
-                            fontSize: '0.8rem',
                         }}
                     >
                         {resource.status_msg}

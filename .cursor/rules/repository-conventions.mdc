@@ -1,0 +1,8 @@
+---
+description: Repository conventions live in AGENTS.md and override other editor rules on conflict
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` at the repository root before changing code. It is the source of truth for UI, folder structure, file size, modularity, and testing.
+
+If this file or another Cursor rule conflicts with `AGENTS.md`, follow `AGENTS.md`. Add new conventions to `AGENTS.md`, not here.

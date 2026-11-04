@@ -1,17 +1,18 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import Page from '@/components/Layout/Page';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/EditForm/EditFormContainer';
-import { editFormPagePaddingSx } from '@/components/EditForm/editFormPage.styles';
-import useEditFormSection from '@/components/EditForm/useEditFormSection';
+import EditFormContainer from '@/components/Layout/EditFormContainer';
+import useEditFormSection from '@/components/Layout/useEditFormSection';
+import Tabs from '@/components/Tabs';
 import { resourceQueries } from '@/hooks/resourceQueries';
-import { Box, Button, Typography } from '@mui/material';
+import { Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import ResourcePageSkeleton from './components/ResourcePageSkeleton';
 import ResourceSettingsApps from './components/ResourceSettingsApps';
 import ResourceSettingsDetails from './components/ResourceSettingsDetails';
-import ResourceSettingsNav, { ResourceSettingsSection } from './components/ResourceSettingsNav';
 import useResourceEdit from './hooks/useResourceEdit';
+
+type ResourceSettingsSection = 'details' | 'apps';
 
 const VALID_SECTIONS: ResourceSettingsSection[] = ['details', 'apps'];
 
@@ -23,61 +24,65 @@ function ResourceSettings() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Typography color="error" variant="body2">
                     There was an error loading this resource.
                 </Typography>
                 <Button component={RouterLink} to="/resources" size="small" sx={{ mt: 1 }}>
                     Back to Resources
                 </Button>
-            </Box>
+            </Page>
         );
     }
 
     if (isLoading || !resource || !editForm) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <ResourcePageSkeleton />
-            </Box>
+            </Page>
         );
     }
 
     if (resource._canedit === false) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+            <Page>
                 <Breadcrumbs
                     breadcrumbs={[
                         { name: 'Resources', path: '/resources' },
                         { name: resource.name, path: `/resources/${resource._id}` },
                         { name: 'Settings' },
                     ]}
-                    accent="resources"
                     sx={{ mb: 2 }}
                 />
                 <Typography color="error" variant="body2">
                     You do not have permission to edit this resource.
                 </Typography>
-            </Box>
+            </Page>
         );
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
+        <Page fillViewport sx={{ paddingBottom: '0 !important' }}>
             <Breadcrumbs
                 breadcrumbs={[
                     { name: 'Resources', path: '/resources' },
                     { name: resource.name, path: `/resources/${resource._id}` },
                     { name: 'Edit' },
                 ]}
-                accent="resources"
                 sx={{ mb: 2 }}
             />
             <EditFormContainer
-                nav={
-                    <ResourceSettingsNav
-                        activeSection={activeSection}
-                        numApps={editForm.draft.config?.services?.length ?? 0}
-                        onSectionChange={handleSectionChange}
+                tabs={
+                    <Tabs
+                        tabs={[
+                            { label: 'Details', value: 'details' },
+                            {
+                                label: `Apps (${editForm.draft.config?.services?.length ?? 0})`,
+                                value: 'apps',
+                            },
+                        ]}
+                        value={activeSection}
+                        onChange={handleSectionChange}
                     />
                 }
                 onCancel={editForm.handleCancel}
@@ -103,7 +108,7 @@ function ResourceSettings() {
                     />
                 )}
             </EditFormContainer>
-        </Box>
+        </Page>
     );
 }
 

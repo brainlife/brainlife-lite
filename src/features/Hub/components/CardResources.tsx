@@ -1,11 +1,11 @@
+import PageSection from '@/components/Layout/PageSection';
 import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IResource } from '@/models/Resource.model';
 import { Box, Button, Chip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ServerIcon } from 'lucide-react';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
-import DashboardCard from './Card';
 import './Card.styles.css';
 import CardResource from './CardResource';
 
@@ -67,8 +67,8 @@ function CardResources() {
               : publicResources;
 
     return (
-        <DashboardCard title="Resources" titleIcon={<ServerIcon size={20} />}>
-            <Box py={1.5} display="flex" gap={1}>
+        <PageSection title="Resources">
+            <Box display="flex" gap={0.5} sx={{ flexShrink: 0, flexWrap: 'wrap', fontSize: '10px', mb: 1 }}>
                 <Chip
                     component={Button}
                     onClick={() => setResourcesView('public-resources')}
@@ -76,7 +76,7 @@ function CardResources() {
                     color="primary"
                     variant={resourcesView === 'public-resources' ? 'filled' : 'outlined'}
                     label="Public Resources"
-                    sx={{ textTransform: 'none', cursor: 'pointer' }}
+                    sx={{ textTransform: 'none', cursor: 'pointer', fontSize: 'inherit', height: '20px' }}
                 />
                 <Chip
                     component={Button}
@@ -85,7 +85,7 @@ function CardResources() {
                     color="primary"
                     variant={resourcesView === 'shared-resources' ? 'filled' : 'outlined'}
                     label="Shared Resources"
-                    sx={{ textTransform: 'none', cursor: 'pointer' }}
+                    sx={{ textTransform: 'none', cursor: 'pointer', fontSize: 'inherit', height: '20px' }}
                 />
                 <Chip
                     component={Button}
@@ -94,21 +94,27 @@ function CardResources() {
                     color="primary"
                     variant={resourcesView === 'user-resources' ? 'filled' : 'outlined'}
                     label="Your Resources"
-                    sx={{ textTransform: 'none', cursor: 'pointer' }}
+                    sx={{ textTransform: 'none', cursor: 'pointer', fontSize: 'inherit', height: '20px' }}
                 />
             </Box>
             <Box
                 sx={{
-                    px: 1,
                     overflowY: 'auto',
-                    gap: 2,
+                    gap: 0.75,
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                    gridTemplateColumns: {
+                        xs: '1fr',
+                        md: 'repeat(2, minmax(0, 1fr))',
+                        lg: 'repeat(3, minmax(0, 1fr))',
+                    },
+                    flex: 1,
+                    minHeight: 0,
+                    alignContent: 'start',
                 }}
                 className="sleek-scrollbar"
             >
                 {resources.length === 0 && (
-                    <Typography color="warning.dark" variant="body2">
+                    <Typography color="warning.dark" variant="body2" sx={{ gridColumn: '1 / -1' }}>
                         No resources
                     </Typography>
                 )}
@@ -116,7 +122,7 @@ function CardResources() {
                     <CardResource key={resource._id} resource={resource} />
                 ))}
             </Box>
-        </DashboardCard>
+        </PageSection>
     );
 }
 

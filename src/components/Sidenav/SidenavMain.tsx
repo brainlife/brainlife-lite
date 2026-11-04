@@ -6,9 +6,11 @@ import { SIDENAV_SECTIONS } from './Sidenav.types';
 import { canUseValidationEngine } from '@/features/ValidationEngine/validationEngine';
 import SidenavNavItem from './SidenavNavItem';
 
-import useSidenavProjectNavContext from './hooks/useSidenavProjectNavContext';
-import useSidenavResourceNavContext from './hooks/useSidenavResourceNavContext';
 import useSidenavAppNavContext from './hooks/useSidenavAppNavContext';
+import useSidenavDatatypeNavContext from './hooks/useSidenavDatatypeNavContext';
+import useSidenavProjectNavContext from './hooks/useSidenavProjectNavContext';
+import useSidenavPublicationNavContext from './hooks/useSidenavPublicationNavContext';
+import useSidenavResourceNavContext from './hooks/useSidenavResourceNavContext';
 
 function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { pathname } = useLocation();
@@ -17,9 +19,17 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const projectNavContext = useSidenavProjectNavContext(pathname);
     const resourceNavContext = useSidenavResourceNavContext(pathname);
     const appNavContext = useSidenavAppNavContext(pathname);
+    const datatypeNavContext = useSidenavDatatypeNavContext(pathname);
+    const publicationNavContext = useSidenavPublicationNavContext(pathname);
     const navContext = useMemo(
-        () => ({ project: projectNavContext, resource: resourceNavContext, app: appNavContext }),
-        [appNavContext, projectNavContext, resourceNavContext]
+        () => ({
+            project: projectNavContext,
+            resource: resourceNavContext,
+            app: appNavContext,
+            datatype: datatypeNavContext,
+            publication: publicationNavContext,
+        }),
+        [appNavContext, datatypeNavContext, projectNavContext, publicationNavContext, resourceNavContext]
     );
 
     const sidenavSections = useMemo(() => {
@@ -62,8 +72,7 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                                 px: 0.5,
                                 pt: sectionIndex === 0 ? 0.5 : 1.25,
                                 pb: 0.5,
-                                color: 'text.secondary',
-                                fontWeight: 600,
+                                ml: 1,
                                 letterSpacing: '0.06em',
                                 textTransform: 'uppercase',
                                 fontSize: '10px',

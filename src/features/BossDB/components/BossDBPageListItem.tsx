@@ -136,7 +136,7 @@ function BossDBPageListItem(collection: IBossDBProject) {
                         borderColor: 'divider',
                         px: 3,
                         py: 1,
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                     }}
                 >
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>

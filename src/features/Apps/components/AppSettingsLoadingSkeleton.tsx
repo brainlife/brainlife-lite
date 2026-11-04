@@ -1,8 +1,6 @@
-import { EDIT_FORM_MAX_WIDTH } from '@/components/EditForm/EditFormField';
-import { AppSettingsNavSection } from '@/features/Apps/components/AppSettingsNav';
 import { Box, Divider, Skeleton, Stack } from '@mui/material';
 
-const NAV_ITEM_HEIGHT = 52;
+type AppSettingsSection = 'details' | 'configurations' | 'inputs' | 'outputs';
 
 function FieldRowSkeleton({ isLast = false }: { isLast?: boolean }) {
     return (
@@ -72,7 +70,7 @@ function CardSectionContentSkeleton() {
     );
 }
 
-function AppSettingsLoadingSkeleton({ section }: { section: AppSettingsNavSection }) {
+function AppSettingsLoadingSkeleton({ section }: { section: AppSettingsSection }) {
     return (
         <>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
@@ -83,78 +81,38 @@ function AppSettingsLoadingSkeleton({ section }: { section: AppSettingsNavSectio
                 <Skeleton variant="text" width={40} height={20} />
             </Box>
 
-            <Skeleton variant="text" width={280} height={32} sx={{ mb: 3 }} />
+            <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+                {Array.from({ length: 4 }).map((_, index) => (
+                    <Skeleton key={index} variant="rounded" width={120} height={40} />
+                ))}
+            </Stack>
+
+            <Stack spacing={2}>
+                <Box>
+                    <Skeleton variant="text" width={160} height={32} sx={{ mb: 0.5 }} />
+                    <Skeleton variant="text" width="min(100%, 420px)" height={20} />
+                </Box>
+                {section === 'details' ? <DetailsContentSkeleton /> : <CardSectionContentSkeleton />}
+            </Stack>
 
             <Box
                 sx={{
+                    position: 'sticky',
+                    bottom: 0,
+                    mt: 4,
+                    py: 2,
+                    px: 2,
+                    mx: -2,
+                    bgcolor: 'background.paper',
+                    borderTop: '1px solid',
+                    borderColor: 'divider',
                     display: 'flex',
-                    gap: { xs: 3, md: 8 },
-                    alignItems: 'flex-start',
-                    flexDirection: { xs: 'column', md: 'row' },
+                    justifyContent: 'flex-end',
+                    gap: 1.5,
                 }}
             >
-                <Box
-                    sx={{
-                        width: { xs: '100%', md: 220 },
-                        minWidth: { md: 220 },
-                        flexShrink: 0,
-                    }}
-                >
-                    <Stack spacing={0} divider={<Divider />}>
-                        {Array.from({ length: 3 }).map((_, index) => (
-                            <Skeleton
-                                key={index}
-                                variant="rectangular"
-                                height={NAV_ITEM_HEIGHT}
-                                sx={{ borderRadius: 1 }}
-                            />
-                        ))}
-                        <Skeleton variant="rectangular" height={NAV_ITEM_HEIGHT} sx={{ borderRadius: 1 }} />
-                        <Skeleton
-                            variant="rectangular"
-                            height={NAV_ITEM_HEIGHT}
-                            sx={{ borderRadius: 1, ml: 2, width: 'calc(100% - 16px)' }}
-                        />
-                        <Skeleton
-                            variant="rectangular"
-                            height={NAV_ITEM_HEIGHT}
-                            sx={{ borderRadius: 1, ml: 2, width: 'calc(100% - 16px)' }}
-                        />
-                    </Stack>
-                </Box>
-
-                <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
-                    <Stack spacing={2}>
-                        <Box>
-                            <Skeleton variant="text" width={160} height={32} sx={{ mb: 0.5 }} />
-                            <Skeleton variant="text" width="min(100%, 420px)" height={20} />
-                        </Box>
-
-                        <Box sx={{ width: '100%', maxWidth: EDIT_FORM_MAX_WIDTH }}>
-                            {section === 'details' ? <DetailsContentSkeleton /> : <CardSectionContentSkeleton />}
-                        </Box>
-                    </Stack>
-
-                    <Box
-                        sx={{
-                            position: 'sticky',
-                            bottom: 0,
-                            mt: 4,
-                            py: 2,
-                            px: 2,
-                            mx: -2,
-                            bgcolor: 'background.paper',
-                            borderTop: '1px solid',
-                            borderColor: 'divider',
-                            display: 'flex',
-                            justifyContent: 'flex-end',
-                            gap: 1.5,
-                        }}
-                    >
-                        <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />
-                        <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />
-                    </Box>
-                </Box>
+                <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />
+                <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />
             </Box>
         </>
     );

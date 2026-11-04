@@ -1,20 +1,19 @@
-import AvatarProfile from '@/components/AvatarProfile/AvatarProfile';
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
+import AvatarProfile from '@/components/Avatar/AvatarProfile';
+import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
+import PageSection from '@/components/Layout/PageSection';
 import { IApp } from '@/models/App.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
-import { Activity, Server, Tag, Users } from 'lucide-react';
 import AppComputingResources from './AppComputingResources';
-import PageSection from '@/components/PageSection';
-import AppRecentJobsTable from './AppRecentJobsTable';
+import AppConfigurations from './AppConfigurations';
 
 function AppSidebar({ app }: { app: IApp }) {
     const maintainers = app.admins ?? [];
     const contributors = app.contributors ?? [];
 
     return (
-        <Stack spacing={4}>
+        <Stack spacing={2}>
             {(app.tags ?? []).length > 0 && (
-                <PageSection title="Tags" icon={<Tag size={20} />} accent="apps">
+                <PageSection title="Tags">
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                         {(app.tags ?? []).map((tag) => (
                             <Chip key={tag} size="small" label={tag} variant="outlined" sx={{ borderRadius: '4px' }} />
@@ -23,14 +22,18 @@ function AppSidebar({ app }: { app: IApp }) {
                 </PageSection>
             )}
 
-            <PageSection title="Computing Resources" icon={<Server size={20} />} accent="apps">
+            <PageSection title="Configuration">
+                <AppConfigurations app={app} />
+            </PageSection>
+
+            <PageSection title="Computing Resources">
                 <AppComputingResources app={app} />
             </PageSection>
 
-            <PageSection title="Maintainers & Contributors" icon={<Users size={20} />} accent="apps">
+            <PageSection title="People">
                 <Stack spacing={2.5}>
                     <Box>
-                        <Typography variant="subtitle2" color="primary" fontWeight="bold" gutterBottom>
+                        <Typography variant="body2" color="primary" gutterBottom>
                             Maintainers
                         </Typography>
                         {maintainers.length === 0 ? (
@@ -38,16 +41,12 @@ function AppSidebar({ app }: { app: IApp }) {
                                 No maintainers listed
                             </Typography>
                         ) : (
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                                {maintainers.map((userId) => (
-                                    <AvatarProfileProjectUser key={userId} userId={userId} displayName="default" />
-                                ))}
-                            </Box>
+                            <AvatarProfileList userIds={maintainers} displayName="default" />
                         )}
                     </Box>
 
                     <Box>
-                        <Typography variant="subtitle2" color="primary" fontWeight="bold" gutterBottom>
+                        <Typography variant="body2" color="primary" gutterBottom>
                             Contributors
                         </Typography>
                         {contributors.length === 0 ? (
@@ -70,10 +69,6 @@ function AppSidebar({ app }: { app: IApp }) {
                         )}
                     </Box>
                 </Stack>
-            </PageSection>
-
-            <PageSection title="Recent Jobs" icon={<Activity size={20} />} accent="apps">
-                <AppRecentJobsTable github={app.github} />
             </PageSection>
         </Stack>
     );

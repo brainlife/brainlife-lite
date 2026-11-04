@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import CopyButton from '@/components/CopyButton/CopyButton';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import ProjectOverviewAccordionItemCitationsList from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsList';
@@ -63,18 +63,21 @@ function CitationsResources() {
                     <Avatar
                         variant="rounded"
                         src={resource.avatar || undefined}
-                        sx={{
-                            width: 36,
-                            height: 36,
-                            bgcolor: 'secondary.light',
-                            color: 'section.projects',
-                        }}
+                        sx={[
+                            {
+                                width: 36,
+                                height: 36,
+                                bgcolor: 'secondary.light',
+                                color: 'primary.main',
+                            },
+                            (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                        ]}
                     >
                         <Cloud size={16} />
                     </Avatar>
                 ),
                 desc: resource.citation,
-                copyAction: <CopyButton tooltip="Copy citation" textToCopy={resource.citation || ''} />,
+                copyAction: <CopyButton tooltip="Copy citation" textToCopy={resource.citation || ''} size="small" />,
             }))}
         />
     );
@@ -82,7 +85,7 @@ function CitationsResources() {
 
 function ProjectOverviewAccordionItemCitations() {
     return (
-        <Stack spacing={4}>
+        <Stack spacing={2}>
             <CitationsApps />
             <CitationsResources />
         </Stack>

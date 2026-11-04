@@ -1,8 +1,9 @@
-import Datatype from '@/components/Datatype';
-import DatatypeChip from '@/components/DatatypeChips';
 import { IDataType } from '@/models/App.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Autocomplete, Box, TextField } from '@mui/material';
+import { legacyBrainlifeStringToColor } from '../DatatypeChakra';
+import DatatypeNext, { CHIP_STYLES } from '../DatatypeNext';
+import DatatypeOutlineChip from '../DatatypeOutlineChip';
 
 function DatatypeSelector({
     options,
@@ -10,17 +11,22 @@ function DatatypeSelector({
     isLoading = false,
     onChange,
     label = 'Datatypes',
+    size = 'medium',
+    limitTags,
 }: {
     options: IDataType[];
     value: IDataType[];
     isLoading?: boolean;
     onChange: (datatypes: IDataType[]) => void;
     label?: string;
+    size?: 'small' | 'medium';
+    limitTags?: number;
 }) {
     return (
         <Autocomplete
             multiple
-            size="medium"
+            size={size}
+            limitTags={limitTags}
             loading={isLoading}
             options={options}
             value={value}
@@ -36,21 +42,17 @@ function DatatypeSelector({
                     return searchableText.includes(query);
                 });
             }}
-            renderValue={(selectedDatatypes, getItemProps) =>
+            renderValue={(selectedDatatypes) =>
                 selectedDatatypes.map((option, index) => (
-                    <DatatypeChip
+                    <DatatypeOutlineChip
                         key={option._id}
-                        textContent={formatDatatypeToShortName(option.name || '')}
-                        displayMode="single-line-all"
-                        variant="filled"
-                        datatypeTagStyles={{
-                            fontSize: 10,
-                            height: 16,
-                            padding: 2,
-                            margin: 2,
-                        }}
-                        deleteIconSize={14}
-                        onDelete={() => getItemProps({ index }).onDelete?.({} as React.SyntheticEvent<Element, Event>)}
+                        label={formatDatatypeToShortName(option.name || '')}
+                        title={option.name}
+                        color={legacyBrainlifeStringToColor(option.name || '')}
+                        chipStyle={CHIP_STYLES.md}
+                        onDelete={() =>
+                            onChange(selectedDatatypes.filter((_, selectedIndex) => selectedIndex !== index))
+                        }
                     />
                 ))
             }
@@ -58,10 +60,10 @@ function DatatypeSelector({
                 const { key, ...optionProps } = props;
                 return (
                     <Box key={key} component="li" {...optionProps}>
-                        <Datatype
+                        <DatatypeNext
                             name={option.name || ''}
+                            size="sm"
                             useShortName
-                            displayMode="single-line-all"
                             supportsGroupAnalysis={option.groupAnalysis}
                             supportsValidation={!!option.validator}
                             datatypeTags={[]}

@@ -237,7 +237,7 @@ function JsonTreeNode({ label, value, depth = 0 }: { label?: string; value: Json
         } else if (typeof value === 'number') {
             color = 'warning.dark';
         } else if (typeof value === 'boolean') {
-            color = 'secondary.main';
+            color = 'primary.main';
         } else if (value === null) {
             rendered = 'null';
             color = 'text.secondary';

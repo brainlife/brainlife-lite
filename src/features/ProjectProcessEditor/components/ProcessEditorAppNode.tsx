@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import type { IProcessEditorAppNodeData } from '@/features/ProjectProcessEditor/processEditor.types';
@@ -82,7 +82,7 @@ function ProcessEditorAppNode(props: NodeProps<IProcessEditorAppNodeData>) {
                         boxShadow: selected ? 4 : 0,
                         '&:hover': {
                             borderColor: 'blue.900',
-                            bgcolor: 'grey.50',
+                            bgcolor: 'surfaceMuted',
                         },
                     }}
                 >

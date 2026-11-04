@@ -8,12 +8,7 @@ import {
     Box,
     Button,
     Checkbox,
-    DialogActions,
-    useMediaQuery,
     useTheme,
-    Dialog,
-    DialogContent,
-    DialogTitle,
     FormControlLabel,
     IconButton,
     LinearProgress,
@@ -25,16 +20,16 @@ import {
     Stepper,
     TextField,
     Typography,
-    Tab,
-    Tabs,
     ThemeProvider,
     createTheme,
 } from '@mui/material';
 import { ChevronDown, BookOpen, Upload, X, ArrowRight, Plus, Settings, Clock3 } from 'lucide-react';
+import BaseModal from '@/components/Layout/BaseModal';
+import Tabs from '@/components/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { Batch, engineApi, engineError, filenameIssue, parseFilename, Source, Submission } from './validationEngine';
 
-import SubmissionGuide, { SubmissionInstructions } from './SubmissionGuide';
+import SubmissionGuide, { SubmissionInstructionsModal } from './SubmissionGuide';
 import InputImagesDownload from './InputImagesDownload';
 import EvaluationActivity from './EvaluationActivity';
 import EngineLeaderboard from './EngineLeaderboard';
@@ -89,7 +84,6 @@ export default function ValidationEnginePage() {
             }),
         [appTheme]
     );
-    const fullScreen = useMediaQuery(appTheme.breakpoints.down('sm'));
     const [entries, setEntries] = useState<Entry[]>([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -322,67 +316,60 @@ export default function ValidationEnginePage() {
                 }}
             >
                 <Stack spacing={2}>
-                    <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
-                        justifyContent="space-between"
-                        alignItems={{ xs: 'flex-start', sm: 'center' }}
-                        gap={2}
-                    >
-                        <Stack direction="row" alignItems="center" gap={1.5}>
-                            <Box
-                                sx={{
-                                    display: { xs: 'none', sm: 'grid' },
-                                    placeItems: 'center',
-                                    width: 42,
-                                    height: 42,
-                                    bgcolor: '#10243e',
-                                    color: '#e3edf9',
-                                    borderRadius: 2,
-                                }}
-                            >
-                                <Settings size={22} />
-                            </Box>
-                            <Box>
-                                <Typography
-                                    component="h1"
-                                    variant="h4"
+                    <Paper elevation={0} sx={{ p: { xs: 2, md: 2.5 } }}>
+                        <Stack
+                            direction={{ xs: 'column', sm: 'row' }}
+                            justifyContent="space-between"
+                            alignItems={{ xs: 'flex-start', sm: 'center' }}
+                            gap={2}
+                        >
+                            <Stack direction="row" alignItems="center" gap={1.5}>
+                                <Box
                                     sx={{
-                                        fontSize: { xs: '1.55rem', md: '1.8rem' },
-                                        fontWeight: 700,
-                                        letterSpacing: '-.035em',
+                                        display: { xs: 'none', sm: 'grid' },
+                                        placeItems: 'center',
+                                        width: 42,
+                                        height: 42,
+                                        bgcolor: '#10243e',
+                                        color: '#e3edf9',
+                                        borderRadius: 2,
                                     }}
                                 >
-                                    Validation Engine
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary" mt={0.5}>
-                                    Benchmark axonal segmentation against undisclosed reference masks.
-                                </Typography>
-                            </Box>
+                                    <Settings size={22} />
+                                </Box>
+                                <Box>
+                                    <Typography
+                                        component="h1"
+                                        variant="h4"
+                                        sx={{
+                                            fontSize: { xs: '1.55rem', md: '1.8rem' },
+                                            fontWeight: 700,
+                                            letterSpacing: '-.035em',
+                                        }}
+                                    >
+                                        Validation Engine
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary" mt={0.5}>
+                                        Benchmark axonal segmentation against undisclosed reference masks.
+                                    </Typography>
+                                </Box>
+                            </Stack>
+                            <Button
+                                variant="contained"
+                                disableElevation
+                                startIcon={<Plus size={16} />}
+                                disabled={busy || !!current?.files?.some((row) => row.status === 'awaiting_upload')}
+                                onClick={openSubmission}
+                            >
+                                New submission
+                            </Button>
                         </Stack>
-                        <Button
-                            variant="contained"
-                            disableElevation
-                            startIcon={<Plus size={17} />}
-                            disabled={busy || !!current?.files?.some((row) => row.status === 'awaiting_upload')}
-                            onClick={openSubmission}
-                            sx={{
-                                bgcolor: '#10243e',
-                                color: 'white',
-                                px: 2.25,
-                                py: 1.1,
-                                fontWeight: 600,
-                                flexShrink: 0,
-                                boxShadow: '0 2px 4px #10243e18',
-                                '&:hover': { bgcolor: '#1d3d63' },
-                            }}
-                        >
-                            New submission
-                        </Button>
-                    </Stack>
-                    <Box
+                    </Paper>
+                    <Paper
                         component="section"
+                        elevation={0}
                         aria-label="Axonal segmentation benchmark"
-                        sx={{ pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}
+                        sx={{ p: { xs: 2, md: 2.5 } }}
                     >
                         <Stack
                             direction={{ xs: 'column', sm: 'row' }}
@@ -481,7 +468,7 @@ export default function ValidationEnginePage() {
                                 </Box>
                             ))}
                         </Box>
-                    </Box>
+                    </Paper>
                     {config.isLoading && <LinearProgress />}
                     {(config.error || (!config.isLoading && (!config.data?.ready || config.data.version !== 3))) && (
                         <Alert
@@ -502,40 +489,15 @@ export default function ValidationEnginePage() {
                                 : config.data?.message || 'The updated evaluation service is not ready yet.'}
                         </Alert>
                     )}
-                    <Box>
-                        <Tabs
-                            value={view}
-                            onChange={(_, value) => setView(value)}
-                            aria-label="Validation views"
-                            sx={{
-                                borderBottom: '1px solid',
-                                borderColor: 'divider',
-                                mb: 3,
-                                minHeight: 44,
-                                '& .MuiTab-root': {
-                                    textTransform: 'none',
-                                    minHeight: 44,
-                                    px: { xs: 1, sm: 2 },
-                                    minWidth: 0,
-                                    flex: { xs: 1, sm: '0 1 auto' },
-                                    fontSize: '.85rem',
-                                    fontWeight: 600,
-                                },
-                                '& .MuiTabs-indicator': { height: 2, bgcolor: '#10243e' },
-                            }}
-                        >
-                            <Tab
-                                id="leaderboard-tab"
-                                aria-controls="leaderboard-panel"
-                                value="leaderboard"
-                                label="Leaderboard"
-                            />
-                            <Tab
-                                id="evaluations-tab"
-                                aria-controls="evaluations-panel"
-                                value="evaluations"
-                                label={
+                    <Tabs
+                        tabs={[
+                            { id: 'leaderboard-tab', label: 'Leaderboard', value: 'leaderboard' },
+                            {
+                                id: 'evaluations-tab',
+                                value: 'evaluations',
+                                label: (
                                     <Stack
+                                        component="span"
                                         direction="row"
                                         gap={1}
                                         rowGap={0.5}
@@ -543,7 +505,7 @@ export default function ValidationEnginePage() {
                                         justifyContent="center"
                                         alignItems="center"
                                     >
-                                        Your evaluations{' '}
+                                        Your evaluations
                                         {!batches.isLoading && !batches.isError && activityCounts.active > 0 && (
                                             <Box
                                                 component="span"
@@ -564,595 +526,569 @@ export default function ValidationEnginePage() {
                                             </Box>
                                         )}
                                     </Stack>
-                                }
-                            />
-                        </Tabs>
-                        <Box
-                            role="tabpanel"
-                            id="leaderboard-panel"
-                            aria-labelledby="leaderboard-tab"
-                            hidden={view !== 'leaderboard'}
-                        >
-                            <EngineLeaderboard
-                                isAdmin={isAdmin}
-                                onVisibilityChange={async (id, hidden) => {
-                                    await engineApi.setLeaderboardVisibility(id, hidden);
-                                    await cache.invalidateQueries({ queryKey: ['validation-engine', 'leaderboard'] });
-                                    await cache.resetQueries({ queryKey: ['validation-engine', 'history'] });
-                                    await cache.resetQueries({ queryKey: ['validation-engine', 'distributions'] });
-                                }}
-                                batches={leaderboard.data || []}
-                                loading={leaderboard.isLoading}
-                                onRetry={() => {
-                                    void leaderboard.refetch();
-                                }}
-                                error={leaderboard.error ? engineError(leaderboard.error) : undefined}
-                            />
-                        </Box>
-                        <Box
-                            role="tabpanel"
-                            id="evaluations-panel"
-                            aria-labelledby="evaluations-tab"
-                            hidden={view !== 'evaluations'}
-                        >
-                            <Box sx={{ mb: 3, pb: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
-                                {activityPanel}
-                            </Box>
-                            <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" mb={2}>
-                                <Typography variant="caption" color="text.secondary">
-                                    Your submissions ·{' '}
-                                    {activityScope.period === 'all'
-                                        ? 'Loaded history'
-                                        : `Last ${activityScope.period} days`}{' '}
-                                    · {activityScope.team || 'All your teams'}
-                                    {activityScope.day ? ` · ${activityScope.day} UTC` : ''}
+                                ),
+                            },
+                        ]}
+                        value={view}
+                        onChange={setView}
+                    />
+                    <Paper
+                        elevation={0}
+                        id="leaderboard-panel"
+                        hidden={view !== 'leaderboard'}
+                        sx={{ p: { xs: 2, md: 2.5 } }}
+                    >
+                        <EngineLeaderboard
+                            isAdmin={isAdmin}
+                            onVisibilityChange={async (id, hidden) => {
+                                await engineApi.setLeaderboardVisibility(id, hidden);
+                                await cache.invalidateQueries({ queryKey: ['validation-engine', 'leaderboard'] });
+                                await cache.resetQueries({ queryKey: ['validation-engine', 'history'] });
+                                await cache.resetQueries({ queryKey: ['validation-engine', 'distributions'] });
+                            }}
+                            batches={leaderboard.data || []}
+                            loading={leaderboard.isLoading}
+                            onRetry={() => {
+                                void leaderboard.refetch();
+                            }}
+                            error={leaderboard.error ? engineError(leaderboard.error) : undefined}
+                        />
+                    </Paper>
+                    <Paper elevation={0} hidden={view !== 'evaluations'} sx={{ p: { xs: 2, md: 2.5 } }}>
+                        {activityPanel}
+                    </Paper>
+                    <Paper
+                        elevation={0}
+                        id="evaluations-panel"
+                        hidden={view !== 'evaluations'}
+                        sx={{ p: { xs: 2, md: 2.5 } }}
+                    >
+                        <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" mb={2}>
+                            <Typography variant="caption" color="text.secondary">
+                                Your submissions ·{' '}
+                                {activityScope.period === 'all'
+                                    ? 'Loaded history'
+                                    : `Last ${activityScope.period} days`}{' '}
+                                · {activityScope.team || 'All your teams'}
+                                {activityScope.day ? ` · ${activityScope.day} UTC` : ''}
+                            </Typography>
+                            {activityScope.day && (
+                                <Button
+                                    size="small"
+                                    onClick={() => setActivityScope((scope) => ({ ...scope, day: '' }))}
+                                >
+                                    Clear day filter
+                                </Button>
+                            )}
+                        </Stack>
+                        <EvaluationHistory
+                            filter={statusFilter}
+                            onFilterChange={setStatusFilter}
+                            batches={activityRows(allBatches, activityScope)}
+                            loading={batches.isLoading}
+                            onRetry={() => {
+                                void batches.refetch();
+                            }}
+                            error={batches.error ? engineError(batches.error) : undefined}
+                            uploadErrors={uploadErrors}
+                            onOpen={(id) => {
+                                setViewingId(id);
+                                openModal('evaluation');
+                            }}
+                        />
+                    </Paper>
+                    <BaseModal
+                        open={modalOpen}
+                        onClose={() => setModalOpen(false)}
+                        maxWidth="md"
+                        title={modal === 'submission' ? 'New submission' : viewedBatch?.team || 'Evaluation'}
+                        description={
+                            modal === 'submission'
+                                ? 'Axonal segmentation · NIfTI masks (.nii.gz)'
+                                : viewedBatch?.status === 'complete'
+                                  ? 'Completed evaluation · saved results'
+                                  : 'Live evaluation tracking'
+                        }
+                        body={
+                            <>
+                                {error && (
+                                    <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>
+                                        {error}
+                                    </Alert>
+                                )}
+                                {modal === 'submission' ? (
+                                    <>
+                                        <Stepper
+                                            activeStep={step}
+                                            sx={{
+                                                mt: 1,
+                                                mb: 3,
+                                                pb: 2.5,
+                                                borderBottom: '1px solid',
+                                                borderColor: 'divider',
+                                                '& .MuiStepLabel-label': { fontSize: '0.8rem' },
+                                                '& .MuiStepIcon-root.Mui-active': { color: '#10243e' },
+                                            }}
+                                        >
+                                            <Step>
+                                                <StepButton onClick={() => setStep(0)}>Team</StepButton>
+                                            </Step>
+                                            <Step>
+                                                <StepButton
+                                                    disabled={!team.trim() || !description.trim() || !accessAllowed}
+                                                    onClick={() => setStep(1)}
+                                                >
+                                                    Files
+                                                </StepButton>
+                                            </Step>
+                                            <Step>
+                                                <StepButton disabled={!filesReady} onClick={() => setStep(2)}>
+                                                    Review
+                                                </StepButton>
+                                            </Step>
+                                        </Stepper>
+                                        {step === 0 ? (
+                                            <Stack spacing={2}>
+                                                <Link
+                                                    component="button"
+                                                    type="button"
+                                                    onClick={() => setInstructionsOpen(true)}
+                                                    sx={{ alignSelf: 'flex-start' }}
+                                                >
+                                                    Benchmark images & full instructions
+                                                </Link>
+                                                <TextField
+                                                    label="Team name"
+                                                    autoFocus
+                                                    value={team}
+                                                    disabled={locked}
+                                                    required
+                                                    inputProps={{ maxLength: 80 }}
+                                                    onChange={(event) => setTeam(event.target.value)}
+                                                    helperText="Your team name appears on the leaderboard and your private team project."
+                                                />
+                                                <TextField
+                                                    label="Description"
+                                                    multiline
+                                                    minRows={3}
+                                                    value={description}
+                                                    disabled={locked}
+                                                    required
+                                                    inputProps={{ maxLength: 5000 }}
+                                                    onChange={(event) => setDescription(event.target.value)}
+                                                    placeholder="Describe your method. Include any bioRxiv or DOI links you’d like to share with your submission."
+                                                    helperText="This description will be shared with your submission."
+                                                />
+                                                {teamAccess.error && (
+                                                    <Alert severity="error">{engineError(teamAccess.error)}</Alert>
+                                                )}
+                                                {teamAccess.data?.status === 'required' && (
+                                                    <Alert
+                                                        severity="info"
+                                                        action={
+                                                            <Button
+                                                                onClick={async () => {
+                                                                    try {
+                                                                        await engineApi.requestTeamAccess(team.trim());
+                                                                        await teamAccess.refetch();
+                                                                    } catch (err) {
+                                                                        setError(engineError(err));
+                                                                    }
+                                                                }}
+                                                            >
+                                                                Request access
+                                                            </Button>
+                                                        }
+                                                    >
+                                                        This team already exists. An administrator must approve you
+                                                        before you can submit for it.
+                                                    </Alert>
+                                                )}
+                                                {teamAccess.data?.status === 'pending' && (
+                                                    <Alert severity="info">
+                                                        Your team membership request is waiting for administrator
+                                                        approval. This page will update when it is approved.
+                                                    </Alert>
+                                                )}
+                                                {teamAccess.data?.status === 'rejected' && (
+                                                    <Alert severity="warning">
+                                                        Your membership request was not approved. Contact a Brainlife
+                                                        administrator if this needs to be reviewed.
+                                                    </Alert>
+                                                )}
+                                            </Stack>
+                                        ) : step === 1 ? (
+                                            <Stack spacing={2}>
+                                                <Stack direction="row" spacing={2} alignItems="center">
+                                                    <Typography variant="subtitle2">Predictions for {team}</Typography>
+                                                </Stack>
+                                                {!maskType && (
+                                                    <Alert severity="warning">
+                                                        Mask uploads are not available right now. Please try again
+                                                        later.
+                                                    </Alert>
+                                                )}
+                                                <SubmissionGuide aliases={config.data?.anonymousSubjects || []} />
+                                                {!!config.data?.requiredFiles?.length && (
+                                                    <Accordion
+                                                        disableGutters
+                                                        elevation={0}
+                                                        sx={{
+                                                            border: '1px solid',
+                                                            borderColor: 'divider',
+                                                            borderRadius: 2,
+                                                            '&::before': { display: 'none' },
+                                                        }}
+                                                    >
+                                                        <AccordionSummary expandIcon={<ChevronDown size={16} />}>
+                                                            <Typography variant="body2">
+                                                                Required filenames · {config.data.requiredFiles.length}{' '}
+                                                                images
+                                                            </Typography>
+                                                        </AccordionSummary>
+                                                        <AccordionDetails>
+                                                            <Box
+                                                                component="ul"
+                                                                sx={{
+                                                                    m: 0,
+                                                                    pl: 2,
+                                                                    maxHeight: 160,
+                                                                    overflowY: 'auto',
+                                                                    fontFamily: 'monospace',
+                                                                    fontSize: '.75rem',
+                                                                    overflowWrap: 'anywhere',
+                                                                }}
+                                                            >
+                                                                {config.data.requiredFiles.map((file) => (
+                                                                    <li key={file.path}>{file.path}</li>
+                                                                ))}
+                                                            </Box>
+                                                        </AccordionDetails>
+                                                    </Accordion>
+                                                )}
+
+                                                <Box
+                                                    sx={{
+                                                        border: '1px dashed',
+                                                        borderColor: 'divider',
+                                                        borderRadius: 2,
+                                                        p: 2,
+                                                        textAlign: 'center',
+                                                    }}
+                                                >
+                                                    <Upload size={24} />
+                                                    <Typography sx={{ my: 1 }}>
+                                                        Upload NIfTI masks (.nii.gz) from your computer.
+                                                    </Typography>
+                                                    <Stack direction="row" justifyContent="center" spacing={1}>
+                                                        <Button
+                                                            variant="outlined"
+                                                            disabled={locked || !maskType}
+                                                            onClick={() => fileInput.current?.click()}
+                                                        >
+                                                            Choose file
+                                                        </Button>
+                                                        <Button
+                                                            variant="outlined"
+                                                            disabled={locked || !maskType}
+                                                            onClick={() => folderInput.current?.click()}
+                                                        >
+                                                            Choose folder
+                                                        </Button>
+                                                    </Stack>
+                                                    <input
+                                                        ref={fileInput}
+                                                        type="file"
+                                                        hidden
+                                                        accept=".nii.gz"
+                                                        onChange={(event) => addFiles(event.target.files)}
+                                                    />
+                                                    <input
+                                                        ref={folderInput}
+                                                        type="file"
+                                                        hidden
+                                                        multiple
+                                                        {...{ webkitdirectory: '', directory: '' }}
+                                                        onChange={(event) => addFiles(event.target.files)}
+                                                    />
+                                                </Box>
+                                                {review.error && (
+                                                    <Alert severity="error">{engineError(review.error)}</Alert>
+                                                )}
+                                                {review.isFetching && <LinearProgress />}
+                                                {review.data?.message && (
+                                                    <Alert severity="warning">{review.data.message}</Alert>
+                                                )}
+                                                {!!entries.length && (
+                                                    <Typography fontWeight={700}>
+                                                        Review {entries.length}{' '}
+                                                        {entries.length === 1 ? 'file' : 'files'}
+                                                    </Typography>
+                                                )}
+                                                <Box sx={{ maxHeight: 260, overflowY: 'auto' }}>
+                                                    <Stack spacing={0}>
+                                                        {entries.map((entry) => {
+                                                            const issue = filenameIssue(entry.source.filename);
+                                                            const checked = review.data?.results.find(
+                                                                (result) => result.filename === entry.source.filename
+                                                            );
+                                                            return (
+                                                                <Paper
+                                                                    key={entry.key}
+                                                                    variant="outlined"
+                                                                    sx={{
+                                                                        py: 1.5,
+                                                                        px: 1,
+                                                                        border: 0,
+                                                                        borderBottom: '1px solid',
+                                                                        borderColor: 'divider',
+                                                                        borderRadius: 0,
+                                                                        boxShadow: 'none',
+                                                                    }}
+                                                                >
+                                                                    <Stack spacing={1.5}>
+                                                                        <Stack
+                                                                            direction="row"
+                                                                            justifyContent="space-between"
+                                                                            alignItems="center"
+                                                                        >
+                                                                            <Typography
+                                                                                fontWeight={600}
+                                                                                sx={{
+                                                                                    overflowWrap: 'anywhere',
+                                                                                    minWidth: 0,
+                                                                                }}
+                                                                            >
+                                                                                {entry.source.filename}
+                                                                            </Typography>
+                                                                            <IconButton
+                                                                                disabled={locked}
+                                                                                aria-label={`Remove ${entry.source.filename}`}
+                                                                                onClick={() => {
+                                                                                    setEntries((old) =>
+                                                                                        old.filter(
+                                                                                            (item) =>
+                                                                                                item.key !== entry.key
+                                                                                        )
+                                                                                    );
+                                                                                    setConfirmed(false);
+                                                                                }}
+                                                                            >
+                                                                                <X size={16} />
+                                                                            </IconButton>
+                                                                        </Stack>
+                                                                        {issue && (
+                                                                            <Alert severity="error">{issue}</Alert>
+                                                                        )}
+                                                                        {duplicateNames.has(entry.key) && (
+                                                                            <Alert severity="error">
+                                                                                This filename appears more than once.
+                                                                                Rename or remove the duplicate.
+                                                                            </Alert>
+                                                                        )}
+                                                                        {!issue && checked && !review.isFetching && (
+                                                                            <Typography
+                                                                                variant="caption"
+                                                                                color={
+                                                                                    checked.valid
+                                                                                        ? 'success.main'
+                                                                                        : 'error.main'
+                                                                                }
+                                                                            >
+                                                                                {checked.valid
+                                                                                    ? `sub-${alias(entry)} · Filename checked`
+                                                                                    : checked.message}
+                                                                            </Typography>
+                                                                        )}
+                                                                    </Stack>
+                                                                </Paper>
+                                                            );
+                                                        })}
+                                                    </Stack>
+                                                </Box>
+                                                {duplicateComparisons && (
+                                                    <Alert severity="error">
+                                                        Two files describe the same anonymous subject and comparison.
+                                                        Keep one prediction per comparison in this batch.
+                                                    </Alert>
+                                                )}
+                                            </Stack>
+                                        ) : (
+                                            <Stack spacing={2}>
+                                                <Box sx={{ p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
+                                                    <Typography variant="overline" color="text.secondary">
+                                                        Ready to evaluate
+                                                    </Typography>
+                                                    <Typography
+                                                        variant="h6"
+                                                        fontWeight={700}
+                                                        sx={{ overflowWrap: 'anywhere' }}
+                                                    >
+                                                        {team}
+                                                    </Typography>
+                                                    <Typography
+                                                        variant="body2"
+                                                        color="text.secondary"
+                                                        sx={{
+                                                            my: 1,
+                                                            maxHeight: 120,
+                                                            overflowY: 'auto',
+                                                            overflowWrap: 'anywhere',
+                                                        }}
+                                                    >
+                                                        {description}
+                                                    </Typography>
+                                                    <Typography variant="body2" fontWeight={600}>
+                                                        {entries.length} predictions ·{' '}
+                                                        {new Set(entries.map((entry) => alias(entry))).size} subjects
+                                                    </Typography>
+                                                </Box>
+                                                <Typography variant="body2" color="text.secondary">
+                                                    We’ll check your files, run the evaluation, and combine the scores.
+                                                    You can follow every stage here, or reopen it from Your evaluations.
+                                                </Typography>
+                                                <FormControlLabel
+                                                    control={
+                                                        <Checkbox
+                                                            checked={confirmed}
+                                                            disabled={locked || !entries.length}
+                                                            onChange={(event) => setConfirmed(event.target.checked)}
+                                                        />
+                                                    }
+                                                    label="I used the assigned anonymous subject labels and kept the original image size, spacing, and alignment. I understand my description and summary scores will be shared on the leaderboard."
+                                                />
+                                                <Typography variant="body2" color="text.secondary">
+                                                    We’ll save your uploads and result files in a private team project
+                                                    where you’re an administrator. Reference masks and evaluation
+                                                    processing stay in a separate restricted project.
+                                                </Typography>
+                                            </Stack>
+                                        )}
+                                    </>
+                                ) : (
+                                    <EvaluationActivity
+                                        key={viewingId}
+                                        batches={viewedBatch ? [viewedBatch] : []}
+                                        preferredId={viewingId}
+                                        loading={batches.isLoading}
+                                        error={batches.error ? engineError(batches.error) : undefined}
+                                        busy={busy}
+                                        progress={progress}
+                                        uploadErrors={uploadErrors}
+                                        resume={(row) =>
+                                            row.status === 'awaiting_upload' &&
+                                            !busy &&
+                                            (!attempts.current.has(row.id) || uploadErrors[row.id]) && (
+                                                <Button component="label" size="small">
+                                                    Resume upload
+                                                    <input
+                                                        hidden
+                                                        type="file"
+                                                        multiple
+                                                        accept=".nii.gz,.json"
+                                                        onChange={async (event) => {
+                                                            const files = Array.from(event.target.files || []);
+                                                            const file = files.find(
+                                                                (file) => file.name === row.filename.split('/').pop()
+                                                            );
+                                                            const label = files.find(
+                                                                (file) => file.name === 'label.json'
+                                                            );
+                                                            if (
+                                                                (row.provider === 'local' && !file) ||
+                                                                (row.labelRequired && !label)
+                                                            ) {
+                                                                setUploadErrors((old) => ({
+                                                                    ...old,
+                                                                    [row.id]:
+                                                                        'Choose the original image and its label.json if required.',
+                                                                }));
+                                                                return;
+                                                            }
+                                                            attempts.current.add(row.id);
+                                                            setBusy(true);
+                                                            try {
+                                                                await upload(row, file, label);
+                                                            } finally {
+                                                                setBusy(false);
+                                                            }
+                                                        }}
+                                                    />
+                                                </Button>
+                                            )
+                                        }
+                                    />
+                                )}
+                            </>
+                        }
+                        actions={
+                            <Stack
+                                direction="row"
+                                spacing={1.5}
+                                alignItems="center"
+                                justifyContent="space-between"
+                                flexWrap="wrap"
+                                sx={{ width: '100%' }}
+                            >
+                                <Typography variant="caption" color="text.secondary" sx={{ flex: '1 1 180px' }}>
+                                    {busy
+                                        ? 'Keep this browser tab open while your files upload.'
+                                        : modal === 'submission'
+                                          ? 'Your draft stays here while this page is open.'
+                                          : viewedBatch?.files?.some((file) => file.status === 'awaiting_upload')
+                                            ? 'Open View files to finish any pending uploads.'
+                                            : viewedBatch?.status === 'complete'
+                                              ? 'Your results are saved in your evaluation history.'
+                                              : 'You can close this window and check back for updates.'}
                                 </Typography>
-                                {activityScope.day && (
+                                {modal === 'submission' ? (
+                                    <Stack direction="row" spacing={1} sx={{ flexShrink: 0, ml: 'auto' }}>
+                                        {step > 0 && (
+                                            <Button disabled={locked} onClick={() => setStep(step - 1)}>
+                                                {step === 2 ? 'Back to files' : 'Back'}
+                                            </Button>
+                                        )}
+                                        <Button
+                                            variant="contained"
+                                            endIcon={step === 1 ? <ArrowRight size={16} /> : undefined}
+                                            disabled={
+                                                locked ||
+                                                (step === 0
+                                                    ? !team.trim() || !description.trim() || !accessAllowed
+                                                    : step === 1
+                                                      ? !filesReady
+                                                      : !ready)
+                                            }
+                                            onClick={() => (step < 2 ? setStep(step + 1) : void start())}
+                                        >
+                                            {busy
+                                                ? 'Working…'
+                                                : step === 0
+                                                  ? 'Continue'
+                                                  : step === 1
+                                                    ? 'Review submission'
+                                                    : 'Start validation'}
+                                        </Button>
+                                    </Stack>
+                                ) : (
                                     <Button
-                                        size="small"
-                                        onClick={() => setActivityScope((scope) => ({ ...scope, day: '' }))}
+                                        onClick={() => {
+                                            setModalOpen(false);
+                                            setView('leaderboard');
+                                        }}
+                                        sx={{ flexShrink: 0 }}
                                     >
-                                        Clear day filter
+                                        Back to leaderboard
                                     </Button>
                                 )}
                             </Stack>
-                            <EvaluationHistory
-                                filter={statusFilter}
-                                onFilterChange={setStatusFilter}
-                                batches={activityRows(allBatches, activityScope)}
-                                loading={batches.isLoading}
-                                onRetry={() => {
-                                    void batches.refetch();
-                                }}
-                                error={batches.error ? engineError(batches.error) : undefined}
-                                uploadErrors={uploadErrors}
-                                onOpen={(id) => {
-                                    setViewingId(id);
-                                    openModal('evaluation');
-                                }}
-                            />
-                        </Box>
-                    </Box>
-                    <Dialog
-                        open={modalOpen}
-                        onClose={() => setModalOpen(false)}
-                        fullWidth
-                        maxWidth="md"
-                        fullScreen={fullScreen}
-                        aria-labelledby="engine-submission-title"
-                        PaperProps={{
-                            sx: {
-                                borderRadius: { xs: 0, sm: 2 },
-                                '& .MuiButton-root': { textTransform: 'none' },
-                                '& .MuiDialogContent-root': { px: { xs: 2, sm: 3 } },
-                            },
-                        }}
-                    >
-                        <DialogTitle component="div">
-                            <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2}>
-                                <Box minWidth={0}>
-                                    <Typography id="engine-submission-title" variant="h6" fontWeight={700}>
-                                        {modal === 'submission' ? 'New submission' : viewedBatch?.team || 'Evaluation'}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {modal === 'submission'
-                                            ? 'Axonal segmentation · NIfTI masks (.nii.gz)'
-                                            : viewedBatch?.status === 'complete'
-                                              ? 'Completed evaluation · saved results'
-                                              : 'Live evaluation tracking'}
-                                    </Typography>
-                                </Box>
-                                <IconButton aria-label="Close submission" onClick={() => setModalOpen(false)}>
-                                    <X />
-                                </IconButton>
-                            </Stack>
-                        </DialogTitle>
-                        <DialogContent dividers>
-                            {error && (
-                                <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>
-                                    {error}
-                                </Alert>
-                            )}
-                            {modal === 'submission' ? (
-                                <>
-                                    <Stepper
-                                        activeStep={step}
-                                        sx={{
-                                            mt: 1,
-                                            mb: 3,
-                                            pb: 2.5,
-                                            borderBottom: '1px solid',
-                                            borderColor: 'divider',
-                                            '& .MuiStepLabel-label': { fontSize: '0.8rem' },
-                                            '& .MuiStepIcon-root.Mui-active': { color: '#10243e' },
-                                        }}
-                                    >
-                                        <Step>
-                                            <StepButton onClick={() => setStep(0)}>Team</StepButton>
-                                        </Step>
-                                        <Step>
-                                            <StepButton
-                                                disabled={!team.trim() || !description.trim() || !accessAllowed}
-                                                onClick={() => setStep(1)}
-                                            >
-                                                Files
-                                            </StepButton>
-                                        </Step>
-                                        <Step>
-                                            <StepButton disabled={!filesReady} onClick={() => setStep(2)}>
-                                                Review
-                                            </StepButton>
-                                        </Step>
-                                    </Stepper>
-                                    {step === 0 ? (
-                                        <Stack spacing={2}>
-                                            <Link
-                                                component="button"
-                                                type="button"
-                                                onClick={() => setInstructionsOpen(true)}
-                                                sx={{ alignSelf: 'flex-start' }}
-                                            >
-                                                Benchmark images & full instructions
-                                            </Link>
-                                            <TextField
-                                                label="Team name"
-                                                autoFocus
-                                                value={team}
-                                                disabled={locked}
-                                                required
-                                                inputProps={{ maxLength: 80 }}
-                                                onChange={(event) => setTeam(event.target.value)}
-                                                helperText="Your team name appears on the leaderboard and your private team project."
-                                            />
-                                            <TextField
-                                                label="Description"
-                                                multiline
-                                                minRows={3}
-                                                value={description}
-                                                disabled={locked}
-                                                required
-                                                inputProps={{ maxLength: 5000 }}
-                                                onChange={(event) => setDescription(event.target.value)}
-                                                placeholder="Describe your method. Include any bioRxiv or DOI links you’d like to share with your submission."
-                                                helperText="This description will be shared with your submission."
-                                            />
-                                            {teamAccess.error && (
-                                                <Alert severity="error">{engineError(teamAccess.error)}</Alert>
-                                            )}
-                                            {teamAccess.data?.status === 'required' && (
-                                                <Alert
-                                                    severity="info"
-                                                    action={
-                                                        <Button
-                                                            onClick={async () => {
-                                                                try {
-                                                                    await engineApi.requestTeamAccess(team.trim());
-                                                                    await teamAccess.refetch();
-                                                                } catch (err) {
-                                                                    setError(engineError(err));
-                                                                }
-                                                            }}
-                                                        >
-                                                            Request access
-                                                        </Button>
-                                                    }
-                                                >
-                                                    This team already exists. An administrator must approve you before
-                                                    you can submit for it.
-                                                </Alert>
-                                            )}
-                                            {teamAccess.data?.status === 'pending' && (
-                                                <Alert severity="info">
-                                                    Your team membership request is waiting for administrator approval.
-                                                    This page will update when it is approved.
-                                                </Alert>
-                                            )}
-                                            {teamAccess.data?.status === 'rejected' && (
-                                                <Alert severity="warning">
-                                                    Your membership request was not approved. Contact a Brainlife
-                                                    administrator if this needs to be reviewed.
-                                                </Alert>
-                                            )}
-                                        </Stack>
-                                    ) : step === 1 ? (
-                                        <Stack spacing={2}>
-                                            <Stack direction="row" spacing={2} alignItems="center">
-                                                <Typography variant="subtitle2">Predictions for {team}</Typography>
-                                            </Stack>
-                                            {!maskType && (
-                                                <Alert severity="warning">
-                                                    Mask uploads are not available right now. Please try again later.
-                                                </Alert>
-                                            )}
-                                            <SubmissionGuide aliases={config.data?.anonymousSubjects || []} />
-                                            {!!config.data?.requiredFiles?.length && (
-                                                <Accordion
-                                                    disableGutters
-                                                    elevation={0}
-                                                    sx={{
-                                                        border: '1px solid',
-                                                        borderColor: 'divider',
-                                                        borderRadius: 2,
-                                                        '&::before': { display: 'none' },
-                                                    }}
-                                                >
-                                                    <AccordionSummary expandIcon={<ChevronDown size={16} />}>
-                                                        <Typography variant="body2">
-                                                            Required filenames · {config.data.requiredFiles.length}{' '}
-                                                            images
-                                                        </Typography>
-                                                    </AccordionSummary>
-                                                    <AccordionDetails>
-                                                        <Box
-                                                            component="ul"
-                                                            sx={{
-                                                                m: 0,
-                                                                pl: 2,
-                                                                maxHeight: 160,
-                                                                overflowY: 'auto',
-                                                                fontFamily: 'monospace',
-                                                                fontSize: '.75rem',
-                                                                overflowWrap: 'anywhere',
-                                                            }}
-                                                        >
-                                                            {config.data.requiredFiles.map((file) => (
-                                                                <li key={file.path}>{file.path}</li>
-                                                            ))}
-                                                        </Box>
-                                                    </AccordionDetails>
-                                                </Accordion>
-                                            )}
-
-                                            <Box
-                                                sx={{
-                                                    border: '1px dashed',
-                                                    borderColor: 'divider',
-                                                    borderRadius: 2,
-                                                    p: 2,
-                                                    textAlign: 'center',
-                                                }}
-                                            >
-                                                <Upload size={24} />
-                                                <Typography sx={{ my: 1 }}>
-                                                    Upload NIfTI masks (.nii.gz) from your computer.
-                                                </Typography>
-                                                <Stack direction="row" justifyContent="center" spacing={1}>
-                                                    <Button
-                                                        variant="outlined"
-                                                        disabled={locked || !maskType}
-                                                        onClick={() => fileInput.current?.click()}
-                                                    >
-                                                        Choose file
-                                                    </Button>
-                                                    <Button
-                                                        variant="outlined"
-                                                        disabled={locked || !maskType}
-                                                        onClick={() => folderInput.current?.click()}
-                                                    >
-                                                        Choose folder
-                                                    </Button>
-                                                </Stack>
-                                                <input
-                                                    ref={fileInput}
-                                                    type="file"
-                                                    hidden
-                                                    accept=".nii.gz"
-                                                    onChange={(event) => addFiles(event.target.files)}
-                                                />
-                                                <input
-                                                    ref={folderInput}
-                                                    type="file"
-                                                    hidden
-                                                    multiple
-                                                    {...{ webkitdirectory: '', directory: '' }}
-                                                    onChange={(event) => addFiles(event.target.files)}
-                                                />
-                                            </Box>
-                                            {review.error && (
-                                                <Alert severity="error">{engineError(review.error)}</Alert>
-                                            )}
-                                            {review.isFetching && <LinearProgress />}
-                                            {review.data?.message && (
-                                                <Alert severity="warning">{review.data.message}</Alert>
-                                            )}
-                                            {!!entries.length && (
-                                                <Typography fontWeight={700}>
-                                                    Review {entries.length} {entries.length === 1 ? 'file' : 'files'}
-                                                </Typography>
-                                            )}
-                                            <Box sx={{ maxHeight: 260, overflowY: 'auto' }}>
-                                                <Stack spacing={0}>
-                                                    {entries.map((entry) => {
-                                                        const issue = filenameIssue(entry.source.filename);
-                                                        const checked = review.data?.results.find(
-                                                            (result) => result.filename === entry.source.filename
-                                                        );
-                                                        return (
-                                                            <Paper
-                                                                key={entry.key}
-                                                                variant="outlined"
-                                                                sx={{
-                                                                    py: 1.5,
-                                                                    px: 1,
-                                                                    border: 0,
-                                                                    borderBottom: '1px solid',
-                                                                    borderColor: 'divider',
-                                                                    borderRadius: 0,
-                                                                    boxShadow: 'none',
-                                                                }}
-                                                            >
-                                                                <Stack spacing={1.5}>
-                                                                    <Stack
-                                                                        direction="row"
-                                                                        justifyContent="space-between"
-                                                                        alignItems="center"
-                                                                    >
-                                                                        <Typography
-                                                                            fontWeight={600}
-                                                                            sx={{
-                                                                                overflowWrap: 'anywhere',
-                                                                                minWidth: 0,
-                                                                            }}
-                                                                        >
-                                                                            {entry.source.filename}
-                                                                        </Typography>
-                                                                        <IconButton
-                                                                            disabled={locked}
-                                                                            aria-label={`Remove ${entry.source.filename}`}
-                                                                            onClick={() => {
-                                                                                setEntries((old) =>
-                                                                                    old.filter(
-                                                                                        (item) => item.key !== entry.key
-                                                                                    )
-                                                                                );
-                                                                                setConfirmed(false);
-                                                                            }}
-                                                                        >
-                                                                            <X size={16} />
-                                                                        </IconButton>
-                                                                    </Stack>
-                                                                    {issue && <Alert severity="error">{issue}</Alert>}
-                                                                    {duplicateNames.has(entry.key) && (
-                                                                        <Alert severity="error">
-                                                                            This filename appears more than once. Rename
-                                                                            or remove the duplicate.
-                                                                        </Alert>
-                                                                    )}
-                                                                    {!issue && checked && !review.isFetching && (
-                                                                        <Typography
-                                                                            variant="caption"
-                                                                            color={
-                                                                                checked.valid
-                                                                                    ? 'success.main'
-                                                                                    : 'error.main'
-                                                                            }
-                                                                        >
-                                                                            {checked.valid
-                                                                                ? `sub-${alias(entry)} · Filename checked`
-                                                                                : checked.message}
-                                                                        </Typography>
-                                                                    )}
-                                                                </Stack>
-                                                            </Paper>
-                                                        );
-                                                    })}
-                                                </Stack>
-                                            </Box>
-                                            {duplicateComparisons && (
-                                                <Alert severity="error">
-                                                    Two files describe the same anonymous subject and comparison. Keep
-                                                    one prediction per comparison in this batch.
-                                                </Alert>
-                                            )}
-                                        </Stack>
-                                    ) : (
-                                        <Stack spacing={2}>
-                                            <Box sx={{ p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
-                                                <Typography variant="overline" color="text.secondary">
-                                                    Ready to evaluate
-                                                </Typography>
-                                                <Typography
-                                                    variant="h6"
-                                                    fontWeight={700}
-                                                    sx={{ overflowWrap: 'anywhere' }}
-                                                >
-                                                    {team}
-                                                </Typography>
-                                                <Typography
-                                                    variant="body2"
-                                                    color="text.secondary"
-                                                    sx={{
-                                                        my: 1,
-                                                        maxHeight: 120,
-                                                        overflowY: 'auto',
-                                                        overflowWrap: 'anywhere',
-                                                    }}
-                                                >
-                                                    {description}
-                                                </Typography>
-                                                <Typography variant="body2" fontWeight={600}>
-                                                    {entries.length} predictions ·{' '}
-                                                    {new Set(entries.map((entry) => alias(entry))).size} subjects
-                                                </Typography>
-                                            </Box>
-                                            <Typography variant="body2" color="text.secondary">
-                                                We’ll check your files, run the evaluation, and combine the scores. You
-                                                can follow every stage here, or reopen it from Your evaluations.
-                                            </Typography>
-                                            <FormControlLabel
-                                                control={
-                                                    <Checkbox
-                                                        checked={confirmed}
-                                                        disabled={locked || !entries.length}
-                                                        onChange={(event) => setConfirmed(event.target.checked)}
-                                                    />
-                                                }
-                                                label="I used the assigned anonymous subject labels and kept the original image size, spacing, and alignment. I understand my description and summary scores will be shared on the leaderboard."
-                                            />
-                                            <Typography variant="body2" color="text.secondary">
-                                                We’ll save your uploads and result files in a private team project where
-                                                you’re an administrator. Reference masks and evaluation processing stay
-                                                in a separate restricted project.
-                                            </Typography>
-                                        </Stack>
-                                    )}
-                                </>
-                            ) : (
-                                <EvaluationActivity
-                                    key={viewingId}
-                                    batches={viewedBatch ? [viewedBatch] : []}
-                                    preferredId={viewingId}
-                                    loading={batches.isLoading}
-                                    error={batches.error ? engineError(batches.error) : undefined}
-                                    busy={busy}
-                                    progress={progress}
-                                    uploadErrors={uploadErrors}
-                                    resume={(row) =>
-                                        row.status === 'awaiting_upload' &&
-                                        !busy &&
-                                        (!attempts.current.has(row.id) || uploadErrors[row.id]) && (
-                                            <Button component="label" size="small">
-                                                Resume upload
-                                                <input
-                                                    hidden
-                                                    type="file"
-                                                    multiple
-                                                    accept=".nii.gz,.json"
-                                                    onChange={async (event) => {
-                                                        const files = Array.from(event.target.files || []);
-                                                        const file = files.find(
-                                                            (file) => file.name === row.filename.split('/').pop()
-                                                        );
-                                                        const label = files.find((file) => file.name === 'label.json');
-                                                        if (
-                                                            (row.provider === 'local' && !file) ||
-                                                            (row.labelRequired && !label)
-                                                        ) {
-                                                            setUploadErrors((old) => ({
-                                                                ...old,
-                                                                [row.id]:
-                                                                    'Choose the original image and its label.json if required.',
-                                                            }));
-                                                            return;
-                                                        }
-                                                        attempts.current.add(row.id);
-                                                        setBusy(true);
-                                                        try {
-                                                            await upload(row, file, label);
-                                                        } finally {
-                                                            setBusy(false);
-                                                        }
-                                                    }}
-                                                />
-                                            </Button>
-                                        )
-                                    }
-                                />
-                            )}
-                        </DialogContent>
-                        <DialogActions
-                            sx={{ px: 3, py: 1.5, gap: 1.5, justifyContent: 'space-between', flexWrap: 'wrap' }}
-                        >
-                            <Typography variant="caption" color="text.secondary" sx={{ flex: '1 1 180px' }}>
-                                {busy
-                                    ? 'Keep this browser tab open while your files upload.'
-                                    : modal === 'submission'
-                                      ? 'Your draft stays here while this page is open.'
-                                      : viewedBatch?.files?.some((file) => file.status === 'awaiting_upload')
-                                        ? 'Open View files to finish any pending uploads.'
-                                        : viewedBatch?.status === 'complete'
-                                          ? 'Your results are saved in your evaluation history.'
-                                          : 'You can close this window and check back for updates.'}
-                            </Typography>
-                            {modal === 'submission' ? (
-                                <Stack direction="row" spacing={1} sx={{ flexShrink: 0, ml: 'auto' }}>
-                                    {step > 0 && (
-                                        <Button disabled={locked} onClick={() => setStep(step - 1)}>
-                                            {step === 2 ? 'Back to files' : 'Back'}
-                                        </Button>
-                                    )}
-                                    <Button
-                                        variant="contained"
-                                        endIcon={step === 1 ? <ArrowRight size={16} /> : undefined}
-                                        disabled={
-                                            locked ||
-                                            (step === 0
-                                                ? !team.trim() || !description.trim() || !accessAllowed
-                                                : step === 1
-                                                  ? !filesReady
-                                                  : !ready)
-                                        }
-                                        onClick={() => (step < 2 ? setStep(step + 1) : void start())}
-                                    >
-                                        {busy
-                                            ? 'Working…'
-                                            : step === 0
-                                              ? 'Continue'
-                                              : step === 1
-                                                ? 'Review submission'
-                                                : 'Start validation'}
-                                    </Button>
-                                </Stack>
-                            ) : (
-                                <Button
-                                    onClick={() => {
-                                        setModalOpen(false);
-                                        setView('leaderboard');
-                                    }}
-                                    sx={{ flexShrink: 0 }}
-                                >
-                                    Back to leaderboard
-                                </Button>
-                            )}
-                        </DialogActions>
-                    </Dialog>
-                    <Dialog
+                        }
+                    />
+                    <SubmissionInstructionsModal
                         open={instructionsOpen}
                         onClose={() => setInstructionsOpen(false)}
-                        fullWidth
-                        maxWidth="md"
-                        aria-labelledby="submission-instructions-title"
-                    >
-                        <DialogTitle component="div">
-                            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
-                                <Typography id="submission-instructions-title" variant="h6">
-                                    Full submission instructions
-                                </Typography>
-                                <IconButton
-                                    aria-label="Close submission instructions"
-                                    onClick={() => setInstructionsOpen(false)}
-                                >
-                                    <X />
-                                </IconButton>
-                            </Stack>
-                        </DialogTitle>
-                        <DialogContent dividers>
-                            <InputImagesDownload />
-                            <Box sx={{ mt: 3 }}>
-                                <SubmissionInstructions aliases={config.data?.anonymousSubjects || []} />
-                            </Box>
-                        </DialogContent>
-                    </Dialog>
+                        aliases={config.data?.anonymousSubjects || []}
+                    />
                 </Stack>
             </Box>
         </ThemeProvider>

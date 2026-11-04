@@ -129,13 +129,7 @@ export default function PipelineDiagram() {
     }, []);
 
     return (
-        <Box
-            width="100%"
-            maxWidth="760px"
-            mx="auto"
-            borderRadius="16px"
-            overflow="hidden"
-        >
+        <Box width="100%" maxWidth="760px" mx="auto" borderRadius="16px" overflow="hidden">
             <svg viewBox="0 0 800 930" width="100%" height="auto" preserveAspectRatio="xMidYMid meet">
                 <defs>
                     <filter id="sourceGlow" x="-50%" y="-50%" width="200%" height="200%">
@@ -290,32 +284,15 @@ export default function PipelineDiagram() {
                                         flexShrink={0}
                                         mr="14px"
                                     >
-                                        <Image
-                                            src={logo}
-                                            w="22px"
-                                            h="22px"
-                                            alt="Logo"
-                                        />
+                                        <Image src={logo} w="22px" h="22px" alt="Logo" />
                                     </Flex>
 
                                     {/* Text content */}
                                     <Box flex={1}>
-                                        <Text
-                                            color="#ffffff"
-                                            fontSize="15px"
-                                            fontWeight="700"
-                                            fontFamily="'Inter', sans-serif"
-                                            lineHeight="1.25"
-                                        >
+                                        <Text color="#ffffff" fontSize="15px" fontWeight="700" lineHeight="1.25">
                                             Publishable Brain Insights
                                         </Text>
-                                        <Text
-                                            color="#94a3b8"
-                                            fontSize="12px"
-                                            fontWeight="500"
-                                            fontFamily="'Inter', sans-serif"
-                                            mt="2px"
-                                        >
+                                        <Text color="#94a3b8" fontSize="12px" fontWeight="500" mt="2px">
                                             Share. Cite. Reproduce.
                                         </Text>
                                     </Box>
@@ -345,7 +322,6 @@ export default function PipelineDiagram() {
                                     letterSpacing="0.15em"
                                     fill="#e2e8f0"
                                     opacity="0.9"
-                                    fontFamily="Inter, sans-serif"
                                 >
                                     {node.label}
                                 </text>
@@ -387,29 +363,93 @@ export default function PipelineDiagram() {
                                     <svg viewBox="-8 -8 16 16" width="20px" height="20px" style={{ display: 'block' }}>
                                         {node.id === 'preproc' && (
                                             <g transform="scale(1.2)">
-                                                <ellipse cx="0" cy="-3.5" rx="5.5" ry="2" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <path d="M -5.5 -3.5 V 4.5 A 5.5 2 0 0 0 5.5 4.5 V -3.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <path d="M -5.5 0.5 A 5.5 2 0 0 0 5.5 0.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <ellipse
+                                                    cx="0"
+                                                    cy="-3.5"
+                                                    rx="5.5"
+                                                    ry="2"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <path
+                                                    d="M -5.5 -3.5 V 4.5 A 5.5 2 0 0 0 5.5 4.5 V -3.5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <path
+                                                    d="M -5.5 0.5 A 5.5 2 0 0 0 5.5 0.5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
                                             </g>
                                         )}
                                         {node.id === 'seg' && (
                                             <g transform="scale(1.2)">
-                                                <path d="M 0,-6 A 4.5,4.5 0 0,0 -4.5,-1.5 A 3,3 0 0,0 -5.5,1.5 A 4,4 0 0,0 0,5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <path d="M 0,-6 A 4.5,4.5 0 0,1 4.5,-1.5 A 3,3 0 0,1 5.5,1.5 A 4,4 0 0,1 0,5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <path d="M 0,-6 V 5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <path
+                                                    d="M 0,-6 A 4.5,4.5 0 0,0 -4.5,-1.5 A 3,3 0 0,0 -5.5,1.5 A 4,4 0 0,0 0,5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <path
+                                                    d="M 0,-6 A 4.5,4.5 0 0,1 4.5,-1.5 A 3,3 0 0,1 5.5,1.5 A 4,4 0 0,1 0,5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <path
+                                                    d="M 0,-6 V 5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
                                             </g>
                                         )}
                                         {node.id === 'tract' && (
                                             <g transform="scale(1.2)">
-                                                <circle cx="-2" cy="-2.5" r="2.2" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <path d="M -6.5,4.5 A 4.5,4.5 0 0,1 2.5,4.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <circle cx="3" cy="-1" r="1.8" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <path d="M 0.5,4.5 A 3,3 0 0,1 5.5,4.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <circle
+                                                    cx="-2"
+                                                    cy="-2.5"
+                                                    r="2.2"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <path
+                                                    d="M -6.5,4.5 A 4.5,4.5 0 0,1 2.5,4.5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <circle
+                                                    cx="3"
+                                                    cy="-1"
+                                                    r="1.8"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <path
+                                                    d="M 0.5,4.5 A 3,3 0 0,1 5.5,4.5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
                                             </g>
                                         )}
                                         {node.id === 'fmri' && (
                                             <g transform="scale(1.2)">
-                                                <path d="M -6.5,0 H -4.5 L -2.5,-4 L -0.5,4.5 L 1.5,-4.5 L 3.5,4 L 5.5,0 H 6.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                                                <path
+                                                    d="M -6.5,0 H -4.5 L -2.5,-4 L -0.5,4.5 L 1.5,-4.5 L 3.5,4 L 5.5,0 H 6.5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                />
                                             </g>
                                         )}
                                         {node.id === 'conn' && (
@@ -417,15 +457,49 @@ export default function PipelineDiagram() {
                                                 <circle cx="-3.5" cy="-3.5" r="1.5" fill="rgba(255,255,255,0.9)" />
                                                 <circle cx="3.5" cy="-3.5" r="1.5" fill="rgba(255,255,255,0.9)" />
                                                 <circle cx="0" cy="3.5" r="1.5" fill="rgba(255,255,255,0.9)" />
-                                                <line x1="-3.5" y1="-3.5" x2="0" y2="3.5" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <line x1="3.5" y1="-3.5" x2="0" y2="3.5" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
-                                                <line x1="-3.5" y1="-3.5" x2="3.5" y2="-3.5" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <line
+                                                    x1="-3.5"
+                                                    y1="-3.5"
+                                                    x2="0"
+                                                    y2="3.5"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <line
+                                                    x1="3.5"
+                                                    y1="-3.5"
+                                                    x2="0"
+                                                    y2="3.5"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
+                                                <line
+                                                    x1="-3.5"
+                                                    y1="-3.5"
+                                                    x2="3.5"
+                                                    y2="-3.5"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                />
                                             </g>
                                         )}
                                         {node.id === 'viz' && (
                                             <g transform="scale(1.2)">
-                                                <path d="M -5.5,-5 V 5.5 H 5.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" />
-                                                <path d="M -3,2 L -0.5,-1.5 L 2.5,-4 L 5,-1" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                                                <path
+                                                    d="M -5.5,-5 V 5.5 H 5.5"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                    strokeLinecap="round"
+                                                />
+                                                <path
+                                                    d="M -3,2 L -0.5,-1.5 L 2.5,-4 L 5,-1"
+                                                    fill="none"
+                                                    stroke="rgba(255,255,255,0.9)"
+                                                    strokeWidth="1.2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                />
                                                 <circle cx="-3" cy="2" r="1" fill="rgba(255,255,255,0.9)" />
                                                 <circle cx="-0.5" cy="-1.5" r="1" fill="rgba(255,255,255,0.9)" />
                                                 <circle cx="2.5" cy="-4" r="1" fill="rgba(255,255,255,0.9)" />
@@ -435,14 +509,7 @@ export default function PipelineDiagram() {
                                 </Flex>
 
                                 {/* label */}
-                                <Text
-                                    color="#f8fafc"
-                                    fontSize="15px"
-                                    fontWeight="600"
-                                    fontFamily="'Inter', sans-serif"
-                                    letterSpacing="0.02em"
-                                    flex={1}
-                                >
+                                <Text color="#f8fafc" fontSize="15px" fontWeight="600" letterSpacing="0.02em" flex={1}>
                                     {node.label}
                                 </Text>
 

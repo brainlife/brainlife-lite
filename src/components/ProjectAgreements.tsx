@@ -180,12 +180,11 @@ function ProjectAgreements({
                                     {currentIndex + 1} of {agreements.length}
                                 </Typography>
                                 <Box sx={{ display: 'flex', gap: 1 }}>
-                                    <Button size="small" disableElevation onClick={handleBack}>
+                                    <Button size="small" onClick={handleBack}>
                                         {isFirstAgreement ? 'Cancel' : 'Back'}
                                     </Button>
                                     <Button
                                         size="small"
-                                        disableElevation
                                         disabled={isLastAgreement}
                                         variant="contained"
                                         onClick={moveToNextAgreement}

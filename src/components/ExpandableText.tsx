@@ -1,98 +1,133 @@
-import { Box, Link, Typography, TypographyOwnProps } from '@mui/material';
-import { PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { Link, Typography, TypographyOwnProps } from '@mui/material';
+import { MouseEvent, PropsWithChildren, useLayoutEffect, useRef, useState } from 'react';
 
-/**
- * For future reference, this is very finnicky. It will not necessarily sense that the show more button is
- * needed. To force it to reevaluate, you need to trigger a rerender which may hurt performance.
- */
+const toggleLinkSx = {
+    cursor: 'pointer',
+    p: 0,
+    border: 0,
+    bgcolor: 'transparent',
+    font: 'inherit',
+    lineHeight: 'inherit',
+    verticalAlign: 'baseline',
+    whiteSpace: 'nowrap',
+};
 
 function ExpandableText({
     noOfLines = 1,
     children,
-    ...props
+    sx,
+    ...typographyProps
 }: PropsWithChildren<{ noOfLines?: number } & TypographyOwnProps>) {
-    const textRef = useRef<HTMLDivElement>(null);
-    const hasRun = useRef(false);
+    const textRef = useRef<HTMLElement>(null);
     const [isExpanded, setIsExpanded] = useState(false);
-    const [shouldShowExpandButton, setShouldShowExpandButton] = useState(false);
+    const [isOverflowing, setIsOverflowing] = useState(false);
 
-    // useEffect(() => {
-    //     // ugh...i need the setTimeout because without it, the useEffect will run before everything is rendered correctly.
-    //     // useLayoutEffect does not have any impact
-    //     if (shouldShowExpandButton) return;
-    //     setTimeout(() => {
-    //         const calculateShouldShowExpandButton = textRef.current
-    //             ? textRef.current.scrollHeight > textRef.current.clientHeight
-    //             : false;
-    //         setShouldShowExpandButton(calculateShouldShowExpandButton);
-    //     }, 0);
+    useLayoutEffect(() => {
+        const element = textRef.current;
+        if (!element) return;
 
-    //     /**
-    //      * this will not track textRef.current changes, but we are guaranteed that
-    //      * the useEffect hook will fire when textRef.current is not null
-    //      */
-    // });
+        const measure = () => {
+            if (element.clientWidth === 0 || element.clientHeight === 0) return;
 
-    useEffect(() => {
-        if (hasRun.current) return;
-        const shouldShowExpandButton = textRef.current
-            ? textRef.current.scrollHeight > textRef.current.clientHeight
-            : false;
-        setTimeout(() => {
-            setShouldShowExpandButton(shouldShowExpandButton);
-            hasRun.current = true;
-        }, 0);
-    }, []);
+            const style = getComputedStyle(element);
+            const parsedLineHeight = Number.parseFloat(style.lineHeight);
+            const fontSize = Number.parseFloat(style.fontSize);
+            const lineHeight = Number.isFinite(parsedLineHeight)
+                ? parsedLineHeight
+                : Number.isFinite(fontSize)
+                  ? fontSize * 1.2
+                  : 0;
+            if (lineHeight <= 0) return;
+
+            const overflows = element.scrollHeight > lineHeight * noOfLines + 1;
+            setIsOverflowing((current) => (current === overflows ? current : overflows));
+        };
+
+        measure();
+
+        const observer = new ResizeObserver(measure);
+        observer.observe(element);
+
+        let cancelled = false;
+        document.fonts?.ready.then(() => {
+            if (!cancelled) measure();
+        });
+
+        return () => {
+            cancelled = true;
+            observer.disconnect();
+        };
+    }, [children, noOfLines]);
+
+    const toggleExpanded = (event: MouseEvent<HTMLButtonElement>) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setIsExpanded((expanded) => !expanded);
+    };
+
+    const isClamped = !isExpanded;
 
     return (
-        <Box sx={{ lineHeight: 'normal' }}>
-            <Typography
-                ref={textRef}
-                {...props}
-                sx={{
-                    ...props.sx,
-                    ...(isExpanded
-                        ? {
-                              WebkitLineClamp: 'unset',
-                              WebkitBoxOrient: 'unset',
-                              display: 'unset',
-                              overflow: 'unset',
-                          }
-                        : {
-                              WebkitLineClamp: `${noOfLines}`,
-                              WebkitBoxOrient: 'vertical',
-                              display: '-webkit-box',
-                              overflow: 'hidden',
-                          }),
-                }}
-            >
-                {children}
-                {shouldShowExpandButton && isExpanded && (
+        <Typography
+            ref={textRef}
+            {...typographyProps}
+            sx={{
+                display: 'block',
+                minWidth: 0,
+                color: 'inherit',
+                ...sx,
+                ...(isClamped && {
+                    maxHeight: `calc(${noOfLines} * 1lh)`,
+                    overflow: 'hidden',
+                    // Zero-width float pushes "show more" onto the last visible line.
+                    ...(isOverflowing &&
+                        noOfLines > 1 && {
+                            '&::before': {
+                                content: '""',
+                                float: 'right',
+                                width: 0,
+                                height: `calc(${noOfLines - 1} * 1lh)`,
+                            },
+                        }),
+                }),
+            }}
+        >
+            {isOverflowing && !isExpanded && (
+                <Link
+                    component="button"
+                    type="button"
+                    color="primary"
+                    underline="hover"
+                    aria-expanded={false}
+                    onClick={toggleExpanded}
+                    sx={{
+                        ...toggleLinkSx,
+                        float: 'right',
+                        clear: noOfLines > 1 ? 'right' : 'none',
+                        ml: 0.5,
+                    }}
+                >
+                    … show more
+                </Link>
+            )}
+            {children}
+            {isOverflowing && isExpanded && (
+                <>
+                    {' '}
                     <Link
+                        component="button"
+                        type="button"
+                        color="primary"
                         underline="hover"
-                        whiteSpace="nowrap"
-                        variant="caption"
-                        sx={{ color: 'blue !important', ...props.sx, ':hover': { cursor: 'pointer' }, ml: 1 }}
-                        onClick={() => setIsExpanded((prev) => !prev)}
+                        aria-expanded
+                        onClick={toggleExpanded}
+                        sx={toggleLinkSx}
                     >
                         show less
                     </Link>
-                )}
-            </Typography>
-            {shouldShowExpandButton && !isExpanded ? (
-                <Link
-                    underline="hover"
-                    whiteSpace="nowrap"
-                    variant="caption"
-                    sx={{ color: 'blue !important', ...props.sx, ':hover': { cursor: 'pointer' } }}
-                    onClick={() => setIsExpanded((prev) => !prev)}
-                >
-                    show more
-                </Link>
-            ) : (
-                <></>
+                </>
             )}
-        </Box>
+        </Typography>
     );
 }
 

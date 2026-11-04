@@ -1,9 +1,9 @@
 import jsonViewerLogo from '@/assets/json-viewer.svg';
-import { JSON_VIEWER_UI } from '@/utils/jsonViewer';
-import { EditFormField } from '@/components/EditForm/EditFormField';
-import EditFormSection from '@/components/EditForm/EditFormSection';
+import EditFormSection from '@/components/Layout/EditFormSection';
+import PageSection from '@/components/Layout/PageSection';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { JSON_VIEWER_UI } from '@/utils/jsonViewer';
 import { Alert, Box, Checkbox, CircularProgress, FormControlLabel, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Eye } from 'lucide-react';
@@ -14,11 +14,12 @@ function DatatypeSettingsVisualizers({ editForm }: { editForm: DatatypeEditApi }
     const selected = new Set(draft.uis);
 
     return (
-        <EditFormSection title="Visualizers" description="Visualizers that can open datasets of this datatype.">
-            <EditFormField
-                label="Registered visualizers"
-                helperText="Select from the visualizers registered on brainlife."
-            >
+        <EditFormSection
+            title="Visualizers"
+            description="Select the visualizers registered on brainlife that can open datasets of this datatype."
+            showDivider={false}
+        >
+            <PageSection>
                 {isLoading && <CircularProgress size={24} />}
                 {isError && <Alert severity="error">Visualizers could not be loaded.</Alert>}
                 {!isLoading && !isError && (visualizers?.length ?? 0) === 0 && (
@@ -54,17 +55,21 @@ function DatatypeSettingsVisualizers({ editForm }: { editForm: DatatypeEditApi }
                                         />
                                     ) : (
                                         <Box
-                                            sx={{
-                                                width: 60,
-                                                height: 60,
-                                                flexShrink: 0,
-                                                borderRadius: 0.5,
-                                                bgcolor: 'secondary.light',
-                                                color: 'section.datatypes',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                            }}
+                                            sx={[
+                                                {
+                                                    width: 60,
+                                                    height: 60,
+                                                    flexShrink: 0,
+                                                    borderRadius: 0.5,
+                                                    bgcolor: 'secondary.light',
+                                                    color: 'primary.main',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                },
+                                                (theme) =>
+                                                    theme.applyStyles('dark', { color: 'secondary.contrastText' }),
+                                            ]}
                                         >
                                             <Eye size={28} strokeWidth={1.75} />
                                         </Box>
@@ -86,7 +91,7 @@ function DatatypeSettingsVisualizers({ editForm }: { editForm: DatatypeEditApi }
                         />
                     ))}
                 </Box>
-            </EditFormField>
+            </PageSection>
         </EditFormSection>
     );
 }

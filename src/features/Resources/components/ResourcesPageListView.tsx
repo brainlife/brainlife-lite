@@ -1,23 +1,9 @@
+import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import PageSectionList from '@/components/Layout/PageSectionList';
 import { IResource } from '@/models/Resource.model';
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { ReactNode } from 'react';
 import ResourcesPageListItem from './ResourcesPageListItem';
-
-const stickySectionHeaderSx = {
-    position: 'sticky',
-    top: 0,
-    zIndex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 1,
-    py: 1.5,
-    mb: 2,
-    bgcolor: 'background.default',
-    borderBottom: 1,
-    borderColor: 'divider',
-} as const;
 
 type ResourceListViewProps = {
     title?: string;
@@ -27,50 +13,50 @@ type ResourceListViewProps = {
     searchTerm: string;
     emptyMessage: string;
     description?: string;
+    filtersActive?: boolean;
+    usersById: Map<string, IAvatarProfileUser>;
+    isLoadingUsers: boolean;
+    isUsersError: boolean;
 };
 
 function ResourcesPageListView({
     title,
-    icon,
     resources,
     filteredResources,
     searchTerm,
     emptyMessage,
     description,
+    filtersActive = false,
+    usersById,
+    isLoadingUsers,
+    isUsersError,
 }: ResourceListViewProps) {
-    const visibleCount = searchTerm === '' ? resources.length : filteredResources.length;
+    const isFiltering = filtersActive || searchTerm !== '';
+    const visibleCount = isFiltering ? filteredResources.length : resources.length;
     const isEmpty = visibleCount === 0;
     const hasHeader = Boolean(title);
+    const emptyLabel = isFiltering ? 'No resources found.' : emptyMessage;
 
     return (
-        <Box component="section" sx={{ mb: hasHeader ? 4 : 0 }}>
-            {hasHeader && (
-                <Box sx={stickySectionHeaderSx}>
-                    {icon && <Box sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center' }}>{icon}</Box>}
-                    <Typography
-                        variant="subtitle2"
-                        color="section.resources"
-                        sx={{ flexGrow: 1, letterSpacing: 0.6, textTransform: 'uppercase' }}
-                    >
-                        {title} ({visibleCount})
-                    </Typography>
-                    {description && (
-                        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '12px' }}>
-                            {description}
-                        </Typography>
-                    )}
-                </Box>
-            )}
-            {isEmpty && (
-                <Typography color="section.resources" variant="body2" sx={{ py: 1 }}>
-                    {searchTerm === '' ? emptyMessage : 'No resources found.'}
-                </Typography>
-            )}
-            <Stack spacing={2}>
+        <Box component="section" sx={{ mb: hasHeader ? 4 : 0, width: '100%', minWidth: 0, maxWidth: '100%' }}>
+            <PageSectionList
+                title={title ? `${title} (${visibleCount})` : undefined}
+                description={description}
+                isEmpty={isEmpty}
+                errorMessage={emptyLabel}
+            >
                 {filteredResources.map((resource) => (
-                    <ResourcesPageListItem key={resource._id} resource={resource} />
+                    <ResourcesPageListItem
+                        key={resource._id}
+                        resource={resource}
+                        users={
+                            resource.user_id ? [{ id: resource.user_id, user: usersById.get(resource.user_id) }] : []
+                        }
+                        isLoadingUsers={isLoadingUsers}
+                        isUsersError={isUsersError}
+                    />
                 ))}
-            </Stack>
+            </PageSectionList>
         </Box>
     );
 }

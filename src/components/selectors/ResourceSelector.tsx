@@ -29,12 +29,16 @@ function ResourceSelector({
     isLoading = false,
     onChange,
     label = 'Resources',
+    size = 'medium',
+    limitTags,
 }: {
     options: IResource[];
     value: IResource[];
     isLoading?: boolean;
     onChange: (resources: IResource[]) => void;
     label?: string;
+    size?: 'small' | 'medium';
+    limitTags?: number;
 }) {
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString();
@@ -51,17 +55,20 @@ function ResourceSelector({
         return Array.from(resourcesById.values());
     }, [options, userId]);
 
+    console;
+
     return (
         <Autocomplete
             multiple
-            size="medium"
+            size={size}
+            limitTags={limitTags}
             loading={isLoading}
             options={orderedOptions}
             value={value}
             onChange={(_, resources) => onChange(resources)}
             getOptionLabel={getResourceLabel}
+            getOptionKey={(option) => option._id}
             isOptionEqualToValue={(option, selected) => option._id === selected._id}
-            groupBy={userId ? (resource) => getResourceGroupLabel(resource, userId) : undefined}
             filterOptions={(filterableOptions, { inputValue }) => {
                 const query = inputValue.trim().toLowerCase();
                 if (!query) return filterableOptions;
@@ -82,16 +89,28 @@ function ResourceSelector({
                 ))
             }
             renderOption={(props, resource) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { key, ...optionProps } = props;
                 return (
-                    <Box key={resource._id} component="li" {...optionProps} width="100%" minWidth={0}>
-                        <Stack width="100%" py={1}>
-                            <Typography variant="body1" fontWeight="bold">
-                                {resource.name}
-                            </Typography>
+                    <Box key={key} component="li" {...optionProps} width="100%" minWidth={0}>
+                        <Stack width="100%" py={0.5} minWidth={0} sx={{ fontSize: '12px' }}>
+                            <Stack direction="row" alignItems="center" gap={1} minWidth={0} mb={0.25}>
+                                <Chip
+                                    label={getResourceGroupLabel(resource, userId)}
+                                    size="small"
+                                    variant="outlined"
+                                    color="secondary"
+                                />
+                                <Typography sx={{ fontSize: 'inherit' }} variant="body2" noWrap>
+                                    {getResourceLabel(resource)}
+                                </Typography>
+                            </Stack>
                             {resource.config?.desc && (
-                                <Typography variant="body2" color="text.secondary" className="line-clamp-2">
+                                <Typography
+                                    sx={{ fontSize: 'inherit' }}
+                                    variant="body2"
+                                    color="text.secondary"
+                                    className="line-clamp-2"
+                                >
                                     {resource.config.desc}
                                 </Typography>
                             )}

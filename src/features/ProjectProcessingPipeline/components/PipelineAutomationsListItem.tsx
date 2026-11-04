@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { RuleWithApp } from '@/hooks/ruleQueries';
 import useDeleteRuleById from '@/hooks/useDeleteRuleById';

@@ -1,16 +1,7 @@
+import BaseModal from '@/components/Layout/BaseModal';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import {
-    Box,
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Divider,
-    Stack,
-    Typography,
-} from '@mui/material';
+import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
 import useCreateTaskById from '@hooks/useCreateAnalysisTaskById';
 import useGetOrCreateAnalysisInstance from '@/hooks/useGetOrCreateAnalysisInstance';
@@ -130,109 +121,95 @@ function ProjectAnalysesModalNew({ isOpen, onClose }: { isOpen: boolean; onClose
     const selectedLabel = selectedNotebook?.notebook || selectedNotebook?.name;
 
     return (
-        <Dialog
+        <BaseModal
             open={isOpen}
             onClose={handleClose}
-            fullWidth
-            maxWidth="sm"
-            slotProps={{
-                paper: {
-                    elevation: 0,
-                    sx: { borderRadius: 0.5, maxHeight: '80vh' },
-                },
-            }}
-        >
-            <DialogTitle sx={{ px: 2.5, pt: 2.5, pb: 1 }}>
-                <Typography variant="subtitle1" component="div" sx={{ fontWeight: 600, lineHeight: 1.35, pr: 1 }}>
-                    New analysis
-                </Typography>
-            </DialogTitle>
-            <DialogContent sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
-                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55, mb: 2.5 }}>
-                    Select a computational environment. Start from a blank kernel, or reuse a notebook archived with a
-                    publication.
-                </Typography>
-
-                <Typography variant="caption" sx={{ ...sectionLabelSx, mb: 1 }}>
-                    Blank Template Notebooks
-                </Typography>
-                <Box
-                    sx={{
-                        display: 'grid',
-                        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                        gap: 1,
-                    }}
-                >
-                    {NotebookTemplateDefaults.map(({ _id, name, desc, container }) => (
-                        <ProjectAnalysesModalNewNotebookListItem
-                            key={_id}
-                            notebook={{ _id, name: desc, notebook: name, container }}
-                            isSelected={selectedNotebook?._id === _id}
-                            onSelect={handleSelect}
-                        />
-                    ))}
-                </Box>
-
-                <Divider sx={{ my: 2.5 }} />
-
-                <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, mb: 1 }}>
-                    <Typography variant="caption" sx={sectionLabelSx}>
-                        Notebooks from Publications
+            title="New analysis"
+            description="Select a computational environment. Start from a blank kernel, or reuse a notebook archived with a publication."
+            body={
+                <>
+                    <Typography variant="caption" sx={{ ...sectionLabelSx, mb: 1 }}>
+                        Blank Template Notebooks
                     </Typography>
-                    {publicationNotebookReleaseList.length > 0 && (
-                        <Typography variant="caption" color="text.secondary">
-                            {publicationNotebookReleaseList.length}
-                        </Typography>
-                    )}
-                </Box>
-                {publicationNotebookReleaseList.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55, py: 0.5 }}>
-                        No notebooks have been archived with a publication yet.
-                    </Typography>
-                ) : (
-                    <Stack spacing={1}>
-                        {publicationNotebookReleaseList.map(({ publication, release, notebook }) => (
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                            gap: 1,
+                        }}
+                    >
+                        {NotebookTemplateDefaults.map(({ _id, name, desc, container }) => (
                             <ProjectAnalysesModalNewNotebookListItem
-                                key={notebook._id}
-                                publication={publication}
-                                release={release}
-                                notebook={notebook}
-                                isSelected={selectedNotebook?._id === notebook._id}
+                                key={_id}
+                                notebook={{ _id, name: desc, notebook: name, container }}
+                                isSelected={selectedNotebook?._id === _id}
                                 onSelect={handleSelect}
                             />
                         ))}
-                    </Stack>
-                )}
-            </DialogContent>
+                    </Box>
 
-            <Divider />
-            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'grey.50' }}>
-                {selectedLabel && (
-                    <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto', pr: 2 }} noWrap>
-                        {selectedLabel}
-                    </Typography>
-                )}
-                <Button
-                    size="small"
-                    onClick={handleClose}
-                    disabled={isPending}
-                    color="inherit"
-                    sx={{ color: 'text.secondary' }}
-                >
-                    Cancel
-                </Button>
-                <Button
-                    size="small"
-                    variant="contained"
-                    disableElevation
-                    disabled={!selectedNotebook}
-                    loading={isPending}
-                    onClick={handleCreateAnalysis}
-                >
-                    Create
-                </Button>
-            </DialogActions>
-        </Dialog>
+                    <Divider sx={{ my: 2.5 }} />
+
+                    <Box
+                        sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, mb: 1 }}
+                    >
+                        <Typography variant="caption" sx={sectionLabelSx}>
+                            Notebooks from Publications
+                        </Typography>
+                        {publicationNotebookReleaseList.length > 0 && (
+                            <Typography variant="caption" color="text.secondary">
+                                {publicationNotebookReleaseList.length}
+                            </Typography>
+                        )}
+                    </Box>
+                    {publicationNotebookReleaseList.length === 0 ? (
+                        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55, py: 0.5 }}>
+                            No notebooks have been archived with a publication yet.
+                        </Typography>
+                    ) : (
+                        <Stack spacing={1}>
+                            {publicationNotebookReleaseList.map(({ publication, release, notebook }) => (
+                                <ProjectAnalysesModalNewNotebookListItem
+                                    key={notebook._id}
+                                    publication={publication}
+                                    release={release}
+                                    notebook={notebook}
+                                    isSelected={selectedNotebook?._id === notebook._id}
+                                    onSelect={handleSelect}
+                                />
+                            ))}
+                        </Stack>
+                    )}
+                </>
+            }
+            actions={
+                <>
+                    {selectedLabel && (
+                        <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto', pr: 2 }} noWrap>
+                            {selectedLabel}
+                        </Typography>
+                    )}
+                    <Button
+                        size="small"
+                        onClick={handleClose}
+                        disabled={isPending}
+                        color="inherit"
+                        sx={{ color: 'text.secondary' }}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        size="small"
+                        variant="contained"
+                        disabled={!selectedNotebook}
+                        loading={isPending}
+                        onClick={handleCreateAnalysis}
+                    >
+                        Create
+                    </Button>
+                </>
+            }
+        />
     );
 }
 

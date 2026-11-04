@@ -40,7 +40,7 @@ function PipelineViewSettings({
         <>
             <Button
                 size="small"
-                disableElevation
+                color="secondary"
                 startIcon={<Settings2 size={16} />}
                 onClick={(event) => setAnchorEl(event.currentTarget)}
             >

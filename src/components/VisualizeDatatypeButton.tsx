@@ -120,6 +120,11 @@ const DATASET_COMPARE_CODE_COLORS = ['#2563eb', '#d97706', '#059669', '#dc2626',
 const formatViewerFrameError = (viewerName: string) =>
     `Viewer failed to load (${viewerName}). Try again or open in a new window.`;
 
+function readStoredJwt(): string | null {
+    if (typeof localStorage === 'undefined' || !localStorage) return null;
+    return localStorage.getItem('jwt');
+}
+
 const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     {
         dataset: rawDataset, // either dataset OR runConfigs
@@ -177,7 +182,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         options = options.map((option) =>
             option.ui === JSON_VIEWER_UI && !option.avatar
                 ? { ...option, avatar: jsonViewerLogo }
-                : option.ui === NEUROSIFT_OPTION.ui && !option.avatar ? { ...option, avatar: neurosiftLogo } : option
+                : option.ui === NEUROSIFT_OPTION.ui && !option.avatar
+                  ? { ...option, avatar: neurosiftLogo }
+                  : option
         );
 
         const datatypeName = typeof dataset?.datatype === 'string' ? undefined : dataset?.datatype?.name;
@@ -206,7 +213,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     ui: 'niivue',
                     name: 'Niivue',
                     desc: 'View OME-Zarr in 3D or slices.',
-                    avatar: options.find(option => option.ui === 'niivue')?.avatar || 'https://avatars.githubusercontent.com/u/80818499',
+                    avatar:
+                        options.find((option) => option.ui === 'niivue')?.avatar ||
+                        'https://avatars.githubusercontent.com/u/80818499',
                 },
             ];
         }
@@ -497,7 +506,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const buildDirectVizFileUrl = (datasetId: string, fileName: string) => {
         const encodedPath = fileName.split('/').map(encodeURIComponent).join('/');
-        const token = localStorage.getItem('jwt');
+        const token = readStoredJwt();
         const query = token ? `?at=${encodeURIComponent(token)}` : '';
         return `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${datasetId}/viz-file/${encodedPath}${query}`;
     };
@@ -557,8 +566,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         );
         const files = response.data.files || [];
         const lowerName = (name: string) => name.toLowerCase();
-        const isMeshViewer = option.ui === 'tractview' || option.ui === 'surfaces' ||
-            (option.ui === 'niivue' && typeof targetDataset.datatype !== 'string' &&
+        const isMeshViewer =
+            option.ui === 'tractview' ||
+            option.ui === 'surfaces' ||
+            (option.ui === 'niivue' &&
+                typeof targetDataset.datatype !== 'string' &&
                 ['neuro/track/tck', 'neuro/tcks'].includes(targetDataset.datatype?.name || ''));
 
         if (isMeshViewer) {
@@ -579,12 +591,13 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
 
         const isCsd = typeof targetDataset.datatype !== 'string' && targetDataset.datatype?.name === 'neuro/csd';
-        const csdVolumes = files.filter(file => /(?:^|\/)lmax(2|4|6|8|10|12|14)\.nii(?:\.gz)?$/i.test(file.name))
+        const csdVolumes = files
+            .filter((file) => /(?:^|\/)lmax(2|4|6|8|10|12|14)\.nii(?:\.gz)?$/i.test(file.name))
             .sort((a, b) => Number(b.name.match(/lmax(\d+)/i)?.[1]) - Number(a.name.match(/lmax(\d+)/i)?.[1]));
         if (isCsd && !csdVolumes.length) throw new Error('No CSD coefficient volume found');
-        const volume = isCsd ? csdVolumes[0] : files.find((file) =>
-            VOLUME_EXTENSIONS.some((extension) => lowerName(file.name).endsWith(extension))
-        );
+        const volume = isCsd
+            ? csdVolumes[0]
+            : files.find((file) => VOLUME_EXTENSIONS.some((extension) => lowerName(file.name).endsWith(extension)));
         if (!volume) return null;
         return {
             fileUrl: buildDirectVizFileUrl(targetDataset._id, volume.name),
@@ -737,17 +750,27 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return res.data.task;
     };
 
-    const taskJsonFiles = async (task: ITask, datatype?: IDataType, subdir?: string, files?: ViewerFiles): Promise<JsonViewerFile[]> => {
+    const taskJsonFiles = async (
+        task: ITask,
+        datatype?: IDataType,
+        subdir?: string,
+        files?: ViewerFiles
+    ): Promise<JsonViewerFile[]> => {
         if (!task._id) throw new Error('No task id');
-        return Promise.all(jsonTaskFiles(datatype, files).map(async name => {
-            if (/^https:\/\//i.test(name)) return { name, url: name };
-            if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(name)) throw new Error('Unsupported JSON file URL');
-            const path = [subdir, name].filter(Boolean).join('/');
-            if (task.aws_job_id) return { name, url: await signedTaskFile(task._id!, path) };
-            const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-            const token = localStorage.getItem('jwt');
-            return { name, url: `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${encodeURIComponent(task._id!)}/${encodedPath}${token ? `?at=${encodeURIComponent(token)}` : ''}` };
-        }));
+        return Promise.all(
+            jsonTaskFiles(datatype, files).map(async (name) => {
+                if (/^https:\/\//i.test(name)) return { name, url: name };
+                if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(name)) throw new Error('Unsupported JSON file URL');
+                const path = [subdir, name].filter(Boolean).join('/');
+                if (task.aws_job_id) return { name, url: await signedTaskFile(task._id!, path) };
+                const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+                const token = readStoredJwt();
+                return {
+                    name,
+                    url: `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${encodeURIComponent(task._id!)}/${encodedPath}${token ? `?at=${encodeURIComponent(token)}` : ''}`,
+                };
+            })
+        );
     };
 
     const stagedNiiVue = async (
@@ -759,17 +782,24 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     ): Promise<DirectNiiVueSource | null> => {
         if (option.docker || option.ui !== 'niivue' || !task._id) return null;
         const options = {
-            taskId: task._id, datatype: datatype?.name, subdir, files,
+            taskId: task._id,
+            datatype: datatype?.name,
+            subdir,
+            files,
             apiUrl: import.meta.env.VITE_AMARETTI_API_URL,
-            token: localStorage.getItem('jwt'),
+            token: readStoredJwt(),
         };
         if (['neuro/track/tck', 'neuro/tcks'].includes(datatype?.name || '')) {
-            return stagedTractSource({ ...options, listFiles: async (path) => {
-                const response = await axiosInstance.get(`${options.apiUrl}task/ls/${task._id}`, {
-                    params: { p: path }, timeout: 20000,
-                });
-                return response.data.files || [];
-            } });
+            return stagedTractSource({
+                ...options,
+                listFiles: async (path) => {
+                    const response = await axiosInstance.get(`${options.apiUrl}task/ls/${task._id}`, {
+                        params: { p: path },
+                        timeout: 20000,
+                    });
+                    return response.data.files || [];
+                },
+            });
         }
         return stagedNiftiSource(options);
     };
@@ -923,8 +953,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             const response = await axiosInstance.get<{ files: { name: string }[] }>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${targetDataset._id}/viz-list`
             );
-            const names = [...new Set((response.data.files || []).map(file => file.name).filter(isJsonViewerFile))];
-            return { directJson: names.map(name => ({ name, url: buildDirectVizFileUrl(targetDataset._id!, name) })) };
+            const names = [...new Set((response.data.files || []).map((file) => file.name).filter(isJsonViewerFile))];
+            return {
+                directJson: names.map((name) => ({ name, url: buildDirectVizFileUrl(targetDataset._id!, name) })),
+            };
         }
         const directNiiVue = await resolveDirectNiiVueSource(targetDataset, option);
         if (directNiiVue) return { directNiiVue };
@@ -935,12 +967,14 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         );
 
         if (task?._id) {
-            if (option.ui === JSON_VIEWER_UI && task.aws_job_id) return { directJson: await taskJsonFiles(task, targetDatatype, subdir, files) };
+            if (option.ui === JSON_VIEWER_UI && task.aws_job_id)
+                return { directJson: await taskJsonFiles(task, targetDatatype, subdir, files) };
             const awsSource = awsOutputSource(task, subdir, files, option);
             if (awsSource) return { directAws: awsSource };
             const isAccessible = await isTaskAccessible(task._id);
             if (isAccessible) {
-                if (option.ui === JSON_VIEWER_UI) return { directJson: await taskJsonFiles(task, targetDatatype, subdir, files) };
+                if (option.ui === JSON_VIEWER_UI)
+                    return { directJson: await taskJsonFiles(task, targetDatatype, subdir, files) };
                 const nifti = await stagedNiiVue(task, targetDatatype, subdir, files, option);
                 if (nifti) return { directNiiVue: nifti };
                 return { path: buildViewerPath(task, targetDatatype, subdir, files, option) };
@@ -948,7 +982,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
 
         const newStageTask = await stageData(targetDataset);
-        if (option.ui === JSON_VIEWER_UI) return { directJson: await taskJsonFiles(newStageTask, targetDatatype, targetDataset._id) };
+        if (option.ui === JSON_VIEWER_UI)
+            return { directJson: await taskJsonFiles(newStageTask, targetDatatype, targetDataset._id) };
         const nifti = await stagedNiiVue(newStageTask, targetDatatype, targetDataset._id, undefined, option);
         if (nifti) return { directNiiVue: nifti };
         return { path: buildViewerPath(newStageTask, targetDatatype, targetDataset._id, undefined, option) };
@@ -1004,7 +1039,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                 throw new Error('Tried to open visualizer with runConfigs but none found');
 
             let viewerTask = runConfigs.task;
-            if (!viewerTask.aws_job_id && (option.ui === 'html' || option.ui === 'raw' || option.ui === JSON_VIEWER_UI)) {
+            if (
+                !viewerTask.aws_job_id &&
+                (option.ui === 'html' || option.ui === 'raw' || option.ui === JSON_VIEWER_UI)
+            ) {
                 setViewerModal({ isOpen: true, path: '', title: option.name ?? option.ui ?? 'Viewer' });
                 setDirectAws(undefined);
                 setViewerIsLoading(true);
@@ -1549,7 +1587,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                             </Box>
                                                         ) : null}
                                                         {frame?.directJson ? (
-                                                            <JsonDatatypeViewer key={`${itemId}-${frame.reloadToken || 0}`} files={frame.directJson} />
+                                                            <JsonDatatypeViewer
+                                                                key={`${itemId}-${frame.reloadToken || 0}`}
+                                                                files={frame.directJson}
+                                                            />
                                                         ) : frame?.directAws ? (
                                                             <AwsBatchOutputViewer
                                                                 key={`${itemId}-${frame.reloadToken || 0}`}
@@ -1733,7 +1774,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                     }}
                                 >
                                     <ImageIcon size={32} strokeWidth={1.75} />
-                                    <Typography component="span" sx={{ fontSize: 10, fontWeight: 700, letterSpacing: 1 }}>
+                                    <Typography
+                                        component="span"
+                                        sx={{ fontSize: 10, fontWeight: 700, letterSpacing: 1 }}
+                                    >
                                         TIFF
                                     </Typography>
                                 </Box>

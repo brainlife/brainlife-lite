@@ -42,7 +42,7 @@ function ButtonRerunTask({
                     bgcolor: 'primary.main',
                     color: 'primary.contrastText',
                     ':hover': {
-                        bgcolor: 'secondary.dark',
+                        bgcolor: 'primary.dark',
                     },
                     ...iconButtonProps.sx,
                 }}

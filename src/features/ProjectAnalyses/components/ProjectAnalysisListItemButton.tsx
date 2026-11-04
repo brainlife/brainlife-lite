@@ -125,7 +125,6 @@ function ProjectAnalysisListItemButton({
             <Stack spacing={1}>
                 <Button
                     variant="contained"
-                    disableElevation
                     color={color}
                     size="small"
                     onClick={handleRunTask}

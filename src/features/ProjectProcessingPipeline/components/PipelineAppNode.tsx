@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/AvatarBrainlife';
+import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import PipelineAppNodeActions from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeActions';
 import PipelineAppNodeHandles from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeHandles';
 import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
@@ -46,13 +46,13 @@ const activeStyling: SxProps<Theme> = {
     filter: 'none',
     '&:hover': {
         borderColor: 'blue.900',
-        bgcolor: 'grey.50',
+        bgcolor: 'surfaceMuted',
     },
 };
 
 const inactiveStyling: SxProps<Theme> = {
     ...cardBaseSx,
-    bgcolor: 'grey.50',
+    bgcolor: 'surfaceMuted',
     border: '3px dashed',
     borderColor: 'grey.400',
     opacity: 0.45,

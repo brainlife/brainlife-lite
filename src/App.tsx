@@ -1,6 +1,6 @@
 import '@/App.css';
 import AppRoutes from '@/AppRoutes';
-import { Box, IconButton, ThemeProvider, useMediaQuery } from '@mui/material';
+import { Box, CssBaseline, IconButton, ThemeProvider, useMediaQuery } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
@@ -33,7 +33,6 @@ function AppLayout() {
         /^\/datatypes(\/|$)/.test(pathname) ||
         /^\/projects(\/|$)/.test(pathname) ||
         /^\/resources(\/|$)/.test(pathname) ||
-        /^\/research(\/|$)/.test(pathname) ||
         /^\/publications(\/|$)/.test(pathname) ||
         /^\/pubs(\/|$)/.test(pathname) ||
         /^\/projects\/[^/]+\/publications(\/|$)/.test(pathname);
@@ -108,12 +107,20 @@ function App() {
             window.clearTimeout(timeout);
         };
     }, []);
+
     return (
         <QueryClientProvider client={queryClient}>
             <PublicCatalogCacheReadyContext.Provider value={catalogCacheReady}>
                 <BrowserRouter>
                     <AuthProvider>
-                        <ThemeProvider theme={themeMui}>
+                        <ThemeProvider
+                            theme={themeMui}
+                            defaultMode="system"
+                            modeStorageKey="brainlife-color-mode"
+                            disableTransitionOnChange
+                            noSsr
+                        >
+                            <CssBaseline />
                             <AppLayout />
                         </ThemeProvider>
                     </AuthProvider>

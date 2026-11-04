@@ -1,12 +1,12 @@
 import DatatypeNext from '@/components/DatatypeNext';
-import PageSection from '@/components/PageSection';
+import PageSection from '@/components/Layout/PageSection';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
 import { ICollection } from '@/models/Collection.model';
 import { Box, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { HandCoins, History, User } from 'lucide-react';
+
 import { ReactNode } from 'react';
 import { collectionVersionOptions } from '../Collection.helpers';
 import CollectionVersionListItem from './CollectionVersionListItem';
@@ -39,7 +39,7 @@ function CollectionPageSidebar({ collection }: { collection: ICollection }) {
 
     return (
         <Stack spacing={4}>
-            <PageSection title="Versions" icon={<History size={20} />} accent="datatypes">
+            <PageSection title="Versions">
                 {isLoading && versions.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         Loading versions…
@@ -68,7 +68,7 @@ function CollectionPageSidebar({ collection }: { collection: ICollection }) {
                     </Stack>
                 )}
             </PageSection>
-            <PageSection title="Details" icon={<User size={20} />} accent="datatypes">
+            <PageSection title="Details">
                 <Stack spacing={2}>
                     <InfoRow label="Authors">{authors.length > 0 ? authors.join(', ') : 'No authors listed.'}</InfoRow>
                     <Stack spacing={0.75}>
@@ -115,7 +115,7 @@ function CollectionPageSidebar({ collection }: { collection: ICollection }) {
                     </Stack>
                 </Stack>
             </PageSection>
-            <PageSection title="Funding" icon={<HandCoins size={20} />} accent="datatypes">
+            <PageSection title="Funding">
                 {funding.length === 0 ? (
                     <Typography variant="body2" color="warning.main">
                         No funding

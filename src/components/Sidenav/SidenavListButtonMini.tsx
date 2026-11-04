@@ -5,22 +5,20 @@ import { ISidenavNavLink } from './Sidenav.types';
 import ButtonThatAcceptsReactRouterDomLink from '../ButtonThatAcceptsReactRouterDomLink';
 
 const navButtonSx = {
-    color: 'primary.contrastText',
-    py: 0.75,
-    minHeight: 36,
+    color: 'inherit',
+    py: 0.25,
+    minHeight: 28,
     borderRadius: 1,
     justifyContent: 'flex-start',
     textTransform: 'none',
 } as const;
 
 const disabledNavSx = {
-    color: 'text.secondary',
     cursor: 'default',
     pointerEvents: 'none',
     bgcolor: 'transparent',
     '&:hover': { bgcolor: 'transparent' },
     '&.Mui-disabled': {
-        color: 'text.secondary',
         bgcolor: 'transparent',
     },
 } as const;
@@ -45,8 +43,8 @@ function SidenavListButtonMini({
     const tooltipTitle = disabled ? `${name} (coming soon)` : name;
 
     const interactiveSx = selected
-        ? { bgcolor: 'primary.light' }
-        : { bgcolor: 'transparent', '&:hover': { bgcolor: 'primary.dark' } };
+        ? { bgcolor: 'action.selected' }
+        : { bgcolor: 'transparent', '&:hover': { bgcolor: 'action.hover' } };
 
     const buttonSx = {
         ...navButtonSx,

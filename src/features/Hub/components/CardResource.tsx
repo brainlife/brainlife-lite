@@ -20,34 +20,13 @@ function CardResource({ resource }: { resource: IResource }) {
         };
     }, [data?.recent, data?.running.length]);
 
-    const borderColor = useMemo(() => {
-        if (resource.active) {
-            if (resource.status === 'failed') return 'red.200';
-            if (resource.status === 'ok') return 'green.200';
-            return 'grey.300';
-        }
-        return 'grey.50';
-    }, [resource.active, resource.status]);
-
-    const backgroundColor = useMemo(() => {
-        if (resource.active) {
-            if (resource.status === 'failed') return 'red.50';
-            if (resource.status === 'ok') return 'green.50';
-            return 'grey.50';
-        }
-        return 'grey.50';
-    }, [resource.active, resource.status]);
-
     return (
         <Box
-            key={resource._id}
             sx={{
-                p: 1.5,
-                flexGrow: { xs: 1, lg: 0 },
+                p: 1,
+                minWidth: 0,
                 boxSizing: 'border-box',
-                border: '1px solid',
-                borderColor: borderColor,
-                backgroundColor: backgroundColor,
+                backgroundColor: 'surfaceMuted',
                 borderRadius: 2,
                 display: 'flex',
                 flexDirection: 'column',
@@ -61,24 +40,25 @@ function CardResource({ resource }: { resource: IResource }) {
                 <Link
                     component={Typography}
                     underline="hover"
-                    variant="body2"
-                    gutterBottom
+                    variant="caption"
                     className="line-clamp-1"
                     textAlign="center"
                     sx={{
                         cursor: 'pointer',
                         wordBreak: 'break-all',
-                        color: resource.active ? 'primary.dark' : 'secondary.dark',
+                        display: 'block',
+                        mb: 0.25,
+                        color: resource.active ? 'primary.main' : 'text.secondary',
                     }}
                 >
-                    <CloudIcon size={18} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+                    <CloudIcon size={14} style={{ marginRight: '4px', verticalAlign: 'middle' }} />
                     {resource.name}
                 </Link>
             </Tooltip>
 
             {isLoading ? (
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <CircularProgress />
+                    <CircularProgress size={18} />
                 </Box>
             ) : (
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
@@ -86,8 +66,9 @@ function CardResource({ resource }: { resource: IResource }) {
                         {resource.active ? (
                             <>
                                 <PieChart
-                                    width={110}
-                                    height={60}
+                                    width={84}
+                                    height={46}
+                                    margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
                                     hideLegend
                                     series={[
                                         {
@@ -111,10 +92,10 @@ function CardResource({ resource }: { resource: IResource }) {
                                                     color: '#f44336',
                                                 },
                                             ],
-                                            innerRadius: 45,
-                                            outerRadius: 55,
+                                            innerRadius: 28,
+                                            outerRadius: 38,
                                             paddingAngle: 2,
-                                            cornerRadius: 4,
+                                            cornerRadius: 3,
                                             startAngle: -90,
                                             endAngle: 90,
                                             cx: '50%',
@@ -125,7 +106,7 @@ function CardResource({ resource }: { resource: IResource }) {
                                 <Box
                                     sx={{
                                         position: 'absolute',
-                                        top: '65%',
+                                        top: '80%',
                                         left: '50%',
                                         display: 'flex',
                                         flexDirection: 'column',
@@ -134,18 +115,28 @@ function CardResource({ resource }: { resource: IResource }) {
                                         transform: 'translate(-50%, -50%)',
                                     }}
                                 >
-                                    <Typography variant="body1" fontWeight="bold" noWrap>
-                                        {data?.running?.length ?? 0} / {resource.config?.maxtask}
+                                    <Typography
+                                        variant="caption"
+                                        fontWeight="bold"
+                                        noWrap
+                                        lineHeight={1.1}
+                                        sx={{ fontSize: '10px' }}
+                                    >
+                                        {data?.running?.length ?? 0} / {resource.config?.maxtask ?? 0}
                                     </Typography>
-
-                                    <Typography variant="body2" sx={{ fontSize: '12px' }}>
+                                    <Typography
+                                        variant="caption"
+                                        color="text.secondary"
+                                        lineHeight={1.1}
+                                        sx={{ fontSize: '10px' }}
+                                    >
                                         running
                                     </Typography>
                                 </Box>
                             </>
                         ) : (
-                            <Box my={2}>
-                                <Chip label="Inactive" size="small" />
+                            <Box sx={{ py: 0.5, display: 'flex', justifyContent: 'center' }}>
+                                <Chip label="Inactive" size="small" sx={{ fontSize: '12px' }} />
                             </Box>
                         )}
                     </Box>
@@ -153,14 +144,14 @@ function CardResource({ resource }: { resource: IResource }) {
             )}
 
             {resource.status === 'failed' && resource.status_msg && (
-                <Box mt={1} sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Icon sx={{ mr: 1, color: 'error.light' }}>
-                        <AlertTriangle size={18} />
+                <Box sx={{ mt: 0.5, display: 'flex', alignItems: 'center' }}>
+                    <Icon sx={{ mr: 1, color: 'error.light', fontSize: 14 }}>
+                        <AlertTriangle size={14} />
                     </Icon>
                     <Typography
-                        variant="body2"
+                        variant="caption"
                         color="error"
-                        sx={{ fontSize: '12px', wordBreak: 'break-word' }}
+                        sx={{ wordBreak: 'break-all', fontSize: '10px' }}
                         className="line-clamp-2"
                     >
                         {resource.status_msg}

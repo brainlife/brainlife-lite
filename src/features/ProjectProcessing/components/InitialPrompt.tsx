@@ -41,7 +41,7 @@ function InitialPrompt() {
                         </Typography>
                     </CardContent>
                     <CardActions sx={{ marginTop: 'auto' }}>
-                        <NewCustomProcessButton variant="contained" fullWidth disableElevation size="small">
+                        <NewCustomProcessButton variant="contained" fullWidth size="small">
                             Get started
                         </NewCustomProcessButton>
                     </CardActions>
@@ -77,13 +77,7 @@ function InitialPrompt() {
                         </Typography>
                     </CardContent>
                     <CardActions sx={{ marginTop: 'auto' }}>
-                        <Button
-                            variant="contained"
-                            fullWidth
-                            disableElevation
-                            size="small"
-                            onClick={() => goToPipeline()}
-                        >
+                        <Button variant="contained" fullWidth size="small" onClick={() => goToPipeline()}>
                             Get started
                         </Button>
                     </CardActions>

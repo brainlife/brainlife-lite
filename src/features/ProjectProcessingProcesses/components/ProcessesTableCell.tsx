@@ -1,10 +1,10 @@
 import TaskStatusIcon from '@/components/TaskStatusIcon';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { getChartColorForTaskStatus, getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { getChartColorForTaskStatus, getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { isAutomation } from '@/utils/instance.helpers';
 import { isPrimaryService } from '@/utils/Task.helpers';
-import { Box, Chip, Tooltip } from '@mui/material';
+import { alpha, Box, Chip, Tooltip, useTheme } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 import { Bot } from 'lucide-react';
 import { MouseEvent } from 'react';
@@ -14,6 +14,7 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTab
     const { processesSidePanelInstance, openProcessesSidePanel, toggleProcessesSelectedTask } =
         useProjectProcessingNavigation();
     const cellValue = getValue();
+    const theme = useTheme();
 
     if (column.id === 'automation') {
         const showBot = isAutomation(cell.row.original.instance);
@@ -73,7 +74,10 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTab
                                 height: 20,
                                 maxWidth: 70,
                                 width: 70,
-                                bgcolor: getPastelColorForTaskStatus(service.status),
+                                bgcolor: alpha(
+                                    theme.palette[getMuiPaletteColorForTaskStatus(service.status)].main,
+                                    0.35
+                                ),
                                 border: '1px solid',
                                 borderColor: getChartColorForTaskStatus(service.status),
                                 '& .MuiChip-label': {
@@ -84,7 +88,7 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTab
                                     textOverflow: 'ellipsis',
                                 },
                                 '&:hover': {
-                                    bgcolor: getPastelColorForTaskStatus(service.status),
+                                    bgcolor: `${getMuiPaletteColorForTaskStatus(service.status)}.dark`,
                                     borderColor: getChartColorForTaskStatus(service.status),
                                     filter: 'brightness(0.9)',
                                 },
