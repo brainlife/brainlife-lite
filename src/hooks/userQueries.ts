@@ -44,6 +44,22 @@ export interface IProfile {
 
 export type IBrainlifeLiteProfile = IProfile & { avatar?: string };
 
+const USER_SEARCH_RESULT_LIMIT = 200;
+
+export function buildUserSearchParams(query: string): { find: string; limit: number } {
+    const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const findClauses: object[] = [
+        { fullname: { $regex: pattern, $options: 'i' } },
+        { email: { $regex: pattern, $options: 'i' } },
+        { username: { $regex: pattern, $options: 'i' } },
+    ];
+    if (/^\d+$/.test(query)) {
+        findClauses.push({ sub: Number(query) });
+    }
+
+    return { find: JSON.stringify({ $or: findClauses }), limit: USER_SEARCH_RESULT_LIMIT };
+}
+
 export const queryUsers = async (
     queryParams: object
 ): Promise<{ count: number; profiles: IBrainlifeLiteProfile[] }> => {
@@ -104,5 +120,13 @@ export const userQueries = {
                 },
                 enabled: userIds.length > 0 || retrieveAll,
             }),
+    },
+    search: (query: string) => {
+        const trimmedQuery = query.trim();
+        return queryOptions({
+            queryKey: [...userQueries.all(), 'search', trimmedQuery],
+            queryFn: () => queryUsers(buildUserSearchParams(trimmedQuery)),
+            enabled: trimmedQuery.length > 0,
+        });
     },
 };

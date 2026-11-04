@@ -47,7 +47,7 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                     sidenavExpanded={sidenavExpanded}
                     name="Error. Click to login"
                     sx={{ color: 'error.light', textWrap: 'nowrap' }}
-                    icon={<X />}
+                    icon={<X size={15} />}
                     onClick={handleLogin}
                 />
             </Box>
@@ -77,13 +77,13 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                             icon: <LogOut />,
                         },
                     ]}
-                    icon={<Avatar sx={{ width: 20, height: 20 }} src={data?.sub?.toString()} />}
+                    icon={<Avatar sx={{ width: 16, height: 16 }} src={data?.sub?.toString()} />}
                 />
             ) : (
                 <SidenavListButton
                     sidenavExpanded={sidenavExpanded}
                     name="Login"
-                    icon={<LogIn size={18} />}
+                    icon={<LogIn size={15} />}
                     onClick={handleLogin}
                 />
             )}

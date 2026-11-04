@@ -25,7 +25,10 @@ dist-ssr
 *.env
 .env.production
 .env.development
-.cursor/
+.cursor/*
+!.cursor/rules/
+.cursor/rules/*
+!.cursor/rules/repository-conventions.mdc
 node_modules
 /test-results/
 /playwright-report/

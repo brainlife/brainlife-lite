@@ -3,12 +3,15 @@ import PageSection from '@/components/Layout/PageSection';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import { userQueries } from '@/hooks/userQueries';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 function DatatypeSettingsAccess({ editForm }: { editForm: DatatypeEditApi }) {
     const { draft, updateDraft } = editForm;
-    const { data: usersData, isLoading: isLoadingUsers } = useQuery(userQueries.byIds.ids([], true));
+    const { data: usersData, isLoading: isLoadingUsers } = useQuery({
+        ...userQueries.byIds.ids(draft.admins, false),
+        placeholderData: keepPreviousData,
+    });
     const selectedAdmins = useMemo(() => {
         const adminIdSet = new Set(draft.admins);
         return (usersData?.profiles ?? []).filter((user) => user.sub != null && adminIdSet.has(String(user.sub)));

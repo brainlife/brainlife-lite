@@ -1,17 +1,23 @@
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 
+const LABEL_COLUMN_WIDTH = 200;
+
 function PageSection({
     title,
     description,
     action,
+    layout = 'column',
     children,
 }: {
     title?: string;
     description?: string;
     action?: ReactNode;
+    layout?: 'column' | 'dualColumn';
     children: ReactNode;
 }) {
+    const isDualColumn = layout === 'dualColumn';
+
     return (
         <Paper
             elevation={0}
@@ -52,12 +58,22 @@ function PageSection({
             <Box
                 sx={{
                     minWidth: 0,
-                    mt: title || action ? 1 : 0,
+                    mt: title || action || isDualColumn ? 1 : 0,
                     flex: '1 1 auto',
                     minHeight: 0,
                     overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
+                    ...(isDualColumn
+                        ? {
+                              display: 'grid',
+                              gridTemplateColumns: { xs: '1fr', md: `${LABEL_COLUMN_WIDTH}px minmax(0, 1fr)` },
+                              columnGap: 2,
+                              rowGap: 2,
+                              alignItems: 'start',
+                          }
+                        : {
+                              display: 'flex',
+                              flexDirection: 'column',
+                          }),
                 }}
             >
                 {children}

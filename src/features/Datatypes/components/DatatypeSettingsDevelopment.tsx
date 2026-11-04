@@ -2,20 +2,21 @@ import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
-import { DatatypeFileDraft, DatatypeFileKind } from '@/features/Datatypes/DatatypeSettings.helpers';
+import { DatatypeFileDraft, DatatypeFileKind, DatatypeTagDraft } from '@/features/Datatypes/DatatypeSettings.helpers';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import {
     Box,
     Button,
     Checkbox,
     FormControlLabel,
+    FormLabel,
     IconButton,
-    Stack,
     TextField,
     ToggleButton,
     ToggleButtonGroup,
 } from '@mui/material';
-import { File, Folder, Trash2, XIcon } from 'lucide-react';
+import { File, Folder, Plus, Trash2, XIcon } from 'lucide-react';
+import { useId } from 'react';
 
 const ROW_HEIGHT = 32;
 const KIND_BUTTON_WIDTH = 112;
@@ -131,7 +132,7 @@ function DatatypeFileEntry({
                 />
                 <Box sx={{ width: ROW_HEIGHT, flexShrink: 0 }} />
             </Box>
-            <Box sx={{ display: 'flex', gap: 1 }}>
+            <Box sx={{ display: 'flex', gap: 1, mt: 0.5 }}>
                 <TextField
                     size="small"
                     multiline
@@ -145,6 +146,47 @@ function DatatypeFileEntry({
                 <Box sx={{ width: ROW_HEIGHT, flexShrink: 0 }} />
             </Box>
         </Box>
+    );
+}
+
+function DatatypeTagEntry({
+    tag,
+    onChange,
+    onRemove,
+}: {
+    tag: DatatypeTagDraft;
+    onChange: (updates: Partial<DatatypeTagDraft>) => void;
+    onRemove: () => void;
+}) {
+    const tagId = useId();
+    const descriptionId = useId();
+
+    return (
+        <PageSection layout="dualColumn">
+            <FormLabel htmlFor={tagId}>Tag</FormLabel>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', minWidth: 0 }}>
+                <TextField
+                    id={tagId}
+                    fullWidth
+                    size="small"
+                    value={tag.datatype_tag}
+                    onChange={(event) => onChange({ datatype_tag: event.target.value })}
+                />
+                <IconButton aria-label="remove tag" onClick={onRemove} sx={{ flexShrink: 0 }}>
+                    <Trash2 size={16} />
+                </IconButton>
+            </Box>
+            <FormLabel htmlFor={descriptionId}>Description</FormLabel>
+            <TextField
+                id={descriptionId}
+                fullWidth
+                size="small"
+                multiline
+                minRows={2}
+                value={tag.desc}
+                onChange={(event) => onChange({ desc: event.target.value })}
+            />
+        </PageSection>
     );
 }
 
@@ -167,8 +209,14 @@ function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }
                     />
                 ))}
                 <Box>
-                    <Button size="small" variant="contained" onClick={addFile}>
-                        Add file or directory
+                    <Button
+                        startIcon={<Plus size={16} />}
+                        size="small"
+                        variant="contained"
+                        color="secondary"
+                        onClick={addFile}
+                    >
+                        File or directory
                     </Button>
                 </Box>
             </EditFormSection>
@@ -179,43 +227,22 @@ function DatatypeSettingsDevelopment({ editForm }: { editForm: DatatypeEditApi }
                 showDivider={false}
             >
                 {draft.datatype_tags.map((tag, index) => (
-                    <Box
+                    <DatatypeTagEntry
                         key={index}
-                        sx={{
-                            display: 'flex',
-                            gap: 1,
-                            alignItems: 'flex-start',
-                            p: 2,
-                            bgcolor: 'background.paper',
-                            borderRadius: 1,
-                        }}
-                    >
-                        <Stack spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
-                            <TextField
-                                fullWidth
-                                size="small"
-                                label="Tag"
-                                value={tag.datatype_tag}
-                                onChange={(event) => updateTag(index, { datatype_tag: event.target.value })}
-                            />
-                            <TextField
-                                fullWidth
-                                size="small"
-                                multiline
-                                minRows={2}
-                                label="Description"
-                                value={tag.desc}
-                                onChange={(event) => updateTag(index, { desc: event.target.value })}
-                            />
-                        </Stack>
-                        <IconButton aria-label="remove tag" onClick={() => removeTag(index)}>
-                            <Trash2 size={16} />
-                        </IconButton>
-                    </Box>
+                        tag={tag}
+                        onChange={(updates) => updateTag(index, updates)}
+                        onRemove={() => removeTag(index)}
+                    />
                 ))}
                 <Box>
-                    <Button size="small" variant="contained" onClick={addTag}>
-                        Add Datatype Tag
+                    <Button
+                        startIcon={<Plus size={16} />}
+                        size="small"
+                        variant="contained"
+                        color="secondary"
+                        onClick={addTag}
+                    >
+                        Datatype Tag
                     </Button>
                 </Box>
             </EditFormSection>

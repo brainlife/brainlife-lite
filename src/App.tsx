@@ -24,7 +24,6 @@ function AppLayout() {
         /^\/datatypes(\/|$)/.test(pathname) ||
         /^\/projects(\/|$)/.test(pathname) ||
         /^\/resources(\/|$)/.test(pathname) ||
-        /^\/research(\/|$)/.test(pathname) ||
         /^\/publications(\/|$)/.test(pathname) ||
         /^\/pubs(\/|$)/.test(pathname) ||
         /^\/projects\/[^/]+\/publications(\/|$)/.test(pathname);

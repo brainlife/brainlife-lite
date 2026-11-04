@@ -155,3 +155,83 @@ export interface IPublication {
     ontologyTopics?: IPublicationOntologyTopic[];
     user_id?: string;
 }
+
+/** Auth profile substituted for an author or contributor id when `deref_contacts` is set. */
+export interface IPublicationContact {
+    _id?: string;
+    sub?: number;
+    username?: string;
+    fullname?: string;
+    email?: string;
+    active?: boolean;
+    profile?: {
+        public?: {
+            institution?: string;
+            bio?: string;
+            location?: string;
+            position?: string;
+            showOnMap?: boolean;
+            lat?: string | number;
+            lng?: string | number;
+        };
+        private?: {
+            position?: string;
+            purpose?: string;
+            aup?: string;
+            notification?: {
+                process_sound?: boolean | null;
+            };
+        };
+    };
+    times?: {
+        register?: string;
+        confirm_email?: string;
+        local_login?: string;
+    };
+}
+
+export interface IPublicationDua {
+    enabled?: boolean;
+    title?: string;
+    content?: string;
+    requiredExternalStepsText?: string;
+    requireScrollToAgree?: boolean;
+    acknowledgements?: unknown[];
+    version?: string;
+    updatedAt?: string;
+    allowedDownloadRules?: unknown[];
+}
+
+export interface IPublicationDetailGroupAuthor extends IPublicationGroupAuthor {
+    _id?: string;
+}
+
+export interface IPublicationDetailGroupSubject extends IPublicationGroupSubject {
+    _id?: string;
+}
+
+export interface IPublicationDetailGroup extends Omit<IPublicationGroup, 'authors' | 'apps' | 'subjects'> {
+    authors?: IPublicationDetailGroupAuthor[];
+    apps?: IApp[];
+    subjects?: IPublicationDetailGroupSubject[];
+    dua?: IPublicationDua;
+}
+
+export interface IPublicationDetailReleaseApp extends Omit<IPublicationReleaseApp, 'app'> {
+    app?: IApp;
+}
+
+export interface IPublicationDetailRelease extends Omit<IPublicationRelease, 'apps'> {
+    apps?: IPublicationDetailReleaseApp[];
+}
+
+/** Publication returned when project, release apps, and group apps are populated and contacts are dereferenced. */
+export interface IPublicationDetail
+    extends Omit<IPublication, 'authors' | 'contributors' | 'project' | 'groups' | 'releases'> {
+    authors?: IPublicationContact[];
+    contributors?: IPublicationContact[];
+    project?: IProject;
+    groups?: IPublicationDetailGroup[];
+    releases?: IPublicationDetailRelease[];
+    dua?: IPublicationDua;
+}

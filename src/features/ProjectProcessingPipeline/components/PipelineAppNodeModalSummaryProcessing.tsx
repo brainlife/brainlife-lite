@@ -1,6 +1,4 @@
 import { IRuleLogGroup } from '@/hooks/useGetRuleLog';
-import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { ETaskStatus } from '@/models/Instance.model';
 import { Box, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 
 function PipelineAppNodeModalSummaryProcessing({
@@ -28,9 +26,8 @@ function PipelineAppNodeModalSummaryProcessing({
                                     })
                                 }
                                 sx={{
-                                    backgroundColor: getPastelColorForTaskStatus(ETaskStatus.REQUESTED),
                                     cursor: 'pointer',
-                                    '&:hover': { filter: 'brightness(0.8)' },
+                                    '&:hover': { backgroundColor: 'action.hover' },
                                 }}
                             >
                                 <TableCell>{group.subSesId}</TableCell>

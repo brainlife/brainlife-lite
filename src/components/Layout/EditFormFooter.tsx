@@ -20,6 +20,7 @@ function EditFormFooter({
                 bottom: 0,
                 py: 2,
                 gap: 1,
+                zIndex: 999,
                 px: {
                     '@': 4,
                     '@lg': 8,

@@ -1,7 +1,6 @@
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { taskQueries } from '@/hooks/taskQueries';
 import { IRuleLogGroup } from '@/hooks/useGetRuleLog';
-import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Box, Skeleton, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -46,9 +45,8 @@ function PipelineAppNodeModalSummaryAttention({
                                 key={group.subSesId}
                                 onClick={() => handleRowClick(group)}
                                 sx={{
-                                    backgroundColor: getPastelColorForTaskStatus(ETaskStatus.FAILED),
                                     cursor: 'pointer',
-                                    '&:hover': { filter: 'brightness(0.8)' },
+                                    '&:hover': { backgroundColor: 'action.hover' },
                                 }}
                             >
                                 <TableCell>{group.subSesId}</TableCell>
@@ -59,9 +57,8 @@ function PipelineAppNodeModalSummaryAttention({
                                 key={group.subSesId}
                                 onClick={() => goToSummary()}
                                 sx={{
-                                    backgroundColor: getPastelColorForTaskStatus(ETaskStatus.AMBIGUOUS),
                                     cursor: 'pointer',
-                                    '&:hover': { filter: 'brightness(0.8)' },
+                                    '&:hover': { backgroundColor: 'action.hover' },
                                 }}
                             >
                                 <TableCell>{group.subSesId}</TableCell>

@@ -1,6 +1,7 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { Box, Chip, Divider, FormControl, IconButton, InputAdornment, Paper, TextField } from '@mui/material';
+import { Box, Chip, Divider, FormLabel, IconButton, InputAdornment, Paper, TextField } from '@mui/material';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import { useId } from 'react';
 import AppSettingsConfigParamBoolean from './AppSettingsConfigParamBoolean';
 import AppSettingsConfigParamEnum from './AppSettingsConfigParamEnum';
 import AppSettingsConfigParamNumber from './AppSettingsConfigParamNumber';
@@ -80,79 +81,83 @@ function AppSettingsConfigParamCard({
     onMoveDown: () => void;
 }) {
     const typeChip = getConfigTypeChip(param.type);
+    const keyId = useId();
+    const descriptionId = useId();
+    const keyIsEmpty = !param.id;
 
     return (
         <Paper elevation={0} sx={{ p: 3 }}>
             <Box
                 sx={{
                     display: 'grid',
-                    gridTemplateColumns: 'minmax(0, 1fr) auto',
-                    columnGap: 1,
-                    alignItems: 'center',
+                    gridTemplateColumns: { xs: '1fr', md: '200px minmax(0, 1fr)' },
+                    columnGap: 2,
+                    rowGap: 2,
+                    alignItems: 'start',
+                    minWidth: 0,
                 }}
             >
+                <FormLabel htmlFor={keyId} required error={keyIsEmpty}>
+                    config.json key
+                </FormLabel>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', minWidth: 0 }}>
+                    <TextField
+                        id={keyId}
+                        size="small"
+                        fullWidth
+                        required
+                        error={keyIsEmpty}
+                        value={param.id}
+                        onChange={(event) => onUpdate({ id: event.target.value })}
+                        slotProps={{
+                            input: {
+                                sx: { pl: 1 },
+                                startAdornment: typeChip ? (
+                                    <InputAdornment position="start">
+                                        <Chip
+                                            size="small"
+                                            sx={{ fontSize: '10px', height: '18px' }}
+                                            label={typeChip.label}
+                                            color={typeChip.color}
+                                            variant="filled"
+                                        />
+                                    </InputAdornment>
+                                ) : undefined,
+                            },
+                        }}
+                    />
+                    <Box sx={{ display: 'flex', gap: 0.25, flexShrink: 0 }}>
+                        <IconButton disabled={index === 0} size="small" onClick={onMoveUp} aria-label="move up">
+                            <ArrowUp size={15} />
+                        </IconButton>
+                        <IconButton
+                            disabled={index === totalCount - 1}
+                            size="small"
+                            onClick={onMoveDown}
+                            aria-label="move down"
+                        >
+                            <ArrowDown size={15} />
+                        </IconButton>
+                        <IconButton size="small" color="error" onClick={onRemove} aria-label="delete">
+                            <Trash2 size={15} />
+                        </IconButton>
+                    </Box>
+                </Box>
+                <FormLabel htmlFor={descriptionId}>Description</FormLabel>
                 <TextField
+                    id={descriptionId}
                     size="small"
                     fullWidth
-                    label="config.json key"
-                    required
-                    placeholder="config.json key"
-                    value={param.id}
-                    onChange={(event) => onUpdate({ id: event.target.value })}
-                    slotProps={{
-                        input: {
-                            sx: { pl: 1 },
-                            startAdornment: typeChip ? (
-                                <InputAdornment position="start">
-                                    <Chip
-                                        size="small"
-                                        sx={{ fontSize: '10px', height: '18px' }}
-                                        label={typeChip.label}
-                                        color={typeChip.color}
-                                        variant="filled"
-                                    />
-                                </InputAdornment>
-                            ) : undefined,
-                        },
-                    }}
+                    multiline
+                    minRows={1}
+                    value={param.desc || ''}
+                    onChange={(event) => onUpdate({ desc: event.target.value })}
                 />
-                <Box sx={{ display: 'flex', gap: 0.25, flexShrink: 0 }}>
-                    <IconButton disabled={index === 0} size="small" onClick={onMoveUp} aria-label="move up">
-                        <ArrowUp size={15} />
-                    </IconButton>
-
-                    <IconButton
-                        disabled={index === totalCount - 1}
-                        size="small"
-                        onClick={onMoveDown}
-                        aria-label="move down"
-                    >
-                        <ArrowDown size={15} />
-                    </IconButton>
-                    <IconButton size="small" color="error" onClick={onRemove} aria-label="delete">
-                        <Trash2 size={15} />
-                    </IconButton>
-                </Box>
-                <Box sx={{ gridColumn: 1 }}>
-                    <FormControl fullWidth sx={{ mt: 1.5 }}>
-                        <TextField
-                            label="Description"
-                            size="small"
-                            fullWidth
-                            multiline
-                            minRows={1}
-                            value={param.desc || ''}
-                            onChange={(event) => onUpdate({ desc: event.target.value })}
-                        />
-                    </FormControl>
-
-                    <Divider sx={{ my: 1.5 }} />
-
-                    {param.type === 'string' && <AppSettingsConfigParamString param={param} onUpdate={onUpdate} />}
-                    {param.type === 'number' && <AppSettingsConfigParamNumber param={param} onUpdate={onUpdate} />}
-                    {param.type === 'boolean' && <AppSettingsConfigParamBoolean param={param} onUpdate={onUpdate} />}
-                    {param.type === 'enum' && <AppSettingsConfigParamEnum param={param} onUpdate={onUpdate} />}
-                </Box>
+                <Divider sx={{ gridColumn: '1 / -1' }} />
+                {param.type === 'string' && <AppSettingsConfigParamString param={param} onUpdate={onUpdate} />}
+                {param.type === 'number' && <AppSettingsConfigParamNumber param={param} onUpdate={onUpdate} />}
+                {param.type === 'boolean' && <AppSettingsConfigParamBoolean param={param} onUpdate={onUpdate} />}
+                {param.type === 'enum' && <AppSettingsConfigParamEnum param={param} onUpdate={onUpdate} />}
             </Box>
         </Paper>
     );

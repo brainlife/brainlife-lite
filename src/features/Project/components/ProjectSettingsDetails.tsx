@@ -1,12 +1,12 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
-import useDeleteProjectById from '@/hooks/useDeleteProjectById';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
-import { Avatar, Box, Button, Stack, TextField } from '@mui/material';
+import useDeleteProjectById from '@/hooks/useDeleteProjectById';
+import { Avatar, Box, Button, FormLabel, Stack, TextField } from '@mui/material';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 function ProjectSettingsDetails({ editForm }: { editForm: ProjectEditFormApi }) {
@@ -15,6 +15,10 @@ function ProjectSettingsDetails({ editForm }: { editForm: ProjectEditFormApi }) 
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: deleteProject, isPending: isDeletingProject } = useDeleteProjectById();
+    const nameId = useId();
+    const descriptionId = useId();
+    const avatarId = useId();
+    const readmeId = useId();
 
     const handleDeleteProject = (confirmed: boolean) => {
         if (!confirmed) {
@@ -43,31 +47,36 @@ function ProjectSettingsDetails({ editForm }: { editForm: ProjectEditFormApi }) 
                 description="Name, description, and avatar shown for this project."
                 showDivider={false}
             >
-                <PageSection>
-                    <Stack spacing={2} mt={1}>
+                <PageSection layout="dualColumn">
+                    <FormLabel htmlFor={nameId} required>
+                        Name
+                    </FormLabel>
+                    <TextField
+                        id={nameId}
+                        fullWidth
+                        size="medium"
+                        value={draft.name || ''}
+                        onChange={(event) => updateField('name', event.target.value)}
+                        placeholder="Project Name"
+                        required
+                    />
+                    <FormLabel htmlFor={descriptionId}>Description</FormLabel>
+                    <TextField
+                        id={descriptionId}
+                        fullWidth
+                        size="medium"
+                        multiline
+                        minRows={4}
+                        value={draft.desc || ''}
+                        onChange={(event) => updateField('desc', event.target.value)}
+                        placeholder="Describe this project"
+                    />
+                    <FormLabel htmlFor={avatarId}>Avatar</FormLabel>
+                    <Stack spacing={1}>
                         <TextField
+                            id={avatarId}
                             fullWidth
                             size="medium"
-                            label="Name"
-                            value={draft.name || ''}
-                            onChange={(event) => updateField('name', event.target.value)}
-                            placeholder="Project Name"
-                            required
-                        />
-                        <TextField
-                            fullWidth
-                            size="medium"
-                            multiline
-                            minRows={4}
-                            label="Description"
-                            value={draft.desc || ''}
-                            onChange={(event) => updateField('desc', event.target.value)}
-                            placeholder="Describe this project"
-                        />
-                        <TextField
-                            fullWidth
-                            size="medium"
-                            label="Avatar"
                             value={draft.avatar || ''}
                             onChange={(event) => updateField('avatar', event.target.value.trim())}
                             placeholder="Image URL of project avatar"
@@ -89,8 +98,10 @@ function ProjectSettingsDetails({ editForm }: { editForm: ProjectEditFormApi }) 
                 description="Markdown supported. Preview appears on the overview page."
                 showDivider={false}
             >
-                <PageSection>
+                <PageSection layout="dualColumn">
+                    <FormLabel htmlFor={readmeId}>ReadMe</FormLabel>
                     <TextField
+                        id={readmeId}
                         fullWidth
                         size="medium"
                         multiline
@@ -108,17 +119,18 @@ function ProjectSettingsDetails({ editForm }: { editForm: ProjectEditFormApi }) 
                     description="Permanently delete this project. This action cannot be undone."
                     showDivider={false}
                 >
-                    <PageSection>
-                        <ConfirmationDialog
-                            isOpen={deleteDialogIsOpen}
-                            onClose={handleDeleteProject}
-                            title="Are you sure you want to delete this project?"
-                            modalContent="This action cannot be undone."
-                            cancelButtonText="Cancel"
-                            okButtonText="Delete"
-                            isLoading={isDeletingProject}
-                        />
+                    <PageSection layout="dualColumn">
+                        <FormLabel>Delete project</FormLabel>
                         <Box>
+                            <ConfirmationDialog
+                                isOpen={deleteDialogIsOpen}
+                                onClose={handleDeleteProject}
+                                title="Are you sure you want to delete this project?"
+                                modalContent="This action cannot be undone."
+                                cancelButtonText="Cancel"
+                                okButtonText="Delete"
+                                isLoading={isDeletingProject}
+                            />
                             <Button
                                 color="error"
                                 variant="contained"

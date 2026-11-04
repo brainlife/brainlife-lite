@@ -5,11 +5,22 @@ import { Box, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import AppSettingsOutputCard from './AppSettingsOutputCard';
 
+function AddOutputButton({ onAdd }: { onAdd: () => void }) {
+    return (
+        <Box>
+            <Button variant="contained" onClick={onAdd}>
+                Add Output
+            </Button>
+        </Box>
+    );
+}
+
 function AppSettingsOutputs({ editForm }: { editForm: AppEditApi }) {
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const { draft, addOutput, updateOutput, removeOutput, swapOutputs } = editForm;
     const map = datatypesMap || new Map();
     const inputIds = draft.inputs.map((input) => input.id || '').filter(Boolean);
+    const showAddButtonsAboveList = draft.outputs.length > 1;
 
     return (
         <EditFormSection
@@ -17,6 +28,7 @@ function AppSettingsOutputs({ editForm }: { editForm: AppEditApi }) {
             description="Output directories, datatypes, tags, and archive settings."
             showDivider={false}
         >
+            {showAddButtonsAboveList && <AddOutputButton onAdd={addOutput} />}
             {draft.outputs.map((output, index) => (
                 <AppSettingsOutputCard
                     key={output.pid}
@@ -40,11 +52,7 @@ function AppSettingsOutputs({ editForm }: { editForm: AppEditApi }) {
                     }
                 />
             ))}
-            <Box>
-                <Button variant="contained" onClick={addOutput}>
-                    Add Output
-                </Button>
-            </Box>
+            <AddOutputButton onAdd={addOutput} />
         </EditFormSection>
     );
 }

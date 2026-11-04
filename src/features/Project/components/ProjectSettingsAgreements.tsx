@@ -46,7 +46,7 @@ function ProjectSettingsAgreements({ editForm }: { editForm: ProjectEditFormApi 
             ))}
 
             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <ButtonGroup size="small">
+                <ButtonGroup variant="contained" size="small">
                     <Button onClick={() => addAgreement()}>Add new agreement</Button>
                     <Button size="small" onClick={(event) => setAnchorEl(event.currentTarget)}>
                         <ChevronDown size={16} />

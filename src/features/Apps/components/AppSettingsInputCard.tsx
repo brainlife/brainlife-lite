@@ -1,9 +1,23 @@
-import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import { getDatatypeMapEntry, isRawDatatype } from '@/features/Apps/AppSettings.helpers';
 import { IAppEditInput, IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IDataType } from '@/models/App.model';
-import { Alert, Box, Button, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import {
+    Alert,
+    Box,
+    Button,
+    Divider,
+    FormHelperText,
+    FormLabel,
+    IconButton,
+    MenuItem,
+    Paper,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { useId } from 'react';
 import DatatypeTagEditor from './DatatypeTagEditor';
 import SelectDatatype from './SelectDatatype';
 
@@ -35,6 +49,9 @@ function AppSettingsInputCard({
     const entry = getDatatypeMapEntry(input.datatype, datatypesMap);
     const datatype = entry?.datatype;
     const datatypeTagOptions = [...(entry?.datatypeTags ?? [])].sort((a, b) => a.localeCompare(b));
+    const descriptionId = useId();
+    const datatypeTagsId = useId();
+    const includesId = useId();
 
     return (
         <Paper elevation={0} sx={{ p: 3 }}>
@@ -96,11 +113,23 @@ function AppSettingsInputCard({
                     </IconButton>
                 </Box>
 
-                <Stack sx={{ gridColumn: '1 / 3' }} gap={1.5} mt={1.5}>
+                <Box
+                    sx={{
+                        gridColumn: '1 / 3',
+                        display: 'grid',
+                        gridTemplateColumns: { xs: '1fr', md: '200px minmax(0, 1fr)' },
+                        columnGap: 2,
+                        rowGap: 2,
+                        alignItems: 'start',
+                        minWidth: 0,
+                        mt: 2,
+                    }}
+                >
+                    <FormLabel htmlFor={descriptionId}>Description</FormLabel>
                     <TextField
+                        id={descriptionId}
                         size="small"
                         fullWidth
-                        label="Description"
                         multiline
                         minRows={2}
                         value={input.desc || ''}
@@ -109,23 +138,23 @@ function AppSettingsInputCard({
                     />
 
                     {datatype && (
-                        <DatatypeTagEditor
-                            label="Datatype Tags"
-                            placeholder="Start typing to add datatype tags"
-                            helperText="Add datatype tags to constrain valid input datasets to datatypes that also have those tags. Prefix tags with ! to exclude datasets with those tags."
-                            value={input.datatype_tags || []}
-                            options={datatypeTagOptions}
-                            onChange={(tags) => onUpdate({ datatype_tags: tags })}
-                        />
-                    )}
-
-                    {datatype && (
                         <>
-                            <EditFormField
-                                label="File Mapping"
-                                helperText="Choose keys used to specify input files/directories inside config.json"
-                                dense
-                            >
+                            <FormLabel htmlFor={datatypeTagsId}>Datatype tags</FormLabel>
+                            <DatatypeTagEditor
+                                id={datatypeTagsId}
+                                placeholder="Start typing to add datatype tags"
+                                helperText="Add datatype tags to constrain valid input datasets to datatypes that also have those tags. Prefix tags with ! to exclude datasets with those tags."
+                                value={input.datatype_tags || []}
+                                options={datatypeTagOptions}
+                                onChange={(tags) => onUpdate({ datatype_tags: tags })}
+                            />
+                            <Box>
+                                <FormLabel>File mapping</FormLabel>
+                                <FormHelperText sx={{ mx: 0 }}>
+                                    Choose keys used to specify input files/directories inside config.json
+                                </FormHelperText>
+                            </Box>
+                            <Box>
                                 <Stack spacing={0.75}>
                                     {input.files.map((file, fileIndex) => (
                                         <Stack
@@ -189,36 +218,32 @@ function AppSettingsInputCard({
                                     <Button
                                         size="small"
                                         variant="outlined"
+                                        color="secondary"
                                         startIcon={<Plus size={14} />}
                                         onClick={onAddFile}
-                                        sx={{ mt: 0.5 }}
+                                        sx={{ mt: 1 }}
                                     >
                                         Add optional file mapping
                                     </Button>
                                 </Box>
-                            </EditFormField>
-
-                            <EditFormField
-                                label="Object Subsetting (experimental)"
-                                dense
-                                helperText={
-                                    'If your app only uses part of this input data object, you can reduce the scratch disk usage and shorten the data transfer time by specifying file paths that you need for your app. Enter each file paths required by your App in separate lines. You can use "*" to match wildcards. All path should be relative to the root of datatype hierarchy.'
-                                }
-                            >
-                                <TextField
-                                    size="small"
-                                    fullWidth
-                                    multiline
-                                    minRows={2}
-                                    value={input.includes || ''}
-                                    onChange={(event) => onUpdate({ includes: event.target.value })}
-                                    placeholder="Leave blank to transfer the entire data object"
-                                />
-                            </EditFormField>
+                            </Box>
+                            <FormLabel htmlFor={includesId}>Object subsetting (experimental)</FormLabel>
+                            <TextField
+                                id={includesId}
+                                size="small"
+                                fullWidth
+                                multiline
+                                minRows={2}
+                                value={input.includes || ''}
+                                onChange={(event) => onUpdate({ includes: event.target.value })}
+                                placeholder="Leave blank to transfer the entire data object"
+                                helperText='If your app only uses part of this input data object, you can reduce the scratch disk usage and shorten the data transfer time by specifying file paths that you need for your app. Enter each file paths required by your App in separate lines. You can use "*" to match wildcards. All path should be relative to the root of datatype hierarchy.'
+                            />
                         </>
                     )}
 
-                    <Divider />
+                    <Divider sx={{ gridColumn: '1 / -1' }} />
+                    <FormLabel component="span">Options</FormLabel>
                     <Stack gap={0.5} flexDirection="row" flexWrap="wrap">
                         <EditFormCheckboxField
                             label="Optional"
@@ -233,7 +258,7 @@ function AppSettingsInputCard({
                             onChange={(checked) => onUpdate({ multi: checked })}
                         />
                     </Stack>
-                </Stack>
+                </Box>
             </Box>
         </Paper>
     );

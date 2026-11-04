@@ -2,7 +2,9 @@ import AvatarProfile from '@/components/Avatar/AvatarProfile';
 import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import { Autocomplete, Box, CircularProgress, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { HTMLAttributes } from 'react';
+import { HTMLAttributes, useEffect, useState } from 'react';
+
+const USER_SEARCH_DEBOUNCE_MS = 250;
 
 export function getUserLabel(user: IBrainlifeLiteProfile): string {
     if (user.fullname && user.email) {
@@ -50,6 +52,11 @@ function UsersSelector({
     excludeUser,
     userIds,
     filterSelectedOptions = true,
+    label,
+    error = false,
+    helperText,
+    required = false,
+    id,
 }: {
     selectedUsers: IBrainlifeLiteProfile[];
     onSelectedUsersChange: (users: IBrainlifeLiteProfile[]) => void;
@@ -60,22 +67,50 @@ function UsersSelector({
     limitTags?: number;
     /** When set, profiles for which this returns true are left out of the options. */
     excludeUser?: (user: IBrainlifeLiteProfile) => boolean;
-    /** Subs to load. Omit to load every user. */
+    /** Subs that can be chosen. Omit to search the directory as the user types. */
     userIds?: string[];
     /** Hide chosen users from the menu. Filters keep them so the row stays selected. */
     filterSelectedOptions?: boolean;
+    label?: string;
+    error?: boolean;
+    helperText?: string;
+    required?: boolean;
+    id?: string;
 }) {
-    const queryAllUsers = userIds === undefined;
+    const restrictToUserIds = userIds !== undefined;
     const idsToQuery = userIds ?? [];
-    const { data: usersData, isLoading: getUsersIsLoading } = useQuery(
-        userQueries.byIds.ids(idsToQuery, queryAllUsers)
+    const [searchQuery, setSearchQuery] = useState('');
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => setDebouncedSearchQuery(searchQuery.trim()), USER_SEARCH_DEBOUNCE_MS);
+        return () => window.clearTimeout(timeoutId);
+    }, [searchQuery]);
+
+    const { data: restrictedUsersData, isLoading: restrictedUsersAreLoading } = useQuery(
+        userQueries.byIds.ids(idsToQuery, false)
     );
-    const loadedProfiles = queryAllUsers || idsToQuery.length > 0 ? usersData?.profiles ?? [] : [];
-    const profiles = loadedProfiles.filter((user) => !excludeUser?.(user));
-    const showLoading = getUsersIsLoading || isLoading;
+    const trimmedSearchQuery = searchQuery.trim();
+    const { data: searchedUsersData, isLoading: searchedUsersAreLoading } = useQuery(
+        userQueries.search(restrictToUserIds ? '' : debouncedSearchQuery)
+    );
+    const searchIsSettled = trimmedSearchQuery === debouncedSearchQuery;
+    let loadedProfiles: IBrainlifeLiteProfile[] = [];
+    if (restrictToUserIds && idsToQuery.length > 0) {
+        loadedProfiles = restrictedUsersData?.profiles ?? [];
+    } else if (!restrictToUserIds && trimmedSearchQuery.length > 0 && searchIsSettled) {
+        loadedProfiles = searchedUsersData?.profiles ?? [];
+    }
+    const availableProfiles = loadedProfiles.filter((user) => !excludeUser?.(user));
+    const availableSubs = new Set(availableProfiles.map((user) => user.sub));
+    const profiles = [...selectedUsers.filter((user) => !availableSubs.has(user.sub)), ...availableProfiles];
+    const isWaitingForSearch =
+        !restrictToUserIds && trimmedSearchQuery.length > 0 && (!searchIsSettled || searchedUsersAreLoading);
+    const showLoading = isLoading || (restrictToUserIds ? restrictedUsersAreLoading : isWaitingForSearch);
 
     return (
         <Autocomplete
+            id={id}
             multiple
             disabled={disabled}
             size={size}
@@ -83,12 +118,16 @@ function UsersSelector({
             value={selectedUsers}
             options={profiles}
             loading={showLoading}
+            inputValue={searchQuery}
+            onInputChange={(_, value) => setSearchQuery(value)}
             filterSelectedOptions={filterSelectedOptions}
             isOptionEqualToValue={(option, selected) => option.sub === selected.sub}
             getOptionLabel={(option) => option.fullname || option.username || option.email || ''}
             onChange={(_, users) => onSelectedUsersChange(users)}
-            filterOptions={(options, { inputValue }) =>
-                options.filter((option) => userMatchesQuery(option, inputValue))
+            filterOptions={
+                restrictToUserIds
+                    ? (options, { inputValue }) => options.filter((option) => userMatchesQuery(option, inputValue))
+                    : (options) => options
             }
             sx={{ width: '100%' }}
             slotProps={{
@@ -120,11 +159,20 @@ function UsersSelector({
                 })
             }
             renderOption={(params, option) => renderUserOption(params, option)}
-            noOptionsText={<Typography variant="body2">No users found</Typography>}
+            noOptionsText={
+                <Typography variant="body2">
+                    {restrictToUserIds || trimmedSearchQuery.length > 0 ? 'No users found' : 'Type to search users'}
+                </Typography>
+            }
             renderInput={(params) => (
                 <TextField
                     {...params}
                     slotProps={{
+                        htmlInput: {
+                            ...params.inputProps,
+                            // Selected people live in chips, so the text input stays empty.
+                            required: false,
+                        },
                         input: {
                             ...params.InputProps,
                             endAdornment: showLoading ? (
@@ -143,6 +191,10 @@ function UsersSelector({
                             ),
                         },
                     }}
+                    label={label}
+                    required={required}
+                    error={error}
+                    helperText={helperText}
                     size={size}
                     sx={{ bgcolor: 'background.paper', borderRadius: '8px' }}
                     placeholder={selectedUsers.length === 0 ? placeholder : ''}

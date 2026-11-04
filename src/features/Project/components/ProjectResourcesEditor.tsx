@@ -13,6 +13,7 @@ import {
     ListItem,
     ListItemIcon,
     ListItemText,
+    Paper,
     Stack,
     TextField,
     Typography,
@@ -122,22 +123,12 @@ function ProjectResourcesEditor({ projectGroupId }: { projectGroupId: number }) 
             />
 
             {selectedResources.length === 0 ? (
-                <Box
-                    sx={{
-                        p: 1.25,
-                        border: '1px dashed',
-                        borderColor: '#d7dee8',
-                        borderRadius: 2,
-                        bgcolor: '#fafbfd',
-                    }}
-                >
-                    <Typography variant="body2" sx={{ fontWeight: 600, color: '#1d2d42' }}>
-                        No private resources enabled yet
-                    </Typography>
+                <Paper sx={{ px: 2, py: 1.5, bgcolor: 'surfaceMuted' }}>
+                    <Typography variant="body2">No private resources enabled yet</Typography>
                     <Typography variant="caption" sx={{ display: 'block', mt: 0.25, color: 'text.secondary' }}>
                         Add a resource above to let it run jobs for this project.
                     </Typography>
-                </Box>
+                </Paper>
             ) : (
                 <List disablePadding sx={{ display: 'grid', gap: 1 }}>
                     {selectedResources.map((resource) => {

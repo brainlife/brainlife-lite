@@ -7,11 +7,22 @@ import { useAuth } from '@/contexts/AuthContext';
 import useDeleteResource from '@/hooks/useDeleteResource';
 import { userQueries } from '@/hooks/userQueries';
 import { IResource } from '@/models/Resource.model';
-import { Box, Button, FormControlLabel, Radio, RadioGroup, Stack, TextField } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import {
+    Box,
+    Button,
+    Checkbox,
+    FormControlLabel,
+    FormHelperText,
+    FormLabel,
+    Radio,
+    RadioGroup,
+    Stack,
+    TextField,
+} from '@mui/material';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
 
@@ -33,7 +44,15 @@ function ResourceSettingsDetails({
     const { auth } = useAuth();
 
     const isBrainlifeAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
-    const { data: usersData, isLoading: isLoadingUsers } = useQuery(userQueries.byIds.ids([], true));
+    const nameId = useId();
+    const descriptionId = useId();
+    const activeId = useId();
+    const adminsId = useId();
+    const adminIds = draft.admins ?? [];
+    const { data: usersData, isLoading: isLoadingUsers } = useQuery({
+        ...userQueries.byIds.ids(adminIds, false),
+        placeholderData: keepPreviousData,
+    });
     const selectedAdmins = useMemo(() => {
         const adminIdSet = new Set(draft.admins ?? []);
         return (usersData?.profiles ?? []).filter((user) => user.sub != null && adminIdSet.has(String(user.sub)));
@@ -77,38 +96,9 @@ function ResourceSettingsDetails({
 
     return (
         <>
-            <EditFormSection
-                title="Details"
-                description="Name and description shown for this resource."
-                showDivider={false}
-            >
-                <PageSection>
-                    <Stack spacing={2} mt={1}>
-                        <TextField
-                            fullWidth
-                            size="medium"
-                            label="Name"
-                            value={draft.name || ''}
-                            onChange={(event) => onUpdateField('name', event.target.value)}
-                            placeholder="Resource Name"
-                            required
-                        />
-                        <TextField
-                            fullWidth
-                            size="medium"
-                            multiline
-                            minRows={3}
-                            label="Description"
-                            value={draft.config?.desc || ''}
-                            onChange={(event) => onUpdateConfig({ desc: event.target.value })}
-                            placeholder="Describe this resource"
-                        />
-                    </Stack>
-                </PageSection>
-            </EditFormSection>
-
             <EditFormSection title="Resource type" description="Cannot be changed after creation." showDivider={false}>
-                <PageSection>
+                <PageSection layout="dualColumn">
+                    <FormLabel>Type</FormLabel>
                     <RadioGroup value={draft.resource_type ?? 'ssh'}>
                         <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
                         <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
@@ -117,26 +107,72 @@ function ResourceSettingsDetails({
             </EditFormSection>
 
             <EditFormSection
-                title="Status"
-                description="Uncheck this to temporarily disable this resource."
+                title="Details"
+                description="Name and description shown for this resource."
                 showDivider={false}
             >
-                <PageSection>
-                    <EditFormCheckboxField
-                        label="Active"
-                        checked={!!draft.active}
-                        onChange={(checked) => onUpdateField('active', checked)}
+                <PageSection layout="dualColumn">
+                    <FormLabel htmlFor={nameId} required>
+                        Name
+                    </FormLabel>
+                    <TextField
+                        id={nameId}
+                        fullWidth
+                        size="medium"
+                        value={draft.name || ''}
+                        onChange={(event) => onUpdateField('name', event.target.value)}
+                        placeholder="Resource Name"
+                        required
+                    />
+                    <FormLabel htmlFor={descriptionId}>Description</FormLabel>
+                    <TextField
+                        id={descriptionId}
+                        fullWidth
+                        size="medium"
+                        multiline
+                        minRows={3}
+                        value={draft.config?.desc || ''}
+                        onChange={(event) => onUpdateConfig({ desc: event.target.value })}
+                        placeholder="Describe this resource"
                     />
                 </PageSection>
             </EditFormSection>
 
             <EditFormSection
-                title="Admins"
-                description="Users who can edit this resource. At least one admin is required."
+                title="Status"
+                description="Uncheck this to temporarily disable this resource."
                 showDivider={false}
             >
-                <PageSection>
+                <PageSection layout="dualColumn">
+                    <FormLabel htmlFor={activeId}>Active</FormLabel>
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                id={activeId}
+                                checked={!!draft.active}
+                                onChange={(event) => onUpdateField('active', event.target.checked)}
+                            />
+                        }
+                        label="Active"
+                        sx={{ ml: 0 }}
+                    />
+                </PageSection>
+            </EditFormSection>
+
+            <EditFormSection
+                title="Access"
+                description="Who can edit this resource, and which projects can run on it."
+                showDivider={false}
+            >
+                <PageSection layout="dualColumn">
+                    <Box>
+                        <FormLabel htmlFor={adminsId}>Admins</FormLabel>
+                        <FormHelperText sx={{ mx: 0, lineHeight: 'normal' }}>
+                            At least one admin is required.
+                        </FormHelperText>
+                    </Box>
                     <UsersSelector
+                        id={adminsId}
                         size="medium"
                         placeholder="add admins..."
                         isLoading={isLoadingUsers}
@@ -148,15 +184,13 @@ function ResourceSettingsDetails({
                             )
                         }
                     />
-                </PageSection>
-            </EditFormSection>
-
-            <EditFormSection
-                title="Projects"
-                description="Any job submitted by a member of the selected projects can run on this resource. You must administer a project to select it."
-                showDivider={false}
-            >
-                <PageSection>
+                    <Box>
+                        <FormLabel>Projects</FormLabel>
+                        <FormHelperText sx={{ mx: 0, lineHeight: 'normal' }}>
+                            Any job submitted by a member of the selected projects can run on this resource. You must
+                            administer a project to select it.
+                        </FormHelperText>
+                    </Box>
                     <Stack spacing={2}>
                         <ResourceProjectsEditor groupIds={projectGroupIds} onChange={handleProjectGroupIdsChange} />
                         {canConfigureAllProjects && (
@@ -177,17 +211,18 @@ function ResourceSettingsDetails({
                     description="Permanently delete this resource. This action cannot be undone."
                     showDivider={false}
                 >
-                    <PageSection>
-                        <ConfirmationDialog
-                            isOpen={deleteDialogIsOpen}
-                            onClose={handleDeleteResource}
-                            title="Are you sure you want to delete this resource?"
-                            modalContent="This action cannot be undone."
-                            cancelButtonText="Cancel"
-                            okButtonText="Delete"
-                            isLoading={isDeletingResource}
-                        />
+                    <PageSection layout="dualColumn">
+                        <FormLabel>Delete resource</FormLabel>
                         <Box>
+                            <ConfirmationDialog
+                                isOpen={deleteDialogIsOpen}
+                                onClose={handleDeleteResource}
+                                title="Are you sure you want to delete this resource?"
+                                modalContent="This action cannot be undone."
+                                cancelButtonText="Cancel"
+                                okButtonText="Delete"
+                                isLoading={isDeletingResource}
+                            />
                             <Button
                                 color="error"
                                 variant="contained"

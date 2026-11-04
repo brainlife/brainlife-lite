@@ -45,7 +45,7 @@ const sharedTypography = {
     body1: { fontWeight: 300, fontSize: '0.875rem' },
     body2: { fontWeight: 300, fontSize: '0.8rem' },
     button: { fontWeight: 300 },
-    caption: { fontWeight: 300, fontSize: '0.75rem' },
+    caption: { fontWeight: 300, fontSize: '0.7rem' },
     overline: { fontWeight: 300 },
 } as const;
 
@@ -278,6 +278,22 @@ const Theme = createTheme({
                 },
             ],
         },
+        MuiFormLabel: {
+            styleOverrides: {
+                root: {
+                    fontSize: sharedTypography.body2.fontSize,
+                    fontWeight: 600,
+                },
+            },
+        },
+        MuiFormHelperText: {
+            styleOverrides: {
+                root: {
+                    lineHeight: 'normal',
+                    fontSize: sharedTypography.caption.fontSize,
+                },
+            },
+        },
         MuiInputLabel: {
             variants: [
                 {
@@ -317,7 +333,7 @@ const Theme = createTheme({
                         fontSize: sharedTypography.caption.fontSize,
                         '& .MuiChip-icon': {
                             fontSize: 14,
-                            marginLeft: 4,
+                            marginLeft: 8,
                         },
                         '& .MuiChip-deleteIcon': {
                             fontSize: 12,
@@ -330,7 +346,7 @@ const Theme = createTheme({
                         },
                         '& .MuiChip-label': {
                             paddingLeft: 8,
-                            paddingRight: 6,
+                            paddingRight: 8,
                         },
                     },
                 },

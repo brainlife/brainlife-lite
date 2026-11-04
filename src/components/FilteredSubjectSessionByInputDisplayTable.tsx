@@ -1,7 +1,7 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { getMuiPaletteColorForTaskStatus, getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { IDataset } from '@/models/Dataset.model';
+import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/hooks/datasetQueries';
+import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
+import { getId } from '@/utils/common';
 import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
 import {
     alpha,
@@ -38,7 +38,7 @@ type SubjectSessionCase = {
     candidates: {
         numIncluded: number;
         subjectSessionCount: {
-            dataset: IDataset;
+            dataset: IDatasetWithDatatypeAndUIs;
             included: boolean;
         }[];
     };
@@ -73,7 +73,7 @@ export function selectSubjectSessionCases(
 
 export const getSubjectSessionInclusionStatus = (
     input: { datatypeId: string; datatypeTags: string[] },
-    datasets: IDataset[],
+    datasets: IDatasetWithDatatypeAndUIs[],
     globalSubjectFilter: string | undefined,
     globalSessionFilter: string | undefined,
     inputSubject: string | undefined,
@@ -85,7 +85,7 @@ export const getSubjectSessionInclusionStatus = (
     candidates: {
         numIncluded: number;
         subjectSessionCount: {
-            dataset: IDataset;
+            dataset: IDatasetWithDatatypeAndUIs;
             included: boolean;
         }[];
     };
@@ -93,13 +93,13 @@ export const getSubjectSessionInclusionStatus = (
     if (!datasets) return [];
     const map = new Map<
         string,
-        { numIncluded: number; subjectSessionCount: { dataset: IDataset; included: boolean }[] }
+        { numIncluded: number; subjectSessionCount: { dataset: IDatasetWithDatatypeAndUIs; included: boolean }[] }
     >();
     try {
         datasets.forEach((dataset) => {
             if (!dataset.meta?.subject && !dataset.meta?.session) return;
 
-            const datasetDatatypeId = dataset.datatype?._id || '';
+            const datasetDatatypeId = getId(dataset.datatype) || '';
             const datasetDatatypeTags = dataset.datatype_tags || [];
 
             const sessionString = dataset.meta.session ? `/${dataset.meta.session}` : '';
@@ -193,7 +193,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     /** When set, only include these subject/session ids (e.g. rule-log ambiguous groups). */
     subjectSessionIds?: string[];
     /** When set, use these datasets instead of fetching all project datasets. */
-    datasets?: IDataset[];
+    datasets?: IDatasetWithDatatypeAndUIs[];
     hasAmbiguousCases?: boolean;
 }) {
     const theme = useTheme();

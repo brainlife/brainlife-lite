@@ -14,6 +14,7 @@ function getTagTitle(option: TagOption | string): string {
 }
 
 function DatatypeTagEditor({
+    id,
     label,
     placeholder,
     value,
@@ -21,6 +22,7 @@ function DatatypeTagEditor({
     onChange,
     helperText,
 }: {
+    id?: string;
     label?: string;
     placeholder?: string;
     value: string[];
@@ -66,7 +68,7 @@ function DatatypeTagEditor({
                 onChange(nextTags);
             }}
             renderInput={(params) => (
-                <TextField {...params} label={label} placeholder={placeholder} helperText={helperText} />
+                <TextField {...params} id={id} label={label} placeholder={placeholder} helperText={helperText} />
             )}
         />
     );

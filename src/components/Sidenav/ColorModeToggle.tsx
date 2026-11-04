@@ -13,7 +13,7 @@ function ColorModeToggle({ sidenavExpanded }: { sidenavExpanded: boolean }) {
         <SidenavListButton
             sidenavExpanded={sidenavExpanded}
             name={isDark ? 'Light mode' : 'Dark mode'}
-            icon={isDark ? <Sun size={18} /> : <Moon size={18} />}
+            icon={isDark ? <Sun size={15} /> : <Moon size={15} />}
             onClick={() => {
                 const nextMode = isDark ? 'light' : 'dark';
                 setMode(nextMode);

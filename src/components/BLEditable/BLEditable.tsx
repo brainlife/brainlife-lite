@@ -1,4 +1,5 @@
-import { Box, useToast } from '@chakra-ui/react';
+import { Box } from '@mui/material';
+import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { IBLEditableBase } from './BLEditable.models';
 import BLEditableControls from './BLEditableControls';
@@ -8,17 +9,16 @@ function BLEditable<T>({
     onChange,
     onSave,
     isLoading = false,
-    previewProps,
-    inputProps,
     CustomPreview,
     validationFunction,
     isTextArea = false,
     textAreaRows = 4,
     placeholder = '',
+    preserveWhitespace = false,
     CustomBLEditableInput,
     CustomBLEditablePreview,
 }: IBLEditableBase<T>) {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const [isEditing, setIsEditing] = useState(false);
     const [originalVersion, setOriginalVersion] = useState<T>();
     const [validState, setValidState] = useState<{
@@ -58,26 +58,20 @@ function BLEditable<T>({
 
     const handleSave = () => {
         if (!validState.isValid) {
-            toast({
-                title: validState.errorMessage,
-                status: 'error',
-                position: 'top-right',
-                isClosable: true,
-            });
+            enqueueSnackbar({ variant: 'error', message: validState.errorMessage });
             return;
-        } else {
-            onSave(valueToEdit);
-            setOriginalVersion(valueToEdit);
         }
+
+        onSave(valueToEdit);
+        setOriginalVersion(valueToEdit);
         handleSetEditingToFalse();
     };
 
     return (
-        <Box width="100%" display="flex" justifyContent="space-between">
-            <Box w="100%">
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
                 {isEditing ? (
                     <CustomBLEditableInput
-                        inputProps={inputProps}
                         value={valueToEdit}
                         onChange={handleOnChange}
                         onSubmit={handleSave}
@@ -89,12 +83,12 @@ function BLEditable<T>({
                     />
                 ) : (
                     <CustomBLEditablePreview
-                        previewProps={previewProps}
                         CustomPreview={CustomPreview}
                         valueToPreview={valueToEdit}
                         isEditing={isEditing}
                         isLoading={isLoading}
                         placeholder={placeholder}
+                        preserveWhitespace={preserveWhitespace}
                         onIsEditing={handleSetEditingToTrue}
                     />
                 )}

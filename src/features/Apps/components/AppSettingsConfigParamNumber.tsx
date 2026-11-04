@@ -1,5 +1,6 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { Box, Stack, TextField } from '@mui/material';
+import { Box, FormLabel, Stack, TextField } from '@mui/material';
+import { useId } from 'react';
 import {
     advancedOptionDescription,
     applyConfigParamDisableResets,
@@ -7,7 +8,7 @@ import {
     optionalInputDescription,
     readOnlyDescription,
 } from './AppSettingsConfigParamCard';
-import { EditFormCheckboxField, EditFormField, editFormDisabledInputSx } from '@/components/Layout/EditFormField';
+import { EditFormCheckboxField, editFormDisabledInputSx } from '@/components/Layout/EditFormField';
 
 function AppSettingsConfigParamNumber({
     param,
@@ -74,19 +75,23 @@ function AppSettingsConfigParamNumber({
 
     const minInputProps = typeof param.max === 'number' && Number.isFinite(param.max) ? { max: param.max } : undefined;
     const maxInputProps = typeof param.min === 'number' && Number.isFinite(param.min) ? { min: param.min } : undefined;
+    const placeholderId = useId();
+    const defaultId = useId();
 
     return (
-        <Stack gap={1.5}>
+        <Box sx={{ display: 'contents' }}>
+            <FormLabel htmlFor={placeholderId}>Placeholder</FormLabel>
             <TextField
+                id={placeholderId}
                 size="small"
-                label="Placeholder"
                 fullWidth
                 value={param.placeholder || ''}
                 onChange={(event) => onUpdate({ placeholder: event.target.value })}
                 placeholder="optional text to show inside the form element if no value is specified"
             />
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 0.5 }}>
+            <FormLabel component="span">Range</FormLabel>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
                 <Box sx={{ flex: 1 }}>
                     <TextField
                         size="small"
@@ -115,32 +120,34 @@ function AppSettingsConfigParamNumber({
                 </Box>
             </Stack>
 
+            <FormLabel htmlFor={defaultId}>Default value</FormLabel>
             <TextField
+                id={defaultId}
                 size="small"
                 fullWidth
-                label="Default Value"
                 type="number"
                 value={hasDefault ? defaultValue : ''}
                 onChange={(event) => handleDefaultChange(event.target.value)}
                 placeholder="(no default)"
             />
 
+            <FormLabel component="span">Options</FormLabel>
             <Stack gap={0.5} flexWrap="wrap" direction="row">
                 <EditFormCheckboxField
-                    label="Optional Input"
+                    label="This is an optional Input"
                     description={optionalInputDescription}
                     checked={!!param.optional}
                     onChange={(checked) => onUpdate(applyConfigParamDisableResets(param, { optional: checked }))}
                 />
                 <EditFormCheckboxField
-                    label="Advanced Option"
+                    label="This is an advanced option"
                     description={advancedOptionDescription}
                     checked={!!param.advanced}
                     disabled={!canUseAdvanced}
                     onChange={(checked) => onUpdate({ advanced: checked })}
                 />
                 <EditFormCheckboxField
-                    label="Read Only"
+                    label="This is read-only"
                     description={readOnlyDescription}
                     checked={!!param.readonly}
                     disabled={!hasDefault}
@@ -149,7 +156,7 @@ function AppSettingsConfigParamNumber({
                     }
                 />
             </Stack>
-        </Stack>
+        </Box>
     );
 }
 

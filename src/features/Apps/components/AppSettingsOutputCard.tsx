@@ -2,8 +2,9 @@ import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import { getDatatypeMapEntry } from '@/features/Apps/AppSettings.helpers';
 import { IAppEditOutput, IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IDataType } from '@/models/App.model';
-import { Box, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Box, Divider, FormLabel, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import { useId } from 'react';
 import DatatypeTagEditor from './DatatypeTagEditor';
 import SelectDatatype from './SelectDatatype';
 
@@ -31,6 +32,9 @@ function AppSettingsOutputCard({
     const entry = getDatatypeMapEntry(output.datatype, datatypesMap);
     const datatype = entry?.datatype;
     const tagOptions = [...(entry?.datatypeTags ?? [])].sort((a, b) => a.localeCompare(b));
+    const descriptionId = useId();
+    const datatypeTagsId = useId();
+    const passthroughId = useId();
 
     return (
         <Paper elevation={0} sx={{ p: 3 }}>
@@ -86,11 +90,23 @@ function AppSettingsOutputCard({
                     </IconButton>
                 </Box>
 
-                <Stack sx={{ gridColumn: '1 / 3' }} gap={1.5} mt={1.5}>
+                <Box
+                    sx={{
+                        gridColumn: '1 / 3',
+                        display: 'grid',
+                        gridTemplateColumns: { xs: '1fr', md: '200px minmax(0, 1fr)' },
+                        columnGap: 2,
+                        rowGap: 2,
+                        alignItems: 'start',
+                        minWidth: 0,
+                        mt: 2,
+                    }}
+                >
+                    <FormLabel htmlFor={descriptionId}>Description</FormLabel>
                     <TextField
+                        id={descriptionId}
                         size="small"
                         fullWidth
-                        label="Description"
                         multiline
                         minRows={2}
                         value={output.desc || ''}
@@ -99,50 +115,51 @@ function AppSettingsOutputCard({
                     />
 
                     {datatype && (
-                        <DatatypeTagEditor
-                            label="Datatype Tags"
-                            placeholder="Start typing to add datatype tags"
-                            helperText="Add datatype tags to constrain valid output datasets to datatypes that also have those tags. Prefix tags with ! to exclude datasets with those tags."
-                            value={output.datatype_tags || []}
-                            options={tagOptions}
-                            onChange={(tags) => onUpdate({ datatype_tags: tags })}
-                        />
-                    )}
-
-                    {datatype && (
-                        <TextField
-                            size="small"
-                            fullWidth
-                            select
-                            label="Datatype Tags/Metadata Passthrough"
-                            helperText="Take all datatype tags and metadata associated with the specified app input, and apply it to this output"
-                            value={output.datatype_tags_pass || ''}
-                            onChange={(event) =>
-                                onUpdate({
-                                    datatype_tags_pass: event.target.value || null,
-                                })
-                            }
-                            slotProps={{
-                                inputLabel: { shrink: true },
-                                select: {
-                                    displayEmpty: true,
-                                    renderValue: (selected) => {
-                                        const selectedId = typeof selected === 'string' ? selected : '';
-                                        return selectedId || 'No passthrough';
+                        <>
+                            <FormLabel htmlFor={datatypeTagsId}>Datatype tags</FormLabel>
+                            <DatatypeTagEditor
+                                id={datatypeTagsId}
+                                placeholder="Start typing to add datatype tags"
+                                helperText="Add datatype tags to constrain valid output datasets to datatypes that also have those tags. Prefix tags with ! to exclude datasets with those tags."
+                                value={output.datatype_tags || []}
+                                options={tagOptions}
+                                onChange={(tags) => onUpdate({ datatype_tags: tags })}
+                            />
+                            <FormLabel htmlFor={passthroughId}>Datatype tags/metadata passthrough</FormLabel>
+                            <TextField
+                                id={passthroughId}
+                                size="small"
+                                fullWidth
+                                select
+                                value={output.datatype_tags_pass || ''}
+                                onChange={(event) =>
+                                    onUpdate({
+                                        datatype_tags_pass: event.target.value || null,
+                                    })
+                                }
+                                helperText="Take all datatype tags and metadata associated with the specified app input, and apply it to this output"
+                                slotProps={{
+                                    select: {
+                                        displayEmpty: true,
+                                        renderValue: (selected) => {
+                                            const selectedId = typeof selected === 'string' ? selected : '';
+                                            return selectedId || 'No passthrough';
+                                        },
                                     },
-                                },
-                            }}
-                        >
-                            <MenuItem value="">No passthrough</MenuItem>
-                            {inputIds.map((inputId) => (
-                                <MenuItem key={inputId} value={inputId}>
-                                    {inputId}
-                                </MenuItem>
-                            ))}
-                        </TextField>
+                                }}
+                            >
+                                <MenuItem value="">No passthrough</MenuItem>
+                                {inputIds.map((inputId) => (
+                                    <MenuItem key={inputId} value={inputId}>
+                                        {inputId}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                        </>
                     )}
 
-                    <Divider />
+                    <Divider sx={{ gridColumn: '1 / -1' }} />
+                    <FormLabel component="span">Options</FormLabel>
                     <Stack gap={0.5} flexDirection="row" flexWrap="wrap">
                         <EditFormCheckboxField
                             label="Archive this output by default"
@@ -151,7 +168,7 @@ function AppSettingsOutputCard({
                             onChange={(checked) => onUpdate({ archive: checked })}
                         />
                     </Stack>
-                </Stack>
+                </Box>
             </Box>
         </Paper>
     );

@@ -1,51 +1,34 @@
-import { Box, Spinner, Tooltip } from '@chakra-ui/react';
 import { IFunding } from '@models/Publication.model';
+import { CircularProgress, Stack, Tooltip, Typography } from '@mui/material';
 import { IBLEditablePreview } from './BLEditable.models';
 
 function BlEditableFundingSourcePreview({ isLoading, valueToPreview, onIsEditing }: IBLEditablePreview<IFunding>) {
-    if (isLoading) {
-        return <Spinner color="primary" />;
-    }
+    if (isLoading) return <CircularProgress size={18} />;
 
     return (
-        <Tooltip label="Click to edit" placement="top-end">
-            <Box
-                _hover={{ '& div': { bgColor: 'hover', transition: 'ease-in 200ms', cursor: 'pointer' } }}
-                display="flex"
+        <Tooltip title="Click to edit" placement="top-end">
+            <Stack
+                direction="row"
+                spacing={1}
                 onClick={onIsEditing}
-                h="32px"
+                sx={{
+                    minHeight: 32,
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                    borderRadius: 1,
+                    px: 1,
+                    '&:hover': { bgcolor: 'action.hover' },
+                }}
             >
-                <Box w="86px" bgColor="gray.100" mr="1" display="flex" alignItems="center" justifyContent="center">
+                <Typography variant="caption" color="text.secondary">
                     Funder
-                </Box>
-                <Box
-                    transition="ease-out 200ms"
-                    bgColor="currBgColor"
-                    p="2"
-                    width="218px"
-                    h="100%"
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                >
-                    {valueToPreview.funder}
-                </Box>
-                <Box w="100px" bgColor="gray.100" ml="1" display="flex" alignItems="center" justifyContent="center">
+                </Typography>
+                <Typography variant="body2">{valueToPreview.funder}</Typography>
+                <Typography variant="caption" color="text.secondary">
                     Identifier
-                </Box>
-                <Box
-                    transition="ease-out 200ms"
-                    ml="1"
-                    mr="4"
-                    bgColor="currBgColor"
-                    p="2"
-                    flexGrow={1}
-                    display="flex"
-                    alignItems="center"
-                >
-                    {valueToPreview.id}
-                </Box>
-            </Box>
+                </Typography>
+                <Typography variant="body2">{valueToPreview.id}</Typography>
+            </Stack>
         </Tooltip>
     );
 }

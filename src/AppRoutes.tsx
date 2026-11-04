@@ -1,45 +1,45 @@
 import { useAuth } from '@/contexts/AuthContext';
-import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import CompetitionReview from '@/features/CompetitionReview/CompetitionReview';
+import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectProcessingPipeline from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
-import { ChakraProvider } from '@chakra-ui/react';
 import ProjectPage from '@features/Project/ProjectPage';
 import ProjectSettings from '@features/Project/ProjectSettings';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
-import ProjectPublication from '@features/ProjectPublication/ProjectPublication';
-import { PublicationVisualizationRoute } from '@features/ProjectPublication/components/PublicationVisualizationViewer';
-import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
-import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
-import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
-import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
+import ProjectPublications from '@features/Publications/ProjectPublications';
+import PublicationPage from '@features/Publications/PublicationPage';
+import PublicationSettings from '@features/Publications/PublicationSettings';
+import { PublicationVisualizationRoute } from '@features/Publications/components/PublicationVisualizationViewer';
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import ScrollLock from './components/ScrollLock';
 import AdminPage from './features/Admin/AdminPage';
-import AppOverview from './features/Apps/components/AppOverview';
 import AppPage from './features/Apps/AppPage';
-import AppProcesses from './features/Apps/components/AppProcesses';
 import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
+import AppOverview from './features/Apps/components/AppOverview';
+import AppProcesses from './features/Apps/components/AppProcesses';
 import Assistant from './features/Assistant/Assistant';
 import SharedConversation from './features/Assistant/SharedConversation';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
-import BossDBSearchPage from './features/BossDB/BossDBSearchPage';
-import BossDBPage from './features/BossDB/BossDBPage';
-import BossDBOverview from './features/BossDB/BossDBOverview';
 import BossDBData from './features/BossDB/BossDBData';
+import BossDBOverview from './features/BossDB/BossDBOverview';
+import BossDBPage from './features/BossDB/BossDBPage';
+import BossDBSearchPage from './features/BossDB/BossDBSearchPage';
 import CollectionData from './features/Collection/CollectionData';
 import CollectionOverview from './features/Collection/CollectionOverview';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionsSearchPage from './features/Collections/CollectionsSearchPage';
-import DANDIPage from './features/DANDI/DANDIPage';
-import DANDIOverview from './features/DANDI/DANDIOverview';
 import DANDIData from './features/DANDI/DANDIData';
+import DANDIOverview from './features/DANDI/DANDIOverview';
+import DANDIPage from './features/DANDI/DANDIPage';
 import DANDISearchPage from './features/DANDI/DANDISearchPage';
 import DatatypePage from './features/Datatypes/DatatypePage';
 import DatatypeSettings from './features/Datatypes/DatatypeSettings';
 import DatatypesPage from './features/Datatypes/DatatypesPage';
+import EmberOverview from './features/EMBER/EMBEROverview';
+import EmberPage from './features/EMBER/EMBERPage';
 import EmberData from './features/EMBER/EmberData';
 import EmberSearchPage from './features/EMBER/EmberSearchPage';
 import Hub from './features/Hub/Hub';
@@ -50,39 +50,37 @@ import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
 import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
 import PublicDatasets from './features/PublicDatasets/PublicDatasets';
-import ResearchPage from './features/Research/ResearchPage';
-import ResourceOverview from './features/Resources/components/ResourceOverview';
+import PublicationsPage from './features/Publications/PublicationsPage';
 import ResourcePage from './features/Resources/ResourcePage';
-import ResourceProcesses from './features/Resources/components/ResourceProcesses';
 import ResourceSettings from './features/Resources/ResourceSettings';
 import ResourcesPage from './features/Resources/ResourcesPage';
+import ResourceOverview from './features/Resources/components/ResourceOverview';
+import ResourceProcesses from './features/Resources/components/ResourceProcesses';
 import AdminRouteGuard from './guards/AdminRouteGuard';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
-import theme from './theme';
-import EmberPage from './features/EMBER/EMBERPage';
-import EmberOverview from './features/EMBER/EMBEROverview';
-
-function LegacyPublicationEditRedirect() {
-    const { publicationId } = useParams<{ publicationId: string }>();
-    return <Navigate replace to={`/publications/${encodeURIComponent(publicationId || '')}/edit`} />;
-}
 
 function AppRoutes() {
     const { auth } = useAuth();
     const [searchParams] = useSearchParams();
-    const homePath = auth.jwt ? 'dashboard' : 'research';
+    const homeSearch = new URLSearchParams(searchParams);
+    if (!auth.jwt && !homeSearch.get('scope')) homeSearch.set('scope', 'public');
+    const dashboardQuery = searchParams.toString();
+    const homeTarget = auth.jwt
+        ? `/dashboard${dashboardQuery ? `?${dashboardQuery}` : ''}`
+        : `/publications?${homeSearch.toString()}`;
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to={`/${homePath}?${searchParams.toString()}`} />} />
+            <Route path="/" element={<Navigate replace to={homeTarget} />} />
             <Route path="/apps" element={<AppsPage />} />
             <Route path="/apps/:appId" element={<AppPage />}>
                 <Route index element={<AppOverview />} />
                 <Route path="processes" element={<AppProcesses />} />
             </Route>
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
-            <Route path="/research" element={<ResearchPage />} />
+            <Route path="/research" element={<Navigate replace to="/publications?scope=public" />} />
+            <Route path="/publications" element={<PublicationsPage />} />
             <Route path="/datatypes" element={<DatatypesPage />} />
             <Route path="/datatypes/:datatypeId" element={<DatatypePage />} />
             <Route
@@ -316,37 +314,6 @@ function AppRoutes() {
                             </AuthRouteGuard>
                         }
                     />,
-                    <Route
-                        key="publication-edit"
-                        path="publications/:publicationId/edit"
-                        element={<LegacyPublicationEditRedirect />}
-                    />,
-                    <Route
-                        key="publication-new"
-                        path="publications/new"
-                        element={
-                            <AuthRouteGuard>
-                                <ProjectRouteGuard
-                                    publicProjectAccess={['admin', 'member']}
-                                    listedProjectAccess={['admin', 'member']}
-                                    privateProjectAccess={['admin', 'member']}
-                                >
-                                    <ChakraProvider theme={theme}>
-                                        <ProjectPublicationNew />
-                                    </ChakraProvider>
-                                </ProjectRouteGuard>
-                            </AuthRouteGuard>
-                        }
-                    />,
-                    <Route
-                        key="publication"
-                        path="publications/:publicationId"
-                        element={
-                            <ChakraProvider theme={theme}>
-                                <ProjectPublication />
-                            </ChakraProvider>
-                        }
-                    />,
                 ]}
             />
             <Route path="/notallowed" element={<ErrorPageNotAllowed />} />
@@ -354,13 +321,11 @@ function AppRoutes() {
                 path="/publications/:publicationId/edit"
                 element={
                     <AuthRouteGuard>
-                        <ChakraProvider theme={theme}>
-                            <ProjectPublicationEdit />
-                        </ChakraProvider>
+                        <PublicationSettings />
                     </AuthRouteGuard>
                 }
             />
-            <Route path="/publications/:publicationId" element={<ProjectPublication />} />
+            <Route path="/publications/:publicationId" element={<PublicationPage />} />
             <Route
                 path="/pub-view/:publicationId/:groupRef/:visualizationIndex"
                 element={<PublicationVisualizationRoute />}

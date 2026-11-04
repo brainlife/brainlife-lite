@@ -46,7 +46,12 @@ const dashboardItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchPath: '/dashboard',
 };
 
-const researchItem = SIDENAV_SECTIONS.flatMap((section) => section.items).find((item) => item.name === 'Research')!;
+const publicPublicationsItem = SIDENAV_SECTIONS.flatMap((section) => section.items).find(
+    (item) => item.name === 'Public Publications'
+)!;
+const myPublicationsItem = SIDENAV_SECTIONS.flatMap((section) => section.items).find(
+    (item) => item.name === 'My Publications'
+)!;
 
 const listContext = defaultSidenavNavContext;
 
@@ -312,7 +317,9 @@ describe('isSelected', () => {
             ).toBe(true);
             expect(isSelected(myAppsItem, '/apps', new URLSearchParams('scope=mine'), listContext)).toBe(true);
             expect(isSelected(publicAppsItem, '/apps', new URLSearchParams('scope=public'), listContext)).toBe(true);
-            expect(isSelected(myDatatypesItem, '/datatypes', new URLSearchParams('scope=mine'), listContext)).toBe(true);
+            expect(isSelected(myDatatypesItem, '/datatypes', new URLSearchParams('scope=mine'), listContext)).toBe(
+                true
+            );
             expect(
                 isSelected(publicDatatypesItem, '/datatypes', new URLSearchParams('scope=public'), listContext)
             ).toBe(true);
@@ -336,13 +343,66 @@ describe('isSelected', () => {
     });
 
     describe('plain path items', () => {
-        it('highlights Research on publication detail and editor pages', () => {
-            expect(isSelected(researchItem, '/publications/publication-1', new URLSearchParams(), listContext)).toBe(
-                true
-            );
+        it('highlights my publications when the signed-in user is associated with the publication', () => {
+            const navContext = {
+                ...listContext,
+                publication: { isOnPublicationDetailPage: true, isPublicationMine: true },
+            };
+
             expect(
-                isSelected(researchItem, '/publications/publication-1/edit', new URLSearchParams(), listContext)
+                isSelected(myPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
             ).toBe(true);
+            expect(
+                isSelected(
+                    publicPublicationsItem,
+                    '/publications/publication-1/edit',
+                    new URLSearchParams(),
+                    navContext
+                )
+            ).toBe(false);
+        });
+
+        it('highlights public publications when the signed-in user is not associated', () => {
+            const navContext = {
+                ...listContext,
+                publication: { isOnPublicationDetailPage: true, isPublicationMine: false },
+            };
+
+            expect(
+                isSelected(publicPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
+            ).toBe(true);
+            expect(
+                isSelected(myPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
+            ).toBe(false);
+        });
+
+        it('does not highlight a publication detail page while ownership is loading', () => {
+            const navContext = {
+                ...listContext,
+                publication: { isOnPublicationDetailPage: true, isPublicationMine: null },
+            };
+
+            expect(
+                isSelected(myPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
+            ).toBe(false);
+            expect(
+                isSelected(publicPublicationsItem, '/publications/publication-1', new URLSearchParams(), navContext)
+            ).toBe(false);
+        });
+
+        it('highlights the publications list by scope', () => {
+            expect(
+                isSelected(myPublicationsItem, '/publications', new URLSearchParams('scope=mine'), listContext)
+            ).toBe(true);
+            expect(
+                isSelected(publicPublicationsItem, '/publications', new URLSearchParams('scope=mine'), listContext)
+            ).toBe(false);
+            expect(
+                isSelected(publicPublicationsItem, '/publications', new URLSearchParams('scope=public'), listContext)
+            ).toBe(true);
+            expect(
+                isSelected(myPublicationsItem, '/publications', new URLSearchParams('scope=public'), listContext)
+            ).toBe(false);
         });
 
         it('matches by pathname when item has no scope', () => {

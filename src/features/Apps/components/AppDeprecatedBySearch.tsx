@@ -74,13 +74,7 @@ function AppDeprecatedBySearch({
                         </Box>
                     );
                 }}
-                renderInput={(params) => (
-                    <TextField
-                        {...params}
-                        placeholder="Search app by name"
-                        helperText="This app has been deprecated by the following app."
-                    />
-                )}
+                renderInput={(params) => <TextField {...params} placeholder="Search app by name" />}
             />
             {selectedApp && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>

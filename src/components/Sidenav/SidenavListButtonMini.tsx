@@ -6,8 +6,8 @@ import ButtonThatAcceptsReactRouterDomLink from '../ButtonThatAcceptsReactRouter
 
 const navButtonSx = {
     color: 'inherit',
-    py: 0.75,
-    minHeight: 36,
+    py: 0.25,
+    minHeight: 28,
     borderRadius: 1,
     justifyContent: 'flex-start',
     textTransform: 'none',

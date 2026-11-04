@@ -1,5 +1,5 @@
 import ExpandableText from '@/components/ExpandableText';
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import { Box, Paper, Stack, Typography, type SxProps, type Theme } from '@mui/material';
 import { ReactNode } from 'react';
 
 function EntityHeader({
@@ -7,13 +7,17 @@ function EntityHeader({
     description,
     avatar,
     titlePrefix,
+    action,
     children,
+    sx,
 }: {
     title: ReactNode;
     description?: string;
     avatar?: ReactNode;
     titlePrefix?: ReactNode;
+    action?: ReactNode;
     children?: ReactNode;
+    sx?: SxProps<Theme>;
 }) {
     const titleContent =
         typeof title === 'string' ? (
@@ -25,7 +29,7 @@ function EntityHeader({
         );
 
     return (
-        <Paper elevation={0} sx={{ minWidth: 0, p: 2 }}>
+        <Paper elevation={0} sx={[{ minWidth: 0, p: 2 }, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]}>
             <Stack direction="row" spacing={2} useFlexGap alignItems="flex-start">
                 {avatar ? (
                     <Box
@@ -55,6 +59,7 @@ function EntityHeader({
                     ) : null}
                     {children}
                 </Stack>
+                {action ? <Box sx={{ flexShrink: 0 }}>{action}</Box> : null}
             </Stack>
         </Paper>
     );

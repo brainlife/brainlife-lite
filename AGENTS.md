@@ -1,0 +1,148 @@
+# Agent guide
+
+This file is the source of truth for how code in this repository should be written. Read it before changing code. Add new conventions here as they come up so the next person or agent follows the same rules.
+
+If an editor-specific rule (for example a local Cursor rule) conflicts with this file, follow this file.
+
+The goal is modular code: one job per file, logic you can test without rendering the UI, and no new layers of custom CSS or folders.
+
+## UI
+
+Use [Material UI](https://mui.com/) for interface components. Prefer the existing MUI components and their props (`variant`, `color`, `spacing`, `size`, `alignItems`) over custom markup.
+
+Do not add new `.css` files, CSS modules, global classes, or `styled()` components for ordinary layout. A few older screens still have their own stylesheets and some still use Chakra (`src/theme.ts`). Leave those alone unless the task is to change them. New UI uses MUI.
+
+When a MUI prop is not enough, override with a small `sx` object: spacing, display, or a color token. Do not build a stylesheet inside `sx` (long blocks, nested `& .Mui…` selectors, media-query systems, or pseudo-element styling). If the override is getting large, use an existing layout component or a token in the theme instead.
+
+Icons already in a screen should stay consistent with that screen. Do not add icon-specific CSS.
+
+Reuse existing components before creating new ones. Shared layout lives in `src/components/Layout`:
+
+-   `Page`, `ScopePage`, `CatalogLayout`, `OverviewLayout` for page shells
+-   `PageSection`, `PageSectionList`, `PageSectionListItem` for sections and lists
+-   `EditFormContainer`, `EditFormSection`, `EditFormField`, `EditFormFooter`, `EditFormNavItem` for settings forms
+-   `EntityHeader`, `BaseModal` for headers and dialogs
+
+Also look in `src/components` for inputs and display pieces (`FormInput`, `Datatype`, `Avatar`, selectors) before inventing a new one.
+
+Global MUI styles belong in `src/themeMui.ts` only. Do not create a second theme, and do not add new global styles to the older Chakra theme in `src/theme.ts`.
+
+## File size
+
+A component should stay within about 300–400 lines. Past that, split it.
+
+A file must not exceed 600 lines.
+
+A one-off child that only the parent renders may live in the parent file. Anything reused, or anything that would push the file toward the limit, moves to its own sibling file in the same directory. Do not create a new folder just to hold the split, and do not split a file you are not already changing.
+
+## Folder structure
+
+Do not nest deeper than the shapes below. The exception is mock or test fixtures that need a deeper path.
+
+```text
+src/components/<File>.tsx
+src/components/<Group>/<File>.tsx
+
+src/features/<Feature>/<File>.tsx
+src/features/<Feature>/components/<File>.tsx
+src/features/<Feature>/hooks/<File>.tsx
+src/features/<Feature>/contexts/<File>.tsx
+```
+
+`<Group>` is a single optional folder under `src/components` (`Layout`, `Sidenav`, `Avatar`). Do not add another level under it.
+
+Feature top-level files (pages, pure helpers used by that feature) sit directly in `src/features/<Feature>/`. UI pieces go in `components/`. Stateful logic for that feature goes in `hooks/`. React context for that feature goes in `contexts/`.
+
+Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `utils/` under those directories. Some older areas are deeper than this. Do not copy that as a pattern for new files.
+
+Other homes that already exist:
+
+-   `src/hooks/` for shared data hooks and network requests
+-   `src/contexts/` for app-wide context (auth)
+-   `src/models/` for shared API types (`*.model.ts`)
+-   `src/utils/helper.ts` for pure helpers used across features
+
+## One job per file
+
+This matters more than the line limits. Each file does one thing, and that thing can be understood and tested without the rest of the screen.
+
+Keep state and business rules in a hook or a pure helper. Child components receive data and callbacks and render. The children can be rewritten without changing the model underneath them.
+
+```text
+feature page or parent
+  └── hook (state, requests, derived rules)     ← test this
+        └── presentational children              ← swap these freely
+```
+
+Put feature-specific hooks in `src/features/<Feature>/hooks/`. When a hook only formats, filters, or derives data, that logic can be a plain function so tests do not need to render React. Where that function lives is covered under Helpers and constants.
+
+Do not extract a one-line property read, a field rename, or a wrapper with no branching. Inline it.
+
+Prefer a direct `if` at the call site over layers of pass-through helpers. Do not add identity mappers, remappers that return the same id, or duplicate old/new snapshots when nothing changed.
+
+Name things for what they hold. Reuse domain words already in the file. Avoid one- and two-letter locals except for obvious indexes and type parameters.
+
+Match the naming and export shape of the file you are editing. Formatting (quotes, semicolons, indentation) comes from Prettier, not from copying an unformatted neighbor. Prefer the path aliases in `tsconfig.json`:
+
+-   `@/` → `src/`
+-   `@components/`, `@hooks/`, `@features/`, `@assets/`, `@models/`
+
+Change only what the task needs. Do not refactor, rename, or restyle neighboring code in the same edit.
+
+## Helpers and constants
+
+Do not add a helper file or a helper function just to have one. A function used in one place stays in the file that calls it. Move it out only when the same logic is used in more than one place, or when leaving it inline makes that file hard to follow.
+
+Each helper does one thing. It takes plain data and returns plain data, so a test can call it without rendering the UI. Larger behavior is those small functions called in sequence.
+
+Group helpers and constants by the top-level feature page they belong to. A feature such as Projects may have `ProjectPage`, `ProjectsPage`, and `ProjectSettings`. Each of those pages may have a helpers file and a constants file beside it:
+
+```text
+src/features/Projects/ProjectsPage.tsx
+src/features/Projects/ProjectsPage.helpers.ts
+src/features/Projects/ProjectsPage.consts.ts
+```
+
+Do not create those files for a page that has nothing to put in them.
+
+When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in `src/utils/helper.ts`.
+
+## Network requests
+
+Reads go through TanStack Query `queryOptions` factories in `src/hooks/<domain>Queries.ts`, using the shared axios client from `@/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
+
+Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not call axios from a component. Do not add a second HTTP client.
+
+Shared response types live in `src/models/` and are imported from `@models/`.
+
+## Tests
+
+Business logic needs tests. Cover hooks, helpers, and query functions that decide behavior. A presentational component with no logic does not need a test of its own.
+
+Colocate specs next to the source file:
+
+-   `useSearchPublications.tsx` → `useSearchPublications.spec.tsx`
+-   `useSearchPublications.helpers.ts` → `useSearchPublications.helpers.spec.ts`
+
+Run a focused check with:
+
+```sh
+npm run unit-test:ci -- src/features/Publications/hooks/useSearchPublications.spec.tsx
+```
+
+## Lint and format
+
+ESLint and Prettier are how files get cleaned up. Prettier is enforced as an ESLint error (`prettier/prettier` in `.eslintrc.cjs`). Config is `.prettierrc.json`: single quotes, semicolons, ES5 trailing commas, 4-space indent, print width 120.
+
+After editing, format and lint the files you changed. Do not reformat the rest of the repo.
+
+```sh
+npx prettier --write src/path/to/File.tsx
+npx eslint --fix src/path/to/File.tsx
+```
+
+`npm run lint` checks the whole project and fails on any warning. Use it when you need a full pass. Fix problems in the files you touched; leave pre-existing issues in other files alone.
+
+## Adding to this guide
+
+When a convention is settled, add it here under the closest section, or start a new section. Keep each rule short enough that an agent can apply it without guessing. Do not copy the same rule into editor-specific files; point those files at this one.

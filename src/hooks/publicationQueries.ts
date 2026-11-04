@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IPublication } from '@models/Publication.model';
+import { IPublication, IPublicationDetail } from '@models/Publication.model';
 import { queryOptions } from '@tanstack/react-query';
 
 export const publicationQueries = {
@@ -13,6 +13,26 @@ export const publicationQueries = {
                 );
                 return res.data;
             },
+        }),
+    byUserId: (userId: string | undefined) =>
+        queryOptions({
+            queryKey: [...publicationQueries.all(), 'byUserId', userId],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
+                    {
+                        params: {
+                            find: JSON.stringify({
+                                $or: [{ authors: userId }, { contributors: userId }, { user_id: userId }],
+                            }),
+                            sort: '-create_date',
+                            limit: 0,
+                        },
+                    }
+                );
+                return res.data;
+            },
+            enabled: !!userId,
         }),
     byProjectId: (projectId: string | undefined) =>
         queryOptions({
@@ -40,7 +60,7 @@ export const publicationQueries = {
 
                 const populate = 'project releases.apps.app groups.apps';
                 const requestByField = async (field: '_id' | 'doi') => {
-                    const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                    const res = await axiosInstance.get<{ count: number; pubs: IPublicationDetail[] }>(
                         `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
                         {
                             params: {
@@ -64,7 +84,7 @@ export const publicationQueries = {
                 if (publicationByDoi) return publicationByDoi;
 
                 try {
-                    const res = await axiosInstance.get<IPublication>(
+                    const res = await axiosInstance.get<IPublicationDetail>(
                         `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/by-slug/${encodeURIComponent(publicationId)}`,
                         {
                             params: {

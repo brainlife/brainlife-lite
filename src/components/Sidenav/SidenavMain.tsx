@@ -8,6 +8,7 @@ import SidenavNavItem from './SidenavNavItem';
 import useSidenavAppNavContext from './hooks/useSidenavAppNavContext';
 import useSidenavDatatypeNavContext from './hooks/useSidenavDatatypeNavContext';
 import useSidenavProjectNavContext from './hooks/useSidenavProjectNavContext';
+import useSidenavPublicationNavContext from './hooks/useSidenavPublicationNavContext';
 import useSidenavResourceNavContext from './hooks/useSidenavResourceNavContext';
 
 function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
@@ -18,14 +19,16 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const resourceNavContext = useSidenavResourceNavContext(pathname);
     const appNavContext = useSidenavAppNavContext(pathname);
     const datatypeNavContext = useSidenavDatatypeNavContext(pathname);
+    const publicationNavContext = useSidenavPublicationNavContext(pathname);
     const navContext = useMemo(
         () => ({
             project: projectNavContext,
             resource: resourceNavContext,
             app: appNavContext,
             datatype: datatypeNavContext,
+            publication: publicationNavContext,
         }),
-        [appNavContext, datatypeNavContext, projectNavContext, resourceNavContext]
+        [appNavContext, datatypeNavContext, projectNavContext, publicationNavContext, resourceNavContext]
     );
 
     const sidenavSections = useMemo(() => {

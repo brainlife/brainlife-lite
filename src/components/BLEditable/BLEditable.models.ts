@@ -1,10 +1,9 @@
-import { InputProps, TextProps, TextareaProps } from '@chakra-ui/react';
+import { ReactNode } from 'react';
 
 export interface IBLEditableInput<T> {
     onChange: (newVal: T) => void;
     onSubmit: () => void;
     value: T;
-    inputProps?: InputProps | TextareaProps;
     isTextArea?: boolean;
     isValid?: boolean;
     errorMessage?: string;
@@ -12,21 +11,14 @@ export interface IBLEditableInput<T> {
     textAreaRows?: number;
 }
 
-export interface IBLEditableTextControls {
-    isEditing: boolean;
-    onIsEditing: (value: boolean) => void;
-    onSave: () => void;
-    onCancel: () => void;
-}
-
 export interface IBLEditablePreview<T> {
     isLoading: boolean;
     isEditing: boolean;
-    CustomPreview: JSX.Element | undefined;
+    CustomPreview: ReactNode;
     valueToPreview: T;
-    previewProps?: TextProps;
     onIsEditing?: () => void;
     placeholder?: string;
+    preserveWhitespace?: boolean;
 }
 
 export type IBLEditable<T> = Omit<IBLEditableBase<T>, 'CustomBLEditableInput' | 'CustomBLEditablePreview'>;
@@ -35,14 +27,13 @@ export interface IBLEditableBase<T> {
     valueToEdit: T;
     onChange: (newVal: T) => void;
     onSave: (valToSave: T) => void;
-    CustomBLEditableInput: (props: IBLEditableInput<T>) => JSX.Element;
-    CustomBLEditablePreview: (props: IBLEditablePreview<T>) => JSX.Element;
+    CustomBLEditableInput: (props: IBLEditableInput<T>) => ReactNode;
+    CustomBLEditablePreview: (props: IBLEditablePreview<T>) => ReactNode;
     isLoading?: boolean;
-    previewProps?: TextProps;
-    inputProps?: InputProps | TextareaProps;
-    CustomPreview?: JSX.Element;
+    CustomPreview?: ReactNode;
     validationFunction?: (text: T) => { isValid: boolean; errorMessage: string };
     isTextArea?: boolean;
     textAreaRows?: number;
     placeholder?: string;
+    preserveWhitespace?: boolean;
 }

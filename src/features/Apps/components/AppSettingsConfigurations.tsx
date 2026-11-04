@@ -1,11 +1,33 @@
 import EditFormSection from '@/components/Layout/EditFormSection';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
+import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { Button, Stack } from '@mui/material';
 import AppSettingsConfigParamCard from './AppSettingsConfigParamCard';
+
+const CONFIG_PARAM_TYPES = ['string', 'number', 'boolean', 'enum'] as const;
+
+function AddConfigParamButtons({ onAdd }: { onAdd: (type: IAppEditConfigParam['type']) => void }) {
+    return (
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            {CONFIG_PARAM_TYPES.map((type) => (
+                <Button
+                    key={type}
+                    size="medium"
+                    variant="contained"
+                    onClick={() => onAdd(type)}
+                    sx={{ textTransform: 'capitalize' }}
+                >
+                    Add {type}
+                </Button>
+            ))}
+        </Stack>
+    );
+}
 
 function AppSettingsConfigurations({ editForm }: { editForm: AppEditApi }) {
     const { draft, addConfigParam, updateConfigParam, removeConfigParam, moveConfigParamUp, moveConfigParamDown } =
         editForm;
+    const showAddButtonsAboveList = draft.configParams.length > 1;
 
     return (
         <EditFormSection
@@ -13,6 +35,7 @@ function AppSettingsConfigurations({ editForm }: { editForm: AppEditApi }) {
             description="Configuration parameters shown when users run this app."
             showDivider={false}
         >
+            {showAddButtonsAboveList && <AddConfigParamButtons onAdd={addConfigParam} />}
             {draft.configParams.map((param, index) => (
                 <AppSettingsConfigParamCard
                     key={param.pid}
@@ -25,20 +48,7 @@ function AppSettingsConfigurations({ editForm }: { editForm: AppEditApi }) {
                     onMoveDown={() => moveConfigParamDown(param.pid)}
                 />
             ))}
-
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                {(['string', 'number', 'boolean', 'enum'] as const).map((type) => (
-                    <Button
-                        key={type}
-                        size="medium"
-                        variant="contained"
-                        onClick={() => addConfigParam(type)}
-                        sx={{ textTransform: 'capitalize' }}
-                    >
-                        Add {type}
-                    </Button>
-                ))}
-            </Stack>
+            <AddConfigParamButtons onAdd={addConfigParam} />
         </EditFormSection>
     );
 }

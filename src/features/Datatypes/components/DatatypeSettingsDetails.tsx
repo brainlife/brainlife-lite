@@ -1,12 +1,15 @@
-import EditMarkdown from '@/components/Markdown/EditMarkdown';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
+import EditMarkdown from '@/components/Markdown/EditMarkdown';
 import DatatypeSettingsSamples from '@/features/Datatypes/components/DatatypeSettingsSamples';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
-import { Stack, TextField } from '@mui/material';
+import { FormLabel, TextField } from '@mui/material';
+import { useId } from 'react';
 
 function DatatypeSettingsDetails({ editForm }: { editForm: DatatypeEditApi }) {
     const { draft, updateDraft } = editForm;
+    const nameId = useId();
+    const descriptionId = useId();
 
     return (
         <>
@@ -15,38 +18,29 @@ function DatatypeSettingsDetails({ editForm }: { editForm: DatatypeEditApi }) {
                 description="Name and short description of this datatype."
                 showDivider={false}
             >
-                <PageSection>
-                    <Stack spacing={2} mt={1}>
-                        <TextField
-                            fullWidth
-                            size="medium"
-                            label="Name"
-                            value={draft.name}
-                            onChange={(event) => updateDraft({ name: event.target.value })}
-                            placeholder="neuro/anat/t1w"
-                            required
-                        />
-                        <TextField
-                            fullWidth
-                            size="medium"
-                            multiline
-                            minRows={3}
-                            label="Description"
-                            value={draft.desc}
-                            onChange={(event) => updateDraft({ desc: event.target.value })}
-                            placeholder="Short description of this datatype"
-                        />
-                    </Stack>
-                </PageSection>
-            </EditFormSection>
-
-            <EditFormSection title="About" description="Extended description in markdown." showDivider={false}>
-                <PageSection>
-                    <EditMarkdown
-                        value={draft.readme}
-                        onChange={(readme) => updateDraft({ readme })}
-                        placeholder="Describe this datatype"
-                        minRows={8}
+                <PageSection layout="dualColumn">
+                    <FormLabel htmlFor={nameId} required>
+                        Name
+                    </FormLabel>
+                    <TextField
+                        id={nameId}
+                        fullWidth
+                        size="medium"
+                        value={draft.name}
+                        onChange={(event) => updateDraft({ name: event.target.value })}
+                        placeholder="neuro/anat/t1w"
+                        required
+                    />
+                    <FormLabel htmlFor={descriptionId}>Description</FormLabel>
+                    <TextField
+                        id={descriptionId}
+                        fullWidth
+                        size="medium"
+                        multiline
+                        minRows={3}
+                        value={draft.desc}
+                        onChange={(event) => updateDraft({ desc: event.target.value })}
+                        placeholder="Short description of this datatype"
                     />
                 </PageSection>
             </EditFormSection>
@@ -58,6 +52,17 @@ function DatatypeSettingsDetails({ editForm }: { editForm: DatatypeEditApi }) {
             >
                 <PageSection>
                     <DatatypeSettingsSamples editForm={editForm} />
+                </PageSection>
+            </EditFormSection>
+
+            <EditFormSection title="About" description="Extended description in markdown." showDivider={false}>
+                <PageSection>
+                    <EditMarkdown
+                        value={draft.readme}
+                        onChange={(readme) => updateDraft({ readme })}
+                        placeholder="Describe this datatype"
+                        minRows={8}
+                    />
                 </PageSection>
             </EditFormSection>
         </>

@@ -1,0 +1,85 @@
+/*
+ * Styles still used by the publication group editor.
+ * Selectors stay scoped under .pubform2-page, which wraps the form column.
+ */
+
+/* --- admin-only S3 fields callout ----------------------------------- */
+
+.pubform2-page .s3-admin-fields {
+    background: color-mix(in srgb, var(--mui-palette-warning-main) 16%, transparent);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.pubform2-page .s3-admin-fields-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mui-palette-warning-main);
+    margin-bottom: 10px;
+}
+
+.pubform2-page .s3-admin-fields-label::before {
+    content: '⚠';
+    font-size: 0.85rem;
+}
+
+.pubform2-page .s3-admin-readonly {
+    background: var(--mui-palette-surfaceMuted);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--mui-palette-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+/* --- pub2 inner section trim --------------------------------------- */
+
+/* PublicationSettingsGroups wraps each subsection in its own <Box>; the page-level
+ * FormSection already provides card chrome, so strip nested card visuals. */
+.pubform2-page .pub2-editor-section {
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+/* The internal "Hero & URL" / "Groups" subsection titles duplicate the
+ * outer FormSection title, so hide them. The Groups header HStack still
+ * shows the Add Group button because the title is just one of two
+ * children. */
+.pubform2-page .pub2-subsection-title {
+    display: none;
+}
+
+.pubform2-page .pub2-editor {
+    gap: 10px;
+}
+
+.pubform2-page .pub2-group-card {
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+.pubform2-page .pub2-group-header {
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+.pubform2-page .pub2-group-title {
+    font-size: 0.9rem;
+}
+
+.pubform2-page .pub2-group-panel {
+    margin-top: 0;
+}
+
+.pubform2-page .pub2-affiliation-help,
+.pubform2-page .pub2-author-help,
+.pubform2-page .pub2-media-help-card,
+.pubform2-page .pub2-dataset-placeholder {
+    font-size: 0.75rem;
+}
