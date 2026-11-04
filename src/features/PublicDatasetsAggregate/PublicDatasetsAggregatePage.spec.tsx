@@ -161,9 +161,9 @@ describe('public dataset discovery', () => {
         });
         showPage();
         expect(screen.getByRole('button', { name: 'DANDI 1' })).toBeInTheDocument();
-        expect(screen.getByRole('status')).toHaveTextContent('2 datasets');
-        expect(screen.getByRole('status')).not.toHaveTextContent('loaded so far');
-        expect(screen.getByText('Loading datatype labels…')).toBeInTheDocument();
+        expect(screen.getByRole('progressbar', { name: 'Loading public datasets' })).toBeInTheDocument();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.queryByRole('navigation', { name: 'pagination navigation' })).not.toBeInTheDocument();
         expect(screen.getAllByRole('article')).toHaveLength(2);
         expect(useGetPublicDatasets).toHaveBeenLastCalledWith({ requireDatatypes: false });
         fireEvent.change(screen.getByRole('textbox', { name: 'Search public datasets' }), {

@@ -5,15 +5,12 @@ import {
     Box,
     Button,
     Divider,
-    FormControl,
-    InputLabel,
     LinearProgress,
-    MenuItem,
     Pagination,
     Paper,
-    Select,
     Skeleton,
     Stack,
+    TablePagination,
     Typography,
 } from '@mui/material';
 import { useMemo, useRef } from 'react';
@@ -45,7 +42,6 @@ function PublicDatasetsAggregatePage() {
         failedSources,
         loadingSources,
         failedDatatypeSources,
-        loadingDatatypeSources,
         retryFailedSources,
     } = useGetPublicDatasets({
         requireDatatypes: datatypeFilter !== 'all' || Boolean(searchTerm.trim()),
@@ -107,6 +103,13 @@ function PublicDatasetsAggregatePage() {
     const showSkeleton = scopeLoading && totalItems === 0;
     useRestoreDatasetSearch(!scopeLoading);
     const datatypeFailures = failedDatatypeSources.filter((source) => !failedSources.includes(source));
+    const changePage = (page: number) => {
+        updateParams({ page: page <= 1 ? null : String(page) }, false);
+        resultsRef.current?.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'start',
+        });
+    };
 
     return (
         <CatalogLayout
@@ -176,43 +179,60 @@ function PublicDatasetsAggregatePage() {
             }
         >
             <Box ref={resultsRef} sx={{ scrollMarginTop: 24 }}>
-                <Stack spacing={0.5} sx={{ mb: 2, alignItems: 'flex-end' }}>
-                    <Typography role="status" aria-live="polite" variant="body2" color="text.secondary">
-                        {showSkeleton ? (
-                            'Loading datasets…'
-                        ) : totalItems > 0 ? (
-                            <>
-                                <Box component="span" fontWeight={600} color="text.primary">
-                                    {totalItems.toLocaleString()} {totalItems === 1 ? 'dataset' : 'datasets'}
-                                    {scopeLoading
-                                        ? ' loaded so far'
-                                        : scopeFailed
-                                          ? ' from cache'
-                                          : scopePartial
-                                            ? ' from available sources'
-                                            : ''}
-                                </Box>{' '}
-                                · Showing {startIndex + 1}–{Math.min(startIndex + itemsPerPage, totalItems)}
-                            </>
-                        ) : scopeFailed ? (
-                            'Dataset count unavailable'
-                        ) : scopePartial ? (
-                            '0 matches in available sources'
-                        ) : (
-                            '0 datasets'
-                        )}
-                    </Typography>
-                    {isFetching && !showSkeleton && (
-                        <Typography variant="caption" color="text.secondary">
-                            {isLoading
-                                ? 'Loading more sources…'
-                                : loadingDatatypeSources.length > 0
-                                  ? 'Loading datatype labels…'
-                                  : 'Updating…'}
-                        </Typography>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                        mb: 2,
+                        flexWrap: 'wrap',
+                    }}
+                >
+                    {isFetching || scopeLoading ? (
+                        <LinearProgress aria-label="Loading public datasets" sx={{ flex: 1, borderRadius: 1 }} />
+                    ) : (
+                        <>
+                            {totalItems > 0 && (
+                                <Pagination
+                                    size="small"
+                                    count={Math.max(totalPages, 1)}
+                                    boundaryCount={1}
+                                    siblingCount={1}
+                                    page={currentPage}
+                                    onChange={(_, value) => changePage(value)}
+                                />
+                            )}
+                            <Typography
+                                role="status"
+                                aria-live="polite"
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ ml: 'auto' }}
+                            >
+                                {totalItems > 0 ? (
+                                    <>
+                                        <Box component="span" fontWeight={600} color="text.primary">
+                                            {totalItems.toLocaleString()} {totalItems === 1 ? 'dataset' : 'datasets'}
+                                            {scopeFailed
+                                                ? ' from cache'
+                                                : scopePartial
+                                                  ? ' from available sources'
+                                                  : ''}
+                                        </Box>{' '}
+                                        · Showing {startIndex + 1}–{Math.min(startIndex + itemsPerPage, totalItems)}
+                                    </>
+                                ) : scopeFailed ? (
+                                    'Dataset count unavailable'
+                                ) : scopePartial ? (
+                                    '0 matches in available sources'
+                                ) : (
+                                    '0 datasets'
+                                )}
+                            </Typography>
+                        </>
                     )}
-                </Stack>
-                {isFetching && <LinearProgress aria-label="Loading public datasets" sx={{ mb: 2, borderRadius: 1 }} />}
+                </Box>
                 {showSkeleton ? (
                     <Paper elevation={0} sx={{ overflow: 'hidden' }}>
                         <Stack divider={<Divider />}>
@@ -228,7 +248,11 @@ function PublicDatasetsAggregatePage() {
                         </Stack>
                     </Paper>
                 ) : totalItems > 0 ? (
-                    <Box aria-label="Dataset results" aria-busy={isFetching}>
+                    <Box
+                        aria-label="Dataset results"
+                        aria-busy={isFetching}
+                        sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 0.15s ease' }}
+                    >
                         <PageSectionList>
                             {paginatedDatasets.map((dataset) => (
                                 <PublicDatasetListItem
@@ -257,52 +281,29 @@ function PublicDatasetsAggregatePage() {
                               : 'No datasets are available from the loaded sources.'}
                     </Alert>
                 ) : null}
-            </Box>
-            {!showSkeleton && totalItems > 0 && (
-                <Stack
-                    direction="row"
-                    useFlexGap
-                    flexWrap="wrap"
-                    spacing={2}
-                    alignItems="center"
-                    justifyContent="space-between"
-                    sx={{ mt: 3 }}
-                >
-                    <FormControl size="small" sx={{ minWidth: 140 }}>
-                        <InputLabel id="dataset-page-size-label">Per page</InputLabel>
-                        <Select
-                            labelId="dataset-page-size-label"
-                            label="Per page"
-                            value={itemsPerPage}
-                            onChange={(event) => updateParams({ limit: String(event.target.value) })}
-                        >
-                            {PAGE_SIZES.map((size) => (
-                                <MenuItem key={size} value={size}>
-                                    {size} datasets
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                    {totalPages > 1 && (
-                        <Pagination
-                            count={totalPages}
-                            page={currentPage}
-                            color="primary"
-                            shape="rounded"
-                            siblingCount={0}
-                            onChange={(_, page) => {
-                                updateParams({ page: String(page) }, false);
-                                resultsRef.current?.scrollIntoView({
-                                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                                        ? 'auto'
-                                        : 'smooth',
-                                    block: 'start',
-                                });
+                {!showSkeleton && totalItems > 0 && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', pt: 1 }}>
+                        <TablePagination
+                            component="div"
+                            count={totalItems}
+                            page={currentPage - 1}
+                            onPageChange={(_event, nextPage) => changePage(nextPage + 1)}
+                            rowsPerPage={itemsPerPage}
+                            onRowsPerPageChange={(event) => updateParams({ limit: String(event.target.value) })}
+                            rowsPerPageOptions={PAGE_SIZES}
+                            disabled={isFetching}
+                            slotProps={{
+                                select: { disabled: isFetching },
+                            }}
+                            sx={{
+                                overflow: 'visible',
+                                '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 0, pr: 1 },
+                                '& .MuiTablePagination-spacer': { display: 'none' },
                             }}
                         />
-                    )}
-                </Stack>
-            )}
+                    </Box>
+                )}
+            </Box>
         </CatalogLayout>
     );
 }
