@@ -6,6 +6,7 @@ export interface IDandiVersion {
     status: string;
     created: string;
     modified: string;
+    keywords?: string[];
     manifestLocation?: string[];
     active_uploads?: number;
     release_notes?: string;

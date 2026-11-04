@@ -45,7 +45,7 @@ function BossDBData() {
     }
 
     return (
-        <Box sx={{ pt: 2, pb: 4 }}>
+        <Paper sx={{ p: 2, mt: 2, borderRadius: 2 }} variant="paper">
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end' }}>
                 {collections.length > 1 && (
                     <FormControl size="small" sx={{ minWidth: 220 }}>
@@ -170,7 +170,7 @@ function BossDBData() {
                     />
                 </Box>
             )}
-        </Box>
+        </Paper>
     );
 }
 

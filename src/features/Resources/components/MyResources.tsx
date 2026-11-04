@@ -12,6 +12,7 @@ import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+    canCreateResource,
     getAdministratedResources,
     getMyResources,
     getSharedResources,
@@ -30,14 +31,19 @@ function MyResources() {
     const { data, isLoading, isError } = useQuery(resourceQueries.list());
     const userId = auth.payload.sub?.toString() ?? undefined;
     const [isNewResourceModalOpen, setIsNewResourceModalOpen] = useState(false);
+    const canCreate = canCreateResource(auth.payload.scopes?.amaretti);
 
     const handleNewResourceClick = useCallback(() => {
         if (!auth.payload.sub) {
             enqueueSnackbar({ variant: 'error', message: 'You must log in to register a resource' });
             return;
         }
+        if (!canCreate) {
+            enqueueSnackbar({ variant: 'error', message: 'You do not have permission to register a resource' });
+            return;
+        }
         setIsNewResourceModalOpen(true);
-    }, [auth.payload.sub, enqueueSnackbar]);
+    }, [auth.payload.sub, canCreate, enqueueSnackbar]);
 
     // handle new=true search param when users click the "New Resource" plus button in the sidenav
     useEffect(() => {
@@ -45,6 +51,8 @@ function MyResources() {
 
         if (!auth.payload.sub) {
             enqueueSnackbar({ variant: 'error', message: 'You must log in to register a resource' });
+        } else if (!canCreate) {
+            enqueueSnackbar({ variant: 'error', message: 'You do not have permission to register a resource' });
         } else {
             setIsNewResourceModalOpen(true);
         }
@@ -57,7 +65,7 @@ function MyResources() {
             },
             { replace: true }
         );
-    }, [auth.payload.sub, enqueueSnackbar, searchParams, setSearchParams]);
+    }, [auth.payload.sub, canCreate, enqueueSnackbar, searchParams, setSearchParams]);
 
     const myResources = useMemo(() => getMyResources(data?.resources, userId), [data?.resources, userId]);
     const administratedResources = useMemo(
@@ -144,14 +152,16 @@ function MyResources() {
                     </>
                 }
                 action={
-                    <Button
-                        onClick={handleNewResourceClick}
-                        variant="contained"
-                        size="medium"
-                        startIcon={<Plus size={16} />}
-                    >
-                        Resource
-                    </Button>
+                    canCreate ? (
+                        <Button
+                            onClick={handleNewResourceClick}
+                            variant="contained"
+                            size="medium"
+                            startIcon={<Plus size={16} />}
+                        >
+                            Resource
+                        </Button>
+                    ) : undefined
                 }
                 error={
                     isError

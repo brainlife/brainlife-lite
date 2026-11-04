@@ -63,6 +63,10 @@ export function getSharedResources(resources: IResource[] | undefined, userId: s
     );
 }
 
+export function canCreateResource(amarettiScopes: string[] | undefined): boolean {
+    return amarettiScopes?.includes('resource.create') ?? false;
+}
+
 export function formatResourceLastChecked(lastokDate: string | undefined): string {
     if (!lastokDate) return 'Never';
     return new Date(lastokDate).toLocaleString();

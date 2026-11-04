@@ -1,9 +1,9 @@
-import Markdown from '@/components/Markdown/Markdown';
 import PageSection from '@/components/Layout/PageSection';
+import Markdown from '@/components/Markdown/Markdown';
 import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import { IBossDBPublication } from '@/models/BossDB.model';
-import { Box, Button, Divider, Grid, Link, Stack, Typography } from '@mui/material';
+import { Box, Button, Grid, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
 import { Link as RouterLink } from 'react-router-dom';
@@ -58,7 +58,6 @@ function BossDBOverview() {
         <Box sx={overviewPaddingSx}>
             <Box sx={{ mb: 3.5 }}>
                 <BossDBPageHeader collection={collection} />
-                <Divider sx={{ my: 3 }} />
             </Box>
 
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">

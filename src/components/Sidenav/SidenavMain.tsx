@@ -46,19 +46,23 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
         return SIDENAV_SECTIONS.filter((section) => !section.requiresAuth || isAuthenticated)
             .map((section) => ({
                 ...section,
-                items: section.items.filter(canAccessItem).map((item) => ({
-                    ...item,
-                    action:
-                        item.action &&
+                items: section.items.filter(canAccessItem).map((item) => {
+                    const actionAllowed =
+                        !!item.action &&
                         (!item.action.requiresWarehouseScope ||
-                            !!auth.payload.scopes?.warehouse?.includes(item.action.requiresWarehouseScope))
-                            ? item.action
-                            : undefined,
-                    children: item.children?.filter(canAccessItem),
-                })),
+                            !!auth.payload.scopes?.warehouse?.includes(item.action.requiresWarehouseScope)) &&
+                        (!item.action.requiresAmarettiScope ||
+                            !!auth.payload.scopes?.amaretti?.includes(item.action.requiresAmarettiScope));
+
+                    return {
+                        ...item,
+                        action: actionAllowed ? item.action : undefined,
+                        children: item.children?.filter(canAccessItem),
+                    };
+                }),
             }))
             .filter((section) => section.items.length > 0);
-    }, [auth.jwt, auth.payload.scopes?.warehouse]);
+    }, [auth.jwt, auth.payload.scopes?.amaretti, auth.payload.scopes?.warehouse]);
 
     return (
         <Box sx={{ pb: 1 }}>

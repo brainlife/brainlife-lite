@@ -1,6 +1,7 @@
 import { IResource } from '@/models/Resource.model';
 import { describe, expect, it } from 'vitest';
 import {
+    canCreateResource,
     formatResourceLastChecked,
     getAdministratedResources,
     getMyResources,
@@ -299,6 +300,15 @@ describe('resource list partitioning', () => {
         expect([...publicIds, ...mineIds, ...administratedIds, ...sharedIds].sort()).toEqual(
             resources.map((item) => item._id).sort()
         );
+    });
+});
+
+describe('canCreateResource', () => {
+    it('allows only the resource.create amaretti role', () => {
+        expect(canCreateResource(['resource.create'])).toBe(true);
+        expect(canCreateResource(['admin', 'resource.create'])).toBe(true);
+        expect(canCreateResource(['admin'])).toBe(false);
+        expect(canCreateResource(undefined)).toBe(false);
     });
 });
 

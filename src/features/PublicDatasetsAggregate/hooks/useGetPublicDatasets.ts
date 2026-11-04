@@ -26,7 +26,10 @@ export type PublicDataset = {
     size?: number;
     metaPrimary?: string;
     datatypes: string[];
+    /** DANDI and EMBER version keywords. BossDB uses `tags`. Collections have no equivalent. */
+    keywords?: string[];
     tags?: string[];
+    version?: string;
     subjects?: number;
     sessions?: number;
 };
@@ -96,6 +99,8 @@ function mapDandi(dandiset: IDandiset, nwbIds: Set<string>): PublicDataset {
         size,
         metaPrimary: formatAssetMeta(displayVersion?.asset_count, size),
         datatypes: nwbIds.has(dandiset.identifier) ? ['neuro/nwb'] : [],
+        keywords: displayVersion?.keywords,
+        version: displayVersion?.version,
     };
 }
 
@@ -117,6 +122,8 @@ function mapEmber(dataset: IDandiset, nwbIds: Set<string>): PublicDataset {
         size,
         metaPrimary: formatAssetMeta(displayVersion?.asset_count, size),
         datatypes: nwbIds.has(dataset.identifier) ? ['neuro/nwb'] : [],
+        keywords: displayVersion?.keywords,
+        version: displayVersion?.version,
     };
 }
 

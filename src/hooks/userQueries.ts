@@ -115,7 +115,9 @@ export const userQueries = {
             queryOptions({
                 queryKey: [...userQueries.byIds.root(), ...userIds],
                 queryFn: async () => {
-                    const query = retrieveAll ? { limit: 0 } : { find: JSON.stringify({ sub: { $in: userIds } }) };
+                    const query = retrieveAll
+                        ? { limit: 0 }
+                        : { find: JSON.stringify({ sub: { $in: userIds } }), limit: userIds.length };
                     return queryUsers(query);
                 },
                 enabled: userIds.length > 0 || retrieveAll,
