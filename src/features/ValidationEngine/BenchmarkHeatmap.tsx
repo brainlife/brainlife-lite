@@ -1,3 +1,4 @@
+import ImageInspectButton from './components/ImageInspectButton';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -335,6 +336,12 @@ export default function BenchmarkHeatmap({
                             <Typography variant="body2" sx={{ fontSize: '.8rem' }}>
                                 {selectedRow.team} · {selectedImage.label} · {label} {formatMetric(selectedScore)}
                             </Typography>
+                            <ImageInspectButton
+                                batch={selectedRow}
+                                imageId={selectedImage.id}
+                                group={group}
+                                teams={rows}
+                            />
                             <Button size="small" onClick={() => onOpen(selectedRow)}>
                                 Open team result
                             </Button>

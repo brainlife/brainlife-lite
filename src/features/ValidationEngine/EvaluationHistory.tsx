@@ -1,3 +1,4 @@
+import ImageInspectButton from './components/ImageInspectButton';
 import { useState } from 'react';
 import {
     Alert,
@@ -236,6 +237,7 @@ export default function EvaluationHistory({
                                             })}{' '}
                                             · {batch.fileCount} files
                                         </Typography>
+                                        <ImageInspectButton batch={batch} />
                                         <Stack
                                             direction="row"
                                             alignItems="center"
