@@ -1,53 +1,57 @@
 import BrainlifePlotly from '@/components/Plotly';
 import AgentMarkdown from '@/components/Markdown/AgentMarkdown';
-import { Box, Card, CardContent, Collapse, IconButton, Tooltip, Typography } from '@mui/material';
-import { ChevronDown, GripHorizontal, X } from 'lucide-react';
+import { Box, Card, Collapse, Divider, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { GripHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IPanel, IReasoningMessageContent, TPlotMessageContent } from '../contexts/AssistantContext.types';
+import ExpandChevron from './ExpandChevron';
 import NavigatorPanel from './NavigatorPanel';
+import { safeIframeUrl } from './Panel.helpers';
 import ReasoningPanel from './ReasoningPanel';
 
 function PanelContent({ panel }: { panel: IPanel }) {
     if (panel.type === 'PLOT') {
         const content = panel.content;
-        const xAxis = (content.data as TPlotMessageContent['data']).map((item) => item.x);
-        const yAxis = (content.data as TPlotMessageContent['data']).map((item) => item.y);
+        // Guard: panel content is agent-supplied, and a throw here would white-screen the whole SPA
+        if (!Array.isArray(content?.data)) return null;
+        const xAxis = (content.data as TPlotMessageContent['data']).map((item) => item?.x);
+        const yAxis = (content.data as TPlotMessageContent['data']).map((item) => item?.y);
 
         return (
-            <Box sx={{ width: '100%', height: '100%' }}>
-                <BrainlifePlotly
-                    fillHeight
-                    plotlyData={[
-                        {
-                            x: xAxis,
-                            y: yAxis,
-                            ...(content.type === 'BAR' ? { type: 'bar' } : {}),
-                        },
-                    ]}
-                    plotlyLayout={{
-                        ...(content.title ? { title: content.title } : {}),
-                        ...(content.xLabel ? { xaxis: { title: content.xLabel } } : {}),
-                        ...(content.yLabel ? { yaxis: { title: content.yLabel } } : {}),
-                    }}
-                />
-            </Box>
+            <BrainlifePlotly
+                fillHeight
+                plotlyData={[
+                    {
+                        x: xAxis,
+                        y: yAxis,
+                        ...(content.type === 'BAR' ? { type: 'bar' } : {}),
+                    },
+                ]}
+                plotlyLayout={{
+                    ...(content.title ? { title: content.title } : {}),
+                    ...(content.xLabel ? { xaxis: { title: content.xLabel } } : {}),
+                    ...(content.yLabel ? { yaxis: { title: content.yLabel } } : {}),
+                }}
+            />
         );
     }
 
     if (panel.type === 'VISUALIZATION') {
+        const url = safeIframeUrl(panel.content?.url);
+        if (!url) return null;
         return (
-            <iframe
-                src={panel.content?.url}
-                width="100%"
-                height="100%"
+            <Box
+                component="iframe"
+                src={url}
                 title={panel.title || 'Visualization'}
-                style={{ border: 'none', display: 'block' }}
                 allow="accelerometer; gyroscope; magnetometer"
+                sx={{ display: 'block', width: '100%', height: '100%', border: 0 }}
             />
         );
     }
 
     if (panel.type === 'TEXT') {
+        if (typeof panel.content !== 'string') return null;
         return (
             <Box sx={{ p: 2 }}>
                 <AgentMarkdown markdown={panel.content as string} />
@@ -70,6 +74,9 @@ function PanelContent({ panel }: { panel: IPanel }) {
     return null;
 }
 
+const GLOW_SHADOW =
+    '0 0 0 6px rgba(var(--mui-palette-primary-mainChannel) / 0.2), 0 4px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.2)';
+
 interface PanelProps {
     panel: IPanel;
     onClose: (id: string) => void;
@@ -80,6 +87,7 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
     const [height, setHeight] = useState(300);
     // ROUTE fills the panel area edge-to-edge: no margins, grows to the available height
     const fill = panel.type === 'ROUTE';
+    const contentSized = panel.type === 'TEXT' || panel.type === 'REASONING';
     const isDragging = useRef(false);
     const startY = useRef(0);
     const startHeight = useRef(0);
@@ -94,10 +102,7 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
         const raf = requestAnimationFrame(() => setCollapsed(false));
         if (panel.type === 'REASONING') return () => cancelAnimationFrame(raf);
         const scrollTimer = setTimeout(() => {
-            if (cardRef.current) {
-                cardRef.current.style.scrollMarginBlockEnd = '1rem';
-                cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
-            }
+            cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
         }, 300);
         return () => {
             cancelAnimationFrame(raf);
@@ -157,65 +162,57 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
         <Card
             ref={cardRef}
             elevation={2}
+            square={fill}
             sx={{
                 ...(fill
-                    ? { flex: collapsed ? '0 0 auto' : '1 1 auto', minHeight: collapsed ? 0 : 320, borderRadius: 0 }
-                    : { mb: 2, mt: 4, mx: 2, borderRadius: 2, flexShrink: 0 }),
-                overflow: 'hidden',
+                    ? { flex: collapsed ? '0 0 auto' : '1 1 auto', minHeight: collapsed ? 0 : 320 }
+                    : { mb: 2, mt: 4, mx: 2, flexShrink: 0 }),
                 display: 'flex',
                 flexDirection: 'column',
-                outline: glow ? '3px solid' : '3px solid transparent',
+                scrollMarginBlockEnd: '1rem',
+                outline: '3px solid',
                 outlineColor: glow ? 'primary.main' : 'transparent',
-                boxShadow: glow
-                    ? (theme) => `0 0 0 6px ${theme.palette.primary.main}33, 0 4px 16px ${theme.palette.primary.main}33`
-                    : undefined,
+                boxShadow: glow ? GLOW_SHADOW : undefined,
                 transition: 'outline-color 250ms ease, box-shadow 250ms ease',
             }}
         >
             {/* Header */}
-            <Box
+            <Stack
+                direction="row"
+                spacing={0.75}
+                useFlexGap
+                alignItems="center"
                 onClick={() => setCollapsed((c) => !c)}
                 sx={{
-                    display: 'flex',
-                    alignItems: 'center',
                     px: 1.5,
                     py: 0.5,
-                    backgroundColor: 'grey.100',
-                    borderBottom: collapsed ? 'none' : '1px solid',
-                    borderColor: 'grey.200',
                     minHeight: 36,
+                    bgcolor: 'surfaceMuted',
                     cursor: 'pointer',
                     userSelect: 'none',
-                    '&:hover': { backgroundColor: 'grey.200' },
+                    '&:hover': { bgcolor: 'surfaceMutedHover' },
                 }}
             >
                 <Tooltip title={collapsed ? 'Expand' : 'Collapse'} placement="top">
-                    <Box
-                        sx={{
-                            display: 'inline-flex',
-                            color: 'text.secondary',
-                            mr: 0.75,
-                            transition: 'transform 200ms ease',
-                            transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                        }}
-                    >
-                        <ChevronDown size={16} strokeWidth={2.25} />
+                    <Box component="span" sx={{ display: 'inline-flex' }}>
+                        <ExpandChevron expanded={!collapsed} size={16} />
                     </Box>
                 </Tooltip>
-                <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ flex: 1, color: 'text.secondary' }}>
+                <Typography variant="subtitle2" fontWeight="bold" color="text.secondary" noWrap sx={{ flex: 1 }}>
                     {panel.title || panel.type}
                 </Typography>
                 <IconButton
                     size="small"
+                    aria-label="Close panel"
                     onClick={(e) => {
                         e.stopPropagation();
                         onClose(panel.id);
                     }}
-                    sx={{ ml: 0.5, color: 'text.secondary' }}
                 >
                     <X size={14} />
                 </IconButton>
-            </Box>
+            </Stack>
+            {!collapsed && <Divider />}
 
             <Collapse
                 in={!collapsed}
@@ -233,50 +230,31 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
                 }
             >
                 {/* Content */}
-                <CardContent
-                    sx={{
-                        p: 0,
-                        pb: '0px !important',
-                        ...(panel.type === 'TEXT' || panel.type === 'REASONING'
-                            ? { height: 'auto' }
-                            : fill
-                              ? { height: '100%' }
-                              : { height }),
-                        overflow: 'auto',
-                        flexShrink: 0,
-                    }}
-                >
+                <Box sx={{ height: contentSized ? 'auto' : fill ? '100%' : height, overflow: 'auto', flexShrink: 0 }}>
                     <PanelContent panel={panel} />
-                </CardContent>
+                </Box>
 
                 {/* Resize handle (hidden for content-sized TEXT/REASONING and auto-filling ROUTE panels) */}
-                {panel.type !== 'TEXT' && panel.type !== 'REASONING' && !fill && (
-                    <Box
-                        onMouseDown={handleResizeMouseDown}
-                        sx={{
-                            height: 8,
-                            cursor: 'ns-resize',
-                            backgroundColor: 'grey.100',
-                            borderTop: '1px solid',
-                            borderColor: 'grey.200',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            userSelect: 'none',
-                            flexShrink: 0,
-                            '&:hover': {
-                                backgroundColor: 'primary.light',
-                                '& .resize-icon': { opacity: 1 },
-                            },
-                        }}
-                    >
-                        <Box
-                            className="resize-icon"
-                            sx={{ opacity: 0.4, color: 'text.secondary', lineHeight: 0, transition: 'opacity 0.15s' }}
+                {!contentSized && !fill && (
+                    <>
+                        <Divider />
+                        <Stack
+                            alignItems="center"
+                            justifyContent="center"
+                            onMouseDown={handleResizeMouseDown}
+                            sx={{
+                                height: 8,
+                                cursor: 'ns-resize',
+                                color: 'text.secondary',
+                                bgcolor: 'surfaceMuted',
+                                userSelect: 'none',
+                                flexShrink: 0,
+                                '&:hover': { bgcolor: 'primary.light' },
+                            }}
                         >
                             <GripHorizontal size={12} />
-                        </Box>
-                    </Box>
+                        </Stack>
+                    </>
                 )}
             </Collapse>
         </Card>

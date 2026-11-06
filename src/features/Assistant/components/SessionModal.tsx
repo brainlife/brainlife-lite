@@ -5,17 +5,21 @@ import {
     Dialog,
     DialogActions,
     DialogContent,
+    Divider,
     IconButton,
     List,
     ListItemButton,
     ListItemText,
+    Stack,
     Tooltip,
     Typography,
 } from '@mui/material';
+import { assistantQueries } from '@/hooks/assistantQueries';
+import { useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { IChatSession, IChatSessionSummary } from '../contexts/AssistantContext.types';
-import useGetChatSession from '../hooks/useGetChatSession';
+import { ReadOnlyAssistantProvider } from '../contexts/AssistantContext';
+import { IChatSessionSummary } from '../contexts/AssistantContext.types';
 import ChatContent from './ChatContent';
 
 function formatDate(dateStr?: string): string {
@@ -49,22 +53,18 @@ function SessionModal({
     onDeleteSession,
 }: SessionModalProps) {
     const [selectedId, setSelectedId] = useState<string | undefined>();
-    const [preview, setPreview] = useState<IChatSession | null>(null);
     const [hoveredId, setHoveredId] = useState<string | undefined>();
     const [pendingDeleteId, setPendingDeleteId] = useState<string | undefined>();
-    const { mutateAsync: getSession, isPending: previewLoading } = useGetChatSession();
+    const { data: preview, isLoading: previewLoading } = useQuery(assistantQueries.session(selectedId));
 
     // Keep a ref so the cancel click handler can clear without a stale closure
     const pendingDeleteRef = useRef<string | undefined>();
     pendingDeleteRef.current = pendingDeleteId;
 
-    const handleSelect = async (id: string) => {
+    const handleSelect = (id: string) => {
         if (id === selectedId) return;
         setPendingDeleteId(undefined);
         setSelectedId(id);
-        setPreview(null);
-        const session = await getSession(id);
-        if (session) setPreview(session);
     };
 
     const handleLoad = () => {
@@ -76,10 +76,7 @@ function SessionModal({
     const performDelete = (id: string) => {
         onDeleteSession(id);
         setPendingDeleteId(undefined);
-        if (id === selectedId) {
-            setSelectedId(undefined);
-            setPreview(null);
-        }
+        if (id === selectedId) setSelectedId(undefined);
     };
 
     const handleDeleteClick = (e: React.MouseEvent, id: string) => {
@@ -91,7 +88,7 @@ function SessionModal({
         }
     };
 
-    const isCurrentLoaded = selectedId === currentSessionId;
+    const isCurrentLoaded = !!selectedId && selectedId === currentSessionId;
     const previewMessages = preview?.history ?? [];
     const visibleMessages = previewMessages.filter((m) => m.type === 'TEXT' || m.type === 'PLOT' || m.type === 'PLAN');
 
@@ -101,265 +98,149 @@ function SessionModal({
             onClose={onClose}
             maxWidth="lg"
             fullWidth
-            PaperProps={{
-                sx: {
-                    backgroundColor: '#0d1117',
-                    color: '#e2e8f0',
-                    backgroundImage: 'none',
-                    height: '70vh',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                },
-            }}
+            slotProps={{ paper: { elevation: 0, sx: { height: '70vh' } } }}
         >
             <DialogContent sx={{ p: 0, display: 'flex', overflow: 'hidden' }}>
                 {/* Sessions list */}
-                <Box
-                    sx={{
-                        width: 260,
-                        flexShrink: 0,
-                        borderRight: '1px solid rgba(255,255,255,0.07)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        overflow: 'hidden',
-                    }}
-                >
-                    <Box sx={{ px: 2, py: 2, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                        <Typography
-                            variant="caption"
-                            sx={{
-                                color: 'rgba(255,255,255,0.35)',
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.08em',
-                                fontSize: '0.65rem',
-                                fontWeight: 600,
-                            }}
-                        >
-                            Conversations
-                        </Typography>
-                    </Box>
+                <Stack sx={{ width: 260, flexShrink: 0, overflow: 'hidden' }}>
+                    <Typography variant="overline" lineHeight="normal" color="text.secondary" sx={{ p: 2 }}>
+                        Conversations
+                    </Typography>
+                    <Divider />
 
                     <Box sx={{ flex: 1, overflowY: 'auto', py: 0.5 }} className="sleek-scrollbar">
                         {sessionsLoading && (
-                            <Box sx={{ display: 'flex', justifyContent: 'center', pt: 3 }}>
-                                <CircularProgress size={20} sx={{ color: 'rgba(255,255,255,0.3)' }} />
-                            </Box>
+                            <Stack alignItems="center" sx={{ pt: 3 }}>
+                                <CircularProgress size={20} />
+                            </Stack>
                         )}
                         {!sessionsLoading && sessions.length === 0 && (
-                            <Box sx={{ px: 2, pt: 2 }}>
-                                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.25)' }}>
-                                    No conversations yet
-                                </Typography>
-                            </Box>
+                            <Typography component="div" variant="caption" color="text.secondary" sx={{ px: 2, pt: 2 }}>
+                                No conversations yet
+                            </Typography>
                         )}
                         <List dense disablePadding>
                             {[...sessions]
                                 .sort(
                                     (a, b) =>
                                         new Date(b.updatedAt ?? b.createdAt ?? 0).getTime() -
-                                        new Date(a.updatedAt ?? a.createdAt ?? 0).getTime(),
+                                        new Date(a.updatedAt ?? a.createdAt ?? 0).getTime()
                                 )
                                 .map((session) => (
-                                <ListItemButton
-                                    key={session.id}
-                                    selected={session.id === selectedId}
-                                    onClick={() => handleSelect(session.id)}
-                                    onMouseEnter={() => setHoveredId(session.id)}
-                                    onMouseLeave={() => {
-                                        setHoveredId(undefined);
-                                        if (pendingDeleteRef.current === session.id) setPendingDeleteId(undefined);
-                                    }}
-                                    sx={{
-                                        borderRadius: '8px',
-                                        mx: 0.5,
-                                        mb: 0.25,
-                                        py: 0.75,
-                                        px: 1.5,
-                                        '&.Mui-selected': {
-                                            backgroundColor: 'rgba(99,102,241,0.18)',
-                                            '&:hover': { backgroundColor: 'rgba(99,102,241,0.25)' },
-                                        },
-                                        '&:hover': { backgroundColor: 'rgba(255,255,255,0.06)' },
-                                    }}
-                                >
-                                    <ListItemText
-                                        primary={
-                                            <Typography
-                                                variant="body2"
-                                                sx={{
-                                                    color:
-                                                        session.id === selectedId
-                                                            ? 'rgba(255,255,255,0.95)'
-                                                            : 'rgba(255,255,255,0.7)',
-                                                    fontWeight: session.id === selectedId ? 500 : 400,
-                                                    overflow: 'hidden',
-                                                    textOverflow: 'ellipsis',
-                                                    whiteSpace: 'nowrap',
-                                                    fontSize: '0.8125rem',
-                                                }}
+                                    <ListItemButton
+                                        key={session.id}
+                                        selected={session.id === selectedId}
+                                        onClick={() => handleSelect(session.id)}
+                                        onMouseEnter={() => setHoveredId(session.id)}
+                                        onMouseLeave={() => {
+                                            setHoveredId(undefined);
+                                            if (pendingDeleteRef.current === session.id) setPendingDeleteId(undefined);
+                                        }}
+                                        sx={{ borderRadius: 2, mx: 0.5, mb: 0.25, px: 1.5 }}
+                                    >
+                                        <ListItemText
+                                            sx={{ my: 0 }}
+                                            primary={session.name || 'Untitled'}
+                                            secondary={formatDate(session.updatedAt ?? session.createdAt) || undefined}
+                                            slotProps={{ primary: { noWrap: true }, secondary: { noWrap: true } }}
+                                        />
+                                        {pendingDeleteId === session.id ? (
+                                            <Stack
+                                                direction="row"
+                                                spacing={0.5}
+                                                useFlexGap
+                                                alignItems="center"
+                                                sx={{ flexShrink: 0 }}
+                                                onClick={(e) => e.stopPropagation()}
                                             >
-                                                {session.name || 'Untitled'}
-                                            </Typography>
-                                        }
-                                        secondary={
-                                            session.updatedAt || session.createdAt ? (
-                                                <Typography
-                                                    variant="caption"
-                                                    sx={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.7rem' }}
-                                                >
-                                                    {formatDate(session.updatedAt ?? session.createdAt)}
+                                                <Typography variant="caption" color="error" noWrap>
+                                                    Delete?
                                                 </Typography>
-                                            ) : null
-                                        }
-                                        sx={{ my: 0, overflow: 'hidden' }}
-                                    />
-                                    {pendingDeleteId === session.id ? (
-                                        <Box
-                                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            <Typography
-                                                variant="caption"
-                                                sx={{
-                                                    color: 'rgba(239,68,68,0.8)',
-                                                    fontSize: '0.7rem',
-                                                    whiteSpace: 'nowrap',
-                                                }}
-                                            >
-                                                Delete?
-                                            </Typography>
-                                            <Button
-                                                size="small"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setPendingDeleteId(undefined);
-                                                }}
-                                                sx={{
-                                                    minWidth: 0,
-                                                    px: 0.75,
-                                                    py: 0.25,
-                                                    fontSize: '0.7rem',
-                                                    color: 'rgba(255,255,255,0.4)',
-                                                    textTransform: 'none',
-                                                }}
-                                            >
-                                                Cancel
-                                            </Button>
-                                            <Button
-                                                size="small"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    performDelete(session.id);
-                                                }}
-                                                sx={{
-                                                    minWidth: 0,
-                                                    px: 0.75,
-                                                    py: 0.25,
-                                                    fontSize: '0.7rem',
-                                                    color: 'rgba(239,68,68,0.85)',
-                                                    textTransform: 'none',
-                                                    '&:hover': { backgroundColor: 'rgba(239,68,68,0.12)' },
-                                                }}
-                                            >
-                                                Delete
-                                            </Button>
-                                        </Box>
-                                    ) : (
-                                        hoveredId === session.id && (
-                                            <Tooltip
-                                                title="Delete (Shift+click to skip confirmation)"
-                                                placement="right"
-                                            >
-                                                <IconButton
+                                                <Button
                                                     size="small"
-                                                    onClick={(e) => handleDeleteClick(e, session.id)}
-                                                    sx={{
-                                                        color: 'rgba(255,255,255,0.35)',
-                                                        p: 0.5,
-                                                        flexShrink: 0,
-                                                        '&:hover': {
-                                                            color: 'rgba(239,68,68,0.85)',
-                                                            backgroundColor: 'rgba(239,68,68,0.1)',
-                                                        },
+                                                    color="inherit"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setPendingDeleteId(undefined);
                                                     }}
+                                                    sx={{ textTransform: 'none' }}
                                                 >
-                                                    <Trash2 size={14} />
-                                                </IconButton>
-                                            </Tooltip>
-                                        )
-                                    )}
-                                </ListItemButton>
-                            ))}
+                                                    Cancel
+                                                </Button>
+                                                <Button
+                                                    size="small"
+                                                    color="error"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        performDelete(session.id);
+                                                    }}
+                                                    sx={{ textTransform: 'none' }}
+                                                >
+                                                    Delete
+                                                </Button>
+                                            </Stack>
+                                        ) : (
+                                            hoveredId === session.id && (
+                                                <Tooltip
+                                                    title="Delete (Shift+click to skip confirmation)"
+                                                    placement="right"
+                                                >
+                                                    <IconButton
+                                                        size="small"
+                                                        color="error"
+                                                        onClick={(e) => handleDeleteClick(e, session.id)}
+                                                    >
+                                                        <Trash2 size={14} />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            )
+                                        )}
+                                    </ListItemButton>
+                                ))}
                         </List>
                     </Box>
-                </Box>
+                </Stack>
+
+                <Divider orientation="vertical" flexItem />
 
                 {/* Preview */}
-                <Box
-                    sx={{
-                        flex: 1,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        overflow: 'hidden',
-                        '--mui-palette-background-paper': '#1a2030',
-                        '--mui-palette-grey-100': '#222a3a',
-                        '--mui-palette-grey-200': '#2d3748',
-                        '--mui-palette-grey-300': '#3a4660',
-                        '--mui-palette-grey-900': '#e2e8f0',
-                        '--mui-palette-text-primary': '#e2e8f0',
-                        '--mui-palette-text-secondary': '#a0aec0',
-                        '--mui-palette-action-hover': 'rgba(255, 255, 255, 0.06)',
-                        backgroundColor: '#11161f',
-                        color: '#e2e8f0',
-                    }}
-                >
+                <Stack sx={{ flex: 1, minWidth: 0, overflow: 'hidden', bgcolor: 'background.default' }}>
                     {!selectedId && (
-                        <Box
-                            sx={{
-                                flex: 1,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                        >
-                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.25)' }}>
+                        <Stack alignItems="center" justifyContent="center" sx={{ flex: 1 }}>
+                            <Typography variant="body2" color="text.secondary">
                                 Select a conversation to preview
                             </Typography>
-                        </Box>
+                        </Stack>
                     )}
 
                     {selectedId && previewLoading && (
-                        <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <CircularProgress size={24} sx={{ color: 'rgba(255,255,255,0.4)' }} />
-                        </Box>
+                        <Stack alignItems="center" justifyContent="center" sx={{ flex: 1 }}>
+                            <CircularProgress size={24} />
+                        </Stack>
                     )}
 
                     {selectedId && !previewLoading && preview && (
                         <Box sx={{ flex: 1, overflowY: 'auto' }} className="sleek-scrollbar">
                             {visibleMessages.length === 0 ? (
-                                <Box
-                                    sx={{
-                                        height: '100%',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                    }}
-                                >
-                                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.25)' }}>
+                                <Stack alignItems="center" justifyContent="center" sx={{ height: '100%' }}>
+                                    <Typography variant="body2" color="text.secondary">
                                         No messages in this conversation
                                     </Typography>
-                                </Box>
+                                </Stack>
                             ) : (
-                                <ChatContent messages={visibleMessages} loadingNextMessage={false} />
+                                // read-only: these messages belong to the previewed session, not the open chat
+                                <ReadOnlyAssistantProvider>
+                                    <ChatContent messages={visibleMessages} loadingNextMessage={false} />
+                                </ReadOnlyAssistantProvider>
                             )}
                         </Box>
                     )}
-                </Box>
+                </Stack>
             </DialogContent>
 
-            <DialogActions
-                sx={{ borderTop: '1px solid rgba(255,255,255,0.07)', backgroundColor: '#0d1117', px: 2, py: 1.5 }}
-            >
-                <Button onClick={onClose} sx={{ color: 'rgba(255,255,255,0.5)' }}>
+            <Divider />
+            <DialogActions sx={{ bgcolor: 'surfaceMuted', px: 2, py: 1.5 }}>
+                <Button onClick={onClose} color="inherit">
                     Cancel
                 </Button>
                 <Button

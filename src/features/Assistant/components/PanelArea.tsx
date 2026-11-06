@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Stack } from '@mui/material';
 import { IPanel } from '../contexts/AssistantContext.types';
 import Panel from './Panel';
 
@@ -10,20 +10,11 @@ interface PanelAreaProps {
 
 function PanelArea({ panels, onClosePanel, focusedPanel }: PanelAreaProps) {
     return (
-        <Box
-            sx={{
-                height: '100%',
-                overflow: 'auto',
-                // no padding here: ROUTE panels are full-bleed; other panels carry their own margins
-                display: 'flex',
-                flexDirection: 'column',
-            }}
-            className="sleek-scrollbar"
-        >
+        <Stack className="sleek-scrollbar" sx={{ height: '100%', overflow: 'auto' }}>
             {panels.map((panel) => (
                 <Panel key={panel.id} panel={panel} onClose={onClosePanel} focusedPanel={focusedPanel} />
             ))}
-        </Box>
+        </Stack>
     );
 }
 

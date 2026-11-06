@@ -1,6 +1,7 @@
-import { Box, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 import { EInputType, IForm, IFormInputProperties, IMessage, TFormValue } from '../contexts/AssistantContext.types';
 import { MULTI_SEPARATOR } from './FormPrompt';
+import UserBubble from './UserBubble';
 
 function displayValue(field: IFormInputProperties | undefined, value: TFormValue) {
     if (value === null || value === undefined || value === '') return '—';
@@ -24,27 +25,17 @@ function FormMessage({ message }: { message: IMessage }) {
 
     const fields = form.fields ?? [];
     return (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Box
-                sx={{
-                    backgroundColor: 'primary.main',
-                    color: 'white',
-                    padding: '10px 18px',
-                    borderRadius: '20px',
-                    maxWidth: '60%',
-                }}
-            >
-                {responses.length === 0 && <Typography variant="body1">{form.submitLabel ?? 'Confirmed'}</Typography>}
-                {responses.map((r) => {
-                    const field = fields.find((f) => f.id === r.id);
-                    return (
-                        <Typography key={r.id} variant="body1">
-                            <strong>{field?.label ?? r.id}:</strong> {displayValue(field, r.value)}
-                        </Typography>
-                    );
-                })}
-            </Box>
-        </Box>
+        <UserBubble>
+            {responses.length === 0 && <Typography variant="body1">{form.submitLabel ?? 'Confirmed'}</Typography>}
+            {responses.map((r) => {
+                const field = fields.find((f) => f.id === r.id);
+                return (
+                    <Typography key={r.id} variant="body1">
+                        <strong>{field?.label ?? r.id}:</strong> {displayValue(field, r.value)}
+                    </Typography>
+                );
+            })}
+        </UserBubble>
     );
 }
 

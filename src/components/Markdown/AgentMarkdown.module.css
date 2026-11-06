@@ -51,7 +51,7 @@
     }
 
     a {
-        color: rgb(26, 167, 214);
+        color: var(--mui-palette-primary-main);
         font-size: 1rem;
     }
 
@@ -81,8 +81,8 @@
     }
 
     code {
-        background-color: var(--mui-palette-grey-200);
-        color: var(--mui-palette-grey-900);
+        background-color: var(--mui-palette-surfaceMuted);
+        color: var(--mui-palette-text-primary);
         display: inline-block;
         padding: 2px 6px;
         font-size: 0.875rem;
@@ -110,7 +110,7 @@
     blockquote {
         display: flex;
         padding-left: 1rem;
-        border-left: 4px solid lightgray;
+        border-left: 4px solid var(--mui-palette-divider);
     }
 
     hr {
@@ -129,13 +129,13 @@
         min-width: 100%;
         width: max-content;
         font-size: 0.875rem;
-        border: 1px solid var(--mui-palette-grey-300);
+        border: 1px solid var(--mui-palette-divider);
         border-radius: 6px;
         overflow: hidden;
     }
 
     thead {
-        background-color: var(--mui-palette-grey-200);
+        background-color: var(--mui-palette-surfaceMuted);
     }
 
     th,
@@ -143,17 +143,17 @@
         padding: 8px 12px;
         text-align: left;
         vertical-align: top;
-        border-bottom: 1px solid var(--mui-palette-grey-200);
+        border-bottom: 1px solid var(--mui-palette-divider);
     }
 
-    th+th,
-    td+td {
-        border-left: 1px solid var(--mui-palette-grey-200);
+    th + th,
+    td + td {
+        border-left: 1px solid var(--mui-palette-divider);
     }
 
     th {
         font-weight: 600;
-        color: var(--mui-palette-grey-900);
+        color: var(--mui-palette-text-primary);
         letter-spacing: 0.01em;
     }
 
