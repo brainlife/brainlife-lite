@@ -27,6 +27,19 @@ afterEach(() => {
 });
 
 describe('CloudWatch log polling', () => {
+    it('pins requests to the selected run and clears logs when that run is stale', async () => {
+        mocks.get.mockResolvedValueOnce(page('old run', 'a')).mockRejectedValueOnce({
+            response: { status: 409, data: { message: 'Refresh the task for its newer run.' } },
+        });
+        const { result } = renderHook(() => useAwsBatchLogs('task', ETaskStatus.FAILED, true, 'selected-job'));
+        await flush();
+        expect(mocks.get.mock.calls[0][1].params.runId).toBe('selected-job');
+        expect(result.current.events).toHaveLength(1);
+        await tick(100);
+        expect(result.current.events).toEqual([]);
+        expect(result.current.phase).toBe('error');
+        expect(result.current.error).toContain('newer run');
+    });
     it('bounds retained logs and labels truncation', async () => {
         mocks.get
             .mockResolvedValueOnce({

@@ -42,7 +42,7 @@ function AwsBatchRun({ task }: { task: ITask }) {
     const [follow, setFollow] = useState(true);
     const [feedback, setFeedback] = useState('');
     const viewport = useRef<HTMLDivElement>(null);
-    const logs = useAwsBatchLogs(task._id, task.status, expanded && !paused);
+    const logs = useAwsBatchLogs(task._id, task.status, expanded && !paused, task.aws_job_id);
     const job = useQuery({
         queryKey: ['awsBatchJob', task.resource_id, task.aws_job_id, task.status],
         queryFn: async ({ signal }) =>

@@ -34,7 +34,12 @@ export function apiError(error: unknown): { status?: number; message: string } {
 }
 
 // Mount this hook in a component keyed by task ID and AWS job ID so retries cannot mix runs.
-export function useAwsBatchLogs(taskId: string | undefined, status: ETaskStatus | undefined, enabled: boolean) {
+export function useAwsBatchLogs(
+    taskId: string | undefined,
+    status: ETaskStatus | undefined,
+    enabled: boolean,
+    runId?: string
+) {
     const [events, setEvents] = useState<AwsLogEvent[]>([]);
     const [phase, setPhase] = useState<'loading' | 'waiting' | 'live' | 'complete' | 'error'>('loading');
     const [error, setError] = useState('');
@@ -54,7 +59,7 @@ export function useAwsBatchLogs(taskId: string | undefined, status: ETaskStatus 
                 const requestedToken = token.current;
                 const { data } = await axiosInstance.get<AwsLogPage>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}task/${taskId}/awslogs`,
-                    { params: { nextToken: requestedToken }, signal: controller.signal }
+                    { params: { nextToken: requestedToken, runId }, signal: controller.signal }
                 );
                 if (cancelled) return;
                 // An unchanged forward token marks the end, including empty pages.
@@ -84,6 +89,13 @@ export function useAwsBatchLogs(taskId: string | undefined, status: ETaskStatus 
                     setError(active ? '' : 'No CloudWatch log stream is available for this job.');
                     if (active) timer = setTimeout(poll, 5000);
                 } else {
+                    if (failure.status === 409) {
+                        setEvents([]);
+                        setStream('');
+                        token.current = undefined;
+                        count.current = 0;
+                        setTruncated(false);
+                    }
                     setPhase('error');
                     setError(failure.message);
                 }
@@ -95,6 +107,6 @@ export function useAwsBatchLogs(taskId: string | undefined, status: ETaskStatus 
             controller.abort();
             clearTimeout(timer);
         };
-    }, [taskId, status, enabled, revision]);
+    }, [taskId, status, enabled, revision, runId]);
     return { events, phase, error, stream, truncated, refresh: () => setRevision((value) => value + 1) };
 }
