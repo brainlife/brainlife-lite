@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Button, Dialog, DialogTitle, IconButton, InputAdornment, TextField, Typography } from '@mui/material';
-import { Close, ContentCopy, Download, NavigateBefore, NavigateNext, Search } from '@mui/icons-material';
+import { Box, Dialog } from '@mui/material';
 import { OnMount } from '@monaco-editor/react';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { JsonValue } from './JsonTreeView';
 import PreviewContent from './TextPreviewContent';
+import TextPreviewToolbar from './TextPreviewToolbar';
 import {
     MAX_PREVIEW_BYTES,
     PreviewKind,
@@ -249,137 +249,33 @@ function TextPreviewDialog({
 
     const preview = (
         <>
-            <DialogTitle
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 2,
-                }}
-            >
-                <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="subtitle1" noWrap>
-                        {fileName}
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75, mt: 0.25 }}>
-                        <Typography variant="caption" color="text.secondary">
-                            Read-only text preview
-                        </Typography>
-                        <Box
-                            component="span"
-                            sx={{
-                                px: 0.75,
-                                py: 0.1,
-                                borderRadius: 1,
-                                bgcolor: 'grey.200',
-                                color: 'text.secondary',
-                                fontSize: 11,
-                                fontWeight: 600,
-                                letterSpacing: 0.3,
-                                textTransform: 'uppercase',
-                            }}
-                        >
-                            {languageLabel}
-                        </Box>
-                        {!!contentBytes && (
-                            <Typography variant="caption" color="text.secondary">
-                                {prettyBytes(contentBytes)}
-                            </Typography>
-                        )}
-                        {!!lineCount && (
-                            <Typography variant="caption" color="text.secondary">
-                                {lineCount.toLocaleString()} lines
-                            </Typography>
-                        )}
-                        {!!contentType && (
-                            <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 240 }} noWrap>
-                                {contentType}
-                            </Typography>
-                        )}
-                    </Box>
-                </Box>
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        flexWrap: 'wrap',
-                        justifyContent: 'flex-end',
-                    }}
-                >
-                    {showSearchBar && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                            <TextField
-                                size="small"
-                                placeholder="Find"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Search fontSize="small" sx={{ color: 'text.secondary' }} />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                                sx={{ width: 180 }}
-                            />
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                sx={{ minWidth: 48, textAlign: 'center' }}
-                            >
-                                {searchMatchCount ? `${activeMatchIndex + 1}/${searchMatchCount}` : '0/0'}
-                            </Typography>
-                            <IconButton
-                                size="small"
-                                onClick={handlePreviousMatch}
-                                disabled={!searchMatchCount}
-                                title="Previous match"
-                            >
-                                <NavigateBefore fontSize="small" />
-                            </IconButton>
-                            <IconButton
-                                size="small"
-                                onClick={handleNextMatch}
-                                disabled={!searchMatchCount}
-                                title="Next match"
-                            >
-                                <NavigateNext fontSize="small" />
-                            </IconButton>
-                        </Box>
-                    )}
-                    {previewKind === 'json' && parsedJson !== null && (
-                        <Button size="small" variant="outlined" onClick={() => setShowJsonTree((prev) => !prev)}>
-                            {showJsonTree ? 'View raw' : 'View tree'}
-                        </Button>
-                    )}
-                    {previewKind === 'markdown' && (
-                        <Button size="small" variant="outlined" onClick={() => setShowMarkdownSource((prev) => !prev)}>
-                            {showMarkdownSource ? 'View rendered' : 'View source'}
-                        </Button>
-                    )}
-                    <Button
-                        size="small"
-                        variant="outlined"
-                        startIcon={<ContentCopy />}
-                        onClick={handleCopy}
-                        disabled={!content}
-                    >
-                        Copy
-                    </Button>
-                    {onDownload && (
-                        <Button size="small" variant="outlined" startIcon={<Download />} onClick={onDownload}>
-                            Download
-                        </Button>
-                    )}
-                    {!embedded && (
-                        <IconButton onClick={onClose} aria-label="Close preview">
-                            <Close />
-                        </IconButton>
-                    )}
-                </Box>
-            </DialogTitle>
+            <TextPreviewToolbar
+                embedded={embedded}
+                fileName={fileName}
+                languageLabel={languageLabel}
+                contentBytes={contentBytes}
+                lineCount={lineCount}
+                contentType={contentType}
+                showSearchBar={showSearchBar}
+                searchQuery={searchQuery}
+                searchMatchCount={searchMatchCount}
+                activeMatchIndex={activeMatchIndex}
+                canToggleJson={previewKind === 'json' && parsedJson !== null}
+                canToggleMarkdown={previewKind === 'markdown'}
+                showJsonTree={showJsonTree}
+                showMarkdownSource={showMarkdownSource}
+                hasContent={!!content}
+                onSearchChange={setSearchQuery}
+                onPreviousMatch={handlePreviousMatch}
+                onNextMatch={handleNextMatch}
+                onToggleJson={() => setShowJsonTree((prev) => !prev)}
+                onToggleMarkdown={() => setShowMarkdownSource((prev) => !prev)}
+                onCopy={handleCopy}
+                onDownload={onDownload}
+                onClose={onClose}
+            />
             <PreviewContent
+                compact={embedded}
                 loading={loading}
                 error={error}
                 previewKind={previewKind}
@@ -399,7 +295,9 @@ function TextPreviewDialog({
     );
     if (embedded)
         return (
-            <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>{preview}</Box>
+            <Box sx={{ height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                {preview}
+            </Box>
         );
     return (
         <Dialog

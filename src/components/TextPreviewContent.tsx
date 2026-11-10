@@ -7,6 +7,7 @@ import JsonTreeView, { JsonValue } from './JsonTreeView';
 import { getMonacoLanguage, PreviewKind } from './TextPreviewDialog.helpers';
 
 interface Props {
+    compact?: boolean;
     loading: boolean;
     error: string | null;
     previewKind: PreviewKind;
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export default function TextPreviewContent({
+    compact = false,
     loading,
     error,
     previewKind,
@@ -55,7 +57,7 @@ export default function TextPreviewContent({
                     },
                 }}
             />
-            <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column' }}>
+            <DialogContent sx={{ p: 0, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
                 {loading ? (
                     <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                         <CircularProgress size={24} />
@@ -68,7 +70,7 @@ export default function TextPreviewContent({
                         <Alert severity="warning">{error}</Alert>
                     </Box>
                 ) : previewKind === 'text' || previewKind === 'code' ? (
-                    <Box sx={{ flex: 1 }}>
+                    <Box sx={{ flex: 1, minWidth: 0, minHeight: 0 }}>
                         <Editor
                             height="100%"
                             language={getMonacoLanguage(fileName)}
@@ -80,8 +82,10 @@ export default function TextPreviewContent({
                                 minimap: { enabled: false },
                                 scrollBeyondLastLine: false,
                                 wordWrap: 'on',
-                                fontSize: 13,
-                                lineHeight: 20,
+                                fontSize: compact ? 11 : 13,
+                                lineHeight: compact ? 16 : 20,
+                                lineNumbersMinChars: compact ? 3 : 5,
+                                lineDecorationsWidth: compact ? 4 : 10,
                                 renderLineHighlight: 'line',
                                 folding: previewKind === 'code',
                                 glyphMargin: false,
@@ -93,7 +97,7 @@ export default function TextPreviewContent({
                 ) : previewKind === 'json' ? (
                     showJsonTree && parsedJson !== null ? (
                         <Box sx={{ flex: 1, overflowY: 'auto', p: 2, bgcolor: 'background.default' }}>
-                            <JsonTreeView value={parsedJson} />
+                            <JsonTreeView value={parsedJson} compact={compact} />
                         </Box>
                     ) : (
                         <Box
@@ -108,7 +112,7 @@ export default function TextPreviewContent({
                                 overflowY: 'auto',
                                 bgcolor: 'background.default',
                                 fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                                fontSize: 13,
+                                fontSize: compact ? 11 : 13,
                                 lineHeight: 1.6,
                                 whiteSpace: 'pre-wrap',
                                 wordBreak: 'break-word',
@@ -153,7 +157,7 @@ export default function TextPreviewContent({
                             overflowY: 'auto',
                             bgcolor: 'background.default',
                             fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                            fontSize: 13,
+                            fontSize: compact ? 11 : 13,
                             lineHeight: 1.6,
                             whiteSpace: 'pre-wrap',
                             wordBreak: 'break-word',
@@ -181,7 +185,7 @@ export default function TextPreviewContent({
                             },
                             '& code': {
                                 fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                                fontSize: 13,
+                                fontSize: compact ? 11 : 13,
                             },
                             '& table': {
                                 borderCollapse: 'collapse',

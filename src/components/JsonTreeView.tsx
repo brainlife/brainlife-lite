@@ -24,10 +24,13 @@ function JsonTreeNode({ label, value, depth = 0 }: { label?: string; value: Json
 
         return (
             <Box sx={{ pl: depth ? 2 : 0 }}>
-                <Typography component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
+                <Typography
+                    component="span"
+                    sx={{ fontSize: 'inherit', lineHeight: 'inherit', color: 'primary.main', fontWeight: 600 }}
+                >
                     {label ? `${label}: ` : ''}
                 </Typography>
-                <Typography component="span" sx={{ color }}>
+                <Typography component="span" sx={{ fontSize: 'inherit', lineHeight: 'inherit', color }}>
                     {rendered}
                 </Typography>
             </Box>
@@ -44,10 +47,16 @@ function JsonTreeNode({ label, value, depth = 0 }: { label?: string; value: Json
         <Box sx={{ pl: depth ? 2 : 0 }}>
             <details open={depth < 2}>
                 <summary style={{ cursor: 'pointer' }}>
-                    <Typography component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
+                    <Typography
+                        component="span"
+                        sx={{ fontSize: 'inherit', lineHeight: 'inherit', color: 'primary.main', fontWeight: 600 }}
+                    >
                         {label ? `${label}: ` : ''}
                     </Typography>
-                    <Typography component="span" sx={{ color: 'text.secondary' }}>
+                    <Typography
+                        component="span"
+                        sx={{ fontSize: 'inherit', lineHeight: 'inherit', color: 'text.secondary' }}
+                    >
                         {summary}
                     </Typography>
                 </summary>
@@ -61,9 +70,16 @@ function JsonTreeNode({ label, value, depth = 0 }: { label?: string; value: Json
     );
 }
 
-export default function JsonTreeView({ value }: { value: JsonValue }) {
+export default function JsonTreeView({ value, compact = false }: { value: JsonValue; compact?: boolean }) {
     return (
-        <Box sx={{ fontFamily: 'Monaco, Menlo, Consolas, monospace', fontSize: 13, lineHeight: 1.6 }}>
+        <Box
+            sx={{
+                fontFamily: 'Monaco, Menlo, Consolas, monospace',
+                fontSize: compact ? 11 : 13,
+                lineHeight: 1.6,
+                overflowWrap: 'anywhere',
+            }}
+        >
             <JsonTreeNode value={value} />
         </Box>
     );
