@@ -9,7 +9,12 @@ import TaskDiagnostics from './TaskDiagnostics';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
-const task: ITask = { _id: 'task', aws_job_id: 'job', status: ETaskStatus.FAILED };
+const task: ITask = {
+    _id: 'task',
+    aws_job_id: 'job',
+    resource_id: '507f1f77bcf86cd799439011',
+    status: ETaskStatus.FAILED,
+};
 const summary: ITaskDiagnostics = {
     runId: 'job',
     provenance: 'current',
@@ -55,6 +60,31 @@ it.each([
     const { container } = setup({ task: incompleteTask });
     expect(container).toBeEmptyDOMElement();
     expect(mocks.get).not.toHaveBeenCalled();
+});
+
+it.each([undefined, '', 'undefined', 'not-a-resource', '507f1f77bcf86cd79943901'])(
+    'makes no requests for unavailable resource %s',
+    (resource_id) => {
+        const { container } = setup({ task: { ...task, resource_id } });
+        expect(container).toBeEmptyDOMElement();
+        expect(mocks.get).not.toHaveBeenCalled();
+    }
+);
+
+it.each(['Dependency removed.', 'Dependency failed.'])(
+    'does not repeat the known reason or fetch diagnostics for %s',
+    (status_msg) => {
+        const { container } = setup({ task: { ...task, status_msg } });
+        expect(container).toBeEmptyDOMElement();
+        expect(mocks.get).not.toHaveBeenCalled();
+    }
+);
+
+it('does not show a warning card while checking for additional details', () => {
+    mocks.get.mockImplementation(() => new Promise(() => {}));
+    setup();
+    expect(screen.getByRole('status')).toHaveTextContent('Checking failure details…');
+    expect(screen.queryByRole('alert')).toBeNull();
 });
 
 it('shows a compact failure explanation and opens the exact evidence through the existing log view', async () => {
@@ -115,14 +145,37 @@ it('preserves an unknown explanation and offers Open logs only when a handler is
     expect(onOpenLogs).toHaveBeenCalledOnce();
     rerender(<TaskDiagnostics task={task} />);
     expect(screen.queryByRole('button', { name: 'Open logs' })).toBeNull();
-    expect(screen.getByText(/Check the CloudWatch logs below/)).toBeInTheDocument();
+    expect(screen.queryByText(/CloudWatch/)).toBeNull();
 });
 
-it('points to CloudWatch when no failure explanation is available', async () => {
+it('uses a neutral status when no failure explanation is available', async () => {
     mocks.get.mockResolvedValue({ data: { ...summary, summary: null } });
     setup();
-    expect(await screen.findByText(/No specific cause was identified/)).toBeInTheDocument();
+    expect(await screen.findByText('No additional failure details are available for this run.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('renders nothing when no summary adds to the existing task failure reason', async () => {
+    mocks.get.mockResolvedValue({ data: { ...summary, summary: null } });
+    const { container } = setup({ task: { ...task, status_msg: 'The container exited with an error.' } });
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+    expect(mocks.get).toHaveBeenCalledOnce();
+});
+
+it('does not infer a failure explanation or offer evidence from legacy task files', async () => {
+    mocks.get.mockResolvedValue({
+        data: { ...summary, provenance: 'legacy', uploadStatus: 'unknown', summary: null },
+    });
+    const onOpenEvidence = vi.fn();
+    const { container } = setup({
+        task: { ...task, status_msg: 'The container exited with an error.' },
+        onOpenEvidence,
+    });
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+    expect(mocks.get).toHaveBeenCalledOnce();
+    expect(mocks.get.mock.calls[0][0]).toContain('/diagnostics');
+    expect(onOpenEvidence).not.toHaveBeenCalled();
 });
 
 describe.each(['pending', 'partial', 'failed', 'unknown'] as const)('upload state %s', (uploadStatus) => {
@@ -131,13 +184,24 @@ describe.each(['pending', 'partial', 'failed', 'unknown'] as const)('upload stat
         setup({ task, onOpenEvidence: vi.fn() });
         await screen.findByText('Surface reconstruction crashed');
         expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
-        expect(screen.getByText(/Check the CloudWatch logs below/)).toBeInTheDocument();
+        expect(screen.queryByText(/CloudWatch/)).toBeNull();
         expect(mocks.get).toHaveBeenCalledOnce();
     });
 });
 
-it.each(['legacy', 'unavailable'] as const)('does not jump to logs with %s provenance', async (provenance) => {
-    mocks.get.mockResolvedValue({ data: { ...summary, provenance } });
+it('does not attribute an erroneous legacy summary to the selected run', async () => {
+    mocks.get.mockResolvedValue({ data: { ...summary, provenance: 'legacy', uploadStatus: 'unknown' } });
+    const onRunInvalidated = vi.fn();
+    setup({ task, onOpenEvidence: vi.fn(), onRunInvalidated });
+    await screen.findByText('No additional failure details are available for this run.');
+    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
+    expect(onRunInvalidated).not.toHaveBeenCalled();
+});
+
+it('does not jump to logs with unavailable provenance', async () => {
+    mocks.get.mockResolvedValue({ data: { ...summary, provenance: 'unavailable' } });
     setup({ task, onOpenEvidence: vi.fn() });
     await screen.findByText('Surface reconstruction crashed');
     expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
@@ -146,11 +210,30 @@ it.each(['legacy', 'unavailable'] as const)('does not jump to logs with %s prove
 it('allows retrying a failed summary request', async () => {
     mocks.get.mockRejectedValueOnce(new Error('Network unavailable'));
     setup({ task, onOpenEvidence: vi.fn() });
-    expect(await screen.findByText('Failure explanation unavailable')).toBeInTheDocument();
-    expect(screen.getByText(/Check the CloudWatch logs below/)).toBeInTheDocument();
+    expect(await screen.findByText('Additional failure details are unavailable.')).toBeInTheDocument();
+    expect(screen.queryByText(/CloudWatch/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('Surface reconstruction crashed')).toBeInTheDocument();
-    expect(screen.queryByText('Failure explanation unavailable')).toBeNull();
+    expect(screen.queryByText('Additional failure details are unavailable.')).toBeNull();
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+});
+
+it.each([400, 403, 404, 422])('does not expose a raw error or retry unavailable diagnostics (%s)', async (status) => {
+    mocks.get.mockRejectedValue({ response: { status, data: { message: 'resource/undefined could not be loaded' } } });
+    const { client } = setup();
+    expect(await screen.findByText('Additional failure details are unavailable.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    expect(screen.queryByText(/resource\/undefined|CloudWatch/)).toBeNull();
+    await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
+    expect(mocks.get).toHaveBeenCalledOnce();
+});
+
+it.each([408, 429, 500, 503])('allows retrying a temporary HTTP failure (%s)', async (status) => {
+    mocks.get.mockRejectedValueOnce({ response: { status } });
+    setup();
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Surface reconstruction crashed')).toBeInTheDocument();
     expect(mocks.get).toHaveBeenCalledTimes(2);
 });
 
@@ -161,7 +244,7 @@ it('hides a cached explanation when refreshing it fails', async () => {
     await act(async () => {
         await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
     });
-    expect(await screen.findByText('Failure explanation unavailable')).toBeInTheDocument();
+    expect(await screen.findByText('Additional failure details are unavailable.')).toBeInTheDocument();
     expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
 });
@@ -174,7 +257,7 @@ it('hides cached details, notifies the parent, and stops summary requests after 
     await act(async () => {
         await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
     });
-    expect(await screen.findByText(/Previous failure details are hidden/)).toBeInTheDocument();
+    expect(await screen.findByText(/Task details changed/)).toBeInTheDocument();
     expect(onRunInvalidated).toHaveBeenCalledOnce();
     expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
@@ -186,7 +269,7 @@ it('rejects a summary labeled with a different run', async () => {
     const onRunInvalidated = vi.fn();
     mocks.get.mockResolvedValue({ data: { ...summary, runId: 'older-job' } });
     setup({ task, onOpenEvidence: vi.fn(), onRunInvalidated });
-    expect(await screen.findByText(/Previous failure details are hidden/)).toBeInTheDocument();
+    expect(await screen.findByText(/Task details changed/)).toBeInTheDocument();
     expect(onRunInvalidated).toHaveBeenCalledOnce();
     expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
 });
@@ -208,13 +291,17 @@ it('aborts the old summary and discards late responses after switching runs', as
     expect(screen.getByText('New run failed')).toBeInTheDocument();
 });
 
-it('aborts pending diagnostics and removes the explanation when a task resumes', async () => {
+it.each([
+    ['resumes', { ...task, status: ETaskStatus.RUNNING }],
+    ['loses its resource', { ...task, resource_id: undefined }],
+    ['reports a removed dependency', { ...task, status_msg: 'Dependency removed.' }],
+] as const)('aborts pending diagnostics and removes the explanation when a task %s', async (_, updatedTask) => {
     let resolveOld: (value: unknown) => void = () => {};
     mocks.get.mockImplementationOnce(() => new Promise((resolve) => (resolveOld = resolve)));
     const { rerender, container } = setup();
     await waitFor(() => expect(mocks.get).toHaveBeenCalledOnce());
     const oldSignal = mocks.get.mock.calls[0][1].signal as AbortSignal;
-    rerender(<TaskDiagnostics task={{ ...task, status: ETaskStatus.RUNNING }} />);
+    rerender(<TaskDiagnostics task={updatedTask} />);
     expect(oldSignal.aborted).toBe(true);
     await act(async () => resolveOld({ data: summary }));
     expect(container).toBeEmptyDOMElement();
@@ -230,10 +317,23 @@ it('cancels pending diagnostics when another log request invalidates the run', a
     const oldSignal = mocks.get.mock.calls[0][1].signal as AbortSignal;
     rerender(<TaskDiagnostics task={task} runInvalidated onRunInvalidated={onRunInvalidated} />);
     expect(oldSignal.aborted).toBe(true);
-    expect(screen.getByText(/Previous failure details are hidden/)).toBeInTheDocument();
+    expect(screen.getByText(/Task details changed/)).toBeInTheDocument();
     await act(async () => resolveOld({ data: summary }));
     await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
     expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
     expect(mocks.get).toHaveBeenCalledOnce();
     expect(onRunInvalidated).not.toHaveBeenCalled();
 });
+
+it.each([{ code: 'TASK_FILE_CHANGED' }, { message: 'The file changed; refresh the task diagnostics' }])(
+    'allows retrying summary conflicts without invalidating the task run: %j',
+    async (data) => {
+        const onRunInvalidated = vi.fn();
+        mocks.get.mockRejectedValueOnce({ response: { status: 409, data } });
+        setup({ task, onRunInvalidated });
+        fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+        expect(await screen.findByText('Surface reconstruction crashed')).toBeInTheDocument();
+        expect(onRunInvalidated).not.toHaveBeenCalled();
+        expect(screen.queryByText(/Task details changed/)).toBeNull();
+    }
+);

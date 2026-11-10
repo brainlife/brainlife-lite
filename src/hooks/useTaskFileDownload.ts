@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { taskDiagnosticQueries } from './taskDiagnosticQueries';
-import { apiError } from './useAwsBatchLogs';
+import { awsBatchRequestError, isTaskRunChangedError } from './useAwsBatchLogs';
 import { TaskFileRunProps } from './useTaskFileList';
 
 export function useTaskFileDownload({
@@ -46,8 +46,8 @@ export function useTaskFileDownload({
             anchor.click();
         } catch (failure) {
             if (current !== request.current) return;
-            setError(apiError(failure).message);
-            if (apiError(failure).status === 409) {
+            setError(awsBatchRequestError(failure, 'this file').message);
+            if (isTaskRunChangedError(failure)) {
                 setInvalidRun(runKey);
                 onRunInvalidated?.();
             }

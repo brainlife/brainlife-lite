@@ -2,13 +2,21 @@ import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ITaskFile, taskFileQueries } from './taskFileQueries';
 import { taskDiagnosticQueries } from './taskDiagnosticQueries';
-import { apiError } from './useAwsBatchLogs';
+import { apiError, awsBatchRequestError, isTaskRunChangedError } from './useAwsBatchLogs';
+import { ITaskDiagnosticFiles } from '@models/TaskDiagnostics.model';
 
 export interface TaskFileRunProps {
     taskId?: string;
     awsRunId?: string;
     runInvalidated?: boolean;
     onRunInvalidated?: () => void;
+}
+
+function canBrowseFiles(page: ITaskDiagnosticFiles) {
+    return (
+        (page.provenance === 'current' && page.uploadStatus === 'complete') ||
+        (page.provenance === 'legacy' && page.uploadStatus === 'unknown')
+    );
 }
 
 export function useTaskFileList({
@@ -28,7 +36,7 @@ export function useTaskFileList({
     const aws = useInfiniteQuery({ ...awsOptions, enabled: !!awsRunId && active });
     const ssh = useQuery({ ...taskFileQueries.list(taskId, path), enabled: !awsRunId && active });
     const query = awsRunId ? aws : ssh;
-    const runChanged = !!awsRunId && !!aws.error && apiError(aws.error).status === 409;
+    const runChanged = !!awsRunId && isTaskRunChangedError(aws.error);
     useEffect(() => {
         if (!runChanged) return;
         setInvalidRun(runKey);
@@ -42,18 +50,18 @@ export function useTaskFileList({
             });
         }
     }, [client, taskId, awsRunId, path, active]);
+    const provenanceChanged = aws.data?.pages.some((page) => page.provenance !== aws.data?.pages[0].provenance);
+    const ready = !provenanceChanged && aws.data?.pages.every(canBrowseFiles);
     const metadata =
-        aws.data?.pages.find((page) => page.provenance !== 'current' || page.uploadStatus !== 'complete') ??
+        aws.data?.pages.find((page) => !canBrowseFiles(page)) ??
+        aws.data?.pages.find((page) => page.provenance === 'legacy') ??
         aws.data?.pages[0];
+    const available = active && !query.error && !runChanged && (!awsRunId || !!ready);
     let files: ITaskFile[] = [];
-    if (active && !query.error && !runChanged) {
+    if (available) {
         if (awsRunId) {
             const distinctFiles = new Map<string, ITaskFile>();
-            const ready = aws.data?.pages.every(
-                (page) => page.provenance === 'current' && page.uploadStatus === 'complete'
-            );
-            if (ready)
-                aws.data?.pages.forEach((page) => page.files.forEach((file) => distinctFiles.set(file.filename, file)));
+            aws.data?.pages.forEach((page) => page.files.forEach((file) => distinctFiles.set(file.filename, file)));
             files = [...distinctFiles.values()].sort(
                 (left, right) =>
                     Number(!!right.directory) - Number(!!left.directory) ||
@@ -63,18 +71,25 @@ export function useTaskFileList({
     }
     return {
         files,
+        available,
         metadata: awsRunId && !query.error && !invalid ? metadata : undefined,
         invalidated: invalid || runChanged,
-        error: query.error ? apiError(query.error).message : '',
+        error: query.error
+            ? awsRunId && apiError(query.error).status === 409
+                ? awsBatchRequestError(query.error, 'task files').message
+                : apiError(query.error).message
+            : awsRunId && provenanceChanged
+              ? 'The saved file list changed while loading. Refresh to load it again.'
+              : '',
         loading: active && query.isLoading,
         refreshing: active && query.isRefetching,
         loadingMore: aws.isFetchingNextPage,
-        hasMore: !!awsRunId && !!aws.hasNextPage && active && !query.error,
+        hasMore: !!awsRunId && !!aws.hasNextPage && available,
         refresh: () => {
             if (active && !runChanged) void query.refetch();
         },
         loadMore: () => {
-            if (active && !runChanged && !aws.isFetchingNextPage && !aws.error) void aws.fetchNextPage();
+            if (available && !aws.isFetchingNextPage) void aws.fetchNextPage();
         },
     };
 }

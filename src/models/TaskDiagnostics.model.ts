@@ -36,6 +36,9 @@ export interface ITaskDiagnosticFiles {
 }
 
 export interface ITaskDiagnosticPreview {
+    runId?: string;
+    provenance?: DiagnosticProvenance;
+    uploadStatus?: DiagnosticUploadStatus;
     path: string;
     text: string;
     size: number;

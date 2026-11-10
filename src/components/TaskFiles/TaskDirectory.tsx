@@ -5,7 +5,7 @@ import { Download, Folder, RefreshCcw } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
-import TaskFile from './TaskFile';
+import TaskFile, { TaskFileSelection } from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';
 import { useAuth } from '@/contexts/AuthContext';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
@@ -18,12 +18,15 @@ function TaskDirectory({
     awsRunId,
     runInvalidated,
     onRunInvalidated,
-}: TaskFileRunProps & {
-    taskId: string;
-    path: string;
-    file: ITaskFile;
-    depth: number;
-}) {
+    selectedPath,
+    onSelectFile,
+}: TaskFileRunProps &
+    TaskFileSelection & {
+        taskId: string;
+        path: string;
+        file: ITaskFile;
+        depth: number;
+    }) {
     const [loadDirectory, setLoadDirectory] = useState(false);
     const run = { taskId, awsRunId, runInvalidated, onRunInvalidated };
     const files = useTaskFileList({ ...run, path, enabled: loadDirectory });
@@ -31,6 +34,7 @@ function TaskDirectory({
     const { auth } = useAuth();
 
     const handleSelect = () => {
+        if (loadDirectory && selectedPath?.startsWith(`${path}/`)) onSelectFile();
         setLoadDirectory((prev) => !prev);
     };
 
@@ -127,7 +131,7 @@ function TaskDirectory({
                         </TableRow>
                     ) : (
                         <>
-                            {files.files.length === 0 && (
+                            {files.available && files.files.length === 0 && (
                                 <TableRow>
                                     <TableCell>
                                         <Typography>No files</Typography>
@@ -139,6 +143,8 @@ function TaskDirectory({
                                     {file.directory ? (
                                         <TaskDirectory
                                             {...run}
+                                            selectedPath={selectedPath}
+                                            onSelectFile={onSelectFile}
                                             depth={depth + 1}
                                             taskId={taskId || ''}
                                             path={`${path}/${file.filename}`}
@@ -147,6 +153,8 @@ function TaskDirectory({
                                     ) : (
                                         <TaskFile
                                             {...run}
+                                            selectedPath={selectedPath}
+                                            onSelectFile={onSelectFile}
                                             taskId={taskId || ''}
                                             path={`${path}/${file.filename}`}
                                             depth={depth + 1}

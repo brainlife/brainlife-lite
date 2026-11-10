@@ -5,7 +5,12 @@ import { ETaskStatus, ITask } from '@/models/Instance.model';
 import AwsBatchTask from './AwsBatchTask';
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
-const task: ITask = { _id: 'task', aws_job_id: 'job', resource_id: 'resource', status: ETaskStatus.FAILED };
+const task: ITask = {
+    _id: 'task',
+    aws_job_id: 'job',
+    resource_id: '6af34e0fd3dfad1b73a18656',
+    status: ETaskStatus.FAILED,
+};
 function wrapper({ children }: { children: React.ReactNode }) {
     return (
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -31,8 +36,8 @@ it('shows actual backend resource fields and completed-job logs as plain text', 
     expect(screen.getByText('Exit code 1')).toBeInTheDocument();
     expect(await screen.findByText('<script>unsafe()</script>')).toBeInTheDocument();
     expect(container.querySelector('script')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Follow logs' })).not.toBeInTheDocument();
 });
 it('does not request AWS endpoints for non-AWS tasks', () => {
     render(<AwsBatchTask task={{ _id: 'ssh' }} />, { wrapper });
@@ -122,10 +127,34 @@ it('does not open a failure log when the task is successful', async () => {
 it('shows a missing-file error without substituting or highlighting another log', async () => {
     mockSavedLog(404);
     render(<AwsBatchTask task={task} logTarget={evidence} />, { wrapper });
-    expect(await screen.findByText('Could not load this log: File not found')).toBeInTheDocument();
+    expect(await screen.findByText('We couldn’t find the saved log for this run.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Reported error line')).not.toBeInTheDocument();
     expect(screen.queryByText('original CloudWatch output')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copy excerpt' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Copy excerpt' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Download log' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to CloudWatch' }));
+    expect(await screen.findByText('original CloudWatch output')).toBeInTheDocument();
+});
+it('does not attribute legacy saved logs to a cached error target', async () => {
+    mocks.get.mockImplementation((url: string) =>
+        Promise.resolve({
+            data: url.includes('/s3preview')
+                ? { ...savedLog, provenance: 'legacy', uploadStatus: 'unknown', runId: 'job' }
+                : url.includes('/awslogs')
+                  ? { events: [{ timestamp: 1, message: 'original CloudWatch output' }] }
+                  : { status: 'FAILED' },
+        })
+    );
+    const onRunInvalidated = vi.fn();
+    render(<AwsBatchTask task={task} logTarget={evidence} onRunInvalidated={onRunInvalidated} />, { wrapper });
+    expect(await screen.findByText(/Open it in Files\/Logs to inspect it/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Reported error line')).toBeNull();
+    expect(screen.queryByText(/line 42/)).toBeNull();
+    expect(screen.queryByText(evidence.text)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Error log output' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Download log' })).toBeNull();
+    expect(onRunInvalidated).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Back to CloudWatch' }));
     expect(await screen.findByText('original CloudWatch output')).toBeInTheDocument();
 });
@@ -177,4 +206,67 @@ it('invalidates an already displayed log if its full-file download reports a cha
     expect(await screen.findByText('Logs hidden because the task run changed.')).toBeInTheDocument();
     expect(onRunInvalidated).toHaveBeenCalled();
     expect(screen.queryByLabelText('Reported error line')).not.toBeInTheDocument();
+});
+
+it.each([undefined, 'undefined', 'invalid-id'])(
+    'shows one quiet availability message without requests or unusable controls for resource %s',
+    (resourceId) => {
+        render(<AwsBatchTask task={{ ...task, resource_id: resourceId }} />, { wrapper });
+        expect(
+            screen.getByText(
+                'AWS logs are unavailable because this task’s compute resource or run details are missing.'
+            )
+        ).toBeInTheDocument();
+        expect(mocks.get).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    }
+);
+it('does not add AWS UI for a known dependency failure with a retained job ID', () => {
+    const { container } = render(<AwsBatchTask task={{ ...task, status_msg: 'Dependency removed.' }} />, { wrapper });
+    expect(container).toBeEmptyDOMElement();
+    expect(mocks.get).not.toHaveBeenCalled();
+});
+it('only shows streaming controls for an active stream', async () => {
+    mocks.get.mockImplementation((url: string) =>
+        Promise.resolve({
+            data: url.includes('/awslogs')
+                ? { events: [{ timestamp: 1, message: 'live output' }], nextToken: 'last', logStreamName: 'stream' }
+                : { status: 'RUNNING' },
+        })
+    );
+    const { rerender } = render(<AwsBatchTask task={{ ...task, status: ETaskStatus.RUNNING }} />, { wrapper });
+    fireEvent.click(await screen.findByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Follow logs' })).toBeInTheDocument();
+    rerender(<AwsBatchTask task={{ ...task, status: ETaskStatus.FAILED }} />);
+    expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Follow logs' })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh' })).not.toBeDisabled());
+});
+it('does not expose server internals and offers retry only for recoverable requests', async () => {
+    mocks.get.mockRejectedValue({
+        response: {
+            status: 404,
+            data: { message: 'CastError: Mongo ObjectId at resource undefined\n at Query.exec (mongoose/model.js:89)' },
+        },
+    });
+    const { container } = render(<AwsBatchTask task={task} />, { wrapper });
+    expect(await screen.findByText('We couldn’t find CloudWatch logs for this run.')).toBeInTheDocument();
+    expect(await screen.findByText('We couldn’t find AWS job details for this run.')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/CastError|Mongo|mongoose|Query\.exec/);
+    expect(screen.queryByRole('button', { name: /Retry|Refresh|Copy|Download|Pause/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'CloudWatch log output' })).not.toBeInTheDocument();
+});
+it('provides a friendly retry for a temporary CloudWatch failure without empty export controls', async () => {
+    mocks.get.mockImplementation((url: string) =>
+        url.includes('/awslogs')
+            ? Promise.reject({ response: { status: 503, data: { message: 'Internal Mongo server failure' } } })
+            : Promise.resolve({ data: { status: 'FAILED' } })
+    );
+    render(<AwsBatchTask task={task} />, { wrapper });
+    expect(await screen.findByText('We couldn’t load CloudWatch logs. Try again in a moment.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Copy|Download|Pause/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'CloudWatch log output' })).not.toBeInTheDocument();
 });

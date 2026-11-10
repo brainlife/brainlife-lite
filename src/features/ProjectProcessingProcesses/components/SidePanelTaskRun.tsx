@@ -3,7 +3,7 @@ import AwsBatchTask from '@/components/AwsBatchTask';
 import TaskStatus from '@/components/TaskStatus';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { ITaskDiagnosticEvidence } from '@models/TaskDiagnostics.model';
-import { Box } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import { useCallback, useState } from 'react';
 import SidePanelRunConfigs from './SidePanelTaskRunConfigs';
 import SidePanelTaskRunHistory from './SidePanelTaskRunHistory';
@@ -11,9 +11,15 @@ import SidePanelTaskRunLogs from './SidePanelTaskRunLogs';
 import SidePanelTaskEffectiveConfig from './SidePanelTaskEffectiveConfig';
 import TaskDiagnostics from './TaskDiagnostics';
 import SidePanelTaskFiles from './SidePanelTaskFiles';
+import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
 
 function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
-    return <TaskRun key={`${appTask._id}:${appTask.aws_job_id || ''}`} appTask={appTask} />;
+    return (
+        <TaskRun
+            key={`${appTask._id}:${appTask.aws_job_id || ''}:${appTask.resource_id || ''}:${getTaskDependencyFailure(appTask) || ''}`}
+            appTask={appTask}
+        />
+    );
 }
 
 function TaskRun({ appTask }: { appTask: ITask }) {
@@ -23,16 +29,13 @@ function TaskRun({ appTask }: { appTask: ITask }) {
         setRunInvalidated(true);
         setLogTarget(undefined);
     }, []);
+    const awsAvailable = canRequestAwsTaskData(appTask);
 
     return (
-        <Box>
-            <Box sx={{ marginBottom: '1rem' }}>
-                <DisplayService service={appTask.service} service_branch={appTask.service_branch} />
-            </Box>
+        <Stack spacing={2}>
+            <DisplayService service={appTask.service} service_branch={appTask.service_branch} />
 
-            <Box sx={{ marginBottom: '1rem' }}>
-                <TaskStatus task={appTask} />
-            </Box>
+            <TaskStatus task={appTask} />
 
             <TaskDiagnostics
                 task={appTask}
@@ -41,19 +44,18 @@ function TaskRun({ appTask }: { appTask: ITask }) {
                 onRunInvalidated={invalidateRun}
             />
 
-            <Box sx={{ marginBottom: '1rem' }}>
+            <Box>
                 <SidePanelRunConfigs task={appTask} />
                 {appTask.aws_job_id && <SidePanelTaskEffectiveConfig task={appTask} />}
-                {appTask.aws_job_id ? (
+                {awsAvailable && (
                     <AwsBatchTask
                         task={appTask}
                         logTarget={appTask.status === ETaskStatus.FAILED ? logTarget : undefined}
                         runInvalidated={runInvalidated}
                         onRunInvalidated={invalidateRun}
                     />
-                ) : (
-                    <SidePanelTaskRunLogs task={appTask} />
                 )}
+                {!appTask.aws_job_id && !getTaskDependencyFailure(appTask) && <SidePanelTaskRunLogs task={appTask} />}
                 <SidePanelTaskRunHistory task={appTask} />
                 {appTask.aws_job_id && (
                     <SidePanelTaskFiles
@@ -63,7 +65,7 @@ function TaskRun({ appTask }: { appTask: ITask }) {
                     />
                 )}
             </Box>
-        </Box>
+        </Stack>
     );
 }
 

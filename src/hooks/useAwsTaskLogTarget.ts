@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ITaskDiagnosticEvidence, ITaskDiagnosticPreview } from '@models/TaskDiagnostics.model';
 import { taskDiagnosticQueries } from './taskDiagnosticQueries';
-import { apiError } from './useAwsBatchLogs';
+import { awsBatchRequestError, isTaskRunChangedError } from './useAwsBatchLogs';
 
 export function diagnosticLogLines(preview: ITaskDiagnosticPreview, target: ITaskDiagnosticEvidence) {
     const lines = preview.text.split('\n');
-    const startsAtEvidence = target.offset !== undefined && preview.offset === target.offset;
+    const canMatchEvidence = preview.provenance !== 'legacy';
+    const startsAtEvidence = canMatchEvidence && target.offset !== undefined && preview.offset === target.offset;
     const firstLine = preview.offset === 0 ? 1 : startsAtEvidence ? target.line : undefined;
     const evidenceText = target.text.trim();
     const offsetMismatch = target.offset !== undefined && !startsAtEvidence;
     let highlightedIndex = -1;
-    if (!offsetMismatch) {
+    if (canMatchEvidence && !offsetMismatch) {
         if (startsAtEvidence) highlightedIndex = 0;
         else if (firstLine !== undefined && target.line !== undefined) highlightedIndex = target.line - firstLine;
         else if (target.line === undefined && evidenceText) {
@@ -61,14 +62,26 @@ export function useAwsTaskLogTarget(
         ),
         enabled: !!activeTarget?.path && !runInvalidated,
     });
-    const previewRunChanged = !!preview.error && apiError(preview.error).status === 409;
+    const previewRunChanged = isTaskRunChangedError(preview.error);
     useEffect(() => {
         if (previewRunChanged) setRunInvalidated(true);
     }, [previewRunChanged]);
     const runChanged = runInvalidated || previewRunChanged;
-    const data = activeTarget && !preview.error && !runChanged ? preview.data : undefined;
+    const legacyPreview = preview.data?.provenance === 'legacy';
+    const visibleTarget = useMemo(
+        () => (legacyPreview && activeTarget ? { path: activeTarget.path, text: '' } : activeTarget),
+        [activeTarget, legacyPreview]
+    );
+    useEffect(() => {
+        if (!legacyPreview) return;
+        void client.invalidateQueries({
+            queryKey: taskDiagnosticQueries.summary(taskId, runId).queryKey,
+            exact: true,
+        });
+    }, [client, taskId, runId, legacyPreview]);
+    const data = activeTarget && !preview.error && !runChanged && !legacyPreview ? preview.data : undefined;
     const download = async () => {
-        if (!activeTarget || runChanged) return;
+        if (!activeTarget || runChanged || legacyPreview) return;
         const request = currentRequest.current;
         setDownloading(true);
         setDownloadError('');
@@ -81,17 +94,22 @@ export function useAwsTaskLogTarget(
             anchor.click();
         } catch (error) {
             if (request !== currentRequest.current) return;
-            setDownloadError(apiError(error).message);
-            if (apiError(error).status === 409) setRunInvalidated(true);
+            setDownloadError(awsBatchRequestError(error, 'the saved log download').message);
+            if (isTaskRunChangedError(error)) setRunInvalidated(true);
         } finally {
             if (request === currentRequest.current) setDownloading(false);
         }
     };
     return {
-        target: activeTarget,
+        target: visibleTarget,
         data,
         lines: data && activeTarget && !data.binary ? diagnosticLogLines(data, activeTarget) : undefined,
-        error: preview.error ? apiError(preview.error).message : '',
+        error: preview.error
+            ? awsBatchRequestError(preview.error, 'the saved log').message
+            : legacyPreview
+              ? 'This saved file may be from an earlier run. Open it in Files/Logs to inspect it.'
+              : '',
+        retryable: !!preview.error && awsBatchRequestError(preview.error).retryable,
         loading: !!activeTarget && preview.isFetching,
         runChanged,
         download,

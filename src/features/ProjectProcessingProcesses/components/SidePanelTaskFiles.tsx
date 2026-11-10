@@ -3,6 +3,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Typography } from '@mui/
 import { ChevronDown } from 'lucide-react';
 import TaskFiles from '@components/TaskFiles/TaskFiles';
 import { ITask } from '@models/Instance.model';
+import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
 
 interface Props {
     task: ITask;
@@ -20,15 +21,22 @@ export default function SidePanelTaskFiles({ task, runInvalidated, onRunInvalida
                 <Typography variant="body2">Files/Logs</Typography>
             </AccordionSummary>
             <AccordionDetails>
-                {expanded && (
-                    <TaskFiles
-                        key={`${task._id}:${task.aws_job_id}`}
-                        taskId={task._id}
-                        awsRunId={task.aws_job_id}
-                        runInvalidated={runInvalidated}
-                        onRunInvalidated={onRunInvalidated}
-                    />
-                )}
+                {expanded &&
+                    (canRequestAwsTaskData(task) ? (
+                        <TaskFiles
+                            key={`${task._id}:${task.aws_job_id}`}
+                            taskId={task._id}
+                            awsRunId={task.aws_job_id}
+                            runInvalidated={runInvalidated}
+                            onRunInvalidated={onRunInvalidated}
+                        />
+                    ) : (
+                        <Typography variant="body2" color="text.secondary">
+                            {getTaskDependencyFailure(task)
+                                ? 'Files and logs are unavailable because this run was blocked by an input task.'
+                                : 'Files and logs are unavailable because this task has no assigned compute resource.'}
+                        </Typography>
+                    ))}
             </AccordionDetails>
         </Accordion>
     );

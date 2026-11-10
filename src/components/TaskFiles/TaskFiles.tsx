@@ -28,6 +28,8 @@ function TaskFiles(props: TaskFileRunProps) {
 
 function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: TaskFileRunProps) {
     const [invalid, setInvalid] = useState(false);
+    const [selectedPath, setSelectedPath] = useState<string>();
+    const onSelectFile = (path?: string) => setSelectedPath((selected) => (selected === path ? undefined : path));
     const invalidateRun = useCallback(() => {
         setInvalid(true);
         onRunInvalidated?.();
@@ -60,7 +62,8 @@ function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: Ta
 
     let notice = '';
     if (awsRunId && files.metadata) {
-        if (files.metadata.provenance === 'legacy') notice = 'Files for this older run cannot be verified.';
+        if (files.metadata.provenance === 'legacy' && files.metadata.uploadStatus === 'unknown')
+            notice = 'Saved task files may include files from earlier runs.';
         else if (files.metadata.uploadStatus === 'pending')
             notice = 'Task files are still being uploaded. Refresh to check again.';
         else if (['partial', 'failed'].includes(files.metadata.uploadStatus))
@@ -69,7 +72,7 @@ function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: Ta
             notice = 'Task files are not available for this run yet.';
     }
     return (
-        <TableContainer sx={{ maxHeight: '300px', scrollbarColor: 'lightgray white !important' }}>
+        <TableContainer sx={{ maxHeight: selectedPath ? 720 : 300, scrollbarColor: 'lightgray white !important' }}>
             <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
                 {!awsRunId && (
                     <Tooltip title="download all" placement="top">
@@ -105,6 +108,8 @@ function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: Ta
                             {file.directory ? (
                                 <TaskDirectory
                                     {...run}
+                                    selectedPath={selectedPath}
+                                    onSelectFile={onSelectFile}
                                     taskId={taskId || ''}
                                     depth={0}
                                     path={file.filename || ''}
@@ -113,6 +118,8 @@ function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: Ta
                             ) : (
                                 <TaskFile
                                     {...run}
+                                    selectedPath={selectedPath}
+                                    onSelectFile={onSelectFile}
                                     taskId={taskId || ''}
                                     path={file.filename || ''}
                                     file={file}
@@ -121,7 +128,7 @@ function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: Ta
                             )}
                         </Fragment>
                     ))}
-                    {!notice && !files.files.length && (
+                    {files.available && !files.files.length && (
                         <TableRow>
                             <TableCell colSpan={4}>
                                 <Typography variant="caption">No files</Typography>

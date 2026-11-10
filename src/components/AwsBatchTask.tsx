@@ -19,7 +19,10 @@ import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { ITaskDiagnosticEvidence } from '@models/TaskDiagnostics.model';
 import { awsBatchQueries } from '@/hooks/awsBatchQueries';
 import { useAwsTaskLogTarget } from '@/hooks/useAwsTaskLogTarget';
-import { apiError, MAX_LOG_EVENTS, useAwsBatchLogs } from '@/hooks/useAwsBatchLogs';
+import { apiError, awsBatchRequestError, isTaskActive, MAX_LOG_EVENTS, useAwsBatchLogs } from '@/hooks/useAwsBatchLogs';
+
+import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
+import AwsBatchLogOutput from './AwsBatchLogOutput';
 
 interface Props {
     task: ITask;
@@ -29,7 +32,14 @@ interface Props {
 }
 
 export default function AwsBatchTask(props: Props) {
-    if (!props.task.aws_job_id) return null;
+    if (!props.task.aws_job_id || getTaskDependencyFailure(props.task)) return null;
+    if (!canRequestAwsTaskData(props.task)) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                AWS logs are unavailable because this task’s compute resource or run details are missing.
+            </Typography>
+        );
+    }
     return <AwsBatchRun key={`${props.task._id}:${props.task.aws_job_id}`} {...props} />;
 }
 
@@ -41,6 +51,9 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
     const viewport = useRef<HTMLDivElement>(null);
     const errorLine = useRef<HTMLDivElement>(null);
     const [showingSavedLog, setShowingSavedLog] = useState(false);
+    useEffect(() => {
+        if (!isTaskActive(task.status)) setPaused(false);
+    }, [task.status]);
     const logs = useAwsBatchLogs(
         task._id,
         task.status,
@@ -102,7 +115,14 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
         anchor.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
-    const details = invalid ? undefined : job.data;
+    const details = invalid || job.error ? undefined : job.data;
+    const jobError = job.error ? awsBatchRequestError(job.error, 'AWS job details') : undefined;
+    const streaming =
+        isTaskActive(task.status) &&
+        !!logs.stream &&
+        !['SUCCEEDED', 'FAILED'].includes(details?.status || '') &&
+        (paused || logs.phase === 'live' || logs.phase === 'loading');
+    const refreshable = !logs.error;
     return (
         <Accordion expanded={expanded} onChange={(_, value) => setExpanded(value)} disableGutters variant="outlined">
             <AccordionSummary expandIcon={<ChevronDown />}>
@@ -129,12 +149,16 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                         Job ID: {task.aws_job_id}
                     </Typography>
                     {job.isLoading && <Typography variant="body2">Loading AWS job details…</Typography>}
-                    {job.error && (
-                        <Alert severity={apiError(job.error).status === 404 ? 'info' : 'warning'}>
-                            {apiError(job.error).status === 404
-                                ? 'Live AWS job details are unavailable. CloudWatch logs may still be available.'
-                                : `Job details: ${apiError(job.error).message}`}
-                            <Typography variant="body2">Brainlife task status: {task.status || 'unknown'}</Typography>
+                    {jobError && (
+                        <Alert
+                            severity={apiError(job.error).status === 404 ? 'info' : 'warning'}
+                            action={
+                                jobError.retryable && !refreshable ? (
+                                    <Button onClick={() => void job.refetch()}>Retry job details</Button>
+                                ) : undefined
+                            }
+                        >
+                            {jobError.message}
                         </Alert>
                     )}
                     {details && (
@@ -174,7 +198,9 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                         <>
                             <Typography variant="caption" sx={{ overflowWrap: 'anywhere' }}>
                                 {focusedLog.target.path}
-                                {focusedLog.target.line !== undefined ? ` · line ${focusedLog.target.line}` : ''}
+                                {focusedLog.data && focusedLog.target.line !== undefined
+                                    ? ` · line ${focusedLog.target.line}`
+                                    : ''}
                             </Typography>
                             <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
                                 <Button
@@ -187,24 +213,32 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                                 >
                                     Back to CloudWatch
                                 </Button>
-                                <Button
-                                    size="small"
-                                    disabled={!focusedLog.data || focusedLog.data.binary}
-                                    onClick={copy}
-                                >
-                                    Copy excerpt
-                                </Button>
-                                <Button size="small" disabled={focusedLog.downloading} onClick={focusedLog.download}>
-                                    Download log
-                                </Button>
+                                {!!focusedLog.data?.text && !focusedLog.data.binary && (
+                                    <Button size="small" onClick={copy}>
+                                        Copy excerpt
+                                    </Button>
+                                )}
+                                {focusedLog.data && (
+                                    <Button
+                                        size="small"
+                                        disabled={focusedLog.downloading}
+                                        onClick={focusedLog.download}
+                                    >
+                                        Download log
+                                    </Button>
+                                )}
                             </Stack>
                             {focusedLog.loading && <LinearProgress aria-label="Loading error log" />}
                             {focusedLog.error && (
                                 <Alert
                                     severity="warning"
-                                    action={<Button onClick={() => void focusedLog.refresh()}>Retry</Button>}
+                                    action={
+                                        focusedLog.retryable ? (
+                                            <Button onClick={() => void focusedLog.refresh()}>Retry</Button>
+                                        ) : undefined
+                                    }
                                 >
-                                    Could not load this log: {focusedLog.error}
+                                    {focusedLog.error}
                                 </Alert>
                             )}
                             {focusedLog.downloadError && <Alert severity="warning">{focusedLog.downloadError}</Alert>}
@@ -228,57 +262,73 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                     ) : (
                         <>
                             <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
-                                <Button size="small" onClick={() => setPaused((value) => !value)}>
-                                    {paused ? 'Resume' : 'Pause'}
-                                </Button>
-                                <Button
-                                    size="small"
-                                    disabled={paused}
-                                    onClick={() => {
-                                        logs.refresh();
-                                        void job.refetch();
-                                    }}
-                                >
-                                    Refresh
-                                </Button>
-                                <Button size="small" disabled={!logs.events.length} onClick={copy}>
-                                    Copy loaded logs
-                                </Button>
-                                <Button size="small" disabled={!logs.events.length} onClick={download}>
-                                    Download loaded logs
-                                </Button>
-                                <FormControlLabel
-                                    label="Follow logs"
-                                    control={
-                                        <Switch
-                                            size="small"
-                                            checked={follow}
-                                            onChange={(_, value) => setFollow(value)}
-                                        />
-                                    }
-                                />
+                                {streaming && (
+                                    <Button size="small" onClick={() => setPaused((value) => !value)}>
+                                        {paused ? 'Resume' : 'Pause'}
+                                    </Button>
+                                )}
+                                {refreshable && (
+                                    <Button
+                                        size="small"
+                                        disabled={paused}
+                                        onClick={() => {
+                                            if (!logs.error || logs.canRetry) logs.refresh();
+                                            if (!jobError || jobError.retryable) void job.refetch();
+                                        }}
+                                    >
+                                        Refresh
+                                    </Button>
+                                )}
+                                {!!logs.events.length && (
+                                    <>
+                                        <Button size="small" onClick={copy}>
+                                            Copy loaded logs
+                                        </Button>
+                                        <Button size="small" onClick={download}>
+                                            Download loaded logs
+                                        </Button>
+                                    </>
+                                )}
+                                {streaming && (
+                                    <FormControlLabel
+                                        label="Follow logs"
+                                        control={
+                                            <Switch
+                                                size="small"
+                                                checked={follow}
+                                                onChange={(_, value) => setFollow(value)}
+                                            />
+                                        }
+                                    />
+                                )}
                             </Stack>
-                            <Typography variant="caption" role="status">
-                                {paused
-                                    ? 'Paused'
-                                    : logs.phase === 'waiting'
-                                      ? 'Waiting for the job’s log stream…'
-                                      : logs.phase === 'loading'
-                                        ? 'Loading logs…'
-                                        : logs.phase === 'live'
-                                          ? 'Live · updates every 5 seconds'
-                                          : logs.phase === 'error'
-                                            ? 'Log updates stopped'
-                                            : 'Loaded available logs'}
-                            </Typography>
+                            {!logs.error && (
+                                <Typography variant="caption" role="status">
+                                    {paused
+                                        ? 'Paused'
+                                        : logs.phase === 'waiting'
+                                          ? 'Waiting for the job’s log stream…'
+                                          : logs.phase === 'loading'
+                                            ? 'Loading logs…'
+                                            : logs.phase === 'live'
+                                              ? 'Live · updates every 5 seconds'
+                                              : logs.phase === 'error'
+                                                ? 'Log updates stopped'
+                                                : logs.events.length
+                                                  ? 'Loaded available logs'
+                                                  : 'No CloudWatch log output is available for this run.'}
+                                </Typography>
+                            )}
                             {logs.phase === 'loading' && !paused && <LinearProgress />}
                             {logs.error && (
                                 <Alert
                                     severity={logs.phase === 'error' ? 'error' : 'info'}
                                     action={
-                                        <Button color="inherit" disabled={paused} onClick={logs.refresh}>
-                                            Retry
-                                        </Button>
+                                        logs.canRetry ? (
+                                            <Button color="inherit" disabled={paused} onClick={logs.refresh}>
+                                                Retry
+                                            </Button>
+                                        ) : undefined
                                     }
                                 >
                                     {logs.error}
@@ -302,78 +352,19 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                             )}
                         </>
                     )}
-                    <Box
-                        ref={viewport}
-                        role="region"
-                        aria-label={focusedLog.target ? 'Error log output' : 'CloudWatch log output'}
-                        tabIndex={0}
-                        onScroll={() => {
-                            const el = viewport.current;
-                            if (el && !focusedLog.target)
-                                setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 30);
-                        }}
-                        sx={{
-                            bgcolor: '#111827',
-                            color: '#e5e7eb',
-                            p: 1.5,
-                            maxHeight: 420,
-                            overflow: 'auto',
-                            fontFamily: 'monospace',
-                            fontSize: 12,
-                            whiteSpace: 'pre-wrap',
-                            overflowWrap: 'anywhere',
-                        }}
-                    >
-                        {invalid
-                            ? 'Logs hidden because the task run changed.'
-                            : focusedLog.target
-                              ? focusedLog.data?.binary
-                                  ? 'This log cannot be displayed as text. Use Download log to inspect it.'
-                                  : focusedLog.lines
-                                    ? focusedLog.lines.map((line, index) => (
-                                          <Box
-                                              key={index}
-                                              ref={line.highlighted ? errorLine : undefined}
-                                              aria-label={line.highlighted ? 'Reported error line' : undefined}
-                                              sx={
-                                                  line.highlighted
-                                                      ? { bgcolor: '#713f12', color: '#fef3c7' }
-                                                      : undefined
-                                              }
-                                          >
-                                              {line.lineNumber !== undefined && (
-                                                  <Box component="span" sx={{ color: '#93c5fd' }}>
-                                                      {line.lineNumber}{' '}
-                                                  </Box>
-                                              )}
-                                              {line.text || ' '}
-                                          </Box>
-                                      ))
-                                    : focusedLog.loading
-                                      ? 'Loading error log…'
-                                      : 'No log excerpt available.'
-                              : !logs.events.length
-                                ? 'No log events loaded yet.'
-                                : logs.events.map((event, index) => (
-                                      <Box key={index}>
-                                          <Box component="span" sx={{ color: '#93c5fd' }}>
-                                              [{new Date(event.timestamp).toLocaleTimeString()}]{' '}
-                                          </Box>
-                                          <Box
-                                              component="span"
-                                              sx={{
-                                                  color: /error|fatal/i.test(event.message)
-                                                      ? '#fca5a5'
-                                                      : /warn/i.test(event.message)
-                                                        ? '#fde68a'
-                                                        : 'inherit',
-                                              }}
-                                          >
-                                              {event.message}
-                                          </Box>
-                                      </Box>
-                                  ))}
-                    </Box>
+                    {(invalid || focusedLog.data || (logs.events.length > 0 && !focusedLog.target)) && (
+                        <AwsBatchLogOutput
+                            viewport={viewport}
+                            errorLine={errorLine}
+                            events={logs.events}
+                            selected={!!focusedLog.target}
+                            lines={focusedLog.lines}
+                            binary={focusedLog.data?.binary}
+                            loading={focusedLog.loading}
+                            invalid={invalid}
+                            onFollow={setFollow}
+                        />
+                    )}
                 </Stack>
             </AccordionDetails>
         </Accordion>

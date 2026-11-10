@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ETaskStatus } from '@/models/Instance.model';
-import { useAwsBatchLogs } from './useAwsBatchLogs';
+import { apiError, awsBatchRequestError, isTaskRunChangedError, useAwsBatchLogs } from './useAwsBatchLogs';
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
 const page = (message: string, nextToken: string) => ({
@@ -117,7 +117,8 @@ describe('CloudWatch log polling', () => {
         await flush();
         expect(result.current.phase).toBe('waiting');
         await tick(5000);
-        expect(result.current.error).toBe('Task not found');
+        expect(result.current.error).toBe('We couldn’t find CloudWatch logs for this run.');
+        expect(result.current.canRetry).toBe(false);
         await tick(10000);
         expect(mocks.get).toHaveBeenCalledTimes(2);
     });
@@ -171,11 +172,46 @@ describe('CloudWatch log polling', () => {
         const { result } = renderHook(() => useAwsBatchLogs('task', ETaskStatus.FAILED, true));
         await flush();
         await tick(100);
-        expect(result.current.error).toBe('Connection lost');
+        expect(result.current.error).toBe('We couldn’t load CloudWatch logs. Try again in a moment.');
+        expect(result.current.canRetry).toBe(true);
         expect(result.current.events).toHaveLength(1);
         act(() => result.current.refresh());
         await flush();
         expect(mocks.get.mock.calls[2][1].params.nextToken).toBe('a');
         expect(result.current.error).toBe('');
+    });
+});
+
+describe('task conflict classification', () => {
+    it.each([
+        { code: 'TASK_FILE_CHANGED' },
+        { code: 'TASK_FILE_UNVERIFIED' },
+        { message: 'This file is not verified for the current run' },
+        { message: 'This file has changed since the diagnostic upload; refresh the task' },
+        { message: 'The file changed; refresh the task diagnostics' },
+    ])('keeps a recognized file conflict local and retryable: %j', (data) => {
+        const error = { response: { status: 409, data } };
+        expect(isTaskRunChangedError(error)).toBe(false);
+        expect(awsBatchRequestError(error).retryable).toBe(true);
+        expect(awsBatchRequestError(error).message).not.toContain('newer run');
+    });
+    it.each([
+        { code: 'TASK_RUN_CHANGED' },
+        { code: 'TASK_RUN_CHANGED', message: 'This file is not verified for the current run' },
+        { code: 'UNKNOWN_CONFLICT', message: 'The file changed; refresh the task diagnostics' },
+        { message: 'The task has a newer run; refresh its diagnostics' },
+        { message: 'Unknown conflict' },
+        {},
+    ])('preserves run protection for run or unclassified conflicts: %j', (data) => {
+        const error = { response: { status: 409, data } };
+        expect(isTaskRunChangedError(error)).toBe(true);
+        expect(awsBatchRequestError(error).retryable).toBe(false);
+    });
+    it('preserves structured conflict codes without treating other errors as run changes', () => {
+        const error = { response: { status: 409, data: { code: 'TASK_FILE_CHANGED' } } };
+        expect(apiError(error).code).toBe('TASK_FILE_CHANGED');
+        expect(isTaskRunChangedError(undefined)).toBe(false);
+        expect(isTaskRunChangedError(new Error('Network error'))).toBe(false);
+        expect(isTaskRunChangedError({ response: { status: 500 } })).toBe(false);
     });
 });

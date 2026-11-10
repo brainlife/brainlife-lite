@@ -1,4 +1,16 @@
-import { EBrainlifeServiceName, ITask } from '@/models/Instance.model';
+import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
+import { isMongoId } from './common';
+
+export const getTaskDependencyFailure = (task: ITask): 'removed' | 'failed' | undefined => {
+    if (task.status !== ETaskStatus.FAILED) return;
+    const reason = task.status_msg?.trim();
+    if (/^Dependency removed\.?$/i.test(reason || '')) return 'removed';
+    if (/^Dependency failed\.?$/i.test(reason || '')) return 'failed';
+};
+
+// Reruns can retain an old AWS job ID after their resource assignment is cleared.
+export const canRequestAwsTaskData = (task: ITask): boolean =>
+    !!task._id && !!task.aws_job_id && isMongoId(task.resource_id) && !getTaskDependencyFailure(task);
 
 export const isValidatorService = (taskServiceName: string) => {
     return taskServiceName.startsWith(EBrainlifeServiceName.STARTSWITHVALIDATORSTR);

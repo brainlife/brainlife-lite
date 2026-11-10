@@ -1,29 +1,31 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { taskDiagnosticQueries } from '@hooks/taskDiagnosticQueries';
-import { apiError } from '@hooks/useAwsBatchLogs';
-import { ETaskStatus } from '@models/Instance.model';
+import { awsBatchRequestError, isTaskRunChangedError } from '@hooks/useAwsBatchLogs';
+import { ETaskStatus, ITask } from '@models/Instance.model';
+import { canRequestAwsTaskData } from '@/utils/Task.helpers';
 
-export function useTaskDiagnostics(
-    taskId: string,
-    runId: string,
-    status?: ETaskStatus,
-    runInvalidated = false,
-    onRunInvalidated?: () => void
-) {
+function isTemporaryFailure(error: unknown) {
+    if (!error) return false;
+    return awsBatchRequestError(error).retryable;
+}
+
+export function useTaskDiagnostics(task: ITask, runInvalidated = false, onRunInvalidated?: () => void) {
     const client = useQueryClient();
-    const failed = !!taskId && !!runId && status === ETaskStatus.FAILED;
+    const taskId = task._id || '';
+    const runId = task.aws_job_id || '';
+    const failed = task.status === ETaskStatus.FAILED && canRequestAwsTaskData(task);
     const diagnostics = useQuery({
         ...taskDiagnosticQueries.summary(taskId, runId),
         enabled: (query) =>
             failed &&
             !runInvalidated &&
-            (!query.state.error || apiError(query.state.error).status !== 409) &&
+            (!query.state.error || isTemporaryFailure(query.state.error)) &&
             (!query.state.data || query.state.data.runId === runId),
     });
     const invalidResponse =
-        (!!diagnostics.error && apiError(diagnostics.error).status === 409) ||
-        (!!diagnostics.data && diagnostics.data.runId !== runId);
+        failed &&
+        (isTaskRunChangedError(diagnostics.error) || (!!diagnostics.data && diagnostics.data.runId !== runId));
     const verificationError = runInvalidated || invalidResponse;
 
     useEffect(() => {
@@ -41,15 +43,18 @@ export function useTaskDiagnostics(
         return cancel;
     }, [client, taskId, runId, failed, runInvalidated]);
 
-    const diagnosticsData = failed && !diagnostics.error && !verificationError ? diagnostics.data : undefined;
+    let diagnosticsData = failed && !diagnostics.error && !verificationError ? diagnostics.data : undefined;
+    if (diagnosticsData?.provenance === 'legacy') diagnosticsData = { ...diagnosticsData, summary: null };
+    const canRetry = failed && !verificationError && isTemporaryFailure(diagnostics.error);
 
     return {
         diagnostics,
         diagnosticsData,
         verificationError,
+        canRetry,
         available: diagnosticsData?.provenance === 'current' && diagnosticsData.uploadStatus === 'complete',
         refresh: () => {
-            if (failed && !verificationError) return diagnostics.refetch();
+            if (failed && !verificationError && (!diagnostics.error || canRetry)) return diagnostics.refetch();
         },
     };
 }

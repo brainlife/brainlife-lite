@@ -1,12 +1,22 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/axios.config';
 import axios from 'axios';
+import { ITaskFilePreview } from '@models/TaskFilePreview.model';
+
+export const TASK_FILE_PREVIEW_MAX_BYTES = 1024 * 1024;
+
+export class TaskFilePreviewTooLargeError extends Error {
+    constructor() {
+        super('This file is too large to preview here (1 MiB limit). Download it to view the complete file.');
+        this.name = 'TaskFilePreviewTooLargeError';
+    }
+}
 
 export interface ITaskFile {
     attrs: {
         atime?: number;
         gid?: number;
-        group?: any | null;
+        group?: unknown;
         mode?: number;
         mode_string?: string;
         mtime?: number;
@@ -51,6 +61,73 @@ export const taskFileQueries = {
             enabled: !!taskId,
         });
     },
+    preview: (taskId: string | undefined, path: string, size?: number) =>
+        queryOptions({
+            queryKey: [...taskFileQueries.all(), 'preview', taskId, path, size],
+            queryFn: async ({ signal }): Promise<ITaskFilePreview> => {
+                if (!taskId || !path) throw new Error('Choose a task file to preview.');
+                if (size !== undefined && size > TASK_FILE_PREVIEW_MAX_BYTES) throw new TaskFilePreviewTooLargeError();
+                const controller = new AbortController();
+                const abort = () => controller.abort();
+                if (signal.aborted) throw new axios.CanceledError('Preview closed');
+                signal.addEventListener('abort', abort, { once: true });
+                let tooLarge = false;
+                try {
+                    const response = await axiosInstance.get<ArrayBuffer>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${encodeURIComponent(taskId)}/${path.split('/').map(encodeURIComponent).join('/')}?`,
+                        {
+                            responseType: 'arraybuffer',
+                            signal: controller.signal,
+                            maxContentLength: TASK_FILE_PREVIEW_MAX_BYTES,
+                            onDownloadProgress: ({ loaded, total }) => {
+                                if (
+                                    loaded > TASK_FILE_PREVIEW_MAX_BYTES ||
+                                    (total !== undefined && total > TASK_FILE_PREVIEW_MAX_BYTES)
+                                ) {
+                                    tooLarge = true;
+                                    controller.abort();
+                                }
+                            },
+                        }
+                    );
+                    if (tooLarge) throw new TaskFilePreviewTooLargeError();
+                    if (controller.signal.aborted) throw new axios.CanceledError('Preview closed');
+                    const bytes = new Uint8Array(response.data);
+                    if (bytes.byteLength > TASK_FILE_PREVIEW_MAX_BYTES) throw new TaskFilePreviewTooLargeError();
+                    let controlBytes = 0;
+                    for (const byte of bytes) if (byte < 9 || (byte > 13 && byte < 32)) controlBytes += 1;
+                    let binary = bytes.includes(0) || (bytes.length > 0 && controlBytes / bytes.length > 0.05);
+                    let text = '';
+                    if (!binary) {
+                        try {
+                            text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+                        } catch {
+                            binary = true;
+                        }
+                    }
+                    return {
+                        path,
+                        text,
+                        size: bytes.byteLength,
+                        byteLength: bytes.byteLength,
+                        contentType:
+                            typeof response.headers?.['content-type'] === 'string'
+                                ? response.headers['content-type']
+                                : undefined,
+                        binary,
+                        truncated: false,
+                        offset: 0,
+                    };
+                } catch (error) {
+                    if (tooLarge) throw new TaskFilePreviewTooLargeError();
+                    throw error;
+                } finally {
+                    signal.removeEventListener('abort', abort);
+                }
+            },
+            enabled: !!taskId && !!path,
+            retry: false,
+        }),
     downloads: () => [...taskFileQueries.all(), 'downloads'],
     download: (taskId: string | undefined, fileName: string | undefined) =>
         queryOptions({

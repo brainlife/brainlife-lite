@@ -1,52 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-    Alert,
-    Box,
-    Button,
-    CircularProgress,
-    Dialog,
-    DialogContent,
-    DialogTitle,
-    GlobalStyles,
-    IconButton,
-    InputAdornment,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { Box, Button, Dialog, DialogTitle, IconButton, InputAdornment, TextField, Typography } from '@mui/material';
 import { Close, ContentCopy, Download, NavigateBefore, NavigateNext, Search } from '@mui/icons-material';
-import Editor, { OnMount } from '@monaco-editor/react';
+import { OnMount } from '@monaco-editor/react';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
-import ReactMarkdown from 'react-markdown';
-import { escapeRegExp } from '@/utils/common';
-import remarkGfm from 'remark-gfm';
+import { JsonValue } from './JsonTreeView';
+import PreviewContent from './TextPreviewContent';
+import {
+    MAX_PREVIEW_BYTES,
+    PreviewKind,
+    getHighlightedJsonHtml,
+    getLanguageLabel,
+    getSearchHighlightedHtml,
+    getSearchMatchRanges,
+    isProbablyBinary,
+    prepareTextPreview,
+} from './TextPreviewDialog.helpers';
 
-const MAX_PREVIEW_BYTES = 1024 * 1024;
-
-const TEXT_PREVIEW_EXTENSIONS = new Set([
-    'txt',
-    'text',
-    'md',
-    'markdown',
-    'py',
-    'sh',
-    'json',
-    'jsonld',
-    'csv',
-    'tsv',
-    'log',
-    'yaml',
-    'yml',
-    'xml',
-]);
-
-type PreviewKind = 'text' | 'json' | 'markdown' | 'code';
-
-const MONACO_LANGUAGES: Record<string, string> = {
-    py: 'python',
-    sh: 'shell',
-    bash: 'shell',
-};
+export interface TextPreviewContent {
+    content: string;
+    contentType?: string;
+    byteLength?: number;
+}
 
 interface TextPreviewDialogProps {
     open: boolean;
@@ -55,142 +30,15 @@ interface TextPreviewDialogProps {
     sourceUrl: string | null;
     onDownload?: () => void;
     embedded?: boolean;
+    preview?: TextPreviewContent;
+    lineNumbers?: 'on' | 'off';
+    allowJsonFormatting?: boolean;
 }
 
 interface LoadedPreview {
     content: string;
     contentType: string;
     byteLength: number;
-}
-
-type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
-
-function getFileExtension(fileName: string) {
-    const basename = fileName.split('/').filter(Boolean).pop() || fileName;
-    const lowerName = basename.toLowerCase();
-    const parts = lowerName.split('.');
-    return parts.length > 1 ? parts[parts.length - 1] : '';
-}
-
-function getLanguageLabel(fileName: string, previewKind: PreviewKind) {
-    if (previewKind === 'json') return 'JSON';
-    if (previewKind === 'markdown') return 'Markdown';
-
-    const ext = getFileExtension(fileName);
-    const extensionLabels: Record<string, string> = {
-        py: 'Python',
-        sh: 'Shell',
-        txt: 'Text',
-        text: 'Text',
-        log: 'Log',
-        yaml: 'YAML',
-        yml: 'YAML',
-        xml: 'XML',
-        csv: 'CSV',
-        tsv: 'TSV',
-    };
-
-    return extensionLabels[ext] || 'Text';
-}
-
-function getMonacoLanguage(fileName: string) {
-    const ext = getFileExtension(fileName);
-    return MONACO_LANGUAGES[ext] ?? 'plaintext';
-}
-
-function getSearchMatchRanges(text: string, query: string) {
-    if (!query.trim()) return [] as Array<{ start: number; end: number }>;
-    const ranges: Array<{ start: number; end: number }> = [];
-    const matcher = new RegExp(escapeRegExp(query), 'gi');
-    let result = matcher.exec(text);
-    while (result) {
-        ranges.push({ start: result.index, end: result.index + result[0].length });
-        result = matcher.exec(text);
-    }
-    return ranges;
-}
-
-function getSearchHighlightedHtml(text: string, ranges: Array<{ start: number; end: number }>, activeIndex: number) {
-    if (!ranges.length) return escapeHtml(text);
-    let cursor = 0;
-    let html = '';
-    ranges.forEach((range, index) => {
-        html += escapeHtml(text.slice(cursor, range.start));
-        const cls = index === activeIndex ? 'search-match search-match-active' : 'search-match';
-        html += `<mark class="${cls}" data-match-index="${index}">${escapeHtml(text.slice(range.start, range.end))}</mark>`;
-        cursor = range.end;
-    });
-    html += escapeHtml(text.slice(cursor));
-    return html;
-}
-
-export function isTextPreviewableFile(fileName: string) {
-    const basename = fileName.split('/').filter(Boolean).pop() || fileName;
-    const lowerName = basename.toLowerCase();
-
-    if (/^readme(?:\.[^./]+)?$/i.test(basename)) return true;
-
-    const parts = lowerName.split('.');
-    const extension = parts.length > 1 ? parts[parts.length - 1] : '';
-    return TEXT_PREVIEW_EXTENSIONS.has(extension);
-}
-
-function isMarkdownFile(fileName: string) {
-    const basename = fileName.split('/').filter(Boolean).pop() || fileName;
-    const lowerName = basename.toLowerCase();
-    return /^readme(?:\.[^./]+)?$/i.test(basename) || lowerName.endsWith('.md') || lowerName.endsWith('.markdown');
-}
-
-function isJsonFile(fileName: string, contentType: string) {
-    const lowerName = fileName.toLowerCase();
-    return lowerName.endsWith('.json') || lowerName.endsWith('.jsonld') || contentType.includes('application/json');
-}
-
-function tryFormatJson(content: string) {
-    try {
-        const parsed = JSON.parse(content);
-        return JSON.stringify(parsed, null, 2);
-    } catch {
-        return null;
-    }
-}
-
-function escapeHtml(value: string) {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
-function getHighlightedJsonHtml(value: string) {
-    let html = escapeHtml(value);
-    html = html.replace(/(&quot;.*?&quot;)(?=\s*:)/g, '<span class="json-key">$1</span>');
-    html = html.replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="json-string">$1</span>');
-    html = html.replace(/:\s*(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g, ': <span class="json-number">$1</span>');
-    html = html.replace(/:\s*(true|false)\b/g, ': <span class="json-boolean">$1</span>');
-    html = html.replace(/:\s*(null)\b/g, ': <span class="json-null">$1</span>');
-    return html;
-}
-
-function isProbablyBinary(bytes: Uint8Array, contentType: string) {
-    if (/^text\//i.test(contentType)) return false;
-    if (/application\/(json|xml|yaml|x-yaml|javascript|x-javascript|csv|x-ndjson)/i.test(contentType)) return false;
-
-    const sampleSize = Math.min(bytes.length, 8192);
-    let suspicious = 0;
-
-    for (let index = 0; index < sampleSize; index += 1) {
-        const byte = bytes[index];
-        if (byte === 0) return true;
-        const isWhitespace = byte === 9 || byte === 10 || byte === 13;
-        const isPrintableAscii = byte >= 32 && byte <= 126;
-        const isExtended = byte >= 128;
-        if (!isWhitespace && !isPrintableAscii && !isExtended) suspicious += 1;
-    }
-
-    return suspicious / sampleSize > 0.15;
 }
 
 async function loadPreviewFromUrl(sourceUrl: string): Promise<LoadedPreview> {
@@ -223,73 +71,6 @@ async function loadPreviewFromUrl(sourceUrl: string): Promise<LoadedPreview> {
     };
 }
 
-function JsonTreeNode({ label, value, depth = 0 }: { label?: string; value: JsonValue; depth?: number }) {
-    const isArray = Array.isArray(value);
-    const isObject = typeof value === 'object' && value !== null;
-
-    if (!isObject) {
-        let rendered = String(value);
-        let color = 'text.primary';
-
-        if (typeof value === 'string') {
-            rendered = `"${value}"`;
-            color = 'success.dark';
-        } else if (typeof value === 'number') {
-            color = 'warning.dark';
-        } else if (typeof value === 'boolean') {
-            color = 'primary.main';
-        } else if (value === null) {
-            rendered = 'null';
-            color = 'text.secondary';
-        }
-
-        return (
-            <Box sx={{ pl: depth ? 2 : 0 }}>
-                <Typography component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
-                    {label ? `${label}: ` : ''}
-                </Typography>
-                <Typography component="span" sx={{ color }}>
-                    {rendered}
-                </Typography>
-            </Box>
-        );
-    }
-
-    const entries = isArray
-        ? (value as JsonValue[]).map((item, index) => [String(index), item] as const)
-        : Object.entries(value as { [key: string]: JsonValue });
-
-    const summary = isArray ? `Array(${entries.length})` : `Object(${entries.length})`;
-
-    return (
-        <Box sx={{ pl: depth ? 2 : 0 }}>
-            <details open={depth < 2}>
-                <summary style={{ cursor: 'pointer' }}>
-                    <Typography component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
-                        {label ? `${label}: ` : ''}
-                    </Typography>
-                    <Typography component="span" sx={{ color: 'text.secondary' }}>
-                        {summary}
-                    </Typography>
-                </summary>
-                <Box sx={{ mt: 0.5 }}>
-                    {entries.map(([childKey, childValue]) => (
-                        <JsonTreeNode key={childKey} label={childKey} value={childValue} depth={depth + 1} />
-                    ))}
-                </Box>
-            </details>
-        </Box>
-    );
-}
-
-function JsonTreeView({ value }: { value: JsonValue }) {
-    return (
-        <Box sx={{ fontFamily: 'Monaco, Menlo, Consolas, monospace', fontSize: 13, lineHeight: 1.6 }}>
-            <JsonTreeNode value={value} />
-        </Box>
-    );
-}
-
 function TextPreviewDialog({
     open,
     onClose,
@@ -297,6 +78,9 @@ function TextPreviewDialog({
     sourceUrl,
     onDownload,
     embedded = false,
+    preview: suppliedPreview,
+    lineNumbers = 'on',
+    allowJsonFormatting = true,
 }: TextPreviewDialogProps) {
     const { enqueueSnackbar } = useSnackbar();
     const [loading, setLoading] = useState(false);
@@ -313,13 +97,16 @@ function TextPreviewDialog({
     const monacoRef = useRef<Parameters<OnMount>[1] | null>(null);
     const decorationsRef = useRef<ReturnType<Parameters<OnMount>[0]['createDecorationsCollection']> | null>(null);
     const preContainerRef = useRef<HTMLPreElement | null>(null);
+    const suppliedContent = suppliedPreview?.content;
+    const suppliedType = suppliedPreview?.contentType;
+    const suppliedBytes = suppliedPreview?.byteLength;
 
     useEffect(() => {
         let cancelled = false;
         setShowMarkdownSource(false);
         setShowJsonTree(true);
 
-        if (!open || !sourceUrl) {
+        if (!open || (suppliedContent === undefined && !sourceUrl)) {
             setLoading(false);
             setError(null);
             setContent('');
@@ -335,36 +122,26 @@ function TextPreviewDialog({
             setError(null);
 
             try {
-                const preview = await loadPreviewFromUrl(sourceUrl);
+                const preview =
+                    suppliedContent !== undefined
+                        ? {
+                              content: suppliedContent,
+                              contentType: suppliedType ?? '',
+                              byteLength: suppliedBytes ?? new TextEncoder().encode(suppliedContent).byteLength,
+                          }
+                        : await loadPreviewFromUrl(sourceUrl!);
                 if (cancelled) return;
 
-                const trimmed = preview.content.trim();
-                const shouldTryJson =
-                    isJsonFile(fileName, preview.contentType) ||
-                    preview.contentType.includes('application/ld+json') ||
-                    trimmed.startsWith('{') ||
-                    trimmed.startsWith('[');
-
+                const prepared = prepareTextPreview(
+                    preview.content,
+                    fileName,
+                    preview.contentType,
+                    allowJsonFormatting
+                );
                 setContentType(preview.contentType);
                 setContentBytes(preview.byteLength);
-
-                if (shouldTryJson) {
-                    const formattedJson = tryFormatJson(preview.content);
-                    if (formattedJson) {
-                        setContent(formattedJson);
-                        setPreviewKind('json');
-                        return;
-                    }
-                }
-
-                if (isMarkdownFile(fileName)) {
-                    setContent(preview.content);
-                    setPreviewKind('markdown');
-                } else {
-                    const ext = getFileExtension(fileName);
-                    setContent(preview.content);
-                    setPreviewKind(ext in MONACO_LANGUAGES ? 'code' : 'text');
-                }
+                setContent(prepared.content);
+                setPreviewKind(prepared.kind);
             } catch (loadError) {
                 if (!cancelled) {
                     setError(loadError instanceof Error ? loadError.message : 'Unable to load preview.');
@@ -380,7 +157,7 @@ function TextPreviewDialog({
         return () => {
             cancelled = true;
         };
-    }, [fileName, open, sourceUrl]);
+    }, [fileName, open, sourceUrl, suppliedContent, suppliedType, suppliedBytes, allowJsonFormatting]);
 
     const highlightedJsonHtml = useMemo(() => getHighlightedJsonHtml(content), [content]);
     const searchRanges = useMemo(() => getSearchMatchRanges(content, searchQuery), [content, searchQuery]);
@@ -472,20 +249,6 @@ function TextPreviewDialog({
 
     const preview = (
         <>
-            <GlobalStyles
-                styles={{
-                    '.search-match': {
-                        backgroundColor: '#fff59d !important',
-                        color: '#1f2937 !important',
-                        borderRadius: '2px',
-                    },
-                    '.search-match-active': {
-                        backgroundColor: '#f57c00 !important',
-                        color: '#ffffff !important',
-                        outline: '2px solid #1f2937',
-                    },
-                }}
-            />
             <DialogTitle
                 sx={{
                     display: 'flex',
@@ -616,150 +379,22 @@ function TextPreviewDialog({
                     )}
                 </Box>
             </DialogTitle>
-            <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column' }}>
-                {loading ? (
-                    <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                        <CircularProgress size={24} />
-                        <Typography variant="body2" color="text.secondary">
-                            Loading preview...
-                        </Typography>
-                    </Box>
-                ) : error ? (
-                    <Box sx={{ p: 2 }}>
-                        <Alert severity="warning">{error}</Alert>
-                    </Box>
-                ) : previewKind === 'text' || previewKind === 'code' ? (
-                    <Box sx={{ flex: 1 }}>
-                        <Editor
-                            height="100%"
-                            language={getMonacoLanguage(fileName)}
-                            value={content}
-                            onMount={handleEditorMount}
-                            options={{
-                                readOnly: true,
-                                lineNumbers: 'on',
-                                minimap: { enabled: false },
-                                scrollBeyondLastLine: false,
-                                wordWrap: 'on',
-                                fontSize: 13,
-                                lineHeight: 20,
-                                renderLineHighlight: 'line',
-                                folding: previewKind === 'code',
-                                glyphMargin: false,
-                                contextmenu: false,
-                                automaticLayout: true,
-                            }}
-                        />
-                    </Box>
-                ) : previewKind === 'json' ? (
-                    showJsonTree && parsedJson !== null ? (
-                        <Box sx={{ flex: 1, overflowY: 'auto', p: 2, bgcolor: 'background.default' }}>
-                            <JsonTreeView value={parsedJson} />
-                        </Box>
-                    ) : (
-                        <Box
-                            component="pre"
-                            ref={preContainerRef}
-                            sx={{
-                                m: 0,
-                                p: 2,
-                                flex: 1,
-                                minWidth: 0,
-                                overflowX: 'hidden',
-                                overflowY: 'auto',
-                                bgcolor: 'background.default',
-                                fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                                fontSize: 13,
-                                lineHeight: 1.6,
-                                whiteSpace: 'pre-wrap',
-                                wordBreak: 'break-word',
-                                overflowWrap: 'anywhere',
-                                '& .json-key': {
-                                    color: 'primary.main',
-                                    fontWeight: 600,
-                                },
-                                '& .json-string': {
-                                    color: 'success.dark',
-                                },
-                                '& .json-number': {
-                                    color: 'warning.dark',
-                                },
-                                '& .json-boolean': {
-                                    color: 'secondary.main',
-                                    fontWeight: 600,
-                                },
-                                '& .json-null': {
-                                    color: 'text.secondary',
-                                    fontStyle: 'italic',
-                                },
-                            }}
-                            dangerouslySetInnerHTML={{
-                                __html:
-                                    canHighlightPre && previewKind === 'json'
-                                        ? searchHighlightedHtml
-                                        : highlightedJsonHtml,
-                            }}
-                        />
-                    )
-                ) : showMarkdownRaw ? (
-                    <Box
-                        component="pre"
-                        ref={preContainerRef}
-                        sx={{
-                            m: 0,
-                            p: 2,
-                            flex: 1,
-                            minWidth: 0,
-                            overflowX: 'hidden',
-                            overflowY: 'auto',
-                            bgcolor: 'background.default',
-                            fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                            fontSize: 13,
-                            lineHeight: 1.6,
-                            whiteSpace: 'pre-wrap',
-                            wordBreak: 'break-word',
-                            overflowWrap: 'anywhere',
-                        }}
-                        dangerouslySetInnerHTML={canHighlightPre ? { __html: searchHighlightedHtml } : undefined}
-                    >
-                        {canHighlightPre ? undefined : content}
-                    </Box>
-                ) : (
-                    <Box
-                        sx={{
-                            p: 3,
-                            flex: 1,
-                            overflow: 'auto',
-                            bgcolor: 'background.default',
-                            '& img': {
-                                maxWidth: '100%',
-                            },
-                            '& pre': {
-                                overflowX: 'auto',
-                                p: 2,
-                                borderRadius: 1,
-                                bgcolor: 'grey.100',
-                            },
-                            '& code': {
-                                fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                                fontSize: 13,
-                            },
-                            '& table': {
-                                borderCollapse: 'collapse',
-                                width: '100%',
-                            },
-                            '& th, & td': {
-                                border: '1px solid',
-                                borderColor: 'divider',
-                                p: 1,
-                                textAlign: 'left',
-                            },
-                        }}
-                    >
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-                    </Box>
-                )}
-            </DialogContent>
+            <PreviewContent
+                loading={loading}
+                error={error}
+                previewKind={previewKind}
+                showJsonTree={showJsonTree}
+                parsedJson={parsedJson}
+                content={content}
+                fileName={fileName}
+                lineNumbers={lineNumbers}
+                handleEditorMount={handleEditorMount}
+                preContainerRef={preContainerRef}
+                canHighlightPre={canHighlightPre}
+                searchHighlightedHtml={searchHighlightedHtml}
+                highlightedJsonHtml={highlightedJsonHtml}
+                showMarkdownRaw={showMarkdownRaw}
+            />
         </>
     );
     if (embedded)

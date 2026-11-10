@@ -20,7 +20,8 @@ import { S3Item } from '../ProjectDataS3';
 import { getFileExtension, getS3Url, VISUALIZABLE_EXTENSIONS, isNeuroimagingItem } from '../helpers/s3.helpers';
 import S3PreviewModal from './S3PreviewModal';
 import { IProject } from '@/models/Project.model';
-import TextPreviewDialog, { isTextPreviewableFile } from '@/components/TextPreviewDialog';
+import TextPreviewDialog from '@/components/TextPreviewDialog';
+import { isTextPreviewableFile } from '@/components/TextPreviewDialog.helpers';
 
 const isVisualizableItem = (item: S3Item, currentPath: string): boolean => {
     if (item.type === 'file') {

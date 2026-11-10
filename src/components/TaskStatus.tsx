@@ -9,8 +9,9 @@ import ButtonDeleteTask from './ButtonDeleteTask';
 import ButtonRerunTask from './ButtonRerunTask';
 import ButtonStopTask from './ButtonStopTask';
 import TaskStatusIcon from './TaskStatusIcon';
+import { getTaskDependencyFailure } from '@/utils/Task.helpers';
 
-export const calculateRemain = (task?: ITask, app?: IApp) => {
+const calculateRemain = (task?: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;
     const runtimeSTD = app?.stats?.runtime_std || 1;
     const runtime = new Date().getTime() - new Date(task?.start_date || '').getTime();
@@ -24,6 +25,13 @@ function TaskStatus({ task }: { task: ITask }) {
     const { muiPaletteColor } = useTaskStatusColor(task.status);
     const { data: app } = useQuery(appQueries.detail(task.config?._app));
     const remaining = calculateRemain(task, app || undefined);
+    const dependencyFailure = getTaskDependencyFailure(task);
+    const statusMessage =
+        dependencyFailure === 'removed'
+            ? 'An input task was removed.'
+            : dependencyFailure === 'failed'
+              ? 'An input task failed.'
+              : task.status_msg;
 
     return (
         <Alert
@@ -61,8 +69,15 @@ function TaskStatus({ task }: { task: ITask }) {
                 <LinearProgress sx={{ marginBottom: '6px' }} value={remaining} variant="determinate" />
             )}
             <Typography variant="body2" sx={{ lineHeight: 'normal', fontSize: '12px', wordBreak: 'break-word' }}>
-                {task.status_msg}
+                {statusMessage}
             </Typography>
+            {dependencyFailure && (
+                <Typography variant="caption" display="block" sx={{ mt: 0.5 }}>
+                    {dependencyFailure === 'removed'
+                        ? 'Recreate the missing input task, then rerun this task.'
+                        : 'Rerun or replace the failed input task before retrying this task.'}
+                </Typography>
+            )}
         </Alert>
     );
 }

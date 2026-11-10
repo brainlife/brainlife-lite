@@ -1,9 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from '@mui/material';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ETaskStatus, ITask } from '@models/Instance.model';
 import { ITaskDiagnosticEvidence, ITaskDiagnostics } from '@models/TaskDiagnostics.model';
 import { taskDiagnosticQueries } from '@hooks/taskDiagnosticQueries';
+import Theme from '@/themeMui';
 import SidePanelTaskRun from './SidePanelTaskRun';
 
 interface AwsViewerProps {
@@ -20,10 +22,16 @@ interface TaskFilesProps {
     onRunInvalidated?: () => void;
 }
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), awsViewer: vi.fn(), taskFiles: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), awsViewer: vi.fn(), taskFiles: vi.fn(), realTaskStatus: false }));
 vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
 vi.mock('@/components/DisplayService', () => ({ default: () => null }));
-vi.mock('@/components/TaskStatus', () => ({ default: () => null }));
+vi.mock('@/components/TaskStatus', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@/components/TaskStatus')>();
+    return {
+        ...actual,
+        default: (props: { task: ITask }) => (mocks.realTaskStatus ? <actual.default {...props} /> : null),
+    };
+});
 vi.mock('./SidePanelTaskRunConfigs', () => ({ default: () => <div>Task configuration</div> }));
 vi.mock('./SidePanelTaskRunHistory', () => ({ default: () => <div>Task history</div> }));
 vi.mock('./SidePanelTaskEffectiveConfig', () => ({ default: () => <div>Effective AWS configuration</div> }));
@@ -52,7 +60,12 @@ vi.mock('@/components/AwsBatchTask', () => ({
     },
 }));
 
-const task: ITask = { _id: 'task', aws_job_id: 'job', status: ETaskStatus.FAILED };
+const task: ITask = {
+    _id: 'task',
+    aws_job_id: 'job',
+    resource_id: '507f1f77bcf86cd799439011',
+    status: ETaskStatus.FAILED,
+};
 const evidence: ITaskDiagnosticEvidence = {
     path: 'output/scripts/recon-all.log',
     text: 'Segmentation fault',
@@ -73,13 +86,23 @@ const diagnostics: ITaskDiagnostics = {
 };
 const clients: QueryClient[] = [];
 
-function renderRun(appTask = task) {
+function renderRun(appTask = task, withTheme = false) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
     clients.push(client);
     return {
         client,
         ...render(<SidePanelTaskRun appTask={appTask} />, {
-            wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+            wrapper: ({ children }) => (
+                <QueryClientProvider client={client}>
+                    {withTheme ? (
+                        <ThemeProvider theme={Theme} defaultMode="light">
+                            {children}
+                        </ThemeProvider>
+                    ) : (
+                        children
+                    )}
+                </QueryClientProvider>
+            ),
         }),
     };
 }
@@ -96,6 +119,7 @@ beforeEach(() => {
     vi.stubEnv('VITE_AMARETTI_API_URL', '/api/');
     mocks.awsViewer.mockReset();
     mocks.taskFiles.mockReset();
+    mocks.realTaskStatus = false;
     mocks.get.mockReset();
     mocks.get.mockResolvedValue({ data: diagnostics });
 });
@@ -135,7 +159,7 @@ it('hides the explanation and selected error when the AWS viewer detects a chang
     fireEvent.click(screen.getByRole('button', { name: /Files\s*\/\s*Logs/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Simulate log run conflict' }));
 
-    expect(await screen.findByText(/Previous failure details are hidden/)).toBeInTheDocument();
+    expect(await screen.findByText(/Task details changed/)).toBeInTheDocument();
     expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
     expect(viewerProps().logTarget).toBeUndefined();
@@ -248,7 +272,7 @@ it('shares a file-tree run conflict with the explanation and the existing AWS lo
     fireEvent.click(screen.getByRole('button', { name: /Files\s*\/\s*Logs/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Simulate file run conflict' }));
 
-    expect(await screen.findByText(/Previous failure details are hidden/)).toBeInTheDocument();
+    expect(await screen.findByText(/Task details changed/)).toBeInTheDocument();
     expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
     expect(viewerProps().logTarget).toBeUndefined();
     expect(viewerProps().runInvalidated).toBe(true);
@@ -270,4 +294,95 @@ it('keeps the original files and logs branch for non-AWS tasks without requestin
     expect(mocks.get).not.toHaveBeenCalled();
     expect(mocks.awsViewer).not.toHaveBeenCalled();
     expect(mocks.taskFiles).not.toHaveBeenCalled();
+});
+
+it.each([
+    {
+        statusMessage: 'Dependency removed.',
+        explanation: 'An input task was removed.',
+        recovery: 'Recreate the missing input task, then rerun this task.',
+        resourceId: undefined,
+    },
+    {
+        statusMessage: 'Dependency failed.',
+        explanation: 'An input task failed.',
+        recovery: 'Rerun or replace the failed input task before retrying this task.',
+        resourceId: task.resource_id,
+    },
+])(
+    'explains $statusMessage once in the existing themed task status',
+    ({ statusMessage, explanation, recovery, resourceId }) => {
+        mocks.realTaskStatus = true;
+        renderRun({ ...task, resource_id: resourceId, status_msg: statusMessage }, true);
+
+        const status = screen.getByRole('alert');
+        expect(status).toHaveTextContent(explanation);
+        expect(status).toHaveTextContent(recovery);
+        expect(screen.getAllByRole('alert')).toHaveLength(1);
+        expect(screen.getByRole('button', { name: 'Rerun task' })).toBeInTheDocument();
+        expect(screen.getByText('Task configuration')).toBeInTheDocument();
+        expect(screen.getByText('Effective AWS configuration')).toBeInTheDocument();
+        expect(screen.getByText('Task history')).toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Existing AWS log viewer' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: /Files\s*\/\s*Logs/i }));
+        expect(
+            screen.getByText(/Files and logs are unavailable because this run was blocked by an input task/)
+        ).toBeInTheDocument();
+        expect(screen.getAllByRole('alert')).toHaveLength(1);
+        expect(screen.queryByText(/explanation unavailable|CastError|ObjectId/)).toBeNull();
+        expect(mocks.get).not.toHaveBeenCalled();
+        expect(mocks.awsViewer).not.toHaveBeenCalled();
+        expect(mocks.taskFiles).not.toHaveBeenCalled();
+    }
+);
+
+it.each([undefined, '', 'undefined', 'invalid-resource'])(
+    'avoids AWS requests for resource %s despite a retained job ID',
+    (resourceId) => {
+        renderRun({ ...task, resource_id: resourceId });
+        expect(screen.queryByRole('region', { name: 'Existing AWS log viewer' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: /Files\s*\/\s*Logs/i }));
+        expect(
+            screen.getByText(/Files and logs are unavailable because this task has no assigned compute resource/)
+        ).toBeInTheDocument();
+        expect(mocks.get).not.toHaveBeenCalled();
+        expect(mocks.awsViewer).not.toHaveBeenCalled();
+        expect(mocks.taskFiles).not.toHaveBeenCalled();
+    }
+);
+
+it('keeps a dependency-blocked non-AWS task out of the remote files and logs viewer', () => {
+    mocks.realTaskStatus = true;
+    renderRun({ _id: 'ssh-task', status: ETaskStatus.FAILED, status_msg: 'Dependency removed.' }, true);
+    expect(screen.getByRole('alert')).toHaveTextContent('An input task was removed.');
+    expect(screen.queryByText('Existing task files and logs')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Files\s*\/\s*Logs/i })).toBeNull();
+    expect(mocks.get).not.toHaveBeenCalled();
+    expect(mocks.awsViewer).not.toHaveBeenCalled();
+    expect(mocks.taskFiles).not.toHaveBeenCalled();
+});
+
+it('drops previous error navigation when the resource assignment is cleared and restored', async () => {
+    const { rerender, client } = renderRun();
+    fireEvent.click(await screen.findByRole('button', { name: 'Jump to error' }));
+    fireEvent.click(screen.getByRole('button', { name: /Files\s*\/\s*Logs/i }));
+    expect(viewerProps().logTarget).toEqual(evidence);
+
+    rerender(<SidePanelTaskRun appTask={{ ...task, resource_id: undefined }} />);
+    expect(screen.queryByRole('region', { name: 'Existing AWS log viewer' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Shared task file tree' })).toBeNull();
+    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
+    await act(async () => {
+        await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
+    });
+    expect(mocks.get).toHaveBeenCalledOnce();
+
+    rerender(<SidePanelTaskRun appTask={task} />);
+    expect(await screen.findByRole('button', { name: 'Jump to error' })).toBeInTheDocument();
+    expect(viewerProps().logTarget).toBeUndefined();
+    expect(viewerProps().runInvalidated).toBe(false);
+    expect(screen.getByRole('button', { name: /Files\s*\/\s*Logs/i })).toHaveAttribute('aria-expanded', 'false');
 });

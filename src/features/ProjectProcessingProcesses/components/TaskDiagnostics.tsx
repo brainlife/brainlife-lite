@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, AlertTitle, Box, Button, Collapse, Stack, Typography } from '@mui/material';
 import { ETaskStatus, ITask } from '@models/Instance.model';
 import { ITaskDiagnosticEvidence } from '@models/TaskDiagnostics.model';
+import { canRequestAwsTaskData } from '@/utils/Task.helpers';
 import { useTaskDiagnostics } from '../hooks/useTaskDiagnostics';
 
 interface TaskDiagnosticsProps {
@@ -14,67 +15,62 @@ interface TaskDiagnosticsProps {
 
 export default function TaskDiagnostics(props: TaskDiagnosticsProps) {
     const { task } = props;
-    if (task.status !== ETaskStatus.FAILED || !task._id || !task.aws_job_id) return null;
-    return (
-        <TaskRunDiagnostics
-            key={`${task._id}:${task.aws_job_id}`}
-            {...props}
-            taskId={task._id}
-            runId={task.aws_job_id}
-        />
-    );
+    if (task.status !== ETaskStatus.FAILED || !canRequestAwsTaskData(task)) return null;
+    return <TaskRunDiagnostics key={`${task._id}:${task.aws_job_id}`} {...props} />;
 }
 
 function TaskRunDiagnostics({
     task,
-    taskId,
-    runId,
     onOpenEvidence,
     onOpenLogs,
     runInvalidated,
     onRunInvalidated,
-}: TaskDiagnosticsProps & { taskId: string; runId: string }) {
+}: TaskDiagnosticsProps) {
     const [showEvidence, setShowEvidence] = useState(false);
-    const state = useTaskDiagnostics(taskId, runId, task.status, runInvalidated, onRunInvalidated);
+    const state = useTaskDiagnostics(task, runInvalidated, onRunInvalidated);
     const summary = state.diagnosticsData?.summary;
     const evidence = state.available ? summary?.evidence ?? [] : [];
 
     if (state.verificationError) {
         return (
-            <Alert severity="warning">
-                This task or its logs changed. Refresh the task to load the current run. Previous failure details are
-                hidden.
-            </Alert>
+            <Typography variant="caption" color="text.secondary" role="status">
+                Task details changed. Refresh the task to load the current run.
+            </Typography>
         );
     }
 
     if (state.diagnostics.error) {
         return (
-            <Alert
-                severity="warning"
-                action={
+            <Stack direction="row" spacing={1} alignItems="center">
+                <Typography variant="caption" color="text.secondary" role="status">
+                    Additional failure details are unavailable.
+                </Typography>
+                {state.canRetry && (
                     <Button size="small" disabled={state.diagnostics.isFetching} onClick={() => void state.refresh()}>
                         Retry
                     </Button>
-                }
-            >
-                <AlertTitle>Failure explanation unavailable</AlertTitle>
-                We couldn’t load a failure explanation. Check the CloudWatch logs below.
-            </Alert>
+                )}
+            </Stack>
+        );
+    }
+
+    if (!summary) {
+        if (!state.diagnostics.isLoading && task.status_msg?.trim()) return null;
+        return (
+            <Typography variant="caption" color="text.secondary" role="status">
+                {state.diagnostics.isLoading
+                    ? 'Checking failure details…'
+                    : 'No additional failure details are available for this run.'}
+            </Typography>
         );
     }
 
     return (
-        <Alert severity={summary && summary.kind !== 'unknown' ? 'error' : 'warning'}>
-            <AlertTitle>{summary?.title ?? 'Task failed'}</AlertTitle>
+        <Alert severity={summary.kind !== 'unknown' ? 'error' : 'warning'}>
+            <AlertTitle>{summary.title}</AlertTitle>
             <Stack spacing={1}>
-                <Typography variant="body2">
-                    {summary?.detail ??
-                        (state.diagnostics.isLoading
-                            ? 'Looking for a failure explanation…'
-                            : 'No specific cause was identified. Check the CloudWatch logs below for details.')}
-                </Typography>
-                {!!summary?.nextSteps.length && (
+                <Typography variant="body2">{summary.detail}</Typography>
+                {!!summary.nextSteps.length && (
                     <Box component="ul" sx={{ pl: 2, m: 0 }}>
                         {summary.nextSteps.map((step) => (
                             <Typography key={step} component="li" variant="body2">
@@ -124,18 +120,13 @@ function TaskRunDiagnostics({
                         )}
                     </>
                 ) : (
-                    <>
-                        {summary && (
-                            <Typography variant="body2">Check the CloudWatch logs below for more details.</Typography>
-                        )}
-                        {onOpenLogs && (
-                            <Box>
-                                <Button size="small" color="inherit" onClick={onOpenLogs}>
-                                    Open logs
-                                </Button>
-                            </Box>
-                        )}
-                    </>
+                    onOpenLogs && (
+                        <Box>
+                            <Button size="small" color="inherit" onClick={onOpenLogs}>
+                                Open logs
+                            </Button>
+                        </Box>
+                    )
                 )}
             </Stack>
         </Alert>
