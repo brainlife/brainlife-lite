@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { ComponentProps, ReactNode } from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ETaskStatus, ITask } from '@models/Instance.model';
 import { ITaskDiagnostics } from '@models/TaskDiagnostics.model';
+import { taskDiagnosticQueries } from '@hooks/taskDiagnosticQueries';
 import TaskDiagnostics from './TaskDiagnostics';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
@@ -12,218 +14,226 @@ const summary: ITaskDiagnostics = {
     runId: 'job',
     provenance: 'current',
     uploadStatus: 'complete',
-    evidenceTruncated: true,
     summary: {
         kind: 'application-crash',
         title: 'Surface reconstruction crashed',
         detail: 'A segmentation fault was recorded. The underlying cause is unknown.',
         nextSteps: ['Inspect the detailed application log.'],
-        evidence: [{ path: 'output/scripts/recon-all.log', text: '<script>evidence()</script>', offset: 120 }],
+        evidence: [
+            { path: 'output/scripts/recon-all.log', text: '<script>evidence()</script>', line: 42, offset: 120 },
+        ],
     },
 };
-const file = (filename: string, directory = false) => ({ filename, directory, attrs: { size: 200, mtime: 1 } });
 
-function wrapper({ children }: { children: React.ReactNode }) {
-    return (
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
-            {children}
-        </QueryClientProvider>
-    );
+function setup(props: ComponentProps<typeof TaskDiagnostics> = { task }) {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    function wrapper({ children }: { children: ReactNode }) {
+        return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    }
+    return { ...render(<TaskDiagnostics {...props} />, { wrapper }), client };
 }
 
 beforeEach(() => {
     mocks.get.mockReset();
-    mocks.get.mockImplementation(
-        (url: string, options: { params: { p?: string; offset?: number; nextToken?: string } }) => {
-            if (url.endsWith('/diagnostics')) return Promise.resolve({ data: summary });
-            if (url.endsWith('/s3ls')) {
-                return Promise.resolve({
-                    data: {
-                        files: options.params.p
-                            ? [file('recon-all.log')]
-                            : [file('output', true), file('cloudwatch.log')],
-                        provenance: 'current',
-                        uploadStatus: 'complete',
-                    },
-                });
-            }
-            if (url.endsWith('/s3preview')) {
-                return Promise.resolve({
-                    data: {
-                        path: options.params.p,
-                        text: 'starting\n<script>error()</script>\nSegmentation fault',
-                        offset: options.params.offset ?? 100,
-                        size: 200,
-                        truncated: true,
-                        binary: false,
-                        nextOffset: options.params.offset === 0 ? 100 : undefined,
-                    },
-                });
-            }
-            return Promise.reject(new Error('Unexpected request'));
-        }
-    );
+    mocks.get.mockResolvedValue({ data: summary });
 });
 afterEach(cleanup);
 
-it('shows the server explanation and evidence as text, and opens the referenced log', async () => {
-    const { container } = render(<TaskDiagnostics task={task} />, { wrapper });
-    expect(await screen.findByText('Surface reconstruction crashed')).toBeInTheDocument();
-    expect(screen.getByText(/underlying cause is unknown/)).toBeInTheDocument();
-    expect(screen.getByText('<script>evidence()</script>')).toBeInTheDocument();
-    expect(container.querySelector('script')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open output/scripts/recon-all.log' }));
-    expect(await screen.findByRole('region', { name: 'Diagnostic file preview' })).toHaveTextContent(
-        'Segmentation fault'
-    );
-    expect(container.querySelector('script')).toBeNull();
-    expect(mocks.get).toHaveBeenCalledWith(
-        expect.stringContaining('/s3preview'),
-        expect.objectContaining({ params: { runId: 'job', p: 'output/scripts/recon-all.log', offset: 120 } })
-    );
-});
+it.each([...Object.values(ETaskStatus).filter((status) => status !== ETaskStatus.FAILED), undefined])(
+    'renders nothing and makes no requests for status %s',
+    (status) => {
+        const { container } = setup({ task: { ...task, status } });
+        expect(container).toBeEmptyDOMElement();
+        expect(mocks.get).not.toHaveBeenCalled();
+    }
+);
 
-it('browses folders and keeps preview filtering limited to the loaded excerpt', async () => {
-    render(<TaskDiagnostics task={task} />, { wrapper });
-    fireEvent.click(await screen.findByRole('button', { name: 'output Folder' }));
-    expect(await screen.findByText('recon-all.log')).toBeInTheDocument();
-    expect(mocks.get).toHaveBeenCalledWith(
-        expect.stringContaining('/s3ls'),
-        expect.objectContaining({ params: { runId: 'job', p: 'output', nextToken: undefined } })
-    );
-    fireEvent.click(screen.getByText('recon-all.log'));
-    const preview = await screen.findByRole('region', { name: 'Diagnostic file preview' });
-    fireEvent.change(screen.getByLabelText('Filter loaded lines'), { target: { value: 'fault' } });
-    expect(preview).toHaveTextContent('Segmentation fault');
-    expect(preview).not.toHaveTextContent('starting');
-    expect(screen.getByText(/does not search the entire file/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Beginning' }));
-    expect(await screen.findByRole('button', { name: 'Next excerpt' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Task files' }));
-    expect(screen.queryByRole('region', { name: 'Diagnostic file preview' })).toBeNull();
-});
-
-it('loads additional listing pages without losing the first page', async () => {
-    mocks.get.mockImplementation((url: string, options: { params: { nextToken?: string } }) =>
-        Promise.resolve({
-            data: url.endsWith('/diagnostics')
-                ? summary
-                : {
-                      files: [file(options.params.nextToken ? 'second.log' : 'first.log')],
-                      nextToken: options.params.nextToken ? undefined : 'page-two',
-                  },
-        })
-    );
-    render(<TaskDiagnostics task={task} />, { wrapper });
-    fireEvent.click(await screen.findByRole('button', { name: 'Load more files' }));
-    expect(await screen.findByText('second.log')).toBeInTheDocument();
-    expect(screen.getByText('first.log')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Load more files' })).toBeNull();
-});
-
-describe.each(['pending', 'partial', 'failed', 'unknown'] as const)('upload state %s', (uploadStatus) => {
-    it('does not request potentially stale files or previews', async () => {
-        mocks.get.mockResolvedValue({
-            data: {
-                ...summary,
-                summary: null,
-                uploadStatus,
-                provenance: uploadStatus === 'unknown' ? 'legacy' : 'current',
-            },
-        });
-        render(<TaskDiagnostics task={task} />, { wrapper });
-        await waitFor(() => expect(screen.queryByText('Loading diagnostics…')).toBeNull());
-        expect(mocks.get.mock.calls.every(([url]) => url.endsWith('/diagnostics'))).toBe(true);
-        expect(screen.queryByText('Saved diagnostic files')).toBeNull();
-    });
-});
-
-it('discards late responses and clears the selected file after switching runs', async () => {
-    const { rerender } = render(<TaskDiagnostics task={task} />, { wrapper });
-    await screen.findByText('cloudwatch.log');
-    let resolvePreview: (value: unknown) => void = () => {};
-    mocks.get.mockImplementation((url: string) => {
-        if (url.endsWith('/s3preview')) return new Promise((resolve) => (resolvePreview = resolve));
-        return new Promise(() => {});
-    });
-    fireEvent.click(screen.getByText('cloudwatch.log'));
-    await screen.findByText('Loading file preview…');
-    rerender(<TaskDiagnostics task={{ ...task, aws_job_id: 'new-job' }} />);
-    resolvePreview({ data: { text: 'OLD RUN CONTENT', binary: false } });
-    await waitFor(() => expect(screen.getByText('Run: new-job')).toBeInTheDocument());
-    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
-    expect(screen.queryByText(/OLD RUN CONTENT/)).toBeNull();
-    expect(screen.queryByText('cloudwatch.log')).toBeNull();
-});
-
-it('offers download for binary files without presenting them as text', async () => {
-    const implementation = mocks.get.getMockImplementation();
-    mocks.get.mockImplementation((url: string, options: unknown) =>
-        url.endsWith('/s3preview')
-            ? Promise.resolve({ data: { text: '', binary: true, size: 200, offset: 0, truncated: false } })
-            : implementation?.(url, options)
-    );
-    render(<TaskDiagnostics task={task} />, { wrapper });
-    fireEvent.click(await screen.findByText('cloudwatch.log'));
-    expect(await screen.findByText(/cannot be previewed as text/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Download file' })).toBeInTheDocument();
-    expect(screen.queryByLabelText('Filter loaded lines')).toBeNull();
-});
-
-it('keeps backend errors visible and allows refreshing diagnostics', async () => {
-    mocks.get.mockRejectedValueOnce({ response: { status: 409, data: { message: 'The task has a newer run.' } } });
-    render(<TaskDiagnostics task={task} />, { wrapper });
-    expect(await screen.findByText(/The task has a newer run/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh diagnostics' }));
-    expect(await screen.findByText('Surface reconstruction crashed')).toBeInTheDocument();
-});
-
-it('makes no requests for non-Batch tasks', () => {
-    render(<TaskDiagnostics task={{ _id: 'ssh-task' }} />, { wrapper });
+it.each([
+    { ...task, aws_job_id: undefined },
+    { ...task, _id: undefined },
+])('makes no requests without both task and AWS job IDs', (incompleteTask) => {
+    const { container } = setup({ task: incompleteTask });
+    expect(container).toBeEmptyDOMElement();
     expect(mocks.get).not.toHaveBeenCalled();
 });
 
-it('hides cached diagnosis, files, and preview when a refresh detects a newer run', async () => {
-    render(<TaskDiagnostics task={task} />, { wrapper });
-    fireEvent.click(await screen.findByText('cloudwatch.log'));
-    await screen.findByRole('region', { name: 'Diagnostic file preview' });
-    mocks.get.mockRejectedValue({ response: { status: 409, data: { message: 'The task has a newer run.' } } });
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh diagnostics' }));
-    expect(await screen.findByText(/Previous diagnostics are hidden/)).toBeInTheDocument();
-    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
-    expect(screen.queryByText('Saved diagnostic files')).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Diagnostic file preview' })).toBeNull();
-});
-
-it('hides the old excerpt if refreshing its file fails', async () => {
-    render(<TaskDiagnostics task={task} />, { wrapper });
-    fireEvent.click(await screen.findByText('cloudwatch.log'));
-    await screen.findByRole('region', { name: 'Diagnostic file preview' });
-    const implementation = mocks.get.getMockImplementation();
-    mocks.get.mockImplementation((url: string, options: unknown) =>
-        url.endsWith('/s3preview')
-            ? Promise.reject(new Error('File could not be verified'))
-            : implementation?.(url, options)
+it('shows a compact failure explanation and opens the exact evidence through the existing log view', async () => {
+    const onOpenEvidence = vi.fn();
+    const { container } = setup({ task, onOpenEvidence });
+    expect(await screen.findByText('Surface reconstruction crashed')).toBeInTheDocument();
+    expect(screen.getByText(/underlying cause is unknown/)).toBeInTheDocument();
+    expect(screen.getByText('Inspect the detailed application log.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to error' }));
+    expect(onOpenEvidence).toHaveBeenCalledWith(summary.summary?.evidence[0]);
+    expect(mocks.get).toHaveBeenCalledOnce();
+    expect(mocks.get).toHaveBeenCalledWith(
+        expect.stringContaining('task/task/diagnostics'),
+        expect.objectContaining({ params: { runId: 'job' }, signal: expect.any(AbortSignal) })
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh diagnostics' }));
-    expect(await screen.findByText('File could not be verified')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Diagnostic file preview' })).toBeNull();
+    expect(container.querySelector('pre, table, script')).toBeNull();
+    expect(screen.queryByText('<script>evidence()</script>')).toBeNull();
+    expect(screen.queryByText(/Saved diagnostic files|Run: job|explanation and files/)).toBeNull();
 });
 
-it('requests a fresh download for the selected file and run', async () => {
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    try {
-        render(<TaskDiagnostics task={task} />, { wrapper });
-        fireEvent.click(await screen.findByText('cloudwatch.log'));
-        await screen.findByRole('region', { name: 'Diagnostic file preview' });
-        mocks.get.mockResolvedValueOnce({ data: { url: 'https://example.test/signed-file' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Download file' }));
-        await waitFor(() => expect(click).toHaveBeenCalledOnce());
-        expect(mocks.get).toHaveBeenCalledWith(
-            expect.stringContaining('/s3download'),
-            expect.objectContaining({ params: { runId: 'job', p: 'cloudwatch.log' } })
-        );
-    } finally {
-        click.mockRestore();
-    }
+it('keeps additional evidence collapsed and sends the selected log location to the log view', async () => {
+    const relatedEvidence = { path: 'output/rh.log', text: 'worker stopped', line: 18, offset: 340 };
+    mocks.get.mockResolvedValue({
+        data: {
+            ...summary,
+            summary: { ...summary.summary, evidence: [...summary.summary!.evidence, relatedEvidence] },
+        },
+    });
+    const onOpenEvidence = vi.fn();
+    setup({ task, onOpenEvidence });
+    const relatedLogs = await screen.findByRole('button', { name: 'Related logs' });
+    expect(relatedLogs).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('output/rh.log:18')).toBeNull();
+    fireEvent.click(relatedLogs);
+    fireEvent.click(await screen.findByRole('button', { name: 'output/rh.log:18' }));
+    expect(onOpenEvidence).toHaveBeenCalledWith(relatedEvidence);
+    expect(screen.queryByText('worker stopped')).toBeNull();
+});
+
+it('preserves an unknown explanation and offers Open logs only when a handler is supplied', async () => {
+    mocks.get.mockResolvedValue({
+        data: {
+            ...summary,
+            summary: {
+                kind: 'unknown',
+                title: 'Task failed',
+                detail: 'The cause could not be determined.',
+                nextSteps: [],
+                evidence: [],
+            },
+        },
+    });
+    const onOpenLogs = vi.fn();
+    const { rerender } = setup({ task, onOpenLogs });
+    expect(await screen.findByText('The cause could not be determined.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open logs' }));
+    expect(onOpenLogs).toHaveBeenCalledOnce();
+    rerender(<TaskDiagnostics task={task} />);
+    expect(screen.queryByRole('button', { name: 'Open logs' })).toBeNull();
+    expect(screen.getByText(/Check the CloudWatch logs below/)).toBeInTheDocument();
+});
+
+it('points to CloudWatch when no failure explanation is available', async () => {
+    mocks.get.mockResolvedValue({ data: { ...summary, summary: null } });
+    setup();
+    expect(await screen.findByText(/No specific cause was identified/)).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
+});
+
+describe.each(['pending', 'partial', 'failed', 'unknown'] as const)('upload state %s', (uploadStatus) => {
+    it('does not offer a jump into unverified logs', async () => {
+        mocks.get.mockResolvedValue({ data: { ...summary, uploadStatus } });
+        setup({ task, onOpenEvidence: vi.fn() });
+        await screen.findByText('Surface reconstruction crashed');
+        expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
+        expect(screen.getByText(/Check the CloudWatch logs below/)).toBeInTheDocument();
+        expect(mocks.get).toHaveBeenCalledOnce();
+    });
+});
+
+it.each(['legacy', 'unavailable'] as const)('does not jump to logs with %s provenance', async (provenance) => {
+    mocks.get.mockResolvedValue({ data: { ...summary, provenance } });
+    setup({ task, onOpenEvidence: vi.fn() });
+    await screen.findByText('Surface reconstruction crashed');
+    expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
+});
+
+it('allows retrying a failed summary request', async () => {
+    mocks.get.mockRejectedValueOnce(new Error('Network unavailable'));
+    setup({ task, onOpenEvidence: vi.fn() });
+    expect(await screen.findByText('Failure explanation unavailable')).toBeInTheDocument();
+    expect(screen.getByText(/Check the CloudWatch logs below/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Surface reconstruction crashed')).toBeInTheDocument();
+    expect(screen.queryByText('Failure explanation unavailable')).toBeNull();
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+});
+
+it('hides a cached explanation when refreshing it fails', async () => {
+    const { client } = setup({ task, onOpenEvidence: vi.fn() });
+    await screen.findByText('Surface reconstruction crashed');
+    mocks.get.mockRejectedValue(new Error('Request failed'));
+    await act(async () => {
+        await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
+    });
+    expect(await screen.findByText('Failure explanation unavailable')).toBeInTheDocument();
+    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
+});
+
+it('hides cached details, notifies the parent, and stops summary requests after a 409', async () => {
+    const onRunInvalidated = vi.fn();
+    const { client } = setup({ task, onOpenEvidence: vi.fn(), onRunInvalidated });
+    await screen.findByText('Surface reconstruction crashed');
+    mocks.get.mockRejectedValue({ response: { status: 409, data: { message: 'The task has a newer run.' } } });
+    await act(async () => {
+        await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
+    });
+    expect(await screen.findByText(/Previous failure details are hidden/)).toBeInTheDocument();
+    expect(onRunInvalidated).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+});
+
+it('rejects a summary labeled with a different run', async () => {
+    const onRunInvalidated = vi.fn();
+    mocks.get.mockResolvedValue({ data: { ...summary, runId: 'older-job' } });
+    setup({ task, onOpenEvidence: vi.fn(), onRunInvalidated });
+    expect(await screen.findByText(/Previous failure details are hidden/)).toBeInTheDocument();
+    expect(onRunInvalidated).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
+});
+
+it('aborts the old summary and discards late responses after switching runs', async () => {
+    let resolveOld: (value: unknown) => void = () => {};
+    mocks.get.mockImplementationOnce(() => new Promise((resolve) => (resolveOld = resolve)));
+    const { rerender } = setup();
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledOnce());
+    const oldSignal = mocks.get.mock.calls[0][1].signal as AbortSignal;
+    mocks.get.mockResolvedValue({
+        data: { ...summary, runId: 'new-job', summary: { ...summary.summary, title: 'New run failed' } },
+    });
+    rerender(<TaskDiagnostics task={{ ...task, aws_job_id: 'new-job' }} />);
+    expect(await screen.findByText('New run failed')).toBeInTheDocument();
+    expect(oldSignal.aborted).toBe(true);
+    await act(async () => resolveOld({ data: summary }));
+    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
+    expect(screen.getByText('New run failed')).toBeInTheDocument();
+});
+
+it('aborts pending diagnostics and removes the explanation when a task resumes', async () => {
+    let resolveOld: (value: unknown) => void = () => {};
+    mocks.get.mockImplementationOnce(() => new Promise((resolve) => (resolveOld = resolve)));
+    const { rerender, container } = setup();
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledOnce());
+    const oldSignal = mocks.get.mock.calls[0][1].signal as AbortSignal;
+    rerender(<TaskDiagnostics task={{ ...task, status: ETaskStatus.RUNNING }} />);
+    expect(oldSignal.aborted).toBe(true);
+    await act(async () => resolveOld({ data: summary }));
+    expect(container).toBeEmptyDOMElement();
+    expect(mocks.get).toHaveBeenCalledOnce();
+});
+
+it('cancels pending diagnostics when another log request invalidates the run', async () => {
+    let resolveOld: (value: unknown) => void = () => {};
+    mocks.get.mockImplementationOnce(() => new Promise((resolve) => (resolveOld = resolve)));
+    const onRunInvalidated = vi.fn();
+    const { rerender, client } = setup({ task, onRunInvalidated });
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledOnce());
+    const oldSignal = mocks.get.mock.calls[0][1].signal as AbortSignal;
+    rerender(<TaskDiagnostics task={task} runInvalidated onRunInvalidated={onRunInvalidated} />);
+    expect(oldSignal.aborted).toBe(true);
+    expect(screen.getByText(/Previous failure details are hidden/)).toBeInTheDocument();
+    await act(async () => resolveOld({ data: summary }));
+    await client.invalidateQueries({ queryKey: taskDiagnosticQueries.run('task', 'job') });
+    expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
+    expect(mocks.get).toHaveBeenCalledOnce();
+    expect(onRunInvalidated).not.toHaveBeenCalled();
 });

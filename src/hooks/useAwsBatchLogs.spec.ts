@@ -39,6 +39,10 @@ describe('CloudWatch log polling', () => {
         expect(result.current.events).toEqual([]);
         expect(result.current.phase).toBe('error');
         expect(result.current.error).toContain('newer run');
+        expect(result.current.runChanged).toBe(true);
+        act(() => result.current.refresh());
+        await tick(10000);
+        expect(mocks.get).toHaveBeenCalledTimes(2);
     });
     it('bounds retained logs and labels truncation', async () => {
         mocks.get

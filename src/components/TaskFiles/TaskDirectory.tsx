@@ -1,11 +1,12 @@
-import { ITaskFile, taskFileQueries } from '@/hooks/taskFileQueries';
-import { Box, IconButton, Skeleton, TableCell, TableRow, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { ITaskFile } from '@/hooks/taskFileQueries';
+import { TaskFileRunProps, useTaskFileList } from '@/hooks/useTaskFileList';
+import { Box, Button, IconButton, Skeleton, TableCell, TableRow, Typography } from '@mui/material';
 import { Download, Folder, RefreshCcw } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
-import TaskFile, { getDownloadURLForFile } from './TaskFile';
+import TaskFile from './TaskFile';
+import { getDownloadURLForFile } from './TaskFile.helpers';
 import { useAuth } from '@/contexts/AuthContext';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
 
@@ -14,21 +15,18 @@ function TaskDirectory({
     path,
     file,
     depth,
-}: {
+    awsRunId,
+    runInvalidated,
+    onRunInvalidated,
+}: TaskFileRunProps & {
     taskId: string;
     path: string;
     file: ITaskFile;
     depth: number;
 }) {
     const [loadDirectory, setLoadDirectory] = useState(false);
-    const {
-        data,
-        isLoading: getFilesIsLoading,
-        isError,
-        error,
-        refetch,
-        isRefetching,
-    } = useQuery(taskFileQueries.list(loadDirectory ? taskId : undefined, path));
+    const run = { taskId, awsRunId, runInvalidated, onRunInvalidated };
+    const files = useTaskFileList({ ...run, path, enabled: loadDirectory });
     const prettySize = prettyBytes(file.attrs.size || 0);
     const { auth } = useAuth();
 
@@ -51,7 +49,8 @@ function TaskDirectory({
     const handleRefresh = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         e.stopPropagation();
-        refetch();
+        if (loadDirectory) files.refresh();
+        else setLoadDirectory(true);
     };
 
     return (
@@ -66,14 +65,16 @@ function TaskDirectory({
                             <Folder fill="black" size={12} style={{ marginRight: '4px', verticalAlign: 'middle' }} />
                             {file.filename || ''}
                         </Typography>
-                        <IconButton
-                            sx={{ padding: '4px', margin: '0 2px' }}
-                            size="small"
-                            aria-label="download"
-                            onClick={handleDownload}
-                        >
-                            <Download size={12} />
-                        </IconButton>
+                        {!awsRunId && (
+                            <IconButton
+                                sx={{ padding: '4px', margin: '0 2px' }}
+                                size="small"
+                                aria-label="download"
+                                onClick={handleDownload}
+                            >
+                                <Download size={12} />
+                            </IconButton>
+                        )}
                         <IconButton sx={{ padding: '4px' }} size="small" aria-label="refresh" onClick={handleRefresh}>
                             <RefreshCcw size={12} />
                         </IconButton>
@@ -86,7 +87,9 @@ function TaskDirectory({
                 </TableCell>
                 <TableCell sx={TaskFilesTableCell}>
                     <Typography variant="body2" sx={{ fontSize: '10px' }}>
-                        {new Date((file.attrs.mtime || 0) * 1000).toLocaleString()}
+                        {awsRunId && file.attrs.mtime === undefined
+                            ? '—'
+                            : new Date((file.attrs.mtime || 0) * 1000).toLocaleString()}
                     </Typography>
                 </TableCell>
                 <TableCell sx={TaskFilesTableCell}>
@@ -97,9 +100,9 @@ function TaskDirectory({
             </TableRow>
             {loadDirectory && (
                 <>
-                    {getFilesIsLoading || isRefetching ? (
+                    {files.loading || files.refreshing ? (
                         <TableRow>
-                            <TableCell sx={[TaskFilesTableCell, { padding: '0px' }]} colSpan={3}>
+                            <TableCell sx={[TaskFilesTableCell, { padding: '0px' }]} colSpan={4}>
                                 <Skeleton
                                     height="20px"
                                     sx={{
@@ -110,31 +113,32 @@ function TaskDirectory({
                                 />
                             </TableCell>
                         </TableRow>
-                    ) : isError ? (
+                    ) : files.error || files.invalidated ? (
                         <TableRow>
-                            <TableCell sx={TaskFilesTableCell} colSpan={3}>
+                            <TableCell sx={TaskFilesTableCell} colSpan={4}>
                                 <Typography
                                     color="error"
                                     variant="body2"
                                     sx={{ paddingLeft: `${(depth + 1) * 2}rem`, fontSize: '10px' }}
                                 >
-                                    {error?.message || 'Something went wrong'}
+                                    {files.invalidated ? 'These task files changed. Refresh the task.' : files.error}
                                 </Typography>
                             </TableCell>
                         </TableRow>
                     ) : (
                         <>
-                            {data?.length === 0 && (
+                            {files.files.length === 0 && (
                                 <TableRow>
                                     <TableCell>
                                         <Typography>No files</Typography>
                                     </TableCell>
                                 </TableRow>
                             )}
-                            {data?.map((file) => (
+                            {files.files.map((file) => (
                                 <Fragment key={file.filename}>
                                     {file.directory ? (
                                         <TaskDirectory
+                                            {...run}
                                             depth={depth + 1}
                                             taskId={taskId || ''}
                                             path={`${path}/${file.filename}`}
@@ -142,6 +146,7 @@ function TaskDirectory({
                                         />
                                     ) : (
                                         <TaskFile
+                                            {...run}
                                             taskId={taskId || ''}
                                             path={`${path}/${file.filename}`}
                                             depth={depth + 1}
@@ -150,6 +155,15 @@ function TaskDirectory({
                                     )}
                                 </Fragment>
                             ))}
+                            {files.hasMore && (
+                                <TableRow>
+                                    <TableCell colSpan={4} sx={TaskFilesTableCell}>
+                                        <Button size="small" disabled={files.loadingMore} onClick={files.loadMore}>
+                                            {files.loadingMore ? 'Loading…' : `Load more in ${file.filename}`}
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </>
                     )}
                 </>

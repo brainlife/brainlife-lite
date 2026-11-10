@@ -43,13 +43,14 @@ export function useAwsBatchLogs(
     const [events, setEvents] = useState<AwsLogEvent[]>([]);
     const [phase, setPhase] = useState<'loading' | 'waiting' | 'live' | 'complete' | 'error'>('loading');
     const [error, setError] = useState('');
+    const [runChanged, setRunChanged] = useState(false);
     const [stream, setStream] = useState('');
     const [truncated, setTruncated] = useState(false);
     const [revision, setRevision] = useState(0);
     const token = useRef<string>();
     const count = useRef(0);
     useEffect(() => {
-        if (!enabled || !taskId) return;
+        if (!enabled || !taskId || runChanged) return;
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout>;
         const controller = new AbortController();
@@ -90,6 +91,7 @@ export function useAwsBatchLogs(
                     if (active) timer = setTimeout(poll, 5000);
                 } else {
                     if (failure.status === 409) {
+                        setRunChanged(true);
                         setEvents([]);
                         setStream('');
                         token.current = undefined;
@@ -107,6 +109,6 @@ export function useAwsBatchLogs(
             controller.abort();
             clearTimeout(timer);
         };
-    }, [taskId, status, enabled, revision, runId]);
-    return { events, phase, error, stream, truncated, refresh: () => setRevision((value) => value + 1) };
+    }, [taskId, status, enabled, revision, runId, runChanged]);
+    return { events, phase, error, stream, truncated, runChanged, refresh: () => setRevision((value) => value + 1) };
 }

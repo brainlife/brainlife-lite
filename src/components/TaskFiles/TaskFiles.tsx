@@ -1,62 +1,90 @@
-import { taskFileQueries } from '@/hooks/taskFileQueries';
-import { Box, IconButton, Skeleton, Table, TableBody, TableContainer, Tooltip, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import {
+    Alert,
+    Box,
+    Button,
+    IconButton,
+    Skeleton,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableRow,
+    Tooltip,
+    Typography,
+} from '@mui/material';
 import { Download } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { Fragment } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 import RefreshIconButton from '../RefreshIconButton';
 import TaskDirectory from './TaskDirectory';
-import TaskFile, { getDownloadURLForFile } from './TaskFile';
+import TaskFile from './TaskFile';
+import { getDownloadURLForFile } from './TaskFile.helpers';
 import { useAuth } from '@/contexts/AuthContext';
+import { TaskFileRunProps, useTaskFileList } from '@/hooks/useTaskFileList';
 
-function TaskFiles({ taskId }: { taskId?: string }) {
-    const { data, isLoading, isRefetching, isError, error, refetch } = useQuery(taskFileQueries.list(taskId, ''));
+function TaskFiles(props: TaskFileRunProps) {
+    return <TaskFilesRun key={`${props.taskId}:${props.awsRunId || ''}`} {...props} />;
+}
+
+function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: TaskFileRunProps) {
+    const [invalid, setInvalid] = useState(false);
+    const invalidateRun = useCallback(() => {
+        setInvalid(true);
+        onRunInvalidated?.();
+    }, [onRunInvalidated]);
+    const run = { taskId, awsRunId, runInvalidated: runInvalidated || invalid, onRunInvalidated: invalidateRun };
+    const files = useTaskFileList({ ...run, path: '' });
     const { enqueueSnackbar } = useSnackbar();
     const { auth } = useAuth();
 
     const handleDownload = () => {
         if (!taskId || !auth.jwt) return;
         const url = getDownloadURLForFile(taskId, undefined, auth.jwt);
-        enqueueSnackbar({
-            message: 'Downloading directory',
-            variant: 'info',
-        });
+        enqueueSnackbar({ message: 'Downloading directory', variant: 'info' });
         document.location = url;
     };
-
     const handleRefresh = (e: React.MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
-        refetch();
+        files.refresh();
     };
-
-    if (isLoading) {
-        return <Skeleton width="100%" height="40px" />;
-    }
-
-    if (isError) {
+    if (files.invalidated)
+        return <Alert severity="warning">These task files changed. Refresh the task to view its current run.</Alert>;
+    if (files.loading) return <Skeleton width="100%" height="40px" />;
+    if (files.error)
         return (
-            <Typography variant="body2" color="error">
-                {error?.message || 'Error'}
-            </Typography>
+            <Alert severity="warning" action={<Button onClick={files.refresh}>Retry</Button>}>
+                {files.error}
+            </Alert>
         );
-    }
 
+    let notice = '';
+    if (awsRunId && files.metadata) {
+        if (files.metadata.provenance === 'legacy') notice = 'Files for this older run cannot be verified.';
+        else if (files.metadata.uploadStatus === 'pending')
+            notice = 'Task files are still being uploaded. Refresh to check again.';
+        else if (['partial', 'failed'].includes(files.metadata.uploadStatus))
+            notice = 'The task file upload did not finish. Saved files cannot be verified yet.';
+        else if (files.metadata.provenance !== 'current' || files.metadata.uploadStatus !== 'complete')
+            notice = 'Task files are not available for this run yet.';
+    }
     return (
         <TableContainer sx={{ maxHeight: '300px', scrollbarColor: 'lightgray white !important' }}>
             <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-                <Tooltip title="download all" placement="top">
-                    <IconButton
-                        sx={{ padding: '4px', margin: '0 2px' }}
-                        size="small"
-                        aria-label="download"
-                        onClick={handleDownload}
-                    >
-                        <Download size={16} />
-                    </IconButton>
-                </Tooltip>
+                {!awsRunId && (
+                    <Tooltip title="download all" placement="top">
+                        <IconButton
+                            sx={{ padding: '4px', margin: '0 2px' }}
+                            size="small"
+                            aria-label="download"
+                            onClick={handleDownload}
+                        >
+                            <Download size={16} />
+                        </IconButton>
+                    </Tooltip>
+                )}
                 <RefreshIconButton
-                    isLoading={isRefetching}
+                    isLoading={files.refreshing}
                     tooltip="refresh"
                     iconSize={16}
                     loaderSize={14}
@@ -65,24 +93,50 @@ function TaskFiles({ taskId }: { taskId?: string }) {
                     sx={{ padding: '4px' }}
                 />
             </Box>
+            {notice && (
+                <Typography variant="caption" color="text.secondary">
+                    {notice}
+                </Typography>
+            )}
             <Table size="small" sx={{ overflow: 'auto' }}>
                 <TableBody>
-                    {(data || []).map((file, index) => {
-                        return (
-                            <Fragment key={index}>
-                                {file.directory ? (
-                                    <TaskDirectory
-                                        taskId={taskId || ''}
-                                        depth={0}
-                                        path={file.filename || ''}
-                                        file={file}
-                                    />
-                                ) : (
-                                    <TaskFile taskId={taskId || ''} path={file.filename || ''} file={file} depth={0} />
-                                )}
-                            </Fragment>
-                        );
-                    })}
+                    {files.files.map((file) => (
+                        <Fragment key={file.filename}>
+                            {file.directory ? (
+                                <TaskDirectory
+                                    {...run}
+                                    taskId={taskId || ''}
+                                    depth={0}
+                                    path={file.filename || ''}
+                                    file={file}
+                                />
+                            ) : (
+                                <TaskFile
+                                    {...run}
+                                    taskId={taskId || ''}
+                                    path={file.filename || ''}
+                                    file={file}
+                                    depth={0}
+                                />
+                            )}
+                        </Fragment>
+                    ))}
+                    {!notice && !files.files.length && (
+                        <TableRow>
+                            <TableCell colSpan={4}>
+                                <Typography variant="caption">No files</Typography>
+                            </TableCell>
+                        </TableRow>
+                    )}
+                    {files.hasMore && (
+                        <TableRow>
+                            <TableCell colSpan={4}>
+                                <Button size="small" disabled={files.loadingMore} onClick={files.loadMore}>
+                                    {files.loadingMore ? 'Loading…' : 'Load more files'}
+                                </Button>
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
             </Table>
         </TableContainer>
