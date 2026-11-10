@@ -12,6 +12,7 @@ export interface AwsLogPage {
     logStreamName?: string;
 }
 export const MAX_LOG_EVENTS = 10000;
+const MAX_EMPTY_LOG_PAGES = 3;
 export const isTaskActive = (status?: ETaskStatus) =>
     !status ||
     ![
@@ -104,6 +105,7 @@ export function useAwsBatchLogs(
         let timer: ReturnType<typeof setTimeout>;
         const controller = new AbortController();
         const active = isTaskActive(status);
+        let emptyPages = 0;
         const poll = async () => {
             try {
                 const requestedToken = token.current;
@@ -122,12 +124,16 @@ export function useAwsBatchLogs(
                     count.current += data.events?.length || 0;
                     if (count.current > MAX_LOG_EVENTS) setTruncated(true);
                 }
+                emptyPages = data.events?.length ? 0 : emptyPages + 1;
+                // CloudWatch can advance its cursor forever without returning events.
+                // Allow intermediate empty pages, but bound completed-job reads.
+                const hasMore = advanced && emptyPages < MAX_EMPTY_LOG_PAGES;
                 token.current = data.nextToken || requestedToken;
                 setStream(data.logStreamName || '');
                 setError('');
                 setCanRetry(false);
-                setPhase(advanced ? 'loading' : active ? 'live' : 'complete');
-                if (advanced || active) timer = setTimeout(poll, advanced ? 100 : 5000);
+                setPhase(hasMore ? 'loading' : active ? 'live' : 'complete');
+                if (hasMore || active) timer = setTimeout(poll, hasMore ? 100 : 5000);
             } catch (err) {
                 if (cancelled) return;
                 const failure = apiError(err);
