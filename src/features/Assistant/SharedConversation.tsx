@@ -1,5 +1,5 @@
 import Skai from '@/assets/skai.svg?react';
-import { assistantQueries } from '@/hooks/assistantQueries';
+import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { Box, CircularProgress, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
