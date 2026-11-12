@@ -40,7 +40,7 @@ const sideTagSx = {
     },
 } as const;
 
-function ResearchPublicationListItem({
+function PublicationListItem({
     publication,
     projectsMap,
     usersMap,
@@ -337,4 +337,4 @@ function SideCell({ label, children }: { label?: string; children: ReactNode }) 
     );
 }
 
-export default ResearchPublicationListItem;
+export default PublicationListItem;
