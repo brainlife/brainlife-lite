@@ -7,9 +7,10 @@ import PublicationListItem from '@/features/Publications/components/PublicationL
 import PublicationsSkeleton from '@/features/Publications/components/PublicationsSkeleton';
 import useSearchPublications from '@/features/Publications/hooks/useSearchPublications';
 import { publicationQueries } from '@/hooks/publicationQueries';
-import { Alert } from '@mui/material';
+import { Alert, Button } from '@mui/material';
+import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import NewPublicationModal from './components/NewPublicationModal';
 
@@ -37,14 +38,18 @@ function MyPublications() {
         appsMap,
     } = useSearchPublications(publicationQueries.byUserId(userId));
 
+    const handleNewPublicationClick = useCallback(() => {
+        if (!auth.payload.sub) {
+            enqueueSnackbar({ variant: 'error', message: 'You must log in to create a publication' });
+            return;
+        }
+        setIsNewPublicationModalOpen(true);
+    }, [auth.payload.sub, enqueueSnackbar]);
+
     useEffect(() => {
         if (searchParams.get('new') !== 'true') return;
 
-        if (!auth.payload.sub) {
-            enqueueSnackbar({ variant: 'error', message: 'You must log in to create a publication' });
-        } else {
-            setIsNewPublicationModalOpen(true);
-        }
+        handleNewPublicationClick();
 
         setSearchParams(
             (prev) => {
@@ -54,7 +59,7 @@ function MyPublications() {
             },
             { replace: true }
         );
-    }, [auth.payload.sub, enqueueSnackbar, searchParams, setSearchParams]);
+    }, [handleNewPublicationClick, searchParams, setSearchParams]);
     const filteredCount = filteredPublications.length;
     const hasNoPublications = !isLoading && totalCount === 0;
 
@@ -63,6 +68,16 @@ function MyPublications() {
             <CatalogLayout
                 title="My Publications"
                 description="Publications you authored, contributed to, or created."
+                action={
+                    <Button
+                        onClick={handleNewPublicationClick}
+                        variant="contained"
+                        size="medium"
+                        startIcon={<Plus size={16} />}
+                    >
+                        Publication
+                    </Button>
+                }
                 error={
                     isError
                         ? 'There was an error loading publications. Please refresh the page or try again later.'

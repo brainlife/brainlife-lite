@@ -152,6 +152,25 @@ describe('MyPublications', () => {
         expect(screen.getByRole('button', { name: 'Create publication' })).toBeDisabled();
     });
 
+    it('opens the create modal from the page header button', async () => {
+        renderMyPublications();
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Publication' }));
+
+        expect(await screen.findByRole('dialog')).toHaveTextContent('Create publication');
+    });
+
+    it('keeps the create button available when the user has no publications', async () => {
+        axiosGetMock.mockImplementation((url: string) =>
+            Promise.resolve(isPublicationRequest(url) ? { data: { count: 0, pubs: [] } } : axiosResponse(url))
+        );
+
+        renderMyPublications();
+
+        expect(await screen.findByText('You do not have any publications yet.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Publication' })).toBeInTheDocument();
+    });
+
     it('makes no publications request when nobody is signed in', async () => {
         authState.sub = undefined;
 
