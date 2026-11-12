@@ -15,7 +15,6 @@ function PublicPublications() {
         filters,
         filterOptions,
         filteredPublications,
-        publications,
         totalCount,
         isLoading,
         isError,
@@ -29,7 +28,7 @@ function PublicPublications() {
     } = useSearchPublications(publicationQueries.list());
 
     const filteredCount = filteredPublications.length;
-    const hasNoPublications = !isLoading && publications.length === 0;
+    const hasNoPublications = !isLoading && totalCount === 0;
 
     return (
         <CatalogLayout
