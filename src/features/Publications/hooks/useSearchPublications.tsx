@@ -8,29 +8,29 @@ import { IApp, IDataType } from '@/models/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {
-    buildResearchAppFilterOptions,
-    buildResearchAuthorFilterOptions,
-    buildResearchDatatypeFilterOptions,
-    buildResearchFilterOptions,
-    extractResearchAppIds,
-    extractResearchAuthorIds,
-    extractResearchDatatypeIds,
-    extractResearchProjectIds,
-    filterResearchPublications,
+    buildPublicationAppFilterOptions,
+    buildPublicationAuthorFilterOptions,
+    buildPublicationDatatypeFilterOptions,
+    buildPublicationFilterOptions,
+    extractPublicationAppIds,
+    extractPublicationAuthorIds,
+    extractPublicationDatatypeIds,
+    extractPublicationProjectIds,
+    filterPublications,
 } from './useSearchPublications.helpers';
 
-export type ResearchPublicationSortBy = 'date' | 'alphabetical';
+export type PublicationSortBy = 'date' | 'alphabetical';
 
-export interface IResearchPublicationFilters {
+export interface IPublicationFilters {
     titleSearch: string;
     authors: IBrainlifeLiteProfile[];
     datatypes: IDataType[];
     apps: IApp[];
     tags: string[];
-    sortBy: ResearchPublicationSortBy;
+    sortBy: PublicationSortBy;
 }
 
-export const EMPTY_RESEARCH_PUBLICATION_FILTERS: IResearchPublicationFilters = {
+export const EMPTY_PUBLICATION_FILTERS: IPublicationFilters = {
     titleSearch: '',
     authors: [],
     datatypes: [],
@@ -42,10 +42,10 @@ export const EMPTY_RESEARCH_PUBLICATION_FILTERS: IResearchPublicationFilters = {
 function useSearchPublications() {
     const { data, isLoading, isError } = useQuery(publicationQueries.list());
     const { data: datatypesMap, isLoading: isLoadingDatatypes } = useQuery(datatypeQueries.datatypeMap());
-    const [filters, setFilters] = useState<IResearchPublicationFilters>(EMPTY_RESEARCH_PUBLICATION_FILTERS);
+    const [filters, setFilters] = useState<IPublicationFilters>(EMPTY_PUBLICATION_FILTERS);
 
     const publications = useMemo(() => data?.pubs ?? [], [data?.pubs]);
-    const authorIds = useMemo(() => extractResearchAuthorIds(publications), [publications]);
+    const authorIds = useMemo(() => extractPublicationAuthorIds(publications), [publications]);
     const { data: authorProfilesData, isLoading: isLoadingAuthors } = useQuery(userQueries.byIds.ids(authorIds, false));
     const usersMap = useMemo(
         () =>
@@ -57,18 +57,18 @@ function useSearchPublications() {
         [authorProfilesData?.profiles]
     );
     const authorFilterOptions = useMemo(
-        () => buildResearchAuthorFilterOptions(authorIds, authorProfilesData?.profiles ?? []),
+        () => buildPublicationAuthorFilterOptions(authorIds, authorProfilesData?.profiles ?? []),
         [authorIds, authorProfilesData?.profiles]
     );
-    const datatypeIds = useMemo(() => extractResearchDatatypeIds(publications), [publications]);
+    const datatypeIds = useMemo(() => extractPublicationDatatypeIds(publications), [publications]);
     const datatypeFilterOptions = useMemo(
-        () => buildResearchDatatypeFilterOptions(datatypeIds, datatypesMap),
+        () => buildPublicationDatatypeFilterOptions(datatypeIds, datatypesMap),
         [datatypeIds, datatypesMap]
     );
-    const appIds = useMemo(() => extractResearchAppIds(publications), [publications]);
+    const appIds = useMemo(() => extractPublicationAppIds(publications), [publications]);
     const { data: appsData, isLoading: isLoadingApps } = useQuery(appQueries.byIds.ids(appIds, false));
     const appFilterOptions = useMemo(
-        () => buildResearchAppFilterOptions(appIds, appsData?.apps ?? []),
+        () => buildPublicationAppFilterOptions(appIds, appsData?.apps ?? []),
         [appIds, appsData?.apps]
     );
     const appsMap = useMemo(
@@ -76,26 +76,23 @@ function useSearchPublications() {
         [appsData?.apps]
     );
 
-    const projectIds = useMemo(() => extractResearchProjectIds(publications), [publications]);
+    const projectIds = useMemo(() => extractPublicationProjectIds(publications), [publications]);
     const { data: projects = [], isLoading: isLoadingProjects } = useQuery(projectQueries.byIds.ids(projectIds));
     const projectsMap = useMemo(
         () => new Map(projects.filter((project) => project._id).map((project) => [project._id!, project])),
         [projects]
     );
     const filterOptions = useMemo(
-        () => buildResearchFilterOptions(publications, authorFilterOptions, datatypeFilterOptions, appFilterOptions),
+        () => buildPublicationFilterOptions(publications, authorFilterOptions, datatypeFilterOptions, appFilterOptions),
         [publications, authorFilterOptions, datatypeFilterOptions, appFilterOptions]
     );
-    const filteredPublications = useMemo(
-        () => filterResearchPublications(publications, filters),
-        [publications, filters]
-    );
+    const filteredPublications = useMemo(() => filterPublications(publications, filters), [publications, filters]);
     const totalCount = useMemo(() => publications.filter((publication) => !publication.removed).length, [publications]);
 
     return {
         filters,
         setFilters,
-        clearFilters: () => setFilters(EMPTY_RESEARCH_PUBLICATION_FILTERS),
+        clearFilters: () => setFilters(EMPTY_PUBLICATION_FILTERS),
         filterOptions,
         filteredPublications,
         publications,

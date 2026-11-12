@@ -2,12 +2,12 @@ import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
 import { useAuth } from '@/contexts/AuthContext';
-import ResearchPublicationListItem from '@/features/Publications/components/ResearchPublicationListItem';
-import ResearchPublicationsSkeleton from '@/features/Publications/components/ResearchPublicationsSkeleton';
+import PublicationListItem from '@/features/Publications/components/PublicationListItem';
+import PublicationsSkeleton from '@/features/Publications/components/PublicationsSkeleton';
 import {
-    extractResearchAppIds,
-    extractResearchAuthorIds,
-    extractResearchProjectIds,
+    extractPublicationAppIds,
+    extractPublicationAuthorIds,
+    extractPublicationProjectIds,
 } from '@/features/Publications/hooks/useSearchPublications.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { projectQueries } from '@/hooks/projectQueries';
@@ -46,7 +46,7 @@ function MyPublications() {
         );
     }, [auth.payload.sub, enqueueSnackbar, searchParams, setSearchParams]);
     const publications = useMemo(() => (data?.pubs ?? []).filter((publication) => !publication.removed), [data?.pubs]);
-    const authorIds = useMemo(() => extractResearchAuthorIds(publications), [publications]);
+    const authorIds = useMemo(() => extractPublicationAuthorIds(publications), [publications]);
     const { data: authorProfilesData, isLoading: isLoadingAuthors } = useQuery(userQueries.byIds.ids(authorIds, false));
     const usersMap = useMemo(
         () =>
@@ -57,13 +57,13 @@ function MyPublications() {
             ),
         [authorProfilesData?.profiles]
     );
-    const appIds = useMemo(() => extractResearchAppIds(publications), [publications]);
+    const appIds = useMemo(() => extractPublicationAppIds(publications), [publications]);
     const { data: appsData } = useQuery(appQueries.byIds.ids(appIds, false));
     const appsMap = useMemo(
         () => new Map((appsData?.apps ?? []).filter((app) => app._id).map((app) => [app._id!, app])),
         [appsData?.apps]
     );
-    const projectIds = useMemo(() => extractResearchProjectIds(publications), [publications]);
+    const projectIds = useMemo(() => extractPublicationProjectIds(publications), [publications]);
     const { data: projects = [] } = useQuery(projectQueries.byIds.ids(projectIds));
     const projectsMap = useMemo(
         () => new Map(projects.filter((project) => project._id).map((project) => [project._id!, project])),
@@ -85,11 +85,11 @@ function MyPublications() {
                 empty={!isError && hasNoPublications ? 'You do not have any publications yet.' : undefined}
                 countLabel={formatResultCount(publicationCount, publicationCount, 'publication')}
             >
-                {isLoading && <ResearchPublicationsSkeleton />}
+                {isLoading && <PublicationsSkeleton />}
                 {!isLoading && publicationCount > 0 && (
                     <PageSectionList>
                         {publications.map((publication) => (
-                            <ResearchPublicationListItem
+                            <PublicationListItem
                                 key={publication._id}
                                 publication={publication}
                                 projectsMap={projectsMap}

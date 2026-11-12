@@ -2,9 +2,9 @@ import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
 import { Alert } from '@mui/material';
-import ResearchPublicationFilters from './components/ResearchPublicationFilters';
-import ResearchPublicationListItem from './components/ResearchPublicationListItem';
-import ResearchPublicationsSkeleton from './components/ResearchPublicationsSkeleton';
+import PublicationFilters from './components/PublicationFilters';
+import PublicationListItem from './components/PublicationListItem';
+import PublicationsSkeleton from './components/PublicationsSkeleton';
 import useSearchPublications from './hooks/useSearchPublications';
 
 function PublicPublications() {
@@ -41,7 +41,7 @@ function PublicPublications() {
             }
             empty={!isError && hasNoPublications ? 'No publications are available yet.' : undefined}
             filters={
-                <ResearchPublicationFilters
+                <PublicationFilters
                     filters={filters}
                     filterOptions={filterOptions}
                     authorIds={authorIds}
@@ -54,14 +54,14 @@ function PublicPublications() {
             }
             countLabel={formatResultCount(filteredCount, totalCount, 'publication')}
         >
-            {isLoading && <ResearchPublicationsSkeleton />}
+            {isLoading && <PublicationsSkeleton />}
             {!isLoading && filteredCount === 0 && (
                 <Alert severity="info">No publications match your search. Try adjusting your filters.</Alert>
             )}
             {!isLoading && filteredCount > 0 && (
                 <PageSectionList>
                     {filteredPublications.map((publication) => (
-                        <ResearchPublicationListItem
+                        <PublicationListItem
                             key={publication._id}
                             publication={publication}
                             projectsMap={projectsMap}
