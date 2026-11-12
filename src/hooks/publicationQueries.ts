@@ -7,7 +7,7 @@ export interface IPublicationsResponse {
     pubs: IPublication[];
 }
 
-export type PublicationsQuery<TQueryKey extends QueryKey = QueryKey> = UseQueryOptions<
+export type PublicationsQuery<TQueryKey extends QueryKey> = UseQueryOptions<
     IPublicationsResponse,
     Error,
     IPublicationsResponse,
