@@ -10,11 +10,13 @@ import MyPublications from './MyPublications';
 
 const axiosGetMock = vi.hoisted(() => vi.fn());
 
+const authState = vi.hoisted(() => ({ sub: 101 as number | undefined }));
+
 vi.mock('@/contexts/AuthContext', () => ({
     useAuth: () => ({
         auth: {
             jwt: 'token',
-            payload: { sub: 101 },
+            payload: { sub: authState.sub },
         },
     }),
 }));
@@ -106,6 +108,8 @@ function renderMyPublications(initialEntry = '/publications?scope=mine') {
 }
 
 beforeEach(() => {
+    authState.sub = 101;
+    axiosGetMock.mockClear();
     axiosGetMock.mockImplementation((url: string) => Promise.resolve(axiosResponse(url)));
 });
 
@@ -146,6 +150,15 @@ describe('MyPublications', () => {
         expect(screen.getByRole('combobox', { name: 'Authors' })).toBeInTheDocument();
         expect(screen.getByRole('combobox', { name: 'Linked project' })).toBeRequired();
         expect(screen.getByRole('button', { name: 'Create publication' })).toBeDisabled();
+    });
+
+    it('makes no publications request when nobody is signed in', async () => {
+        authState.sub = undefined;
+
+        renderMyPublications();
+
+        expect(await screen.findByText('You do not have any publications yet.')).toBeInTheDocument();
+        expect(axiosGetMock.mock.calls.filter(([url]) => isPublicationRequest(String(url)))).toHaveLength(0);
     });
 
     it('shows an error when publications fail to load', async () => {
