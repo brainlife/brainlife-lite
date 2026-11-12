@@ -2,20 +2,14 @@ import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
 import { useAuth } from '@/contexts/AuthContext';
+import PublicationFilters from '@/features/Publications/components/PublicationFilters';
 import PublicationListItem from '@/features/Publications/components/PublicationListItem';
 import PublicationsSkeleton from '@/features/Publications/components/PublicationsSkeleton';
-import {
-    extractPublicationAppIds,
-    extractPublicationAuthorIds,
-    extractPublicationProjectIds,
-} from '@/features/Publications/hooks/useSearchPublications.helpers';
-import { appQueries } from '@/hooks/appQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import useSearchPublications from '@/features/Publications/hooks/useSearchPublications';
 import { publicationQueries } from '@/hooks/publicationQueries';
-import { userQueries } from '@/hooks/userQueries';
-import { useQuery } from '@tanstack/react-query';
+import { Alert } from '@mui/material';
 import { useSnackbar } from 'notistack';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import NewPublicationModal from './components/NewPublicationModal';
 
@@ -25,7 +19,23 @@ function MyPublications() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [isNewPublicationModalOpen, setIsNewPublicationModalOpen] = useState(false);
     const userId = auth.payload.sub?.toString();
-    const { data, isLoading, isError } = useQuery(publicationQueries.byUserId(userId));
+    const {
+        setFilters,
+        clearFilters,
+        filters,
+        filterOptions,
+        filteredPublications,
+        totalCount,
+        isLoading,
+        isError,
+        isLoadingAuthors,
+        isLoadingDatatypes,
+        isLoadingApps,
+        authorIds,
+        projectsMap,
+        usersMap,
+        appsMap,
+    } = useSearchPublications(publicationQueries.byUserId(userId));
 
     useEffect(() => {
         if (searchParams.get('new') !== 'true') return;
@@ -45,32 +55,8 @@ function MyPublications() {
             { replace: true }
         );
     }, [auth.payload.sub, enqueueSnackbar, searchParams, setSearchParams]);
-    const publications = useMemo(() => (data?.pubs ?? []).filter((publication) => !publication.removed), [data?.pubs]);
-    const authorIds = useMemo(() => extractPublicationAuthorIds(publications), [publications]);
-    const { data: authorProfilesData, isLoading: isLoadingAuthors } = useQuery(userQueries.byIds.ids(authorIds, false));
-    const usersMap = useMemo(
-        () =>
-            new Map(
-                (authorProfilesData?.profiles ?? [])
-                    .filter((profile) => profile.sub != null)
-                    .map((profile) => [profile.sub!.toString(), profile])
-            ),
-        [authorProfilesData?.profiles]
-    );
-    const appIds = useMemo(() => extractPublicationAppIds(publications), [publications]);
-    const { data: appsData } = useQuery(appQueries.byIds.ids(appIds, false));
-    const appsMap = useMemo(
-        () => new Map((appsData?.apps ?? []).filter((app) => app._id).map((app) => [app._id!, app])),
-        [appsData?.apps]
-    );
-    const projectIds = useMemo(() => extractPublicationProjectIds(publications), [publications]);
-    const { data: projects = [] } = useQuery(projectQueries.byIds.ids(projectIds));
-    const projectsMap = useMemo(
-        () => new Map(projects.filter((project) => project._id).map((project) => [project._id!, project])),
-        [projects]
-    );
-    const publicationCount = publications.length;
-    const hasNoPublications = !isLoading && publicationCount === 0;
+    const filteredCount = filteredPublications.length;
+    const hasNoPublications = !isLoading && totalCount === 0;
 
     return (
         <>
@@ -83,12 +69,27 @@ function MyPublications() {
                         : undefined
                 }
                 empty={!isError && hasNoPublications ? 'You do not have any publications yet.' : undefined}
-                countLabel={formatResultCount(publicationCount, publicationCount, 'publication')}
+                filters={
+                    <PublicationFilters
+                        filters={filters}
+                        filterOptions={filterOptions}
+                        authorIds={authorIds}
+                        isLoadingAuthors={isLoadingAuthors}
+                        isLoadingDatatypes={isLoadingDatatypes}
+                        isLoadingApps={isLoadingApps}
+                        onFiltersChange={setFilters}
+                        onClearFilters={clearFilters}
+                    />
+                }
+                countLabel={formatResultCount(filteredCount, totalCount, 'publication')}
             >
                 {isLoading && <PublicationsSkeleton />}
-                {!isLoading && publicationCount > 0 && (
+                {!isLoading && filteredCount === 0 && (
+                    <Alert severity="info">No publications match your search. Try adjusting your filters.</Alert>
+                )}
+                {!isLoading && filteredCount > 0 && (
                     <PageSectionList>
-                        {publications.map((publication) => (
+                        {filteredPublications.map((publication) => (
                             <PublicationListItem
                                 key={publication._id}
                                 publication={publication}
