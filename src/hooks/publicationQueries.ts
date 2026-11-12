@@ -1,6 +1,18 @@
 import axiosInstance from '@/axios.config';
 import { IPublication, IPublicationDetail } from '@models/Publication.model';
-import { queryOptions } from '@tanstack/react-query';
+import { QueryKey, UseQueryOptions, queryOptions } from '@tanstack/react-query';
+
+export interface IPublicationsResponse {
+    count: number;
+    pubs: IPublication[];
+}
+
+export type PublicationsQuery<TQueryKey extends QueryKey = QueryKey> = UseQueryOptions<
+    IPublicationsResponse,
+    Error,
+    IPublicationsResponse,
+    TQueryKey
+>;
 
 export const publicationQueries = {
     all: () => ['publications'] as const,

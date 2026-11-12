@@ -2,12 +2,12 @@ import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { appQueries } from '@/hooks/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { PublicationsQuery, publicationQueries } from '@/hooks/publicationQueries';
 import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import { IPublication } from '@models/Publication.model';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, QueryKey } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import useSearchPublications, { EMPTY_PUBLICATION_FILTERS } from './useSearchPublications';
@@ -124,7 +124,7 @@ function buildPublicationFixture() {
     return { publications, authorProfiles, apps, projects };
 }
 
-function seedPublicationQueries(queryClient: QueryClient) {
+function seedPublicationQueries(queryClient: QueryClient, userId?: string) {
     const { publications, authorProfiles, apps, projects } = buildPublicationFixture();
     const authorIds = extractPublicationAuthorIds(publications);
     const appIds = extractPublicationAppIds(publications);
@@ -134,6 +134,13 @@ function seedPublicationQueries(queryClient: QueryClient) {
         count: publications.length,
         pubs: publications,
     });
+    if (userId) {
+        const ownPublications = publications.filter((publication) => publication.authors?.includes(userId));
+        queryClient.setQueryData(publicationQueries.byUserId(userId).queryKey, {
+            count: ownPublications.length,
+            pubs: ownPublications,
+        });
+    }
     queryClient.setQueryData(datatypeQueries.datatypeMap().queryKey, datatypesMap);
 
     if (authorIds.length > 0) {
@@ -163,7 +170,10 @@ function createPublicationHookWrapper(queryClient: QueryClient) {
     };
 }
 
-function renderPublicationHook() {
+function renderHookWithQuery<TQueryKey extends QueryKey>(
+    publicationsQuery: PublicationsQuery<TQueryKey>,
+    userId?: string
+) {
     const queryClient = new QueryClient({
         defaultOptions: {
             queries: {
@@ -173,13 +183,21 @@ function renderPublicationHook() {
             },
         },
     });
-    const fixture = seedPublicationQueries(queryClient);
+    const fixture = seedPublicationQueries(queryClient, userId);
 
-    const hook = renderHook(() => useSearchPublications(), {
+    const hook = renderHook(() => useSearchPublications(publicationsQuery), {
         wrapper: createPublicationHookWrapper(queryClient),
     });
 
     return { hook, fixture, queryClient };
+}
+
+function renderPublicationHook() {
+    return renderHookWithQuery(publicationQueries.list());
+}
+
+function renderUserPublicationHook(userId: string) {
+    return renderHookWithQuery(publicationQueries.byUserId(userId), userId);
 }
 
 async function waitForReadyHook(hook: ReturnType<typeof renderPublicationHook>['hook']) {
@@ -235,6 +253,21 @@ describe('useSearchPublications', () => {
         expect(hook.result.current.usersMap.get('101')).toMatchObject({ fullname: 'Ada Author' });
         expect(hook.result.current.appsMap.get('app-2')?.name).toBe('Beta App');
         expect(hook.result.current.projectsMap.get('project-2')?.name).toBe('Project Two');
+    });
+
+    describe('with a user-scoped publications query', () => {
+        it('uses only the publications from the query it is given', async () => {
+            const { hook } = renderUserPublicationHook('101');
+
+            await waitFor(() => {
+                expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual([
+                    'pub-1',
+                ]);
+            });
+
+            expect(hook.result.current.totalCount).toBe(1);
+            expect(hook.result.current.filterOptions.tags).toEqual(['fmri', 'neuro']);
+        });
     });
 
     describe('filtering', () => {
@@ -352,7 +385,7 @@ describe('useSearchPublications', () => {
             },
         });
 
-        const hook = renderHook(() => useSearchPublications(), {
+        const hook = renderHook(() => useSearchPublications(publicationQueries.list()), {
             wrapper: createPublicationHookWrapper(queryClient),
         });
 

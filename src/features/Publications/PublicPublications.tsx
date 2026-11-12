@@ -1,6 +1,7 @@
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
+import { publicationQueries } from '@/hooks/publicationQueries';
 import { Alert } from '@mui/material';
 import PublicationFilters from './components/PublicationFilters';
 import PublicationListItem from './components/PublicationListItem';
@@ -25,7 +26,7 @@ function PublicPublications() {
         projectsMap,
         usersMap,
         appsMap,
-    } = useSearchPublications();
+    } = useSearchPublications(publicationQueries.list());
 
     const filteredCount = filteredPublications.length;
     const hasNoPublications = !isLoading && publications.length === 0;

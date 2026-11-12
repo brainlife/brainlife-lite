@@ -1,11 +1,11 @@
 import { appQueries } from '@/hooks/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { PublicationsQuery } from '@/hooks/publicationQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
-import { useQuery } from '@tanstack/react-query';
+import { QueryKey, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {
     buildPublicationAppFilterOptions,
@@ -39,8 +39,8 @@ export const EMPTY_PUBLICATION_FILTERS: IPublicationFilters = {
     sortBy: 'date',
 };
 
-function useSearchPublications() {
-    const { data, isLoading, isError } = useQuery(publicationQueries.list());
+function useSearchPublications<TQueryKey extends QueryKey>(publicationsQuery: PublicationsQuery<TQueryKey>) {
+    const { data, isLoading, isError } = useQuery(publicationsQuery);
     const { data: datatypesMap, isLoading: isLoadingDatatypes } = useQuery(datatypeQueries.datatypeMap());
     const [filters, setFilters] = useState<IPublicationFilters>(EMPTY_PUBLICATION_FILTERS);
 
