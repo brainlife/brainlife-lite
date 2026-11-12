@@ -82,18 +82,22 @@ export const SidePanelProvider = ({ children, open, size }: PropsWithChildren<{ 
             >
                 <Box
                     sx={{
-                        ':hover': { cursor: 'col-resize', bgcolor: '#d4d4d4ff', transition: '100ms ease-in-out' },
+                        ':hover': {
+                            cursor: 'col-resize',
+                            bgcolor: 'surfaceMutedHover',
+                            transition: '100ms ease-in-out',
+                        },
                         transition: '100ms ease-in-out',
                         height: '100%',
                         width: '12px',
-                        bgcolor: '#f1f1f1',
+                        bgcolor: 'surfaceMuted',
                         display: 'flex',
                         alignItems: 'center',
                     }}
                     onMouseDown={onStartResizing}
                 >
-                    <Icon sx={{ position: 'relative', left: '-6px' }}>
-                        <GripVertical color="grey" />
+                    <Icon sx={{ position: 'relative', left: '-6px', color: 'text.secondary' }}>
+                        <GripVertical />
                     </Icon>
                 </Box>
                 {children}
