@@ -44,7 +44,7 @@ function useSearchPublications<TQueryKey extends QueryKey>(publicationsQuery: Pu
     const { data: datatypesMap, isLoading: isLoadingDatatypes } = useQuery(datatypeQueries.datatypeMap());
     const [filters, setFilters] = useState<IPublicationFilters>(EMPTY_PUBLICATION_FILTERS);
 
-    const publications = useMemo(() => data?.pubs ?? [], [data?.pubs]);
+    const publications = useMemo(() => (data?.pubs ?? []).filter((publication) => !publication.removed), [data?.pubs]);
     const authorIds = useMemo(() => extractPublicationAuthorIds(publications), [publications]);
     const { data: authorProfilesData, isLoading: isLoadingAuthors } = useQuery(userQueries.byIds.ids(authorIds, false));
     const usersMap = useMemo(
@@ -87,7 +87,7 @@ function useSearchPublications<TQueryKey extends QueryKey>(publicationsQuery: Pu
         [publications, authorFilterOptions, datatypeFilterOptions, appFilterOptions]
     );
     const filteredPublications = useMemo(() => filterPublications(publications, filters), [publications, filters]);
-    const totalCount = useMemo(() => publications.filter((publication) => !publication.removed).length, [publications]);
+    const totalCount = publications.length;
 
     return {
         filters,

@@ -102,6 +102,8 @@ function buildPublicationFixture() {
             _id: 'pub-removed',
             name: 'Removed Study',
             removed: true,
+            authors: ['101', '103'],
+            tags: ['removed-only-tag'],
             create_date: '2025-01-01',
         }),
     ];
@@ -126,9 +128,6 @@ function buildPublicationFixture() {
 
 function seedPublicationQueries(queryClient: QueryClient, userId?: string) {
     const { publications, authorProfiles, apps, projects } = buildPublicationFixture();
-    const authorIds = extractPublicationAuthorIds(publications);
-    const appIds = extractPublicationAppIds(publications);
-    const projectIds = extractPublicationProjectIds(publications);
 
     queryClient.setQueryData(publicationQueries.list().queryKey, {
         count: publications.length,
@@ -143,23 +142,30 @@ function seedPublicationQueries(queryClient: QueryClient, userId?: string) {
     }
     queryClient.setQueryData(datatypeQueries.datatypeMap().queryKey, datatypesMap);
 
-    if (authorIds.length > 0) {
-        queryClient.setQueryData(userQueries.byIds.ids(authorIds, false).queryKey, {
-            count: authorProfiles.length,
-            profiles: authorProfiles,
-        });
-    }
+    const visiblePublications = publications.filter((publication) => !publication.removed);
+    [publications, visiblePublications].forEach((publicationSet) => {
+        const authorIds = extractPublicationAuthorIds(publicationSet);
+        const appIds = extractPublicationAppIds(publicationSet);
+        const projectIds = extractPublicationProjectIds(publicationSet);
 
-    if (appIds.length > 0) {
-        queryClient.setQueryData(appQueries.byIds.ids(appIds, false).queryKey, {
-            count: apps.length,
-            apps,
-        });
-    }
+        if (authorIds.length > 0) {
+            queryClient.setQueryData(userQueries.byIds.ids(authorIds, false).queryKey, {
+                count: authorProfiles.length,
+                profiles: authorProfiles,
+            });
+        }
 
-    if (projectIds.length > 0) {
-        queryClient.setQueryData(projectQueries.byIds.ids(projectIds).queryKey, projects);
-    }
+        if (appIds.length > 0) {
+            queryClient.setQueryData(appQueries.byIds.ids(appIds, false).queryKey, {
+                count: apps.length,
+                apps,
+            });
+        }
+
+        if (projectIds.length > 0) {
+            queryClient.setQueryData(projectQueries.byIds.ids(projectIds).queryKey, projects);
+        }
+    });
 
     return { publications, authorProfiles, apps, projects };
 }
@@ -223,11 +229,13 @@ describe('useSearchPublications', () => {
         const { hook, fixture } = renderPublicationHook();
 
         await waitFor(() => {
-            expect(hook.result.current.publications).toHaveLength(3);
+            expect(hook.result.current.publications).toHaveLength(2);
         });
 
         expect(hook.result.current.filters).toEqual(EMPTY_PUBLICATION_FILTERS);
-        expect(hook.result.current.publications).toEqual(fixture.publications);
+        expect(hook.result.current.publications).toEqual(
+            fixture.publications.filter((publication) => !publication.removed)
+        );
         expect(hook.result.current.totalCount).toBe(2);
         expect(hook.result.current.isLoading).toBe(false);
         expect(hook.result.current.isError).toBe(false);
@@ -253,6 +261,18 @@ describe('useSearchPublications', () => {
         expect(hook.result.current.usersMap.get('101')).toMatchObject({ fullname: 'Ada Author' });
         expect(hook.result.current.appsMap.get('app-2')?.name).toBe('Beta App');
         expect(hook.result.current.projectsMap.get('project-2')?.name).toBe('Project Two');
+    });
+
+    it('does not offer filter options from removed publications', async () => {
+        const { hook } = renderPublicationHook();
+
+        await waitFor(() => {
+            expect(hook.result.current.filterOptions.authors.length).toBeGreaterThan(0);
+        });
+
+        expect(hook.result.current.filterOptions.tags).not.toContain('removed-only-tag');
+        expect(hook.result.current.filterOptions.authors.map((author) => author.sub).sort()).toEqual([101, 102]);
+        expect(hook.result.current.authorIds.slice().sort()).toEqual(['101', '102']);
     });
 
     describe('with a user-scoped publications query', () => {
@@ -400,6 +420,6 @@ describe('useSearchPublications', () => {
             expect(hook.result.current.isLoading).toBe(false);
         });
 
-        expect(hook.result.current.publications).toHaveLength(3);
+        expect(hook.result.current.publications).toHaveLength(2);
     });
 });
