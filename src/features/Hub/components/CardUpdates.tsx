@@ -36,7 +36,8 @@ function LatestUpdates() {
         });
     };
 
-    const hasNoRecentUpdates = data && periods.every(({ key }) => !data[key] || data[key].length === 0);
+    // data stays null when the user has no projects/instances, because the dependent queries never run
+    const hasNoRecentUpdates = !data || periods.every(({ key }) => !data[key] || data[key].length === 0);
 
     return (
         <Box
@@ -59,10 +60,10 @@ function LatestUpdates() {
                 </Alert>
             )}
 
-            {!isLoading && !isError && data && (
+            {!isLoading && !isError && (
                 <>
                     {periods.map(({ key, label }) => {
-                        const updates = data[key];
+                        const updates = data?.[key];
                         if (!updates || updates.length === 0) return null;
 
                         const isExpanded = expandedPeriods.has(key);
