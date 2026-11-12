@@ -20,7 +20,7 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.all()],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                const res = await axiosInstance.get<IPublicationsResponse>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`
                 );
                 return res.data;
@@ -30,7 +30,7 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.all(), 'byUserId', userId],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                const res = await axiosInstance.get<IPublicationsResponse>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
                     {
                         params: {
@@ -50,7 +50,7 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.all(), projectId],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                const res = await axiosInstance.get<IPublicationsResponse>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
                     {
                         params: {
@@ -117,7 +117,7 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.all(), 'notebooks'],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                const res = await axiosInstance.get<IPublicationsResponse>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
                     {
                         params: {
