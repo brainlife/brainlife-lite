@@ -47,14 +47,13 @@ export interface ISidenavItem extends ISidenavNavLink {
 }
 
 export interface ISidenavSection {
-    title: string;
+    title?: string;
     requiresAuth?: boolean;
     items: ISidenavItem[];
 }
 
 export const SIDENAV_SECTIONS: ISidenavSection[] = [
     {
-        title: 'Me',
         requiresAuth: true,
         items: [
             {

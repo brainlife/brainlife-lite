@@ -67,26 +67,29 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     return (
         <Box sx={{ pb: 1 }}>
             {sidenavSections.map((section, sectionIndex) => (
-                <Box key={section.title} sx={{ mb: sectionIndex < sidenavSections.length - 1 ? 0.5 : 0 }}>
-                    {sidenavExpanded ? (
-                        <Typography
-                            variant="caption"
-                            sx={{
-                                display: 'block',
-                                px: 0.5,
-                                pt: sectionIndex === 0 ? 0.5 : 1.25,
-                                pb: 0.5,
-                                ml: 1,
-                                letterSpacing: '0.06em',
-                                textTransform: 'uppercase',
-                                fontSize: '10px',
-                            }}
-                        >
-                            {section.title}
-                        </Typography>
-                    ) : (
-                        sectionIndex > 0 && <Divider sx={{ bgcolor: 'grey.800', width: 28, mx: 'auto', my: 0.75 }} />
-                    )}
+                <Box
+                    key={section.title ?? sectionIndex}
+                    sx={{ mb: sectionIndex < sidenavSections.length - 1 ? 0.5 : 0 }}
+                >
+                    {sidenavExpanded
+                        ? section.title && (
+                              <Typography
+                                  variant="caption"
+                                  sx={{
+                                      display: 'block',
+                                      px: 0.5,
+                                      pt: sectionIndex === 0 ? 0.5 : 1.25,
+                                      pb: 0.5,
+                                      ml: 1,
+                                      letterSpacing: '0.06em',
+                                      textTransform: 'uppercase',
+                                      fontSize: '10px',
+                                  }}
+                              >
+                                  {section.title}
+                              </Typography>
+                          )
+                        : sectionIndex > 0 && <Divider sx={{ bgcolor: 'grey.800', width: 28, mx: 'auto', my: 0.75 }} />}
 
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
                         {section.items.map((item) => (
