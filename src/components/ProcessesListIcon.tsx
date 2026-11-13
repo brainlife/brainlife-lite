@@ -9,9 +9,9 @@ const ProcessesListIcon = createLucideIcon('processes-list', [
     ['path', { d: 'M3 12h.01', key: 'dot-middle' }],
     ['path', { d: 'M3 18h.01', key: 'dot-bottom' }],
     ['path', { d: 'M8 6h13', key: 'line-top' }],
-    ['path', { d: 'M8 12h4', key: 'line-middle' }],
-    ['path', { d: 'M8 18h2', key: 'line-bottom' }],
-    ['path', { d: 'M15 13.5v8l6.5-4z', fill: 'currentColor', key: 'play' }],
+    ['path', { d: 'M8 12h6', key: 'line-middle' }],
+    ['path', { d: 'M8 18h4', key: 'line-bottom' }],
+    ['path', { d: 'M16 13.5v8l6.5-4z', fill: 'currentColor', key: 'play' }],
 ]);
 
 export default ProcessesListIcon;
