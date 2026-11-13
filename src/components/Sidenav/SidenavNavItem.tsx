@@ -37,7 +37,6 @@ function SidenavNavItem({
                 name={item.name}
                 icon={item.icon}
                 path={item.path}
-                action={sidenavExpanded ? item.action : undefined}
                 selected={isSelected(item, pathname, searchParams, navContext)}
                 disabled={item.disabled}
                 {...item.buttonProps}

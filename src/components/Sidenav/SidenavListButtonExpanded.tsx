@@ -1,5 +1,5 @@
 import { Box, Button, ButtonOwnProps, IconButton, Typography } from '@mui/material';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
 import { ISidenavNavLink } from './Sidenav.types';
@@ -54,8 +54,7 @@ type SidenavListButtonExpandedProps = ButtonOwnProps & {
     childrenOpen?: boolean;
     onToggleChildren?: () => void;
     onClick?: MouseEventHandler<HTMLButtonElement | HTMLLinkElement>;
-    action?: ISidenavNavLink['action'];
-} & Omit<ISidenavNavLink, 'matchPath' | 'buttonProps' | 'requiresAuth' | 'action'>;
+} & Omit<ISidenavNavLink, 'matchPath' | 'buttonProps' | 'requiresAuth'>;
 
 function SidenavListButtonExpanded({
     selected,
@@ -68,7 +67,6 @@ function SidenavListButtonExpanded({
     name,
     path,
     onClick,
-    action,
     ...props
 }: SidenavListButtonExpandedProps) {
     const isExpandable = hasChildren && !!onToggleChildren;
@@ -164,26 +162,17 @@ function SidenavListButtonExpanded({
         );
     }
 
-    const hasAction = !!action && mainIsNavLink;
-
     const buttonSx = {
         ...navButtonSx,
         ...(isDisabled ? disabledNavSx : interactiveSx),
         px: isChild ? 1.25 : 1.5,
         pl: isChild ? (icon ? 3.5 : 7.5) : 1.5,
         mx: 0,
-        width: hasAction ? undefined : '100%',
-        flex: hasAction ? 1 : undefined,
+        width: '100%',
         minWidth: 0,
         display: 'flex',
         alignItems: 'center',
-        ...(hasAction && { borderRadius: '4px 0 0 4px' }),
         ...props.sx,
-    };
-
-    const actionButtonSx = {
-        ...expandableChevronButtonSx,
-        ...(disabled ? disabledNavSx : interactiveSx),
     };
 
     const navLink = (
@@ -212,17 +201,6 @@ function SidenavListButtonExpanded({
             <Button {...props} variant="text" aria-disabled sx={buttonSx}>
                 {mainLabel}
             </Button>
-        );
-    }
-
-    if (hasAction) {
-        return (
-            <Box sx={{ display: 'flex', width: '100%', minWidth: 0, alignItems: 'stretch' }}>
-                {navLink}
-                <IconButton component={Link} to={action.path} aria-label={action.ariaLabel} sx={actionButtonSx}>
-                    <Plus size={14} />
-                </IconButton>
-            </Box>
         );
     }
 
