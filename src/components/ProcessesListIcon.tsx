@@ -1,18 +1,17 @@
-import { Box } from '@mui/material';
-import { List, Play } from 'lucide-react';
+import { createLucideIcon } from 'lucide-react';
 
-/** A list icon with a small play badge, used where the UI links to a list of processes. */
-function ProcessesListIcon({ size = 14 }: { size?: number }) {
-    return (
-        <Box component="span" sx={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
-            <List size={size} />
-            <Play
-                size={Math.round(size * 0.55)}
-                fill="currentColor"
-                style={{ position: 'absolute', right: -Math.round(size * 0.2), bottom: -Math.round(size * 0.2) }}
-            />
-        </Box>
-    );
-}
+/**
+ * A list icon with a small play badge at the bottom right, used where the UI links to a list of processes.
+ * Built with createLucideIcon so it takes the same props and sizing as the native lucide icons.
+ */
+const ProcessesListIcon = createLucideIcon('processes-list', [
+    ['path', { d: 'M3 6h.01', key: 'dot-top' }],
+    ['path', { d: 'M3 12h.01', key: 'dot-middle' }],
+    ['path', { d: 'M3 18h.01', key: 'dot-bottom' }],
+    ['path', { d: 'M8 6h13', key: 'line-top' }],
+    ['path', { d: 'M8 12h4', key: 'line-middle' }],
+    ['path', { d: 'M8 18h2', key: 'line-bottom' }],
+    ['path', { d: 'M15 13.5v8l6.5-4z', fill: 'currentColor', key: 'play' }],
+]);
 
 export default ProcessesListIcon;
