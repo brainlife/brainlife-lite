@@ -1,5 +1,6 @@
 import { IProject } from '@/models/Project.model';
 import { Avatar, AvatarProps } from '@mui/material';
+import { Library } from 'lucide-react';
 
 type PublicationProjectAvatarProps = {
     project?: IProject;
@@ -8,11 +9,10 @@ type PublicationProjectAvatarProps = {
 function PublicationProjectAvatar({ project, src, alt, children, ...rest }: PublicationProjectAvatarProps) {
     const avatarSrc = src ?? project?.avatar;
     const avatarAlt = alt ?? project?.name ?? 'Project';
-    const fallbackInitial = (project?.name || 'P').charAt(0).toUpperCase();
 
     return (
         <Avatar src={avatarSrc} alt={avatarAlt} {...rest}>
-            {children ?? fallbackInitial}
+            {children ?? <Library size={20} />}
         </Avatar>
     );
 }

@@ -134,9 +134,7 @@ function PublicationListItem({
                             bgcolor: 'secondary.main',
                             color: 'secondary.contrastText',
                         }}
-                    >
-                        {(publication.name || 'P').charAt(0).toUpperCase()}
-                    </PublicationProjectAvatar>
+                    />
 
                     <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0, mb: { xs: 1, md: 0 } }}>
                         {publicationRoute ? (
