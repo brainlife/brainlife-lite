@@ -4,7 +4,7 @@ import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { IProject, IProjectInstanceStat } from '@/models/Project.model';
 import { Avatar, Box, Tooltip, Typography } from '@mui/material';
-import { BrainCog, Calendar, Globe, LockIcon, User } from 'lucide-react';
+import { BrainCog, Calendar, Folder, Globe, LockIcon, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const INSTANCE_STATUS_ORDER: (keyof IProjectInstanceStat)[] = ['finished', 'running', 'requested', 'stopped', 'failed'];
@@ -106,7 +106,7 @@ function CardProjectsListItem({
         >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
                 <Avatar
-                    src={project.avatar}
+                    src={project.avatar || undefined}
                     alt={project.name}
                     variant="rounded"
                     sx={[
@@ -121,7 +121,7 @@ function CardProjectsListItem({
                         (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
                     ]}
                 >
-                    {(project.name || 'P').charAt(0).toUpperCase()}
+                    <Folder size={16} />
                 </Avatar>
                 <Typography
                     variant="body2"
