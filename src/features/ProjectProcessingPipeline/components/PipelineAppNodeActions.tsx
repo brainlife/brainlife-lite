@@ -6,7 +6,8 @@ import { moveRuleInPipeline, type MoveRuleTarget } from '@/hooks/useUpdateProjec
 import { IProjectPipelineGroup } from '@/models/Pipeline.model';
 import { IconButton, Menu, MenuItem, Stack, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, Info, Pencil, Play } from 'lucide-react';
+import { ArrowLeftRight, Info, Pencil } from 'lucide-react';
+import ProcessesListIcon from '@/components/ProcessesListIcon';
 import { useSnackbar } from 'notistack';
 import { ReactNode, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -77,7 +78,7 @@ export default function PipelineAppNodeActions({
         },
         {
             label: 'View processes',
-            icon: <Play size={18} />,
+            icon: <ProcessesListIcon size={18} />,
             onClick: () => {
                 if (!appGithub) return;
                 goToProcesses({ filters: { app: appGithub } });

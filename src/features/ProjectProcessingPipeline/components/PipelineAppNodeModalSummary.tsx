@@ -12,7 +12,8 @@ import { IApp } from '@/models/App.model';
 import { IProjectPipelineGroup } from '@/models/Pipeline.model';
 import { Alert, Box, Button, Menu, MenuItem, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowLeftRight, Pencil, Play, Trash } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, Pencil, Trash } from 'lucide-react';
+import ProcessesListIcon from '@/components/ProcessesListIcon';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -185,7 +186,7 @@ function PipelineAppNodeModalSummary({
                         sx={{ fontSize: '10px' }}
                         color="primary"
                         onClick={() => goToRuleProcesses()}
-                        startIcon={<Play size={14} />}
+                        startIcon={<ProcessesListIcon size={14} />}
                     >
                         Processes
                     </Button>
