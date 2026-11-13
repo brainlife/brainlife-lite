@@ -8,7 +8,7 @@ import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButto
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Button, Menu, MenuItem, Tooltip } from '@mui/material';
-import { ChevronDown, Layers, List, Trash, X } from 'lucide-react';
+import { ChevronDown, Layers, Play, Trash, X } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -181,7 +181,7 @@ function DataTableHeaderActions({
                                     onClick={() => setAddToProcessIsOpen(true)}
                                     size="small"
                                     variant="contained"
-                                    startIcon={<List size={14} />}
+                                    startIcon={<Play size={14} />}
                                 >
                                     Stage to process ({selectedItems.length})
                                 </Button>
