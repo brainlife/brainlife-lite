@@ -1,5 +1,5 @@
 import AgentMarkdown from '@/components/Markdown/AgentMarkdown';
-import { Box, Button, Tab, Tabs, TextField } from '@mui/material';
+import { Box, Button, Divider, Paper, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { EInputType, IForm, IFormInputProperties, IFormResponse, TFormValue } from '../contexts/AssistantContext.types';
@@ -26,7 +26,7 @@ function OptionButtons({
     onPick: (id: string) => void;
 }) {
     return (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
             {options.map((o) => (
                 <Button
                     key={o.id}
@@ -34,24 +34,12 @@ function OptionButtons({
                     variant={selected(o.id) ? 'contained' : 'outlined'}
                     disabled={disabled}
                     onClick={() => onPick(o.id)}
-                    sx={{
-                        borderRadius: '16px',
-                        textTransform: 'none',
-                        // light theme's outlined buttons are dark; the form floats on a dark bg
-                        ...(!selected(o.id) && {
-                            color: 'common.white',
-                            borderColor: 'rgba(255,255,255,0.4)',
-                            '&:hover': {
-                                borderColor: 'common.white',
-                                backgroundColor: 'rgba(255,255,255,0.08)',
-                            },
-                        }),
-                    }}
+                    sx={{ borderRadius: '16px', textTransform: 'none' }}
                 >
                     {o.option}
                 </Button>
             ))}
-        </Box>
+        </Stack>
     );
 }
 
@@ -150,12 +138,6 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
                         else advance();
                     }
                 }}
-                sx={{
-                    // page theme is light but the form floats on the dark chat bg
-                    '& .MuiOutlinedInput-root': { color: 'common.white' },
-                    '& .MuiOutlinedInput-root fieldset': { borderColor: 'rgba(255,255,255,0.3)' },
-                    '& .MuiOutlinedInput-root:hover fieldset': { borderColor: 'rgba(255,255,255,0.5)' },
-                }}
                 slotProps={{
                     htmlInput: {
                         min: field.min,
@@ -171,18 +153,8 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
     const current = fields[tab];
 
     return (
-        <Box
-            sx={{
-                mb: 1.5,
-                border: '1px solid',
-                borderColor: 'primary.main',
-                borderRadius: '16px',
-                // floats over the chat: opaque bg + shadow so messages don't bleed through
-                backgroundColor: '#1a2030',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
-                overflow: 'hidden',
-            }}
-        >
+        // floats over the chat: opaque paper + shadow so messages don't bleed through
+        <Paper variant="outlined" sx={{ mb: 1.5, overflow: 'hidden', borderColor: 'primary.main', boxShadow: 6 }}>
             {current && (
                 <>
                     <Tabs
@@ -191,7 +163,7 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
                         variant="scrollable"
                         scrollButtons="auto"
                         textColor="inherit"
-                        sx={{ minHeight: 40, borderBottom: '1px solid rgba(255,255,255,0.1)' }}
+                        sx={{ minHeight: 40 }}
                     >
                         {fields.map((f) => (
                             <Tab
@@ -199,26 +171,18 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
                                 icon={isAnswered(f, values[f.id]) ? <Check size={14} /> : undefined}
                                 iconPosition="start"
                                 label={
-                                    <Box
-                                        component="span"
-                                        sx={{
-                                            display: 'block',
-                                            maxWidth: 140,
-                                            whiteSpace: 'nowrap',
-                                            overflow: 'hidden',
-                                            textOverflow: 'ellipsis',
-                                        }}
-                                    >
+                                    <Typography component="div" variant="inherit" noWrap sx={{ maxWidth: 140 }}>
                                         {f.label}
-                                    </Box>
+                                    </Typography>
                                 }
                                 sx={{ textTransform: 'none', minHeight: 40 }}
                             />
                         ))}
                     </Tabs>
+                    <Divider />
                     <Box sx={{ p: 2 }}>
                         {current.type !== EInputType.TEXT && (
-                            <Box sx={{ mb: 1.5, '& p': { my: 0 } }}>
+                            <Box sx={{ mb: 1.5 }}>
                                 {/* escaped so the required marker isn't eaten as emphasis */}
                                 <AgentMarkdown markdown={current.label + (current.required ? ' \\*' : '')} />
                             </Box>
@@ -227,7 +191,13 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
                     </Box>
                 </>
             )}
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, px: 2, pb: 2, pt: current ? 0 : 2 }}>
+            <Stack
+                direction="row"
+                spacing={1}
+                useFlexGap
+                justifyContent="flex-end"
+                sx={{ px: 2, pb: 2, pt: current ? 0 : 2 }}
+            >
                 {current && !isLast && (
                     <Button size="small" sx={{ textTransform: 'none' }} onClick={advance}>
                         Next
@@ -244,8 +214,8 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
                         {form.submitLabel ?? 'Send'}
                     </Button>
                 )}
-            </Box>
-        </Box>
+            </Stack>
+        </Paper>
     );
 }
 

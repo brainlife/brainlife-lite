@@ -23,7 +23,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine';
 import { metricLabel, metricDirection } from './enginePresentation';
-import { benchmarkImageScore, heatmapColor } from './heatmapData';
+import { benchmarkImageScore, heatmapColor, heatmapGradient } from './heatmapData';
 
 export default function BenchmarkHeatmap({
     rows,
@@ -251,24 +251,34 @@ export default function BenchmarkHeatmap({
                                                             }
                                                             aria-pressed={active}
                                                             aria-label={`${row.team}, ${image.label}, ${label} ${value === undefined ? 'No score' : formatMetric(value)}`}
-                                                            sx={{
-                                                                width: '100%',
-                                                                minHeight: 44,
-                                                                fontSize: '.75rem',
-                                                                fontVariantNumeric: 'tabular-nums',
-                                                                borderRadius: 0.5,
-                                                                ...(value === undefined
-                                                                    ? { backgroundColor: '#f4f5f7', color: '#677487' }
-                                                                    : heatmapColor(value)),
-                                                                outline: active ? '2px solid #192f46' : undefined,
-                                                                outlineOffset: 1,
-                                                                '&.Mui-focusVisible': {
-                                                                    outline: '2px solid #192f46',
+                                                            sx={(theme) => {
+                                                                const outline = `2px solid var(--mui-palette-text-primary)`;
+                                                                return {
+                                                                    width: '100%',
+                                                                    minHeight: 44,
+                                                                    fontSize: '.75rem',
+                                                                    fontVariantNumeric: 'tabular-nums',
+                                                                    borderRadius: 0.5,
+                                                                    ...(value === undefined
+                                                                        ? {
+                                                                              backgroundColor:
+                                                                                  'var(--mui-palette-surfaceMuted)',
+                                                                              color: 'var(--mui-palette-text-disabled)',
+                                                                          }
+                                                                        : {
+                                                                              ...heatmapColor(value),
+                                                                              ...theme.applyStyles(
+                                                                                  'dark',
+                                                                                  heatmapColor(value, 'dark')
+                                                                              ),
+                                                                          }),
+                                                                    outline: active ? outline : undefined,
                                                                     outlineOffset: 1,
-                                                                },
-                                                                '&:hover': {
-                                                                    boxShadow: 'inset 0 0 0 2px currentColor',
-                                                                },
+                                                                    '&.Mui-focusVisible': { outline, outlineOffset: 1 },
+                                                                    '&:hover': {
+                                                                        boxShadow: 'inset 0 0 0 2px currentColor',
+                                                                    },
+                                                                };
                                                             }}
                                                         >
                                                             {value === undefined ? '—' : value.toFixed(3)}
@@ -296,14 +306,15 @@ export default function BenchmarkHeatmap({
                             </Typography>
                             <Box
                                 aria-hidden
-                                sx={{
+                                sx={(theme) => ({
                                     width: 80,
                                     height: 6,
-                                    background: 'linear-gradient(to right,rgb(237,244,247),rgb(35,76,114))',
-                                }}
+                                    background: heatmapGradient('light'),
+                                    ...theme.applyStyles('dark', { background: heatmapGradient('dark') }),
+                                })}
                             />
                             <Typography variant="caption" color="text.secondary">
-                                1 · Darker = higher · — No matched score
+                                1 · Higher score = stronger color · — No matched score
                             </Typography>
                         </Stack>
                         <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap">

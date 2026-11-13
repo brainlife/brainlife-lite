@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { IMessage } from '../contexts/AssistantContext.types';
 import { useAssistantContext } from '../contexts/AssistantContext';
 import MessageFeedback from './MessageFeedback';
+import UserBubble from './UserBubble';
 
 const PANEL_LINK_PREFIX = 'panel://';
 
@@ -30,20 +31,9 @@ function TextMessage({ message }: { message: IMessage }) {
     }
 
     return (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Typography
-                sx={{
-                    backgroundColor: 'primary.main',
-                    color: 'white',
-                    padding: '10px 18px',
-                    borderRadius: '20px',
-                    maxWidth: '60%',
-                }}
-                variant="body1"
-            >
-                {message.content}
-            </Typography>
-        </Box>
+        <UserBubble>
+            <Typography variant="body1">{message.content}</Typography>
+        </UserBubble>
     );
 }
 
