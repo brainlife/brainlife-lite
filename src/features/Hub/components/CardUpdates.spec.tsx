@@ -7,6 +7,7 @@ vi.mock('../hooks/useAutomationStatus', () => ({ default: () => ({ data: [], isL
 vi.mock('./CardLatestUpdatesItem', () => ({ default: () => null }));
 
 const mockUseRecentTaskUpdates = vi.mocked(useRecentTaskUpdates);
+const periodLabels = ['Today', 'Yesterday', 'Last 7 Days', 'Last 30 Days'];
 
 describe('CardUpdates empty state', () => {
     it('shows an empty message when every period has no updates', () => {
@@ -17,12 +18,26 @@ describe('CardUpdates empty state', () => {
         });
         render(<CardUpdates />);
         expect(screen.getByText('No recent updates')).toBeInTheDocument();
+        periodLabels.forEach((label) => expect(screen.queryByText(label)).not.toBeInTheDocument());
     });
 
     it('shows the empty message when the user has no projects or instances and the dependent queries never run', () => {
         mockUseRecentTaskUpdates.mockReturnValue({ data: null, isLoading: false, isError: false });
         render(<CardUpdates />);
         expect(screen.getByText('No recent updates')).toBeInTheDocument();
+        periodLabels.forEach((label) => expect(screen.queryByText(label)).not.toBeInTheDocument());
+    });
+
+    it('shows only the periods that have updates and no empty message', () => {
+        mockUseRecentTaskUpdates.mockReturnValue({
+            data: { today: [{}], yesterday: [], pastWeek: [], pastMonth: [] },
+            isLoading: false,
+            isError: false,
+        } as unknown as ReturnType<typeof useRecentTaskUpdates>);
+        render(<CardUpdates />);
+        expect(screen.getByText('Today')).toBeInTheDocument();
+        expect(screen.queryByText('Yesterday')).not.toBeInTheDocument();
+        expect(screen.queryByText('No recent updates')).not.toBeInTheDocument();
     });
 
     it('does not show the empty message while loading or on error', () => {
