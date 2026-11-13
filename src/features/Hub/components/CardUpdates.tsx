@@ -36,7 +36,8 @@ function LatestUpdates() {
         });
     };
 
-    const hasNoRecentUpdates = data && periods.every(({ key }) => !data[key] || data[key].length === 0);
+    // data stays null when the user has no projects/instances, because the dependent queries never run
+    const hasNoRecentUpdates = !data || periods.every(({ key }) => !data[key] || data[key].length === 0);
 
     return (
         <Box
@@ -59,67 +60,70 @@ function LatestUpdates() {
                 </Alert>
             )}
 
-            {!isLoading && !isError && data && (
+            {!isLoading && !isError && (
                 <>
-                    {periods.map(({ key, label }) => {
-                        const updates = data[key];
-                        if (!updates || updates.length === 0) return null;
+                    {!hasNoRecentUpdates &&
+                        periods.map(({ key, label }) => {
+                            const updates = data?.[key];
+                            if (!updates || updates.length === 0) return null;
 
-                        const isExpanded = expandedPeriods.has(key);
-                        const displayedUpdates = isExpanded ? updates : updates.slice(0, maxNumUpdatesToShow);
-                        const hasMore = updates.length > maxNumUpdatesToShow;
+                            const isExpanded = expandedPeriods.has(key);
+                            const displayedUpdates = isExpanded ? updates : updates.slice(0, maxNumUpdatesToShow);
+                            const hasMore = updates.length > maxNumUpdatesToShow;
 
-                        return (
-                            <Box key={key}>
-                                <Typography
-                                    variant="body2"
-                                    color="text.secondary"
-                                    sx={{
-                                        py: 0.5,
-                                        mb: 0.5,
-                                        display: 'block',
-                                        textTransform: 'uppercase',
-                                        position: 'sticky',
-                                        top: 0,
-                                        bgcolor: 'background.paper',
-                                        zIndex: 9,
-                                    }}
-                                >
-                                    {label}
-                                </Typography>
-                                {displayedUpdates.map((update, updateIdx) => (
-                                    <Box key={updateIdx} mb={1}>
-                                        <CardLatestUpdatesItem update={update} />
-                                    </Box>
-                                ))}
-                                {hasMore && (
-                                    <Link
-                                        component="button"
+                            return (
+                                <Box key={key}>
+                                    <Typography
                                         variant="body2"
-                                        onClick={() => toggleExpand(key)}
+                                        color="text.secondary"
                                         sx={{
+                                            py: 0.5,
+                                            mb: 0.5,
                                             display: 'block',
-                                            mt: 0.5,
-                                            mb: 1,
-                                            ml: 2,
-                                            textDecoration: 'none',
-                                            color: 'primary.main',
-                                            fontWeight: 500,
-                                            cursor: 'pointer',
-                                            border: 'none',
-                                            background: 'none',
-                                            padding: 0,
-                                            '&:hover': {
-                                                textDecoration: 'underline',
-                                            },
+                                            textTransform: 'uppercase',
+                                            position: 'sticky',
+                                            top: 0,
+                                            bgcolor: 'background.paper',
+                                            zIndex: 9,
                                         }}
                                     >
-                                        {isExpanded ? 'Show less' : `See ${updates.length - maxNumUpdatesToShow} more`}
-                                    </Link>
-                                )}
-                            </Box>
-                        );
-                    })}
+                                        {label}
+                                    </Typography>
+                                    {displayedUpdates.map((update, updateIdx) => (
+                                        <Box key={updateIdx} mb={1}>
+                                            <CardLatestUpdatesItem update={update} />
+                                        </Box>
+                                    ))}
+                                    {hasMore && (
+                                        <Link
+                                            component="button"
+                                            variant="body2"
+                                            onClick={() => toggleExpand(key)}
+                                            sx={{
+                                                display: 'block',
+                                                mt: 0.5,
+                                                mb: 1,
+                                                ml: 2,
+                                                textDecoration: 'none',
+                                                color: 'primary.main',
+                                                fontWeight: 500,
+                                                cursor: 'pointer',
+                                                border: 'none',
+                                                background: 'none',
+                                                padding: 0,
+                                                '&:hover': {
+                                                    textDecoration: 'underline',
+                                                },
+                                            }}
+                                        >
+                                            {isExpanded
+                                                ? 'Show less'
+                                                : `See ${updates.length - maxNumUpdatesToShow} more`}
+                                        </Link>
+                                    )}
+                                </Box>
+                            );
+                        })}
 
                     {hasNoRecentUpdates && (
                         <Box sx={{ py: 4, textAlign: 'center' }}>
