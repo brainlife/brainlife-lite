@@ -101,7 +101,8 @@ it('shows a compact failure explanation and opens the exact evidence through the
         expect.objectContaining({ params: { runId: 'job' }, signal: expect.any(AbortSignal) })
     );
     expect(container.querySelector('pre, table, script')).toBeNull();
-    expect(screen.queryByText('<script>evidence()</script>')).toBeNull();
+    expect(container.querySelector('script')).toBeNull();
+    expect(screen.getByText('<script>evidence()</script>')).toBeInTheDocument();
     expect(screen.queryByText(/Saved diagnostic files|Run: job|explanation and files/)).toBeNull();
 });
 
