@@ -15,7 +15,7 @@
     height: 100%;
     min-height: 260px;
     padding: 24px;
-    background: #f7f9fc;
+    background: var(--mui-palette-background-default);
 }
 
 .publication-viewer-images {
@@ -25,7 +25,7 @@
     height: 100%;
     padding: 16px;
     overflow: auto;
-    background: #f7f9fc;
+    background: var(--mui-palette-background-default);
 }
 
 .publication-viewer-images a {
@@ -33,10 +33,10 @@
     flex-direction: column;
     align-self: start;
     overflow: hidden;
-    border: 1px solid #dbe3ec;
+    border: 1px solid var(--mui-palette-divider);
     border-radius: 6px;
-    background: #fff;
-    color: #314158;
+    background: var(--mui-palette-background-paper);
+    color: var(--mui-palette-text-primary);
     text-decoration: none;
 }
 
