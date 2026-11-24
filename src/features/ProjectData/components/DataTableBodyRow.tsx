@@ -59,7 +59,8 @@ function DataTableBodyRow({
                         rowSpan={isSubjectSession ? groupSize : undefined}
                         data-group-cell={isSubjectSession ? true : undefined}
                         sx={{
-                            padding: '2px 8px !important',
+                            padding: '1px 8px !important',
+                            ...(cell.column.id === 'Source' && { width: '100%', maxWidth: 0 }),
                             borderBottom: isLastInGroup || isSubjectSession ? undefined : 'none',
                             ...(isSubjectSession && {
                                 verticalAlign: 'top',

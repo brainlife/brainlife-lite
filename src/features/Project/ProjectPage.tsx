@@ -174,7 +174,7 @@ function ProjectPage() {
 
     return (
         <Page sx={{ paddingBottom: '0 !important' }}>
-            <Stack gap={2}>
+            <Stack gap={1}>
                 {breadcrumbsAndHeader}
                 <Tabs
                     tabs={[

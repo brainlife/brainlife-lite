@@ -28,8 +28,8 @@ function Tabs<T extends string | number>({
                 maxWidth: scrollable ? '100%' : undefined,
                 minWidth: scrollable ? 0 : undefined,
                 overflowX: scrollable ? 'auto' : undefined,
-                borderRadius: isDense ? 2 : 4,
-                p: isDense ? 0.75 : 1,
+                borderRadius: 1.5,
+                p: isDense ? 0.75 : 0.5,
                 gap: isDense ? 0.5 : 1,
             }}
         >
@@ -42,7 +42,7 @@ function Tabs<T extends string | number>({
                             display: 'inline-flex',
                             alignItems: 'center',
                             flexShrink: scrollable ? 0 : undefined,
-                            borderRadius: isDense ? 1 : 2,
+                            borderRadius: 1,
                             color: isSelected ? 'primary.main' : 'text.secondary',
                             bgcolor: isSelected ? 'surfaceMutedHover' : 'transparent',
                             '&:hover': { bgcolor: isSelected ? 'surfaceMutedHover' : 'surfaceMuted' },
@@ -54,7 +54,7 @@ function Tabs<T extends string | number>({
                             onClick={() => onChange(tab.value)}
                             sx={{
                                 textTransform: 'none',
-                                borderRadius: isDense ? 1 : 2,
+                                borderRadius: 1,
                                 ...(isDense ? { px: 1.25, py: 0.25 } : {}),
                                 fontSize: isDense ? '0.7rem' : '0.8rem',
                                 color: 'inherit',

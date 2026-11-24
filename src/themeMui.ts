@@ -144,7 +144,7 @@ const Theme = createTheme({
         MuiPaper: {
             styleOverrides: {
                 rounded: {
-                    borderRadius: 18,
+                    borderRadius: 6,
                 },
             },
         },

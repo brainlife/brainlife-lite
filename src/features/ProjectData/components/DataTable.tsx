@@ -61,8 +61,8 @@ function DataTable({
     }
 
     return (
-        <Paper sx={{ borderRadius: 2 }} elevation={0}>
-            <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 2, pb: 1, gap: 2 }}>
+        <Paper sx={{ borderRadius: 1.5 }} elevation={0}>
+            <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 1.5, pb: 0.5, gap: 2 }}>
                 <DataTableFilters filters={filters} updateFilter={updateFilter} clearFilters={clearFilters} />
                 <Box>{showHeaderActions && canEdit && <AddProjectDataButton />}</Box>
             </Stack>
@@ -116,7 +116,7 @@ function DataTable({
             </TableContainer>
             <Box
                 sx={{
-                    height: '60px',
+                    height: '44px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -156,7 +156,6 @@ function DataTable({
                                 color="text.secondary"
                                 sx={{
                                     display: 'block',
-                                    fontSize: '0.65rem',
                                     lineHeight: 1.2,
                                     textTransform: 'uppercase',
                                 }}
@@ -165,8 +164,9 @@ function DataTable({
                             </Typography>
                             <Typography
                                 sx={{
-                                    fontSize: '1.25rem',
+                                    fontSize: '0.8rem',
                                     lineHeight: 1.2,
+                                    fontVariantNumeric: 'tabular-nums',
                                 }}
                             >
                                 {typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value}
