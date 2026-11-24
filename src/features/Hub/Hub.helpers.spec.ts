@@ -1,0 +1,162 @@
+import { IProject } from '@/models/Project.model';
+import { describe, expect, it } from 'vitest';
+import {
+    downResources,
+    flattenUserProjects,
+    monthlyRuns,
+    projectsWithUnacceptedAgreements,
+    recentFailures,
+    summarizeComputeByResource,
+    summarizeDatatypes,
+    summarizeProjects,
+    windowSummary,
+} from './Hub.helpers';
+
+const project = (overrides: Partial<IProject> & { _id: string }): IProject =>
+    ({ stats: { datasets: {}, apps: [] }, ...overrides }) as IProject;
+
+const hcp = project({
+    _id: 'hcp',
+    update_date: '2026-11-20',
+    stats: {
+        apps: [],
+        datasets: {
+            size: 100,
+            count: 10,
+            subject_count: 5,
+            datatypes_detail: [
+                { _id: '1', type: 'dwi', size: 60, count: 4, subject_count: 5 },
+                {
+                    _id: '2',
+                    type: { _id: 't1w', name: 'neuro/anat/t1w', desc: '' },
+                    size: 40,
+                    count: 6,
+                    subject_count: 5,
+                },
+            ],
+        },
+        resources: [
+            { resource_id: 'quartz', name: 'quartz', total_walltime: 7_200_000, count: 3 },
+            { resource_id: 'aws', name: 'AWS', total_walltime: 3_600_000, count: 1 },
+        ],
+    },
+});
+const ping = project({
+    _id: 'ping',
+    update_date: '2026-11-22',
+    stats: {
+        apps: [],
+        datasets: {
+            size: 50,
+            count: 2,
+            subject_count: 2,
+            datatypes_detail: [{ _id: '3', type: 'dwi', size: 50, count: 2, subject_count: 2 }],
+        },
+        resources: [{ resource_id: 'quartz', name: 'quartz', total_walltime: 3_600_000, count: 2 }],
+    },
+});
+
+describe('flattenUserProjects', () => {
+    it('lists each project once, newest first', () => {
+        expect(
+            flattenUserProjects({ iOwn: [hcp], adminOf: [ping, hcp], memberOf: [], guestOf: [] }).map((p) => p._id)
+        ).toEqual(['ping', 'hcp']);
+        expect(flattenUserProjects(undefined)).toEqual([]);
+    });
+});
+
+describe('summarizeProjects', () => {
+    it('sums sizes, datasets, subjects and walltime hours', () => {
+        expect(summarizeProjects([hcp, ping])).toEqual({
+            projects: 2,
+            size: 150,
+            datasets: 12,
+            subjects: 7,
+            computeHours: 4,
+        });
+    });
+});
+
+describe('summarizeDatatypes', () => {
+    it('merges datatypes across projects, largest first, whether type is an id or an object', () => {
+        expect(summarizeDatatypes([hcp, ping])).toEqual([
+            { datatypeId: 'dwi', size: 110, count: 6, subjects: 7, projects: 2 },
+            { datatypeId: 't1w', size: 40, count: 6, subjects: 5, projects: 1 },
+        ]);
+    });
+});
+
+describe('summarizeComputeByResource', () => {
+    it('sums hours and runs per resource, most used first', () => {
+        expect(summarizeComputeByResource([hcp, ping])).toEqual([
+            { resourceId: 'quartz', name: 'quartz', hours: 3, runs: 5 },
+            { resourceId: 'aws', name: 'AWS', hours: 1, runs: 1 },
+        ]);
+    });
+});
+
+describe('task history helpers', () => {
+    const now = new Date('2026-11-24T12:00:00Z');
+    const task = (status: string, fields: Record<string, unknown>) =>
+        ({
+            _id: Math.random().toString(),
+            status,
+            service: 'brainlife/app-freesurfer',
+            _group_id: 7,
+            ...fields,
+        }) as never;
+    const tasks = [
+        task('finished', { start_date: '2026-11-20T10:00:00Z', finish_date: '2026-11-20T12:00:00Z' }),
+        task('failed', { start_date: '2026-11-23T10:00:00Z', fail_date: '2026-11-23T11:00:00Z' }),
+        task('finished', { start_date: '2026-10-10T00:00:00Z', finish_date: '2026-10-10T03:00:00Z' }),
+        task('running', { start_date: '2026-11-24T10:00:00Z' }),
+        task('finished', { finish_date: '2025-01-01T00:00:00Z' }),
+    ];
+
+    it('monthlyRuns counts finished / failed by end month and running on the current month', () => {
+        const months = monthlyRuns(tasks, now, 3);
+        expect(months).toEqual([
+            { month: '2026-09', finished: 0, failed: 0, running: 0 },
+            { month: '2026-10', finished: 1, failed: 0, running: 0 },
+            { month: '2026-11', finished: 1, failed: 1, running: 1 },
+        ]);
+    });
+
+    it('windowSummary compares the last 30 days with the 30 before', () => {
+        const summary = windowSummary(tasks, now, 30);
+        expect(summary.finished).toBe(1);
+        expect(summary.failed).toBe(1);
+        expect(summary.successRate).toBe(50);
+        expect(summary.computeHours).toBe(3);
+        expect(summary.previousRuns).toBe(1);
+        expect(summary.previousComputeHours).toBe(3);
+        expect(summary.dailyRuns.reduce((a, b) => a + b, 0)).toBe(2);
+    });
+
+    it('recentFailures groups failed runs by app and project in the last week', () => {
+        expect(recentFailures(tasks, now, 7)).toEqual([
+            { service: 'brainlife/app-freesurfer', groupId: 7, count: 1, lastFailed: '2026-11-23T11:00:00Z' },
+        ]);
+    });
+});
+
+describe('attention helpers', () => {
+    it('projectsWithUnacceptedAgreements keeps projects with any agreement the user has not accepted', () => {
+        const withAgreements = project({ _id: 'a', agreements: [{ _id: 'x' }, { _id: 'y' }] });
+        const accepted = project({ _id: 'b', agreements: [{ _id: 'x' }] });
+        const none = project({ _id: 'c' });
+        expect(
+            projectsWithUnacceptedAgreements([withAgreements, accepted, none], { x: true }).map((p) => p._id)
+        ).toEqual(['a']);
+    });
+
+    it('downResources keeps used, active resources that are not ok', () => {
+        const resources = [
+            { _id: 'quartz', status: 'ok', active: true },
+            { _id: 'osg', status: 'failed', active: true },
+            { _id: 'old', status: 'failed', active: false },
+            { _id: 'other', status: 'failed', active: true },
+        ];
+        expect(downResources(resources, new Set(['quartz', 'osg', 'old'])).map((r) => r._id)).toEqual(['osg']);
+    });
+});
