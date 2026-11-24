@@ -3,26 +3,23 @@ import SortBy, { SortByOption } from '@/components/SortBy';
 import AppSelector from '@/components/selectors/AppSelector';
 import DatatypeSelector from '@/components/selectors/DatatypeSelector';
 import UsersSelector from '@/components/selectors/UsersSelector';
-import {
-    IResearchPublicationFilters,
-    ResearchPublicationSortBy,
-} from '@/features/Publications/hooks/useSearchPublications';
+import { IPublicationFilters, PublicationSortBy } from '@/features/Publications/hooks/useSearchPublications';
 import { IApp, IDataType } from '@/models/App.model';
 import { Autocomplete, Box, Button, InputAdornment, Stack, TextField } from '@mui/material';
 import { ArrowDownAZ, Calendar, Search, X } from 'lucide-react';
 
-const SORT_OPTIONS: SortByOption<ResearchPublicationSortBy>[] = [
+const SORT_OPTIONS: SortByOption<PublicationSortBy>[] = [
     { value: 'date', label: 'Newest', icon: <Calendar size={14} /> },
     { value: 'alphabetical', label: 'A–Z', icon: <ArrowDownAZ size={14} /> },
 ];
 
-type ResearchPublicationFilterOptions = {
+type PublicationFilterOptions = {
     datatypes: IDataType[];
     apps: IApp[];
     tags: string[];
 };
 
-function ResearchPublicationFilters({
+function PublicationFilters({
     filters,
     filterOptions,
     authorIds,
@@ -32,16 +29,16 @@ function ResearchPublicationFilters({
     onFiltersChange,
     onClearFilters,
 }: {
-    filters: IResearchPublicationFilters;
-    filterOptions: ResearchPublicationFilterOptions;
+    filters: IPublicationFilters;
+    filterOptions: PublicationFilterOptions;
     authorIds: string[];
     isLoadingAuthors?: boolean;
     isLoadingDatatypes?: boolean;
     isLoadingApps?: boolean;
-    onFiltersChange: (filters: IResearchPublicationFilters) => void;
+    onFiltersChange: (filters: IPublicationFilters) => void;
     onClearFilters: () => void;
 }) {
-    const updateFilters = (partialFilters: Partial<IResearchPublicationFilters>) => {
+    const updateFilters = (partialFilters: Partial<IPublicationFilters>) => {
         onFiltersChange({ ...filters, ...partialFilters });
     };
 
@@ -145,4 +142,4 @@ function ResearchPublicationFilters({
     );
 }
 
-export default ResearchPublicationFilters;
+export default PublicationFilters;

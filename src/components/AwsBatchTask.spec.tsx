@@ -101,12 +101,12 @@ it('opens the collapsed original log panel and highlights the error safely in it
     fireEvent.click(accordion);
     expect(accordion).toHaveAttribute('aria-expanded', 'false');
     rerender(<AwsBatchTask task={task} logTarget={evidence} />);
-    expect(await screen.findByLabelText('Reported error line')).toHaveTextContent(
+    expect(await screen.findByLabelText('Selected log line')).toHaveTextContent(
         '42 <script>Segmentation fault</script>'
     );
     expect(accordion).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getAllByRole('region', { name: /log output/ })).toHaveLength(1);
-    expect(screen.getByRole('region', { name: 'Error log output' })).toHaveFocus();
+    expect(screen.getByRole('region', { name: 'Selected log output' })).toHaveFocus();
     expect(container.querySelector('script')).toBeNull();
     expect(mocks.get).toHaveBeenCalledWith(
         expect.stringContaining('/s3preview'),
@@ -121,14 +121,14 @@ it('does not open a failure log when the task is successful', async () => {
     mockSavedLog();
     render(<AwsBatchTask task={{ ...task, status: ETaskStatus.FINISHED }} logTarget={evidence} />, { wrapper });
     await screen.findByText('original CloudWatch output');
-    expect(screen.queryByRole('region', { name: 'Error log output' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Selected log output' })).not.toBeInTheDocument();
     expect(mocks.get.mock.calls.some(([url]) => url.includes('/s3preview'))).toBe(false);
 });
 it('shows a missing-file error without substituting or highlighting another log', async () => {
     mockSavedLog(404);
     render(<AwsBatchTask task={task} logTarget={evidence} />, { wrapper });
     expect(await screen.findByText('We couldn’t find the saved log for this run.')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Reported error line')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Selected log line')).not.toBeInTheDocument();
     expect(screen.queryByText('original CloudWatch output')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Copy excerpt' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Download log' })).not.toBeInTheDocument();
@@ -149,10 +149,10 @@ it('does not attribute legacy saved logs to a cached error target', async () => 
     const onRunInvalidated = vi.fn();
     render(<AwsBatchTask task={task} logTarget={evidence} onRunInvalidated={onRunInvalidated} />, { wrapper });
     expect(await screen.findByText(/Open it in Files\/Logs to inspect it/)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Reported error line')).toBeNull();
+    expect(screen.queryByLabelText('Selected log line')).toBeNull();
     expect(screen.queryByText(/line 42/)).toBeNull();
     expect(screen.queryByText(evidence.text)).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Error log output' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Selected log output' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Download log' })).toBeNull();
     expect(onRunInvalidated).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Back to CloudWatch' }));
@@ -170,18 +170,18 @@ it('clears both saved and CloudWatch output when a saved log reports a changed r
 it('clears a loaded saved log when another request invalidates the run', async () => {
     mockSavedLog();
     const { rerender } = render(<AwsBatchTask task={task} logTarget={evidence} />, { wrapper });
-    await screen.findByLabelText('Reported error line');
+    await screen.findByLabelText('Selected log line');
     rerender(<AwsBatchTask task={task} logTarget={evidence} runInvalidated />);
-    expect(screen.queryByLabelText('Reported error line')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Selected log line')).not.toBeInTheDocument();
     expect(screen.queryByText('original CloudWatch output')).not.toBeInTheDocument();
     expect(screen.getByText('Logs hidden because the task run changed.')).toBeInTheDocument();
 });
 it('resets an opened saved log when a new AWS run replaces the task', async () => {
     mockSavedLog();
     const { rerender } = render(<AwsBatchTask task={task} logTarget={evidence} />, { wrapper });
-    await screen.findByLabelText('Reported error line');
+    await screen.findByLabelText('Selected log line');
     rerender(<AwsBatchTask task={{ ...task, aws_job_id: 'new-job', status: ETaskStatus.RUNNING }} />);
-    expect(screen.queryByLabelText('Reported error line')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Selected log line')).not.toBeInTheDocument();
     expect(await screen.findByRole('region', { name: 'CloudWatch log output' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back to CloudWatch' })).not.toBeInTheDocument();
 });
@@ -200,12 +200,12 @@ it('invalidates an already displayed log if its full-file download reports a cha
     mockSavedLog();
     const onRunInvalidated = vi.fn();
     render(<AwsBatchTask task={task} logTarget={evidence} onRunInvalidated={onRunInvalidated} />, { wrapper });
-    await screen.findByLabelText('Reported error line');
+    await screen.findByLabelText('Selected log line');
     mocks.get.mockRejectedValue({ response: { status: 409, data: { message: 'Run changed' } } });
     fireEvent.click(screen.getByRole('button', { name: 'Download log' }));
     expect(await screen.findByText('Logs hidden because the task run changed.')).toBeInTheDocument();
     expect(onRunInvalidated).toHaveBeenCalled();
-    expect(screen.queryByLabelText('Reported error line')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Selected log line')).not.toBeInTheDocument();
 });
 
 it.each([undefined, 'undefined', 'invalid-id'])(

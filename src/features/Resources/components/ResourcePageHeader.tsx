@@ -48,7 +48,12 @@ function ResourcePageHeader({
             }
             description={resource.config?.desc}
             avatar={
-                <ResourceAvatar avatar={resource.avatar} alt={resource.name} sx={{ width: '100%', height: '100%' }} />
+                <ResourceAvatar
+                    avatar={resource.avatar}
+                    alt={resource.name}
+                    iconSize={40}
+                    sx={{ width: '100%', height: '100%' }}
+                />
             }
         >
             {showStatusChips && (

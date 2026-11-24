@@ -35,17 +35,6 @@ function NavigatorPanel({ route }: { route: string }) {
                 containerType: 'inline-size',
                 bgcolor: 'background.paper',
                 color: 'text.primary',
-                // ponytail: the Assistant panel area (Assistant.tsx) overrides these palette
-                // CSS vars to dark values; reset the exact set it overrides back to the light
-                // theme so app pages render normally. Drifts if the theme changes — one panel, fine.
-                '--mui-palette-background-paper': '#fff',
-                '--mui-palette-grey-100': '#f5f5f5',
-                '--mui-palette-grey-200': '#eeeeee',
-                '--mui-palette-grey-300': '#e0e0e0',
-                '--mui-palette-grey-900': '#212121',
-                '--mui-palette-text-primary': '#2D3748',
-                '--mui-palette-text-secondary': '#718096',
-                '--mui-palette-action-hover': 'rgba(0, 0, 0, 0.04)',
             }}
         >
             {/* react-router v6 forbids a <Router> inside another <Router>: reset its

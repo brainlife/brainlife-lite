@@ -3,47 +3,64 @@ import { Box, SxProps, Theme } from '@mui/material';
 import { Cog } from 'lucide-react';
 import { useState } from 'react';
 
-/**
- * A resource's own image, or the brainlife.io mark with a gear (compute) when it has none or the image fails to load.
- * Fills its container; size it with `sx`.
- */
-function ResourceAvatar({ avatar, alt = '', sx }: { avatar?: string; alt?: string; sx?: SxProps<Theme> }) {
-    const [failed, setFailed] = useState(false);
-    const showOwn = !!avatar && !failed;
+function ResourceAvatar({
+    avatar,
+    alt,
+    iconSize,
+    sx,
+}: {
+    avatar?: string;
+    alt: string;
+    iconSize: number;
+    sx?: SxProps<Theme>;
+}) {
+    // Remember which url failed so a new url gets a fresh attempt without an effect.
+    const [failedAvatar, setFailedAvatar] = useState<string>();
 
+    if (avatar && avatar !== failedAvatar) {
+        return (
+            <Box
+                component="img"
+                src={avatar}
+                alt={alt}
+                onError={() => setFailedAvatar(avatar)}
+                sx={[{ objectFit: 'cover' }, ...(Array.isArray(sx) ? sx : [sx])]}
+            />
+        );
+    }
+
+    // No image (or it failed): the brainlife.io mark with a gear badge for compute.
     return (
         <Box
+            data-testid="resource-avatar-fallback"
             sx={[
-                { position: 'relative', flexShrink: 0, borderRadius: 1, overflow: 'hidden', bgcolor: 'surfaceMuted' },
+                { position: 'relative', bgcolor: 'surfaceMuted', overflow: 'hidden' },
                 ...(Array.isArray(sx) ? sx : [sx]),
             ]}
         >
             <Box
                 component="img"
-                src={showOwn ? avatar : brainlifeLogo}
-                alt={alt}
-                onError={() => setFailed(true)}
-                sx={{ width: '100%', height: '100%', objectFit: showOwn ? 'cover' : 'contain', p: showOwn ? 0 : '12%' }}
+                src={brainlifeLogo}
+                alt=""
+                sx={{ width: '100%', height: '100%', objectFit: 'contain', p: '12%', boxSizing: 'border-box' }}
             />
-            {!showOwn && (
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        right: '4%',
-                        bottom: '4%',
-                        width: '42%',
-                        height: '42%',
-                        borderRadius: '50%',
-                        bgcolor: 'background.paper',
-                        color: 'text.secondary',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <Cog width="80%" height="80%" strokeWidth={2} />
-                </Box>
-            )}
+            <Box
+                sx={{
+                    position: 'absolute',
+                    right: '4%',
+                    bottom: '4%',
+                    width: iconSize * 0.85,
+                    height: iconSize * 0.85,
+                    borderRadius: '50%',
+                    bgcolor: 'background.paper',
+                    color: 'text.secondary',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
+                <Cog size={iconSize * 0.6} strokeWidth={2} />
+            </Box>
         </Box>
     );
 }

@@ -1,26 +1,16 @@
-import InputDebounced from '@/components/InputDebounced';
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
 import { useAuth } from '@/contexts/AuthContext';
-import ResearchPublicationListItem from '@/features/Publications/components/ResearchPublicationListItem';
-import ResearchPublicationsSkeleton from '@/features/Publications/components/ResearchPublicationsSkeleton';
-import {
-    extractResearchAppIds,
-    extractResearchAuthorIds,
-    extractResearchProjectIds,
-    filterResearchPublications,
-} from '@/features/Publications/hooks/useSearchPublications.helpers';
-import { EMPTY_RESEARCH_PUBLICATION_FILTERS } from '@/features/Publications/hooks/useSearchPublications';
-import { appQueries } from '@/hooks/appQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import PublicationFilters from '@/features/Publications/components/PublicationFilters';
+import PublicationListItem from '@/features/Publications/components/PublicationListItem';
+import PublicationsSkeleton from '@/features/Publications/components/PublicationsSkeleton';
+import useSearchPublications from '@/features/Publications/hooks/useSearchPublications';
 import { publicationQueries } from '@/hooks/publicationQueries';
-import { userQueries } from '@/hooks/userQueries';
-import { Alert, InputAdornment } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
-import { Search } from 'lucide-react';
+import { Alert, Button } from '@mui/material';
+import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import NewPublicationModal from './components/NewPublicationModal';
 
@@ -29,18 +19,37 @@ function MyPublications() {
     const { enqueueSnackbar } = useSnackbar();
     const [searchParams, setSearchParams] = useSearchParams();
     const [isNewPublicationModalOpen, setIsNewPublicationModalOpen] = useState(false);
-    const [titleSearch, setTitleSearch] = useState('');
     const userId = auth.payload.sub?.toString();
-    const { data, isLoading, isError } = useQuery(publicationQueries.byUserId(userId));
+    const {
+        setFilters,
+        clearFilters,
+        filters,
+        filterOptions,
+        filteredPublications,
+        totalCount,
+        isLoading,
+        isError,
+        isLoadingAuthors,
+        isLoadingDatatypes,
+        isLoadingApps,
+        authorIds,
+        projectsMap,
+        usersMap,
+        appsMap,
+    } = useSearchPublications(publicationQueries.byUserId(userId));
+
+    const handleNewPublicationClick = useCallback(() => {
+        if (!auth.payload.sub) {
+            enqueueSnackbar({ variant: 'error', message: 'You must log in to create a publication' });
+            return;
+        }
+        setIsNewPublicationModalOpen(true);
+    }, [auth.payload.sub, enqueueSnackbar]);
 
     useEffect(() => {
         if (searchParams.get('new') !== 'true') return;
 
-        if (!auth.payload.sub) {
-            enqueueSnackbar({ variant: 'error', message: 'You must log in to create a publication' });
-        } else {
-            setIsNewPublicationModalOpen(true);
-        }
+        handleNewPublicationClick();
 
         setSearchParams(
             (prev) => {
@@ -50,43 +59,25 @@ function MyPublications() {
             },
             { replace: true }
         );
-    }, [auth.payload.sub, enqueueSnackbar, searchParams, setSearchParams]);
-    const publications = useMemo(() => (data?.pubs ?? []).filter((publication) => !publication.removed), [data?.pubs]);
-    const authorIds = useMemo(() => extractResearchAuthorIds(publications), [publications]);
-    const { data: authorProfilesData, isLoading: isLoadingAuthors } = useQuery(userQueries.byIds.ids(authorIds, false));
-    const usersMap = useMemo(
-        () =>
-            new Map(
-                (authorProfilesData?.profiles ?? [])
-                    .filter((profile) => profile.sub != null)
-                    .map((profile) => [profile.sub!.toString(), profile])
-            ),
-        [authorProfilesData?.profiles]
-    );
-    const appIds = useMemo(() => extractResearchAppIds(publications), [publications]);
-    const { data: appsData } = useQuery(appQueries.byIds.ids(appIds, false));
-    const appsMap = useMemo(
-        () => new Map((appsData?.apps ?? []).filter((app) => app._id).map((app) => [app._id!, app])),
-        [appsData?.apps]
-    );
-    const projectIds = useMemo(() => extractResearchProjectIds(publications), [publications]);
-    const { data: projects = [] } = useQuery(projectQueries.byIds.ids(projectIds));
-    const projectsMap = useMemo(
-        () => new Map(projects.filter((project) => project._id).map((project) => [project._id!, project])),
-        [projects]
-    );
-    const publicationCount = publications.length;
-    const hasNoPublications = !isLoading && publicationCount === 0;
-    const visiblePublications = useMemo(
-        () => filterResearchPublications(publications, { ...EMPTY_RESEARCH_PUBLICATION_FILTERS, titleSearch }),
-        [publications, titleSearch]
-    );
+    }, [handleNewPublicationClick, searchParams, setSearchParams]);
+    const filteredCount = filteredPublications.length;
+    const hasNoPublications = !isLoading && totalCount === 0;
 
     return (
         <>
             <CatalogLayout
                 title="My Publications"
                 description="Publications you authored, contributed to, or created."
+                action={
+                    <Button
+                        onClick={handleNewPublicationClick}
+                        variant="contained"
+                        size="medium"
+                        startIcon={<Plus size={16} />}
+                    >
+                        Publication
+                    </Button>
+                }
                 error={
                     isError
                         ? 'There was an error loading publications. Please refresh the page or try again later.'
@@ -94,34 +85,27 @@ function MyPublications() {
                 }
                 empty={!isError && hasNoPublications ? 'You do not have any publications yet.' : undefined}
                 filters={
-                    <InputDebounced
-                        fullWidth
-                        size="small"
-                        debounceMs={250}
-                        value={titleSearch}
-                        onDebouncedChange={setTitleSearch}
-                        placeholder="Search by title or description..."
-                        slotProps={{
-                            input: {
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <Search size={16} />
-                                    </InputAdornment>
-                                ),
-                            },
-                        }}
+                    <PublicationFilters
+                        filters={filters}
+                        filterOptions={filterOptions}
+                        authorIds={authorIds}
+                        isLoadingAuthors={isLoadingAuthors}
+                        isLoadingDatatypes={isLoadingDatatypes}
+                        isLoadingApps={isLoadingApps}
+                        onFiltersChange={setFilters}
+                        onClearFilters={clearFilters}
                     />
                 }
-                countLabel={formatResultCount(visiblePublications.length, publicationCount, 'publication')}
+                countLabel={formatResultCount(filteredCount, totalCount, 'publication')}
             >
-                {isLoading && <ResearchPublicationsSkeleton />}
-                {!isLoading && publicationCount > 0 && visiblePublications.length === 0 && (
-                    <Alert severity="info">No publications match your search.</Alert>
+                {isLoading && <PublicationsSkeleton />}
+                {!isLoading && filteredCount === 0 && (
+                    <Alert severity="info">No publications match your search. Try adjusting your filters.</Alert>
                 )}
-                {!isLoading && publicationCount > 0 && (
+                {!isLoading && filteredCount > 0 && (
                     <PageSectionList>
-                        {visiblePublications.map((publication) => (
-                            <ResearchPublicationListItem
+                        {filteredPublications.map((publication) => (
+                            <PublicationListItem
                                 key={publication._id}
                                 publication={publication}
                                 projectsMap={projectsMap}

@@ -7,7 +7,7 @@ export function ProcessesTableSelectCell({ row }: CellContext<ProcessesTableRow,
         <Box>
             <Checkbox
                 checked={row.getIsSelected()}
-                sx={{ color: 'black', padding: '4px' }}
+                sx={{ padding: '4px' }}
                 onChange={row.getToggleSelectedHandler()}
                 size="small"
             />
@@ -25,7 +25,7 @@ export function ProcessesTableSelectHeader({ table }: HeaderContext<ProcessesTab
                 indeterminate={isIndeterminate}
                 checked={isSelected}
                 onChange={table.getToggleAllPageRowsSelectedHandler()}
-                sx={{ color: 'black', padding: '4px' }}
+                sx={{ padding: '4px' }}
                 size="small"
             />
         </Box>
