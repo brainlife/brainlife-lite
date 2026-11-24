@@ -72,7 +72,7 @@ function InitialPrompt() {
                             apps on large amounts of data.
                         </Typography>
                         <Typography color="gray" variant="body2" sx={{ marginTop: '1rem' }}>
-                            Brainlife checks if the specified apps can be run on the available data for each unique
+                            brainlife.io checks if the specified apps can be run on the available data for each unique
                             subject/session combination.
                         </Typography>
                     </CardContent>

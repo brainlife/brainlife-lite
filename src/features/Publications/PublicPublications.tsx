@@ -33,7 +33,7 @@ function PublicPublications() {
     return (
         <CatalogLayout
             title="Public Publications"
-            description="Browse publications from Brainlife projects — datasets, analyses, and reproducible workflows shared with the community."
+            description="Browse publications from brainlife.io projects — datasets, analyses, and reproducible workflows shared with the community."
             error={
                 isError
                     ? 'There was an error loading publications. Please refresh the page or try again later.'

@@ -133,7 +133,7 @@ function MyResources() {
                     <>
                         <Typography variant="body1" color="text.secondary" sx={{ maxWidth: '80%' }}>
                             Private computing resources you own, administer, or have been granted access to. These are
-                            available to your projects and are not shared with all Brainlife members.
+                            available to your projects and are not shared with all brainlife.io members.
                         </Typography>
                         <Typography variant="body1" color="text.secondary">
                             To register a new resource, see{' '}

@@ -28,7 +28,7 @@ function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRul
                 showDivider={false}
                 description={
                     <Typography variant="body2" color="text.secondary">
-                        Identify which subjects and sessions in your project this automation should run on. Brainlife
+                        Identify which subjects and sessions in your project this automation should run on. brainlife.io
                         uses{' '}
                         <Link
                             href="https://en.wikipedia.org/wiki/Regular_expression"
@@ -57,8 +57,8 @@ function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRul
                 showDivider={false}
                 description={
                     <Typography variant="body2" color="text.secondary">
-                        Brainlife searches all included subject/sessions for the inputs below. When multiple datasets of
-                        the same datatype exist, use filters to select the intended data.
+                        brainlife.io searches all included subject/sessions for the inputs below. When multiple datasets
+                        of the same datatype exist, use filters to select the intended data.
                     </Typography>
                 }
             >

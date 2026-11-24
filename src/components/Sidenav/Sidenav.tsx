@@ -1,4 +1,4 @@
-import brainlifelogo from '@/assets/logo.svg';
+import useBrainlifeLogo from './hooks/useBrainlifeLogo';
 import '@/components/Sidenav/Sidenav.styles.css';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from '@/components/Sidenav/Sidenav.types';
 import SidenavFooter from '@/components/Sidenav/SidenavFooter';
@@ -13,6 +13,7 @@ function Sidenav({
     sidenavExpanded: boolean;
     setSidenavExpanded: (sidenavExpanded: boolean) => void;
 }) {
+    const brainlifelogo = useBrainlifeLogo();
     return (
         <Box
             sx={{
@@ -53,7 +54,7 @@ function Sidenav({
                 >
                     <img
                         src={brainlifelogo}
-                        alt="BrainLife"
+                        alt="brainlife.io"
                         style={{
                             width: '24px',
                             height: '24px',
@@ -80,7 +81,7 @@ function Sidenav({
                         <Box
                             component="img"
                             src={brainlifelogo}
-                            alt="BrainLife"
+                            alt="brainlife.io"
                             sx={{
                                 width: '24px',
                                 height: '24px',

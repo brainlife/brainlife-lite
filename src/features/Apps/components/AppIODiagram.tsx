@@ -1,4 +1,4 @@
-import brainlifeMark from '@/assets/brainlife-mark-blue-teal.svg';
+import brainlifeMark from '@/assets/logo.svg';
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import DatatypeNext from '@/components/DatatypeNext';
 import ExpandableText from '@/components/ExpandableText';

@@ -102,7 +102,7 @@ export function getPair(config: ReviewConfig, submissionId: string, subject: Sub
     for (const source of [reference, result]) {
         if (source.url) validateSourceUrl(source.url);
         else if (!/^[a-f\d]{24}$/i.test(source.datasetId || ''))
-            throw new Error('Configure a valid Brainlife dataset ID for each image.');
+            throw new Error('Configure a valid brainlife.io dataset ID for each image.');
         validateRelativePath(source.path);
         if (!/\.nii(\.gz)?$/i.test(source.path)) throw new Error('Review images must be NIfTI files.');
     }

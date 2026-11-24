@@ -1,4 +1,4 @@
-import brainlifeLogo from '@/assets/brainlife-mark-blue-teal.svg';
+import brainlifeLogo from '@/assets/logo.svg';
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import OverflowItems from '@/components/OverflowItems';

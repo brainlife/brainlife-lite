@@ -712,7 +712,7 @@ export default function ValidationEnginePage() {
                                                 )}
                                                 {teamAccess.data?.status === 'rejected' && (
                                                     <Alert severity="warning">
-                                                        Your membership request was not approved. Contact a Brainlife
+                                                        Your membership request was not approved. Contact a brainlife.io
                                                         administrator if this needs to be reviewed.
                                                     </Alert>
                                                 )}

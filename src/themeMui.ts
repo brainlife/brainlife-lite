@@ -1,6 +1,6 @@
 import { colors } from '@mui/material';
 import { grey } from '@mui/material/colors';
-import { createTheme } from '@mui/material/styles';
+import { createTheme, PaletteColor, Theme } from '@mui/material/styles';
 import { appFontFamily } from './appFont';
 
 declare module '@mui/material/styles' {
@@ -15,12 +15,14 @@ declare module '@mui/material/styles' {
     }
 
     interface Palette {
+        brand: typeof brandColors;
         nav: string;
         surfaceMuted: string;
         surfaceMutedHover: string;
     }
 
     interface PaletteOptions {
+        brand?: typeof brandColors;
         nav?: string;
         surfaceMuted?: string;
         surfaceMutedHover?: string;
@@ -60,10 +62,43 @@ const sharedTypography = {
     overline: { fontWeight: 300 },
 } as const;
 
+// brainlife.io site palette (landing-next/public/brand/README.md); use for charts and status colors
+export const brandColors = {
+    blue: '#005981',
+    lightBlue: '#3b9fd0',
+    teal: '#2ab0a0',
+    red: '#a9262c',
+    orange: '#e57536',
+    yellow: '#f9c926',
+} as const;
+
+// muted status colors that sit with the site palette (running / success / failure)
+export const statusColors = {
+    running: brandColors.lightBlue,
+    success: '#5fa86b',
+    failure: '#d0494f',
+} as const;
+
 const sharedPalette = {
     surfaceMuted: { dark: '#2a3140', light: grey[50] },
     surfaceMutedHover: { dark: '#3d4a5c', light: grey[200] },
 };
+
+// Tonal look for filled chips and warning buttons: a light tint of the color with colored text.
+const tonalColors = ['primary', 'secondary', 'success', 'error', 'info', 'warning'] as const;
+const tonalStyle =
+    (color: (typeof tonalColors)[number]) =>
+    ({ theme }: { theme: Theme }) => {
+        // cssVariables is on, so every palette color carries mainChannel
+        const palette = (theme.vars ?? theme).palette[color] as PaletteColor & { mainChannel: string };
+        return {
+            backgroundColor: `rgba(${palette.mainChannel} / 0.16)`,
+            color: palette.dark,
+            '&:hover, &.MuiChip-clickable:hover': { backgroundColor: `rgba(${palette.mainChannel} / 0.26)` },
+            '& .MuiChip-icon, & .MuiChip-deleteIcon': { color: 'inherit' },
+            ...theme.applyStyles('dark', { color: palette.light }),
+        };
+    };
 
 const Theme = createTheme({
     cssVariables: {
@@ -74,7 +109,7 @@ const Theme = createTheme({
         light: {
             palette: {
                 primary: {
-                    main: '#1f4e79',
+                    main: '#3d6a92',
                     contrastText: '#fff',
                 },
                 secondary: {
@@ -82,8 +117,11 @@ const Theme = createTheme({
                     light: '#c9a36a',
                     contrastText: '#fff',
                 },
+                success: { main: statusColors.success },
+                info: { main: statusColors.running },
+                error: { main: statusColors.failure },
                 warning: {
-                    main: '#caa913',
+                    main: '#c9a94f',
                 },
                 background: {
                     default: grey[100],
@@ -93,6 +131,7 @@ const Theme = createTheme({
                     secondary: '#718096',
                     disabled: '#A0AEC0',
                 },
+                brand: brandColors,
                 nav: grey[50],
                 surfaceMuted: sharedPalette.surfaceMuted.light,
                 surfaceMutedHover: sharedPalette.surfaceMutedHover.light,
@@ -113,8 +152,11 @@ const Theme = createTheme({
                     light: '#f3e6d6',
                     contrastText: '#3f342c',
                 },
+                success: { main: statusColors.success },
+                info: { main: statusColors.running },
+                error: { main: statusColors.failure },
                 warning: {
-                    main: '#e2c14a',
+                    main: '#d9bf6a',
                 },
                 background: {
                     default: '#151a21',
@@ -126,6 +168,7 @@ const Theme = createTheme({
                     disabled: '#6e7a8a',
                 },
                 divider: 'rgba(255, 255, 255, 0.12)',
+                brand: brandColors,
                 nav: '#2a3140',
                 surfaceMuted: sharedPalette.surfaceMuted.dark,
                 surfaceMutedHover: sharedPalette.surfaceMutedHover.dark,
@@ -188,6 +231,7 @@ const Theme = createTheme({
                 },
             },
             variants: [
+                { props: { variant: 'contained', color: 'warning' }, style: tonalStyle('warning') },
                 {
                     props: { size: 'small' },
                     style: {
@@ -359,6 +403,10 @@ const Theme = createTheme({
         },
         MuiChip: {
             variants: [
+                ...tonalColors.map((color) => ({
+                    props: { variant: 'filled' as const, color },
+                    style: tonalStyle(color),
+                })),
                 {
                     props: { size: 'small' },
                     style: {

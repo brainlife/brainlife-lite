@@ -1,5 +1,4 @@
 import aws from '@/assets/aws.png';
-import logo from '@/assets/logo.svg';
 import { redirectToBrainlifeLogin } from '@/contexts/AuthContext.helpers';
 import { useAuth } from '@/contexts/AuthContext';
 import { clearSwitchUserJwt, exitSwitchUser, isSwitchUserActive } from '@/features/Admin/switchUser.helpers';
@@ -10,10 +9,12 @@ import ColorModeToggle from './ColorModeToggle';
 import { useState } from 'react';
 import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
+import useBrainlifeLogo from './hooks/useBrainlifeLogo';
 import { useQuery } from '@tanstack/react-query';
 
 function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { auth } = useAuth();
+    const logo = useBrainlifeLogo();
     const { data, isLoading, isError } = useQuery(userQueries.detail(auth.payload?.sub?.toString()));
     const [isSwitchUserSession] = useState(() => isSwitchUserActive());
 

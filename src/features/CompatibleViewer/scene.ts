@@ -186,7 +186,7 @@ export function selectionError(datasets: IDataset[], viewer: ComboViewer = 'mrvi
     if (datasets.some((dataset) => dataset.removed || dataset.status !== 'stored'))
         return 'Wait until all selected datasets are stored.';
     if (datasets.some((dataset) => dataset.storage === 'external' || dataset.storage_config?.storage === 'external'))
-        return `Import reference-only datasets into Brainlife storage before opening ${viewerName(viewer)}.`;
+        return `Import reference-only datasets into brainlife.io storage before opening ${viewerName(viewer)}.`;
     if (datasets.some((dataset) => !['s3fs', 's3fs-embargo', 'copy'].includes(dataset.storage || '')))
         return 'Selected-file viewing requires archived S3 datasets or copies backed by S3.';
     return '';
