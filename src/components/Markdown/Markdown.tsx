@@ -19,6 +19,17 @@ function Markdown({ markdown = '' }: { markdown: string | undefined }) {
                         </blockquote>
                     );
                 },
+                img: (props) => {
+                    // READMEs often link images that have moved; hide them instead of showing a broken icon
+                    return (
+                        <img
+                            {...props}
+                            onError={(event) => {
+                                event.currentTarget.hidden = true;
+                            }}
+                        />
+                    );
+                },
                 pre: (props) => {
                     return <pre {...props} className="sleek-scrollbar" />;
                 },

@@ -84,7 +84,7 @@ function ProjectFilters<Filters extends ProjectFiltersState>({
         <Stack spacing={1.25}>
             <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
                 <InputDebounced
-                    size="medium"
+                    size="small"
                     debounceMs={250}
                     value={filters.search}
                     onDebouncedChange={(search) => updateFilters({ search })}

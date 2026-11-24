@@ -66,10 +66,10 @@ function AppsListFilters({
         filters.showDeprecated;
 
     return (
-        <Stack spacing={1.25}>
+        <Stack spacing={1}>
             <InputDebounced
                 fullWidth
-                size="medium"
+                size="small"
                 debounceMs={250}
                 value={filters.search}
                 onDebouncedChange={(search) => updateFilters({ search })}

@@ -11,10 +11,10 @@ import { AppsByType } from '../hooks/useAppsFilter';
 import AppsPageListItem from './AppsPageListItem';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 
-const APP_ROW_HEIGHT = 130;
-const NARROW_APP_ROW_HEIGHT = 170;
-const SECTION_TITLE_HEIGHT = 40;
-const GROUP_GAP = 16;
+const APP_ROW_HEIGHT = 116;
+const NARROW_APP_ROW_HEIGHT = 160;
+const SECTION_TITLE_HEIGHT = 32;
+const GROUP_GAP = 8;
 
 type AppsPageListRow =
     | { kind: 'header'; key: string; title: string; count: number }

@@ -31,7 +31,7 @@ function DatatypesFilters({
                 fullWidth
                 debounceMs={250}
                 value={nameSearch}
-                size="medium"
+                size="small"
                 onDebouncedChange={setNameSearch}
                 placeholder="Search by name or description..."
                 slotProps={{

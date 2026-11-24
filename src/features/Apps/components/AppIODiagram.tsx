@@ -1,3 +1,4 @@
+import brainlifeMark from '@/assets/brainlife-mark-blue-teal.svg';
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import DatatypeNext from '@/components/DatatypeNext';
 import ExpandableText from '@/components/ExpandableText';
@@ -58,7 +59,7 @@ function IOItem({ id, description, children }: { id?: string; description?: stri
                 ) : null}
             </Stack>
             {description ? (
-                <ExpandableText variant="caption" color="text.secondary">
+                <ExpandableText variant="data" color="text.secondary">
                     {description}
                 </ExpandableText>
             ) : null}
@@ -80,7 +81,21 @@ function AppNode({ app }: { app: IApp }) {
                 textAlign: 'center',
             }}
         >
-            <AvatarBrainlife {...app} avatarProps={{ sx: { width: 64, height: 64 } }} />
+            <AvatarBrainlife
+                {...app}
+                avatar={app.avatar || brainlifeMark}
+                avatarProps={{
+                    sx: { width: 64, height: 64 },
+                    children: (
+                        <Box
+                            component="img"
+                            src={brainlifeMark}
+                            alt=""
+                            sx={{ width: '100%', height: '100%', objectFit: 'contain', bgcolor: 'background.paper' }}
+                        />
+                    ),
+                }}
+            />
         </Paper>
     );
 }

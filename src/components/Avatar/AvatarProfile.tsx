@@ -238,7 +238,6 @@ function AvatarProfile({
                         variant="caption"
                         sx={{
                             width: '100%',
-                            fontSize: '10px',
                             lineHeight: 'normal',
                             maxWidth: '72px',
                             overflow: 'hidden',
