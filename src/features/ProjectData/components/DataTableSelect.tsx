@@ -16,7 +16,7 @@ export function DataTableSelectCell({ row, table }: DataTableCellContext) {
                     handleSelectClick(row, e);
                 }}
                 onChange={(e) => e.stopPropagation()}
-                sx={{ padding: '2px' }}
+                sx={{ padding: 0 }}
             />
         </Box>
     );

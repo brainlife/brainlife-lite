@@ -13,11 +13,11 @@ import { useParams } from 'react-router-dom';
 
 const compactFieldSx = {
     '& .MuiOutlinedInput-root': {
-        fontSize: 12,
+        fontSize: 13,
         height: 30,
     },
     '& .MuiInputLabel-root': {
-        fontSize: 12,
+        fontSize: 13,
     },
     '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': {
         transform: 'translate(14px, 6px) scale(1)',

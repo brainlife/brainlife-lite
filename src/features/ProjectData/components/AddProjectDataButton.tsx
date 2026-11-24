@@ -49,7 +49,8 @@ function AddProjectDataButton() {
                 aria-haspopup="menu"
                 aria-expanded={open ? 'true' : undefined}
                 sx={{
-                    fontSize: '0.65rem',
+                    fontSize: '0.8rem',
+                    textTransform: 'none',
                     whiteSpace: 'nowrap',
                     minHeight: 0,
                     flexShrink: 0,
