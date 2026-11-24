@@ -1,12 +1,12 @@
-import brainlifeLogo from '@/assets/logo.svg';
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
+import BrandAvatar from '@/components/BrandAvatar';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IApp } from '@/models/App.model';
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
-import { GitBranch, Github } from 'lucide-react';
-import { ReactNode, useState } from 'react';
+import { Cog, GitBranch, Github } from 'lucide-react';
+import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import AppsPageListItemDatatypes from './AppsPageListItemDatatypes';
 
@@ -73,9 +73,6 @@ function AppsPageListItem({
     onSelect?: () => void;
 }) {
     const description = app.desc_override || app.desc;
-    // Remember which url failed (rows are reused while scrolling), so the logo fallback is sized like a missing avatar.
-    const [failedAvatar, setFailedAvatar] = useState<string>();
-    const avatar = app.avatar && app.avatar !== failedAvatar ? app.avatar : undefined;
     const tags = app.tags ?? [];
     const hasAuthorsOrGithub = admins.length > 0 || !!app.github || !!app.github_branch;
     const interactionProps = onSelect
@@ -146,13 +143,7 @@ function AppsPageListItem({
                             overflow: 'hidden',
                         }}
                     >
-                        <Box
-                            component="img"
-                            src={avatar || brainlifeLogo}
-                            alt=""
-                            onError={() => avatar && setFailedAvatar(avatar)}
-                            sx={{ ...avatarSx, objectFit: avatar ? 'cover' : 'contain' }}
-                        />
+                        <BrandAvatar avatar={app.avatar} alt="" badge={Cog} iconSize={20} sx={avatarSx} />
 
                         <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, minWidth: 0 }}>

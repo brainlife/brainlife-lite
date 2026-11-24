@@ -1,7 +1,7 @@
 import { IApp } from '@/models/App.model';
 import theme from '@/themeMui';
 import { ThemeProvider } from '@mui/material/styles';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it } from 'vitest';
 import AppsPageListItem from './AppsPageListItem';
@@ -26,23 +26,18 @@ const renderItem = (avatar?: string) =>
         </ThemeProvider>
     );
 
-const avatarImage = (container: HTMLElement) => container.querySelector('img') as HTMLImageElement;
-
-it('shows the app avatar cropped to the square', () => {
+it('shows the app avatar when it loads', () => {
     const { container } = renderItem('https://example.com/life.png');
-    expect(avatarImage(container)).toHaveAttribute('src', 'https://example.com/life.png');
-    expect(avatarImage(container)).toHaveStyle({ objectFit: 'cover' });
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://example.com/life.png');
+    expect(screen.queryByTestId('brand-avatar-fallback')).toBeNull();
 });
 
-it('fits the brainlife.io logo when an avatar fails, the same as when there is none', () => {
-    const { container } = renderItem('https://example.com/broken.png');
-    fireEvent.error(avatarImage(container));
-    const fallback = avatarImage(container);
-    expect(fallback.getAttribute('src')).not.toBe('https://example.com/broken.png');
-    expect(fallback).toHaveStyle({ objectFit: 'contain' });
+it('shows the brainlife.io logo with a gear when the avatar is missing or fails to load', () => {
+    renderItem(undefined);
+    expect(screen.getByTestId('brand-avatar-fallback')).toBeInTheDocument();
 
     cleanup();
-    const { container: none } = renderItem(undefined);
-    expect(avatarImage(none).getAttribute('src')).toBe(fallback.getAttribute('src'));
-    expect(avatarImage(none)).toHaveStyle({ objectFit: 'contain' });
+    const { container } = renderItem('https://example.com/broken.png');
+    fireEvent.error(container.querySelector('img') as HTMLImageElement);
+    expect(screen.getByTestId('brand-avatar-fallback')).toBeInTheDocument();
 });

@@ -1,9 +1,8 @@
-import brainlifeMark from '@/assets/logo.svg';
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import BrandAvatar from '@/components/BrandAvatar';
 import EntityHeader from '@/components/Layout/EntityHeader';
 import { IApp } from '@/models/App.model';
-import { Box, Chip, Link, Stack, Typography } from '@mui/material';
-import { GitBranch, Github } from 'lucide-react';
+import { Chip, Link, Stack, Typography } from '@mui/material';
+import { Cog, GitBranch, Github } from 'lucide-react';
 import AppStatsBar from './AppStatsBar';
 
 function AppPageHeader({ app }: { app: IApp }) {
@@ -22,26 +21,12 @@ function AppPageHeader({ app }: { app: IApp }) {
             }
             description={app.desc_override || app.desc || 'No description'}
             avatar={
-                <AvatarBrainlife
-                    {...app}
-                    avatar={app.avatar || brainlifeMark}
-                    avatarProps={{
-                        variant: 'square',
-                        sx: { width: '100%', height: '100%' },
-                        children: (
-                            <Box
-                                component="img"
-                                src={brainlifeMark}
-                                alt=""
-                                sx={{
-                                    width: '100%',
-                                    height: '100%',
-                                    objectFit: 'contain',
-                                    bgcolor: 'background.paper',
-                                }}
-                            />
-                        ),
-                    }}
+                <BrandAvatar
+                    avatar={app.avatar}
+                    alt={app.name ?? ''}
+                    badge={Cog}
+                    iconSize={40}
+                    sx={{ width: '100%', height: '100%' }}
                 />
             }
         >

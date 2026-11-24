@@ -1,16 +1,22 @@
 import brainlifeLogo from '@/assets/logo.svg';
 import { Box, SxProps, Theme } from '@mui/material';
-import { Cog } from 'lucide-react';
+import { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 
-function ResourceAvatar({
+/**
+ * An avatar image, or the brainlife.io logo with a small badge saying what the thing is (a gear for Apps, a
+ * processor chip for computing resources) when there is no image or it fails to load.
+ */
+function BrandAvatar({
     avatar,
     alt,
+    badge: Badge,
     iconSize,
     sx,
 }: {
     avatar?: string;
     alt: string;
+    badge: LucideIcon;
     iconSize: number;
     sx?: SxProps<Theme>;
 }) {
@@ -29,10 +35,10 @@ function ResourceAvatar({
         );
     }
 
-    // No image (or it failed): the brainlife.io mark with a gear badge for compute.
+    // No image (or it failed): the brainlife.io logo with the badge.
     return (
         <Box
-            data-testid="resource-avatar-fallback"
+            data-testid="brand-avatar-fallback"
             sx={[
                 { position: 'relative', bgcolor: 'surfaceMuted', overflow: 'hidden' },
                 ...(Array.isArray(sx) ? sx : [sx]),
@@ -59,10 +65,10 @@ function ResourceAvatar({
                     justifyContent: 'center',
                 }}
             >
-                <Cog size={iconSize * 0.6} strokeWidth={2} />
+                <Badge size={iconSize * 0.6} strokeWidth={2} />
             </Box>
         </Box>
     );
 }
 
-export default ResourceAvatar;
+export default BrandAvatar;
