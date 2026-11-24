@@ -1,8 +1,15 @@
 import axiosInstance from '@/axios.config';
 import { IProv } from '@/hooks/useGetDatasetProvenance';
-import { IApp, IAppMonthlyUsage, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from '@/models/App.model';
+import { IApp, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
+
+/** One month of runs for an app, from amaretti GET /service/usage */
+export interface IAppMonthlyUsage {
+    month: string; // YYYY-MM
+    runs: number;
+    users: number;
+}
 
 export interface IAppGithubBranch {
     commit?: {
