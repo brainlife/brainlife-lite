@@ -177,8 +177,8 @@ function PipelineAppNode(props: NodeProps<IPipelineAppNodeData>) {
                     px={2}
                     py={0.9}
                     borderTop={1}
-                    borderColor={anyRuleActive ? 'grey.300' : 'divider'}
-                    bgcolor={anyRuleActive ? 'grey.50' : 'transparent'}
+                    borderColor="divider"
+                    bgcolor={anyRuleActive ? 'surfaceMuted' : 'transparent'}
                     sx={{ borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }}
                 >
                     {ruleIds.length > 1 ? (

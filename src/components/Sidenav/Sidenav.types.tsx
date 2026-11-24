@@ -34,12 +34,6 @@ export interface ISidenavNavLink {
     requiresAdmin?: boolean;
     requiresEngine?: boolean;
     buttonProps?: ButtonOwnProps;
-    action?: {
-        path: string;
-        ariaLabel?: string;
-        requiresWarehouseScope?: string;
-        requiresAmarettiScope?: string;
-    };
 }
 
 export interface ISidenavItem extends ISidenavNavLink {
@@ -47,14 +41,13 @@ export interface ISidenavItem extends ISidenavNavLink {
 }
 
 export interface ISidenavSection {
-    title: string;
+    title?: string;
     requiresAuth?: boolean;
     items: ISidenavItem[];
 }
 
 export const SIDENAV_SECTIONS: ISidenavSection[] = [
     {
-        title: 'Me',
         requiresAuth: true,
         items: [
             {
@@ -69,10 +62,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Folder size={NAV_ICON_SIZE} />,
                 matchPath: '/projects',
                 matchScope: 'mine',
-                action: {
-                    path: '/projects?scope=mine&new=true',
-                    ariaLabel: 'New project',
-                },
             },
             {
                 name: 'My Publications',
@@ -80,10 +69,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <BookOpen size={NAV_ICON_SIZE} />,
                 matchPath: '/publications',
                 matchScope: 'mine',
-                action: {
-                    path: '/publications?scope=mine&new=true',
-                    ariaLabel: 'New publication',
-                },
             },
             {
                 name: 'My Resources',
@@ -91,11 +76,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Server size={NAV_ICON_SIZE} />,
                 matchPath: '/resources',
                 matchScope: 'mine',
-                action: {
-                    path: '/resources?scope=mine&new=true',
-                    ariaLabel: 'New resource',
-                    requiresAmarettiScope: 'resource.create',
-                },
             },
             {
                 name: 'My Apps',
@@ -103,10 +83,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <LayoutGrid size={NAV_ICON_SIZE} />,
                 matchPath: '/apps',
                 matchScope: 'mine',
-                action: {
-                    path: '/apps?scope=mine&new=true',
-                    ariaLabel: 'New app',
-                },
             },
             {
                 name: 'My Datatypes',
@@ -114,11 +90,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Shapes size={NAV_ICON_SIZE} />,
                 matchPath: '/datatypes',
                 matchScope: 'mine',
-                action: {
-                    path: '/datatypes?scope=mine&new=true',
-                    ariaLabel: 'New datatype',
-                    requiresWarehouseScope: 'datatype.create',
-                },
             },
             {
                 name: 'Validation Engine',

@@ -19,6 +19,8 @@ export interface ITaskDiagnostics {
         detail: string;
         nextSteps: string[];
         evidence: ITaskDiagnosticEvidence[];
+        lastStep?: string;
+        detailedLog?: ITaskDiagnosticEvidence;
     } | null;
 }
 

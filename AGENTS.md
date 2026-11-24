@@ -117,6 +117,16 @@ Writes and imperative calls are hooks alongside them, such as `useUpdateProjectB
 
 Shared response types live in `src/models/` and are imported from `@models/`.
 
+## Types and interfaces
+
+A type or interface lives in, or next to, the file it comes from. Do not create a separate types file for it.
+
+-   A `src/hooks/<domain>Queries.ts` file holds the types for the shape of its responses, and for its query options and parameters. Export them from there. Examples: `IPublicationsResponse` and `PublicationsQuery` in `publicationQueries.ts`, `IProjectLite` in `projectQueries.ts`.
+-   Core entity types stay in `src/models/` and are imported from `@models/`. Examples: `IPublication`, `IProject`. A response type in a queries file may wrap or pick from them. It does not redefine them.
+-   A type that describes what a shared hook takes or returns lives in that hook's file.
+-   A type may live in a component file only when the component is shared, or when the type is local and only that file uses it.
+-   Do not define a type in a consumer when its source file already owns the concept. Import it from the source.
+
 ## Tests
 
 Business logic needs tests. Cover hooks, helpers, and query functions that decide behavior. A presentational component with no logic does not need a test of its own.
