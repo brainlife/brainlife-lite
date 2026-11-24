@@ -7,7 +7,7 @@ import { IDatasetDetail } from '@/hooks/datasetQueries';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
 import { IDataset } from '@/models/Dataset.model';
 import { Box, IconButton, Tooltip } from '@mui/material';
-import { Download, Eye, List, Trash } from 'lucide-react';
+import { Download, Eye, Play, Trash } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -125,7 +125,7 @@ function DatasetModalActions({
                         onClick={() => setAddToProcessIsOpen(true)}
                         sx={iconButtonSx}
                     >
-                        <List size={20} />
+                        <Play size={20} />
                     </IconButton>
                 </span>
             </Tooltip>

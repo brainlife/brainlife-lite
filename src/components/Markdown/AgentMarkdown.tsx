@@ -35,7 +35,7 @@ function toolLabel(source: IProvenanceSource): string {
 function SourceCard({ source }: { source: IProvenanceSource }) {
     const params = Object.entries(source.arguments);
     return (
-        <Box sx={{ p: 1.5, '& + &': { borderTop: '1px solid', borderColor: 'rgba(255, 255, 255, 0.12)' } }}>
+        <Box sx={{ p: 1.5, '& + &': { borderTop: '1px solid', borderColor: 'primary.contrastText' } }}>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, mb: 0.75 }}>
                 <Typography variant="subtitle2">{prettify(source.server)}</Typography>·
                 <Typography variant="subtitle2">{toolLabel(source)}</Typography>
@@ -54,7 +54,7 @@ function SourceCard({ source }: { source: IProvenanceSource }) {
                 >
                     {params.map(([key, value]) => (
                         <Fragment key={key}>
-                            <Typography component="dt" variant="caption" sx={{ color: 'grey.400' }}>
+                            <Typography component="dt" variant="caption" sx={{ opacity: 0.7 }}>
                                 {key}
                             </Typography>
                             <Typography
@@ -72,7 +72,7 @@ function SourceCard({ source }: { source: IProvenanceSource }) {
                 <Typography
                     component="summary"
                     variant="caption"
-                    sx={{ cursor: 'pointer', color: 'grey.400', userSelect: 'none' }}
+                    sx={{ cursor: 'pointer', opacity: 0.7, userSelect: 'none' }}
                 >
                     Excerpt
                 </Typography>
@@ -89,9 +89,10 @@ function SourceCard({ source }: { source: IProvenanceSource }) {
                         wordBreak: 'break-word',
                         maxHeight: 160,
                         overflow: 'auto',
-                        bgcolor: 'rgba(0, 0, 0, 0.25)',
+                        bgcolor: 'background.paper',
+                        color: 'text.primary',
                         border: '1px solid',
-                        borderColor: 'rgba(255, 255, 255, 0.12)',
+                        borderColor: 'divider',
                         borderRadius: 1,
                     }}
                 >
@@ -172,7 +173,7 @@ function ProvSpan({ className, children }: React.ComponentProps<'span'>) {
                     cursor: 'pointer',
                     borderRadius: '3px',
                     transition: 'background-color 120ms ease',
-                    backgroundColor: highlighted ? 'rgba(99, 179, 237, 0.25)' : 'transparent',
+                    backgroundColor: highlighted ? 'rgba(var(--mui-palette-primary-mainChannel) / 0.2)' : 'transparent',
                 }}
             >
                 {children}

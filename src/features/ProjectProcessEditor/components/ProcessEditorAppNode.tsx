@@ -133,12 +133,18 @@ function ProcessEditorAppNode(props: NodeProps<IProcessEditorAppNodeData>) {
                         px={2}
                         py={0.9}
                         borderTop={1}
-                        borderColor="grey.300"
-                        sx={{
+                        borderColor="divider"
+                        sx={(theme) => ({
                             borderBottomLeftRadius: 12,
                             borderBottomRightRadius: 12,
                             backgroundColor: `${pastelColor}`,
-                        }}
+                            // the pastel is a light-mode tint; in dark mode keep the status hue but let the card show through
+                            ...theme.applyStyles('dark', {
+                                backgroundColor: pastelColor
+                                    ? `color-mix(in srgb, ${pastelColor} 20%, transparent)`
+                                    : 'var(--mui-palette-surfaceMuted)',
+                            }),
+                        })}
                     >
                         <Typography
                             sx={{ fontSize: 'body2.fontSize', textTransform: 'uppercase', color: 'text.disabled' }}

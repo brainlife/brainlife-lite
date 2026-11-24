@@ -23,7 +23,8 @@ const summaryListItemSx = {
     '&:hover': { bgcolor: 'surfaceMutedHover' },
 } as const;
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Bot, ListIcon } from 'lucide-react';
+import { AlertTriangle, Bot } from 'lucide-react';
+import ProcessesListIcon from '@/components/ProcessesListIcon';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -89,7 +90,7 @@ function ProjectProcessingSummary() {
                 <Chip
                     size="medium"
                     clickable
-                    icon={<ListIcon size={14} />}
+                    icon={<ProcessesListIcon size={14} />}
                     label={`Running: ${runningTasks.length}`}
                     color={runningTasks.length > 0 ? 'info' : 'default'}
                     onClick={() => goToProcessesWithStatus({ status: ETaskStatus.RUNNING })}
@@ -97,7 +98,7 @@ function ProjectProcessingSummary() {
                 <Chip
                     size="medium"
                     clickable
-                    icon={<ListIcon size={14} />}
+                    icon={<ProcessesListIcon size={14} />}
                     color={failedTasks.length > 0 ? 'error' : 'default'}
                     label={`Failed: ${failedTasks.length}`}
                     onClick={() => goToProcessesWithStatus({ status: ETaskStatus.FAILED })}
@@ -106,7 +107,7 @@ function ProjectProcessingSummary() {
                     size="medium"
                     clickable
                     color={completedTasks.length > 0 ? 'success' : 'default'}
-                    icon={<ListIcon size={14} />}
+                    icon={<ProcessesListIcon size={14} />}
                     label={`Completed: ${completedTasks.length}`}
                     onClick={() => goToProcessesWithStatus({ status: ETaskStatus.FINISHED })}
                 />

@@ -6,12 +6,10 @@ import { appFontFamily } from './appFont';
 declare module '@mui/material/styles' {
     interface TypographyVariants {
         monospace: string;
-        data: React.CSSProperties;
     }
 
     interface TypographyVariantsOptions {
         monospace?: string;
-        data?: React.CSSProperties;
     }
 
     interface Palette {
@@ -27,20 +25,12 @@ declare module '@mui/material/styles' {
     }
 }
 
-declare module '@mui/material/Typography' {
-    interface TypographyPropsVariantOverrides {
-        data: true;
-    }
-}
-
 declare module '@mui/material/Paper' {
     interface PaperPropsVariantOverrides {
         paper: true;
     }
 }
 
-// Type scale: body2 for controls (inputs, buttons, tabs), data for table / list / panel content,
-// caption for small labels and chips. Prefer these variants over a literal fontSize.
 const sharedTypography = {
     fontFamily: appFontFamily,
     monospace: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -54,7 +44,6 @@ const sharedTypography = {
     subtitle2: { fontWeight: 300 },
     body1: { fontWeight: 300, fontSize: '0.875rem' },
     body2: { fontWeight: 300, fontSize: '0.8rem' },
-    data: { fontWeight: 300, fontSize: '0.75rem', lineHeight: 1.43 },
     button: { fontWeight: 300 },
     caption: { fontWeight: 300, fontSize: '0.7rem' },
     overline: { fontWeight: 300 },
@@ -139,13 +128,17 @@ const Theme = createTheme({
     components: {
         MuiCssBaseline: {
             styleOverrides: {
-                // Scale every family (monospace, fallbacks) to DM Sans' x-height (0.5) so text looks the same size.
-                body: { fontSizeAdjust: 'ex-height 0.5' },
-            },
-        },
-        MuiTypography: {
-            defaultProps: {
-                variantMapping: { data: 'p' },
+                // ReactFlow has no CSS variables, and its light-only defaults glare in dark mode. Here rather than as
+                // props because every graph needs them, and the attribution label has no such props anyway.
+                // Two classes so they beat ReactFlow's stylesheet whichever loads last.
+                '.react-flow .react-flow__attribution': { backgroundColor: 'var(--mui-palette-background-paper)' },
+                '.react-flow .react-flow__attribution a': { color: 'var(--mui-palette-text-secondary)' },
+                '.react-flow .react-flow__minimap': { backgroundColor: 'var(--mui-palette-background-paper)' },
+                '.react-flow .react-flow__minimap-node': { fill: 'var(--mui-palette-text-disabled)' },
+                '.react-flow .react-flow__minimap-mask': {
+                    fill: 'var(--mui-palette-surfaceMutedHover)',
+                    fillOpacity: 0.6,
+                },
             },
         },
         MuiPaper: {

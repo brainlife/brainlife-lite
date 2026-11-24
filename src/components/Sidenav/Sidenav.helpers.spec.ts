@@ -411,3 +411,14 @@ describe('isSelected', () => {
         });
     });
 });
+
+describe('SIDENAV_SECTIONS headers', () => {
+    it('does not label the user section, since its "My ..." items already say so', () => {
+        const userSection = SIDENAV_SECTIONS.find((section) =>
+            section.items.some((item) => item.name === 'My Projects')
+        );
+
+        expect(userSection).toBeDefined();
+        expect(userSection?.title).toBeUndefined();
+    });
+});

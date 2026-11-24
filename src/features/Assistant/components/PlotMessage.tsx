@@ -1,12 +1,13 @@
 import BrainlifePlotly from '@/components/Plotly';
-import { Box, Card, CardContent } from '@mui/material';
+import { Box, Card } from '@mui/material';
 import { ReactNode } from 'react';
 import { IMessage, TPlotMessageContent } from '../contexts/AssistantContext.types';
 import MessageFeedback from './MessageFeedback';
 
 function PlotMessage({ message }: { message: IMessage }) {
-    const xAxis = (message.content as TPlotMessageContent).data.map((item) => item.x);
-    const yAxis = (message.content as TPlotMessageContent).data.map((item) => item.y);
+    if (!Array.isArray(message.content?.data)) return null;
+    const xAxis = (message.content as TPlotMessageContent).data.map((item) => item?.x);
+    const yAxis = (message.content as TPlotMessageContent).data.map((item) => item?.y);
 
     const title = message.content.title;
     const xLabel = message.content.xLabel;
@@ -16,56 +17,43 @@ function PlotMessage({ message }: { message: IMessage }) {
 
     if (message.content.type === 'LINE') {
         PlotElement = (
-            <Box>
-                <BrainlifePlotly
-                    plotlyData={[
-                        {
-                            x: xAxis,
-                            y: yAxis,
-                        },
-                    ]}
-                    plotlyLayout={{
-                        ...(title ? { title } : {}),
-                        ...(xLabel ? { xaxis: { title: xLabel } } : {}),
-                        ...(yLabel ? { yaxis: { title: yLabel } } : {}),
-                    }}
-                />
-            </Box>
+            <BrainlifePlotly
+                plotlyData={[
+                    {
+                        x: xAxis,
+                        y: yAxis,
+                    },
+                ]}
+                plotlyLayout={{
+                    ...(title ? { title } : {}),
+                    ...(xLabel ? { xaxis: { title: xLabel } } : {}),
+                    ...(yLabel ? { yaxis: { title: yLabel } } : {}),
+                }}
+            />
         );
     } else {
         PlotElement = (
-            <Box>
-                <BrainlifePlotly
-                    plotlyData={[
-                        {
-                            type: 'bar',
-                            x: xAxis,
-                            y: yAxis,
-                        },
-                    ]}
-                    plotlyLayout={{
-                        ...(title ? { title } : {}),
-                        ...(xLabel ? { xaxis: { title: xLabel } } : {}),
-                        ...(yLabel ? { yaxis: { title: yLabel } } : {}),
-                    }}
-                />
-            </Box>
+            <BrainlifePlotly
+                plotlyData={[
+                    {
+                        type: 'bar',
+                        x: xAxis,
+                        y: yAxis,
+                    },
+                ]}
+                plotlyLayout={{
+                    ...(title ? { title } : {}),
+                    ...(xLabel ? { xaxis: { title: xLabel } } : {}),
+                    ...(yLabel ? { yaxis: { title: yLabel } } : {}),
+                }}
+            />
         );
     }
 
     return (
         <Box sx={{ width: '70%' }}>
-            <Card
-                elevation={6}
-                sx={{
-                    overflow: 'hidden',
-                    borderRadius: 2,
-                    my: 2,
-                    mb: 0,
-                    maxHeight: '400px',
-                }}
-            >
-                <CardContent sx={{ p: 0, pb: '0px !important' }}>{PlotElement}</CardContent>
+            <Card elevation={6} sx={{ mt: 2, maxHeight: 400 }}>
+                {PlotElement}
             </Card>
             <MessageFeedback message={message} />
         </Box>

@@ -1,16 +1,11 @@
-import axiosInstance from '@/axios.config';
-import { useMutation } from '@tanstack/react-query';
-import { IChatSession } from '../contexts/AssistantContext.types';
-import { normalizeSession } from '../normalize';
+import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+// Imperative counterpart of assistantQueries.session, for loading a session into the chat on demand
 function useGetChatSession() {
+    const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (sessionId: string) => {
-            const res = await axiosInstance.get<{ session: IChatSession }>(
-                `${import.meta.env.VITE_ASSISTANT_API_URL}/sessions/${sessionId}`
-            );
-            return res?.data?.session ? normalizeSession(res.data.session) : null;
-        },
+        mutationFn: (sessionId: string) => queryClient.fetchQuery(assistantQueries.session(sessionId)),
     });
 }
 
