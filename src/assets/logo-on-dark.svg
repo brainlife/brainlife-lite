@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg" width="185.79375mm" height="143.60184mm" viewBox="-19 0 185.79376 143.60184" version="1.1">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg" width="185.79375mm" height="143.60184mm" viewBox="-19 0 185.79376 143.60184" version="1.1"><g filter="url(#brainlife-rim)">
   
   <defs/>
   
@@ -17,5 +17,5 @@
     </g>
     
   </g>
-<defs><linearGradient id="brainlife-ground" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#c8cdd4" stop-opacity="0"/><stop offset="0.25" stop-color="#c8cdd4"/><stop offset="0.75" stop-color="#c8cdd4"/><stop offset="1" stop-color="#c8cdd4" stop-opacity="0"/></linearGradient></defs><rect x="-18.1" y="139.6" width="184" height="1.2" rx="0.6" fill="url(#brainlife-ground)"/>
+</g><defs><filter id="brainlife-rim" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="1.4" flood-color="#1d2230" flood-opacity="0.5"/></filter><linearGradient id="brainlife-ground" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#c8cdd4" stop-opacity="0"/><stop offset="0.25" stop-color="#c8cdd4"/><stop offset="0.75" stop-color="#c8cdd4"/><stop offset="1" stop-color="#c8cdd4" stop-opacity="0"/></linearGradient></defs><rect x="-18.1" y="139.6" width="184" height="1.2" rx="0.6" fill="url(#brainlife-ground)"/>
 </svg>
