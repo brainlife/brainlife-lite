@@ -1,6 +1,6 @@
 import { colors } from '@mui/material';
 import { grey } from '@mui/material/colors';
-import { createTheme } from '@mui/material/styles';
+import { createTheme, PaletteColor, Theme } from '@mui/material/styles';
 import { appFontFamily } from './appFont';
 
 declare module '@mui/material/styles' {
@@ -84,6 +84,22 @@ const sharedPalette = {
     surfaceMutedHover: { dark: '#3d4a5c', light: grey[200] },
 };
 
+// Tonal look for filled chips and warning buttons: a light tint of the color with colored text.
+const tonalColors = ['primary', 'secondary', 'success', 'error', 'info', 'warning'] as const;
+const tonalStyle =
+    (color: (typeof tonalColors)[number]) =>
+    ({ theme }: { theme: Theme }) => {
+        // cssVariables is on, so every palette color carries mainChannel
+        const palette = (theme.vars ?? theme).palette[color] as PaletteColor & { mainChannel: string };
+        return {
+            backgroundColor: `rgba(${palette.mainChannel} / 0.16)`,
+            color: palette.dark,
+            '&:hover, &.MuiChip-clickable:hover': { backgroundColor: `rgba(${palette.mainChannel} / 0.26)` },
+            '& .MuiChip-icon, & .MuiChip-deleteIcon': { color: 'inherit' },
+            ...theme.applyStyles('dark', { color: palette.light }),
+        };
+    };
+
 const Theme = createTheme({
     cssVariables: {
         colorSchemeSelector: 'data',
@@ -93,7 +109,7 @@ const Theme = createTheme({
         light: {
             palette: {
                 primary: {
-                    main: '#1f4e79',
+                    main: '#3d6a92',
                     contrastText: '#fff',
                 },
                 secondary: {
@@ -105,7 +121,7 @@ const Theme = createTheme({
                 info: { main: statusColors.running },
                 error: { main: statusColors.failure },
                 warning: {
-                    main: '#caa913',
+                    main: '#c9a94f',
                 },
                 background: {
                     default: grey[100],
@@ -140,7 +156,7 @@ const Theme = createTheme({
                 info: { main: statusColors.running },
                 error: { main: statusColors.failure },
                 warning: {
-                    main: '#e2c14a',
+                    main: '#d9bf6a',
                 },
                 background: {
                     default: '#151a21',
@@ -204,6 +220,7 @@ const Theme = createTheme({
                 },
             },
             variants: [
+                { props: { variant: 'contained', color: 'warning' }, style: tonalStyle('warning') },
                 {
                     props: { size: 'small' },
                     style: {
@@ -375,6 +392,10 @@ const Theme = createTheme({
         },
         MuiChip: {
             variants: [
+                ...tonalColors.map((color) => ({
+                    props: { variant: 'filled' as const, color },
+                    style: tonalStyle(color),
+                })),
                 {
                     props: { size: 'small' },
                     style: {

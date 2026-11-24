@@ -21,7 +21,7 @@ function SummaryNeedsActionAmbiguous({
             }}
         >
             <Box sx={{ px: 2.5, pt: 2.5, pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Chip size="small" color="warning" label="Ambiguous input" sx={{ color: 'common.white' }} />
+                <Chip size="small" color="warning" label="Ambiguous input" />
                 <Typography variant="body1">{item.rule?.app?.name ?? 'Unknown app'}</Typography>
             </Box>
 
