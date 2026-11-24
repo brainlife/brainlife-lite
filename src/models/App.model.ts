@@ -183,3 +183,10 @@ export interface IApp {
     }[];
     deprecated_by?: string;
 }
+
+/** One month of runs for an app, from amaretti GET /service/usage */
+export interface IAppMonthlyUsage {
+    month: string; // YYYY-MM
+    runs: number;
+    users: number;
+}
