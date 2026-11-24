@@ -121,7 +121,7 @@ function SidePanelContentsActions({
                         aria-label={action.label}
                         disabled={actionsDisabled}
                         color={action.color}
-                        sx={{ fontSize: 10, px: 1.5, py: 0.5 }}
+                        sx={{ typography: 'body2', px: 1.5, py: 0.5 }}
                         variant="contained"
                         onClick={action.onClick}
                         startIcon={action.icon}

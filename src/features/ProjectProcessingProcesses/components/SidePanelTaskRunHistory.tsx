@@ -71,16 +71,10 @@ function SidePanelTaskRunHistory({ task }: { task: ITask }) {
                                         stepIcon: { sx: { width: '20px', height: '20px' } },
                                     }}
                                 >
-                                    <Typography
-                                        variant="caption"
-                                        sx={{ display: 'block', lineHeight: 'normal', fontSize: '10px' }}
-                                    >
+                                    <Typography variant="caption" sx={{ display: 'block', lineHeight: 'normal' }}>
                                         {taskEvent.status_msg}
                                     </Typography>
-                                    <Typography
-                                        variant="caption"
-                                        sx={{ display: 'block', color: 'muted', fontSize: '10px' }}
-                                    >
+                                    <Typography variant="caption" sx={{ display: 'block', color: 'muted' }}>
                                         {parsedDate.toLocaleString()}
                                     </Typography>
                                 </StepLabel>

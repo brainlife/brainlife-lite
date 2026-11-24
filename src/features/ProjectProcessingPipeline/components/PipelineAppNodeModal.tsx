@@ -62,7 +62,7 @@ function RuleMatchFilters({
 
     const denseChipSx = {
         height: 18,
-        '& .MuiChip-label': { px: 0.75, fontSize: '0.65rem', lineHeight: 1 },
+        '& .MuiChip-label': { px: 0.75, typography: 'caption', lineHeight: 1 },
     };
 
     return (

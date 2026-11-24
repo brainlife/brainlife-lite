@@ -38,11 +38,7 @@ function ResolveAmbiguousCasesInputDatatypeTagFilter({
     return (
         <FormControl>
             <Typography variant="body2">Filter by Datatype Tag</Typography>
-            <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ marginBottom: '4px', display: 'block', fontSize: '12px' }}
-            >
+            <Typography variant="data" color="text.secondary" sx={{ marginBottom: '4px', display: 'block' }}>
                 Datatype tags are used to describe the format and type of the data. Exclusion is also supported (
                 <strong style={{ margin: '0 3px' }}>!</strong>datatype_tag_to_exclude)
             </Typography>
@@ -102,15 +98,15 @@ function ResolveAmbiguousCasesInputDatatypeTagFilter({
                     setInputValue(null);
                 }}
                 renderOption={(params, option) => (
-                    <li {...params} style={{ fontSize: '10px' }} key={option.title}>
+                    <Typography component="li" variant="data" {...params} key={option.title}>
                         {option.title}
-                    </li>
+                    </Typography>
                 )}
                 renderInput={(params) => (
                     <TextField
                         {...params}
                         slotProps={{
-                            input: { ...params.InputProps, sx: { fontSize: '12px' } },
+                            input: { ...params.InputProps },
                         }}
                         placeholder="Add new datatype tag filter"
                     />

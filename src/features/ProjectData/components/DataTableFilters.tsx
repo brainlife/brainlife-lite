@@ -107,7 +107,7 @@ function DataTableFilters({
                 <Typography
                     component="span"
                     color="text.secondary"
-                    sx={{ flexShrink: 0, fontSize: 13, lineHeight: 1, userSelect: 'none' }}
+                    sx={{ flexShrink: 0, typography: 'body2', lineHeight: 1, userSelect: 'none' }}
                 >
                     /
                 </Typography>
@@ -128,7 +128,7 @@ function DataTableFilters({
                 isOptionEqualToValue={(option, value) => option._id === value._id}
                 value={datatypeOptions.find((option) => option._id === filters.datatype) ?? null}
                 onChange={(_event, value) => commitField('datatype', value?._id)}
-                slotProps={{ paper: { sx: { fontSize: 12 } } }}
+                slotProps={{ paper: { sx: { typography: 'data' } } }}
                 renderOption={(props, option) => {
                     const { key, ...optionProps } = props;
                     return (
@@ -153,11 +153,11 @@ function DataTableFilters({
                 options={annotationOptions}
                 value={filters.annotations ?? null}
                 onChange={(_event, value) => commitField('annotations', value ?? undefined)}
-                slotProps={{ paper: { sx: { fontSize: 12 } } }}
+                slotProps={{ paper: { sx: { typography: 'data' } } }}
                 renderOption={(props, option) => {
                     const { key, ...optionProps } = props;
                     return (
-                        <Box key={key} component="li" sx={{ fontSize: 12 }} {...optionProps}>
+                        <Box key={key} component="li" sx={{ typography: 'data' }} {...optionProps}>
                             {option}
                         </Box>
                     );
@@ -169,7 +169,7 @@ function DataTableFilters({
                 <Button
                     size="small"
                     onClick={clearFilters}
-                    sx={{ textTransform: 'none', flexShrink: 0, fontSize: 12, minWidth: 0, px: 1 }}
+                    sx={{ textTransform: 'none', flexShrink: 0, minWidth: 0, px: 1 }}
                 >
                     Clear all
                 </Button>

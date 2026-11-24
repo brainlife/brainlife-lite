@@ -6,7 +6,7 @@ export function DataTableAnnotationsCell({ getValue }: DataTableCellContext) {
     if (annotations.length === 0) return null;
 
     return (
-        <Typography variant="caption" className="line-clamp-1" sx={{ fontSize: '12px' }}>
+        <Typography variant="data" className="line-clamp-1">
             {annotations.join(' · ')}
         </Typography>
     );

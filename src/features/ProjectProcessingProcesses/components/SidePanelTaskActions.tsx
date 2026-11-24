@@ -8,7 +8,7 @@ import { Button, Stack } from '@mui/material';
 import { ChevronDown, Download, Eye } from 'lucide-react';
 
 const actionButtonSx = {
-    fontSize: '10px',
+    typography: 'body2',
     px: 0.5,
     py: 0.25,
     flex: 1,

@@ -15,16 +15,16 @@ function OverviewLayout({
     sx?: SxProps<Theme>;
 }) {
     return (
-        <Stack spacing={2} sx={sx}>
+        <Stack spacing={1} sx={sx}>
             {header}
             {banner}
-            <Grid container spacing={2} alignItems="flex-start">
+            <Grid container spacing={1} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: sidebar ? 8 : 12 }} sx={{ minWidth: 0 }}>
-                    <Stack spacing={2}>{main}</Stack>
+                    <Stack spacing={1}>{main}</Stack>
                 </Grid>
                 {sidebar ? (
                     <Grid size={{ xs: 12, md: 4 }}>
-                        <Box sx={{ position: { md: 'sticky' }, top: 16 }}>{sidebar}</Box>
+                        <Box sx={{ position: { md: 'sticky' }, top: 8 }}>{sidebar}</Box>
                     </Grid>
                 ) : null}
             </Grid>

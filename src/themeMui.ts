@@ -6,10 +6,12 @@ import { appFontFamily } from './appFont';
 declare module '@mui/material/styles' {
     interface TypographyVariants {
         monospace: string;
+        data: React.CSSProperties;
     }
 
     interface TypographyVariantsOptions {
         monospace?: string;
+        data?: React.CSSProperties;
     }
 
     interface Palette {
@@ -25,12 +27,20 @@ declare module '@mui/material/styles' {
     }
 }
 
+declare module '@mui/material/Typography' {
+    interface TypographyPropsVariantOverrides {
+        data: true;
+    }
+}
+
 declare module '@mui/material/Paper' {
     interface PaperPropsVariantOverrides {
         paper: true;
     }
 }
 
+// Type scale: body2 for controls (inputs, buttons, tabs), data for table / list / panel content,
+// caption for small labels and chips. Prefer these variants over a literal fontSize.
 const sharedTypography = {
     fontFamily: appFontFamily,
     monospace: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -44,6 +54,7 @@ const sharedTypography = {
     subtitle2: { fontWeight: 300 },
     body1: { fontWeight: 300, fontSize: '0.875rem' },
     body2: { fontWeight: 300, fontSize: '0.8rem' },
+    data: { fontWeight: 300, fontSize: '0.75rem', lineHeight: 1.43 },
     button: { fontWeight: 300 },
     caption: { fontWeight: 300, fontSize: '0.7rem' },
     overline: { fontWeight: 300 },
@@ -126,6 +137,11 @@ const Theme = createTheme({
         },
     },
     components: {
+        MuiTypography: {
+            defaultProps: {
+                variantMapping: { data: 'p' },
+            },
+        },
         MuiPaper: {
             styleOverrides: {
                 rounded: {

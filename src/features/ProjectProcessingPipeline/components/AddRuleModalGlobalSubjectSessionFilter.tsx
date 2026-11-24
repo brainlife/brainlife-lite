@@ -33,7 +33,6 @@ function AddRuleModalGlobalSubjectSessionFilter({
                     </Typography>
                     <InputDebounced
                         size="small"
-                        slotProps={{ input: { sx: { fontSize: '12px' } } }}
                         value={subjectFilter}
                         onDebouncedChange={onSubjectFilterChange}
                         placeholder="^100 will submit apps for all subjects that start with 100"
@@ -45,7 +44,6 @@ function AddRuleModalGlobalSubjectSessionFilter({
                     </Typography>
                     <InputDebounced
                         size="small"
-                        slotProps={{ input: { sx: { fontSize: '12px' } } }}
                         value={sessionFilter}
                         onDebouncedChange={onSessionFilterChange}
                         placeholder="02 will submit apps for all sessions that contain 02"

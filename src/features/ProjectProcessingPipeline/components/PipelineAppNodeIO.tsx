@@ -40,11 +40,7 @@ function HiddenIoMore({ items }: { items: AppIoItem[] }) {
                 </Stack>
             }
         >
-            <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ fontSize: '0.7rem', pl: 0.25, cursor: 'default' }}
-            >
+            <Typography variant="caption" color="text.secondary" sx={{ pl: 0.25, cursor: 'default' }}>
                 +{items.length} more
             </Typography>
         </Tooltip>
@@ -68,7 +64,7 @@ export default function PipelineAppNodeIO({ inputs, outputs }: { inputs: IApp['i
             sx={{ overflow: 'hidden' }}
         >
             <Stack flex={1} minWidth={0} sx={{ overflow: 'hidden' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>
+                <Typography variant="caption" color="text.secondary">
                     Inputs
                 </Typography>
                 {visibleInputs.map((input) => (
@@ -85,7 +81,7 @@ export default function PipelineAppNodeIO({ inputs, outputs }: { inputs: IApp['i
                 <HiddenIoMore items={hiddenInputs} />
             </Stack>
             <Stack flex={1} minWidth={0} sx={{ overflow: 'hidden' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>
+                <Typography variant="caption" color="text.secondary">
                     Outputs
                 </Typography>
                 {visibleOutputs.map((output) => (

@@ -64,7 +64,7 @@ function ProcessesTableDelete({ table }: { table: Table<ProcessesTableRow> }) {
                 <Button
                     onClick={() => setIsOpen(true)}
                     sx={{
-                        fontSize: '10px',
+                        typography: 'body2',
                         padding: '3px 6px',
                         whiteSpace: 'nowrap',
                     }}

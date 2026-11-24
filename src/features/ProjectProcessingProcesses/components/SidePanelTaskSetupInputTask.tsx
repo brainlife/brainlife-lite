@@ -33,7 +33,7 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
                         px: 1,
                         py: 0,
                         minHeight: 26,
-                        fontSize: '11px',
+                        typography: 'body2',
                         lineHeight: 1.2,
                         textTransform: 'none',
                     },

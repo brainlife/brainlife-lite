@@ -82,7 +82,7 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTab
                                 borderColor: getChartColorForTaskStatus(service.status),
                                 '& .MuiChip-label': {
                                     px: 0.5,
-                                    fontSize: 10,
+                                    typography: 'caption',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
