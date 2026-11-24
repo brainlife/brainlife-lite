@@ -40,7 +40,7 @@ function ProcessEditorAddAppModalSelectApp({
         <>
             <DialogContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', padding: 0 }}>
                 {dataNodes.length === 0 ? (
-                    <Box sx={{ fontSize: '12px', mt: 4, px: 4 }}>
+                    <Box sx={{ fontSize: 'data.fontSize', mt: 4, px: 4 }}>
                         <Typography component="span" color="warning.main">
                             This process needs data in order to add apps. Exit this window and click the <b>+ Data</b>{' '}
                             button to get started.
@@ -66,7 +66,7 @@ function ProcessEditorAddAppModalSelectApp({
                     Cancel
                 </Button>
                 <Box>
-                    <Typography sx={{ color: 'text.secondary', fontSize: '12px', textAlign: 'center', px: 4 }}>
+                    <Typography sx={{ color: 'text.secondary', fontSize: 'data.fontSize', textAlign: 'center', px: 4 }}>
                         Use the filters to find the app you want to add, then click it to select it.{' '}
                         <b>Only apps compatible with data in this process will be selectable.</b>
                     </Typography>

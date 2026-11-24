@@ -114,7 +114,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                             Add Data to Process
                         </Typography>
                         {projectHasData && (
-                            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
+                            <Typography variant="body2" color="text.secondary" sx={{ fontSize: 'body1.fontSize' }}>
                                 Use the table below to select the data you want to add. You can group and filter by
                                 different fields.
                             </Typography>
@@ -149,7 +149,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                             />
                         </>
                     ) : (
-                        <Box sx={{ fontSize: '0.875rem' }}>
+                        <Box sx={{ fontSize: 'body1.fontSize' }}>
                             <Typography component="span" color="warning.main" sx={{ display: 'inline' }}>
                                 This project doesn't have any data yet.{' '}
                             </Typography>

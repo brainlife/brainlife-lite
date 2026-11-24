@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { IProv } from '@/hooks/useGetDatasetProvenance';
-import { IApp, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from '@/models/App.model';
+import { IApp, IAppMonthlyUsage, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
 
@@ -119,6 +119,19 @@ export const appQueries = {
             enabled: !!appId,
         });
     },
+    usage: (service: string | undefined) =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'usage', service],
+            queryFn: async () => {
+                const res = await axiosInstance.get<IAppMonthlyUsage[]>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}service/usage`,
+                    { params: { service } }
+                );
+                return res.data ?? [];
+            },
+            enabled: !!service,
+            staleTime: 60 * 60 * 1000,
+        }),
     readme: (app: IApp | undefined) =>
         queryOptions({
             queryKey: [...appQueries.details(), getId(app), 'readme', app?.github, app?.github_branch],

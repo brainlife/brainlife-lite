@@ -89,7 +89,7 @@ function ProcessEditorEdge({
                                 borderStyle: 'solid',
                                 color: edgeColor,
                                 fontWeight: 600,
-                                fontSize: '0.7rem',
+                                fontSize: 'caption.fontSize',
                                 height: 22,
                                 opacity: 0.95,
                             }}

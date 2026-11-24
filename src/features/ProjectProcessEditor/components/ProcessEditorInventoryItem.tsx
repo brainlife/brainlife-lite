@@ -55,7 +55,7 @@ function ProcessEditorInventoryAppItem({
                 <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                     <Typography
                         sx={{
-                            fontSize: '0.875rem',
+                            fontSize: 'body1.fontSize',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -68,7 +68,7 @@ function ProcessEditorInventoryAppItem({
                         sx={{
                             display: 'block',
                             lineHeight: 'normal',
-                            fontSize: '0.7rem',
+                            fontSize: 'caption.fontSize',
                             textTransform: 'capitalize',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
@@ -85,7 +85,7 @@ function ProcessEditorInventoryAppItem({
                                 display: 'block',
                                 mt: '4px',
                                 lineHeight: 'normal',
-                                fontSize: '0.6rem',
+                                fontSize: 'caption.fontSize',
                                 textOverflow: 'ellipsis',
                                 color: 'text.secondary',
                                 fontFamily: 'monospace',
