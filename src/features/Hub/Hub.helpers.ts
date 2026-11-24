@@ -1,4 +1,4 @@
-import { TaskHistoryItem } from '@/hooks/taskQueries';
+import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';
 import { getId } from '@/utils/common';
@@ -137,6 +137,36 @@ export function monthlyRuns(tasks: TaskHistoryItem[], now: Date, months = 12): M
         if (!row) continue;
         if (task.status === ETaskStatus.FINISHED) row.finished += 1;
         else row.failed += 1;
+    }
+    return rows;
+}
+
+/**
+ * Monthly runs from amaretti's weekly counts (`saved`, which cover runs that ended before `computedDate`) plus the
+ * runs in `recent` that ended since then, and those still requested or running.
+ */
+export function monthlyRunsWithSaved(
+    saved: GroupMonthlyRunsRow[],
+    computedDate: string,
+    recent: TaskHistoryItem[],
+    now: Date,
+    months = 12
+): MonthlyRuns[] {
+    const after = new Date(computedDate).valueOf();
+    const rows = monthlyRuns(
+        recent.filter((task) => {
+            const ended = endTime(task);
+            return ended === undefined || ended >= after;
+        }),
+        now,
+        months
+    );
+    const byMonth = new Map(rows.map((row) => [row.month, row]));
+    for (const { month, finished, failed } of saved) {
+        const row = byMonth.get(month);
+        if (!row) continue;
+        row.finished += finished;
+        row.failed += failed;
     }
     return rows;
 }
