@@ -1,140 +1,124 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import CsvDownloadButton from '@/components/CsvDownloadButton';
 import PageSection from '@/components/Layout/PageSection';
-import { useAuth } from '@/contexts/AuthContext';
-import { projectQueries } from '@/hooks/projectQueries';
-import { userQueries } from '@/hooks/userQueries';
-import { IProject } from '@/models/Project.model';
-import { Button, Paper, Skeleton, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
-import CardProjectsListItem from './CardProjectsListItem';
+import { Link, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import prettyBytes from 'pretty-bytes';
+import { Link as RouterLink } from 'react-router-dom';
+import useDashboardProjects from '../hooks/useDashboardProjects';
+import ProjectActivityBar from './ProjectActivityBar';
 
-const INITIAL_VISIBLE_PROJECTS = 20;
-const PROJECTS_PAGE_SIZE = 10;
+const SHOWN = 6;
 
-function getParticipantIds(project: IProject): string[] {
-    const seen = new Set<string>();
-    const ids: string[] = [];
-
-    for (const id of [...(project.admins || []), ...(project.members || []), ...(project.guests || [])]) {
-        const participantId = String(id);
-        if (!participantId || seen.has(participantId)) continue;
-        seen.add(participantId);
-        ids.push(participantId);
-    }
-
-    return ids;
+function formatDate(date: string | undefined) {
+    if (!date) return '';
+    const parsed = new Date(date);
+    return Number.isNaN(parsed.getTime())
+        ? ''
+        : parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+/** The user's most recently updated projects as compact rows. */
 function CardProjects() {
-    const { auth } = useAuth();
-    const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_PROJECTS);
-    const { data: userProjects, isLoading } = useQuery(
-        projectQueries.list.userProjects(auth?.payload?.sub?.toString())
-    );
-
-    const projects = useMemo(() => {
-        if (!userProjects) return [];
-
-        return [...userProjects.iOwn, ...userProjects.adminOf, ...userProjects.memberOf, ...userProjects.guestOf].sort(
-            (left, right) => {
-                const leftDate = new Date(left.update_date || left.create_date || '').valueOf();
-                const rightDate = new Date(right.update_date || right.create_date || '').valueOf();
-                return rightDate - leftDate;
-            }
-        );
-    }, [userProjects]);
-
-    const participantIds = useMemo(
-        () => [...new Set(projects.flatMap((project) => getParticipantIds(project)))].sort(),
-        [projects]
-    );
-    const {
-        data: usersData,
-        isLoading: isLoadingUsers,
-        isError: isUsersError,
-    } = useQuery(userQueries.byIds.ids(participantIds, false));
-    const usersById = useMemo(() => {
-        const usersById = new Map<string, IAvatarProfileUser>();
-
-        for (const profile of usersData?.profiles ?? []) {
-            const user = {
-                fullname: profile.fullname,
-                username: profile.username,
-                email: profile.email,
-                avatar: profile.avatar,
-                bio: profile.profile?.public?.bio,
-                institution: profile.profile?.public?.institution,
-            };
-            if (profile.sub != null) usersById.set(String(profile.sub), user);
-            if (profile._id) usersById.set(profile._id, user);
-        }
-
-        return usersById;
-    }, [usersData?.profiles]);
-
-    const visibleProjects = projects.slice(0, visibleCount);
-    const hasMoreProjects = visibleCount < projects.length;
+    const { projects, isLoading } = useDashboardProjects();
 
     return (
-        <PageSection title="Recent Projects">
-            <Paper
-                elevation={0}
-                sx={{
-                    display: 'grid',
-                    gridTemplateColumns: {
-                        xs: 'repeat(auto-fill, minmax(130px, 1fr))',
-                        md: 'repeat(auto-fill, minmax(150px, 1fr))',
-                        lg: 'repeat(auto-fill, minmax(170px, 1fr))',
-                    },
-                    gap: 1.5,
-                    overflowY: 'auto',
-                    flex: 1,
-                    minHeight: 0,
-                    alignContent: 'start',
-                    borderRadius: 2,
-                }}
-                className="sleek-scrollbar"
-            >
-                {isLoading &&
-                    [...Array(6)].map((_, idx) => (
-                        <Skeleton
-                            key={idx}
-                            variant="rectangular"
-                            height={140}
-                            sx={{ borderRadius: 1, transform: 'none' }}
-                        />
-                    ))}
-
-                {!isLoading && projects.length === 0 && (
-                    <Typography variant="body2" color="text.secondary" sx={{ gridColumn: '1 / -1', py: 2 }}>
-                        No projects found
-                    </Typography>
-                )}
-
-                {visibleProjects.map((project) => (
-                    <CardProjectsListItem
-                        key={project._id}
-                        project={project}
-                        participants={getParticipantIds(project).map((id) => ({
-                            id,
-                            user: usersById.get(id),
-                        }))}
-                        isLoadingUsers={isLoadingUsers}
-                        isUsersError={isUsersError}
+        <PageSection
+            title="Recent projects"
+            action={
+                <>
+                    <CsvDownloadButton
+                        filename="brainlife-my-projects.csv"
+                        header={[
+                            'project',
+                            'project_id',
+                            'access',
+                            'size_bytes',
+                            'datasets',
+                            'subjects',
+                            'finished',
+                            'failed',
+                            'running',
+                            'updated',
+                        ]}
+                        disabled={isLoading || projects.length === 0}
+                        getRows={() =>
+                            projects.map((project) => [
+                                project.name,
+                                project._id,
+                                project.access,
+                                project.stats?.datasets?.size,
+                                project.stats?.datasets?.count,
+                                project.stats?.datasets?.subject_count,
+                                project.stats?.instances?.finished,
+                                project.stats?.instances?.failed,
+                                project.stats?.instances?.running,
+                                project.update_date ?? project.create_date,
+                            ])
+                        }
                     />
-                ))}
-
-                {hasMoreProjects && (
-                    <Button
-                        size="small"
-                        onClick={() => setVisibleCount((count) => count + PROJECTS_PAGE_SIZE)}
-                        sx={{ gridColumn: '1 / -1', justifySelf: 'center' }}
+                    <Link
+                        component={RouterLink}
+                        to="/projects?scope=mine"
+                        variant="body2"
+                        underline="hover"
+                        sx={{ ml: 1 }}
                     >
-                        Show 10 more
-                    </Button>
-                )}
-            </Paper>
+                        All projects
+                    </Link>
+                </>
+            }
+        >
+            {isLoading ? (
+                <Skeleton variant="rounded" height={180} />
+            ) : projects.length === 0 ? (
+                <Typography variant="data" color="text.secondary">
+                    You are not a member of any project yet.
+                </Typography>
+            ) : (
+                <Table size="small">
+                    <TableHead>
+                        <TableRow>
+                            <TableCell>Project</TableCell>
+                            <TableCell>Activity</TableCell>
+                            <TableCell align="right">Data</TableCell>
+                            <TableCell align="right">Subjects</TableCell>
+                            <TableCell>Updated</TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {projects.slice(0, SHOWN).map((project) => (
+                            <TableRow key={project._id}>
+                                <TableCell sx={{ maxWidth: 220 }}>
+                                    <Link
+                                        component={RouterLink}
+                                        to={`/projects/${project._id}`}
+                                        underline="hover"
+                                        variant="data"
+                                        noWrap
+                                        sx={{ display: 'block' }}
+                                    >
+                                        {project.name}
+                                    </Link>
+                                </TableCell>
+                                <TableCell sx={{ width: 150 }}>
+                                    <ProjectActivityBar instances={project.stats?.instances} />
+                                </TableCell>
+                                <TableCell
+                                    align="right"
+                                    sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+                                >
+                                    {prettyBytes(project.stats?.datasets?.size ?? 0)}
+                                </TableCell>
+                                <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                                    {(project.stats?.datasets?.subject_count ?? 0).toLocaleString()}
+                                </TableCell>
+                                <TableCell sx={{ whiteSpace: 'nowrap', color: 'text.secondary' }}>
+                                    {formatDate(project.update_date ?? project.create_date)}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            )}
         </PageSection>
     );
 }

@@ -19,6 +19,12 @@ export const PRIMARY_SERVICES_ONLY_QUERY_FILTER = {
     $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
 };
 
+/** Fields the dashboard reads from a task (history query below selects only these). */
+export type TaskHistoryItem = Pick<
+    ITask,
+    '_id' | 'status' | 'service' | 'resource_id' | '_group_id' | 'start_date' | 'finish_date' | 'fail_date'
+>;
+
 export type ProcessingSummaryStatusTask = Pick<ITask, '_id' | 'status' | 'service'> & {
     config?: Pick<NonNullable<ITask['config']>, '_app'>;
 };
@@ -217,5 +223,45 @@ export const taskQueries = {
                 return res.data ?? [];
             },
             enabled: !!service,
+        }),
+    /**
+     * Primary (non stage/archive/validator) tasks in the given project groups that finished or failed since
+     * `since`, plus those still requested or running. Capped at AMARETTI_UNBOUNDED_LIMIT.
+     */
+    history: (groupIds: number[], since: string) =>
+        queryOptions({
+            queryKey: [...taskQueries.all(), 'history', [...groupIds].sort((a, b) => a - b), since],
+            queryFn: async (): Promise<TaskHistoryItem[]> => {
+                const res = await axiosInstance.get<{ tasks: TaskHistoryItem[] }>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                    {
+                        params: {
+                            // status + _group_id first so amaretti can use its {status, _group_id} index
+                            find: JSON.stringify({
+                                status: {
+                                    $in: [
+                                        ETaskStatus.FINISHED,
+                                        ETaskStatus.FAILED,
+                                        ETaskStatus.REQUESTED,
+                                        ETaskStatus.RUNNING,
+                                    ],
+                                },
+                                _group_id: { $in: groupIds },
+                                $or: [
+                                    { finish_date: { $gte: since } },
+                                    { fail_date: { $gte: since } },
+                                    { status: { $in: [ETaskStatus.REQUESTED, ETaskStatus.RUNNING] } },
+                                ],
+                                service: PRIMARY_SERVICES_ONLY_QUERY_FILTER,
+                            }),
+                            select: 'status service resource_id _group_id start_date finish_date fail_date',
+                            limit: AMARETTI_UNBOUNDED_LIMIT,
+                        },
+                    }
+                );
+                return res?.data?.tasks ?? [];
+            },
+            enabled: groupIds.length > 0,
+            staleTime: 5 * 60 * 1000,
         }),
 };

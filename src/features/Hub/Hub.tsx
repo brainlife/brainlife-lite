@@ -1,81 +1,42 @@
 import Page from '@/components/Layout/Page';
-import { Box } from '@mui/material';
+import { Box, Stack } from '@mui/material';
+import CardAttention from './components/CardAttention';
+import CardCompute from './components/CardCompute';
+import CardDatatypes from './components/CardDatatypes';
+import CardMyApps from './components/CardMyApps';
 import CardProjects from './components/CardProjects';
-import CardResources from './components/CardResources';
+import CardRunsChart from './components/CardRunsChart';
 import CardSkai from './components/CardSkai';
-import CardUpdates from './components/CardUpdates';
+import CardStatTiles from './components/CardStatTiles';
 
-const dashboardCellSx = {
-    minWidth: 0,
-    height: { xs: 400, md: '100%' },
-    minHeight: { md: 0 },
-    overflow: 'hidden',
-} as const;
+const wideAndNarrow = { xs: '1fr', md: 'minmax(0, 1.55fr) minmax(0, 1fr)' };
 
+/** Dashboard: totals, then runs and what needs action, then data / compute / apps, then projects and SKAI. */
 function Hub() {
     return (
-        <Page
-            sx={{
-                boxSizing: 'border-box',
-                height: { md: '100dvh' },
-                display: 'flex',
-                flexDirection: 'column',
-                overflow: { md: 'hidden' },
-            }}
-        >
-            <Box
-                sx={{
-                    flex: { md: '1 1 auto' },
-                    minHeight: { md: 0 },
-                    display: 'grid',
-                    gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 2fr) minmax(0, 3fr)' },
-                    gridTemplateRows: { md: 'repeat(6, minmax(0, 1fr))' },
-                    gap: 2,
-                }}
-            >
-                <Box
-                    sx={{
-                        ...dashboardCellSx,
-                        order: { xs: 2, md: 0 },
-                        height: { xs: 420, md: '100%' },
-                        gridColumn: { md: '2 / 3' },
-                        gridRow: { md: '3 / 7' },
-                    }}
-                >
-                    <CardProjects />
+        <Page>
+            <Stack spacing={1}>
+                <CardStatTiles />
+                <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
+                    <CardRunsChart />
+                    <CardAttention />
                 </Box>
                 <Box
                     sx={{
-                        ...dashboardCellSx,
-                        order: { xs: 1, md: 0 },
-                        height: { xs: 200, md: '100%' },
-                        gridColumn: { md: '2 / 3' },
-                        gridRow: { md: '1 / 3' },
+                        display: 'grid',
+                        gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+                        gap: 1,
                     }}
                 >
+                    <CardDatatypes />
+                    <CardCompute />
+                    <CardMyApps />
+                </Box>
+                <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
+                    <CardProjects />
                     <CardSkai />
                 </Box>
-                <Box
-                    sx={{
-                        ...dashboardCellSx,
-                        order: { xs: 3, md: 0 },
-                        gridColumn: { md: '1 / 2' },
-                        gridRow: { md: '1 / 4' },
-                    }}
-                >
-                    <CardUpdates />
-                </Box>
-                <Box
-                    sx={{
-                        ...dashboardCellSx,
-                        order: { xs: 4, md: 0 },
-                        gridColumn: { md: '1 / 2' },
-                        gridRow: { md: '4 / 7' },
-                    }}
-                >
-                    <CardResources />
-                </Box>
-            </Box>
+            </Stack>
         </Page>
     );
 }
