@@ -137,12 +137,6 @@ const Theme = createTheme({
         },
     },
     components: {
-        MuiCssBaseline: {
-            styleOverrides: {
-                // Scale every family (monospace, fallbacks) to DM Sans' x-height (0.5) so text looks the same size.
-                body: { fontSizeAdjust: 'ex-height 0.5' },
-            },
-        },
         MuiTypography: {
             defaultProps: {
                 variantMapping: { data: 'p' },
@@ -150,6 +144,8 @@ const Theme = createTheme({
         },
         MuiCssBaseline: {
             styleOverrides: {
+                // Scale every family (monospace, fallbacks) to DM Sans' x-height (0.5) so text looks the same size.
+                body: { fontSizeAdjust: 'ex-height 0.5' },
                 // ReactFlow has no CSS variables, and its light-only defaults glare in dark mode. Here rather than as
                 // props because every graph needs them, and the attribution label has no such props anyway.
                 // Two classes so they beat ReactFlow's stylesheet whichever loads last.
