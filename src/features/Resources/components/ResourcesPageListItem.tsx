@@ -1,11 +1,12 @@
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import ResourceAvatar from './ResourceAvatar';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IResource } from '@/models/Resource.model';
 import { Box, Chip, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, AlertTriangle, CheckCircle2, CloudIcon, PauseCircle, Radar } from 'lucide-react';
+import { Activity, AlertTriangle, CheckCircle2, PauseCircle, Radar } from 'lucide-react';
 import { ReactNode } from 'react';
 import { formatResourceLastChecked } from '../ResourcesPage.helpers';
 
@@ -82,22 +83,7 @@ function ResourcesPageListItem({
     return (
         <PageSectionListItem to={resource._id ? `/resources/${resource._id}` : undefined}>
             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, minWidth: 0, minHeight: '70px' }}>
-                {resource.avatar ? (
-                    <Box component="img" src={resource.avatar} alt="" sx={{ ...avatarSx, objectFit: 'cover' }} />
-                ) : (
-                    <Box
-                        bgcolor="secondary.main"
-                        sx={{
-                            ...avatarSx,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'secondary.contrastText',
-                        }}
-                    >
-                        <CloudIcon size={20} strokeWidth={1.75} />
-                    </Box>
-                )}
+                <ResourceAvatar avatar={resource.avatar} sx={avatarSx} />
 
                 <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0 }}>
                     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, minWidth: 0 }}>

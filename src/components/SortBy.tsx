@@ -29,7 +29,7 @@ function SortBy<Value extends string>({
     return (
         <>
             <Button
-                size="large"
+                size="small"
                 variant="outlined"
                 color="inherit"
                 startIcon={selectedOption?.icon}
@@ -41,7 +41,6 @@ function SortBy<Value extends string>({
                         color: 'text.secondary',
                         borderColor: 'divider',
                         fontWeight: 500,
-                        height: '55px',
                         px: 1.5,
                     },
                     ...(Array.isArray(sx) ? sx : [sx]),

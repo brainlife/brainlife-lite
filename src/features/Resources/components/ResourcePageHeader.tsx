@@ -1,8 +1,9 @@
 import EntityHeader from '@/components/Layout/EntityHeader';
 import { IResource } from '@/models/Resource.model';
-import { Box, Chip, Stack, Typography } from '@mui/material';
-import { Calendar, CheckCircle2, Clock, CloudIcon, Lock, Play, XCircle } from 'lucide-react';
+import { Chip, Stack, Typography } from '@mui/material';
+import { Calendar, CheckCircle2, Clock, Lock, Play, XCircle } from 'lucide-react';
 import { isPrivateResource } from '../ResourcesPage.helpers';
+import ResourceAvatar from './ResourceAvatar';
 
 function ResourcePageHeader({
     resource,
@@ -47,31 +48,7 @@ function ResourcePageHeader({
             }
             description={resource.config?.desc}
             avatar={
-                resource.avatar ? (
-                    <Box
-                        component="img"
-                        src={resource.avatar}
-                        alt={resource.name}
-                        sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                ) : (
-                    <Box
-                        sx={[
-                            {
-                                width: '100%',
-                                height: '100%',
-                                bgcolor: 'secondary.main',
-                                color: 'secondary.contrastText',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            },
-                            (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
-                        ]}
-                    >
-                        <CloudIcon size={40} strokeWidth={1.75} />
-                    </Box>
-                )
+                <ResourceAvatar avatar={resource.avatar} alt={resource.name} sx={{ width: '100%', height: '100%' }} />
             }
         >
             {showStatusChips && (

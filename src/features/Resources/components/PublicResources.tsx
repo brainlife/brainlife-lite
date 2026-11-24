@@ -3,7 +3,7 @@ import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { userQueries } from '@/hooks/userQueries';
-import { Link, Typography } from '@mui/material';
+import { Link } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
 import { useMemo } from 'react';
@@ -55,27 +55,19 @@ function PublicResources() {
     return (
         <CatalogLayout
             title="Public Resources"
-            description={
-                <>
-                    <Typography variant="body1" color="text.secondary">
-                        Computing resources available to all brainlife.io members. Apps run on these clusters and
-                        servers when you submit processing jobs.
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        To register your own resources, see{' '}
-                        <Link
-                            href={RESOURCE_REGISTRATION_DOCS_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            underline="hover"
-                            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-                        >
-                            Registering Resources
-                            <ExternalLink size={14} />
-                        </Link>
-                        .
-                    </Typography>
-                </>
+            description="Computing resources available to all brainlife.io members. Apps run on these clusters and servers when you submit processing jobs."
+            action={
+                <Link
+                    href={RESOURCE_REGISTRATION_DOCS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    underline="hover"
+                    variant="body2"
+                    sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+                >
+                    Register your own resources
+                    <ExternalLink size={14} />
+                </Link>
             }
             error={
                 isError

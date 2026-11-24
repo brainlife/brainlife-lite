@@ -53,9 +53,9 @@ function ResearchPublicationFilters({
 
     return (
         <Stack spacing={1.25}>
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="stretch">
                 <InputDebounced
-                    size="medium"
+                    size="small"
                     debounceMs={250}
                     value={filters.titleSearch}
                     onDebouncedChange={(titleSearch) => updateFilters({ titleSearch })}

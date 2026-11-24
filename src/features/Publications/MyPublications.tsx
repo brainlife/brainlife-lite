@@ -1,3 +1,4 @@
+import InputDebounced from '@/components/InputDebounced';
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
@@ -8,12 +9,16 @@ import {
     extractResearchAppIds,
     extractResearchAuthorIds,
     extractResearchProjectIds,
+    filterResearchPublications,
 } from '@/features/Publications/hooks/useSearchPublications.helpers';
+import { EMPTY_RESEARCH_PUBLICATION_FILTERS } from '@/features/Publications/hooks/useSearchPublications';
 import { appQueries } from '@/hooks/appQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { userQueries } from '@/hooks/userQueries';
+import { Alert, InputAdornment } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -24,6 +29,7 @@ function MyPublications() {
     const { enqueueSnackbar } = useSnackbar();
     const [searchParams, setSearchParams] = useSearchParams();
     const [isNewPublicationModalOpen, setIsNewPublicationModalOpen] = useState(false);
+    const [titleSearch, setTitleSearch] = useState('');
     const userId = auth.payload.sub?.toString();
     const { data, isLoading, isError } = useQuery(publicationQueries.byUserId(userId));
 
@@ -71,6 +77,10 @@ function MyPublications() {
     );
     const publicationCount = publications.length;
     const hasNoPublications = !isLoading && publicationCount === 0;
+    const visiblePublications = useMemo(
+        () => filterResearchPublications(publications, { ...EMPTY_RESEARCH_PUBLICATION_FILTERS, titleSearch }),
+        [publications, titleSearch]
+    );
 
     return (
         <>
@@ -83,12 +93,34 @@ function MyPublications() {
                         : undefined
                 }
                 empty={!isError && hasNoPublications ? 'You do not have any publications yet.' : undefined}
-                countLabel={formatResultCount(publicationCount, publicationCount, 'publication')}
+                filters={
+                    <InputDebounced
+                        fullWidth
+                        size="small"
+                        debounceMs={250}
+                        value={titleSearch}
+                        onDebouncedChange={setTitleSearch}
+                        placeholder="Search by title or description..."
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <Search size={16} />
+                                    </InputAdornment>
+                                ),
+                            },
+                        }}
+                    />
+                }
+                countLabel={formatResultCount(visiblePublications.length, publicationCount, 'publication')}
             >
                 {isLoading && <ResearchPublicationsSkeleton />}
+                {!isLoading && publicationCount > 0 && visiblePublications.length === 0 && (
+                    <Alert severity="info">No publications match your search.</Alert>
+                )}
                 {!isLoading && publicationCount > 0 && (
                     <PageSectionList>
-                        {publications.map((publication) => (
+                        {visiblePublications.map((publication) => (
                             <ResearchPublicationListItem
                                 key={publication._id}
                                 publication={publication}

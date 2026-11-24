@@ -27,7 +27,24 @@ function CatalogLayout({
     const showCatalog = error == null && empty == null;
 
     return (
-        <Page title={title} description={description} action={action}>
+        <Page
+            title={title}
+            description={
+                // one line on every catalog page, so the filters start at the same height (full text on hover)
+                description == null ? undefined : (
+                    <Typography
+                        variant="body1"
+                        component="div"
+                        color="text.secondary"
+                        className="line-clamp-1"
+                        title={typeof description === 'string' ? description : undefined}
+                    >
+                        {description}
+                    </Typography>
+                )
+            }
+            action={action}
+        >
             {error != null ? <Alert severity="error">{error}</Alert> : null}
             {error == null && empty != null ? <Typography color="warning">{empty}</Typography> : null}
             {showCatalog ? (
