@@ -43,7 +43,7 @@ function DatatypeOfficialTags({ datatype }: { datatype: IDataType }) {
                             sx={{
                                 verticalAlign: 'top',
                                 color: 'text.secondary',
-                                '& p, & li, & a': { fontSize: '0.75rem' },
+                                '& p, & li, & a': { typography: 'data' },
                                 '& p': { mt: 0, mb: 1 },
                                 '& p:last-child': { mb: 0 },
                             }}

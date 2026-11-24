@@ -31,7 +31,7 @@ function CatalogLayout({
             {error != null ? <Alert severity="error">{error}</Alert> : null}
             {error == null && empty != null ? <Typography color="warning">{empty}</Typography> : null}
             {showCatalog ? (
-                <Stack spacing={2} sx={{ minWidth: 0, width: '100%' }}>
+                <Stack spacing={1} sx={{ minWidth: 0, width: '100%' }}>
                     {filters ? <PageSection>{filters}</PageSection> : null}
                     {extras}
                     {countLabel ? (

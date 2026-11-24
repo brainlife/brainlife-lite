@@ -1,7 +1,8 @@
+import brainlifeMark from '@/assets/brainlife-mark-blue-teal.svg';
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import EntityHeader from '@/components/Layout/EntityHeader';
 import { IApp } from '@/models/App.model';
-import { Chip, Link, Stack, Typography } from '@mui/material';
+import { Box, Chip, Link, Stack, Typography } from '@mui/material';
 import { GitBranch, Github } from 'lucide-react';
 import AppStatsBar from './AppStatsBar';
 
@@ -23,9 +24,23 @@ function AppPageHeader({ app }: { app: IApp }) {
             avatar={
                 <AvatarBrainlife
                     {...app}
+                    avatar={app.avatar || brainlifeMark}
                     avatarProps={{
                         variant: 'square',
                         sx: { width: '100%', height: '100%' },
+                        children: (
+                            <Box
+                                component="img"
+                                src={brainlifeMark}
+                                alt=""
+                                sx={{
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'contain',
+                                    bgcolor: 'background.paper',
+                                }}
+                            />
+                        ),
                     }}
                 />
             }
@@ -41,7 +56,7 @@ function AppPageHeader({ app }: { app: IApp }) {
                     >
                         <Github size={14} />
                         <Typography
-                            variant="caption"
+                            variant="data"
                             component={Link}
                             href={githubUrl}
                             target="_blank"
@@ -61,7 +76,7 @@ function AppPageHeader({ app }: { app: IApp }) {
                             sx={{ color: 'text.secondary' }}
                         >
                             <GitBranch size={12} />
-                            <Typography variant="caption" color="inherit">
+                            <Typography variant="data" color="inherit">
                                 {app.github_branch}
                             </Typography>
                         </Stack>

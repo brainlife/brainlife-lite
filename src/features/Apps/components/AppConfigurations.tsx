@@ -47,12 +47,7 @@ function AppConfigItem({ configKey, appConfig }: { configKey: string; appConfig:
                         )}
                     </Typography>
                     {appConfig.type && (
-                        <Chip
-                            size="small"
-                            label={appConfig.type}
-                            variant="outlined"
-                            sx={{ fontSize: '11px', height: 22 }}
-                        />
+                        <Chip size="small" label={appConfig.type} variant="outlined" sx={{ height: 22 }} />
                     )}
                     {appConfig.readonly && <Chip size="small" label="readonly" color="default" sx={{ height: 22 }} />}
                     {appConfig.multiline && <Chip size="small" label="multiline" color="default" sx={{ height: 22 }} />}

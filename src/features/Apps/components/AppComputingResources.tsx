@@ -91,7 +91,7 @@ function ComputingResourceCard({
                     color: statusBar.color,
                     borderTopLeftRadius: 8,
                     borderTopRightRadius: 8,
-                    fontSize: '12px',
+                    typography: 'data',
                 }}
             >
                 {statusBar.icon}
@@ -117,7 +117,7 @@ function ComputingResourceCard({
                 <Typography variant="body2" fontWeight={600} sx={{ minWidth: 0 }}>
                     {resource.name}
                 </Typography>
-                <Chip size="small" variant="outlined" label={loadLabel} sx={{ fontSize: '11px' }} />
+                <Chip size="small" variant="outlined" label={loadLabel} />
             </Box>
         </Box>
     );

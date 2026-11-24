@@ -65,7 +65,7 @@ function PopularAppCard({
                             {app.name}
                         </Typography>
                         {description && (
-                            <Typography variant="body2" color="text.secondary" className="line-clamp-2">
+                            <Typography variant="data" color="text.secondary" className="line-clamp-2">
                                 {description}
                             </Typography>
                         )}
@@ -126,7 +126,7 @@ function PopularApps({
 
     return (
         <Box>
-            <Typography variant="subtitle1" color="primary" sx={{ mb: 1 }}>
+            <Typography variant="h6" color="primary" sx={{ mb: 1 }}>
                 Popular
             </Typography>
             {isLoading ? (

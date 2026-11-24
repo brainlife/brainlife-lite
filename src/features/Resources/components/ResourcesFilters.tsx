@@ -19,7 +19,7 @@ function ResourcesFilters({
         <Stack spacing={1.25}>
             <InputDebounced
                 fullWidth
-                size="medium"
+                size="small"
                 debounceMs={250}
                 value={searchTerm}
                 onDebouncedChange={setSearchTerm}

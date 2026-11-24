@@ -1,18 +1,19 @@
+import brainlifeLogo from '@/assets/brainlife-mark-blue-teal.svg';
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IApp } from '@/models/App.model';
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
-import { GitBranch, Github, LayoutGrid } from 'lucide-react';
-import { ReactNode } from 'react';
+import { GitBranch, Github } from 'lucide-react';
+import { ReactNode, SyntheticEvent } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import AppsPageListItemDatatypes from './AppsPageListItemDatatypes';
 
 const statusChipSx = {
     borderRadius: '12px',
     height: 20,
-    fontSize: '0.6875rem',
+    typography: 'caption',
     px: 0.5,
     flexShrink: 0,
 } as const;
@@ -37,7 +38,7 @@ function AppMeta({ icon, label, shrink = true }: { icon: ReactNode; label: strin
             }}
         >
             <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>{icon}</Box>
-            <Typography variant="caption" noWrap title={label} sx={{ lineHeight: 1.2 }}>
+            <Typography variant="data" noWrap title={label} sx={{ lineHeight: 1.2 }}>
                 {label}
             </Typography>
         </Box>
@@ -107,7 +108,8 @@ function AppsPageListItem({
                 sx={{
                     height: '100%',
                     display: 'block',
-                    p: 2,
+                    px: 2,
+                    py: 1.25,
                     minWidth: 0,
                     boxSizing: 'border-box',
                     textDecoration: 'none',
@@ -141,22 +143,15 @@ function AppsPageListItem({
                             overflow: 'hidden',
                         }}
                     >
-                        {app.avatar ? (
-                            <Box component="img" src={app.avatar} alt="" sx={{ ...avatarSx, objectFit: 'cover' }} />
-                        ) : (
-                            <Box
-                                sx={{
-                                    ...avatarSx,
-                                    bgcolor: 'secondary.main',
-                                    color: 'secondary.contrastText',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                }}
-                            >
-                                <LayoutGrid size={20} strokeWidth={1.75} />
-                            </Box>
-                        )}
+                        <Box
+                            component="img"
+                            src={app.avatar || brainlifeLogo}
+                            alt=""
+                            onError={(event: SyntheticEvent<HTMLImageElement>) => {
+                                if (event.currentTarget.src !== brainlifeLogo) event.currentTarget.src = brainlifeLogo;
+                            }}
+                            sx={{ ...avatarSx, objectFit: app.avatar ? 'cover' : 'contain' }}
+                        />
 
                         <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, minWidth: 0 }}>
@@ -200,7 +195,7 @@ function AppsPageListItem({
                             </Box>
 
                             {description && (
-                                <Typography variant="body2" color="text.secondary" className="line-clamp-1">
+                                <Typography variant="data" color="text.secondary" className="line-clamp-1">
                                     {description}
                                 </Typography>
                             )}
@@ -239,7 +234,7 @@ function AppsPageListItem({
                                                 maxWidth: 160,
                                                 flexShrink: 0,
                                                 borderRadius: '6px',
-                                                fontSize: '0.6875rem',
+                                                typography: 'caption',
                                                 color: 'text.secondary',
                                                 borderColor: 'divider',
                                             }}

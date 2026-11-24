@@ -39,7 +39,7 @@ const appChipSx = {
     boxSizing: 'border-box',
     overflow: 'hidden',
     borderRadius: '6px',
-    fontSize: '0.6875rem',
+    typography: 'caption',
     color: 'text.secondary',
     borderColor: 'divider',
     bgcolor: 'background.paper',
@@ -74,7 +74,7 @@ function getProjectMembershipRole(project: IProject, userSub: string | undefined
 const statusChipSx = {
     borderRadius: '12px',
     height: 20,
-    fontSize: '0.6875rem',
+    typography: 'caption',
     px: 0.5,
 } as const;
 
@@ -426,7 +426,7 @@ function SideCell({ label, isEmpty, children }: { label: string; isEmpty: boolea
                 color="text.secondary"
                 sx={{
                     display: { xs: 'inline', md: 'none' },
-                    fontSize: '11px',
+                    typography: 'caption',
                     textTransform: 'uppercase',
                     flexShrink: 0,
                     minWidth: 64,
@@ -454,7 +454,7 @@ function MetaStat({ icon, label }: { icon: ReactNode; label: string }) {
             }}
         >
             <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, opacity: 0.85 }}>{icon}</Box>
-            <Typography variant="caption" title={label} sx={{ fontSize: '0.75rem', lineHeight: 1.2, minWidth: 0 }}>
+            <Typography variant="data" title={label} sx={{ lineHeight: 1.2, minWidth: 0 }}>
                 {label}
             </Typography>
         </Box>
