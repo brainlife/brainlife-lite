@@ -55,6 +55,8 @@ src/features/<Feature>/contexts/<File>.tsx
 
 Feature top-level files (pages, pure helpers used by that feature) sit directly in `src/features/<Feature>/`. UI pieces go in `components/`. Stateful logic for that feature goes in `hooks/`. React context for that feature goes in `contexts/`.
 
+A hook may sit beside the components it serves in a `src/components/<Group>/` folder when that is the only place it is used and it is relevant only to that one scoped feature. Otherwise hooks stay in `src/hooks/` or the feature's `hooks/` folder.
+
 Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `utils/` under those directories. Some older areas are deeper than this. Do not copy that as a pattern for new files.
 
 Other homes that already exist:
