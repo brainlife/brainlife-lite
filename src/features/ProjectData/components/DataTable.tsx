@@ -164,7 +164,7 @@ function DataTable({
                             </Typography>
                             <Typography
                                 sx={{
-                                    fontSize: '0.8rem',
+                                    typography: 'body2',
                                     lineHeight: 1.2,
                                     fontVariantNumeric: 'tabular-nums',
                                 }}

@@ -95,7 +95,7 @@ function ProjectAnalysisListItem({ _id, create_date, name, desc, status, status_
                                 size="small"
                                 icon={<Calendar size={12} />}
                                 label={`Created ${createdString}`}
-                                sx={{ mt: 1, height: 22, fontSize: '0.6875rem' }}
+                                sx={{ mt: 1, height: 22 }}
                             />
                         )}
                         <Typography

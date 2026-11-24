@@ -44,7 +44,7 @@ function DataTableHeaderFilterDatatypes({ column }: { column: DataTableColumn })
                 renderOption={(props, option) => {
                     const { key, ...optionProps } = props;
                     return (
-                        <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>
+                        <Box key={key} component="li" sx={{ typography: 'data' }} {...optionProps}>
                             <Datatype
                                 name={option?.name || ''}
                                 useShortName
@@ -55,7 +55,7 @@ function DataTableHeaderFilterDatatypes({ column }: { column: DataTableColumn })
                         </Box>
                     );
                 }}
-                slotProps={{ paper: { sx: { fontSize: '12px' } } }}
+                slotProps={{ paper: { sx: { typography: 'data' } } }}
                 renderInput={(params) => (
                     <TextField
                         {...params}
@@ -64,7 +64,7 @@ function DataTableHeaderFilterDatatypes({ column }: { column: DataTableColumn })
                         size="small"
                         slotProps={{
                             input: {
-                                sx: { fontSize: '12px', minWidth: '180px' },
+                                sx: { minWidth: '180px' },
                                 ...params.InputProps,
                             },
                             inputLabel: params.InputLabelProps,

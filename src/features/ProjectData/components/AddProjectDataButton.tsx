@@ -89,8 +89,8 @@ function AddProjectDataButton() {
                             primary={item.label}
                             secondary={item.secondary}
                             slotProps={{
-                                primary: { sx: { fontSize: 12 } },
-                                secondary: { sx: { fontSize: 11 } },
+                                primary: { variant: 'data' },
+                                secondary: { variant: 'caption' },
                             }}
                         />
                     </MenuItem>

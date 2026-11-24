@@ -59,7 +59,7 @@ function DataTableLoadingSkeleton({ showAddProjectData = false }: { showAddProje
                         <Typography
                             component="span"
                             color="text.secondary"
-                            sx={{ flexShrink: 0, fontSize: 13, lineHeight: 1, userSelect: 'none' }}
+                            sx={{ flexShrink: 0, typography: 'body2', lineHeight: 1, userSelect: 'none' }}
                         >
                             /
                         </Typography>
@@ -68,9 +68,7 @@ function DataTableLoadingSkeleton({ showAddProjectData = false }: { showAddProje
                     <Skeleton variant="rounded" sx={compactFilterSx} />
                     <Skeleton variant="rounded" sx={compactFilterSx} />
                 </Box>
-                {showAddProjectData && (
-                    <Skeleton variant="rounded" width={132} height={32} sx={{ flexShrink: 0 }} />
-                )}
+                {showAddProjectData && <Skeleton variant="rounded" width={132} height={32} sx={{ flexShrink: 0 }} />}
             </Stack>
 
             <Box sx={{ display: 'flex', alignItems: 'center', px: 2 }}>

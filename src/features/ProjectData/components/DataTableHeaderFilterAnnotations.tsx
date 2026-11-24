@@ -25,12 +25,12 @@ function DataTableHeaderFilterAnnotations({ column, table }: { table: DataTableI
                 renderOption={(props, option, state, ownerState) => {
                     const { key, ...optionProps } = props;
                     return (
-                        <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>
+                        <Box key={key} component="li" sx={{ typography: 'data' }} {...optionProps}>
                             {ownerState.getOptionLabel(option)}
                         </Box>
                     );
                 }}
-                slotProps={{ paper: { sx: { fontSize: '12px' } } }}
+                slotProps={{ paper: { sx: { typography: 'data' } } }}
                 renderInput={(params) => (
                     <TextField
                         {...params}
@@ -39,7 +39,7 @@ function DataTableHeaderFilterAnnotations({ column, table }: { table: DataTableI
                         size="small"
                         slotProps={{
                             input: {
-                                sx: { fontSize: '12px', minWidth: '180px' },
+                                sx: { minWidth: '180px' },
                                 ...params.InputProps,
                             },
                             inputLabel: params.InputLabelProps,

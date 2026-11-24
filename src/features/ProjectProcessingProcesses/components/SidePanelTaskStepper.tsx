@@ -63,7 +63,7 @@ function SidePanelTaskStepper({
                         >
                             <Typography
                                 sx={{
-                                    fontSize: '10px',
+                                    typography: 'caption',
                                     textTransform: 'none',
                                     color: currentActiveStep === 0 ? 'var(--mui-palette-info-main)' : 'black',
                                 }}
@@ -118,7 +118,7 @@ function SidePanelTaskStepper({
                         >
                             <Typography
                                 sx={{
-                                    fontSize: '10px',
+                                    typography: 'caption',
                                     textTransform: 'none',
                                     color: currentActiveStep === 1 ? 'var(--mui-palette-info-main)' : '',
                                 }}
@@ -167,7 +167,7 @@ function SidePanelTaskStepper({
                         >
                             <Typography
                                 sx={{
-                                    fontSize: '10px',
+                                    typography: 'caption',
                                     whiteSpace: 'nowrap',
                                     textTransform: 'none',
                                     color: currentActiveStep === 2 ? 'var(--mui-palette-info-main)' : '',

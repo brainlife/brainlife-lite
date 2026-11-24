@@ -68,7 +68,7 @@ function RelatedArticleItem({ article }: { article: IRelatedPaper }) {
             {(article.fields || []).length > 0 && (
                 <Box sx={{ mt: 0.75, display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                     {(article.fields || []).map((tag) => (
-                        <Chip key={tag} size="small" variant="outlined" label={tag} sx={{ height: 20, fontSize: 11 }} />
+                        <Chip key={tag} size="small" variant="outlined" label={tag} sx={{ height: 20 }} />
                     ))}
                 </Box>
             )}

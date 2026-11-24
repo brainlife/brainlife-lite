@@ -134,7 +134,7 @@ function PipelineAutomationsListGroup({
                 }}
             >
                 {nodes.length === 0 && group.ruleIds.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary" sx={{ pl: 1, pb: 1, fontSize: 12 }}>
+                    <Typography variant="data" color="text.secondary" sx={{ pl: 1, pb: 1 }}>
                         No automations in this group
                     </Typography>
                 ) : (

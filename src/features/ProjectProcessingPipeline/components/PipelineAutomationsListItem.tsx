@@ -177,7 +177,7 @@ function PipelineAutomationsListItem({
                 </ListItemIcon>
                 <ListItemText
                     sx={{ my: 0, mr: 0.5 }}
-                    slotProps={{ primary: { sx: { fontSize: '0.75rem' } }, secondary: { component: 'div' } }}
+                    slotProps={{ primary: { variant: 'data' }, secondary: { component: 'div' } }}
                     primary={appName}
                     secondary={
                         <>
@@ -193,7 +193,7 @@ function PipelineAutomationsListItem({
                                         mt: 0.5,
                                         mr: 1,
                                         height: 20,
-                                        '& .MuiChip-label': { px: 0.75, fontSize: '0.7rem' },
+                                        '& .MuiChip-label': { px: 0.75, typography: 'caption' },
                                     }}
                                 />
                             )}
@@ -205,7 +205,7 @@ function PipelineAutomationsListItem({
                                 sx={{
                                     mt: 0.5,
                                     height: 20,
-                                    '& .MuiChip-label': { px: 0.75, fontSize: '0.7rem' },
+                                    '& .MuiChip-label': { px: 0.75, typography: 'caption' },
                                 }}
                             />
                         </>

@@ -31,7 +31,7 @@ function Page({
             ]}
         >
             {hasHeader ? (
-                <Stack spacing={0.5} useFlexGap sx={{ mb: 1.5 }}>
+                <Stack spacing={0.5} useFlexGap sx={{ mb: 1 }}>
                     {title != null || action != null ? (
                         <Stack
                             direction="row"

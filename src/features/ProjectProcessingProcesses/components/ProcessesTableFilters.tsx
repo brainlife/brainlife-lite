@@ -71,11 +71,11 @@ function ProcessesTableFilters({
         minWidth: 0,
         width: '100%',
         '& .MuiOutlinedInput-root': {
-            fontSize: 12,
+            fontSize: 13,
             height: 30,
         },
         '& .MuiInputLabel-root': {
-            fontSize: 12,
+            fontSize: 13,
         },
         '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': {
             transform: 'translate(14px, 6px) scale(1)',
@@ -168,7 +168,7 @@ function ProcessesTableFilters({
                 <Button
                     size="small"
                     onClick={onClear}
-                    sx={{ textTransform: 'none', flexShrink: 0, fontSize: 12, minWidth: 0, px: 1 }}
+                    sx={{ textTransform: 'none', flexShrink: 0, minWidth: 0, px: 1 }}
                 >
                     Clear all
                 </Button>

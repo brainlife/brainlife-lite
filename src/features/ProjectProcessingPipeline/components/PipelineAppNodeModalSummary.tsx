@@ -183,26 +183,18 @@ function PipelineAppNodeModalSummary({
                     <Button
                         size="small"
                         variant="outlined"
-                        sx={{ fontSize: '10px' }}
                         color="primary"
                         onClick={() => goToRuleProcesses()}
                         startIcon={<ProcessesListIcon size={14} />}
                     >
                         Processes
                     </Button>
-                    <Button
-                        size="small"
-                        variant="outlined"
-                        sx={{ fontSize: '10px' }}
-                        startIcon={<Pencil size={14} />}
-                        onClick={onEdit}
-                    >
+                    <Button size="small" variant="outlined" startIcon={<Pencil size={14} />} onClick={onEdit}>
                         Edit
                     </Button>
                     <Button
                         size="small"
                         variant="outlined"
-                        sx={{ fontSize: '10px' }}
                         startIcon={<ArrowLeftRight size={14} />}
                         disabled={updatePipelinesIsPending}
                         onClick={(event) => setMoveMenuAnchor(event.currentTarget)}
@@ -212,7 +204,6 @@ function PipelineAppNodeModalSummary({
                     <Button
                         size="small"
                         variant="outlined"
-                        sx={{ fontSize: '10px' }}
                         color="error"
                         onClick={() => setDeleteDialogOpen(true)}
                         startIcon={<Trash size={14} />}

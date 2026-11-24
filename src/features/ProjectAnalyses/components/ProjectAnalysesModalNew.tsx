@@ -38,11 +38,11 @@ const NotebookTemplateDefaults: (IGAArchive & { desc: string })[] = [
 
 const sectionLabelSx = {
     display: 'block',
-    fontWeight: 700,
     letterSpacing: '0.08em',
     textTransform: 'uppercase',
     color: 'text.secondary',
-    fontSize: '0.6875rem',
+    typography: 'caption',
+    fontWeight: 700,
     lineHeight: 1.4,
 } as const;
 

@@ -144,7 +144,7 @@ function ProjectOverviewSideContent({
                         <Typography>Admins</Typography>
                         <Box sx={{ margin: '0.5rem 0' }}>
                             {(data?.admins || []).length === 0 && (
-                                <Typography variant="body2" sx={{ fontSize: '12px' }} color="warning">
+                                <Typography variant="data" color="warning">
                                     No admins
                                 </Typography>
                             )}
@@ -155,7 +155,7 @@ function ProjectOverviewSideContent({
                         <Typography>Members</Typography>
                         <Box sx={{ margin: '0.5rem 0' }}>
                             {(data?.members || []).length === 0 && (
-                                <Typography variant="body2" sx={{ fontSize: '12px' }} color="warning">
+                                <Typography variant="data" color="warning">
                                     No members
                                 </Typography>
                             )}
@@ -166,7 +166,7 @@ function ProjectOverviewSideContent({
                         <Typography>Guests</Typography>
                         <Box sx={{ margin: '0.5rem 0' }}>
                             {(data?.guests || []).length === 0 && (
-                                <Typography variant="body2" sx={{ fontSize: '12px' }} color="warning">
+                                <Typography variant="data" color="warning">
                                     No guests
                                 </Typography>
                             )}

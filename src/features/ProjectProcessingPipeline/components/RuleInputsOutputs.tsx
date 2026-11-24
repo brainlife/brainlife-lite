@@ -34,9 +34,7 @@ function RuleInputsOutputs({
                             const extraDatatypeTags = rule?.extra_datatype_tags?.[input?.id || ''] || [];
                             return (
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <Typography variant="body2" sx={{ fontSize: '10px' }}>
-                                        {input.id}
-                                    </Typography>
+                                    <Typography variant="caption">{input.id}</Typography>
                                     <DatatypeNext
                                         key={input.id}
                                         size="sm"
@@ -73,9 +71,7 @@ function RuleInputsOutputs({
 
                         return (
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                <Typography variant="body2" sx={{ fontSize: '10px' }}>
-                                    {output.id}
-                                </Typography>
+                                <Typography variant="caption">{output.id}</Typography>
                                 <DatatypeNext
                                     key={output.id}
                                     size="sm"

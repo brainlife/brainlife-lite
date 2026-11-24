@@ -22,8 +22,8 @@ function PageSection({
         <Paper
             elevation={0}
             sx={{
-                px: 2.5,
-                py: { xs: 2, md: 2 },
+                px: 2,
+                py: 1.5,
                 minWidth: 0,
                 overflow: 'hidden',
                 height: '100%',
@@ -67,7 +67,7 @@ function PageSection({
                               display: 'grid',
                               gridTemplateColumns: { xs: '1fr', md: `${LABEL_COLUMN_WIDTH}px minmax(0, 1fr)` },
                               columnGap: 2,
-                              rowGap: 2,
+                              rowGap: 1,
                               alignItems: 'start',
                           }
                         : {

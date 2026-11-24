@@ -15,11 +15,7 @@ function ResolveAmbiguousCasesInputAnnotationFilter({
     return (
         <FormControl>
             <Typography variant="body2">Filter by Annotation</Typography>
-            <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ marginBottom: '4px', display: 'block', fontSize: '12px' }}
-            >
+            <Typography variant="data" color="text.secondary" sx={{ marginBottom: '4px', display: 'block' }}>
                 Annotations are used to describe the data and is added by the user. Annotation exclusion is also
                 supported (<strong style={{ margin: '0 3px' }}>!</strong>annotation_to_exclude)
             </Typography>
