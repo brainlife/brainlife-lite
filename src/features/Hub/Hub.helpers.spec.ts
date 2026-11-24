@@ -4,6 +4,7 @@ import {
     downResources,
     flattenUserProjects,
     monthlyRuns,
+    monthlyRunsWithSaved,
     projectsWithUnacceptedAgreements,
     recentFailures,
     summarizeComputeByResource,
@@ -119,6 +120,21 @@ describe('task history helpers', () => {
             { month: '2026-09', finished: 0, failed: 0, running: 0 },
             { month: '2026-10', finished: 1, failed: 0, running: 0 },
             { month: '2026-11', finished: 1, failed: 1, running: 1 },
+        ]);
+    });
+
+    it('monthlyRunsWithSaved adds the weekly counts to the runs that ended after they were computed', () => {
+        const saved = [
+            { group_id: 7, month: '2026-10', finished: 40, failed: 2 },
+            { group_id: 8, month: '2026-11', finished: 5, failed: 0 },
+            { group_id: 7, month: '2025-01', finished: 9, failed: 9 }, // outside the window
+        ];
+        // counted on Nov 21: the Nov 20 run is already in `saved`, the Nov 23 failure and the running task are not
+        const months = monthlyRunsWithSaved(saved, '2026-11-21T02:00:00Z', tasks, now, 3);
+        expect(months).toEqual([
+            { month: '2026-09', finished: 0, failed: 0, running: 0 },
+            { month: '2026-10', finished: 40, failed: 2, running: 0 },
+            { month: '2026-11', finished: 5, failed: 1, running: 1 },
         ]);
     });
 
