@@ -5,9 +5,9 @@ import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IPublication } from '@models/Publication.model';
 import { getId } from '@/utils/common';
-import type { IResearchPublicationFilters } from './useSearchPublications';
+import type { IPublicationFilters } from './useSearchPublications';
 
-export function extractResearchProjectIds(publications: IPublication[]): string[] {
+export function extractPublicationProjectIds(publications: IPublication[]): string[] {
     const projectIds = new Set<string>();
 
     publications.forEach((publication) => {
@@ -18,7 +18,7 @@ export function extractResearchProjectIds(publications: IPublication[]): string[
     return Array.from(projectIds);
 }
 
-export function extractResearchAuthorIds(publications: IPublication[]): string[] {
+export function extractPublicationAuthorIds(publications: IPublication[]): string[] {
     const authorIds = new Set<string>();
 
     publications.forEach((publication) => {
@@ -30,7 +30,7 @@ export function extractResearchAuthorIds(publications: IPublication[]): string[]
     return Array.from(authorIds);
 }
 
-export function buildResearchAuthorFilterOptions(
+export function buildPublicationAuthorFilterOptions(
     authorIds: string[],
     profiles: IBrainlifeLiteProfile[]
 ): IBrainlifeLiteProfile[] {
@@ -45,7 +45,7 @@ export function buildResearchAuthorFilterOptions(
         );
 }
 
-export function extractResearchAppIds(publications: IPublication[]): string[] {
+export function extractPublicationAppIds(publications: IPublication[]): string[] {
     const appIds = new Set<string>();
 
     publications.forEach((publication) => {
@@ -60,7 +60,7 @@ export function extractResearchAppIds(publications: IPublication[]): string[] {
     return Array.from(appIds);
 }
 
-export function buildResearchAppFilterOptions(appIds: string[], apps: IApp[]): IApp[] {
+export function buildPublicationAppFilterOptions(appIds: string[], apps: IApp[]): IApp[] {
     const appsById = new Map(apps.map((app) => [app._id, app]));
 
     return appIds
@@ -69,7 +69,7 @@ export function buildResearchAppFilterOptions(appIds: string[], apps: IApp[]): I
         .sort((left, right) => getAppLabel(left).localeCompare(getAppLabel(right), undefined, { sensitivity: 'base' }));
 }
 
-export function extractResearchDatatypeIds(publications: IPublication[]): string[] {
+export function extractPublicationDatatypeIds(publications: IPublication[]): string[] {
     const datatypeIds = new Set<string>();
 
     publications.forEach((publication) => {
@@ -83,7 +83,7 @@ export function extractResearchDatatypeIds(publications: IPublication[]): string
     return Array.from(datatypeIds);
 }
 
-export function buildResearchDatatypeFilterOptions(
+export function buildPublicationDatatypeFilterOptions(
     datatypeIds: string[],
     datatypesMap: IDatatypesMap | undefined
 ): IDataType[] {
@@ -124,7 +124,7 @@ export function getPublicationAppIds(publication: IPublication): string[] {
     return Array.from(appIds);
 }
 
-export function buildResearchFilterOptions(
+export function buildPublicationFilterOptions(
     publications: IPublication[],
     authors: IBrainlifeLiteProfile[],
     datatypes: IDataType[],
@@ -144,10 +144,7 @@ export function buildResearchFilterOptions(
     };
 }
 
-export function filterResearchPublications(
-    publications: IPublication[],
-    filters: IResearchPublicationFilters
-): IPublication[] {
+export function filterPublications(publications: IPublication[], filters: IPublicationFilters): IPublication[] {
     const titleQuery = filters.titleSearch.trim().toLowerCase();
 
     return publications

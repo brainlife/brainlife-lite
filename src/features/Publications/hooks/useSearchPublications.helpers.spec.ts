@@ -5,18 +5,18 @@ import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IPublication } from '@models/Publication.model';
 import {
-    buildResearchAppFilterOptions,
-    buildResearchAuthorFilterOptions,
-    buildResearchDatatypeFilterOptions,
-    buildResearchFilterOptions,
-    extractResearchAppIds,
-    extractResearchAuthorIds,
-    extractResearchDatatypeIds,
-    extractResearchProjectIds,
-    filterResearchPublications,
+    buildPublicationAppFilterOptions,
+    buildPublicationAuthorFilterOptions,
+    buildPublicationDatatypeFilterOptions,
+    buildPublicationFilterOptions,
+    extractPublicationAppIds,
+    extractPublicationAuthorIds,
+    extractPublicationDatatypeIds,
+    extractPublicationProjectIds,
+    filterPublications,
     getPublicationAppIds,
 } from './useSearchPublications.helpers';
-import { EMPTY_RESEARCH_PUBLICATION_FILTERS } from './useSearchPublications';
+import { EMPTY_PUBLICATION_FILTERS } from './useSearchPublications';
 
 const t1Datatype: IDataType = { _id: 'datatype-t1', name: 'T1' };
 const fmriDatatype: IDataType = { _id: 'datatype-fmri', name: 'fMRI' };
@@ -86,7 +86,7 @@ describe('getAppLabel', () => {
     });
 });
 
-describe('extractResearchProjectIds', () => {
+describe('extractPublicationProjectIds', () => {
     it('collects unique project ids from publications', () => {
         const publications = [
             buildPublication({ project: 'project-1' }),
@@ -94,29 +94,29 @@ describe('extractResearchProjectIds', () => {
             buildPublication({ _id: 'pub-3', project: 'project-1' }),
         ];
 
-        expect(extractResearchProjectIds(publications).sort()).toEqual(['project-1', 'project-2']);
+        expect(extractPublicationProjectIds(publications).sort()).toEqual(['project-1', 'project-2']);
     });
 });
 
-describe('extractResearchAuthorIds', () => {
+describe('extractPublicationAuthorIds', () => {
     it('collects unique author ids across publications', () => {
         const publications = [
             buildPublication({ authors: ['101', '102'] }),
             buildPublication({ _id: 'pub-2', authors: ['102', '103'] }),
         ];
 
-        expect(extractResearchAuthorIds(publications).sort()).toEqual(['101', '102', '103']);
+        expect(extractPublicationAuthorIds(publications).sort()).toEqual(['101', '102', '103']);
     });
 });
 
-describe('buildResearchAuthorFilterOptions', () => {
+describe('buildPublicationAuthorFilterOptions', () => {
     it('sorts authors by label and stubs missing profiles', () => {
         const profiles: IBrainlifeLiteProfile[] = [
             { sub: 102, fullname: 'Zoe Zulu' },
             { sub: 101, fullname: 'Ada Author', email: 'ada@example.com' },
         ];
 
-        const options = buildResearchAuthorFilterOptions(['103', '101', '102'], profiles);
+        const options = buildPublicationAuthorFilterOptions(['103', '101', '102'], profiles);
 
         expect(options.map((author) => getUserLabel(author))).toEqual([
             '103',
@@ -126,7 +126,7 @@ describe('buildResearchAuthorFilterOptions', () => {
     });
 });
 
-describe('extractResearchAppIds', () => {
+describe('extractPublicationAppIds', () => {
     it('collects unique app ids from release apps', () => {
         const publications = [
             buildPublication({
@@ -138,16 +138,16 @@ describe('extractResearchAppIds', () => {
             }),
         ];
 
-        expect(extractResearchAppIds(publications).sort()).toEqual(['app-1', 'app-2', 'app-3']);
+        expect(extractPublicationAppIds(publications).sort()).toEqual(['app-1', 'app-2', 'app-3']);
     });
 });
 
-describe('buildResearchAppFilterOptions', () => {
+describe('buildPublicationAppFilterOptions', () => {
     it('excludes app ids that were not returned by the apps request', () => {
         const fetchedApps = [buildApp({ _id: 'app-1', name: 'Alpha App' })];
         const appIdsFromPublications = ['app-1', 'app-unfetched', 'app-also-missing'];
 
-        const options = buildResearchAppFilterOptions(appIdsFromPublications, fetchedApps);
+        const options = buildPublicationAppFilterOptions(appIdsFromPublications, fetchedApps);
 
         expect(options.map((app) => app._id)).toEqual(['app-1']);
         expect(options).not.toContainEqual(expect.objectContaining({ _id: 'app-unfetched' }));
@@ -155,7 +155,7 @@ describe('buildResearchAppFilterOptions', () => {
     });
 
     it('returns an empty list when no fetched apps match publication app ids', () => {
-        const options = buildResearchAppFilterOptions(['app-1', 'app-2'], []);
+        const options = buildPublicationAppFilterOptions(['app-1', 'app-2'], []);
 
         expect(options).toEqual([]);
     });
@@ -163,13 +163,13 @@ describe('buildResearchAppFilterOptions', () => {
     it('returns only known apps sorted by label', () => {
         const apps = [buildApp({ _id: 'app-2', name: 'Zeta App' }), buildApp({ _id: 'app-1', name: 'Alpha App' })];
 
-        const options = buildResearchAppFilterOptions(['app-2', 'app-missing', 'app-1'], apps);
+        const options = buildPublicationAppFilterOptions(['app-2', 'app-missing', 'app-1'], apps);
 
         expect(options.map((app) => app._id)).toEqual(['app-1', 'app-2']);
     });
 });
 
-describe('extractResearchDatatypeIds', () => {
+describe('extractPublicationDatatypeIds', () => {
     it('collects unique datatype ids from release sets', () => {
         const publications = [
             buildPublication({
@@ -185,17 +185,17 @@ describe('extractResearchDatatypeIds', () => {
             }),
         ];
 
-        expect(extractResearchDatatypeIds(publications).sort()).toEqual(['datatype-fmri', 'datatype-t1']);
+        expect(extractPublicationDatatypeIds(publications).sort()).toEqual(['datatype-fmri', 'datatype-t1']);
     });
 });
 
-describe('buildResearchDatatypeFilterOptions', () => {
+describe('buildPublicationDatatypeFilterOptions', () => {
     it('returns an empty list when the datatype map is undefined', () => {
-        expect(buildResearchDatatypeFilterOptions(['datatype-t1'], undefined)).toEqual([]);
+        expect(buildPublicationDatatypeFilterOptions(['datatype-t1'], undefined)).toEqual([]);
     });
 
     it('returns sorted datatype options from the map', () => {
-        const options = buildResearchDatatypeFilterOptions(['datatype-fmri', 'datatype-t1'], datatypesMap);
+        const options = buildPublicationDatatypeFilterOptions(['datatype-fmri', 'datatype-t1'], datatypesMap);
 
         expect(options.map((option) => option._id)).toEqual(['datatype-fmri', 'datatype-t1']);
     });
@@ -211,7 +211,7 @@ describe('getPublicationAppIds', () => {
     });
 });
 
-describe('buildResearchFilterOptions', () => {
+describe('buildPublicationFilterOptions', () => {
     it('aggregates authors, datatypes, apps, and sorted tags', () => {
         const publications = [
             buildPublication({ tags: ['beta', 'alpha'] }),
@@ -221,7 +221,7 @@ describe('buildResearchFilterOptions', () => {
         const datatypes = datatypesMap.get('datatype-t1') ? [datatypesMap.get('datatype-t1')!.datatype] : [];
         const apps = [buildApp()];
 
-        expect(buildResearchFilterOptions(publications, authors, datatypes, apps)).toEqual({
+        expect(buildPublicationFilterOptions(publications, authors, datatypes, apps)).toEqual({
             authors,
             datatypes,
             apps,
@@ -230,7 +230,7 @@ describe('buildResearchFilterOptions', () => {
     });
 });
 
-describe('filterResearchPublications', () => {
+describe('filterPublications', () => {
     const publications = [
         buildPublication({
             _id: 'pub-1',
@@ -269,14 +269,14 @@ describe('filterResearchPublications', () => {
     ];
 
     it('excludes removed publications', () => {
-        const filtered = filterResearchPublications(publications, EMPTY_RESEARCH_PUBLICATION_FILTERS);
+        const filtered = filterPublications(publications, EMPTY_PUBLICATION_FILTERS);
 
         expect(filtered.map((publication) => publication._id)).toEqual(['pub-1', 'pub-2']);
     });
 
     it('filters by title search across name and description', () => {
-        const filtered = filterResearchPublications(publications, {
-            ...EMPTY_RESEARCH_PUBLICATION_FILTERS,
+        const filtered = filterPublications(publications, {
+            ...EMPTY_PUBLICATION_FILTERS,
             titleSearch: 'connectivity',
         });
 
@@ -284,8 +284,8 @@ describe('filterResearchPublications', () => {
     });
 
     it('filters by selected authors', () => {
-        const filtered = filterResearchPublications(publications, {
-            ...EMPTY_RESEARCH_PUBLICATION_FILTERS,
+        const filtered = filterPublications(publications, {
+            ...EMPTY_PUBLICATION_FILTERS,
             authors: [{ sub: 101 }],
         });
 
@@ -293,8 +293,8 @@ describe('filterResearchPublications', () => {
     });
 
     it('filters by selected datatypes', () => {
-        const filtered = filterResearchPublications(publications, {
-            ...EMPTY_RESEARCH_PUBLICATION_FILTERS,
+        const filtered = filterPublications(publications, {
+            ...EMPTY_PUBLICATION_FILTERS,
             datatypes: [fmriDatatype],
         });
 
@@ -302,8 +302,8 @@ describe('filterResearchPublications', () => {
     });
 
     it('filters by selected apps', () => {
-        const filtered = filterResearchPublications(publications, {
-            ...EMPTY_RESEARCH_PUBLICATION_FILTERS,
+        const filtered = filterPublications(publications, {
+            ...EMPTY_PUBLICATION_FILTERS,
             apps: [buildApp({ _id: 'app-1' })],
         });
 
@@ -311,8 +311,8 @@ describe('filterResearchPublications', () => {
     });
 
     it('filters by selected tags', () => {
-        const filtered = filterResearchPublications(publications, {
-            ...EMPTY_RESEARCH_PUBLICATION_FILTERS,
+        const filtered = filterPublications(publications, {
+            ...EMPTY_PUBLICATION_FILTERS,
             tags: ['fmri'],
         });
 
@@ -320,14 +320,14 @@ describe('filterResearchPublications', () => {
     });
 
     it('sorts by create date descending by default', () => {
-        const filtered = filterResearchPublications(publications, EMPTY_RESEARCH_PUBLICATION_FILTERS);
+        const filtered = filterPublications(publications, EMPTY_PUBLICATION_FILTERS);
 
         expect(filtered.map((publication) => publication._id)).toEqual(['pub-1', 'pub-2']);
     });
 
     it('sorts alphabetically when requested', () => {
-        const filtered = filterResearchPublications(publications, {
-            ...EMPTY_RESEARCH_PUBLICATION_FILTERS,
+        const filtered = filterPublications(publications, {
+            ...EMPTY_PUBLICATION_FILTERS,
             sortBy: 'alphabetical',
         });
 

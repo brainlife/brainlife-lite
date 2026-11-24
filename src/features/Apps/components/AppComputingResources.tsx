@@ -64,7 +64,7 @@ function ComputingResourceCard({
         };
     } else {
         statusBar = {
-            bgcolor: 'grey.200',
+            bgcolor: 'surfaceMutedHover',
             color: 'text.secondary',
             title: 'This resource is available as an alternative.',
         };

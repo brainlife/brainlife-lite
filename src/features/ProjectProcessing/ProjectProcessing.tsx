@@ -9,7 +9,8 @@ import { projectQueries } from '@/hooks/projectQueries';
 import { usesS3Storage } from '@/utils/Project.helpers';
 import { Box, CircularProgress, Link as MuiLink, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Bot, InfoIcon, ListIcon } from 'lucide-react';
+import { Bot, InfoIcon } from 'lucide-react';
+import ProcessesListIcon from '@/components/ProcessesListIcon';
 import { ReactNode } from 'react';
 import { Link, Outlet, useParams } from 'react-router-dom';
 
@@ -26,20 +27,20 @@ const processingViewTabs: { label: ReactNode; value: ProcessingView }[] = [
     {
         label: (
             <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                <ProcessesListIcon size={12} />
+                Processes
+            </Box>
+        ),
+        value: 'processes',
+    },
+    {
+        label: (
+            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
                 <Bot size={12} />
                 Pipeline
             </Box>
         ),
         value: 'pipeline',
-    },
-    {
-        label: (
-            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-                <ListIcon size={12} />
-                Processes
-            </Box>
-        ),
-        value: 'processes',
     },
 ];
 

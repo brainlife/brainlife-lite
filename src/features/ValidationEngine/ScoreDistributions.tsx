@@ -84,7 +84,7 @@ export default function ScoreDistributions({
             data,
         };
     });
-    const color = group === 'raw' ? '#244c73' : '#18877c';
+    const color = `var(--distribution-${group === 'raw' ? 'raw' : 'corrected'})`;
     const left = 55,
         right = Math.max(left, width - 12),
         top = 24,
@@ -99,7 +99,15 @@ export default function ScoreDistributions({
             aria-label="Score distributions"
             ref={holder}
             minWidth={0}
-            sx={(theme) => ({ fontFamily: theme.typography.fontFamily })}
+            sx={(theme) => ({
+                fontFamily: theme.typography.fontFamily,
+                '--distribution-raw': '#244c73',
+                '--distribution-corrected': '#18877c',
+                ...theme.applyStyles('dark', {
+                    '--distribution-raw': '#8cc0f0',
+                    '--distribution-corrected': '#5fd4c4',
+                }),
+            })}
         >
             <Box sx={{ minHeight: 64 }}>
                 <Stack
@@ -176,14 +184,26 @@ export default function ScoreDistributions({
                                 transform={`rotate(-90 12 ${(top + bottom) / 2})`}
                                 textAnchor="middle"
                                 fontSize={11}
-                                fill="#566377"
+                                fill="var(--mui-palette-text-secondary)"
                             >
                                 {label} (0–1)
                             </text>
                             {[0, 0.25, 0.5, 0.75, 1].map((tick) => (
                                 <g key={tick}>
-                                    <line x1={left} x2={right} y1={y(tick)} y2={y(tick)} stroke="#e2e5e9" />
-                                    <text x={left - 8} y={y(tick) + 4} textAnchor="end" fontSize={11} fill="#566377">
+                                    <line
+                                        x1={left}
+                                        x2={right}
+                                        y1={y(tick)}
+                                        y2={y(tick)}
+                                        stroke="var(--mui-palette-divider)"
+                                    />
+                                    <text
+                                        x={left - 8}
+                                        y={y(tick) + 4}
+                                        textAnchor="end"
+                                        fontSize={11}
+                                        fill="var(--mui-palette-text-secondary)"
+                                    >
                                         {tick.toFixed(2)}
                                     </text>
                                 </g>
@@ -255,7 +275,11 @@ export default function ScoreDistributions({
                                                                 cx={x + offset}
                                                                 cy={y(point.value)}
                                                                 r={3.5}
-                                                                fill={outlier ? '#fff' : color}
+                                                                fill={
+                                                                    outlier
+                                                                        ? 'var(--mui-palette-background-paper)'
+                                                                        : color
+                                                                }
                                                                 fillOpacity={outlier ? 1 : 0.65}
                                                                 stroke={color}
                                                                 strokeWidth={outlier ? 1.5 : 0}
@@ -270,14 +294,20 @@ export default function ScoreDistributions({
                                                     <path
                                                         data-testid="distribution-mean"
                                                         d={`M ${x} ${y(data.mean) - 6} L ${x + 5} ${y(data.mean)} L ${x} ${y(data.mean) + 6} L ${x - 5} ${y(data.mean)} Z`}
-                                                        fill="#fff"
+                                                        fill="var(--mui-palette-background-paper)"
                                                         stroke={color}
                                                         strokeWidth={2}
                                                     />
                                                 </Tooltip>
                                             </>
                                         ) : (
-                                            <text x={x} y={150} textAnchor="middle" fontSize={11} fill="#566377">
+                                            <text
+                                                x={x}
+                                                y={150}
+                                                textAnchor="middle"
+                                                fontSize={11}
+                                                fill="var(--mui-palette-text-secondary)"
+                                            >
                                                 No scores
                                             </text>
                                         )}
