@@ -2,19 +2,19 @@ import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { appQueries } from '@/hooks/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { PublicationsQuery, publicationQueries } from '@/hooks/publicationQueries';
 import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import { IPublication } from '@models/Publication.model';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, QueryKey } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
-import useSearchPublications, { EMPTY_RESEARCH_PUBLICATION_FILTERS } from './useSearchPublications';
+import useSearchPublications, { EMPTY_PUBLICATION_FILTERS } from './useSearchPublications';
 import {
-    extractResearchAppIds,
-    extractResearchAuthorIds,
-    extractResearchProjectIds,
+    extractPublicationAppIds,
+    extractPublicationAuthorIds,
+    extractPublicationProjectIds,
 } from './useSearchPublications.helpers';
 
 const axiosGetMock = vi.hoisted(() => vi.fn());
@@ -80,7 +80,7 @@ function buildPublication(overrides: Partial<IPublication> = {}): IPublication {
     };
 }
 
-function buildResearchFixture() {
+function buildPublicationFixture() {
     const publications = [
         buildPublication(),
         buildPublication({
@@ -102,6 +102,8 @@ function buildResearchFixture() {
             _id: 'pub-removed',
             name: 'Removed Study',
             removed: true,
+            authors: ['101', '103'],
+            tags: ['removed-only-tag'],
             create_date: '2025-01-01',
         }),
     ];
@@ -124,46 +126,60 @@ function buildResearchFixture() {
     return { publications, authorProfiles, apps, projects };
 }
 
-function seedResearchQueries(queryClient: QueryClient) {
-    const { publications, authorProfiles, apps, projects } = buildResearchFixture();
-    const authorIds = extractResearchAuthorIds(publications);
-    const appIds = extractResearchAppIds(publications);
-    const projectIds = extractResearchProjectIds(publications);
+function seedPublicationQueries(queryClient: QueryClient, userId?: string) {
+    const { publications, authorProfiles, apps, projects } = buildPublicationFixture();
 
     queryClient.setQueryData(publicationQueries.list().queryKey, {
         count: publications.length,
         pubs: publications,
     });
+    if (userId) {
+        const ownPublications = publications.filter((publication) => publication.authors?.includes(userId));
+        queryClient.setQueryData(publicationQueries.byUserId(userId).queryKey, {
+            count: ownPublications.length,
+            pubs: ownPublications,
+        });
+    }
     queryClient.setQueryData(datatypeQueries.datatypeMap().queryKey, datatypesMap);
 
-    if (authorIds.length > 0) {
-        queryClient.setQueryData(userQueries.byIds.ids(authorIds, false).queryKey, {
-            count: authorProfiles.length,
-            profiles: authorProfiles,
-        });
-    }
+    const visiblePublications = publications.filter((publication) => !publication.removed);
+    [publications, visiblePublications].forEach((publicationSet) => {
+        const authorIds = extractPublicationAuthorIds(publicationSet);
+        const appIds = extractPublicationAppIds(publicationSet);
+        const projectIds = extractPublicationProjectIds(publicationSet);
 
-    if (appIds.length > 0) {
-        queryClient.setQueryData(appQueries.byIds.ids(appIds, false).queryKey, {
-            count: apps.length,
-            apps,
-        });
-    }
+        if (authorIds.length > 0) {
+            queryClient.setQueryData(userQueries.byIds.ids(authorIds, false).queryKey, {
+                count: authorProfiles.length,
+                profiles: authorProfiles,
+            });
+        }
 
-    if (projectIds.length > 0) {
-        queryClient.setQueryData(projectQueries.byIds.ids(projectIds).queryKey, projects);
-    }
+        if (appIds.length > 0) {
+            queryClient.setQueryData(appQueries.byIds.ids(appIds, false).queryKey, {
+                count: apps.length,
+                apps,
+            });
+        }
+
+        if (projectIds.length > 0) {
+            queryClient.setQueryData(projectQueries.byIds.ids(projectIds).queryKey, projects);
+        }
+    });
 
     return { publications, authorProfiles, apps, projects };
 }
 
-function createResearchHookWrapper(queryClient: QueryClient) {
-    return function ResearchHookWrapper({ children }: PropsWithChildren) {
+function createPublicationHookWrapper(queryClient: QueryClient) {
+    return function PublicationHookWrapper({ children }: PropsWithChildren) {
         return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
     };
 }
 
-function renderResearchHook() {
+function renderHookWithQuery<TQueryKey extends QueryKey>(
+    publicationsQuery: PublicationsQuery<TQueryKey>,
+    userId?: string
+) {
     const queryClient = new QueryClient({
         defaultOptions: {
             queries: {
@@ -173,28 +189,36 @@ function renderResearchHook() {
             },
         },
     });
-    const fixture = seedResearchQueries(queryClient);
+    const fixture = seedPublicationQueries(queryClient, userId);
 
-    const hook = renderHook(() => useSearchPublications(), {
-        wrapper: createResearchHookWrapper(queryClient),
+    const hook = renderHook(() => useSearchPublications(publicationsQuery), {
+        wrapper: createPublicationHookWrapper(queryClient),
     });
 
     return { hook, fixture, queryClient };
 }
 
-async function waitForReadyHook(hook: ReturnType<typeof renderResearchHook>['hook']) {
+function renderPublicationHook() {
+    return renderHookWithQuery(publicationQueries.list());
+}
+
+function renderUserPublicationHook(userId: string) {
+    return renderHookWithQuery(publicationQueries.byUserId(userId), userId);
+}
+
+async function waitForReadyHook(hook: ReturnType<typeof renderPublicationHook>['hook']) {
     await waitFor(() => {
         expect(hook.result.current.filteredPublications).toHaveLength(2);
     });
 }
 
 function setPublicationFilters(
-    hook: ReturnType<typeof renderResearchHook>['hook'],
-    filters: Partial<typeof EMPTY_RESEARCH_PUBLICATION_FILTERS>
+    hook: ReturnType<typeof renderPublicationHook>['hook'],
+    filters: Partial<typeof EMPTY_PUBLICATION_FILTERS>
 ) {
     act(() => {
         hook.result.current.setFilters({
-            ...EMPTY_RESEARCH_PUBLICATION_FILTERS,
+            ...EMPTY_PUBLICATION_FILTERS,
             ...filters,
         });
     });
@@ -202,21 +226,23 @@ function setPublicationFilters(
 
 describe('useSearchPublications', () => {
     it('starts with empty filters and exposes publication data from the cache', async () => {
-        const { hook, fixture } = renderResearchHook();
+        const { hook, fixture } = renderPublicationHook();
 
         await waitFor(() => {
-            expect(hook.result.current.publications).toHaveLength(3);
+            expect(hook.result.current.publications).toHaveLength(2);
         });
 
-        expect(hook.result.current.filters).toEqual(EMPTY_RESEARCH_PUBLICATION_FILTERS);
-        expect(hook.result.current.publications).toEqual(fixture.publications);
+        expect(hook.result.current.filters).toEqual(EMPTY_PUBLICATION_FILTERS);
+        expect(hook.result.current.publications).toEqual(
+            fixture.publications.filter((publication) => !publication.removed)
+        );
         expect(hook.result.current.totalCount).toBe(2);
         expect(hook.result.current.isLoading).toBe(false);
         expect(hook.result.current.isError).toBe(false);
     });
 
     it('builds filter options, lookup maps, and filtered publications', async () => {
-        const { hook } = renderResearchHook();
+        const { hook } = renderPublicationHook();
 
         await waitFor(() => {
             expect(hook.result.current.filterOptions.authors).toHaveLength(2);
@@ -237,9 +263,36 @@ describe('useSearchPublications', () => {
         expect(hook.result.current.projectsMap.get('project-2')?.name).toBe('Project Two');
     });
 
+    it('does not offer filter options from removed publications', async () => {
+        const { hook } = renderPublicationHook();
+
+        await waitFor(() => {
+            expect(hook.result.current.filterOptions.authors.length).toBeGreaterThan(0);
+        });
+
+        expect(hook.result.current.filterOptions.tags).not.toContain('removed-only-tag');
+        expect(hook.result.current.filterOptions.authors.map((author) => author.sub).sort()).toEqual([101, 102]);
+        expect(hook.result.current.authorIds.slice().sort()).toEqual(['101', '102']);
+    });
+
+    describe('with a user-scoped publications query', () => {
+        it('uses only the publications from the query it is given', async () => {
+            const { hook } = renderUserPublicationHook('101');
+
+            await waitFor(() => {
+                expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual([
+                    'pub-1',
+                ]);
+            });
+
+            expect(hook.result.current.totalCount).toBe(1);
+            expect(hook.result.current.filterOptions.tags).toEqual(['fmri', 'neuro']);
+        });
+    });
+
     describe('filtering', () => {
         it('filters by title search across name and description', async () => {
-            const { hook } = renderResearchHook();
+            const { hook } = renderPublicationHook();
             await waitForReadyHook(hook);
 
             setPublicationFilters(hook, { titleSearch: 'connectivity' });
@@ -248,7 +301,7 @@ describe('useSearchPublications', () => {
         });
 
         it('filters by selected authors', async () => {
-            const { hook } = renderResearchHook();
+            const { hook } = renderPublicationHook();
             await waitForReadyHook(hook);
 
             setPublicationFilters(hook, {
@@ -259,7 +312,7 @@ describe('useSearchPublications', () => {
         });
 
         it('filters by selected datatypes', async () => {
-            const { hook } = renderResearchHook();
+            const { hook } = renderPublicationHook();
             await waitForReadyHook(hook);
 
             setPublicationFilters(hook, {
@@ -270,7 +323,7 @@ describe('useSearchPublications', () => {
         });
 
         it('filters by selected apps', async () => {
-            const { hook, fixture } = renderResearchHook();
+            const { hook, fixture } = renderPublicationHook();
             await waitForReadyHook(hook);
 
             setPublicationFilters(hook, {
@@ -281,7 +334,7 @@ describe('useSearchPublications', () => {
         });
 
         it('filters by selected tags', async () => {
-            const { hook } = renderResearchHook();
+            const { hook } = renderPublicationHook();
             await waitForReadyHook(hook);
 
             setPublicationFilters(hook, { tags: ['neuro'] });
@@ -290,7 +343,7 @@ describe('useSearchPublications', () => {
         });
 
         it('sorts by create date descending by default', async () => {
-            const { hook } = renderResearchHook();
+            const { hook } = renderPublicationHook();
             await waitForReadyHook(hook);
 
             expect(hook.result.current.filters.sortBy).toBe('date');
@@ -301,7 +354,7 @@ describe('useSearchPublications', () => {
         });
 
         it('sorts alphabetically when sortBy is alphabetical', async () => {
-            const { hook } = renderResearchHook();
+            const { hook } = renderPublicationHook();
             await waitForReadyHook(hook);
 
             setPublicationFilters(hook, { sortBy: 'alphabetical' });
@@ -314,7 +367,7 @@ describe('useSearchPublications', () => {
     });
 
     it('clears filters back to the default state', async () => {
-        const { hook } = renderResearchHook();
+        const { hook } = renderPublicationHook();
         await waitForReadyHook(hook);
 
         setPublicationFilters(hook, {
@@ -329,7 +382,7 @@ describe('useSearchPublications', () => {
             hook.result.current.clearFilters();
         });
 
-        expect(hook.result.current.filters).toEqual(EMPTY_RESEARCH_PUBLICATION_FILTERS);
+        expect(hook.result.current.filters).toEqual(EMPTY_PUBLICATION_FILTERS);
         expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual([
             'pub-1',
             'pub-2',
@@ -352,21 +405,21 @@ describe('useSearchPublications', () => {
             },
         });
 
-        const hook = renderHook(() => useSearchPublications(), {
-            wrapper: createResearchHookWrapper(queryClient),
+        const hook = renderHook(() => useSearchPublications(publicationQueries.list()), {
+            wrapper: createPublicationHookWrapper(queryClient),
         });
 
         expect(hook.result.current.isLoading).toBe(true);
         expect(hook.result.current.publications).toEqual([]);
 
         act(() => {
-            seedResearchQueries(queryClient);
+            seedPublicationQueries(queryClient);
         });
 
         await waitFor(() => {
             expect(hook.result.current.isLoading).toBe(false);
         });
 
-        expect(hook.result.current.publications).toHaveLength(3);
+        expect(hook.result.current.publications).toHaveLength(2);
     });
 });

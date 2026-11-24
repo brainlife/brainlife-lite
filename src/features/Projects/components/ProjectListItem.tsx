@@ -18,6 +18,7 @@ import {
     BrainCog,
     Calendar,
     Crown,
+    Folder,
     Globe,
     LockIcon,
     PersonStanding,
@@ -212,7 +213,7 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                     >
                         <DonutChart width="80px" height="80px" segments={statuses} />
                         <Avatar
-                            src={avatar}
+                            src={avatar || undefined}
                             alt={name}
                             variant="circular"
                             sx={[
@@ -229,7 +230,9 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                                     fontSize: '0.875rem',
                                 },
                             ]}
-                        />
+                        >
+                            <Folder size={24} />
+                        </Avatar>
                     </Box>
 
                     <Stack

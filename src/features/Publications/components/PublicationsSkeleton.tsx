@@ -1,6 +1,6 @@
 import { Box, Divider, Paper, Skeleton, Stack } from '@mui/material';
 
-function ResearchPublicationRowSkeleton() {
+function PublicationRowSkeleton() {
     return (
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, p: 1.5 }}>
             <Skeleton variant="rounded" width={40} height={40} sx={{ flexShrink: 0 }} />
@@ -17,16 +17,16 @@ function ResearchPublicationRowSkeleton() {
     );
 }
 
-function ResearchPublicationsSkeleton() {
+function PublicationsSkeleton() {
     return (
         <Paper elevation={0} sx={{ overflow: 'hidden', width: '100%' }}>
             <Stack divider={<Divider />}>
-                <ResearchPublicationRowSkeleton />
-                <ResearchPublicationRowSkeleton />
-                <ResearchPublicationRowSkeleton />
+                <PublicationRowSkeleton />
+                <PublicationRowSkeleton />
+                <PublicationRowSkeleton />
             </Stack>
         </Paper>
     );
 }
 
-export default ResearchPublicationsSkeleton;
+export default PublicationsSkeleton;

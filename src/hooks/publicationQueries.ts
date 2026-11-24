@@ -1,6 +1,18 @@
 import axiosInstance from '@/axios.config';
 import { IPublication, IPublicationDetail } from '@models/Publication.model';
-import { queryOptions } from '@tanstack/react-query';
+import { QueryKey, UseQueryOptions, queryOptions } from '@tanstack/react-query';
+
+export interface IPublicationsResponse {
+    count: number;
+    pubs: IPublication[];
+}
+
+export type PublicationsQuery<TQueryKey extends QueryKey> = UseQueryOptions<
+    IPublicationsResponse,
+    Error,
+    IPublicationsResponse,
+    TQueryKey
+>;
 
 export const publicationQueries = {
     all: () => ['publications'] as const,
@@ -8,7 +20,7 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.all()],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                const res = await axiosInstance.get<IPublicationsResponse>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`
                 );
                 return res.data;
@@ -18,7 +30,7 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.all(), 'byUserId', userId],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                const res = await axiosInstance.get<IPublicationsResponse>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
                     {
                         params: {
@@ -38,7 +50,7 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.all(), projectId],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                const res = await axiosInstance.get<IPublicationsResponse>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
                     {
                         params: {
@@ -105,7 +117,7 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.all(), 'notebooks'],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                const res = await axiosInstance.get<IPublicationsResponse>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
                     {
                         params: {

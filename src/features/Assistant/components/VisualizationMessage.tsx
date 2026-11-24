@@ -1,36 +1,22 @@
-import { Box, Card, CardContent } from '@mui/material';
+import { Box, Card } from '@mui/material';
 import { IMessage } from '../contexts/AssistantContext.types';
 import MessageFeedback from './MessageFeedback';
+import { safeIframeUrl } from './Panel.helpers';
 
 function VisualizationMessage({ message }: { message: IMessage }) {
+    const url = safeIframeUrl(message.content.url);
+    if (!url) return null;
+
     return (
         <Box>
-            <Card
-                elevation={6}
-                sx={{
-                    width: '100%',
-                    overflow: 'hidden',
-                    borderRadius: 2,
-                    my: 2,
-                    mb: 0,
-                }}
-            >
-                <CardContent sx={{ p: 0, pb: '0px !important' }}>
-                    <Box
-                        sx={{
-                            width: '100%',
-                            height: '500px',
-                        }}
-                    >
-                        <iframe
-                            src={message.content.url}
-                            width="100%"
-                            height="100%"
-                            title="Neuroglancer Visualization"
-                            allow="accelerometer; gyroscope; magnetometer"
-                        />
-                    </Box>
-                </CardContent>
+            <Card elevation={6} sx={{ mt: 2 }}>
+                <Box
+                    component="iframe"
+                    src={url}
+                    title="Neuroglancer Visualization"
+                    allow="accelerometer; gyroscope; magnetometer"
+                    sx={{ display: 'block', width: '100%', height: 500, border: 0 }}
+                />
             </Card>
             <MessageFeedback message={message} />
         </Box>

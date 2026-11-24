@@ -70,7 +70,7 @@ function Sidenav({
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        Brainlife
+                        brainlife.io
                     </Typography>
                 </Stack>
                 <IconButton size="small" onClick={() => setSidenavExpanded(!sidenavExpanded)} sx={{ flexShrink: 0 }}>
