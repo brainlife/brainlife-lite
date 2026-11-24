@@ -23,8 +23,9 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from './validationEngine';
 import { engineFilterSx, metricDirection, metricLabel } from './enginePresentation';
 import { consistencyPoints, teamMeanBins } from './consistencyData';
+import { chartColors } from '@/themeMui';
 
-const colors = ['#244c73', '#268078', '#865c97', '#b47730', '#637387'];
+const colors = chartColors;
 const PAGE_SIZE = 10;
 
 export default function ConsistencyExplorer({
@@ -80,7 +81,7 @@ export default function ConsistencyExplorer({
               {
                   id: 'field',
                   label: 'Team',
-                  color: '#8da4b6',
+                  color: chartColors[4],
                   markerSize: 5,
                   data: background.map((point) => ({ id: point.row.id, x: point.mean, y: point.sd! })),
                   valueFormatter: (value) => (value ? scoreDescription(String(value.id)) : ''),
@@ -146,7 +147,7 @@ export default function ConsistencyExplorer({
                                     </Typography>
                                     <Box
                                         sx={{
-                                            bgcolor: '#94aabc',
+                                            bgcolor: 'text.disabled',
                                             height: `${(bin.count / maxBin) * 85}%`,
                                             minHeight: bin.count ? 3 : 0,
                                             borderRadius: '2px 2px 0 0',

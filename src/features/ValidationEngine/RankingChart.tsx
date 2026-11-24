@@ -14,6 +14,7 @@ import { Pin, PinOff } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from './validationEngine';
 import { metricDirection, metricLabel, scoreValue } from './enginePresentation';
 import ScoringModeHelp from './ScoringModeHelp';
+import { chartColors } from '@/themeMui';
 
 export default function RankingChart({
     rows,
@@ -102,7 +103,7 @@ export default function RankingChart({
                                     direction="row"
                                     gap={0.25}
                                     alignItems="center"
-                                    sx={{ borderRadius: 1, bgcolor: selected ? '#edf3f8' : 'transparent' }}
+                                    sx={{ borderRadius: 1, bgcolor: selected ? 'action.selected' : 'transparent' }}
                                 >
                                     <IconButton
                                         size="small"
@@ -163,7 +164,7 @@ export default function RankingChart({
                                                         sx={{
                                                             position: 'relative',
                                                             height: 13,
-                                                            bgcolor: '#edf0f4',
+                                                            bgcolor: 'action.hover',
                                                             borderRadius: 0.5,
                                                         }}
                                                     >
@@ -174,7 +175,9 @@ export default function RankingChart({
                                                                     inset: '3px auto 3px 0',
                                                                     width: position(value),
                                                                     bgcolor:
-                                                                        paired && index === 1 ? '#268078' : '#244c73',
+                                                                        paired && index === 1
+                                                                            ? chartColors[1]
+                                                                            : chartColors[0],
                                                                     borderRadius: 0.5,
                                                                 }}
                                                             />
@@ -191,7 +194,7 @@ export default function RankingChart({
                                                                             left: position(value - sd),
                                                                             width: `${Math.max(0, Math.min(1, value + sd) - Math.max(0, value - sd)) * 100}%`,
                                                                             height: 2,
-                                                                            bgcolor: '#172c40',
+                                                                            bgcolor: 'primary.dark',
                                                                         }}
                                                                     />
                                                                     {[value - sd, value + sd].map((edge, i) => (
@@ -203,7 +206,7 @@ export default function RankingChart({
                                                                                 left: position(edge),
                                                                                 width: 2,
                                                                                 height: 11,
-                                                                                bgcolor: '#172c40',
+                                                                                bgcolor: 'primary.dark',
                                                                             }}
                                                                         />
                                                                     ))}

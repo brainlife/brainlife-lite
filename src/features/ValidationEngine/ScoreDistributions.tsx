@@ -24,6 +24,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine';
 import { metricLabel } from './enginePresentation';
 import { distributionCaseLabels, distributionMatchesSummary, imageDistribution } from './distributionData';
+import { appPrimary, brandColors } from '@/themeMui';
 
 export default function ScoreDistributions({
     rows,
@@ -101,10 +102,10 @@ export default function ScoreDistributions({
             minWidth={0}
             sx={(theme) => ({
                 fontFamily: theme.typography.fontFamily,
-                '--distribution-raw': '#244c73',
-                '--distribution-corrected': '#18877c',
+                '--distribution-raw': appPrimary,
+                '--distribution-corrected': brandColors.teal,
                 ...theme.applyStyles('dark', {
-                    '--distribution-raw': '#8cc0f0',
+                    '--distribution-raw': '#96c4f5',
                     '--distribution-corrected': '#5fd4c4',
                 }),
             })}

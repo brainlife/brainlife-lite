@@ -75,7 +75,6 @@ export default function ValidationEnginePage() {
     const engineTheme = useMemo(
         () =>
             createTheme(appTheme, {
-                palette: { text: { secondary: appTheme.palette.mode === 'dark' ? '#b3bfd1' : '#58677b' } },
                 components: {
                     MuiButton: { styleOverrides: { root: { textTransform: 'none', borderRadius: 6 } } },
                     MuiTab: { styleOverrides: { root: { textTransform: 'none' } } },
@@ -312,7 +311,10 @@ export default function ValidationEnginePage() {
                     color: 'text.primary',
                     '& .MuiButton-root': { textTransform: 'none', borderRadius: 1.5 },
                     '& .MuiInputBase-root': { borderRadius: 1.5 },
-                    '& .MuiButtonBase-root.Mui-focusVisible': { outline: '2px solid #426b96', outlineOffset: 2 },
+                    '& .MuiButtonBase-root.Mui-focusVisible': {
+                        outline: '2px solid var(--mui-palette-primary-main)',
+                        outlineOffset: 2,
+                    },
                 }}
             >
                 <Stack spacing={2}>
@@ -330,8 +332,8 @@ export default function ValidationEnginePage() {
                                         placeItems: 'center',
                                         width: 42,
                                         height: 42,
-                                        bgcolor: '#10243e',
-                                        color: '#e3edf9',
+                                        bgcolor: 'primary.dark',
+                                        color: 'primary.contrastText',
                                         borderRadius: 2,
                                     }}
                                 >
@@ -627,7 +629,7 @@ export default function ValidationEnginePage() {
                                                 borderBottom: '1px solid',
                                                 borderColor: 'divider',
                                                 '& .MuiStepLabel-label': { fontSize: '0.8rem' },
-                                                '& .MuiStepIcon-root.Mui-active': { color: '#10243e' },
+                                                '& .MuiStepIcon-root.Mui-active': { color: 'primary.dark' },
                                             }}
                                         >
                                             <Step>

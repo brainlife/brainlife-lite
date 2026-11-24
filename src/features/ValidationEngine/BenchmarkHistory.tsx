@@ -7,6 +7,7 @@ import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine'
 import { metricDirection, metricLabel } from './enginePresentation';
 import { bestScoreHistory } from './historySeries';
 import { historyTimeAxis } from './historyTimeAxis';
+import { appPrimary } from '@/themeMui';
 
 export default function BenchmarkHistory({
     comparisonKey,
@@ -142,7 +143,7 @@ export default function BenchmarkHistory({
                                 data: points.map((p) => p.score),
                                 curve: 'stepAfter',
                                 showMark: points.length <= 30,
-                                color: '#244c73',
+                                color: appPrimary,
                                 valueFormatter: (value, { dataIndex }) =>
                                     `${formatMetric(value)} · ${points[dataIndex].row.team}`,
                             },

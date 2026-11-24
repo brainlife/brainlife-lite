@@ -19,6 +19,7 @@ import { ArrowUpRight, CheckCheck, CircleAlert, Clock3 } from 'lucide-react';
 import { Batch } from './validationEngine';
 import { activityCounts, activityDays, activityRows, ActivityScope, HISTORY_LIMIT, utcDay } from './dashboardData';
 import { engineFilterSx, engineTableSx } from './enginePresentation';
+import { statusColors } from '@/themeMui';
 
 export default function EvaluationOverview({
     batches,
@@ -121,9 +122,9 @@ export default function EvaluationOverview({
                     {loading || (error && !batches.length) ? '—' : counts.all} attempts
                 </Button>
                 {[
-                    { key: 'complete', label: 'complete', Icon: CheckCheck, color: '#287553' },
-                    { key: 'active', label: 'in progress', Icon: Clock3, color: '#2463a6' },
-                    { key: 'attention', label: 'need attention', Icon: CircleAlert, color: '#b14432' },
+                    { key: 'complete', label: 'complete', Icon: CheckCheck, color: statusColors.success },
+                    { key: 'active', label: 'in progress', Icon: Clock3, color: statusColors.running },
+                    { key: 'attention', label: 'need attention', Icon: CircleAlert, color: statusColors.failure },
                 ].map(({ key, label, Icon, color }) => (
                     <Button key={key} onClick={() => onExplore(key)} sx={{ color }}>
                         <Icon size={13} />
@@ -176,21 +177,21 @@ export default function EvaluationOverview({
                                 label: 'Currently complete',
                                 data: days.map((d) => d.complete),
                                 stack: 'status',
-                                color: '#3a826d',
+                                color: statusColors.success,
                             },
                             {
                                 id: 'active',
                                 label: 'Currently in progress',
                                 data: days.map((d) => d.active),
                                 stack: 'status',
-                                color: '#4277b2',
+                                color: statusColors.running,
                             },
                             {
                                 id: 'attention',
                                 label: 'Currently needs attention',
                                 data: days.map((d) => d.attention),
                                 stack: 'status',
-                                color: '#c1694b',
+                                color: statusColors.failure,
                             },
                         ]}
                         onItemClick={(_, item) => onExplore(String(item.seriesId), days[item.dataIndex]?.day)}
