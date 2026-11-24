@@ -94,7 +94,7 @@ function ProcessEditorNodeModalApp({ data }: { data: IProcessEditorAppNodeData }
                             px: 1,
                             py: 0,
                             minHeight: 26,
-                            fontSize: '11px',
+                            fontSize: 'caption.fontSize',
                             lineHeight: 1.2,
                             textTransform: 'none',
                         },

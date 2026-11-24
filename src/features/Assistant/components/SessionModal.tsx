@@ -130,7 +130,7 @@ function SessionModal({
                                 color: 'rgba(255,255,255,0.35)',
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                fontSize: '0.65rem',
+                                fontSize: 'caption.fontSize',
                                 fontWeight: 600,
                             }}
                         >
@@ -156,139 +156,142 @@ function SessionModal({
                                 .sort(
                                     (a, b) =>
                                         new Date(b.updatedAt ?? b.createdAt ?? 0).getTime() -
-                                        new Date(a.updatedAt ?? a.createdAt ?? 0).getTime(),
+                                        new Date(a.updatedAt ?? a.createdAt ?? 0).getTime()
                                 )
                                 .map((session) => (
-                                <ListItemButton
-                                    key={session.id}
-                                    selected={session.id === selectedId}
-                                    onClick={() => handleSelect(session.id)}
-                                    onMouseEnter={() => setHoveredId(session.id)}
-                                    onMouseLeave={() => {
-                                        setHoveredId(undefined);
-                                        if (pendingDeleteRef.current === session.id) setPendingDeleteId(undefined);
-                                    }}
-                                    sx={{
-                                        borderRadius: '8px',
-                                        mx: 0.5,
-                                        mb: 0.25,
-                                        py: 0.75,
-                                        px: 1.5,
-                                        '&.Mui-selected': {
-                                            backgroundColor: 'rgba(99,102,241,0.18)',
-                                            '&:hover': { backgroundColor: 'rgba(99,102,241,0.25)' },
-                                        },
-                                        '&:hover': { backgroundColor: 'rgba(255,255,255,0.06)' },
-                                    }}
-                                >
-                                    <ListItemText
-                                        primary={
-                                            <Typography
-                                                variant="body2"
-                                                sx={{
-                                                    color:
-                                                        session.id === selectedId
-                                                            ? 'rgba(255,255,255,0.95)'
-                                                            : 'rgba(255,255,255,0.7)',
-                                                    fontWeight: session.id === selectedId ? 500 : 400,
-                                                    overflow: 'hidden',
-                                                    textOverflow: 'ellipsis',
-                                                    whiteSpace: 'nowrap',
-                                                    fontSize: '0.8125rem',
-                                                }}
-                                            >
-                                                {session.name || 'Untitled'}
-                                            </Typography>
-                                        }
-                                        secondary={
-                                            session.updatedAt || session.createdAt ? (
+                                    <ListItemButton
+                                        key={session.id}
+                                        selected={session.id === selectedId}
+                                        onClick={() => handleSelect(session.id)}
+                                        onMouseEnter={() => setHoveredId(session.id)}
+                                        onMouseLeave={() => {
+                                            setHoveredId(undefined);
+                                            if (pendingDeleteRef.current === session.id) setPendingDeleteId(undefined);
+                                        }}
+                                        sx={{
+                                            borderRadius: '8px',
+                                            mx: 0.5,
+                                            mb: 0.25,
+                                            py: 0.75,
+                                            px: 1.5,
+                                            '&.Mui-selected': {
+                                                backgroundColor: 'rgba(99,102,241,0.18)',
+                                                '&:hover': { backgroundColor: 'rgba(99,102,241,0.25)' },
+                                            },
+                                            '&:hover': { backgroundColor: 'rgba(255,255,255,0.06)' },
+                                        }}
+                                    >
+                                        <ListItemText
+                                            primary={
                                                 <Typography
-                                                    variant="caption"
-                                                    sx={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.7rem' }}
-                                                >
-                                                    {formatDate(session.updatedAt ?? session.createdAt)}
-                                                </Typography>
-                                            ) : null
-                                        }
-                                        sx={{ my: 0, overflow: 'hidden' }}
-                                    />
-                                    {pendingDeleteId === session.id ? (
-                                        <Box
-                                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            <Typography
-                                                variant="caption"
-                                                sx={{
-                                                    color: 'rgba(239,68,68,0.8)',
-                                                    fontSize: '0.7rem',
-                                                    whiteSpace: 'nowrap',
-                                                }}
-                                            >
-                                                Delete?
-                                            </Typography>
-                                            <Button
-                                                size="small"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setPendingDeleteId(undefined);
-                                                }}
-                                                sx={{
-                                                    minWidth: 0,
-                                                    px: 0.75,
-                                                    py: 0.25,
-                                                    fontSize: '0.7rem',
-                                                    color: 'rgba(255,255,255,0.4)',
-                                                    textTransform: 'none',
-                                                }}
-                                            >
-                                                Cancel
-                                            </Button>
-                                            <Button
-                                                size="small"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    performDelete(session.id);
-                                                }}
-                                                sx={{
-                                                    minWidth: 0,
-                                                    px: 0.75,
-                                                    py: 0.25,
-                                                    fontSize: '0.7rem',
-                                                    color: 'rgba(239,68,68,0.85)',
-                                                    textTransform: 'none',
-                                                    '&:hover': { backgroundColor: 'rgba(239,68,68,0.12)' },
-                                                }}
-                                            >
-                                                Delete
-                                            </Button>
-                                        </Box>
-                                    ) : (
-                                        hoveredId === session.id && (
-                                            <Tooltip
-                                                title="Delete (Shift+click to skip confirmation)"
-                                                placement="right"
-                                            >
-                                                <IconButton
-                                                    size="small"
-                                                    onClick={(e) => handleDeleteClick(e, session.id)}
+                                                    variant="body2"
                                                     sx={{
-                                                        color: 'rgba(255,255,255,0.35)',
-                                                        p: 0.5,
-                                                        flexShrink: 0,
-                                                        '&:hover': {
-                                                            color: 'rgba(239,68,68,0.85)',
-                                                            backgroundColor: 'rgba(239,68,68,0.1)',
-                                                        },
+                                                        color:
+                                                            session.id === selectedId
+                                                                ? 'rgba(255,255,255,0.95)'
+                                                                : 'rgba(255,255,255,0.7)',
+                                                        fontWeight: session.id === selectedId ? 500 : 400,
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        whiteSpace: 'nowrap',
+                                                        fontSize: 'body2.fontSize',
                                                     }}
                                                 >
-                                                    <Trash2 size={14} />
-                                                </IconButton>
-                                            </Tooltip>
-                                        )
-                                    )}
-                                </ListItemButton>
-                            ))}
+                                                    {session.name || 'Untitled'}
+                                                </Typography>
+                                            }
+                                            secondary={
+                                                session.updatedAt || session.createdAt ? (
+                                                    <Typography
+                                                        variant="caption"
+                                                        sx={{
+                                                            color: 'rgba(255,255,255,0.3)',
+                                                            fontSize: 'caption.fontSize',
+                                                        }}
+                                                    >
+                                                        {formatDate(session.updatedAt ?? session.createdAt)}
+                                                    </Typography>
+                                                ) : null
+                                            }
+                                            sx={{ my: 0, overflow: 'hidden' }}
+                                        />
+                                        {pendingDeleteId === session.id ? (
+                                            <Box
+                                                sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: 'rgba(239,68,68,0.8)',
+                                                        fontSize: 'caption.fontSize',
+                                                        whiteSpace: 'nowrap',
+                                                    }}
+                                                >
+                                                    Delete?
+                                                </Typography>
+                                                <Button
+                                                    size="small"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setPendingDeleteId(undefined);
+                                                    }}
+                                                    sx={{
+                                                        minWidth: 0,
+                                                        px: 0.75,
+                                                        py: 0.25,
+                                                        fontSize: 'caption.fontSize',
+                                                        color: 'rgba(255,255,255,0.4)',
+                                                        textTransform: 'none',
+                                                    }}
+                                                >
+                                                    Cancel
+                                                </Button>
+                                                <Button
+                                                    size="small"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        performDelete(session.id);
+                                                    }}
+                                                    sx={{
+                                                        minWidth: 0,
+                                                        px: 0.75,
+                                                        py: 0.25,
+                                                        fontSize: 'caption.fontSize',
+                                                        color: 'rgba(239,68,68,0.85)',
+                                                        textTransform: 'none',
+                                                        '&:hover': { backgroundColor: 'rgba(239,68,68,0.12)' },
+                                                    }}
+                                                >
+                                                    Delete
+                                                </Button>
+                                            </Box>
+                                        ) : (
+                                            hoveredId === session.id && (
+                                                <Tooltip
+                                                    title="Delete (Shift+click to skip confirmation)"
+                                                    placement="right"
+                                                >
+                                                    <IconButton
+                                                        size="small"
+                                                        onClick={(e) => handleDeleteClick(e, session.id)}
+                                                        sx={{
+                                                            color: 'rgba(255,255,255,0.35)',
+                                                            p: 0.5,
+                                                            flexShrink: 0,
+                                                            '&:hover': {
+                                                                color: 'rgba(239,68,68,0.85)',
+                                                                backgroundColor: 'rgba(239,68,68,0.1)',
+                                                            },
+                                                        }}
+                                                    >
+                                                        <Trash2 size={14} />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            )
+                                        )}
+                                    </ListItemButton>
+                                ))}
                         </List>
                     </Box>
                 </Box>

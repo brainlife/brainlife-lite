@@ -140,12 +140,14 @@ function ProcessEditorAppNode(props: NodeProps<IProcessEditorAppNodeData>) {
                             backgroundColor: `${pastelColor}`,
                         }}
                     >
-                        <Typography sx={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'text.disabled' }}>
+                        <Typography
+                            sx={{ fontSize: 'body2.fontSize', textTransform: 'uppercase', color: 'text.disabled' }}
+                        >
                             App
                         </Typography>
                         <Typography
                             sx={{
-                                fontSize: '0.8rem',
+                                fontSize: 'body2.fontSize',
                                 textTransform: 'uppercase',
                                 fontWeight: 700,
                                 color: `${muiPaletteColor}.dark`,

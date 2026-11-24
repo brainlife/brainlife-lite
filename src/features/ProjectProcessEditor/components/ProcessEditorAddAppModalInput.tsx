@@ -39,7 +39,7 @@ function DataNodeOption({
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0, width: '100%', gap: 1 }}>
                         {subjectSession && (
-                            <Typography variant="body1" sx={{ fontSize: '13px', flexShrink: 0 }} noWrap>
+                            <Typography variant="body1" sx={{ fontSize: 'body2.fontSize', flexShrink: 0 }} noWrap>
                                 {subjectSession}
                             </Typography>
                         )}

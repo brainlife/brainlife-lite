@@ -78,7 +78,7 @@ function IterationBand({ data }: { data: { iteration: number; width: number; hei
         >
             <Typography
                 sx={{
-                    fontSize: '0.56rem',
+                    fontSize: 'caption.fontSize',
                     fontWeight: 700,
                     letterSpacing: '0.08em',
                     textTransform: 'uppercase',
@@ -156,7 +156,7 @@ function buildGraph(steps: IReasoningStep[], complete: boolean) {
                     <Box sx={{ textAlign: 'left' }}>
                         <Typography
                             sx={{
-                                fontSize: '0.58rem',
+                                fontSize: 'caption.fontSize',
                                 fontWeight: 700,
                                 color: meta.color,
                                 letterSpacing: '0.04em',
@@ -167,7 +167,7 @@ function buildGraph(steps: IReasoningStep[], complete: boolean) {
                         </Typography>
                         <Typography
                             sx={{
-                                fontSize: '0.62rem',
+                                fontSize: 'caption.fontSize',
                                 color: '#e2e8f0',
                                 lineHeight: 1.3,
                                 overflow: 'hidden',
@@ -269,7 +269,7 @@ function GraphLegend() {
         >
             <Typography
                 sx={{
-                    fontSize: '0.56rem',
+                    fontSize: 'caption.fontSize',
                     fontWeight: 700,
                     letterSpacing: '0.08em',
                     textTransform: 'uppercase',
@@ -285,10 +285,15 @@ function GraphLegend() {
                         <Box sx={{ display: 'inline-flex', color }}>
                             <Icon size={10} strokeWidth={2.25} />
                         </Box>
-                        <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color }}>{label}</Typography>
+                        <Typography sx={{ fontSize: 'caption.fontSize', fontWeight: 700, color }}>{label}</Typography>
                     </Box>
                     <Typography
-                        sx={{ fontSize: '0.6rem', color: 'rgba(255, 255, 255, 0.6)', lineHeight: 1.35, pl: 1.75 }}
+                        sx={{
+                            fontSize: 'caption.fontSize',
+                            color: 'rgba(255, 255, 255, 0.6)',
+                            lineHeight: 1.35,
+                            pl: 1.75,
+                        }}
                     >
                         {description}
                     </Typography>
@@ -360,7 +365,7 @@ const ROLE_COLORS: Record<string, string> = {
 };
 
 const sectionLabelSx = {
-    fontSize: '0.66rem',
+    fontSize: 'caption.fontSize',
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: '0.08em',
@@ -373,7 +378,7 @@ const preSx = {
     p: 1,
     borderRadius: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    fontSize: '0.7rem',
+    fontSize: 'caption.fontSize',
     lineHeight: 1.45,
     overflow: 'auto',
     maxHeight: 320,
@@ -414,11 +419,14 @@ function LlmCallsDialog({ calls, open, onClose }: { calls: ILlmCall[]; open: boo
         >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 2, pb: 1 }}>
                 <Bot size={16} />
-                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
-                    LLM calls ({calls.length})
-                </Typography>
+                <Typography sx={{ fontSize: 'body2.fontSize', fontWeight: 700 }}>LLM calls ({calls.length})</Typography>
                 <Box sx={{ flex: 1 }} />
-                <IconButton size="small" aria-label="Close LLM calls" onClick={onClose} sx={{ color: 'text.secondary' }}>
+                <IconButton
+                    size="small"
+                    aria-label="Close LLM calls"
+                    onClick={onClose}
+                    sx={{ color: 'text.secondary' }}
+                >
                     <X size={16} />
                 </IconButton>
             </Box>
@@ -427,11 +435,13 @@ function LlmCallsDialog({ calls, open, onClose }: { calls: ILlmCall[]; open: boo
                 {calls.map((call, i) => (
                     <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: 'text.secondary' }}>
+                            <Typography sx={{ fontSize: 'caption.fontSize', fontWeight: 700, color: 'text.secondary' }}>
                                 Call #{i + 1}
                             </Typography>
                             {!!call.elapsed_time && (
-                                <Typography sx={{ fontSize: '0.65rem', opacity: 0.55, color: 'text.secondary' }}>
+                                <Typography
+                                    sx={{ fontSize: 'caption.fontSize', opacity: 0.55, color: 'text.secondary' }}
+                                >
                                     {formatElapsed(call.elapsed_time)}
                                 </Typography>
                             )}
@@ -441,7 +451,7 @@ function LlmCallsDialog({ calls, open, onClose }: { calls: ILlmCall[]; open: boo
                                     size="small"
                                     sx={{
                                         height: 18,
-                                        fontSize: '0.62rem',
+                                        fontSize: 'caption.fontSize',
                                         backgroundColor: 'rgba(252, 165, 165, 0.15)',
                                         color: '#fca5a5',
                                     }}
@@ -498,7 +508,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                 </Box>
                 <Typography
                     sx={{
-                        fontSize: '0.75rem',
+                        fontSize: 'data.fontSize',
                         fontWeight: 700,
                         color: meta.color,
                         letterSpacing: '0.04em',
@@ -513,7 +523,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                     size="small"
                     sx={{
                         height: 18,
-                        fontSize: '0.62rem',
+                        fontSize: 'caption.fontSize',
                         backgroundColor: 'rgba(255, 255, 255, 0.05)',
                         color: 'text.secondary',
                     }}
@@ -526,7 +536,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                         onClick={() => setCallsOpen(true)}
                         sx={{
                             height: 18,
-                            fontSize: '0.62rem',
+                            fontSize: 'caption.fontSize',
                             backgroundColor: 'rgba(196, 181, 253, 0.12)',
                             color: '#c4b5fd',
                             '& .MuiChip-icon': { color: '#c4b5fd', ml: 0.5 },
@@ -534,7 +544,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                     />
                 )}
                 {!!step.elapsed_time && (
-                    <Typography sx={{ fontSize: '0.65rem', opacity: 0.55, color: 'text.secondary' }}>
+                    <Typography sx={{ fontSize: 'caption.fontSize', opacity: 0.55, color: 'text.secondary' }}>
                         {formatElapsed(step.elapsed_time)}
                     </Typography>
                 )}
@@ -546,7 +556,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
             {step.content && (
                 <Typography
                     sx={{
-                        fontSize: '0.78rem',
+                        fontSize: 'data.fontSize',
                         whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
                         color: 'text.primary',
@@ -561,7 +571,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                 <Box sx={{ mt: 1 }}>
                     <Typography
                         sx={{
-                            fontSize: '0.66rem',
+                            fontSize: 'caption.fontSize',
                             fontWeight: 700,
                             textTransform: 'uppercase',
                             letterSpacing: '0.08em',
@@ -573,7 +583,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                     </Typography>
                     <Box component="ul" sx={{ m: 0, pl: 2 }}>
                         {step.considered_tools.map((t, i) => (
-                            <Box component="li" key={i} sx={{ fontSize: '0.72rem', mb: 0.25 }}>
+                            <Box component="li" key={i} sx={{ fontSize: 'caption.fontSize', mb: 0.25 }}>
                                 <Box component="span" sx={{ color: '#93c5fd', fontFamily: 'monospace' }}>
                                     {t.name}
                                 </Box>
@@ -593,7 +603,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                 <Box sx={{ mt: 1 }}>
                     <Typography
                         sx={{
-                            fontSize: '0.66rem',
+                            fontSize: 'caption.fontSize',
                             fontWeight: 700,
                             textTransform: 'uppercase',
                             letterSpacing: '0.08em',
@@ -605,7 +615,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                     </Typography>
                     <Typography
                         sx={{
-                            fontSize: '0.74rem',
+                            fontSize: 'data.fontSize',
                             fontFamily: 'monospace',
                             color: '#93c5fd',
                         }}
@@ -619,7 +629,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                 <Box sx={{ mt: 1 }}>
                     <Typography
                         sx={{
-                            fontSize: '0.66rem',
+                            fontSize: 'caption.fontSize',
                             fontWeight: 700,
                             textTransform: 'uppercase',
                             letterSpacing: '0.08em',
@@ -636,7 +646,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                             p: 1,
                             borderRadius: 1,
                             backgroundColor: 'rgba(0, 0, 0, 0.3)',
-                            fontSize: '0.7rem',
+                            fontSize: 'caption.fontSize',
                             lineHeight: 1.45,
                             overflow: 'auto',
                             fontFamily: 'monospace',
@@ -652,7 +662,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                 <Box sx={{ mt: 1 }}>
                     <Typography
                         sx={{
-                            fontSize: '0.66rem',
+                            fontSize: 'caption.fontSize',
                             fontWeight: 700,
                             textTransform: 'uppercase',
                             letterSpacing: '0.08em',
@@ -669,7 +679,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                             p: 1,
                             borderRadius: 1,
                             backgroundColor: 'rgba(0, 0, 0, 0.3)',
-                            fontSize: '0.7rem',
+                            fontSize: 'caption.fontSize',
                             lineHeight: 1.45,
                             overflow: 'auto',
                             maxHeight: 240,
@@ -692,14 +702,14 @@ function ReasoningPanel({ content }: { content: IReasoningMessageContent }) {
         <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Brain size={16} />
-                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>Reasoning trace</Typography>
+                <Typography sx={{ fontSize: 'body2.fontSize', fontWeight: 700 }}>Reasoning trace</Typography>
                 <Box sx={{ flex: 1 }} />
                 <Chip
                     label={complete ? 'complete' : 'in progress'}
                     size="small"
                     sx={{
                         height: 20,
-                        fontSize: '0.66rem',
+                        fontSize: 'caption.fontSize',
                         backgroundColor: complete ? 'rgba(134, 239, 172, 0.15)' : 'rgba(147, 197, 253, 0.15)',
                         color: complete ? '#86efac' : '#93c5fd',
                     }}
@@ -709,7 +719,7 @@ function ReasoningPanel({ content }: { content: IReasoningMessageContent }) {
                     size="small"
                     sx={{
                         height: 20,
-                        fontSize: '0.66rem',
+                        fontSize: 'caption.fontSize',
                         backgroundColor: 'rgba(255, 255, 255, 0.05)',
                         color: 'text.secondary',
                     }}

@@ -64,7 +64,7 @@ function ProcessEditorDataNode(props: NodeProps<IProcessEditorDataNodeData>) {
                                 color="text.secondary"
                                 noWrap
                                 title={subjectSession}
-                                sx={{ fontSize: '0.8rem' }}
+                                sx={{ fontSize: 'body2.fontSize' }}
                             >
                                 {subjectSession}
                             </Typography>
@@ -102,12 +102,12 @@ function ProcessEditorDataNode(props: NodeProps<IProcessEditorDataNodeData>) {
                         backgroundColor: 'grey.50',
                     }}
                 >
-                    <Typography sx={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'text.disabled' }}>
+                    <Typography sx={{ fontSize: 'body2.fontSize', textTransform: 'uppercase', color: 'text.disabled' }}>
                         Data
                     </Typography>
                     <Typography
                         sx={{
-                            fontSize: '0.7rem',
+                            fontSize: 'caption.fontSize',
                             textTransform: 'uppercase',
                             fontWeight: 700,
                             color: archived ? 'success.dark' : 'text.secondary',

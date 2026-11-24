@@ -63,7 +63,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                 backdropFilter: 'blur(4px)',
                 px: 2,
                 py: 1.25,
-                fontSize: '0.78rem',
+                fontSize: 'data.fontSize',
             }}
         >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -89,7 +89,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                     </Box>
                     <Typography
                         sx={{
-                            fontSize: '0.62rem',
+                            fontSize: 'caption.fontSize',
                             fontWeight: 600,
                             textTransform: 'uppercase',
                             letterSpacing: '0.12em',
@@ -118,7 +118,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                     variant="text"
                     sx={{
                         textTransform: 'none',
-                        fontSize: '0.68rem',
+                        fontSize: 'caption.fontSize',
                         color: 'primary.light',
                         minWidth: 0,
                         px: 0.75,
@@ -163,7 +163,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                                             display: 'flex',
                                             alignItems: 'flex-start',
                                             gap: 1,
-                                            fontSize: '0.78rem',
+                                            fontSize: 'data.fontSize',
                                             opacity: inProgress ? 1 : 0.7,
                                         }}
                                     >
@@ -186,7 +186,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                                                 </Box>
                                                 <Typography
                                                     sx={{
-                                                        fontSize: '0.72rem',
+                                                        fontSize: 'caption.fontSize',
                                                         fontWeight: 600,
                                                         color: meta.color,
                                                     }}
@@ -195,7 +195,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                                                 </Typography>
                                                 <Typography
                                                     sx={{
-                                                        fontSize: '0.66rem',
+                                                        fontSize: 'caption.fontSize',
                                                         opacity: 0.5,
                                                         letterSpacing: '0.04em',
                                                     }}
@@ -206,7 +206,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                                             {subline && (
                                                 <Typography
                                                     sx={{
-                                                        fontSize: '0.74rem',
+                                                        fontSize: 'data.fontSize',
                                                         lineHeight: 1.35,
                                                         opacity: 0.85,
                                                         wordBreak: 'break-word',
@@ -237,7 +237,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                             <CircularProgress size={11} thickness={5} sx={{ color: 'primary.light' }} />
                             <Typography
                                 sx={{
-                                    fontSize: '0.72rem',
+                                    fontSize: 'caption.fontSize',
                                     opacity: 0.75,
                                     fontStyle: 'italic',
                                     letterSpacing: '0.01em',

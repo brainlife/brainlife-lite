@@ -34,7 +34,7 @@ function PlanMessage({ message }: { message: IMessage }) {
                 backdropFilter: 'blur(4px)',
                 px: 2,
                 py: 1.25,
-                fontSize: '0.78rem',
+                fontSize: 'data.fontSize',
             }}
         >
             <ButtonBase
@@ -56,7 +56,7 @@ function PlanMessage({ message }: { message: IMessage }) {
             >
                 <Typography
                     sx={{
-                        fontSize: '0.62rem',
+                        fontSize: 'caption.fontSize',
                         fontWeight: 600,
                         textTransform: 'uppercase',
                         letterSpacing: '0.12em',
@@ -98,7 +98,7 @@ function PlanMessage({ message }: { message: IMessage }) {
                                             display: 'flex',
                                             alignItems: 'center',
                                             gap: 1,
-                                            fontSize: '0.78rem',
+                                            fontSize: 'data.fontSize',
                                             opacity: done ? 0.55 : inProgress ? 1 : 0.6,
                                         }}
                                     >
@@ -163,7 +163,7 @@ function PlanMessage({ message }: { message: IMessage }) {
                                                     <Typography
                                                         sx={{
                                                             fontFamily: 'monospace',
-                                                            fontSize: '0.68rem',
+                                                            fontSize: 'caption.fontSize',
                                                             lineHeight: 1.4,
                                                             whiteSpace: 'nowrap',
                                                             overflow: 'hidden',
@@ -207,7 +207,7 @@ function PlanMessage({ message }: { message: IMessage }) {
                             <CircularProgress size={11} thickness={5} sx={{ color: 'primary.light' }} />
                             <Typography
                                 sx={{
-                                    fontSize: '0.72rem',
+                                    fontSize: 'caption.fontSize',
                                     opacity: 0.75,
                                     fontStyle: 'italic',
                                     letterSpacing: '0.01em',

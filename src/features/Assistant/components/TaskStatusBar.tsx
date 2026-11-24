@@ -51,7 +51,7 @@ function TaskStatusBar({
                             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
                                 <Typography
                                     sx={{
-                                        fontSize: '0.76rem',
+                                        fontSize: 'data.fontSize',
                                         fontWeight: 600,
                                         color: 'text.primary',
                                         overflow: 'hidden',
@@ -61,18 +61,20 @@ function TaskStatusBar({
                                 >
                                     {task.label}
                                 </Typography>
-                                <Typography sx={{ fontSize: '0.66rem', fontWeight: 700, color: meta.color }}>
+                                <Typography sx={{ fontSize: 'caption.fontSize', fontWeight: 700, color: meta.color }}>
                                     {meta.label}
                                 </Typography>
                                 {task.status === 'pending' && task.check_attempts > 0 && (
-                                    <Typography sx={{ fontSize: '0.64rem', color: 'text.secondary', opacity: 0.7 }}>
+                                    <Typography
+                                        sx={{ fontSize: 'caption.fontSize', color: 'text.secondary', opacity: 0.7 }}
+                                    >
                                         check #{task.check_attempts}
                                     </Typography>
                                 )}
                             </Box>
                             <Typography
                                 sx={{
-                                    fontSize: '0.64rem',
+                                    fontSize: 'caption.fontSize',
                                     color: 'text.secondary',
                                     opacity: 0.7,
                                     fontFamily: 'monospace',
@@ -87,7 +89,7 @@ function TaskStatusBar({
                             {task.status === 'failed' && task.error && (
                                 <Typography
                                     sx={{
-                                        fontSize: '0.68rem',
+                                        fontSize: 'caption.fontSize',
                                         color: STATUS_META.failed.color,
                                         whiteSpace: 'pre-wrap',
                                         wordBreak: 'break-word',
