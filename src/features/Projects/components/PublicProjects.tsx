@@ -26,7 +26,7 @@ function PublicProjects() {
     return (
         <CatalogLayout
             title="Public Projects"
-            description="Browse public projects shared with the Brainlife community."
+            description="Browse public projects shared with the brainlife.io community."
             error={
                 isError ? 'There was an error loading projects. Please refresh the page or try again later.' : undefined
             }

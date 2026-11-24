@@ -38,8 +38,8 @@ function DatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail | null | 
     return (
         <Box sx={{ p: 2 }}>
             <Alert severity="info" icon={<Box component="img" src={logo} alt={label} sx={{ width: 22 }} />}>
-                This virtual dataset references data in {label}. It has no Brainlife producing or archive task because
-                the data remains in provider storage.
+                This virtual dataset references data in {label}. It has no brainlife.io producing or archive task
+                because the data remains in provider storage.
             </Alert>
             <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: '140px 1fr', gap: 1 }}>
                 {Object.entries(locator || {}).map(([key, value]) => (

@@ -14,12 +14,12 @@ function ProjectSettingsAgreements({ editForm }: { editForm: ProjectEditFormApi 
     return (
         <EditFormSection
             title="Data Use Agreements"
-            description="Users must accept these agreements before accessing project data. Add custom agreements or start from the Brainlife template. Markdown is supported."
+            description="Users must accept these agreements before accessing project data. Add custom agreements or start from the brainlife.io template. Markdown is supported."
             showDivider={false}
         >
             {(draft.agreements || []).length === 0 && (
                 <Typography variant="body2" color="text.secondary">
-                    No agreements yet. Add one agreement or start from the Brainlife template.
+                    No agreements yet. Add one agreement or start from the brainlife.io template.
                 </Typography>
             )}
 
@@ -66,7 +66,7 @@ function ProjectSettingsAgreements({ editForm }: { editForm: ProjectEditFormApi 
                             setAnchorEl(null);
                         }}
                     >
-                        Add Brainlife Data User Agreement - Template
+                        Add brainlife.io Data User Agreement - Template
                     </MenuItem>
                 </Menu>
             </Box>

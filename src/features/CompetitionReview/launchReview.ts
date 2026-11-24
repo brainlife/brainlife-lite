@@ -26,7 +26,7 @@ export function stagedPath(task: ITask, source: ImageSource): string {
         (item) => item.dataset_id === source.datasetId || item.id === source.datasetId
     );
     if (!output?.subdir)
-        throw new Error('This image was not staged as a local file. Import it into Brainlife storage first.');
+        throw new Error('This image was not staged as a local file. Import it into brainlife.io storage first.');
     return validateRelativePath(`${output.subdir}/${source.path}`);
 }
 

@@ -79,7 +79,7 @@ function PublicationSettingsGroupForm({
                             <FormLabel>Storage (admin only)</FormLabel>
                             <FormHelperText sx={{ mx: 0 }}>
                                 {isBrainlifeAdmin
-                                    ? 'Bucket and prefix for this group. Brainlife admin only.'
+                                    ? 'Bucket and prefix for this group. brainlife.io admin only.'
                                     : 'Storage is managed by a brainlife administrator.'}
                             </FormHelperText>
                         </Box>

@@ -1,4 +1,5 @@
 import { resourceQueries } from '@/hooks/resourceQueries';
+import { statusColors } from '@/themeMui';
 import { ETaskStatus } from '@/models/Instance.model';
 import { IResource } from '@/models/Resource.model';
 import { Box, Chip, CircularProgress, Icon, Link, Tooltip, Typography } from '@mui/material';
@@ -77,19 +78,19 @@ function CardResource({ resource }: { resource: IResource }) {
                                                     id: 0,
                                                     value: numRunning,
                                                     label: 'Running',
-                                                    color: '#2196f3',
+                                                    color: statusColors.running,
                                                 },
                                                 {
                                                     id: 1,
                                                     value: numFinished,
                                                     label: 'Success',
-                                                    color: '#4caf50',
+                                                    color: statusColors.success,
                                                 },
                                                 {
                                                     id: 2,
                                                     value: numFailed,
                                                     label: 'Failure',
-                                                    color: '#f44336',
+                                                    color: statusColors.failure,
                                                 },
                                             ],
                                             innerRadius: 28,

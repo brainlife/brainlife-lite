@@ -58,8 +58,8 @@ function PublicResources() {
             description={
                 <>
                     <Typography variant="body1" color="text.secondary">
-                        Computing resources available to all Brainlife members. Apps run on these clusters and servers
-                        when you submit processing jobs.
+                        Computing resources available to all brainlife.io members. Apps run on these clusters and
+                        servers when you submit processing jobs.
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                         To register your own resources, see{' '}

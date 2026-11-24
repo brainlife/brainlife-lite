@@ -15,12 +15,14 @@ declare module '@mui/material/styles' {
     }
 
     interface Palette {
+        brand: typeof brandColors;
         nav: string;
         surfaceMuted: string;
         surfaceMutedHover: string;
     }
 
     interface PaletteOptions {
+        brand?: typeof brandColors;
         nav?: string;
         surfaceMuted?: string;
         surfaceMutedHover?: string;
@@ -60,6 +62,23 @@ const sharedTypography = {
     overline: { fontWeight: 300 },
 } as const;
 
+// brainlife.io site palette (landing-next/public/brand/README.md); use for charts and status colors
+export const brandColors = {
+    blue: '#005981',
+    lightBlue: '#3b9fd0',
+    teal: '#2ab0a0',
+    red: '#a9262c',
+    orange: '#e57536',
+    yellow: '#f9c926',
+} as const;
+
+// muted status colors that sit with the site palette (running / success / failure)
+export const statusColors = {
+    running: brandColors.lightBlue,
+    success: '#5fa86b',
+    failure: '#d0494f',
+} as const;
+
 const sharedPalette = {
     surfaceMuted: { dark: '#2a3140', light: grey[50] },
     surfaceMutedHover: { dark: '#3d4a5c', light: grey[200] },
@@ -82,6 +101,9 @@ const Theme = createTheme({
                     light: '#c9a36a',
                     contrastText: '#fff',
                 },
+                success: { main: statusColors.success },
+                info: { main: statusColors.running },
+                error: { main: statusColors.failure },
                 warning: {
                     main: '#caa913',
                 },
@@ -93,6 +115,7 @@ const Theme = createTheme({
                     secondary: '#718096',
                     disabled: '#A0AEC0',
                 },
+                brand: brandColors,
                 nav: grey[50],
                 surfaceMuted: sharedPalette.surfaceMuted.light,
                 surfaceMutedHover: sharedPalette.surfaceMutedHover.light,
@@ -113,6 +136,9 @@ const Theme = createTheme({
                     light: '#f3e6d6',
                     contrastText: '#3f342c',
                 },
+                success: { main: statusColors.success },
+                info: { main: statusColors.running },
+                error: { main: statusColors.failure },
                 warning: {
                     main: '#e2c14a',
                 },
@@ -126,6 +152,7 @@ const Theme = createTheme({
                     disabled: '#6e7a8a',
                 },
                 divider: 'rgba(255, 255, 255, 0.12)',
+                brand: brandColors,
                 nav: '#2a3140',
                 surfaceMuted: sharedPalette.surfaceMuted.dark,
                 surfaceMutedHover: sharedPalette.surfaceMutedHover.dark,

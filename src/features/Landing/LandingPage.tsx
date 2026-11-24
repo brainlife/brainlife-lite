@@ -161,10 +161,10 @@ export default function LandingPage() {
                 >
                     <Flex alignItems="center" justifyContent="space-between" gap="16px" py="8px">
                         <Flex alignItems="center" gap="11.2px" minWidth={0}>
-                            <Image src={logo} alt="Brainlife" w="34px" h="34px" objectFit="contain" />
+                            <Image src={logo} alt="brainlife.io" w="34px" h="34px" objectFit="contain" />
                             <Flex alignItems="center" gap="8px" minWidth={0}>
                                 <Text fontWeight={800} letterSpacing="-0.03em" fontSize="22px">
-                                    Brainlife
+                                    brainlife.io
                                 </Text>
                             </Flex>
                         </Flex>

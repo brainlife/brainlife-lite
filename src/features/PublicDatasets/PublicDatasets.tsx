@@ -20,7 +20,7 @@ const PUBLIC_DATASET_SOURCES: PublicDatasetSource[] = [
     {
         title: 'Dataset Library',
         description:
-            'Curated public dataset collections available through Brainlife. Import data into your projects for processing and analysis.',
+            'Curated public dataset collections available through brainlife.io. Import data into your projects for processing and analysis.',
         browsePath: '/public-datasets/library',
         browseLabel: `Browse brainlife's dataset library`,
         logo: { type: 'icon' },
@@ -112,7 +112,7 @@ function PublicDatasets() {
     return (
         <Page
             title="Public Datasets"
-            description="Discover and browse publicly available neuroscience datasets from partner archives and the Brainlife library."
+            description="Discover and browse publicly available neuroscience datasets from partner archives and the brainlife.io library."
         >
             <Grid container spacing={{ xs: 3, md: 4 }} sx={{ alignItems: { xs: 'flex-start', sm: 'stretch' } }}>
                 {PUBLIC_DATASET_SOURCES.map((source) => (

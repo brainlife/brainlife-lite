@@ -114,7 +114,7 @@ function PublicDatasetsAggregatePage() {
     return (
         <CatalogLayout
             title="Public datasets"
-            description="Explore neuroscience data across DANDI, EMBER, BossDB, OpenNeuro, and the Brainlife Dataset Library."
+            description="Explore neuroscience data across DANDI, EMBER, BossDB, OpenNeuro, and the brainlife.io Dataset Library."
             filters={
                 <PublicDatasetsAggregateFilters
                     searchTerm={searchTerm}
