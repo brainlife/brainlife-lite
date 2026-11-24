@@ -40,7 +40,7 @@ const sideTagSx = {
     },
 } as const;
 
-function ResearchPublicationListItem({
+function PublicationListItem({
     publication,
     projectsMap,
     usersMap,
@@ -134,9 +134,7 @@ function ResearchPublicationListItem({
                             bgcolor: 'secondary.main',
                             color: 'secondary.contrastText',
                         }}
-                    >
-                        {(publication.name || 'P').charAt(0).toUpperCase()}
-                    </PublicationProjectAvatar>
+                    />
 
                     <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0, mb: { xs: 1, md: 0 } }}>
                         {publicationRoute ? (
@@ -337,4 +335,4 @@ function SideCell({ label, children }: { label?: string; children: ReactNode }) 
     );
 }
 
-export default ResearchPublicationListItem;
+export default PublicationListItem;

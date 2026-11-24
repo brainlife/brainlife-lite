@@ -1,8 +1,7 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import EntityHeader from '@/components/Layout/EntityHeader';
 import { IProject } from '@/models/Project.model';
-import { Box, Tooltip } from '@mui/material';
-import { Globe, Lock } from 'lucide-react';
+import { Avatar, Box, Tooltip } from '@mui/material';
+import { Folder, Globe, Lock } from 'lucide-react';
 import ProjectPageStatsBar from './ProjectPageStatsBar';
 
 function ProjectPageHeader({ project }: { project: IProject }) {
@@ -29,13 +28,14 @@ function ProjectPageHeader({ project }: { project: IProject }) {
                 </Tooltip>
             }
             avatar={
-                <AvatarBrainlife
-                    {...project}
-                    avatarProps={{
-                        variant: 'square',
-                        sx: { width: '100%', height: '100%' },
-                    }}
-                />
+                <Avatar
+                    src={project.avatar || undefined}
+                    alt={project.name}
+                    variant="square"
+                    sx={{ width: '100%', height: '100%' }}
+                >
+                    <Folder size="50%" />
+                </Avatar>
             }
         >
             <ProjectPageStatsBar project={project} />

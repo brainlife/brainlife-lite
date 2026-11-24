@@ -228,7 +228,7 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                                     </Button>
                                 )}
                             </Stack>
-                            {focusedLog.loading && <LinearProgress aria-label="Loading error log" />}
+                            {focusedLog.loading && <LinearProgress aria-label="Loading log excerpt" />}
                             {focusedLog.error && (
                                 <Alert
                                     severity="warning"
@@ -248,11 +248,13 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                                     Download log for the complete file.
                                 </Typography>
                             )}
-                            {focusedLog.lines && !focusedLog.lines.some((line) => line.highlighted) && (
-                                <Alert severity="info">
-                                    The reported error line is outside this excerpt or could not be matched.
-                                </Alert>
-                            )}
+                            {focusedLog.target.text.trim() &&
+                                focusedLog.lines &&
+                                !focusedLog.lines.some((line) => line.highlighted) && (
+                                    <Alert severity="info">
+                                        The selected log line is outside this excerpt or could not be matched.
+                                    </Alert>
+                                )}
                             {feedback && (
                                 <Typography role="status" variant="caption">
                                     {feedback}

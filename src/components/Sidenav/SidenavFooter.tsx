@@ -56,7 +56,6 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <ColorModeToggle sidenavExpanded={sidenavExpanded} />
             {auth.payload.sub ? (
                 <SidenavListItemPopupMenu
                     name={`${data?.fullname ?? ''} ${isSwitchUserSession ? ' (Impersonating)' : ''}`}
@@ -87,19 +86,26 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                     onClick={handleLogin}
                 />
             )}
-            {sidenavExpanded && (
+            {sidenavExpanded ? (
                 <Box py={1} sx={{ width: '100%', px: 0.5 }}>
                     <Typography variant="body2" sx={{ fontSize: '12px' }} mb={1}>
                         Powered by
                     </Typography>
-                    <Box sx={{ display: 'flex', gap: 1 }}>
+                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                         <Box sx={{ backgroundColor: 'white', borderRadius: '50%' }} p={0.3}>
                             <Avatar src={logo} sx={{ width: '20px', height: '20px' }} />
                         </Box>
                         <Box sx={{ backgroundColor: 'white', borderRadius: '50%' }} p={0.3}>
                             <Avatar src={aws} sx={{ width: '20px', height: '20px' }} />
                         </Box>
+                        <Box sx={{ ml: 'auto' }}>
+                            <ColorModeToggle />
+                        </Box>
                     </Box>
+                </Box>
+            ) : (
+                <Box py={1} sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <ColorModeToggle />
                 </Box>
             )}
         </Box>

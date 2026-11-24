@@ -9,14 +9,8 @@ function ChatContent({ loadingNextMessage, messages }: { loadingNextMessage: boo
                 <BaseMessage key={message.id} message={message} />
             ))}
             {loadingNextMessage && (
-                <Box sx={{ display: 'flex', alignItems: 'center', position: 'relative', marginTop: '20rem' }}>
-                    <CircularProgress
-                        sx={{
-                            position: 'absolute',
-                            top: '0px',
-                        }}
-                        size={20}
-                    />
+                <Box sx={{ position: 'relative', mt: '20rem' }}>
+                    <CircularProgress size={20} sx={{ position: 'absolute', top: 0 }} />
                 </Box>
             )}
         </Box>

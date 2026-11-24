@@ -30,6 +30,8 @@ function TaskRunDiagnostics({
     const state = useTaskDiagnostics(task, runInvalidated, onRunInvalidated);
     const summary = state.diagnosticsData?.summary;
     const evidence = state.available ? summary?.evidence ?? [] : [];
+    const primaryEvidence = evidence[0];
+    const detailedLog = state.available ? summary?.detailedLog : undefined;
 
     if (state.verificationError) {
         return (
@@ -79,17 +81,42 @@ function TaskRunDiagnostics({
                         ))}
                     </Box>
                 )}
-                {evidence.length > 0 && onOpenEvidence ? (
+                {primaryEvidence && (
+                    <Stack spacing={0.5}>
+                        <Typography variant="caption">
+                            {summary.lastStep ? 'Last recorded step' : 'Reported log message'}
+                        </Typography>
+                        <Typography
+                            component="code"
+                            variant="body2"
+                            sx={{ fontFamily: 'monospace', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+                        >
+                            {primaryEvidence.text}
+                        </Typography>
+                        <Typography variant="caption" sx={{ overflowWrap: 'anywhere' }}>
+                            {primaryEvidence.path}
+                            {primaryEvidence.line ? `:${primaryEvidence.line}` : ''}
+                        </Typography>
+                    </Stack>
+                )}
+                {(primaryEvidence || detailedLog) && onOpenEvidence ? (
                     <>
-                        <Stack direction="row" spacing={1}>
-                            <Button
-                                size="small"
-                                color="inherit"
-                                variant="outlined"
-                                onClick={() => onOpenEvidence(evidence[0])}
-                            >
-                                Jump to error
-                            </Button>
+                        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                            {primaryEvidence && (
+                                <Button
+                                    size="small"
+                                    color="inherit"
+                                    variant="outlined"
+                                    onClick={() => onOpenEvidence(primaryEvidence)}
+                                >
+                                    {summary.lastStep ? 'View failure context' : 'Jump to error'}
+                                </Button>
+                            )}
+                            {detailedLog && (
+                                <Button size="small" color="inherit" onClick={() => onOpenEvidence(detailedLog)}>
+                                    Open detailed log
+                                </Button>
+                            )}
                             {evidence.length > 1 && (
                                 <Button
                                     size="small"

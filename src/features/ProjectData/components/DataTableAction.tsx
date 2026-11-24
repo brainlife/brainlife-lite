@@ -3,7 +3,7 @@ import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IDataset } from '@/models/Dataset.model';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Eye, List } from 'lucide-react';
+import { Eye, Play } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { DataTableCellContext } from '../hooks/useDataTableState';
 import DataTableActionAddToProcessDialog from './DataTableActionAddToProcessDialog';
@@ -61,7 +61,7 @@ export function DataTableAction({ row, table }: DataTableCellContext) {
                     onClick={() => setAddToProcessIsOpen(true)}
                     sx={{ p: 0.5 }}
                 >
-                    <List size={16} />
+                    <Play size={16} />
                 </IconButton>
             </Tooltip>
             {addToProcessIsOpen && (

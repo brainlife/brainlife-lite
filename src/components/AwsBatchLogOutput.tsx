@@ -30,7 +30,7 @@ export default function AwsBatchLogOutput({
         <Box
             ref={viewport}
             role="region"
-            aria-label={selected ? 'Error log output' : 'CloudWatch log output'}
+            aria-label={selected ? 'Selected log output' : 'CloudWatch log output'}
             tabIndex={0}
             onScroll={() => {
                 const el = viewport.current;
@@ -58,7 +58,7 @@ export default function AwsBatchLogOutput({
                               <Box
                                   key={index}
                                   ref={line.highlighted ? errorLine : undefined}
-                                  aria-label={line.highlighted ? 'Reported error line' : undefined}
+                                  aria-label={line.highlighted ? 'Selected log line' : undefined}
                                   sx={line.highlighted ? { bgcolor: '#713f12', color: '#fef3c7' } : undefined}
                               >
                                   {line.lineNumber !== undefined && (
@@ -70,7 +70,7 @@ export default function AwsBatchLogOutput({
                               </Box>
                           ))
                         : loading
-                          ? 'Loading error log…'
+                          ? 'Loading log excerpt…'
                           : 'No log excerpt available.'
                   : !events.length
                     ? 'No log events loaded yet.'

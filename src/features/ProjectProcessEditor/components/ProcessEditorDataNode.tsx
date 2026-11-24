@@ -95,11 +95,11 @@ function ProcessEditorDataNode(props: NodeProps<IProcessEditorDataNodeData>) {
                     px={1.5}
                     py={0.9}
                     borderTop={1}
-                    borderColor="grey.300"
+                    borderColor="divider"
                     sx={{
                         borderBottomLeftRadius: 10,
                         borderBottomRightRadius: 10,
-                        backgroundColor: 'grey.50',
+                        backgroundColor: 'surfaceMuted',
                     }}
                 >
                     <Typography sx={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'text.disabled' }}>
