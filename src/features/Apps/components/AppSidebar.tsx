@@ -5,6 +5,7 @@ import { IApp } from '@/models/App.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import AppComputingResources from './AppComputingResources';
 import AppConfigurations from './AppConfigurations';
+import AppUsage from './AppUsage';
 
 function AppSidebar({ app }: { app: IApp }) {
     const maintainers = app.admins ?? [];
@@ -24,10 +25,6 @@ function AppSidebar({ app }: { app: IApp }) {
 
             <PageSection title="Configuration">
                 <AppConfigurations app={app} />
-            </PageSection>
-
-            <PageSection title="Computing Resources">
-                <AppComputingResources app={app} />
             </PageSection>
 
             <PageSection title="People">
@@ -69,6 +66,12 @@ function AppSidebar({ app }: { app: IApp }) {
                         )}
                     </Box>
                 </Stack>
+            </PageSection>
+            <PageSection title="Usage">
+                <AppUsage app={app} />
+            </PageSection>
+            <PageSection title="Computing Resources">
+                <AppComputingResources app={app} />
             </PageSection>
         </Stack>
     );
