@@ -5,7 +5,7 @@ import { formatResultCount } from '@/components/Layout/formatResultCount';
 import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { userQueries } from '@/hooks/userQueries';
-import { Button, InputAdornment, Link, Stack, Typography } from '@mui/material';
+import { Button, InputAdornment, Link, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Plus, Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
@@ -129,39 +129,31 @@ function MyResources() {
         <>
             <CatalogLayout
                 title="My Resources"
-                description={
-                    <>
-                        <Typography variant="body1" color="text.secondary" sx={{ maxWidth: '80%' }}>
-                            Private computing resources you own, administer, or have been granted access to. These are
-                            available to your projects and are not shared with all brainlife.io members.
-                        </Typography>
-                        <Typography variant="body1" color="text.secondary">
-                            To register a new resource, see{' '}
-                            <Link
-                                href={RESOURCE_REGISTRATION_DOCS_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                underline="hover"
-                                sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-                            >
-                                Registering Resources
-                                <ExternalLink size={14} />
-                            </Link>
-                            .
-                        </Typography>
-                    </>
-                }
+                description="Private computing resources you own, administer, or have been granted access to. These are available to your projects and are not shared with all brainlife.io members."
                 action={
-                    canCreate ? (
-                        <Button
-                            onClick={handleNewResourceClick}
-                            variant="contained"
-                            size="medium"
-                            startIcon={<Plus size={16} />}
+                    <Stack direction="row" spacing={2} alignItems="center">
+                        <Link
+                            href={RESOURCE_REGISTRATION_DOCS_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            underline="hover"
+                            variant="body2"
+                            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
                         >
-                            Resource
-                        </Button>
-                    ) : undefined
+                            Registering resources
+                            <ExternalLink size={14} />
+                        </Link>
+                        {canCreate ? (
+                            <Button
+                                onClick={handleNewResourceClick}
+                                variant="contained"
+                                size="small"
+                                startIcon={<Plus size={16} />}
+                            >
+                                Resource
+                            </Button>
+                        ) : undefined}
+                    </Stack>
                 }
                 error={
                     isError
@@ -173,7 +165,7 @@ function MyResources() {
                     <Stack spacing={1.25}>
                         <InputDebounced
                             fullWidth
-                            size="medium"
+                            size="small"
                             debounceMs={250}
                             value={filters.search}
                             onDebouncedChange={(search) => setFilters({ ...filters, search })}

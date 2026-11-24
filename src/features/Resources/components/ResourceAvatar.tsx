@@ -1,5 +1,6 @@
+import brainlifeLogo from '@/assets/logo.svg';
 import { Box, SxProps, Theme } from '@mui/material';
-import { CloudIcon } from 'lucide-react';
+import { Cog } from 'lucide-react';
 import { useState } from 'react';
 
 function ResourceAvatar({
@@ -28,16 +29,38 @@ function ResourceAvatar({
         );
     }
 
+    // No image (or it failed): the brainlife.io mark with a gear badge for compute.
     return (
         <Box
             data-testid="resource-avatar-fallback"
-            bgcolor="secondary.main"
             sx={[
-                { display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'secondary.contrastText' },
+                { position: 'relative', bgcolor: 'surfaceMuted', overflow: 'hidden' },
                 ...(Array.isArray(sx) ? sx : [sx]),
             ]}
         >
-            <CloudIcon size={iconSize} strokeWidth={1.75} />
+            <Box
+                component="img"
+                src={brainlifeLogo}
+                alt=""
+                sx={{ width: '100%', height: '100%', objectFit: 'contain', p: '12%', boxSizing: 'border-box' }}
+            />
+            <Box
+                sx={{
+                    position: 'absolute',
+                    right: '4%',
+                    bottom: '4%',
+                    width: iconSize * 0.85,
+                    height: iconSize * 0.85,
+                    borderRadius: '50%',
+                    bgcolor: 'background.paper',
+                    color: 'text.secondary',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
+                <Cog size={iconSize * 0.6} strokeWidth={2} />
+            </Box>
         </Box>
     );
 }

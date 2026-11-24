@@ -82,7 +82,7 @@ function ProjectFilters<Filters extends ProjectFiltersState>({
 
     return (
         <Stack spacing={1.25}>
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="stretch">
                 <InputDebounced
                     size="small"
                     debounceMs={250}

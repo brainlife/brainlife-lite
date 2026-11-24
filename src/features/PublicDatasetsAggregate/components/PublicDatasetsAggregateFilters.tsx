@@ -59,7 +59,7 @@ function PublicDatasetsAggregateFilters({
         <Stack spacing={1.25}>
             <TextField
                 fullWidth
-                size="medium"
+                size="small"
                 value={searchTerm}
                 onChange={(event) => onSearchChange(event.target.value)}
                 placeholder="Search datasets…"

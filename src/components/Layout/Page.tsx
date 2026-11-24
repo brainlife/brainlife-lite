@@ -47,7 +47,13 @@ function Page({
                             ) : (
                                 title
                             )}
-                            {action ? <Box sx={{ flexShrink: 0 }}>{action}</Box> : null}
+                            {action ? (
+                                // zero height, centered on the title line: header height never depends on the action,
+                                // so content below starts at the same place on every page
+                                <Box sx={{ flexShrink: 0, height: 0, display: 'flex', alignItems: 'center' }}>
+                                    {action}
+                                </Box>
+                            ) : null}
                         </Stack>
                     ) : null}
                     {typeof description === 'string' ? (
