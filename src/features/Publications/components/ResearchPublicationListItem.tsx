@@ -32,7 +32,7 @@ const sideTagSx = {
     height: 20,
     maxWidth: 140,
     borderRadius: '6px',
-    fontSize: '0.6875rem',
+    typography: 'caption',
     '& .MuiChip-label': {
         px: 0.7,
         overflow: 'hidden',
@@ -190,7 +190,7 @@ function ResearchPublicationListItem({
                                             size="small"
                                             label={tag}
                                             variant="filled"
-                                            sx={{ borderRadius: '3px', fontSize: '10px', height: 18 }}
+                                            sx={{ borderRadius: '3px', height: 18 }}
                                         />
                                     ))}
                                 </Box>
@@ -324,7 +324,7 @@ function SideCell({ label, children }: { label?: string; children: ReactNode }) 
                     color="text.secondary"
                     sx={{
                         display: { xs: 'inline', md: 'none' },
-                        fontSize: '11px',
+                        typography: 'caption',
                         textTransform: 'uppercase',
                         minWidth: 64,
                     }}

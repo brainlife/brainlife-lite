@@ -12,7 +12,7 @@ import AppsPageListItemDatatypes from './AppsPageListItemDatatypes';
 const statusChipSx = {
     borderRadius: '12px',
     height: 20,
-    fontSize: '0.6875rem',
+    typography: 'caption',
     px: 0.5,
     flexShrink: 0,
 } as const;
@@ -239,7 +239,7 @@ function AppsPageListItem({
                                                 maxWidth: 160,
                                                 flexShrink: 0,
                                                 borderRadius: '6px',
-                                                fontSize: '0.6875rem',
+                                                typography: 'caption',
                                                 color: 'text.secondary',
                                                 borderColor: 'divider',
                                             }}

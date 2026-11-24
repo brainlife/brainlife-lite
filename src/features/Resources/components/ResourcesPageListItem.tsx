@@ -12,7 +12,7 @@ import { formatResourceLastChecked } from '../ResourcesPage.helpers';
 const statusChipSx = {
     borderRadius: '12px',
     height: 20,
-    fontSize: '0.6875rem',
+    typography: 'caption',
     px: 0.5,
     flexShrink: 0,
     '& .MuiChip-icon': {

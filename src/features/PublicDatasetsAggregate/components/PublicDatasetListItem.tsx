@@ -23,7 +23,7 @@ const sideTagSx = {
     height: 20,
     maxWidth: 140,
     borderRadius: '6px',
-    fontSize: '0.6875rem',
+    typography: 'caption',
     color: 'text.secondary',
     borderColor: 'divider',
     bgcolor: 'background.paper',
@@ -169,7 +169,7 @@ function SideCell({ label, children }: { label?: string; children: ReactNode }) 
                     color="text.secondary"
                     sx={{
                         display: { xs: 'inline', md: 'none' },
-                        fontSize: '11px',
+                        typography: 'caption',
                         textTransform: 'uppercase',
                         minWidth: 64,
                     }}

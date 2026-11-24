@@ -37,7 +37,7 @@ const sideTagSx = {
     height: 20,
     maxWidth: 140,
     borderRadius: '6px',
-    fontSize: '0.6875rem',
+    typography: 'caption',
     '& .MuiChip-label': {
         px: 0.7,
         overflow: 'hidden',
@@ -81,7 +81,7 @@ function SideCell({ label, children }: { label: string; children: ReactNode }) {
             <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ flexShrink: 0, fontSize: '11px', textTransform: 'uppercase', minWidth: { xs: 64, md: 0 } }}
+                sx={{ flexShrink: 0, textTransform: 'uppercase', minWidth: { xs: 64, md: 0 } }}
             >
                 {label}
             </Typography>

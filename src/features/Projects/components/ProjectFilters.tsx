@@ -185,7 +185,7 @@ function ProjectFilters<Filters extends ProjectFiltersState>({
                                         textTransform: 'none',
                                         px: 1.25,
                                         py: 0.25,
-                                        fontSize: '0.75rem',
+                                        typography: 'body2',
                                         gap: 0.5,
                                         borderColor: 'divider',
                                         color: 'text.secondary',
