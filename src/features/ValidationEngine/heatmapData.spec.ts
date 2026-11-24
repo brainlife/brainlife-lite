@@ -43,7 +43,7 @@ describe('heatmapColor', () => {
 describe('heatmapGradient', () => {
     it('runs the light ramp linearly from pale to dark', () => {
         expect(heatmapGradient('light')).toBe(
-            'linear-gradient(to right,rgb(237,244,247),rgb(187,202,214),rgb(136,160,181),rgb(86,118,147),rgb(35,76,114))'
+            'linear-gradient(to right,rgb(240,244,248),rgb(195,210,223),rgb(151,175,197),rgb(106,141,172),rgb(61,106,146))'
         );
     });
 

@@ -72,6 +72,12 @@ export const brandColors = {
     yellow: '#f9c926',
 } as const;
 
+// app primary (light mode), also for chart series that need a plain color string
+export const appPrimary = '#3d6a92';
+
+// categorical chart series, in order: primary, teal, orange, ochre, gray
+export const chartColors = [appPrimary, brandColors.teal, brandColors.orange, '#c9a94f', '#8f99a5'] as const;
+
 // muted status colors that sit with the site palette (running / success / failure)
 export const statusColors = {
     running: brandColors.lightBlue,
@@ -109,7 +115,7 @@ const Theme = createTheme({
         light: {
             palette: {
                 primary: {
-                    main: '#3d6a92',
+                    main: appPrimary,
                     contrastText: '#fff',
                 },
                 secondary: {

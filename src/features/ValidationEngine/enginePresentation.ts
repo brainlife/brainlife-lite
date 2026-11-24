@@ -1,4 +1,5 @@
 import { Batch, MetricGroup, MetricSummary } from './validationEngine';
+import { statusColors } from '@/themeMui';
 
 // Shared presentation rules: never assign a direction to a diagnostic count.
 export const metricNames: Record<string, string> = {
@@ -62,17 +63,18 @@ export function batchRank(batch: Batch, rows: Batch[], group: MetricGroup, metri
 }
 export function evaluationStatus(batch: Batch, errors: Record<string, string> = {}) {
     if (batch.storageRecovery && ['waiting', 'retrying', 'ready'].includes(batch.storageRecovery.state))
-        return { label: 'Retrying storage', kind: 'active' as const, color: '#2463a6' };
+        return { label: 'Retrying storage', kind: 'active' as const, color: statusColors.running };
     if (
         ['failed', 'needs_attention'].includes(batch.status) ||
         batch.files?.some((file) => ['failed', 'needs_attention'].includes(file.status) || errors[file.id]) ||
         (batch.storageRecovery && ['exhausted', 'blocked'].includes(batch.storageRecovery.state))
     )
-        return { label: 'Needs attention', kind: 'attention' as const, color: '#b14432' };
-    if (batch.status === 'complete') return { label: 'Complete', kind: 'complete' as const, color: '#287553' };
+        return { label: 'Needs attention', kind: 'attention' as const, color: statusColors.failure };
+    if (batch.status === 'complete')
+        return { label: 'Complete', kind: 'complete' as const, color: statusColors.success };
     if (batch.files?.some((file) => file.status === 'awaiting_upload'))
-        return { label: 'Upload pending', kind: 'active' as const, color: '#2463a6' };
-    return { label: 'In progress', kind: 'active' as const, color: '#2463a6' };
+        return { label: 'Upload pending', kind: 'active' as const, color: statusColors.running };
+    return { label: 'In progress', kind: 'active' as const, color: statusColors.running };
 }
 
 export const engineTableSx = {

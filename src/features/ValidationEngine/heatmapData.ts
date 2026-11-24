@@ -10,7 +10,7 @@ export function benchmarkImageScore(cases: CaseScore[], benchmarkCaseId: string,
 
 type Scheme = 'light' | 'dark';
 
-const LIGHT_RAMP = { low: [237, 244, 247], high: [35, 76, 114] };
+const LIGHT_RAMP = { low: [240, 244, 248], high: [61, 106, 146] }; // to appPrimary #3d6a92
 // Dark mode starts from the card background itself (background.paper, #1e252e) and blends toward near-white.
 const DARK_PAPER = [30, 37, 46];
 const DARK_HIGH = [245, 250, 255];

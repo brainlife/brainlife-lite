@@ -50,7 +50,7 @@ export default function ScoringModeHelp({ compact = false }: { compact?: boolean
                                 with no starting overlap is not recovered by this rule.
                             </Typography>
                         </Box>
-                        <Box sx={{ borderLeft: '3px solid #244c73', pl: 1.5 }}>
+                        <Box sx={{ borderLeft: '3px solid var(--mui-palette-primary-main)', pl: 1.5 }}>
                             <Typography variant="body2">
                                 Corrected scores describe a more tolerant evaluation of the same submission. They use
                                 the reference during scoring; they do not show that your method produced a better

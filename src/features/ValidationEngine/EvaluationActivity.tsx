@@ -272,8 +272,8 @@ export default function EvaluationActivity({
                         width: 44,
                         height: 44,
                         borderRadius: 2,
-                        bgcolor: failed ? 'error.main' : complete ? 'success.main' : '#e9f0f8',
-                        color: failed || complete ? 'white' : '#426b96',
+                        bgcolor: failed ? 'error.main' : complete ? 'success.main' : 'action.hover',
+                        color: failed || complete ? 'white' : 'primary.main',
                     }}
                 >
                     {failed ? (
