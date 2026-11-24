@@ -122,7 +122,10 @@ export default function BenchmarkOverview({
                                 borderRadius: 2,
                                 border: metric === key ? '1px solid' : 'none',
                                 borderColor: metric === key ? 'primary.main' : 'transparent',
-                                '&.Mui-focusVisible': { outline: '2px solid #244c73', outlineOffset: 2 },
+                                '&.Mui-focusVisible': {
+                                    outline: '2px solid var(--mui-palette-primary-main)',
+                                    outlineOffset: 2,
+                                },
                                 '&:hover': { bgcolor: 'action.hover' },
                             }}
                         >
