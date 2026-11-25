@@ -38,7 +38,8 @@ import useShareChatSession from './useShareChatSession';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { v4 as uuidv4 } from 'uuid';
 
-function useAssistant() {
+/** `syncUrl` keeps the open session in the /skai/<id> URL; off where the chat is embedded in another page. */
+function useAssistant({ syncUrl = true }: { syncUrl?: boolean } = {}) {
     const [sessionId, setSessionId] = useState<string | undefined>();
     const { sessionId: urlSessionId } = useParams();
     const navigate = useNavigate();
@@ -101,10 +102,10 @@ function useAssistant() {
         setFocusedPanel(null);
         setSessionId(undefined);
         setTicket(undefined);
-        navigate('/skai', { replace: true });
+        if (syncUrl) navigate('/skai', { replace: true });
         // session is created lazily when the user sends the first message
         await refetchSessions();
-    }, [navigate, refetchSessions]);
+    }, [navigate, refetchSessions, syncUrl]);
 
     const loadSession = useCallback(
         async (id: string) => {
@@ -143,17 +144,17 @@ function useAssistant() {
     loadSessionRef.current = loadSession;
     useEffect(() => {
         // re-fire mid-load and reload the previous session
-        if (urlSessionId && urlSessionId !== sessionIdRef.current) {
+        if (syncUrl && urlSessionId && urlSessionId !== sessionIdRef.current) {
             loadSessionRef.current(urlSessionId);
         }
-    }, [urlSessionId]);
+    }, [urlSessionId, syncUrl]);
 
     // session → URL: reflect created/loaded sessions as /skai/<session id>
     useEffect(() => {
-        if (sessionId && sessionId !== urlSessionId) {
+        if (syncUrl && sessionId && sessionId !== urlSessionId) {
             navigate(`/skai/${sessionId}`, { replace: true });
         }
-    }, [sessionId, urlSessionId, navigate]);
+    }, [sessionId, urlSessionId, navigate, syncUrl]);
 
     const shareSession = useCallback(async () => {
         if (!sessionId) return null;

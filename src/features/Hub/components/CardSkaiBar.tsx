@@ -1,13 +1,12 @@
 import { SkaiIcon } from '@/components/SkaiIcon';
-import { SkaiLocationState } from '@/features/Assistant/contexts/AssistantContext.types';
-import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
+import { useAssistantContext } from '@/features/Assistant/contexts/AssistantContext';
+import { EMessageType } from '@/features/Assistant/contexts/AssistantContext.types';
 import { appQueries } from '@/hooks/appQueries';
 import { Box, Chip, IconButton, InputAdornment, Link, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
 import { KeyboardEvent, useMemo, useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { v4 as uuidv4 } from 'uuid';
+import { Link as RouterLink } from 'react-router-dom';
 import { skaiSuggestions } from '../Hub.helpers';
 import useDashboardRuns from '../hooks/useDashboardRuns';
 
@@ -20,11 +19,13 @@ function formatWhen(date: string | undefined) {
         : parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-/** Ask SKAI from the top of the dashboard: a large input, suggested questions, and the last conversation. */
-function CardSkaiBar() {
-    const navigate = useNavigate();
+/**
+ * Ask SKAI from the top of the dashboard: a large input, suggested questions, and the last conversation. Answers open
+ * in the side panel; while it is open the bar shrinks to one line.
+ */
+function CardSkaiBar({ panelOpen, onOpenPanel }: { panelOpen: boolean; onOpenPanel: () => void }) {
     const [message, setMessage] = useState('');
-    const { data: sessions = [] } = useQuery(assistantQueries.sessions());
+    const { sessions, sendMessage, loadSession } = useAssistantContext();
     const latest = [...sessions].sort(
         (a, b) => new Date(b.updatedAt ?? 0).valueOf() - new Date(a.updatedAt ?? 0).valueOf()
     )[0];
@@ -40,8 +41,31 @@ function CardSkaiBar() {
     const ask = (text: string) => {
         const prompt = text.trim();
         if (!prompt) return;
-        navigate('/skai', { state: { id: uuidv4(), prompt } satisfies SkaiLocationState });
+        sendMessage(EMessageType.TEXT, prompt);
+        setMessage('');
+        onOpenPanel();
     };
+
+    const continueLatest = () => {
+        if (!latest) return;
+        loadSession(latest.id);
+        onOpenPanel();
+    };
+
+    if (panelOpen) {
+        return (
+            <Paper elevation={0} sx={{ px: 2, py: 1, border: 1, borderColor: 'primary.main' }}>
+                <Stack direction="row" alignItems="center" spacing={1}>
+                    <Box sx={{ display: 'flex', color: 'primary.main' }}>
+                        <SkaiIcon size={18} />
+                    </Box>
+                    <Typography variant="body2" color="text.secondary">
+                        SKAI is answering in the panel on the right
+                    </Typography>
+                </Stack>
+            </Paper>
+        );
+    }
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key === 'Enter' && !event.shiftKey) {
@@ -66,8 +90,9 @@ function CardSkaiBar() {
                     <Stack direction="row" spacing={2} sx={{ ml: 'auto', minWidth: 0 }}>
                         {latest && (
                             <Link
-                                component={RouterLink}
-                                to={`/skai/${latest.id}`}
+                                component="button"
+                                type="button"
+                                onClick={continueLatest}
                                 variant="body2"
                                 underline="hover"
                                 noWrap
