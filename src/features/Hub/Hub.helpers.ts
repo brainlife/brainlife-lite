@@ -309,3 +309,12 @@ export function ownedResources(resources: IResource[], userId: string | undefine
         .filter((resource) => isResourceOwner(resource, userId) || isResourceAdmin(resource, userId))
         .sort((a, b) => jobs(b) - jobs(a));
 }
+
+/** Questions offered under the SKAI bar: the latest failure first, then general ones. */
+export function skaiSuggestions(latestFailedApp: string | undefined): string[] {
+    return [
+        latestFailedApp ? `Why did ${latestFailedApp} fail this week?` : 'Did any of my runs fail this week?',
+        'Summarize my runs this month',
+        'Which datatypes take the most space in my projects?',
+    ];
+}

@@ -7,7 +7,7 @@ import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
-import { ReactNode, useMemo } from 'react';
+import { PropsWithChildren, ReactNode, useMemo } from 'react';
 import { useDashboardExport, useDashboardSheet } from '../hooks/useDashboardExport';
 import { summarizeProjects } from '../Hub.helpers';
 import useDashboardProjects from '../hooks/useDashboardProjects';
@@ -58,8 +58,8 @@ function greeting(now: Date) {
     return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-/** Greeting plus four totals: data, runs and compute in the last 30 days, publications. */
-function CardStatTiles() {
+/** Greeting, then `children` (the SKAI bar), then four totals: data, runs and compute in the last 30 days, publications. */
+function CardStatTiles({ children }: PropsWithChildren) {
     const { sub, projects, isLoading } = useDashboardProjects();
     const { last30, isLoading: runsLoading } = useDashboardRuns('recent');
     const { data: publicationData } = useQuery(publicationQueries.byUserId(sub));
@@ -165,6 +165,7 @@ function CardStatTiles() {
                     </span>
                 </Tooltip>
             </Stack>
+            {children}
             <Box
                 sx={{
                     display: 'grid',

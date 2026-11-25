@@ -10,6 +10,7 @@ import {
     ownedResources,
     projectsWithUnacceptedAgreements,
     recentFailures,
+    skaiSuggestions,
     summarizeComputeByResource,
     summarizeDatatypes,
     summarizeProjects,
@@ -210,5 +211,13 @@ describe('ownedResources', () => {
         ];
         expect(ownedResources(resources, '1').map((r) => r._id)).toEqual(['admin-busy', 'mine-quiet']);
         expect(ownedResources(resources, undefined)).toEqual([]);
+    });
+});
+
+describe('skaiSuggestions', () => {
+    it('asks about the latest failed app first, or about failures in general', () => {
+        expect(skaiSuggestions('Align T1 to ACPC')[0]).toBe('Why did Align T1 to ACPC fail this week?');
+        expect(skaiSuggestions(undefined)[0]).toBe('Did any of my runs fail this week?');
+        expect(skaiSuggestions(undefined)).toHaveLength(3);
     });
 });

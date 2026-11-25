@@ -1,0 +1,127 @@
+import { SkaiIcon } from '@/components/SkaiIcon';
+import { SkaiLocationState } from '@/features/Assistant/contexts/AssistantContext.types';
+import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
+import { appQueries } from '@/hooks/appQueries';
+import { Box, Chip, IconButton, InputAdornment, Link, Paper, Stack, TextField, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Send } from 'lucide-react';
+import { KeyboardEvent, useMemo, useState } from 'react';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { v4 as uuidv4 } from 'uuid';
+import { skaiSuggestions } from '../Hub.helpers';
+import useDashboardRuns from '../hooks/useDashboardRuns';
+
+function formatWhen(date: string | undefined) {
+    if (!date) return '';
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return '';
+    return parsed.toDateString() === new Date().toDateString()
+        ? 'today'
+        : parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/** Ask SKAI from the top of the dashboard: a large input, suggested questions, and the last conversation. */
+function CardSkaiBar() {
+    const navigate = useNavigate();
+    const [message, setMessage] = useState('');
+    const { data: sessions = [] } = useQuery(assistantQueries.sessions());
+    const latest = [...sessions].sort(
+        (a, b) => new Date(b.updatedAt ?? 0).valueOf() - new Date(a.updatedAt ?? 0).valueOf()
+    )[0];
+    const { failures } = useDashboardRuns('recent');
+    // same services as Needs your attention, so the app names come from one request
+    const services = useMemo(() => [...new Set(failures.map((failure) => failure.service))], [failures]);
+    const { data: apps = [] } = useQuery(appQueries.byGithubServices.services(services));
+    const latestFailure = failures[0];
+    const suggestions = skaiSuggestions(
+        latestFailure && (apps.find((app) => app.github === latestFailure.service)?.name ?? undefined)
+    );
+
+    const ask = (text: string) => {
+        const prompt = text.trim();
+        if (!prompt) return;
+        navigate('/skai', { state: { id: uuidv4(), prompt } satisfies SkaiLocationState });
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            ask(message);
+        }
+    };
+
+    return (
+        <Paper elevation={0} sx={{ p: 2, border: 1, borderColor: 'primary.main' }}>
+            <Stack spacing={1.5}>
+                <Stack direction="row" alignItems="center" spacing={1} useFlexGap flexWrap="wrap">
+                    <Box sx={{ display: 'flex', color: 'primary.main' }}>
+                        <SkaiIcon size={22} />
+                    </Box>
+                    <Typography variant="h6" component="h2">
+                        Ask SKAI
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        about your projects, data and runs
+                    </Typography>
+                    <Stack direction="row" spacing={2} sx={{ ml: 'auto', minWidth: 0 }}>
+                        {latest && (
+                            <Link
+                                component={RouterLink}
+                                to={`/skai/${latest.id}`}
+                                variant="body2"
+                                underline="hover"
+                                noWrap
+                            >
+                                Continue: {latest.name || 'Untitled conversation'} ·{' '}
+                                {formatWhen(latest.updatedAt ?? latest.createdAt)}
+                            </Link>
+                        )}
+                        <Link component={RouterLink} to="/skai?history" variant="body2" underline="hover">
+                            History
+                        </Link>
+                    </Stack>
+                </Stack>
+                <TextField
+                    fullWidth
+                    multiline
+                    maxRows={4}
+                    placeholder="Ask anything, e.g. which of my runs failed this week, and why?"
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
+                    onKeyDown={handleKeyDown}
+                    slotProps={{
+                        htmlInput: { 'aria-label': 'Ask SKAI' },
+                        input: {
+                            sx: { fontSize: 'body1.fontSize', py: 1.5 },
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        aria-label="Send to SKAI"
+                                        color="primary"
+                                        onClick={() => ask(message)}
+                                        disabled={!message.trim()}
+                                    >
+                                        <Send size={18} />
+                                    </IconButton>
+                                </InputAdornment>
+                            ),
+                        },
+                    }}
+                />
+                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                    {suggestions.map((suggestion) => (
+                        <Chip
+                            key={suggestion}
+                            label={suggestion}
+                            variant="outlined"
+                            size="small"
+                            onClick={() => ask(suggestion)}
+                        />
+                    ))}
+                </Stack>
+            </Stack>
+        </Paper>
+    );
+}
+
+export default CardSkaiBar;
