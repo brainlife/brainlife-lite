@@ -7,7 +7,7 @@ import { taskQueries } from './taskQueries';
 
 function useCreateTask() {
     const queryClient = useQueryClient();
-    return useMutation<{ message: string; task: ITask }, AxiosError, ITask, undefined>({
+    return useMutation<{ message: string; task: ITask }, AxiosError<{ message?: string }>, ITask, undefined>({
         mutationFn: async (task) => {
             const res = await axiosInstance.post<{ message: string; task: ITask }>(
                 `${import.meta.env.VITE_AMARETTI_API_URL}task`,
