@@ -2,7 +2,7 @@ import EntityHeader from '@/components/Layout/EntityHeader';
 import { IResource } from '@/models/Resource.model';
 import { Chip, Stack, Typography } from '@mui/material';
 import { Calendar, CheckCircle2, Clock, Cpu, Lock, Play, XCircle } from 'lucide-react';
-import { isPrivateResource } from '../ResourcesPage.helpers';
+import { isPrivateResource, resolveResourceAvatar } from '../ResourcesPage.helpers';
 import BrandAvatar from '@/components/BrandAvatar';
 
 function ResourcePageHeader({
@@ -50,7 +50,7 @@ function ResourcePageHeader({
             avatar={
                 <BrandAvatar
                     badge={Cpu}
-                    avatar={resource.avatar}
+                    avatar={resolveResourceAvatar(resource.avatar)}
                     alt={resource.name}
                     iconSize={40}
                     sx={{ width: '100%', height: '100%' }}

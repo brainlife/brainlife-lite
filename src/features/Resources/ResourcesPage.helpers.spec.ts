@@ -1,4 +1,7 @@
 import { IResource } from '@/models/Resource.model';
+import maingearAvatar from '@/assets/resource-maingear-f131.png';
+import bridgesAvatar from '@/assets/resource-bridges.jpg';
+import ramAvatar from '@/assets/resource-ram.png';
 import { describe, expect, it } from 'vitest';
 import {
     canCreateResource,
@@ -11,12 +14,37 @@ import {
     isPublicResource,
     isResourceAdmin,
     isResourceOwner,
+    resolveResourceAvatar,
 } from './ResourcesPage.helpers';
 
 const resource = (overrides: Partial<IResource> & Pick<IResource, '_id' | 'name'>): IResource => ({
     avatar: '',
     active: true,
     ...overrides,
+});
+
+describe('resolveResourceAvatar', () => {
+    it.each([
+        [
+            'https://d1k3jiaf8cocae.cloudfront.net/wp-content/uploads/maingear-png-f131-hero_transparency.png',
+            maingearAvatar,
+        ],
+        ['https://insidehpc.com/wp-content/uploads/2016/01/bridges-300x227.jpg', bridgesAvatar],
+        ['https://assets.escapefromduckov.net/items/item_1425.png', ramAvatar],
+    ])('uses a local copy of the original image for %s', (brokenUrl, restoredUrl) => {
+        expect(resolveResourceAvatar(brokenUrl)).toBe(restoredUrl);
+        expect(restoredUrl).not.toMatch(/^https?:/);
+    });
+
+    it.each([
+        'https://example.com/custom.png',
+        'https://assets.escapefromduckov.net/items/item_1426.png',
+        '/custom-avatar.png',
+        '',
+        undefined,
+    ])('preserves any other custom avatar or missing value: %s', (avatar) => {
+        expect(resolveResourceAvatar(avatar)).toBe(avatar);
+    });
 });
 
 describe('isPublicResource', () => {
