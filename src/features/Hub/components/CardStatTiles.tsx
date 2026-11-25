@@ -1,3 +1,5 @@
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { statusColors } from '@/themeMui';
@@ -9,7 +11,7 @@ import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, ReactNode, useMemo } from 'react';
 import { useDashboardExport, useDashboardSheet } from '../hooks/useDashboardExport';
-import { summarizeProjects } from '../Hub.helpers';
+import { summarizeDatatypes, summarizeProjects } from '../Hub.helpers';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import useDashboardRuns from '../hooks/useDashboardRuns';
 
@@ -18,12 +20,14 @@ function StatTile({
     value,
     detail,
     trend,
+    breakdown,
     color,
 }: {
     label: string;
     value: ReactNode;
     detail: ReactNode;
     trend?: number[];
+    breakdown?: { label: string; share: number; color: string }[];
     color: string;
 }) {
     return (
@@ -42,6 +46,15 @@ function StatTile({
             <Box sx={{ height: 28, mt: 0.5 }}>
                 {trend && trend.length > 1 && (
                     <SparkLineChart data={trend} height={28} area curve="natural" color={color} />
+                )}
+                {breakdown && breakdown.length > 0 && (
+                    <Box sx={{ display: 'flex', gap: '2px', height: 8, mt: 1.25, borderRadius: 1, overflow: 'hidden' }}>
+                        {breakdown.map((part) => (
+                            <Tooltip key={part.label} title={`${part.label} · ${Math.round(part.share * 100)}%`}>
+                                <Box sx={{ flexGrow: part.share, minWidth: 3, bgcolor: part.color }} />
+                            </Tooltip>
+                        ))}
+                    </Box>
                 )}
             </Box>
         </Paper>
@@ -74,6 +87,21 @@ function CardStatTiles({ children }: PropsWithChildren) {
     const runsChange = change(runs, last30.previousRuns);
     const hoursChange = change(last30.computeHours, last30.previousComputeHours);
     const { data: user } = useQuery(userQueries.detail(sub));
+    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
+    // share of the size by datatype: the largest six, the rest as one part
+    const datatypeShares = useMemo(() => {
+        const datatypes = summarizeDatatypes(projects);
+        const total = datatypes.reduce((sum, datatype) => sum + datatype.size, 0);
+        if (!total) return [];
+        const rest = datatypes.slice(6).reduce((sum, datatype) => sum + datatype.size, 0);
+        return [
+            ...datatypes.slice(0, 6).map((datatype) => {
+                const name = datatypesMap?.get(datatype.datatypeId)?.datatype?.name ?? datatype.datatypeId;
+                return { label: name, share: datatype.size / total, color: legacyBrainlifeStringToColor(name) };
+            }),
+            ...(rest ? [{ label: 'other datatypes', share: rest / total, color: 'text.disabled' }] : []),
+        ];
+    }, [projects, datatypesMap]);
     const firstName = user?.fullname?.split(' ')[0];
     const { collectSheets } = useDashboardExport();
     useDashboardSheet('Summary', ['metric', 'value'], () => [
@@ -105,6 +133,7 @@ function CardStatTiles({ children }: PropsWithChildren) {
             label: 'Data in your projects',
             value: prettyBytes(totals.size),
             detail: `${totals.datasets.toLocaleString()} datasets · ${totals.subjects.toLocaleString()} subjects`,
+            breakdown: datatypeShares,
             color: statusColors.running,
             loading: isLoading,
         },
