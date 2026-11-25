@@ -1,10 +1,9 @@
-import brainlifeMark from '@/assets/logo.svg';
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import BrandAvatar from '@/components/BrandAvatar';
 import DatatypeNext from '@/components/DatatypeNext';
 import ExpandableText from '@/components/ExpandableText';
 import { IApp, IDataType } from '@/models/App.model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, Cog } from 'lucide-react';
 import { ReactNode } from 'react';
 
 function FlowArrow() {
@@ -81,20 +80,12 @@ function AppNode({ app }: { app: IApp }) {
                 textAlign: 'center',
             }}
         >
-            <AvatarBrainlife
-                {...app}
-                avatar={app.avatar || brainlifeMark}
-                avatarProps={{
-                    sx: { width: 64, height: 64 },
-                    children: (
-                        <Box
-                            component="img"
-                            src={brainlifeMark}
-                            alt=""
-                            sx={{ width: '100%', height: '100%', objectFit: 'contain', bgcolor: 'background.paper' }}
-                        />
-                    ),
-                }}
+            <BrandAvatar
+                avatar={app.avatar}
+                alt={app.name ?? ''}
+                badge={Cog}
+                iconSize={24}
+                sx={{ width: 64, height: 64, borderRadius: '50%' }}
             />
         </Paper>
     );

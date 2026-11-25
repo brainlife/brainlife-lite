@@ -5,10 +5,10 @@ import { resourceQueries } from '@/hooks/resourceQueries';
 import { IResource } from '@/models/Resource.model';
 import { Box, Chip, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, AlertTriangle, CheckCircle2, PauseCircle, Radar } from 'lucide-react';
+import { Activity, AlertTriangle, CheckCircle2, Cpu, PauseCircle, Radar } from 'lucide-react';
 import { ReactNode } from 'react';
 import { formatResourceLastChecked } from '../ResourcesPage.helpers';
-import ResourceAvatar from './ResourceAvatar';
+import BrandAvatar from '@/components/BrandAvatar';
 
 const statusChipSx = {
     borderRadius: '12px',
@@ -83,7 +83,7 @@ function ResourcesPageListItem({
     return (
         <PageSectionListItem to={resource._id ? `/resources/${resource._id}` : undefined}>
             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, minWidth: 0, minHeight: '70px' }}>
-                <ResourceAvatar avatar={resource.avatar} alt="" iconSize={20} sx={avatarSx} />
+                <BrandAvatar badge={Cpu} avatar={resource.avatar} alt="" iconSize={20} sx={avatarSx} />
 
                 <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0 }}>
                     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, minWidth: 0 }}>

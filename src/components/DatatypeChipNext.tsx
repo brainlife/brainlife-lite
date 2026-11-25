@@ -20,8 +20,8 @@ function DatatypeChipNext({
         <Box
             {...boxProps}
             sx={{
-                bgcolor: ignored ? 'gray' : 'info.dark',
-                color: 'white',
+                bgcolor: ignored ? 'action.disabledBackground' : 'datatypeTag.bg',
+                color: ignored ? 'text.disabled' : 'datatypeTag.fg',
                 px: `${chipStyle.padding}px`,
                 lineHeight: 'normal',
                 borderRadius: '4px',
@@ -44,9 +44,9 @@ function DatatypeChipNext({
                         sx={{
                             p: `0px 0px 0px ${chipStyle.padding}px`,
                             m: 0,
-                            color: 'white',
+                            color: 'inherit',
                             ':hover': {
-                                color: 'grey.400',
+                                color: 'text.primary',
                             },
                         }}
                     >

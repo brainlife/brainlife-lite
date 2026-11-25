@@ -1,12 +1,12 @@
-import brainlifeLogo from '@/assets/logo.svg';
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
+import BrandAvatar from '@/components/BrandAvatar';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IApp } from '@/models/App.model';
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
-import { GitBranch, Github } from 'lucide-react';
-import { ReactNode, SyntheticEvent } from 'react';
+import { Cog, GitBranch, Github } from 'lucide-react';
+import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import AppsPageListItemDatatypes from './AppsPageListItemDatatypes';
 
@@ -143,15 +143,7 @@ function AppsPageListItem({
                             overflow: 'hidden',
                         }}
                     >
-                        <Box
-                            component="img"
-                            src={app.avatar || brainlifeLogo}
-                            alt=""
-                            onError={(event: SyntheticEvent<HTMLImageElement>) => {
-                                if (event.currentTarget.src !== brainlifeLogo) event.currentTarget.src = brainlifeLogo;
-                            }}
-                            sx={{ ...avatarSx, objectFit: app.avatar ? 'cover' : 'contain' }}
-                        />
+                        <BrandAvatar avatar={app.avatar} alt="" badge={Cog} iconSize={20} sx={avatarSx} />
 
                         <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, minWidth: 0 }}>
