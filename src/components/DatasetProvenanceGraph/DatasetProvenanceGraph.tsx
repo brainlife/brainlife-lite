@@ -45,7 +45,7 @@ function DatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail | null | 
                 {Object.entries(locator || {}).map(([key, value]) => (
                     <Box key={key} sx={{ display: 'contents' }}>
                         <Typography variant="body2" color="text.secondary">
-                            {key.replaceAll('_', ' ')}
+                            {key.replace(/_/g, ' ')}
                         </Typography>
                         <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
                             {value}

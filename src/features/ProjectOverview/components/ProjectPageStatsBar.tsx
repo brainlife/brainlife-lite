@@ -1,6 +1,6 @@
 import { IProject } from '@/models/Project.model';
 import { Box, Chip } from '@mui/material';
-import { BrainCog, Calendar, Folder, Hash, PersonStanding, Server } from 'lucide-react';
+import { BrainCog, Calendar, Hash, PersonStanding, Server } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { ReactElement } from 'react';
 

@@ -13,7 +13,7 @@ function RefreshIconButton({
     isLoading?: boolean;
     tooltip?: string | React.ReactNode;
 } & IconButtonProps) {
-    const handleClick = (e: React.MouseEvent) => {
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         e.stopPropagation();
 

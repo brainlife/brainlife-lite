@@ -19,7 +19,7 @@ function useGetDownloadMultipleTotal() {
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}files/${projectId}/download-multiple`,
                 { params: { prefix: currentPrefix, paths: itemPaths } }
             );
-            return parseInt(res.headers['content-length'] ?? res.headers['Content-Length'] ?? '0');
+            return parseInt(String(res.headers['content-length'] ?? res.headers['Content-Length'] ?? '0'), 10);
         },
     });
 }

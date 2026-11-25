@@ -44,7 +44,7 @@ function AutocompleteSelectUsers({
                         find: JSON.stringify({ $or: [{ fullname: { $regex: userInput, $options: 'i' } }] }),
                     });
                     res(
-                        users.data.profiles.map((user) => ({
+                        users.profiles.map((user) => ({
                             label: user.fullname || '',
                             value: user,
                             isFixed: false,

@@ -1,83 +1,12 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { choose, dataset, mocks } from './VisualizeDatatypeButton.testSetup';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 
-const mocks = vi.hoisted(() => ({
-    get: vi.fn(),
-    fetchQuery: vi.fn(),
-    findStaged: vi.fn(),
-    findTasks: vi.fn(),
-    getTaskFiles: vi.fn().mockResolvedValue([]),
-    datatype: {
-        _id: 'html-type',
-        name: 'report/html',
-        uis: [
-            { _id: 'raw', ui: 'raw', name: 'File Viewer' },
-            { _id: 'html', ui: 'html', name: 'HTML Viewer' },
-        ],
-    },
-}));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
-vi.mock('@tanstack/react-query', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@tanstack/react-query')>()),
-    useQuery: () => ({ data: undefined }),
-    useQueryClient: () => ({ fetchQuery: mocks.fetchQuery }),
-}));
-vi.mock('@/hooks/useGetDataTypeById', () => ({ default: () => ({ data: mocks.datatype, isLoading: false }) }));
-vi.mock('@/hooks/useGetStagedTaskByDatasetIdImperative', () => ({
-    default: () => ({ mutateAsync: mocks.findStaged }),
-}));
-vi.mock('@/hooks/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
-vi.mock('@/hooks/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
-vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
-    default: () => ({ mutateAsync: mocks.getTaskFiles }),
-}));
-vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
-vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
-    default: ({ fileUrl, fileName, isMask, isCsd, isOmeZarr, meshSources }: { fileUrl: string; fileName: string; isMask: boolean; isCsd?: boolean; isOmeZarr?: boolean; meshSources?: {url: string}[] }) => (
-        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)} data-csd={String(isCsd)} data-zarr={String(isOmeZarr)} data-meshes={JSON.stringify(meshSources)}>
-            {fileName}
-        </div>
-    ),
-}));
-vi.mock('@/features/ProjectDataS3/components/TiffImageViewer', () => ({ default: () => null }));
-vi.mock('./TextPreviewDialog', () => ({
-    default: ({ sourceUrl, fileName, embedded }: { sourceUrl: string; fileName: string; embedded: boolean }) => (
-        <div data-testid="json-preview" data-url={sourceUrl} data-embedded={String(embedded)}>{fileName}</div>
-    ),
-}));
-vi.mock('./AwsBatchOutputViewer', () => ({
-    default: ({ source }: { source: { taskId: string; mode: string } }) => (
-        <div>
-            AWS output {source.taskId} {source.mode}
-        </div>
-    ),
-}));
-vi.mock('./DatasetViewerSidebar', () => ({ default: () => null }));
-vi.mock('@/components/DatasetModal/DatasetModal', () => ({ default: () => null }));
-vi.mock('@/components/Avatar/AvatarBrainlife', () => ({ default: () => null }));
-vi.mock('@/components/DatatypeNext', () => ({ default: () => null }));
-vi.mock('@/components/DataStatusIcon', () => ({ default: () => null }));
-vi.mock('@/hooks/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));
-
-import VisualizeDatatypeButton from './VisualizeDatatypeButton';
 import { ProcessEditorInventoryDataItem } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';
-
-const dataset = { _id: 'dataset', datatype: mocks.datatype, project: 'project' } as IDataset;
-beforeEach(() => {
-    mocks.findTasks.mockReset().mockResolvedValue([{ _id: 'task' }]);
-});
-afterEach(() => {
-    cleanup();
-    vi.clearAllMocks();
-});
-
-async function choose(name: string | RegExp) {
-    fireEvent.click(screen.getByRole('button', { name: 'Visualize' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name }));
-}
+import VisualizeDatatypeButton from './VisualizeDatatypeButton';
 
 describe('S3 T1 viewer selection', () => {
     beforeEach(() => vi.stubEnv('VITE_WAREHOUSE_API_URL', 'https://warehouse.example/api/'));
@@ -87,9 +16,9 @@ describe('S3 T1 viewer selection', () => {
         _id: 't1-type',
         name: 'neuro/t1w',
         uis: [
-            { ui: 'niivue', name: 'Niivue' },
-            { ui: 'papaya', name: 'Papaya' },
-            { ui: 'volumeviewer', name: 'Volume Viewer' },
+            { _id: 'niivue', ui: 'niivue', name: 'Niivue' },
+            { _id: 'papaya', ui: 'papaya', name: 'Papaya' },
+            { _id: 'volumeviewer', ui: 'volumeviewer', name: 'Volume Viewer' },
         ],
     };
 
@@ -432,45 +361,94 @@ describe('staged NIfTI uses the installed NiiVue', () => {
     });
 });
 
-
 describe('staged TCK routing', () => {
     afterEach(() => vi.unstubAllEnvs());
     it.each(['neuro/track/tck', 'neuro/tcks'])('opens %s in the installed viewer', async (name) => {
         vi.stubEnv('VITE_AMARETTI_API_URL', 'https://amaretti.example/api/');
-        mocks.findStaged.mockResolvedValue({ _id: 'stage', config: { _outputs: [{ dataset_id: 'dataset', subdir: 'dataset' }] } });
+        mocks.findStaged.mockResolvedValue({
+            _id: 'stage',
+            config: { _outputs: [{ dataset_id: 'dataset', subdir: 'dataset' }] },
+        });
         mocks.get.mockResolvedValue({ data: { files: [{ filename: 'track.tck', attrs: { size: 12 } }] } });
         const datatype = { _id: 'tracts', name, uis: [{ ui: 'niivue', name: 'Niivue' }] };
-        render(<VisualizeDatatypeButton dataset={{ ...dataset, storage: 'local', datatype: datatype as IDataset['datatype'] }} openInModal>Visualize</VisualizeDatatypeButton>);
+        render(
+            <VisualizeDatatypeButton
+                dataset={{ ...dataset, storage: 'local', datatype: datatype as IDataset['datatype'] }}
+                openInModal
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
         await choose('Niivue');
-        expect(await screen.findByTestId('direct-nifti')).toHaveAttribute('data-meshes', JSON.stringify([{ name: 'track.tck', url: 'https://amaretti.example/api/task/download/stage/dataset/track.tck', size: 12 }]));
+        expect(await screen.findByTestId('direct-nifti')).toHaveAttribute(
+            'data-meshes',
+            JSON.stringify([
+                {
+                    name: 'track.tck',
+                    url: 'https://amaretti.example/api/task/download/stage/dataset/track.tck',
+                    size: 12,
+                },
+            ])
+        );
         expect(document.querySelector('iframe')).toBeNull();
     });
 });
 
-
 it('routes S3 CSD to the overlay and chooses lmax numerically', async () => {
-    mocks.get.mockResolvedValue({data:{files:[{name:'lmax2.nii.gz'},{name:'lmax10.nii.gz'},{name:'lmax8.nii.gz'},{name:'response.txt'}]}});
-    const datatype = { _id:'csd', name:'neuro/csd', uis:[{ui:'niivue', name:'Niivue'}] };
-    render(<VisualizeDatatypeButton dataset={{...dataset,storage:'s3fs',datatype:datatype as IDataset['datatype']}} openInModal>Visualize</VisualizeDatatypeButton>);
+    mocks.get.mockResolvedValue({
+        data: {
+            files: [
+                { name: 'lmax2.nii.gz' },
+                { name: 'lmax10.nii.gz' },
+                { name: 'lmax8.nii.gz' },
+                { name: 'response.txt' },
+            ],
+        },
+    });
+    const datatype = { _id: 'csd', name: 'neuro/csd', uis: [{ ui: 'niivue', name: 'Niivue' }] };
+    render(
+        <VisualizeDatatypeButton
+            dataset={{ ...dataset, storage: 's3fs', datatype: datatype as IDataset['datatype'] }}
+            openInModal
+        >
+            Visualize
+        </VisualizeDatatypeButton>
+    );
     await choose('Niivue');
     const viewer = await screen.findByTestId('direct-nifti');
-    expect(viewer).toHaveAttribute('data-csd','true');
+    expect(viewer).toHaveAttribute('data-csd', 'true');
     expect(viewer).toHaveTextContent('lmax10.nii.gz');
 });
 
-
 it('offers NiiVue for external OME-Zarr and opens the store without staging', async () => {
-    mocks.fetchQuery.mockResolvedValue({_id:'project',storage_config:{bucket:'test-bucket',prefix:'CMC'}});
-    const datatype = { _id:'zarr', name:'neuro/ome-zarr', uis:[{ui:'neuroglancer',name:'Neuroglancer'}] };
-    render(<VisualizeDatatypeButton dataset={{...dataset, storage:'external', datatype:datatype as IDataset['datatype'], storage_config:{provider:'s3-project',locator:{project:'project',bucket:'test-bucket'},files:[{id:'zarr',kind:'prefix',source_path:'sample.ome.zarr/'}]} } as unknown as IDataset} openInModal>Visualize</VisualizeDatatypeButton>);
+    mocks.fetchQuery.mockResolvedValue({ _id: 'project', storage_config: { bucket: 'test-bucket', prefix: 'CMC' } });
+    const datatype = { _id: 'zarr', name: 'neuro/ome-zarr', uis: [{ ui: 'neuroglancer', name: 'Neuroglancer' }] };
+    render(
+        <VisualizeDatatypeButton
+            dataset={
+                {
+                    ...dataset,
+                    storage: 'external',
+                    datatype: datatype as IDataset['datatype'],
+                    storage_config: {
+                        provider: 's3-project',
+                        locator: { project: 'project', bucket: 'test-bucket' },
+                        files: [{ id: 'zarr', kind: 'prefix', source_path: 'sample.ome.zarr/' }],
+                    },
+                } as unknown as IDataset
+            }
+            openInModal
+        >
+            Visualize
+        </VisualizeDatatypeButton>
+    );
     await choose(/Niivue/);
     const viewer = await screen.findByTestId('direct-nifti');
-    expect(viewer).toHaveAttribute('data-zarr','true');
+    expect(viewer).toHaveAttribute('data-zarr', 'true');
     expect(viewer.getAttribute('data-url')).toContain('test-bucket.s3.amazonaws.com/CMC/sample.ome.zarr');
     expect(mocks.findStaged).not.toHaveBeenCalled();
     expect(document.querySelector('iframe')).toBeNull();
 });
-
 
 describe('registered JSON viewer', () => {
     beforeEach(() => {
@@ -479,13 +457,21 @@ describe('registered JSON viewer', () => {
     });
     afterEach(() => vi.unstubAllEnvs());
     const datatype = {
-        _id: '6aa992dfdeee1367b435f3b8', name: 'neuro/seg-eval-metrics',
+        _id: '6aa992dfdeee1367b435f3b8',
+        name: 'neuro/seg-eval-metrics',
         files: [{ id: 'metrics', filename: 'metrics.json', required: true }],
-        uis: [{ _id: 'json-registry-id', ui: 'json', name: 'JSON Viewer' }, { _id: 'raw', ui: 'raw', name: 'File Viewer' }],
+        uis: [
+            { _id: 'json-registry-id', ui: 'json', name: 'JSON Viewer' },
+            { _id: 'raw', ui: 'raw', name: 'File Viewer' },
+        ],
     };
-    it.each(['s3fs', 's3fs-embargo'])('reuses the JSON preview for %s without staging', async storage => {
+    it.each(['s3fs', 's3fs-embargo'])('reuses the JSON preview for %s without staging', async (storage) => {
         mocks.get.mockResolvedValue({ data: { files: [{ name: 'metrics.json' }, { name: 'mask.nii.gz' }] } });
-        render(<VisualizeDatatypeButton dataset={{ ...dataset, storage, datatype }} openInModal>Visualize</VisualizeDatatypeButton>);
+        render(
+            <VisualizeDatatypeButton dataset={{ ...dataset, storage, datatype }} openInModal>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
         await choose(/JSON Viewer/);
         const preview = await screen.findByTestId('json-preview');
         expect(preview).toHaveAttribute('data-url', expect.stringContaining('/dataset/dataset/viz-file/metrics.json'));
@@ -493,37 +479,90 @@ describe('registered JSON viewer', () => {
         expect(mocks.findStaged).not.toHaveBeenCalled();
     });
     it('resolves a mapped metrics file in a staged dataset', async () => {
-        mocks.findStaged.mockResolvedValue({ _id: 'stage', config: { _outputs: [
-            { dataset_id: 'dataset', subdir: 'result', files: { metrics: 'custom metrics.json' } },
-        ] } });
-        render(<VisualizeDatatypeButton dataset={{ ...dataset, datatype }} openInModal>Visualize</VisualizeDatatypeButton>);
+        mocks.findStaged.mockResolvedValue({
+            _id: 'stage',
+            config: {
+                _outputs: [{ dataset_id: 'dataset', subdir: 'result', files: { metrics: 'custom metrics.json' } }],
+            },
+        });
+        render(
+            <VisualizeDatatypeButton dataset={{ ...dataset, datatype }} openInModal>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
         await choose(/JSON Viewer/);
-        expect(await screen.findByTestId('json-preview')).toHaveAttribute('data-url', expect.stringContaining('/task/download/stage/result/custom%20metrics.json'));
+        expect(await screen.findByTestId('json-preview')).toHaveAttribute(
+            'data-url',
+            expect.stringContaining('/task/download/stage/result/custom%20metrics.json')
+        );
     });
     it('does not offer JSON unless selected in datatype settings', async () => {
-        render(<VisualizeDatatypeButton dataset={{ ...dataset, datatype: { ...datatype, uis: [{ _id: 'raw', ui: 'raw', name: 'File Viewer' }] } }}>Visualize</VisualizeDatatypeButton>);
+        render(
+            <VisualizeDatatypeButton
+                dataset={{
+                    ...dataset,
+                    datatype: { ...datatype, uis: [{ _id: 'raw', ui: 'raw', name: 'File Viewer' }] },
+                }}
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
         fireEvent.click(screen.getByRole('button', { name: 'Visualize' }));
         expect(screen.queryByRole('menuitem', { name: /JSON Viewer/ })).not.toBeInTheDocument();
     });
     it('opens another datatype with its own JSON filename', async () => {
         mocks.get.mockResolvedValue({ data: { files: [{ name: 'statistics.json' }] } });
-        render(<VisualizeDatatypeButton dataset={{ ...dataset, storage: 's3fs', datatype: { ...datatype, _id: 'other-type', name: 'other/metrics' } }} openInModal>Visualize</VisualizeDatatypeButton>);
+        render(
+            <VisualizeDatatypeButton
+                dataset={{
+                    ...dataset,
+                    storage: 's3fs',
+                    datatype: { ...datatype, _id: 'other-type', name: 'other/metrics' },
+                }}
+                openInModal
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
         await choose(/JSON Viewer/);
         expect(await screen.findByTestId('json-preview')).toHaveTextContent('statistics.json');
-        expect(screen.getByTestId('json-preview')).toHaveAttribute('data-url', expect.stringContaining('/statistics.json'));
+        expect(screen.getByTestId('json-preview')).toHaveAttribute(
+            'data-url',
+            expect.stringContaining('/statistics.json')
+        );
     });
     it('uses the signed download endpoint for Batch task output', async () => {
         const original = { ...mocks.datatype };
         Object.assign(mocks.datatype, datatype);
         mocks.get.mockResolvedValue({ data: { url: 'https://storage.example/metrics.json?signed=true' } });
         try {
-            render(<VisualizeDatatypeButton runConfigs={{
-                task: { _id: 'batch-task', aws_job_id: 'job' },
-                output: { id: 'metrics', datatype: datatype._id, subdir: 'output', files: { metrics: 'metrics.json' } },
-            } as React.ComponentProps<typeof VisualizeDatatypeButton>['runConfigs']} openInModal>Visualize</VisualizeDatatypeButton>);
+            render(
+                <VisualizeDatatypeButton
+                    runConfigs={
+                        {
+                            task: { _id: 'batch-task', aws_job_id: 'job' },
+                            output: {
+                                id: 'metrics',
+                                datatype: datatype._id,
+                                subdir: 'output',
+                                files: { metrics: 'metrics.json' },
+                            },
+                        } as React.ComponentProps<typeof VisualizeDatatypeButton>['runConfigs']
+                    }
+                    openInModal
+                >
+                    Visualize
+                </VisualizeDatatypeButton>
+            );
             await choose(/JSON Viewer/);
-            expect(await screen.findByTestId('json-preview')).toHaveAttribute('data-url', 'https://storage.example/metrics.json?signed=true');
-            expect(mocks.get).toHaveBeenCalledWith(expect.stringContaining('/task/batch-task/s3download'), expect.objectContaining({ params: { p: 'output/metrics.json' } }));
+            expect(await screen.findByTestId('json-preview')).toHaveAttribute(
+                'data-url',
+                'https://storage.example/metrics.json?signed=true'
+            );
+            expect(mocks.get).toHaveBeenCalledWith(
+                expect.stringContaining('/task/batch-task/s3download'),
+                expect.objectContaining({ params: { p: 'output/metrics.json' } })
+            );
         } finally {
             Object.assign(mocks.datatype, original);
             delete (mocks.datatype as { files?: unknown }).files;

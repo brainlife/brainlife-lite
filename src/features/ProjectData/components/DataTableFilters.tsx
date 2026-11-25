@@ -53,7 +53,7 @@ function DataTableFilters({
         if (isLoadingDatatypes) return [];
         const datatypeIds = (project?.stats?.datasets?.datatypes_detail ?? [])
             .map((dt) => getId(dt.type))
-            .filter((id) => id !== undefined);
+            .filter((id): id is string => id !== undefined);
         const options: IDataType[] = [];
         for (const id of datatypeIds) {
             const datatype = datatypesMap?.get(id)?.datatype;

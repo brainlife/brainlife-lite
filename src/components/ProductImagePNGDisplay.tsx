@@ -1,5 +1,5 @@
 import { TBrainlifeProduct } from '@/models/Product.model';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import { useMemo } from 'react';
 
 function ProductImagePNGDisplay({ brainlifeProduct }: { brainlifeProduct: TBrainlifeProduct }) {

@@ -2,6 +2,7 @@ import { IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import {
     IPublicationDetail,
+    IPublicationDetailGroup,
     IPublicationGroup,
     IPublicationGroupAuthor,
     IPublicationGroupSubject,
@@ -122,7 +123,7 @@ function normalizeSelectedPaths(paths: IPublicationGroup['selectedPaths'] | unde
     return sameStrings(normalizedPaths, paths) ? paths : normalizedPaths;
 }
 
-function normalizeGroup(group: IPublicationGroup): IPublicationGroup {
+function normalizeGroup(group: IPublicationDetailGroup): IPublicationDetailGroup {
     const defaults = emptyGroup();
     const affiliations = group.affiliations || [];
     const authors = normalizeAuthors(group.authors);
@@ -136,7 +137,7 @@ function normalizeGroup(group: IPublicationGroup): IPublicationGroup {
     const visualizations = group.visualizations || [];
     const interactiveVisualizations = group.interactiveVisualizations || [];
     const apps = group.apps || [];
-    const normalizedGroup: IPublicationGroup = {
+    const normalizedGroup: IPublicationDetailGroup = {
         ...defaults,
         ...group,
         affiliations,

@@ -56,7 +56,7 @@ export function getDatasetThumbnail(
 ): string | null {
     if (activeViewerOption?.avatar) return activeViewerOption.avatar;
 
-    const uis = dataset.datatype?.uis;
+    const uis = typeof dataset.datatype === 'object' ? dataset.datatype?.uis : undefined;
     if (!Array.isArray(uis)) return null;
 
     if (activeViewerOption?.ui) {
@@ -75,7 +75,10 @@ export function getDatasetThumbnail(
 }
 
 export function getDatasetLabel(dataset: IDataset): string {
-    const datatypeName = typeof dataset.datatype?.name === 'string' ? dataset.datatype.name : 'Dataset';
+    const datatypeName =
+        typeof dataset.datatype === 'object' && typeof dataset.datatype?.name === 'string'
+            ? dataset.datatype.name
+            : 'Dataset';
     const subject = dataset.meta?.subject;
     const session = dataset.meta?.session;
     const run = dataset.meta?.run;

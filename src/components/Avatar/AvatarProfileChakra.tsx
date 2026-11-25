@@ -101,7 +101,7 @@ function AvatarProfileChakra({
                                     <Text fontSize="xs" color="muted">
                                         {email}
                                     </Text>
-                                    <CopyButton size="xs" textToCopy={email} />
+                                    <CopyButton size="small" textToCopy={email} />
                                 </Box>
                             </PopoverFooter>
                         </PopoverContent>

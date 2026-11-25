@@ -33,7 +33,6 @@ function Secondary({
     validatorTask,
     outputId,
     product,
-    datatypeTags = [],
 }: {
     datatypeId?: string;
     validatorTask?: ITask;

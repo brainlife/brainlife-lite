@@ -32,7 +32,7 @@ function useUpdateRuleById() {
                 queryClient.setQueryData(ruleQueries.detail(res._id).queryKey, {
                     ...cachedrule,
                     ...res,
-                    app: typeof res.app === 'object' && res.app ? res.app : cachedrule.app,
+                    app: cachedrule.app,
                 });
             }
         },

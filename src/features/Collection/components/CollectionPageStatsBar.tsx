@@ -16,7 +16,7 @@ function CollectionPageStatsBar({ collection }: { collection: ICollection }) {
     const cachedSize = snapshotKey ? catalog.data?.[snapshotKey] : undefined;
     const snapshot = useQuery({
         ...openNeuroSizesQuery([collection]),
-        queryKey: ['openneuro', 'snapshot-size', snapshotKey],
+        queryKey: ['openneuro', 'snapshot-size', snapshotKey ?? ''],
         enabled: cacheReady && !!snapshotKey && cachedSize === undefined && !catalog.isFetching,
     });
     const size = cachedSize ?? (snapshotKey ? snapshot.data?.[snapshotKey] : undefined);
