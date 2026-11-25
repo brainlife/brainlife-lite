@@ -2,6 +2,7 @@ import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ChatContent from './components/ChatContent';
 import FormPrompt from './components/FormPrompt';
 import PanelArea from './components/PanelArea';
@@ -33,7 +34,21 @@ function Assistant() {
     } = useAssistantContext();
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
         useChatComposer();
-    const [modalOpen, setModalOpen] = useState(false);
+    // /skai?history opens the conversation list, as the dashboard's History link does
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [modalOpen, setModalOpen] = useState(() => searchParams.has('history'));
+    const closeModal = () => {
+        setModalOpen(false);
+        if (searchParams.has('history')) {
+            setSearchParams(
+                (params) => {
+                    params.delete('history');
+                    return params;
+                },
+                { replace: true }
+            );
+        }
+    };
 
     // Resizable split between chat and panel area
     const containerRef = useRef<HTMLDivElement>(null);
@@ -281,7 +296,7 @@ function Assistant() {
 
             <SessionModal
                 open={modalOpen}
-                onClose={() => setModalOpen(false)}
+                onClose={closeModal}
                 sessions={sessions}
                 sessionsLoading={sessionsLoading}
                 currentSessionId={currentSessionId}
