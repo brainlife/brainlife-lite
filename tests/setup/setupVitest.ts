@@ -2,7 +2,7 @@
 // import React from 'react';
 // global.React = React;
 
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // Node's global localStorage can be present but undefined unless --localstorage-file
 // is set, which hides jsdom storage and breaks viewer URL tests.
