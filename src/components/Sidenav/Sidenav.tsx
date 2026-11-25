@@ -60,18 +60,25 @@ function Sidenav({
                             height: '24px',
                         }}
                     />
+                    {/* wordmark as on the website header: name semibold, ".io" medium in the secondary text color */}
                     <Typography
                         variant="subtitle2"
                         sx={{
                             gap: 1,
                             minWidth: 0,
                             fontSize: '1rem',
+                            fontWeight: 600,
+                            letterSpacing: '-0.02em',
+                            color: 'text.primary',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        brainlife.io
+                        brainlife
+                        <Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}>
+                            .io
+                        </Box>
                     </Typography>
                 </Stack>
                 <IconButton size="small" onClick={() => setSidenavExpanded(!sidenavExpanded)} sx={{ flexShrink: 0 }}>
