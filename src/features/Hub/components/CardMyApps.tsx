@@ -1,4 +1,3 @@
-import CsvDownloadButton from '@/components/CsvDownloadButton';
 import PageSection from '@/components/Layout/PageSection';
 import { fillMonthlyUsage } from '@/features/Apps/AppPage.helpers';
 import { appQueries } from '@/hooks/appQueries';
@@ -7,6 +6,7 @@ import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
+import { useDashboardSheet } from '../hooks/useDashboardExport';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import CompactRows from './CompactRows';
 
@@ -25,6 +25,15 @@ function CardMyApps() {
     const since = twelveMonthsAgo(new Date());
     const monthsFor = (index: number) =>
         usage[index]?.data ? fillMonthlyUsage(usage[index].data ?? [], since, new Date()).slice(-12) : [];
+    useDashboardSheet('Apps you maintain', ['app', 'github', 'users', 'success_rate', 'runs_last_12_months'], () =>
+        apps.map((app, index) => [
+            app.name,
+            app.github,
+            app.stats?.users,
+            app.stats?.success_rate,
+            index < SHOWN ? monthsFor(index).reduce((sum, month) => sum + month.runs, 0) : '',
+        ])
+    );
     const numberCell = (key: string, value: string) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {value}
@@ -35,25 +44,9 @@ function CardMyApps() {
         <PageSection
             title="Apps you maintain"
             action={
-                <Stack direction="row" alignItems="center" spacing={0.5}>
-                    <CsvDownloadButton
-                        filename="brainlife-my-apps.csv"
-                        header={['app', 'github', 'users', 'success_rate', 'runs_last_12_months']}
-                        disabled={isLoading || apps.length === 0}
-                        getRows={() =>
-                            apps.map((app, index) => [
-                                app.name,
-                                app.github,
-                                app.stats?.users,
-                                app.stats?.success_rate,
-                                index < SHOWN ? monthsFor(index).reduce((sum, month) => sum + month.runs, 0) : '',
-                            ])
-                        }
-                    />
-                    <Link component={RouterLink} to="/apps?scope=mine" variant="body2" underline="hover">
-                        My apps
-                    </Link>
-                </Stack>
+                <Link component={RouterLink} to="/apps?scope=mine" variant="body2" underline="hover">
+                    My apps
+                </Link>
             }
         >
             <Stack spacing={1}>

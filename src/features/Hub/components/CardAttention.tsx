@@ -1,4 +1,3 @@
-import CsvDownloadButton from '@/components/CsvDownloadButton';
 import PageSection from '@/components/Layout/PageSection';
 import { appQueries } from '@/hooks/appQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
@@ -8,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { downResources, projectsWithUnacceptedAgreements, summarizeComputeByResource } from '../Hub.helpers';
+import { useDashboardSheet } from '../hooks/useDashboardExport';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import useDashboardRuns from '../hooks/useDashboardRuns';
 
@@ -78,19 +78,12 @@ function CardAttention() {
     }, [apps, buckets, failures, projects, resourceData, user]);
 
     const isLoading = projectsLoading || runsLoading;
+    useDashboardSheet('Needs attention', ['severity', 'item', 'detail', 'link'], () =>
+        items.map((item) => [item.severity, item.title, item.detail, item.to])
+    );
 
     return (
-        <PageSection
-            title="Needs your attention"
-            action={
-                <CsvDownloadButton
-                    filename="brainlife-needs-attention.csv"
-                    header={['severity', 'item', 'detail', 'link']}
-                    disabled={isLoading || items.length === 0}
-                    getRows={() => items.map((item) => [item.severity, item.title, item.detail, item.to])}
-                />
-            }
-        >
+        <PageSection title="Needs your attention">
             <Stack spacing={0.5}>
                 <Typography variant="caption" color="text.secondary" noWrap>
                     Failures, agreements and resources this week

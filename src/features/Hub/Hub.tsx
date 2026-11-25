@@ -8,6 +8,7 @@ import CardProjects from './components/CardProjects';
 import CardRunsChart from './components/CardRunsChart';
 import CardSkai from './components/CardSkai';
 import CardStatTiles from './components/CardStatTiles';
+import { DashboardExportProvider } from './contexts/DashboardExportContext';
 
 const wideAndNarrow = { xs: '1fr', md: 'minmax(0, 1.55fr) minmax(0, 1fr)' };
 
@@ -15,28 +16,30 @@ const wideAndNarrow = { xs: '1fr', md: 'minmax(0, 1.55fr) minmax(0, 1fr)' };
 function Hub() {
     return (
         <Page>
-            <Stack spacing={1}>
-                <CardStatTiles />
-                <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
-                    <CardRunsChart />
-                    <CardAttention />
-                </Box>
-                <Box
-                    sx={{
-                        display: 'grid',
-                        gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
-                        gap: 1,
-                    }}
-                >
-                    <CardDatatypes />
-                    <CardCompute />
-                    <CardMyApps />
-                </Box>
-                <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
-                    <CardProjects />
-                    <CardSkai />
-                </Box>
-            </Stack>
+            <DashboardExportProvider>
+                <Stack spacing={1}>
+                    <CardStatTiles />
+                    <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
+                        <CardRunsChart />
+                        <CardAttention />
+                    </Box>
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+                            gap: 1,
+                        }}
+                    >
+                        <CardDatatypes />
+                        <CardCompute />
+                        <CardMyApps />
+                    </Box>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
+                        <CardProjects />
+                        <CardSkai />
+                    </Box>
+                </Stack>
+            </DashboardExportProvider>
         </Page>
     );
 }

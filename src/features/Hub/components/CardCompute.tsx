@@ -1,4 +1,3 @@
-import CsvDownloadButton from '@/components/CsvDownloadButton';
 import PageSection from '@/components/Layout/PageSection';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { statusColors } from '@/themeMui';
@@ -8,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { summarizeComputeByResource } from '../Hub.helpers';
+import { useDashboardSheet } from '../hooks/useDashboardExport';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import CompactRows from './CompactRows';
 
@@ -22,34 +22,30 @@ function CardCompute() {
         () => new Map((resourceData?.resources ?? []).map((resource) => [resource._id, resource])),
         [resourceData]
     );
+    useDashboardSheet(
+        'Compute by resource',
+        ['resource', 'resource_id', 'hours_all_time', 'runs', 'status', 'last_ok'],
+        () =>
+            totals.map((t) => {
+                const resource = resourcesById.get(t.resourceId);
+                return [
+                    t.name,
+                    t.resourceId,
+                    Math.round(t.hours * 10) / 10,
+                    t.runs,
+                    resource?.status ?? '',
+                    resource?.lastok_date ?? '',
+                ];
+            })
+    );
 
     return (
         <PageSection
             title="Compute by resource"
             action={
-                <Stack direction="row" alignItems="center" spacing={0.5}>
-                    <CsvDownloadButton
-                        filename="brainlife-compute-by-resource.csv"
-                        header={['resource', 'resource_id', 'hours_all_time', 'runs', 'status', 'last_ok']}
-                        disabled={isLoading || totals.length === 0}
-                        getRows={() =>
-                            totals.map((t) => {
-                                const resource = resourcesById.get(t.resourceId);
-                                return [
-                                    t.name,
-                                    t.resourceId,
-                                    Math.round(t.hours * 10) / 10,
-                                    t.runs,
-                                    resource?.status ?? '',
-                                    resource?.lastok_date ?? '',
-                                ];
-                            })
-                        }
-                    />
-                    <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
-                        Resources
-                    </Link>
-                </Stack>
+                <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
+                    Resources
+                </Link>
             }
         >
             <Stack spacing={1}>
