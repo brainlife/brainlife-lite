@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import useFileReferences, { combineFileReferences } from './useFileReferences';
+import useFileReferences, { combineFileReferences, MAX_REFERENCE_LOOKUPS } from './useFileReferences';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 afterEach(() => vi.resetAllMocks());
@@ -38,4 +38,17 @@ it('looks up every selected path and combines the answers', async () => {
     await waitFor(() => expect(result.current.count).toBe(2));
     expect(result.current.datasets).toEqual([t1, bold]);
     expect(axiosInstance.get).toHaveBeenCalledTimes(2);
+});
+
+it('does not look anything up for very large selections', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: PropsWithChildren) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const paths = Array.from({ length: MAX_REFERENCE_LOOKUPS + 1 }, (_, i) => `derivatives/f${i}.nii.gz`);
+
+    const { result } = renderHook(() => useFileReferences('project-1', paths), { wrapper });
+
+    expect(result.current).toEqual({ count: 0, datasets: [] });
+    expect(axiosInstance.get).not.toHaveBeenCalled();
 });

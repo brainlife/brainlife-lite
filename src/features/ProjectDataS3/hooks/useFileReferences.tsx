@@ -13,10 +13,14 @@ export function combineFileReferences(responses: (IFileReferencesResponse | unde
     return { count: datasets.length, datasets };
 }
 
+/** Larger selections are not looked up, so selecting many files never sends many requests. */
+export const MAX_REFERENCE_LOOKUPS = 25;
+
 /** Data objects that point to any of the given project storage paths. */
 function useFileReferences(projectId: string | undefined, paths: string[]) {
+    const lookedUp = paths.length > MAX_REFERENCE_LOOKUPS ? [] : paths;
     return useQueries({
-        queries: paths.map((path) => fileQueries.references(projectId, path)),
+        queries: lookedUp.map((path) => fileQueries.references(projectId, path)),
         combine: (results) => combineFileReferences(results.map((result) => result.data)),
     });
 }
