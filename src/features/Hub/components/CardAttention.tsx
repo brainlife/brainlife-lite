@@ -85,14 +85,14 @@ function CardAttention() {
     return (
         <PageSection title="Needs your attention">
             <Stack spacing={0.5}>
-                <Typography variant="caption" color="text.secondary" noWrap>
-                    Failures, agreements and resources this week
+                <Typography variant="caption" color="text.secondary">
+                    Failed runs (last 7 days), pending agreements and resources that are down
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={220} />
                 ) : items.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
-                        Nothing needs your attention. No failed runs this week, no pending agreements, all your
+                        Nothing needs your attention. No failed runs in the last 7 days, no pending agreements, all your
                         resources are up.
                     </Typography>
                 ) : (

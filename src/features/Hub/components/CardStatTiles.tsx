@@ -61,7 +61,7 @@ function greeting(now: Date) {
 /** Greeting plus four totals: data, runs and compute in the last 30 days, publications. */
 function CardStatTiles() {
     const { sub, projects, isLoading } = useDashboardProjects();
-    const { last30, failures, isLoading: runsLoading } = useDashboardRuns('recent');
+    const { last30, isLoading: runsLoading } = useDashboardRuns('recent');
     const { data: publicationData } = useQuery(publicationQueries.byUserId(sub));
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
     const publications = useMemo(
@@ -75,7 +75,6 @@ function CardStatTiles() {
     const hoursChange = change(last30.computeHours, last30.previousComputeHours);
     const { data: user } = useQuery(userQueries.detail(sub));
     const firstName = user?.fullname?.split(' ')[0];
-    const failedProjects = new Set(failures.map((failure) => failure.groupId)).size;
     const { collectSheets } = useDashboardExport();
     useDashboardSheet('Summary', ['metric', 'value'], () => [
         ['projects', totals.projects],
@@ -149,11 +148,7 @@ function CardStatTiles() {
                         {firstName ? `, ${firstName}` : ''}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" noWrap>
-                        {totals.projects} projects
-                        {failures.length
-                            ? ` · failed runs in ${failedProjects} project${failedProjects === 1 ? '' : 's'} this week`
-                            : ''}{' '}
-                        · last 30 days compared with the 30 before
+                        {totals.projects} projects · last 30 days compared with the 30 before
                     </Typography>
                 </Box>
                 <Tooltip title="One spreadsheet with a sheet for each panel">
