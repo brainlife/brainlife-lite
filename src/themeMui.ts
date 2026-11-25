@@ -59,7 +59,8 @@ const sharedTypography = {
     body1: { fontWeight: 300, fontSize: '0.875rem' },
     body2: { fontWeight: 300, fontSize: '0.8rem' },
     data: { fontWeight: 300, fontSize: '0.75rem', lineHeight: 1.43 },
-    button: { fontWeight: 300 },
+    // sentence case: "Open in Data", not "OPEN IN DATA"
+    button: { fontWeight: 300, textTransform: 'none' as const },
     caption: { fontWeight: 300, fontSize: '0.7rem' },
     overline: { fontWeight: 300 },
 } as const;
