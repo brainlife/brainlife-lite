@@ -6,7 +6,7 @@ import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { downResources, projectsWithUnacceptedAgreements, summarizeComputeByResource } from '../Hub.helpers';
+import { downResources, projectsWithUnacceptedAgreements, summarizeComputeByResource, timeAgo } from '../Hub.helpers';
 import { useDashboardSheet } from '../hooks/useDashboardExport';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import useDashboardRuns from '../hooks/useDashboardRuns';
@@ -19,14 +19,6 @@ interface AttentionItem {
     detail: string;
     action: string;
     to: string;
-}
-
-function timeAgo(date: string) {
-    const hours = Math.round((Date.now() - new Date(date).valueOf()) / 3_600_000);
-    if (hours < 1) return 'just now';
-    if (hours < 24) return `${hours} h ago`;
-    const days = Math.round(hours / 24);
-    return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
 /** What the user can act on now: failed runs, data agreements to accept, resources that are down. */

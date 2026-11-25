@@ -3,11 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import {
     FailureGroup,
+    LatestRun,
     MonthlyRuns,
     WindowSummary,
     monthlyRuns,
     monthlyRunsWithSaved,
     recentFailures,
+    latestRuns,
     windowSummary,
 } from '../Hub.helpers';
 import useDashboardProjects from './useDashboardProjects';
@@ -18,6 +20,7 @@ interface CachedRuns {
     months: MonthlyRuns[];
     last30: WindowSummary;
     failures: FailureGroup[];
+    latest?: LatestRun[]; // missing from caches written before it was added
 }
 
 // Per-user summaries (not raw tasks, which can be several MB) so a revisit renders at once while the query refreshes.
@@ -90,17 +93,19 @@ function useDashboardRuns(span: 'recent' | 'year') {
     }, [tasks, now, span, saved]);
     const last30 = useMemo(() => windowSummary(tasks, now, 30), [tasks, now]);
     const failures = useMemo(() => recentFailures(tasks, now, 7), [tasks, now]);
+    const latest = useMemo(() => latestRuns(tasks), [tasks]);
 
     const fresh = !isLoading && !isError && groupIds.length > 0;
     useEffect(() => {
-        if (fresh && sub) writeCache(cacheKey, { months, last30, failures });
-    }, [fresh, sub, cacheKey, months, last30, failures]);
+        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest });
+    }, [fresh, sub, cacheKey, months, last30, failures, latest]);
 
     const useCached = !fresh && !!cached;
     return {
         months: useCached ? cached.months : months,
         last30: useCached ? cached.last30 : last30,
         failures: useCached ? cached.failures : failures,
+        latest: useCached ? cached.latest ?? [] : latest,
         isLoading: useCached ? false : projectsLoading || isLoading,
         isRefreshing: useCached && isLoading,
         isError,

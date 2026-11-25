@@ -1,6 +1,8 @@
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';
+import { IResource } from '@/models/Resource.model';
+import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
 import { getId } from '@/utils/common';
 
 type UserProjectBuckets = { iOwn: IProject[]; adminOf: IProject[]; memberOf: IProject[]; guestOf: IProject[] };
@@ -261,4 +263,49 @@ export function downResources<T extends { _id?: string; status?: string; active?
     return resources.filter(
         (resource) => resource._id && usedIds.has(resource._id) && resource.active !== false && resource.status !== 'ok'
     );
+}
+
+/** "just now", "5 h ago", "3 days ago" */
+export function timeAgo(date: string, now = Date.now()): string {
+    const hours = Math.round((now - new Date(date).valueOf()) / MS_PER_HOUR);
+    if (hours < 1) return 'just now';
+    if (hours < 24) return `${hours} h ago`;
+    const days = Math.round(hours / 24);
+    return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+export interface LatestRun {
+    id: string;
+    service: string;
+    groupId: number | undefined;
+    resourceId: string | undefined;
+    status: 'finished' | 'failed';
+    ended: string;
+}
+
+/** Runs that ended (finished or failed), most recent first. */
+export function latestRuns(tasks: TaskHistoryItem[], limit = 20): LatestRun[] {
+    const ended: LatestRun[] = [];
+    for (const task of tasks) {
+        const finished = task.status === ETaskStatus.FINISHED;
+        const date = finished ? task.finish_date : task.status === ETaskStatus.FAILED ? task.fail_date : undefined;
+        if (!date || !task.service) continue;
+        ended.push({
+            id: task._id ?? `${task.service}-${date}`,
+            service: task.service,
+            groupId: task._group_id,
+            resourceId: task.resource_id,
+            status: finished ? 'finished' : 'failed',
+            ended: date,
+        });
+    }
+    return ended.sort((a, b) => new Date(b.ended).valueOf() - new Date(a.ended).valueOf()).slice(0, limit);
+}
+
+/** Resources the user owns or administers, the most jobs run (all users, all time) first. */
+export function ownedResources(resources: IResource[], userId: string | undefined): IResource[] {
+    const jobs = (resource: IResource) => (resource.stats?.total?.finished ?? 0) + (resource.stats?.total?.failed ?? 0);
+    return resources
+        .filter((resource) => isResourceOwner(resource, userId) || isResourceAdmin(resource, userId))
+        .sort((a, b) => jobs(b) - jobs(a));
 }
