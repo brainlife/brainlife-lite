@@ -2,7 +2,7 @@ import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { ApexOptions } from 'apexcharts';
 import { useEffect, useState } from 'react';
-import ReactApexChart from 'react-apexcharts';
+import ReactApexChart from '@/components/ReactApexChart';
 
 export interface IDonutChartSegment {
     value: number;
@@ -57,8 +57,9 @@ export const buildStatusSegments = (taskStatuses: ETaskStatus[]) => {
     };
 
     for (const status of taskStatuses) {
-        if (statusesObj[status]) {
-            statusesObj[status].value++;
+        const segment = statusesObj[status];
+        if (segment) {
+            segment.value++;
         } else {
             (statusesObj[ETaskStatus.UNKNOWN] as IDonutChartSegment).value++;
         }
