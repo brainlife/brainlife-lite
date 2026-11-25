@@ -22,6 +22,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import FilesTableS3 from './components/FilesTableS3';
 import MapS3DataToDatatypeDialog from './components/MapS3DataToDatatypeDialog';
 import S3ProjectDataViewSwitch from './components/S3ProjectDataViewSwitch';
+import S3SelectionReferences from './components/S3SelectionReferences';
 import { getFileExtension, getFilenameFromContentDisposition, getS3Url, saveBlob } from './helpers/s3.helpers';
 import useDownloadMultipleFiles from './hooks/useDownloadMultipleFiles';
 import useDownloadSingleFile from './hooks/useDownloadSingleFile';
@@ -518,6 +519,7 @@ function ProjectDataS3() {
                         <DatabaseZap style={{ marginRight: '4px' }} size={16} />
                         Use with apps
                     </Button>
+                    <S3SelectionReferences projectId={projectId} items={selectedItems} />
                 </Box>
             )}
 
