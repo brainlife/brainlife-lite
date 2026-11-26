@@ -82,7 +82,9 @@ Do not extract a one-line property read, a field rename, or a wrapper with no br
 
 Prefer a direct `if` at the call site over layers of pass-through helpers. Do not add identity mappers, remappers that return the same id, or duplicate old/new snapshots when nothing changed.
 
-Name things for what they hold. Reuse domain words already in the file. Avoid one- and two-letter locals except for obvious indexes and type parameters.
+Name things for what they hold. Name a variable for the underlying data, not a vague adjective: `recentSessions`, not `recent`; `selectedProject`, not `selected`. Reuse domain words already in the file or in the glossary. Avoid one- and two-letter locals except for obvious indexes, type parameters, or one liners such as simple map/reduce functions.
+
+Name event handler functions `handle` plus the event and subject, so the name says what happened and to what: `handleProjectSelection`, `handleSearchSubmit`, `handleDeleteConfirm`. A bare verb like `choose`, `click`, or `toggle` does not say what it handles. Props that receive a handler are named `on` plus the event (`onProjectSelect`).
 
 Match the naming and export shape of the file you are editing. Formatting (quotes, semicolons, indentation) comes from Prettier, not from copying an unformatted neighbor. Prefer the path aliases in `tsconfig.json`:
 
