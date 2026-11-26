@@ -165,11 +165,13 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const { mutateAsync: getTaskFiles, isPending: getTaskFilesIsPending } = useGetTaskFilesByTaskIdImperative();
     const { mutateAsync: createNewInstance, isPending: createNewInstanceIsPending } = useCreateInstance();
 
-    const { data: outputDatatype, isLoading } = useGetDataTypeById(runConfigs?.output?.datatype);
+    // Project data table rows carry the datatype as an id; load it (with its viewers) like a run output's.
+    const datasetDatatypeId = typeof dataset?.datatype === 'string' ? dataset.datatype : undefined;
+    const { data: outputDatatype, isLoading } = useGetDataTypeById(runConfigs?.output?.datatype ?? datasetDatatypeId);
 
     const visualizerOptions = useMemo(() => {
         let options: IDatatypeVisualizerOption[];
-        if (runConfigs) {
+        if (runConfigs || datasetDatatypeId) {
             options = (outputDatatype?.uis || []) as IDatatypeVisualizerOption[];
         } else if (dataset) {
             options = (
@@ -233,7 +235,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             ];
         }
         return options;
-    }, [dataset, outputDatatype, runConfigs]);
+    }, [dataset, datasetDatatypeId, outputDatatype, runConfigs]);
 
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [viewerModal, setViewerModal] = useState<ViewerModalState>({
@@ -811,7 +813,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         files: ViewerFiles,
         option: IDatatypeVisualizerOption
     ) => {
-        let path = `https://brainlife.io${option.docker ? '/novnc/' : '/view/'}${task._id}/${option.ui}/${btoa(datatype?.name || '')}`;
+        let path = `${(import.meta.env.VITE_LEGACY_UI_URL || 'https://brainlife.io').replace(/\/$/, '')}${option.docker ? '/novnc/' : '/view/'}${task._id}/${option.ui}/${btoa(datatype?.name || '')}`;
         if (subdir) path = `${path}/${subdir}`;
 
         const uiConfig = {
