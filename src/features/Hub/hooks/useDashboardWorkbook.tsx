@@ -5,6 +5,8 @@ import { summarizeProjects } from '../Hub.helpers';
 import useDashboardApps from './useDashboardApps';
 import useDashboardAttention from './useDashboardAttention';
 import useDashboardDatatypes from './useDashboardDatatypes';
+import useDashboardLatestRuns from './useDashboardLatestRuns';
+import useDashboardManagedResources from './useDashboardManagedResources';
 import useDashboardProjects from './useDashboardProjects';
 import useDashboardPublications from './useDashboardPublications';
 import useDashboardResources from './useDashboardResources';
@@ -24,6 +26,8 @@ function useDashboardWorkbook() {
     const datatypes = useDashboardDatatypes();
     const resources = useDashboardResources();
     const apps = useDashboardApps();
+    const latestRuns = useDashboardLatestRuns();
+    const managedResources = useDashboardManagedResources();
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
 
     const isReady =
@@ -34,7 +38,9 @@ function useDashboardWorkbook() {
         attention.isReady &&
         datatypes.isReady &&
         resources.isReady &&
-        apps.isReady;
+        apps.isReady &&
+        latestRuns.isReady &&
+        managedResources.isReady;
 
     const download = async () => {
         const sheets = buildDashboardSheets({
@@ -50,6 +56,8 @@ function useDashboardWorkbook() {
             apps: apps.apps,
             appUsageMonths: apps.usageMonths,
             projects,
+            latestRuns: latestRuns.latest,
+            managedResources: managedResources.resources,
         });
         downloadFile(
             `brainlife-dashboard-${new Date().toISOString().slice(0, 10)}.xlsx`,

@@ -1,6 +1,9 @@
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';
+import { IResource } from '@/models/Resource.model';
+import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
 import { getId } from '@/utils/common';
 
 type UserProjectBuckets = { iOwn: IProject[]; adminOf: IProject[]; memberOf: IProject[]; guestOf: IProject[] };
@@ -273,12 +276,49 @@ export interface AttentionItem {
     to: string;
 }
 
-export function timeAgo(date: string, now: Date) {
-    const hours = Math.round((now.valueOf() - new Date(date).valueOf()) / 3_600_000);
+/** "just now", "5 h ago", "3 days ago" */
+export function timeAgo(date: string, now = Date.now()): string {
+    const hours = Math.round((now - new Date(date).valueOf()) / MS_PER_HOUR);
     if (hours < 1) return 'just now';
     if (hours < 24) return `${hours} h ago`;
     const days = Math.round(hours / 24);
     return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+export interface LatestRun {
+    id: string;
+    service: string;
+    groupId: number | undefined;
+    resourceId: string | undefined;
+    status: 'finished' | 'failed';
+    ended: string;
+}
+
+/** Runs that ended (finished or failed), most recent first. */
+export function latestRuns(tasks: TaskHistoryItem[], limit = 20): LatestRun[] {
+    const ended: LatestRun[] = [];
+    for (const task of tasks) {
+        const finished = task.status === ETaskStatus.FINISHED;
+        const date = finished ? task.finish_date : task.status === ETaskStatus.FAILED ? task.fail_date : undefined;
+        if (!date || !task.service) continue;
+        ended.push({
+            id: task._id ?? `${task.service}-${date}`,
+            service: task.service,
+            groupId: task._group_id,
+            resourceId: task.resource_id,
+            status: finished ? 'finished' : 'failed',
+            ended: date,
+        });
+    }
+    return ended.sort((a, b) => new Date(b.ended).valueOf() - new Date(a.ended).valueOf()).slice(0, limit);
+}
+
+/** Resources the user owns or administers, the most jobs run (all users, all time) first. */
+export function ownedResources(resources: IResource[], userId: string | undefined): IResource[] {
+    const jobs = (resource: IResource) => (resource.stats?.total?.finished ?? 0) + (resource.stats?.total?.failed ?? 0);
+    return resources
+        .filter((resource) => isResourceOwner(resource, userId) || isResourceAdmin(resource, userId))
+        .sort((a, b) => jobs(b) - jobs(a));
 }
 
 /** What the user can act on now, in this order: failed runs, data agreements to accept, resources that are down. */
@@ -307,7 +347,7 @@ export function attentionItems({
             key: `fail-${failure.service}-${failure.groupId}`,
             severity: 'error' as const,
             title: `${appName(failure.service)} failed ${failure.count} time${failure.count === 1 ? '' : 's'}`,
-            detail: `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now)}`,
+            detail: `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now.valueOf())}`,
             action: 'Open',
             to: project ? `/projects/${project._id}/processing/processes` : '/projects?scope=mine',
         };
@@ -325,9 +365,66 @@ export function attentionItems({
         key: `resource-${resource._id}`,
         severity: 'error' as const,
         title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
-        detail: resource.lastok_date ? `Last OK ${timeAgo(resource.lastok_date, now)}` : 'Used by your projects',
+        detail: resource.lastok_date
+            ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}`
+            : 'Used by your projects',
         action: 'Details',
         to: `/resources/${resource._id}`,
     }));
     return [...failed, ...agreements, ...down];
+}
+
+export interface LatestRunRow extends LatestRun {
+    appName: string;
+    project: IProject | undefined;
+    resourceName: string;
+}
+
+/** Latest runs with the names the dashboard shows: the app (or its repository), the project and the resource. */
+export function describeLatestRuns(
+    latest: LatestRun[],
+    projects: IProject[],
+    apps: { github?: string; name?: string }[],
+    resources: { _id?: string; name?: string }[]
+): LatestRunRow[] {
+    const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));
+    return latest.map((run) => ({
+        ...run,
+        appName: apps.find((app) => app.github === run.service)?.name ?? run.service.split('/').pop() ?? run.service,
+        project: run.groupId === undefined ? undefined : projectByGroup.get(run.groupId),
+        resourceName: resources.find((resource) => resource._id === run.resourceId)?.name ?? '',
+    }));
+}
+
+export interface DatatypeShare {
+    label: string;
+    share: number; // 0..1 of the total size
+    color: string;
+}
+
+/** Share of the total size per datatype: the largest `limit` by name (or id), the rest as one "other datatypes" part. */
+export function datatypeShares(
+    datatypes: DatatypeTotal[],
+    nameOf: (datatypeId: string) => string | undefined,
+    limit = 6
+): DatatypeShare[] {
+    const total = datatypes.reduce((sum, datatype) => sum + datatype.size, 0);
+    if (!total) return [];
+    const rest = datatypes.slice(limit).reduce((sum, datatype) => sum + datatype.size, 0);
+    return [
+        ...datatypes.slice(0, limit).map((datatype) => {
+            const name = nameOf(datatype.datatypeId) ?? datatype.datatypeId;
+            return { label: name, share: datatype.size / total, color: legacyBrainlifeStringToColor(name) };
+        }),
+        ...(rest ? [{ label: 'other datatypes', share: rest / total, color: 'text.disabled' }] : []),
+    ];
+}
+
+/** Questions offered under the SKAI bar: the latest failure first, then general ones. */
+export function skaiSuggestions(latestFailedApp: string | undefined): string[] {
+    return [
+        latestFailedApp ? `Why did ${latestFailedApp} fail this week?` : 'Did any of my runs fail this week?',
+        'Summarize my runs this month',
+        'Which datatypes take the most space in my projects?',
+    ];
 }

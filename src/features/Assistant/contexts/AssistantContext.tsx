@@ -27,7 +27,8 @@ export interface IAssistantContext {
 
 const AssistantContext = createContext<IAssistantContext | undefined>(undefined);
 
-export function AssistantProvider({ children }: { children: React.ReactNode }) {
+/** `syncUrl={false}` embeds the chat in another page (the dashboard side panel) without touching its URL. */
+export function AssistantProvider({ children, syncUrl }: { children: React.ReactNode; syncUrl?: boolean }) {
     const {
         isLoading,
         sessions,
@@ -49,7 +50,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         loadSession,
         deleteSession,
         shareSession,
-    } = useAssistant();
+    } = useAssistant({ syncUrl });
 
     return (
         <AssistantContext.Provider

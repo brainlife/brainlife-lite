@@ -19,6 +19,8 @@ vi.mock('./useDashboardPublications', () => ({ default: () => ({ publications: [
 vi.mock('./useDashboardAttention', () => ({ default: () => ({ items: [], ...ready }) }));
 vi.mock('./useDashboardDatatypes', () => ({ default: () => ({ totals: [], nameOf: (id: string) => id, ...ready }) }));
 vi.mock('./useDashboardResources', () => ({ default: () => ({ totals: [], resourcesById: new Map(), ...ready }) }));
+vi.mock('./useDashboardLatestRuns', () => ({ default: () => ({ latest: [], ...ready }) }));
+vi.mock('./useDashboardManagedResources', () => ({ default: () => ({ resources: [], ...ready }) }));
 vi.mock('./useDashboardApps', () => ({ default: () => ({ apps: [], usageMonths: [], ...ready }) }));
 vi.mock('@/utils/helper', () => ({ downloadFile }));
 vi.mock('@/utils/xlsx.helpers', () => ({ toXlsx }));
@@ -46,10 +48,12 @@ describe('useDashboardWorkbook', () => {
             'Summary',
             'Runs per month',
             'Needs attention',
+            'Projects',
+            'Latest runs',
             'Data by datatype',
             'Compute by resource',
             'Apps you maintain',
-            'Projects',
+            'Resources you manage',
         ]);
         expect(downloadFile).toHaveBeenCalledWith(
             expect.stringMatching(/^brainlife-dashboard-\d{4}-\d{2}-\d{2}\.xlsx$/),

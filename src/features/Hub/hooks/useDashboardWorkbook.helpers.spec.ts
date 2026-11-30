@@ -1,5 +1,6 @@
 import { IApp } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
+import { IResource } from '@/models/Resource.model';
 import { describe, expect, it } from 'vitest';
 import { WindowSummary } from '../Hub.helpers';
 import { DashboardWorkbookData, buildDashboardSheets } from './useDashboardWorkbook.helpers';
@@ -28,6 +29,8 @@ const empty: DashboardWorkbookData = {
     apps: [],
     appUsageMonths: [],
     projects: [],
+    latestRuns: [],
+    managedResources: [],
 };
 
 describe('buildDashboardSheets', () => {
@@ -37,13 +40,22 @@ describe('buildDashboardSheets', () => {
             'Summary',
             'Runs per month',
             'Needs attention',
+            'Projects',
+            'Latest runs',
             'Data by datatype',
             'Compute by resource',
             'Apps you maintain',
-            'Projects',
+            'Resources you manage',
         ]);
         expect(sheets.slice(1).every((sheet) => sheet.rows.length === 0)).toBe(true);
-        expect(sheets[4].header).toEqual(['resource', 'resource_id', 'hours_all_time', 'runs', 'status', 'last_ok']);
+        expect(sheets.find((sheet) => sheet.name === 'Compute by resource')?.header).toEqual([
+            'resource',
+            'resource_id',
+            'hours_all_time',
+            'runs',
+            'status',
+            'last_ok',
+        ]);
     });
 
     it('fills each sheet from the panel data', () => {
@@ -84,6 +96,30 @@ describe('buildDashboardSheets', () => {
                     stats: { datasets: { size: 300, count: 4, subject_count: 3 }, instances: { finished: 8 } },
                 } as unknown as IProject,
             ],
+            latestRuns: [
+                {
+                    id: 't1',
+                    service: 'org/a',
+                    groupId: 1,
+                    resourceId: 'r1',
+                    status: 'failed',
+                    ended: '2026-11-29T10:00:00Z',
+                    appName: 'A',
+                    project: { name: 'HCP' } as IProject,
+                    resourceName: 'Cluster',
+                },
+            ],
+            managedResources: [
+                {
+                    resource: {
+                        _id: 'r1',
+                        name: 'Cluster',
+                        status: 'ok',
+                        stats: { total: { finished: 9, failed: 1, running: 2 } },
+                    } as IResource,
+                    role: 'admin',
+                },
+            ],
         });
         const rows = Object.fromEntries(sheets.map((sheet) => [sheet.name, sheet.rows]));
         expect(rows.Summary).toContainEqual(['runs_last_30_days', 10]);
@@ -102,6 +138,8 @@ describe('buildDashboardSheets', () => {
             ['A', 'org/a', 4, 90, 5],
             ['B', 'org/b', undefined, undefined, ''],
         ]);
+        expect(rows['Latest runs']).toEqual([['failed', 'A', 'org/a', 'HCP', 'Cluster', '2026-11-29T10:00:00Z']]);
+        expect(rows['Resources you manage']).toEqual([['Cluster', 'r1', 'admin', 'ok', undefined, 9, 1, 2]]);
         expect(rows.Projects).toEqual([['HCP', 'p1', 'private', 300, 4, 3, 8, undefined, undefined, '2026-11-20']]);
     });
 });
