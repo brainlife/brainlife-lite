@@ -1,6 +1,7 @@
 import useBrainlifeLogo from './hooks/useBrainlifeLogo';
 import '@/components/Sidenav/Sidenav.styles.css';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from '@/components/Sidenav/Sidenav.types';
+import SidenavDocsLink from '@/components/Sidenav/SidenavDocsLink';
 import SidenavFooter from '@/components/Sidenav/SidenavFooter';
 import SidenavMain from '@/components/Sidenav/SidenavMain';
 import { Box, IconButton, Stack, Typography } from '@mui/material';
@@ -107,11 +108,13 @@ function Sidenav({
                     flexGrow: 1,
                     marginBottom: '0.5rem',
                     display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
+                    flexDirection: 'column',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
                     width: '100%',
                 }}
             >
+                <SidenavDocsLink sidenavExpanded={sidenavExpanded} />
                 <SidenavFooter sidenavExpanded={sidenavExpanded} />
             </Box>
         </Box>
