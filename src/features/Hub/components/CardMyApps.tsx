@@ -1,39 +1,16 @@
 import PageSection from '@/components/Layout/PageSection';
-import { fillMonthlyUsage } from '@/features/Apps/AppPage.helpers';
-import { appQueries } from '@/hooks/appQueries';
 import { statusColors } from '@/themeMui';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
-import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
-import { useDashboardSheet } from '../hooks/useDashboardExport';
-import useDashboardProjects from '../hooks/useDashboardProjects';
+import useDashboardApps, { APPS_WITH_USAGE } from '../hooks/useDashboardApps';
 import CompactRows from './CompactRows';
 
-const SHOWN = 5;
-
-function twelveMonthsAgo(now: Date) {
-    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1)).toISOString();
-}
+const SHOWN = APPS_WITH_USAGE;
 
 /** Apps the user maintains: runs per month over the last year (all users), users and success rate. */
 function CardMyApps() {
-    const { sub } = useDashboardProjects();
-    const { data, isLoading } = useQuery(appQueries.byUserId(sub));
-    const apps = (data?.apps ?? []).filter((app) => !app.removed);
-    const usage = useQueries({ queries: apps.slice(0, SHOWN).map((app) => appQueries.usage(app.github)) });
-    const since = twelveMonthsAgo(new Date());
-    const monthsFor = (index: number) =>
-        usage[index]?.data ? fillMonthlyUsage(usage[index].data ?? [], since, new Date()).slice(-12) : [];
-    useDashboardSheet('Apps you maintain', ['app', 'github', 'users', 'success_rate', 'runs_last_12_months'], () =>
-        apps.map((app, index) => [
-            app.name,
-            app.github,
-            app.stats?.users,
-            app.stats?.success_rate,
-            index < SHOWN ? monthsFor(index).reduce((sum, month) => sum + month.runs, 0) : '',
-        ])
-    );
+    const { apps, usageMonths, isLoading } = useDashboardApps();
     const numberCell = (key: string, value: string) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {value}
@@ -64,7 +41,7 @@ function CardMyApps() {
                         columns="minmax(0, 1fr) 72px 48px 40px"
                         header={['App', '12 months', 'Users', 'OK']}
                         rows={apps.slice(0, SHOWN).map((app, index) => {
-                            const months = monthsFor(index);
+                            const months = usageMonths[index] ?? [];
                             return {
                                 key: app._id ?? app.name,
                                 cells: [

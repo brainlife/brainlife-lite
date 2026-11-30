@@ -146,12 +146,3 @@ export function toXlsx(sheets: Sheet[]): Promise<Uint8Array> {
 
     return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }
-
-export function downloadFile(filename: string, content: BlobPart, type: string) {
-    const url = URL.createObjectURL(new Blob([content], { type }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
-}

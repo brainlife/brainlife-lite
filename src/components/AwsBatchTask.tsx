@@ -23,6 +23,7 @@ import { apiError, awsBatchRequestError, isTaskActive, MAX_LOG_EVENTS, useAwsBat
 
 import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
 import AwsBatchLogOutput from './AwsBatchLogOutput';
+import { downloadFile } from '@/utils/helper';
 
 interface Props {
     task: ITask;
@@ -108,12 +109,7 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
         }
     };
     const download = () => {
-        const url = URL.createObjectURL(new Blob([text()], { type: 'text/plain;charset=utf-8' }));
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = `aws-batch-${task.aws_job_id}.log`;
-        anchor.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        downloadFile(`aws-batch-${task.aws_job_id}.log`, text(), 'text/plain;charset=utf-8');
     };
     const details = invalid || job.error ? undefined : job.data;
     const jobError = job.error ? awsBatchRequestError(job.error, 'AWS job details') : undefined;

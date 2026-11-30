@@ -1,17 +1,16 @@
-import { publicationQueries } from '@/hooks/publicationQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { statusColors } from '@/themeMui';
-import { downloadFile, toXlsx } from '@/utils/xlsx.helpers';
 import { Box, Button, Paper, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { ReactNode, useMemo } from 'react';
-import { useDashboardExport, useDashboardSheet } from '../hooks/useDashboardExport';
 import { summarizeProjects } from '../Hub.helpers';
 import useDashboardProjects from '../hooks/useDashboardProjects';
+import useDashboardPublications from '../hooks/useDashboardPublications';
 import useDashboardRuns from '../hooks/useDashboardRuns';
+import useDashboardWorkbook from '../hooks/useDashboardWorkbook';
 
 function StatTile({
     label,
@@ -62,12 +61,8 @@ function greeting(now: Date) {
 function CardStatTiles() {
     const { sub, projects, isLoading } = useDashboardProjects();
     const { last30, isLoading: runsLoading } = useDashboardRuns('recent');
-    const { data: publicationData } = useQuery(publicationQueries.byUserId(sub));
+    const { publications, isLoading: publicationsLoading } = useDashboardPublications();
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
-    const publications = useMemo(
-        () => (publicationData?.pubs ?? []).filter((publication) => !publication.removed),
-        [publicationData]
-    );
     const monthAgo = Date.now() - 30 * 86_400_000;
     const newPublications = publications.filter((p) => new Date(p.create_date ?? 0).valueOf() >= monthAgo).length;
     const runs = last30.finished + last30.failed;
@@ -75,30 +70,7 @@ function CardStatTiles() {
     const hoursChange = change(last30.computeHours, last30.previousComputeHours);
     const { data: user } = useQuery(userQueries.detail(sub));
     const firstName = user?.fullname?.split(' ')[0];
-    const { collectSheets } = useDashboardExport();
-    useDashboardSheet('Summary', ['metric', 'value'], () => [
-        ['projects', totals.projects],
-        ['data_bytes', totals.size],
-        ['datasets', totals.datasets],
-        ['subjects', totals.subjects],
-        ['runs_last_30_days', runs],
-        ['runs_finished_last_30_days', last30.finished],
-        ['runs_failed_last_30_days', last30.failed],
-        ['runs_previous_30_days', last30.previousRuns],
-        ['compute_hours_last_30_days', Math.round(last30.computeHours * 10) / 10],
-        ['compute_hours_previous_30_days', Math.round(last30.previousComputeHours * 10) / 10],
-        ['compute_hours_all_time', Math.round(totals.computeHours * 10) / 10],
-        ['publications', publications.length],
-    ]);
-
-    const downloadWorkbook = async () => {
-        const workbook = await toXlsx(collectSheets());
-        downloadFile(
-            `brainlife-dashboard-${new Date().toISOString().slice(0, 10)}.xlsx`,
-            workbook,
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        );
-    };
+    const workbook = useDashboardWorkbook();
 
     const tiles = [
         {
@@ -135,7 +107,7 @@ function CardStatTiles() {
             value: publications.length.toLocaleString(),
             detail: newPublications ? `+${newPublications} this month` : 'authored, contributed or created',
             color: statusColors.running,
-            loading: !publicationData,
+            loading: publicationsLoading,
         },
     ];
 
@@ -156,8 +128,8 @@ function CardStatTiles() {
                         <Button
                             size="small"
                             startIcon={<Download size={14} />}
-                            disabled={isLoading || runsLoading}
-                            onClick={downloadWorkbook}
+                            disabled={!workbook.isReady}
+                            onClick={workbook.download}
                             sx={{ textTransform: 'none', flexShrink: 0 }}
                         >
                             Download data

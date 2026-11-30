@@ -1,30 +1,19 @@
 import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import PageSection from '@/components/Layout/PageSection';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Box, Skeleton, Stack, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
 import prettyBytes from 'pretty-bytes';
-import { useMemo } from 'react';
-import { summarizeDatatypes } from '../Hub.helpers';
-import { useDashboardSheet } from '../hooks/useDashboardExport';
+import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 
 const SHOWN = 6;
 
 /** Size per datatype across the user's projects (subjects in parentheses), largest first. */
 function CardDatatypes() {
-    const { projects, isLoading } = useDashboardProjects();
-    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
-    const totals = useMemo(() => summarizeDatatypes(projects), [projects]);
-    const nameOf = (id: string) => datatypesMap?.get(id)?.datatype?.name ?? id;
+    const { projects } = useDashboardProjects();
+    const { totals, nameOf, isLoading } = useDashboardDatatypes();
     const shown = totals.slice(0, SHOWN);
     const rest = totals.slice(SHOWN);
     const largest = shown[0]?.size || 1;
-    useDashboardSheet(
-        'Data by datatype',
-        ['datatype', 'datatype_id', 'size_bytes', 'datasets', 'subjects', 'projects'],
-        () => totals.map((t) => [nameOf(t.datatypeId), t.datatypeId, t.size, t.count, t.subjects, t.projects])
-    );
 
     return (
         <PageSection title="Your data by datatype">

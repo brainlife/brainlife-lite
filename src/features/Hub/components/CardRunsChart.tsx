@@ -2,7 +2,6 @@ import PageSection from '@/components/Layout/PageSection';
 import { statusColors } from '@/themeMui';
 import { Skeleton, Stack, Typography } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
-import { useDashboardSheet } from '../hooks/useDashboardExport';
 import useDashboardRuns from '../hooks/useDashboardRuns';
 
 function monthLabel(month: string) {
@@ -16,9 +15,6 @@ function monthLabel(month: string) {
 /** Finished / failed runs per month across the user's projects for the last 12 months. */
 function CardRunsChart() {
     const { months, isLoading, isError, isCapped } = useDashboardRuns('year');
-    useDashboardSheet('Runs per month', ['month', 'finished', 'failed', 'running_now'], () =>
-        months.map((m) => [m.month, m.finished, m.failed, m.running])
-    );
 
     return (
         <PageSection title="Runs per month">

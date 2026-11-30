@@ -262,3 +262,72 @@ export function downResources<T extends { _id?: string; status?: string; active?
         (resource) => resource._id && usedIds.has(resource._id) && resource.active !== false && resource.status !== 'ok'
     );
 }
+
+export type AttentionSeverity = 'error' | 'warning' | 'info';
+export interface AttentionItem {
+    key: string;
+    severity: AttentionSeverity;
+    title: string;
+    detail: string;
+    action: string;
+    to: string;
+}
+
+export function timeAgo(date: string, now: Date) {
+    const hours = Math.round((now.valueOf() - new Date(date).valueOf()) / 3_600_000);
+    if (hours < 1) return 'just now';
+    if (hours < 24) return `${hours} h ago`;
+    const days = Math.round(hours / 24);
+    return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+/** What the user can act on now, in this order: failed runs, data agreements to accept, resources that are down. */
+export function attentionItems({
+    projects,
+    memberProjects,
+    failures,
+    apps,
+    userAgreements,
+    resources,
+    now,
+}: {
+    projects: IProject[];
+    memberProjects: IProject[]; // where the user is a member or guest
+    failures: FailureGroup[];
+    apps: { github?: string; name?: string }[];
+    userAgreements: Record<string, boolean | undefined>;
+    resources: { _id?: string; name?: string; status?: string; active?: boolean; lastok_date?: string }[];
+    now: Date;
+}): AttentionItem[] {
+    const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));
+    const appName = (service: string) => apps.find((app) => app.github === service)?.name ?? service.split('/').pop();
+    const failed = failures.map((failure) => {
+        const project = failure.groupId === undefined ? undefined : projectByGroup.get(failure.groupId);
+        return {
+            key: `fail-${failure.service}-${failure.groupId}`,
+            severity: 'error' as const,
+            title: `${appName(failure.service)} failed ${failure.count} time${failure.count === 1 ? '' : 's'}`,
+            detail: `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now)}`,
+            action: 'Open',
+            to: project ? `/projects/${project._id}/processing/processes` : '/projects?scope=mine',
+        };
+    });
+    const agreements = projectsWithUnacceptedAgreements(memberProjects, userAgreements).map((project) => ({
+        key: `agreement-${project._id}`,
+        severity: 'warning' as const,
+        title: 'Data agreement not accepted',
+        detail: `${project.name} · required to access its data`,
+        action: 'Review',
+        to: `/projects/${project._id}`,
+    }));
+    const usedIds = new Set(summarizeComputeByResource(projects).map((total) => total.resourceId));
+    const down = downResources(resources, usedIds).map((resource) => ({
+        key: `resource-${resource._id}`,
+        severity: 'error' as const,
+        title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
+        detail: resource.lastok_date ? `Last OK ${timeAgo(resource.lastok_date, now)}` : 'Used by your projects',
+        action: 'Details',
+        to: `/resources/${resource._id}`,
+    }));
+    return [...failed, ...agreements, ...down];
+}
