@@ -406,7 +406,7 @@ describe('PublicationPathTree subject view', () => {
         vi.stubGlobal('showDirectoryPicker', picker);
         render(<PublicationPathTree paths={[folder('project/')]} publicationId="pub" />);
         fireEvent.click(screen.getByRole('button', { name: 'Download folder: project' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Cancel', exact: true }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
         expect(picker).not.toHaveBeenCalled();
         expect(downloadCollection).not.toHaveBeenCalled();
     });

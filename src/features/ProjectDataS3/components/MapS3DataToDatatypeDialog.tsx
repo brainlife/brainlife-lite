@@ -21,7 +21,7 @@ import {
 import { Database, DatabaseZap, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { S3Item } from '../ProjectDataS3';
+import type { S3Item } from '../helpers/s3.helpers';
 import useInspectS3Selection, { S3InspectionItem } from '../hooks/useInspectS3Selection';
 import useRegisterS3VirtualDatasets, { S3VirtualDatasetInput } from '../hooks/useRegisterS3VirtualDatasets';
 

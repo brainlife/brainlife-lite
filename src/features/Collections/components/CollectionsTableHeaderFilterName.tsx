@@ -22,7 +22,7 @@ function AppsTableHeaderFilterName({ column }: { column: Column<ICollection, unk
                 size="small"
                 value={currentFilterValue}
                 onChange={(_, newVal) => handleUpdateFilter(newVal ?? null)}
-                renderOption={(props, option, state, ownerState) => {
+                renderOption={(props, option, _state, ownerState) => {
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>

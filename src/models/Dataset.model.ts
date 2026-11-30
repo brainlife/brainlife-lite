@@ -45,6 +45,7 @@ export interface IDataset {
     create_date?: string;
     datatype?: string | IDataType;
     datatype_tags?: string[];
+    datatype_version?: string;
     desc?: string;
     download_count?: number;
     meta?: { [key: string]: unknown } & { subject?: string; run?: string; session?: string };

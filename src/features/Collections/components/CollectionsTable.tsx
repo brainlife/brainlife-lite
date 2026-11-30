@@ -47,7 +47,7 @@ function CollectionsTable() {
                     boundaryCount={1}
                     siblingCount={1}
                     page={pageIndex + 1}
-                    onChange={(e, value) => onPaginate(value - 1)}
+                    onChange={(_, value) => onPaginate(value - 1)}
                 />
             </Box>
             <TableContainer component={Paper} elevation={0}>

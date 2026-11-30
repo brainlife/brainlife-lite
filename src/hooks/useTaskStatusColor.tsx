@@ -1,4 +1,5 @@
 import { ETaskStatus } from '@/models/Instance.model';
+import { statusColors } from '@/themeMui';
 import { useMemo } from 'react';
 
 export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
@@ -45,18 +46,18 @@ export function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
 export function getChartColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
     switch (taskStatus) {
         case ETaskStatus.REQUESTED:
-            return '#50bfff';
+            return '#9ccbe6'; // a light tint of statusColors.running
         case ETaskStatus.RUNNING:
         case ETaskStatus.RUNNING_SYNC:
-            return '#007bff';
+            return statusColors.running;
         case ETaskStatus.WAITING:
         case ETaskStatus.STOP_REQUESTED:
             return 'lightgray';
         case ETaskStatus.FAILED:
-            return '#dc3545';
+            return statusColors.failure;
         case ETaskStatus.FINISHED:
         case ETaskStatus.OK:
-            return '#28a745';
+            return statusColors.success;
         case ETaskStatus.STOPPED:
             return 'gray';
         case ETaskStatus.UNKNOWN:

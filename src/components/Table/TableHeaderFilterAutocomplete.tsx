@@ -21,7 +21,7 @@ function TableHeaderFilterAutocomplete<T>({ column }: { column: Column<T, unknow
                 options={uniqueValues}
                 value={currentFilterValue ?? null}
                 onChange={(_, newVal) => handleUpdatefilter(newVal)}
-                renderOption={(props, option, state, ownerState) => {
+                renderOption={(props, option, _state, ownerState) => {
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>

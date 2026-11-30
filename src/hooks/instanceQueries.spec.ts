@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, assert, expect, it, vi } from 'vitest';
 import api from '@/axios.config';
 import { instanceQueries } from './instanceQueries';
 
@@ -14,7 +14,9 @@ it.each(['active', 'paginated', 'hasOne', 'descriptions'] as const)(
                 ? instanceQueries.project.paginated(10, { skip: 0, limit: 20, find: { desc: 'analysis' } })
                 : instanceQueries.project[kind](10);
         await (query.queryFn as () => Promise<unknown>)();
-        const find = JSON.parse(vi.mocked(api.get).mock.calls[0][1]!.params.find);
+        const params = vi.mocked(api.get).mock.calls[0][1]?.params;
+        assert(params && typeof params === 'object' && 'find' in params && typeof params.find === 'string');
+        const find = JSON.parse(params.find);
         expect(find).toMatchObject({
             group_id: 10,
             'config.brainlife': true,

@@ -2,6 +2,7 @@ import OverviewLayout from '@/components/Layout/OverviewLayout';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
 import { appQueries } from '@/hooks/appQueries';
+import { readmeToMarkdown } from '../AppReadme.helpers';
 import { Link, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
@@ -33,7 +34,14 @@ function AppOverview() {
                         {isReadmeLoading ? (
                             <Skeleton variant="rounded" height={200} />
                         ) : readme ? (
-                            <Markdown markdown={readme} />
+                            <Markdown
+                                markdown={readmeToMarkdown(
+                                    readme,
+                                    app.github
+                                        ? { github: app.github, branch: app.github_branch || 'master' }
+                                        : undefined
+                                )}
+                            />
                         ) : (
                             <Typography variant="body2" color="text.secondary">
                                 No readme available.

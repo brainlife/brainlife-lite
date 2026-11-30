@@ -49,6 +49,7 @@ function ResourceSettingsDetails({
     const isBrainlifeAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
     const nameId = useId();
     const descriptionId = useId();
+    const avatarId = useId();
     const activeId = useId();
     const adminsId = useId();
     const adminIds = draft.admins ?? [];
@@ -111,7 +112,7 @@ function ResourceSettingsDetails({
 
             <EditFormSection
                 title="Details"
-                description="Name and description shown for this resource."
+                description="Name, description, and image shown for this resource."
                 showDivider={false}
             >
                 <PageSection layout="dualColumn">
@@ -137,6 +138,17 @@ function ResourceSettingsDetails({
                         value={draft.config?.desc || ''}
                         onChange={(event) => onUpdateConfig({ desc: event.target.value })}
                         placeholder="Describe this resource"
+                    />
+                    <FormLabel htmlFor={avatarId}>Avatar URL</FormLabel>
+                    <TextField
+                        id={avatarId}
+                        fullWidth
+                        size="medium"
+                        type="url"
+                        value={draft.avatar || ''}
+                        onChange={(event) => onUpdateField('avatar', event.target.value)}
+                        placeholder="https://example.com/resource.png"
+                        helperText="Leave blank to use the default brainlife logo."
                     />
                 </PageSection>
             </EditFormSection>

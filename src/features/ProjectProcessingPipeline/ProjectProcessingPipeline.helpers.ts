@@ -189,11 +189,9 @@ export function buildRuleConfigFromAppAndTaskConfig(app: IApp, config: ITask['co
         const appConfigForKey = app.config[key];
         if (appConfigForKey === undefined || appConfigForKey.type === 'input') continue;
 
-        const taskConfigValue = config[key];
-        if (taskConfigValue === undefined || taskConfigValue === null) {
-            newConfig[key] = app.config[key].default;
-        } else {
-            newConfig[key] = config[key];
+        const value = config[key] ?? appConfigForKey.default;
+        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+            newConfig[key] = value;
         }
     }
 

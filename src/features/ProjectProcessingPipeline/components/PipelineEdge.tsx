@@ -44,8 +44,6 @@ function PipelineEdge({
     const pathPoints = buildOrthogonalPoints(sourceX, sourceY, targetX, targetY, bendPoints);
     const edgePath = buildRoundedOrthogonalPath(pathPoints, EDGE_CORNER_RADIUS);
 
-    const activeRuleCount = data?.activeRuleCount ?? 0;
-    const ruleCount = data?.ruleCount ?? 0;
     const liveConnectionCount = data?.liveConnectionCount ?? 0;
     const connectionCount = data?.connectionCount ?? 0;
     const hasLiveConnection = liveConnectionCount > 0;

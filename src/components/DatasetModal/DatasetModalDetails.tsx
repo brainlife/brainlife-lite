@@ -219,6 +219,14 @@ function DatasetModalDetails({
                                     <TableCell sx={{ border: 'none' }}>{datasetSizeString}</TableCell>
                                 </TableRow>
                             )}
+                            {dataset?.datatype_version && (
+                                <TableRow>
+                                    <TableCell sx={{ border: 'none', whiteSpace: 'nowrap' }}>
+                                        Datatype version
+                                    </TableCell>
+                                    <TableCell sx={{ border: 'none' }}>{dataset.datatype_version}</TableCell>
+                                </TableRow>
+                            )}
                             {dataset?.status === EDatasetStatus.ARCHIVED && (
                                 <TableRow>
                                     <TableCell sx={{ border: 'none', verticalAlign: 'top', whiteSpace: 'nowrap' }}>

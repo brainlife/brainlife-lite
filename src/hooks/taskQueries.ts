@@ -1,4 +1,5 @@
 import axiosInstance from '@/axios.config';
+import axios from 'axios';
 import { IQueryFilters, toAPIRequestParams } from '@/utils/common';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { queryOptions } from '@tanstack/react-query';
@@ -24,6 +25,19 @@ export type TaskHistoryItem = Pick<
     ITask,
     '_id' | 'status' | 'service' | 'resource_id' | '_group_id' | 'start_date' | 'finish_date' | 'fail_date'
 >;
+
+/** Finished / failed runs of one project group in one month, precomputed weekly by amaretti (GET /task/monthly). */
+export interface GroupMonthlyRunsRow {
+    group_id: number;
+    month: string; // YYYY-MM (UTC, by end date)
+    finished: number;
+    failed: number;
+}
+
+export interface GroupMonthlyRuns {
+    computed_date: string | null; // runs that ended after this are not in `rows`
+    rows: GroupMonthlyRunsRow[];
+}
 
 export type ProcessingSummaryStatusTask = Pick<ITask, '_id' | 'status' | 'service'> & {
     config?: Pick<NonNullable<ITask['config']>, '_app'>;
@@ -263,5 +277,25 @@ export const taskQueries = {
             },
             enabled: groupIds.length > 0,
             staleTime: 5 * 60 * 1000,
+        }),
+    /** Weekly precomputed runs per month for the given project groups; null where amaretti doesn't serve them yet. */
+    monthly: (groupIds: number[]) =>
+        queryOptions({
+            queryKey: [...taskQueries.all(), 'monthly', [...groupIds].sort((a, b) => a - b)],
+            queryFn: async (): Promise<GroupMonthlyRuns | null> => {
+                try {
+                    const res = await axiosInstance.get<GroupMonthlyRuns>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task/monthly`,
+                        { params: { group_ids: groupIds.join(',') } }
+                    );
+                    return res.data;
+                } catch (error) {
+                    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+                    throw error;
+                }
+            },
+            enabled: groupIds.length > 0,
+            staleTime: 60 * 60 * 1000,
+            retry: false,
         }),
 };

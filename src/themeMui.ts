@@ -19,6 +19,7 @@ declare module '@mui/material/styles' {
         nav: string;
         surfaceMuted: string;
         surfaceMutedHover: string;
+        datatypeTag: { bg: string; fg: string };
     }
 
     interface PaletteOptions {
@@ -26,6 +27,7 @@ declare module '@mui/material/styles' {
         nav?: string;
         surfaceMuted?: string;
         surfaceMutedHover?: string;
+        datatypeTag?: { bg: string; fg: string };
     }
 }
 
@@ -57,7 +59,8 @@ const sharedTypography = {
     body1: { fontWeight: 300, fontSize: '0.875rem' },
     body2: { fontWeight: 300, fontSize: '0.8rem' },
     data: { fontWeight: 300, fontSize: '0.75rem', lineHeight: 1.43 },
-    button: { fontWeight: 300 },
+    // sentence case: "Open in Data", not "OPEN IN DATA"
+    button: { fontWeight: 300, textTransform: 'none' as const },
     caption: { fontWeight: 300, fontSize: '0.7rem' },
     overline: { fontWeight: 300 },
 } as const;
@@ -88,6 +91,11 @@ export const statusColors = {
 const sharedPalette = {
     surfaceMuted: { dark: '#2a3140', light: grey[50] },
     surfaceMutedHover: { dark: '#3d4a5c', light: grey[200] },
+    // tonal datatype tags: a tint of the primary color with primary text
+    datatypeTag: {
+        dark: { bg: 'rgba(150, 196, 245, 0.16)', fg: '#96c4f5' },
+        light: { bg: 'rgba(61, 106, 146, 0.12)', fg: appPrimary },
+    },
 };
 
 // Tonal look for filled chips and warning buttons: a light tint of the color with colored text.
@@ -118,9 +126,9 @@ const Theme = createTheme({
                     main: appPrimary,
                     contrastText: '#fff',
                 },
+                // neutral slate (chartColors' gray): secondary actions and labels, shown tonal
                 secondary: {
-                    main: '#7a5433',
-                    light: '#c9a36a',
+                    main: '#8f99a5',
                     contrastText: '#fff',
                 },
                 success: { main: statusColors.success },
@@ -141,6 +149,7 @@ const Theme = createTheme({
                 nav: grey[50],
                 surfaceMuted: sharedPalette.surfaceMuted.light,
                 surfaceMutedHover: sharedPalette.surfaceMutedHover.light,
+                datatypeTag: sharedPalette.datatypeTag.light,
                 action: {
                     hover: sharedPalette.surfaceMutedHover.light,
                 },
@@ -154,9 +163,8 @@ const Theme = createTheme({
                     contrastText: '#122033',
                 },
                 secondary: {
-                    main: '#f3e6d6',
-                    light: '#f3e6d6',
-                    contrastText: '#3f342c',
+                    main: '#a8b3c2',
+                    contrastText: '#1e252e',
                 },
                 success: { main: statusColors.success },
                 info: { main: statusColors.running },
@@ -178,6 +186,7 @@ const Theme = createTheme({
                 nav: '#2a3140',
                 surfaceMuted: sharedPalette.surfaceMuted.dark,
                 surfaceMutedHover: sharedPalette.surfaceMutedHover.dark,
+                datatypeTag: sharedPalette.datatypeTag.dark,
                 action: {
                     hover: sharedPalette.surfaceMutedHover.dark,
                 },
@@ -238,6 +247,7 @@ const Theme = createTheme({
             },
             variants: [
                 { props: { variant: 'contained', color: 'warning' }, style: tonalStyle('warning') },
+                { props: { variant: 'contained', color: 'secondary' }, style: tonalStyle('secondary') },
                 {
                     props: { size: 'small' },
                     style: {

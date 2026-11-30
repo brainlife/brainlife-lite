@@ -1,7 +1,8 @@
 import { getUserLabel } from '@/components/selectors/UsersSelector';
 import { IBrainlifeLiteProfile, queryUsers } from '@/hooks/userQueries';
-import { Autocomplete, Box, Stack, TextField, Typography } from '@mui/material';
+import { Autocomplete, Box, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 /** Server-side (regex) user search, single-select. Shared by the Admin tabs. */
@@ -46,7 +47,7 @@ export function UserSearchField({
 
     return (
         <Autocomplete
-            size="medium"
+            size="small"
             loading={isFetching || loading}
             disabled={disabled}
             options={debouncedQuery.length > 0 ? usersData?.profiles ?? [] : []}
@@ -86,7 +87,24 @@ export function UserSearchField({
                     </Box>
                 );
             }}
-            renderInput={(params) => <TextField {...params} label={label} placeholder={placeholder} />}
+            // Same look as the catalog search fields: small, search icon, placeholder only (label kept for screen readers)
+            renderInput={(params) => (
+                <TextField
+                    {...params}
+                    placeholder={placeholder}
+                    slotProps={{
+                        htmlInput: { ...params.inputProps, 'aria-label': label },
+                        input: {
+                            ...params.InputProps,
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <Search size={16} />
+                                </InputAdornment>
+                            ),
+                        },
+                    }}
+                />
+            )}
         />
     );
 }

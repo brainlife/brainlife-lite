@@ -5,7 +5,7 @@ import tractography from '@/assets/landing/tractography.jpeg';
 import logo from '@/assets/logo.svg';
 import BrainOverlay from './BrainOverlay';
 import PipelineDiagram from './PipelineDiagram';
-import { Box, Button, Container, Flex, Stack, Text, Heading, Image, useTheme, Icon } from '@chakra-ui/react';
+import { Box, Button, Container, Flex, Stack, Text, Heading, Image, useTheme } from '@chakra-ui/react';
 
 const mriTiles = [
     { label: 'MRI', src: axialScan, filter: 'none' },

@@ -22,7 +22,7 @@ function DataTableHeaderFilterAnnotations({ column, table }: { table: DataTableI
                 options={options}
                 value={currentFilterValue ?? null}
                 onChange={(_, newVal) => column.setFilterValue(newVal)}
-                renderOption={(props, option, state, ownerState) => {
+                renderOption={(props, option, _state, ownerState) => {
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" sx={{ typography: 'data' }} {...optionProps}>

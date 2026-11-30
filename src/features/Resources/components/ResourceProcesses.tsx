@@ -85,7 +85,7 @@ function ResourceProcesses() {
             ...new Set(
                 [...(taskData?.running ?? []), ...(taskData?.recent ?? [])]
                     .map((task) => task._group_id)
-                    .filter((groupId) => groupId !== undefined)
+                    .filter((groupId): groupId is number => groupId !== undefined)
             ),
         ],
         [taskData?.recent, taskData?.running]

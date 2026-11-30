@@ -1,4 +1,3 @@
-import CsvDownloadButton from '@/components/CsvDownloadButton';
 import PageSection from '@/components/Layout/PageSection';
 import { statusColors } from '@/themeMui';
 import { Skeleton, Stack, Typography } from '@mui/material';
@@ -18,17 +17,7 @@ function CardRunsChart() {
     const { months, isLoading, isError, isCapped } = useDashboardRuns('year');
 
     return (
-        <PageSection
-            title="Runs per month"
-            action={
-                <CsvDownloadButton
-                    filename="brainlife-runs-per-month.csv"
-                    header={['month', 'finished', 'failed', 'running_now']}
-                    disabled={isLoading}
-                    getRows={() => months.map((m) => [m.month, m.finished, m.failed, m.running])}
-                />
-            }
-        >
+        <PageSection title="Runs per month">
             <Stack spacing={0.5}>
                 <Typography variant="caption" color="text.secondary">
                     All your projects · last 12 months{isCapped ? ' · older months may be incomplete' : ''}

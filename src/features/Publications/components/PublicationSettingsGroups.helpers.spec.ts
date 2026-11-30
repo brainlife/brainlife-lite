@@ -7,6 +7,20 @@ import {
 } from './PublicationSettingsGroups.helpers';
 
 describe('normalizePublication', () => {
+    it('retains populated apps and detail metadata while filling group defaults', () => {
+        const apps = [{ _id: 'app', name: 'Application', desc: '', inputs: [], outputs: [] }];
+        const authors = [{ _id: 'author', name: 'Researcher', aff: [] }];
+        const subjects = [{ _id: 'subject', label: 'Subject', paths: ['data/'] }];
+        const publication: IPublicationDetail = { groups: [{ name: 'Group', apps, authors, subjects }] };
+        const normalized = normalizePublication(publication);
+
+        expect(normalized.groups?.[0].apps).toBe(apps);
+        expect(normalized.groups?.[0].authors).toBe(authors);
+        expect(normalized.groups?.[0].subjects).toBe(subjects);
+        expect(normalized.groups?.[0].s3bucket).toBe('apex-connects');
+        expect(normalizePublication(normalized)).toBe(normalized);
+    });
+
     it('keeps nested collections when an overview field changes', () => {
         const authors = [{ name: 'Researcher', aff: [0] }];
         const affiliations = ['Lab'];

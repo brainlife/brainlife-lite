@@ -1,8 +1,8 @@
 import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { ApexOptions } from 'apexcharts';
-import { useEffect, useState } from 'react';
-import ReactApexChart from 'react-apexcharts';
+import { useMemo } from 'react';
+import ReactApexChart from '@/components/ReactApexChart';
 
 export interface IDonutChartSegment {
     value: number;
@@ -57,8 +57,9 @@ export const buildStatusSegments = (taskStatuses: ETaskStatus[]) => {
     };
 
     for (const status of taskStatuses) {
-        if (statusesObj[status]) {
-            statusesObj[status].value++;
+        const segment = statusesObj[status];
+        if (segment) {
+            segment.value++;
         } else {
             (statusesObj[ETaskStatus.UNKNOWN] as IDonutChartSegment).value++;
         }
@@ -78,20 +79,15 @@ function DonutChart({
     fontSize?: string;
     width?: string;
 }) {
-    const [chartState, setChartState] = useState<{
+    const chart = useMemo<{
         series: ApexNonAxisChartSeries;
-        options: ApexOptions | undefined;
-    }>({
-        series: [],
-        options: {},
-    });
-
-    useEffect(() => {
+        options: ApexOptions;
+    }>(() => {
         const segmentValues = segments.map((x) => x.value);
         const segementLabels = segments.map((x) => x.label);
         const segmentColors = segments.map((x) => x.color);
 
-        setChartState({
+        return {
             series: segmentValues,
             options: {
                 labels: segementLabels,
@@ -136,13 +132,13 @@ function DonutChart({
                     },
                 },
             },
-        });
+        };
     }, [fontSize, segments]);
 
     return (
         <ReactApexChart
-            options={chartState.options}
-            series={chartState.series}
+            options={chart.options}
+            series={chart.series}
             type="donut"
             height={height}
             width={width}

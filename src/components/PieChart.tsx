@@ -1,6 +1,6 @@
 import { ApexOptions } from 'apexcharts';
 import { useEffect, useState } from 'react';
-import ReactApexChart from 'react-apexcharts';
+import ReactApexChart from '@/components/ReactApexChart';
 
 export interface IPieChartSegement {
     value: number;
@@ -8,7 +8,7 @@ export interface IPieChartSegement {
     color: string; // hexcolor
 }
 
-const dataLabelFormatter = (_val: string | number | number[], opts?: any): string | number => {
+const dataLabelFormatter: NonNullable<ApexOptions['dataLabels']>['formatter'] = (_val, opts) => {
     if (!opts?.w?.config?.series && !opts?.seriesIndex) return 0;
     return opts.w.config.series[opts.seriesIndex];
 };

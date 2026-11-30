@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import Plot from 'react-plotly.js';
+import { Skeleton } from '@mui/material';
+import { lazy, Suspense, useEffect, useState } from 'react';
+
+const Plot = lazy(() => import('./PlotlyChart'));
 
 function BrainlifePlotly({
     plotlyData = [],
@@ -14,7 +16,6 @@ function BrainlifePlotly({
         data: Partial<Plotly.Data>[];
         layout: Partial<Plotly.Layout>;
     }>({ data: [], layout: {} });
-    const plotlyRef = useRef<Plot>(null);
 
     useEffect(() => {
         setChartState({
@@ -34,14 +35,15 @@ function BrainlifePlotly({
 
     return (
         <div style={{ width: '100%', maxWidth: '100%', ...(fillHeight ? { height: '100%' } : {}) }}>
-            <Plot
-                ref={plotlyRef}
-                data={chartState?.data}
-                layout={chartState?.layout}
-                config={{ autosizable: true }}
-                useResizeHandler={true}
-                style={{ width: '100%', height: '100%' }}
-            />
+            <Suspense fallback={<Skeleton variant="rounded" height={fillHeight ? '100%' : 200} />}>
+                <Plot
+                    data={chartState?.data}
+                    layout={chartState?.layout}
+                    config={{ autosizable: true }}
+                    useResizeHandler={true}
+                    style={{ width: '100%', height: '100%' }}
+                />
+            </Suspense>
         </div>
     );
 }

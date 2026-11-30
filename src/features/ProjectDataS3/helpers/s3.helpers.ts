@@ -1,3 +1,13 @@
+// A file or folder in a project's S3 listing (shared by the S3 data page, its components and hooks).
+export interface S3Item {
+    name: string;
+    path: string;
+    type: 'file' | 'folder';
+    size?: number;
+    selected: boolean;
+    modified?: string;
+}
+
 // Supported file extensions for different purposes
 export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff', 'tif'];
 export const NIFTI_EXTENSIONS = ['nii', 'nii.gz', 'mgz', 'mgh'];

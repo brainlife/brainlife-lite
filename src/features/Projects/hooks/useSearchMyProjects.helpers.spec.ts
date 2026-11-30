@@ -95,7 +95,7 @@ describe('getProjectAppIds', () => {
                     { app: 'app-1' },
                     { app: '' },
                     {},
-                    { app: { _id: '' } },
+                    { app: buildApp({ _id: '' }) },
                 ],
             },
         };
@@ -529,7 +529,9 @@ describe('filterMyProjects', () => {
         ];
 
         expect(
-            filterMyProjects(sized, withFilters({ sortBy: 'size', sortDirection: 'desc' })).map((project) => project._id)
+            filterMyProjects(sized, withFilters({ sortBy: 'size', sortDirection: 'desc' })).map(
+                (project) => project._id
+            )
         ).toEqual(['large', 'mid', 'small']);
         expect(
             filterMyProjects(sized, withFilters({ sortBy: 'size', sortDirection: 'asc' })).map((project) => project._id)

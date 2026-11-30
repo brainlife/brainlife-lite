@@ -215,7 +215,7 @@ function TextPreviewDialog({
             return;
         }
         const matches = editor.getModel()?.findMatches(searchQuery, false, false, false, null, false) ?? [];
-        const newDecorations = matches.map((match: { range: unknown }, idx: number) => ({
+        const newDecorations = matches.map((match, idx) => ({
             range: match.range,
             options: {
                 inlineClassName: idx === activeMatchIndex ? 'search-match-active' : 'search-match',

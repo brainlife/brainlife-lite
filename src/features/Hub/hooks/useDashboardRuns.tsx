@@ -1,7 +1,17 @@
 import { AMARETTI_UNBOUNDED_LIMIT, taskQueries } from '@/hooks/taskQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
-import { FailureGroup, MonthlyRuns, WindowSummary, monthlyRuns, recentFailures, windowSummary } from '../Hub.helpers';
+import {
+    FailureGroup,
+    LatestRun,
+    MonthlyRuns,
+    WindowSummary,
+    monthlyRuns,
+    monthlyRunsWithSaved,
+    recentFailures,
+    latestRuns,
+    windowSummary,
+} from '../Hub.helpers';
 import useDashboardProjects from './useDashboardProjects';
 
 const MS_PER_DAY = 86_400_000;
@@ -10,6 +20,7 @@ interface CachedRuns {
     months: MonthlyRuns[];
     last30: WindowSummary;
     failures: FailureGroup[];
+    latest?: LatestRun[]; // missing from caches written before it was added
 }
 
 // Per-user summaries (not raw tasks, which can be several MB) so a revisit renders at once while the query refreshes.
@@ -32,7 +43,8 @@ function writeCache(key: string, value: CachedRuns) {
 
 /**
  * The user's runs across their projects. `recent` loads 60 days (last 30 vs the 30 before, and last week's
- * failures) and is quick; `year` loads 12 months for the monthly chart only.
+ * failures) and is quick. `year` adds the monthly chart: amaretti's weekly counts (GET /task/monthly) plus the
+ * 60 days of runs for what ended since, or 12 months of runs where the weekly counts aren't available.
  */
 function useDashboardRuns(span: 'recent' | 'year') {
     const { sub, projects, isLoading: projectsLoading } = useDashboardProjects();
@@ -45,31 +57,60 @@ function useDashboardRuns(span: 'recent' | 'year') {
         () => projects.map((project) => project.group_id).filter((id): id is number => typeof id === 'number'),
         [projects]
     );
-    const since = useMemo(
+    // whole UTC days, so every card on the page shares one 60-day query
+    const recentSince = useMemo(
         () =>
-            span === 'year'
-                ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1)).toISOString()
-                : new Date(now.valueOf() - 60 * MS_PER_DAY).toISOString(),
-        [now, span]
+            new Date(
+                Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - 60 * MS_PER_DAY
+            ).toISOString(),
+        [now]
     );
-    const { data: tasks = [], isLoading, isError } = useQuery(taskQueries.history(groupIds, since));
+    const monthly = useQuery({ ...taskQueries.monthly(groupIds), enabled: span === 'year' && groupIds.length > 0 });
+    // weekly counts older than the 60 days would leave a gap, so they only count when computed since then
+    const saved =
+        span === 'year' && monthly.data?.computed_date && monthly.data.computed_date >= recentSince
+            ? monthly.data
+            : undefined;
+    const since =
+        span === 'year' && !saved
+            ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1)).toISOString()
+            : recentSince;
+    const {
+        data: tasks = [],
+        isLoading: tasksLoading,
+        isError,
+    } = useQuery({
+        ...taskQueries.history(groupIds, since),
+        enabled: groupIds.length > 0 && (span === 'recent' || !monthly.isLoading),
+    });
+    const isLoading = tasksLoading || (span === 'year' && monthly.isLoading);
 
-    const months = useMemo(() => (span === 'year' ? monthlyRuns(tasks, now) : []), [tasks, now, span]);
+    const months = useMemo(() => {
+        if (span !== 'year') return [];
+        return saved?.computed_date
+            ? monthlyRunsWithSaved(saved.rows, saved.computed_date, tasks, now)
+            : monthlyRuns(tasks, now);
+    }, [tasks, now, span, saved]);
     const last30 = useMemo(() => windowSummary(tasks, now, 30), [tasks, now]);
     const failures = useMemo(() => recentFailures(tasks, now, 7), [tasks, now]);
+    const latest = useMemo(() => latestRuns(tasks), [tasks]);
 
-    const fresh = !isLoading && !isError && groupIds.length > 0;
+    // with no projects there is nothing to fetch: the empty summary is the fresh one, not an older cached one
+    const fresh = !projectsLoading && !isLoading && !isError;
     useEffect(() => {
-        if (fresh && sub) writeCache(cacheKey, { months, last30, failures });
-    }, [fresh, sub, cacheKey, months, last30, failures]);
+        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest });
+    }, [fresh, sub, cacheKey, months, last30, failures, latest]);
 
     const useCached = !fresh && !!cached;
     return {
         months: useCached ? cached.months : months,
         last30: useCached ? cached.last30 : last30,
         failures: useCached ? cached.failures : failures,
+        latest: useCached ? cached.latest ?? [] : latest,
         isLoading: useCached ? false : projectsLoading || isLoading,
         isRefreshing: useCached && isLoading,
+        // the summary reflects the latest data: not a cached one still being refreshed (a download waits for this)
+        isReady: !projectsLoading && !isLoading,
         isError,
         // amaretti stops at the limit, so the oldest part of the window may be undercounted for very busy users
         isCapped: tasks.length >= AMARETTI_UNBOUNDED_LIMIT,

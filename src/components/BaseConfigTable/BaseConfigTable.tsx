@@ -3,11 +3,11 @@ import './BaseConfigTable.styles.css';
 
 export interface IConfigRow {
     key: string;
-    value: string | null | undefined | boolean | number | unknown;
+    value: unknown;
     default: string | null | undefined | boolean | number;
 }
 
-const parseValue = (value: string | null | undefined | boolean | number) => {
+const parseValue = (value: unknown) => {
     if (value === '') {
         return 'empty';
     } else if (value === undefined) {
@@ -15,7 +15,7 @@ const parseValue = (value: string | null | undefined | boolean | number) => {
     } else if (value === null) {
         return 'null';
     } else {
-        return value.toString();
+        return String(value);
     }
 };
 
