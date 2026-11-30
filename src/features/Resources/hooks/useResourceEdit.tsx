@@ -1,13 +1,29 @@
 import useUpdateResource from '@/hooks/useUpdateResource';
 import { IResource } from '@/models/Resource.model';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getMissingConfigError, parseResourceEnv } from './useResourceEdit.helpers';
 
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
 
+type AwsCredentialsEntry = { isReplacing: boolean; accessKeyId: string; secretAccessKey: string };
+
+const EMPTY_AWS_CREDENTIALS: AwsCredentialsEntry = { isReplacing: false, accessKeyId: '', secretAccessKey: '' };
+
+const formatEnvs = (envs: IResource['envs']) => (envs && Object.keys(envs).length ? JSON.stringify(envs, null, 4) : '');
+
 export type ResourceEditApi = {
     draft: IResource;
+    saveCount: number;
+    envsText: string;
+    envsError: string | undefined;
+    awsCredentials: AwsCredentialsEntry;
+    updateEnvsText: (text: string) => void;
+    updateAwsConfig: (updates: Partial<NonNullable<IResource['aws_config']>>) => void;
+    startReplacingAwsCredentials: () => void;
+    cancelReplacingAwsCredentials: () => void;
+    updateAwsCredentials: (updates: Partial<Pick<AwsCredentialsEntry, 'accessKeyId' | 'secretAccessKey'>>) => void;
     updateField: <K extends keyof IResource>(field: K, value: IResource[K]) => void;
     updateConfig: (updates: Partial<NonNullable<IResource['config']>>) => void;
     addService: (service?: Partial<ResourceService>) => void;
@@ -25,10 +41,16 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
     const { mutate: updateResource, isPending: isSubmitting } = useUpdateResource();
     const [draft, setDraft] = useState<IResource | null>(null);
     const [isDirty, setIsDirty] = useState(false);
+    const [envsText, setEnvsText] = useState('');
+    const [awsCredentials, setAwsCredentials] = useState(EMPTY_AWS_CREDENTIALS);
+    const [saveCount, setSaveCount] = useState(0);
+    const envsError = useMemo(() => parseResourceEnv(envsText).error, [envsText]);
 
     useEffect(() => {
         if (resource) {
             setDraft(resource);
+            setEnvsText(formatEnvs(resource.envs));
+            setAwsCredentials(EMPTY_AWS_CREDENTIALS);
             setIsDirty(false);
         }
     }, [resource?._id, resource?.__v]); // prevent draft from being updated on refetch, only on update
@@ -42,6 +64,33 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
         setIsDirty(true);
         setDraft((current) => (current ? { ...current, config: { ...current.config, ...updates } } : current));
     }, []);
+
+    const updateAwsConfig = useCallback((updates: Partial<NonNullable<IResource['aws_config']>>) => {
+        setIsDirty(true);
+        setDraft((current) => (current ? { ...current, aws_config: { ...current.aws_config, ...updates } } : current));
+    }, []);
+
+    const updateEnvsText = useCallback((text: string) => {
+        setIsDirty(true);
+        setEnvsText(text);
+    }, []);
+
+    const startReplacingAwsCredentials = useCallback(() => {
+        setIsDirty(true);
+        setAwsCredentials({ ...EMPTY_AWS_CREDENTIALS, isReplacing: true });
+    }, []);
+
+    const cancelReplacingAwsCredentials = useCallback(() => {
+        setAwsCredentials(EMPTY_AWS_CREDENTIALS);
+    }, []);
+
+    const updateAwsCredentials = useCallback(
+        (updates: Partial<Pick<AwsCredentialsEntry, 'accessKeyId' | 'secretAccessKey'>>) => {
+            setIsDirty(true);
+            setAwsCredentials((current) => ({ ...current, ...updates }));
+        },
+        []
+    );
 
     const addService = useCallback((service: Partial<ResourceService> = {}) => {
         setIsDirty(true);
@@ -93,11 +142,50 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
             return;
         }
 
+        const missingConfigError = getMissingConfigError(draft);
+        if (missingConfigError) {
+            enqueueSnackbar({ variant: 'error', message: missingConfigError });
+            return;
+        }
+
+        const { envs, error: parseEnvError } = parseResourceEnv(envsText);
+        if (parseEnvError) {
+            enqueueSnackbar({ variant: 'error', message: parseEnvError });
+            return;
+        }
+
+        const accessKeyId = awsCredentials.accessKeyId.trim();
+        const secretAccessKey = awsCredentials.secretAccessKey.trim();
+        const isEnteringAwsCredentials =
+            draft.resource_type === 'aws_batch' && (awsCredentials.isReplacing || accessKeyId || secretAccessKey);
+        if (isEnteringAwsCredentials && !(accessKeyId && secretAccessKey)) {
+            enqueueSnackbar({
+                variant: 'error',
+                message: 'Please enter both the AWS access key ID and secret access key',
+            });
+            return;
+        }
+
         updateResource(
-            { ...draft, name: draft.name.trim() },
+            {
+                ...draft,
+                name: draft.name.trim(),
+                envs,
+                ...(isEnteringAwsCredentials && {
+                    aws_config: { ...draft.aws_config, enc_credentials: { accessKeyId, secretAccessKey } },
+                }),
+            },
             {
                 onSuccess: () => {
                     enqueueSnackbar({ variant: 'success', message: 'Resource updated successfully' });
+                    // The saved response never contains secrets, so stop holding the ones just entered.
+                    setDraft((current) =>
+                        current && typeof current.config?.enc_ssh_private === 'string'
+                            ? { ...current, config: { ...current.config, enc_ssh_private: true } }
+                            : current
+                    );
+                    setAwsCredentials(EMPTY_AWS_CREDENTIALS);
+                    setSaveCount((count) => count + 1);
                     setIsDirty(false);
                 },
                 onError: () => {
@@ -105,12 +193,21 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
                 },
             }
         );
-    }, [draft, enqueueSnackbar, updateResource]);
+    }, [awsCredentials, draft, enqueueSnackbar, envsText, updateResource]);
 
     if (!draft) return null;
 
     return {
         draft,
+        saveCount,
+        envsText,
+        envsError,
+        awsCredentials,
+        updateEnvsText,
+        updateAwsConfig,
+        startReplacingAwsCredentials,
+        cancelReplacingAwsCredentials,
+        updateAwsCredentials,
         updateField,
         updateConfig,
         addService,

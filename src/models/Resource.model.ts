@@ -10,6 +10,10 @@ export interface IResourceAwsConfig {
     default_timeout?: number;
     log_group?: string;
     s3_bucket?: string;
+    job_role_arn?: string;
+    execution_role_arn?: string;
+    // The API returns `true` when credentials are saved and never returns the values.
+    enc_credentials?: true | { accessKeyId: string; secretAccessKey: string };
 }
 
 export interface IResource {
@@ -24,7 +28,8 @@ export interface IResource {
         desc?: string;
         hostname?: string;
         io_hostname?: string;
-        enc_ssh_private?: boolean;
+        // The API returns `true` when a private key is saved; a string is a new key to store.
+        enc_ssh_private?: boolean | string;
         enc_keytab?: string;
         auth_method?: string;
         keytab?: string;

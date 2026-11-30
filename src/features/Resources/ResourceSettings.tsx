@@ -9,7 +9,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import ResourcePageSkeleton from './components/ResourcePageSkeleton';
 import ResourceSettingsApps from './components/ResourceSettingsApps';
+import ResourceSettingsAws from './components/ResourceSettingsAws';
 import ResourceSettingsDetails from './components/ResourceSettingsDetails';
+import ResourceSettingsEnv from './components/ResourceSettingsEnv';
+import ResourceSettingsSsh from './components/ResourceSettingsSsh';
 import useResourceEdit from './hooks/useResourceEdit';
 
 type ResourceSettingsSection = 'details' | 'apps';
@@ -96,7 +99,30 @@ function ResourceSettings() {
                         draft={editForm.draft}
                         onUpdateField={editForm.updateField}
                         onUpdateConfig={editForm.updateConfig}
-                    />
+                    >
+                        {editForm.draft.resource_type === 'aws_batch' ? (
+                            <ResourceSettingsAws
+                                draft={editForm.draft}
+                                awsCredentials={editForm.awsCredentials}
+                                onUpdateAwsConfig={editForm.updateAwsConfig}
+                                onAwsCredentialsReplaceStart={editForm.startReplacingAwsCredentials}
+                                onAwsCredentialsReplaceCancel={editForm.cancelReplacingAwsCredentials}
+                                onAwsCredentialsChange={editForm.updateAwsCredentials}
+                            />
+                        ) : (
+                            <ResourceSettingsSsh
+                                key={editForm.saveCount}
+                                draft={editForm.draft}
+                                onUpdateField={editForm.updateField}
+                                onUpdateConfig={editForm.updateConfig}
+                            />
+                        )}
+                        <ResourceSettingsEnv
+                            envsText={editForm.envsText}
+                            envsError={editForm.envsError}
+                            onEnvsTextChange={editForm.updateEnvsText}
+                        />
+                    </ResourceSettingsDetails>
                 )}
                 {activeSection === 'apps' && (
                     <ResourceSettingsApps

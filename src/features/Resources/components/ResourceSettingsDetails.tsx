@@ -22,7 +22,7 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useId, useMemo, useState } from 'react';
+import { ReactNode, useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
 
@@ -32,10 +32,13 @@ function ResourceSettingsDetails({
     draft,
     onUpdateField,
     onUpdateConfig,
+    children,
 }: {
     draft: IResource;
     onUpdateField: <K extends keyof IResource>(field: K, value: IResource[K]) => void;
     onUpdateConfig: (updates: Partial<NonNullable<IResource['config']>>) => void;
+    // Type-specific sections, shown between Access and Delete.
+    children?: ReactNode;
 }) {
     const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false);
     const navigate = useNavigate();
@@ -216,6 +219,8 @@ function ResourceSettingsDetails({
                     </Stack>
                 </PageSection>
             </EditFormSection>
+
+            {children}
 
             {draft._id && (
                 <EditFormSection

@@ -36,3 +36,41 @@ it('loads a valid resource and run with cancellation support', async () => {
         expect.objectContaining({ signal: expect.any(AbortSignal) })
     );
 });
+
+describe('jobDefinitions', () => {
+    it('loads the active job definitions for a saved resource when fetched', async () => {
+        const definitions = [{ jobDefinitionName: 'brainlife-basic', jobDefinitionArn: 'arn:1', revision: 3 }];
+        mocks.get.mockResolvedValue({ data: { definitions } });
+        const client = new QueryClient();
+
+        const result = await client.fetchQuery(awsBatchQueries.jobDefinitions('6af34e0fd3dfad1b73a18656'));
+
+        expect(result).toEqual(definitions);
+        expect(mocks.get).toHaveBeenCalledWith(
+            expect.stringContaining('resource/6af34e0fd3dfad1b73a18656/batch/job-definitions'),
+            expect.objectContaining({ signal: expect.any(AbortSignal) })
+        );
+    });
+
+    it('returns an empty list when the API sends no definitions', async () => {
+        mocks.get.mockResolvedValue({ data: {} });
+        const client = new QueryClient();
+
+        await expect(client.fetchQuery(awsBatchQueries.jobDefinitions('6af34e0fd3dfad1b73a18656'))).resolves.toEqual(
+            []
+        );
+    });
+
+    it('does not load on its own, so the Browse button decides when to fetch', () => {
+        expect(awsBatchQueries.jobDefinitions('6af34e0fd3dfad1b73a18656').enabled).toBe(false);
+    });
+
+    it.each([undefined, '', 'invalid-id'])('never requests an invalid resource id: %s', async (resourceId) => {
+        const client = new QueryClient();
+
+        await expect(client.fetchQuery(awsBatchQueries.jobDefinitions(resourceId))).rejects.toThrow(
+            'Save the resource before browsing AWS job definitions.'
+        );
+        expect(mocks.get).not.toHaveBeenCalled();
+    });
+});

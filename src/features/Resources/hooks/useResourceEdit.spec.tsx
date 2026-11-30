@@ -28,6 +28,9 @@ function buildResource(overrides: Partial<IResource> = {}): IResource {
         admins: ['admin-1'],
         config: {
             desc: 'A test resource',
+            username: 'brainlife',
+            hostname: 'login.example.org',
+            workdir: '/scratch/brainlife',
             services: [{ name: 'org/app-a', score: 10 }],
         },
         ...overrides,
