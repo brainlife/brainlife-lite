@@ -42,6 +42,7 @@ import {
     processEditorAddAppSteps,
 } from './ProcessEditorAddAppModal.types';
 import { buildCreateAppTask } from './ProcessEditorAddAppModal.helpers.build';
+import { getApiErrorMessage } from './ProcessEditorAddAppModal.helpers.error';
 import { validateConfigureSettings, validateSelectInputs } from './ProcessEditorAddAppModal.helpers.validate';
 import { appConfigsAsList, getCompatibleDataNodesForAppInput } from './ProcessEditorAddAppModal.utils';
 
@@ -156,9 +157,9 @@ function ProcessEditorAddAppModal({
                         goToProcessEditor(instance._id as string, { id: getAppNodeId(res.task._id) });
                     }
                 },
-                onError: () => {
+                onError: (error) => {
                     enqueueSnackbar({
-                        message: 'There was an error adding the app to the process',
+                        message: getApiErrorMessage(error, 'There was an error adding the app to the process'),
                         variant: 'error',
                     });
                 },

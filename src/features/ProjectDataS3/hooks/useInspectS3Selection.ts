@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { IDataType } from '@/models/App.model';
 import { useMutation } from '@tanstack/react-query';
-import { S3Item } from '../ProjectDataS3';
+import type { S3Item } from '../helpers/s3.helpers';
 
 export interface S3InspectionSuggestion {
     datatype: IDataType;
