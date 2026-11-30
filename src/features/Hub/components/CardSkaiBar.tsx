@@ -100,7 +100,7 @@ function CardSkaiBar({ panelOpen, onOpenPanel }: { panelOpen: boolean; onOpenPan
                                 {formatWhen(latest.updatedAt ?? latest.createdAt)}
                             </Link>
                         )}
-                        <Link component={RouterLink} to="/skai" variant="body2" underline="hover">
+                        <Link component={RouterLink} to="/skai?history" variant="body2" underline="hover">
                             History
                         </Link>
                     </Stack>

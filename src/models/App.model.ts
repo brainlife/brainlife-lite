@@ -46,6 +46,7 @@ export interface IDataType {
           }
     )[];
     readme?: string;
+    version?: string;
     _datatype_tags?: string[];
     meta?: {
         id: string;
