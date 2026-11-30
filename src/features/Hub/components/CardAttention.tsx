@@ -1,78 +1,11 @@
 import PageSection from '@/components/Layout/PageSection';
-import { appQueries } from '@/hooks/appQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { userQueries } from '@/hooks/userQueries';
 import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { downResources, projectsWithUnacceptedAgreements, summarizeComputeByResource, timeAgo } from '../Hub.helpers';
-import { useDashboardSheet } from '../hooks/useDashboardExport';
-import useDashboardProjects from '../hooks/useDashboardProjects';
-import useDashboardRuns from '../hooks/useDashboardRuns';
-
-type Severity = 'error' | 'warning' | 'info';
-interface AttentionItem {
-    key: string;
-    severity: Severity;
-    title: string;
-    detail: string;
-    action: string;
-    to: string;
-}
+import useDashboardAttention from '../hooks/useDashboardAttention';
 
 /** What the user can act on now: failed runs, data agreements to accept, resources that are down. */
 function CardAttention() {
-    const { sub, buckets, projects, isLoading: projectsLoading } = useDashboardProjects();
-    const { failures, isLoading: runsLoading } = useDashboardRuns('recent');
-    const { data: user } = useQuery(userQueries.detail(sub));
-    const { data: resourceData } = useQuery(resourceQueries.list());
-    const services = useMemo(() => [...new Set(failures.map((failure) => failure.service))], [failures]);
-    const { data: apps = [] } = useQuery(appQueries.byGithubServices.services(services));
-
-    const items = useMemo<AttentionItem[]>(() => {
-        const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));
-        const appName = (service: string) =>
-            apps.find((app) => app.github === service)?.name ?? service.split('/').pop();
-        const failed = failures.map((failure) => {
-            const project = failure.groupId === undefined ? undefined : projectByGroup.get(failure.groupId);
-            return {
-                key: `fail-${failure.service}-${failure.groupId}`,
-                severity: 'error' as const,
-                title: `${appName(failure.service)} failed ${failure.count} time${failure.count === 1 ? '' : 's'}`,
-                detail: `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed)}`,
-                action: 'Open',
-                to: project ? `/projects/${project._id}/processing/processes` : '/projects?scope=mine',
-            };
-        });
-        const memberProjects = [...(buckets?.memberOf ?? []), ...(buckets?.guestOf ?? [])];
-        const agreements = projectsWithUnacceptedAgreements(
-            memberProjects,
-            user?.profile?.private?.agreements ?? {}
-        ).map((project) => ({
-            key: `agreement-${project._id}`,
-            severity: 'warning' as const,
-            title: 'Data agreement not accepted',
-            detail: `${project.name} · required to access its data`,
-            action: 'Review',
-            to: `/projects/${project._id}`,
-        }));
-        const usedIds = new Set(summarizeComputeByResource(projects).map((total) => total.resourceId));
-        const down = downResources(resourceData?.resources ?? [], usedIds).map((resource) => ({
-            key: `resource-${resource._id}`,
-            severity: 'error' as const,
-            title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
-            detail: resource.lastok_date ? `Last OK ${timeAgo(resource.lastok_date)}` : 'Used by your projects',
-            action: 'Details',
-            to: `/resources/${resource._id}`,
-        }));
-        return [...failed, ...agreements, ...down];
-    }, [apps, buckets, failures, projects, resourceData, user]);
-
-    const isLoading = projectsLoading || runsLoading;
-    useDashboardSheet('Needs attention', ['severity', 'item', 'detail', 'link'], () =>
-        items.map((item) => [item.severity, item.title, item.detail, item.to])
-    );
+    const { items, isLoading } = useDashboardAttention();
 
     return (
         <PageSection title="Needs your attention">

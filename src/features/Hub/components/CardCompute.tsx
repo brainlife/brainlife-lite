@@ -1,43 +1,16 @@
 import PageSection from '@/components/Layout/PageSection';
-import { resourceQueries } from '@/hooks/resourceQueries';
 import { statusColors } from '@/themeMui';
 import { Box, Link, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
-import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { summarizeComputeByResource } from '../Hub.helpers';
-import { useDashboardSheet } from '../hooks/useDashboardExport';
-import useDashboardProjects from '../hooks/useDashboardProjects';
+import useDashboardResources from '../hooks/useDashboardResources';
 import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
 /** Hours per resource across the user's projects, with each resource's health and recent job trend. */
 function CardCompute() {
-    const { projects, isLoading } = useDashboardProjects();
-    const { data: resourceData } = useQuery(resourceQueries.list());
-    const totals = useMemo(() => summarizeComputeByResource(projects), [projects]);
-    const resourcesById = useMemo(
-        () => new Map((resourceData?.resources ?? []).map((resource) => [resource._id, resource])),
-        [resourceData]
-    );
-    useDashboardSheet(
-        'Compute by resource',
-        ['resource', 'resource_id', 'hours_all_time', 'runs', 'status', 'last_ok'],
-        () =>
-            totals.map((t) => {
-                const resource = resourcesById.get(t.resourceId);
-                return [
-                    t.name,
-                    t.resourceId,
-                    Math.round(t.hours * 10) / 10,
-                    t.runs,
-                    resource?.status ?? '',
-                    resource?.lastok_date ?? '',
-                ];
-            })
-    );
+    const { totals, resourcesById, isLoading } = useDashboardResources();
 
     return (
         <PageSection

@@ -95,7 +95,8 @@ function useDashboardRuns(span: 'recent' | 'year') {
     const failures = useMemo(() => recentFailures(tasks, now, 7), [tasks, now]);
     const latest = useMemo(() => latestRuns(tasks), [tasks]);
 
-    const fresh = !isLoading && !isError && groupIds.length > 0;
+    // with no projects there is nothing to fetch: the empty summary is the fresh one, not an older cached one
+    const fresh = !projectsLoading && !isLoading && !isError;
     useEffect(() => {
         if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest });
     }, [fresh, sub, cacheKey, months, last30, failures, latest]);
@@ -108,6 +109,8 @@ function useDashboardRuns(span: 'recent' | 'year') {
         latest: useCached ? cached.latest ?? [] : latest,
         isLoading: useCached ? false : projectsLoading || isLoading,
         isRefreshing: useCached && isLoading,
+        // the summary reflects the latest data: not a cached one still being refreshed (a download waits for this)
+        isReady: !projectsLoading && !isLoading,
         isError,
         // amaretti stops at the limit, so the oldest part of the window may be undercounted for very busy users
         isCapped: tasks.length >= AMARETTI_UNBOUNDED_LIMIT,

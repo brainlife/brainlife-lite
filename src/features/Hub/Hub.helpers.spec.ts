@@ -2,6 +2,8 @@ import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { describe, expect, it } from 'vitest';
 import {
+    attentionItems,
+    describeLatestRuns,
     downResources,
     flattenUserProjects,
     latestRuns,
@@ -210,5 +212,89 @@ describe('ownedResources', () => {
         ];
         expect(ownedResources(resources, '1').map((r) => r._id)).toEqual(['admin-busy', 'mine-quiet']);
         expect(ownedResources(resources, undefined)).toEqual([]);
+    });
+});
+
+describe('attentionItems', () => {
+    const now = new Date('2026-11-30T12:00:00Z');
+    const withAgreement = project({ _id: 'shared', name: 'Shared', agreements: [{ _id: 'agr1' }] } as never);
+    const used = project({
+        _id: 'used',
+        name: 'Used',
+        group_id: 7,
+        stats: {
+            datasets: {},
+            apps: [],
+            resources: [{ resource_id: 'r1', name: 'Cluster', total_walltime: 1, count: 1 }],
+        },
+    } as never);
+
+    it('lists failed runs, then agreements to accept, then resources that are down', () => {
+        const items = attentionItems({
+            projects: [used],
+            memberProjects: [withAgreement],
+            failures: [{ service: 'org/app', groupId: 7, count: 2, lastFailed: '2026-11-30T09:00:00Z' }],
+            apps: [{ github: 'org/app', name: 'My App' }],
+            userAgreements: {},
+            resources: [{ _id: 'r1', name: 'Cluster', status: 'failed', lastok_date: '2026-11-28T12:00:00Z' }],
+            now,
+        });
+        expect(items.map((item) => [item.severity, item.title, item.detail, item.to])).toEqual([
+            ['error', 'My App failed 2 times', 'Used · 3 h ago', '/projects/used/processing/processes'],
+            ['warning', 'Data agreement not accepted', 'Shared · required to access its data', '/projects/shared'],
+            ['error', 'Resource Cluster is failed', 'Last OK 2 days ago', '/resources/r1'],
+        ]);
+    });
+
+    it('names an unknown app by its repository and is empty when nothing needs attention', () => {
+        const [failure] = attentionItems({
+            projects: [],
+            memberProjects: [],
+            failures: [{ service: 'org/unknown', groupId: undefined, count: 1, lastFailed: '2026-11-30T11:50:00Z' }],
+            apps: [],
+            userAgreements: {},
+            resources: [],
+            now,
+        });
+        expect(failure).toMatchObject({
+            title: 'unknown failed 1 time',
+            detail: 'Project · just now',
+            to: '/projects?scope=mine',
+        });
+        expect(
+            attentionItems({
+                projects: [],
+                memberProjects: [],
+                failures: [],
+                apps: [],
+                userAgreements: {},
+                resources: [],
+                now,
+            })
+        ).toEqual([]);
+    });
+});
+
+describe('describeLatestRuns', () => {
+    it('names the app (or its repository), the project and the resource', () => {
+        const run = {
+            id: 't',
+            service: 'org/tool',
+            groupId: 7,
+            resourceId: 'r1',
+            status: 'finished' as const,
+            ended: 'x',
+        };
+        const projects = [project({ _id: 'p', name: 'HCP', group_id: 7 } as never)];
+        const [named] = describeLatestRuns(
+            [run],
+            projects,
+            [{ github: 'org/tool', name: 'Tool' }],
+            [{ _id: 'r1', name: 'Cluster' }]
+        );
+        expect(named).toMatchObject({ appName: 'Tool', resourceName: 'Cluster' });
+        expect(named.project?.name).toBe('HCP');
+        const [bare] = describeLatestRuns([{ ...run, groupId: undefined, resourceId: undefined }], projects, [], []);
+        expect(bare).toMatchObject({ appName: 'tool', project: undefined, resourceName: '' });
     });
 });
