@@ -70,6 +70,25 @@ export const datatypeQueries = {
             },
             enabled: !!datatypeId,
         }),
+    byIds: (ids: string[]) =>
+        queryOptions({
+            queryKey: [...datatypeQueries.all(), 'byIds', ...ids],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ count: number; datatypes: IDataType[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`,
+                    {
+                        params: {
+                            find: JSON.stringify({ _id: { $in: ids } }),
+                            select: datatypeListSelect,
+                            sort: 'name',
+                            limit: ids.length,
+                        },
+                    }
+                );
+                return res.data.datatypes;
+            },
+            enabled: ids.length > 0,
+        }),
     visualizers: () =>
         queryOptions({
             queryKey: [...datatypeQueries.all(), 'visualizers'],

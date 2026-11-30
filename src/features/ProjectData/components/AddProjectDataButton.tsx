@@ -2,6 +2,7 @@ import { Button, ListItemText, Menu, MenuItem } from '@mui/material';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
+import UploadDataModal from './UploadDataModal';
 
 const menuItems = [
     {
@@ -16,8 +17,8 @@ const menuItems = [
     },
     {
         label: 'Upload Data From local Files',
-        secondary: 'Currently unavailable',
-        disabled: true,
+        secondary: 'Pick a datatype and upload its files',
+        action: 'upload',
     },
     {
         label: 'Upload Data from ezBIDS',
@@ -28,6 +29,7 @@ const menuItems = [
 
 function AddProjectDataButton() {
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const [uploadOpen, setUploadOpen] = useState(false);
     const open = Boolean(anchorEl);
 
     const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
@@ -83,7 +85,14 @@ function AddProjectDataButton() {
                         key={item.label}
                         {...('to' in item
                             ? { component: Link, to: item.to, onClick: handleClose }
-                            : { disabled: true })}
+                            : 'action' in item
+                              ? {
+                                    onClick: () => {
+                                        handleClose();
+                                        setUploadOpen(true);
+                                    },
+                                }
+                              : { disabled: true })}
                     >
                         <ListItemText
                             primary={item.label}
@@ -96,6 +105,7 @@ function AddProjectDataButton() {
                     </MenuItem>
                 ))}
             </Menu>
+            <UploadDataModal open={uploadOpen} onClose={() => setUploadOpen(false)} />
         </>
     );
 }
