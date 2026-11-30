@@ -4,7 +4,6 @@
 // import { useQuery } from '@tanstack/react-query';
 // import { useSnackbar } from 'notistack';
 import { IDataset } from '@/models/Dataset.model';
-import DownloadDatasetsModal from '@/components/DatasetDownload/DownloadDatasetsModal';
 import useDownloadAccess from '@/hooks/useDownloadAccess';
 import { Button, ButtonOwnProps, Divider, ListSubheader, Menu, MenuItem, Tooltip } from '@mui/material';
 import { DownloadIcon } from 'lucide-react';
@@ -19,17 +18,18 @@ const DownloadDatasetButton = forwardRef(function DownloadOutputButton(
         menuAnchorEl,
         onMenuClose,
         hideTrigger = false,
+        onDownloadDataset,
         ...buttonProps
     }: {
         dataset?: IDataset;
         menuAnchorEl?: HTMLElement | null;
         onMenuClose?: () => void;
+        onDownloadDataset?: () => void;
         hideTrigger?: boolean;
     } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const [downloadIsOpen, setDownloadIsOpen] = useState(false);
     const { projectId } = useParams<{ projectId: string | undefined }>();
     const { canDownload, disabledReason } = useDownloadAccess(projectId);
 
@@ -62,7 +62,7 @@ const DownloadDatasetButton = forwardRef(function DownloadOutputButton(
                             sx={{ fontSize: '14px' }}
                             disabled={!canDownload || !dataset?._id}
                             onClick={() => {
-                                setDownloadIsOpen(true);
+                                onDownloadDataset?.();
                                 handleClose();
                             }}
                         >
@@ -86,9 +86,6 @@ const DownloadDatasetButton = forwardRef(function DownloadOutputButton(
                     App Code
                 </MenuItem>
             </Menu>
-            {downloadIsOpen && dataset?._id && (
-                <DownloadDatasetsModal datasetIds={[dataset._id]} onClose={() => setDownloadIsOpen(false)} />
-            )}
             {!hideTrigger && (
                 <Button {...buttonProps} onClick={(event) => setAnchorEl(event.currentTarget)} ref={ref}>
                     {children}
