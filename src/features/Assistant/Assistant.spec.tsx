@@ -44,7 +44,7 @@ beforeAll(() => {
     Element.prototype.scrollIntoView = vi.fn();
 });
 
-function setup(overrides: Partial<IAssistantContext> = {}, prompt?: Partial<SkaiLocationState>) {
+function setup(overrides: Partial<IAssistantContext> = {}, prompt?: Partial<SkaiLocationState>, search = '') {
     const sendMessage = vi.fn();
     const updateMessage = vi.fn();
     const client = new QueryClient();
@@ -53,7 +53,7 @@ function setup(overrides: Partial<IAssistantContext> = {}, prompt?: Partial<Skai
         <StrictMode>
             <QueryClientProvider client={client}>
                 <SnackbarProvider>
-                    <MemoryRouter initialEntries={[{ pathname: '/skai', state: prompt }]}>
+                    <MemoryRouter initialEntries={[{ pathname: '/skai', search, state: prompt }]}>
                         <ReadOnlyAssistantProvider overrides={{ ...overrides, messages, sendMessage, updateMessage }}>
                             <Assistant />
                         </ReadOnlyAssistantProvider>
@@ -400,6 +400,12 @@ describe('page states', () => {
         expect(screen.queryByText('Earlier chat')).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+
+        expect(screen.getByText('Earlier chat')).toBeInTheDocument();
+    });
+
+    it('opens the conversation list when linked with ?history', () => {
+        setup({ sessions: [{ id: 's1', name: 'Earlier chat', user: 'user-1' }] }, undefined, '?history');
 
         expect(screen.getByText('Earlier chat')).toBeInTheDocument();
     });
