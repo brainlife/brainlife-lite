@@ -116,6 +116,20 @@ describe('useAssistant session lifecycle', () => {
         expect(mockNavigate).toHaveBeenCalledWith('/skai/s1', { replace: true });
     });
 
+    it('leaves the URL alone when embedded in another page', async () => {
+        mockGet.mockImplementation(async (url: string) => {
+            if (url.endsWith('/ticket')) return { data: { ticket: 'ticket-1' } };
+            if (url.endsWith('/sessions/s1')) return { data: { session: session('s1') } };
+            return { data: { sessions: [] } };
+        });
+        const { result } = renderHook(() => useAssistant({ syncUrl: false }), { wrapper });
+
+        await act(() => result.current.loadSession('s1'));
+        await act(() => result.current.startNewChat());
+
+        expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
     it('restores panels when reopening a session, without re-running the tool calls', async () => {
         const { result } = await renderWithSession([
             agentMessage('r1', EMessageType.REASONING_STEP, {

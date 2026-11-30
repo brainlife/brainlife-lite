@@ -1,27 +1,31 @@
-import CsvDownloadButton from '@/components/CsvDownloadButton';
-import { publicationQueries } from '@/hooks/publicationQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { statusColors } from '@/themeMui';
-import { Box, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { Box, Button, Paper, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { useQuery } from '@tanstack/react-query';
+import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
-import { ReactNode, useMemo } from 'react';
-import { summarizeProjects } from '../Hub.helpers';
+import { PropsWithChildren, ReactNode, useMemo } from 'react';
+import { datatypeShares, summarizeProjects } from '../Hub.helpers';
+import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
 import useDashboardProjects from '../hooks/useDashboardProjects';
+import useDashboardPublications from '../hooks/useDashboardPublications';
 import useDashboardRuns from '../hooks/useDashboardRuns';
+import useDashboardWorkbook from '../hooks/useDashboardWorkbook';
 
 function StatTile({
     label,
     value,
     detail,
     trend,
+    breakdown,
     color,
 }: {
     label: string;
     value: ReactNode;
     detail: ReactNode;
     trend?: number[];
+    breakdown?: { label: string; share: number; color: string }[];
     color: string;
 }) {
     return (
@@ -41,6 +45,15 @@ function StatTile({
                 {trend && trend.length > 1 && (
                     <SparkLineChart data={trend} height={28} area curve="natural" color={color} />
                 )}
+                {breakdown && breakdown.length > 0 && (
+                    <Box sx={{ display: 'flex', gap: '2px', height: 8, mt: 1.25, borderRadius: 1, overflow: 'hidden' }}>
+                        {breakdown.map((part) => (
+                            <Tooltip key={part.label} title={`${part.label} · ${Math.round(part.share * 100)}%`}>
+                                <Box sx={{ flexGrow: part.share, minWidth: 3, bgcolor: part.color }} />
+                            </Tooltip>
+                        ))}
+                    </Box>
+                )}
             </Box>
         </Paper>
     );
@@ -56,30 +69,33 @@ function greeting(now: Date) {
     return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-/** Greeting plus four totals: data, runs and compute in the last 30 days, publications. */
-function CardStatTiles() {
+/** Greeting, then `children` (the SKAI bar), then four totals: data, runs and compute in the last 30 days, publications. */
+function CardStatTiles({ children }: PropsWithChildren) {
     const { sub, projects, isLoading } = useDashboardProjects();
-    const { last30, failures, isLoading: runsLoading } = useDashboardRuns('recent');
-    const { data: publicationData } = useQuery(publicationQueries.byUserId(sub));
+    const { last30, isLoading: runsLoading } = useDashboardRuns('recent');
+    const { publications, isLoading: publicationsLoading } = useDashboardPublications();
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
-    const publications = useMemo(
-        () => (publicationData?.pubs ?? []).filter((publication) => !publication.removed),
-        [publicationData]
-    );
     const monthAgo = Date.now() - 30 * 86_400_000;
     const newPublications = publications.filter((p) => new Date(p.create_date ?? 0).valueOf() >= monthAgo).length;
     const runs = last30.finished + last30.failed;
     const runsChange = change(runs, last30.previousRuns);
     const hoursChange = change(last30.computeHours, last30.previousComputeHours);
     const { data: user } = useQuery(userQueries.detail(sub));
+    const datatypes = useDashboardDatatypes();
+    // share of the size by datatype: the largest six, the rest as one part
+    const shares = useMemo(
+        () => datatypeShares(datatypes.totals, datatypes.nameOf),
+        [datatypes.totals, datatypes.nameOf]
+    );
     const firstName = user?.fullname?.split(' ')[0];
-    const failedProjects = new Set(failures.map((failure) => failure.groupId)).size;
+    const workbook = useDashboardWorkbook();
 
     const tiles = [
         {
             label: 'Data in your projects',
             value: prettyBytes(totals.size),
             detail: `${totals.datasets.toLocaleString()} datasets · ${totals.subjects.toLocaleString()} subjects`,
+            breakdown: shares,
             color: statusColors.running,
             loading: isLoading,
         },
@@ -110,7 +126,7 @@ function CardStatTiles() {
             value: publications.length.toLocaleString(),
             detail: newPublications ? `+${newPublications} this month` : 'authored, contributed or created',
             color: statusColors.running,
-            loading: !publicationData,
+            loading: publicationsLoading,
         },
     ];
 
@@ -123,33 +139,24 @@ function CardStatTiles() {
                         {firstName ? `, ${firstName}` : ''}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" noWrap>
-                        {totals.projects} projects
-                        {failures.length
-                            ? ` · failed runs in ${failedProjects} project${failedProjects === 1 ? '' : 's'} this week`
-                            : ''}{' '}
-                        · last 30 days compared with the 30 before
+                        {totals.projects} projects · last 30 days compared with the 30 before
                     </Typography>
                 </Box>
-                <CsvDownloadButton
-                    filename="brainlife-dashboard-summary.csv"
-                    header={['metric', 'value']}
-                    disabled={isLoading || runsLoading}
-                    getRows={() => [
-                        ['projects', totals.projects],
-                        ['data_bytes', totals.size],
-                        ['datasets', totals.datasets],
-                        ['subjects', totals.subjects],
-                        ['runs_last_30_days', runs],
-                        ['runs_finished_last_30_days', last30.finished],
-                        ['runs_failed_last_30_days', last30.failed],
-                        ['runs_previous_30_days', last30.previousRuns],
-                        ['compute_hours_last_30_days', Math.round(last30.computeHours * 10) / 10],
-                        ['compute_hours_previous_30_days', Math.round(last30.previousComputeHours * 10) / 10],
-                        ['compute_hours_all_time', Math.round(totals.computeHours * 10) / 10],
-                        ['publications', publications.length],
-                    ]}
-                />
+                <Tooltip title="One spreadsheet with a sheet for each panel">
+                    <span>
+                        <Button
+                            size="small"
+                            startIcon={<Download size={14} />}
+                            disabled={!workbook.isReady}
+                            onClick={workbook.download}
+                            sx={{ textTransform: 'none', flexShrink: 0 }}
+                        >
+                            Download data
+                        </Button>
+                    </span>
+                </Tooltip>
             </Stack>
+            {children}
             <Box
                 sx={{
                     display: 'grid',
