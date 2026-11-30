@@ -40,15 +40,22 @@ describe('buildDashboardSheets', () => {
             'Summary',
             'Runs per month',
             'Needs attention',
+            'Projects',
+            'Latest runs',
             'Data by datatype',
             'Compute by resource',
             'Apps you maintain',
-            'Projects',
-            'Latest runs',
             'Resources you manage',
         ]);
         expect(sheets.slice(1).every((sheet) => sheet.rows.length === 0)).toBe(true);
-        expect(sheets[4].header).toEqual(['resource', 'resource_id', 'hours_all_time', 'runs', 'status', 'last_ok']);
+        expect(sheets.find((sheet) => sheet.name === 'Compute by resource')?.header).toEqual([
+            'resource',
+            'resource_id',
+            'hours_all_time',
+            'runs',
+            'status',
+            'last_ok',
+        ]);
     });
 
     it('fills each sheet from the panel data', () => {

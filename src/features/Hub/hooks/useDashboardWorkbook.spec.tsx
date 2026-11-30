@@ -48,11 +48,11 @@ describe('useDashboardWorkbook', () => {
             'Summary',
             'Runs per month',
             'Needs attention',
+            'Projects',
+            'Latest runs',
             'Data by datatype',
             'Compute by resource',
             'Apps you maintain',
-            'Projects',
-            'Latest runs',
             'Resources you manage',
         ]);
         expect(downloadFile).toHaveBeenCalledWith(

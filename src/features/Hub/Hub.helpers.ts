@@ -1,3 +1,4 @@
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';
@@ -393,4 +394,37 @@ export function describeLatestRuns(
         project: run.groupId === undefined ? undefined : projectByGroup.get(run.groupId),
         resourceName: resources.find((resource) => resource._id === run.resourceId)?.name ?? '',
     }));
+}
+
+export interface DatatypeShare {
+    label: string;
+    share: number; // 0..1 of the total size
+    color: string;
+}
+
+/** Share of the total size per datatype: the largest `limit` by name (or id), the rest as one "other datatypes" part. */
+export function datatypeShares(
+    datatypes: DatatypeTotal[],
+    nameOf: (datatypeId: string) => string | undefined,
+    limit = 6
+): DatatypeShare[] {
+    const total = datatypes.reduce((sum, datatype) => sum + datatype.size, 0);
+    if (!total) return [];
+    const rest = datatypes.slice(limit).reduce((sum, datatype) => sum + datatype.size, 0);
+    return [
+        ...datatypes.slice(0, limit).map((datatype) => {
+            const name = nameOf(datatype.datatypeId) ?? datatype.datatypeId;
+            return { label: name, share: datatype.size / total, color: legacyBrainlifeStringToColor(name) };
+        }),
+        ...(rest ? [{ label: 'other datatypes', share: rest / total, color: 'text.disabled' }] : []),
+    ];
+}
+
+/** Questions offered under the SKAI bar: the latest failure first, then general ones. */
+export function skaiSuggestions(latestFailedApp: string | undefined): string[] {
+    return [
+        latestFailedApp ? `Why did ${latestFailedApp} fail this week?` : 'Did any of my runs fail this week?',
+        'Summarize my runs this month',
+        'Which datatypes take the most space in my projects?',
+    ];
 }
