@@ -23,18 +23,15 @@ import FilesTableS3 from './components/FilesTableS3';
 import MapS3DataToDatatypeDialog from './components/MapS3DataToDatatypeDialog';
 import S3ProjectDataViewSwitch from './components/S3ProjectDataViewSwitch';
 import S3SelectionReferences from './components/S3SelectionReferences';
-import { getFileExtension, getFilenameFromContentDisposition, getS3Url, saveBlob } from './helpers/s3.helpers';
+import {
+    getFileExtension,
+    getFilenameFromContentDisposition,
+    getS3Url,
+    saveBlob,
+    type S3Item,
+} from './helpers/s3.helpers';
 import useDownloadMultipleFiles from './hooks/useDownloadMultipleFiles';
 import useDownloadSingleFile from './hooks/useDownloadSingleFile';
-
-export interface S3Item {
-    name: string;
-    path: string;
-    type: 'file' | 'folder';
-    size?: number;
-    selected: boolean;
-    modified?: string;
-}
 
 function ProjectDataS3() {
     const { projectId } = useParams<{ projectId: string }>();

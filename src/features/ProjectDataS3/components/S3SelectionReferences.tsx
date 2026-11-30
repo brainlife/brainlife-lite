@@ -1,6 +1,6 @@
 import { Chip, Tooltip } from '@mui/material';
 import { Link2 } from 'lucide-react';
-import { S3Item } from '../ProjectDataS3';
+import type { S3Item } from '../helpers/s3.helpers';
 import useFileReferences from '../hooks/useFileReferences';
 
 /** Shows how many data objects point to the selected files or folders; renders nothing when none do. */
