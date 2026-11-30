@@ -50,12 +50,10 @@ function CommandPalette() {
         return () => window.removeEventListener('keydown', onKeyDown);
     }, []);
 
-    const items = useMemo(() => {
-        const recent = [...sessions].sort(
-            (a, b) => new Date(b.updatedAt ?? 0).valueOf() - new Date(a.updatedAt ?? 0).valueOf()
-        );
-        return paletteItems(query, flattenUserProjects(projectBuckets), recent);
-    }, [query, projectBuckets, sessions]);
+    const items = useMemo(
+        () => paletteItems(query, flattenUserProjects(projectBuckets), sessions),
+        [query, projectBuckets, sessions]
+    );
 
     const close = () => {
         setOpen(false);

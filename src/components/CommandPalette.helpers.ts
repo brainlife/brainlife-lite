@@ -8,12 +8,13 @@ const CONVERSATIONS_SHOWN = 3;
 
 /**
  * What the ⌘K box offers for a query: asking SKAI first, then the user's projects and SKAI conversations whose names
- * contain every word typed. With nothing typed, the most recent conversations only.
+ * contain every word typed. Conversations are listed most recently updated first. With nothing typed, the most recent
+ * conversations only.
  */
 export function paletteItems(
     query: string,
     projects: { _id?: string; name?: string }[],
-    conversations: { id: string; name?: string }[]
+    conversations: { id: string; name?: string; updatedAt?: string }[]
 ): PaletteItem[] {
     const text = query.trim();
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
@@ -34,7 +35,9 @@ export function paletteItems(
                   to: `/projects/${project._id}`,
               }))
         : [];
-    const conversationItems: PaletteItem[] = conversations
+    const updated = (conversation: { updatedAt?: string }) => new Date(conversation.updatedAt ?? 0).valueOf();
+    const conversationItems: PaletteItem[] = [...conversations]
+        .sort((a, b) => updated(b) - updated(a))
         .filter((conversation) => !text || matches(conversation.name))
         .slice(0, CONVERSATIONS_SHOWN)
         .map((conversation) => ({

@@ -41,4 +41,19 @@ describe('paletteItems', () => {
             'Untitled conversation',
         ]);
     });
+
+    it('lists the most recently updated conversations first, undated ones last', () => {
+        const dated = [
+            { id: 'old', name: 'Old', updatedAt: '2026-01-01T00:00:00Z' },
+            { id: 'undated', name: 'Undated' },
+            { id: 'new', name: 'New', updatedAt: '2026-03-01T00:00:00Z' },
+            { id: 'mid', name: 'Mid', updatedAt: '2026-02-01T00:00:00Z' },
+        ];
+        expect(paletteItems('', [], dated).map((item) => item.key)).toEqual([
+            'conversation-new',
+            'conversation-mid',
+            'conversation-old',
+        ]);
+        expect(dated.map((conversation) => conversation.id)).toEqual(['old', 'undated', 'new', 'mid']);
+    });
 });
