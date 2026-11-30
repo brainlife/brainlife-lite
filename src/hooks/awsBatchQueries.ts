@@ -5,7 +5,30 @@ import { ETaskStatus } from '@models/Instance.model';
 import { isTaskActive } from './useAwsBatchLogs';
 import { isMongoId } from '@/utils/common';
 
+export interface IAwsBatchJobDefinition {
+    jobDefinitionName: string;
+    jobDefinitionArn: string;
+    revision: number;
+}
+
 export const awsBatchQueries = {
+    // Fetched on demand by the Browse button, so it never loads on its own.
+    jobDefinitions: (resourceId: string | undefined) =>
+        queryOptions({
+            queryKey: ['awsBatchJobDefinitions', resourceId],
+            queryFn: async ({ signal }) => {
+                if (!isMongoId(resourceId)) {
+                    throw new Error('Save the resource before browsing AWS job definitions.');
+                }
+                const res = await axiosInstance.get<{ definitions?: IAwsBatchJobDefinition[] }>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}resource/${resourceId}/batch/job-definitions`,
+                    { signal }
+                );
+                return res.data.definitions ?? [];
+            },
+            enabled: false,
+            retry: false,
+        }),
     job: (resourceId: string | undefined, runId: string | undefined, status: ETaskStatus | undefined) =>
         queryOptions({
             queryKey: ['awsBatchJob', resourceId, runId, status],
