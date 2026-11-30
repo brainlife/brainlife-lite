@@ -1,0 +1,28 @@
+import { appQueries } from '@/hooks/appQueries';
+import { resourceQueries } from '@/hooks/resourceQueries';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { describeLatestRuns } from '../Hub.helpers';
+import useDashboardProjects from './useDashboardProjects';
+import useDashboardRuns from './useDashboardRuns';
+
+/** The runs that most recently finished or failed across the user's projects, with app, project and resource names. */
+function useDashboardLatestRuns() {
+    const { projects, isLoading: projectsLoading } = useDashboardProjects();
+    const runs = useDashboardRuns('recent');
+    const resources = useQuery(resourceQueries.list());
+    const services = useMemo(() => [...new Set(runs.latest.map((run) => run.service))], [runs.latest]);
+    // disabled (and never loading) when no runs ended
+    const apps = useQuery(appQueries.byGithubServices.services(services));
+    const latest = useMemo(
+        () => describeLatestRuns(runs.latest, projects, apps.data ?? [], resources.data?.resources ?? []),
+        [runs.latest, projects, apps.data, resources.data]
+    );
+    return {
+        latest,
+        isLoading: runs.isLoading,
+        isReady: !projectsLoading && runs.isReady && !resources.isLoading && !apps.isLoading,
+    };
+}
+
+export default useDashboardLatestRuns;

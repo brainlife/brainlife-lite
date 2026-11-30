@@ -2,7 +2,6 @@ import PageSection from '@/components/Layout/PageSection';
 import { Link, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { Link as RouterLink } from 'react-router-dom';
-import { useDashboardSheet } from '../hooks/useDashboardExport';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import ProjectActivityBar from './ProjectActivityBar';
 
@@ -19,34 +18,6 @@ function formatDate(date: string | undefined) {
 /** The user's most recently updated projects as compact rows. */
 function CardProjects() {
     const { projects, isLoading } = useDashboardProjects();
-    useDashboardSheet(
-        'Projects',
-        [
-            'project',
-            'project_id',
-            'access',
-            'size_bytes',
-            'datasets',
-            'subjects',
-            'finished',
-            'failed',
-            'running',
-            'updated',
-        ],
-        () =>
-            projects.map((project) => [
-                project.name,
-                project._id,
-                project.access,
-                project.stats?.datasets?.size,
-                project.stats?.datasets?.count,
-                project.stats?.datasets?.subject_count,
-                project.stats?.instances?.finished,
-                project.stats?.instances?.failed,
-                project.stats?.instances?.running,
-                project.update_date ?? project.create_date,
-            ])
-    );
 
     return (
         <PageSection

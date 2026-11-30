@@ -68,30 +68,6 @@ export function summarizeDatatypes(projects: IProject[]): DatatypeTotal[] {
     return [...byType.values()].sort((a, b) => b.size - a.size || b.count - a.count);
 }
 
-export interface DatatypeShare {
-    label: string;
-    share: number; // 0..1 of the total size
-    color: string;
-}
-
-/** Share of the total size per datatype: the largest `limit` by name (or id), the rest as one "other datatypes" part. */
-export function datatypeShares(
-    datatypes: DatatypeTotal[],
-    nameOf: (datatypeId: string) => string | undefined,
-    limit = 6
-): DatatypeShare[] {
-    const total = datatypes.reduce((sum, datatype) => sum + datatype.size, 0);
-    if (!total) return [];
-    const rest = datatypes.slice(limit).reduce((sum, datatype) => sum + datatype.size, 0);
-    return [
-        ...datatypes.slice(0, limit).map((datatype) => {
-            const name = nameOf(datatype.datatypeId) ?? datatype.datatypeId;
-            return { label: name, share: datatype.size / total, color: legacyBrainlifeStringToColor(name) };
-        }),
-        ...(rest ? [{ label: 'other datatypes', share: rest / total, color: 'text.disabled' }] : []),
-    ];
-}
-
 export interface ResourceComputeTotal {
     resourceId: string;
     name: string;
@@ -290,6 +266,16 @@ export function downResources<T extends { _id?: string; status?: string; active?
     );
 }
 
+export type AttentionSeverity = 'error' | 'warning' | 'info';
+export interface AttentionItem {
+    key: string;
+    severity: AttentionSeverity;
+    title: string;
+    detail: string;
+    action: string;
+    to: string;
+}
+
 /** "just now", "5 h ago", "3 days ago" */
 export function timeAgo(date: string, now = Date.now()): string {
     const hours = Math.round((now - new Date(date).valueOf()) / MS_PER_HOUR);
@@ -333,6 +319,105 @@ export function ownedResources(resources: IResource[], userId: string | undefine
     return resources
         .filter((resource) => isResourceOwner(resource, userId) || isResourceAdmin(resource, userId))
         .sort((a, b) => jobs(b) - jobs(a));
+}
+
+/** What the user can act on now, in this order: failed runs, data agreements to accept, resources that are down. */
+export function attentionItems({
+    projects,
+    memberProjects,
+    failures,
+    apps,
+    userAgreements,
+    resources,
+    now,
+}: {
+    projects: IProject[];
+    memberProjects: IProject[]; // where the user is a member or guest
+    failures: FailureGroup[];
+    apps: { github?: string; name?: string }[];
+    userAgreements: Record<string, boolean | undefined>;
+    resources: { _id?: string; name?: string; status?: string; active?: boolean; lastok_date?: string }[];
+    now: Date;
+}): AttentionItem[] {
+    const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));
+    const appName = (service: string) => apps.find((app) => app.github === service)?.name ?? service.split('/').pop();
+    const failed = failures.map((failure) => {
+        const project = failure.groupId === undefined ? undefined : projectByGroup.get(failure.groupId);
+        return {
+            key: `fail-${failure.service}-${failure.groupId}`,
+            severity: 'error' as const,
+            title: `${appName(failure.service)} failed ${failure.count} time${failure.count === 1 ? '' : 's'}`,
+            detail: `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now.valueOf())}`,
+            action: 'Open',
+            to: project ? `/projects/${project._id}/processing/processes` : '/projects?scope=mine',
+        };
+    });
+    const agreements = projectsWithUnacceptedAgreements(memberProjects, userAgreements).map((project) => ({
+        key: `agreement-${project._id}`,
+        severity: 'warning' as const,
+        title: 'Data agreement not accepted',
+        detail: `${project.name} · required to access its data`,
+        action: 'Review',
+        to: `/projects/${project._id}`,
+    }));
+    const usedIds = new Set(summarizeComputeByResource(projects).map((total) => total.resourceId));
+    const down = downResources(resources, usedIds).map((resource) => ({
+        key: `resource-${resource._id}`,
+        severity: 'error' as const,
+        title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
+        detail: resource.lastok_date
+            ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}`
+            : 'Used by your projects',
+        action: 'Details',
+        to: `/resources/${resource._id}`,
+    }));
+    return [...failed, ...agreements, ...down];
+}
+
+export interface LatestRunRow extends LatestRun {
+    appName: string;
+    project: IProject | undefined;
+    resourceName: string;
+}
+
+/** Latest runs with the names the dashboard shows: the app (or its repository), the project and the resource. */
+export function describeLatestRuns(
+    latest: LatestRun[],
+    projects: IProject[],
+    apps: { github?: string; name?: string }[],
+    resources: { _id?: string; name?: string }[]
+): LatestRunRow[] {
+    const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));
+    return latest.map((run) => ({
+        ...run,
+        appName: apps.find((app) => app.github === run.service)?.name ?? run.service.split('/').pop() ?? run.service,
+        project: run.groupId === undefined ? undefined : projectByGroup.get(run.groupId),
+        resourceName: resources.find((resource) => resource._id === run.resourceId)?.name ?? '',
+    }));
+}
+
+export interface DatatypeShare {
+    label: string;
+    share: number; // 0..1 of the total size
+    color: string;
+}
+
+/** Share of the total size per datatype: the largest `limit` by name (or id), the rest as one "other datatypes" part. */
+export function datatypeShares(
+    datatypes: DatatypeTotal[],
+    nameOf: (datatypeId: string) => string | undefined,
+    limit = 6
+): DatatypeShare[] {
+    const total = datatypes.reduce((sum, datatype) => sum + datatype.size, 0);
+    if (!total) return [];
+    const rest = datatypes.slice(limit).reduce((sum, datatype) => sum + datatype.size, 0);
+    return [
+        ...datatypes.slice(0, limit).map((datatype) => {
+            const name = nameOf(datatype.datatypeId) ?? datatype.datatypeId;
+            return { label: name, share: datatype.size / total, color: legacyBrainlifeStringToColor(name) };
+        }),
+        ...(rest ? [{ label: 'other datatypes', share: rest / total, color: 'text.disabled' }] : []),
+    ];
 }
 
 /** Questions offered under the SKAI bar: the latest failure first, then general ones. */

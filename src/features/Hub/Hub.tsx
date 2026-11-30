@@ -13,7 +13,6 @@ import CardRunsChart from './components/CardRunsChart';
 import CardSkaiBar from './components/CardSkaiBar';
 import CardStatTiles from './components/CardStatTiles';
 import SkaiSidePanel, { SKAI_PANEL_WIDTH } from './components/SkaiSidePanel';
-import { DashboardExportProvider } from './contexts/DashboardExportContext';
 
 const wideAndNarrow = { xs: '1fr', md: 'minmax(0, 1.55fr) minmax(0, 1fr)' };
 
@@ -29,38 +28,36 @@ function Hub() {
         <AssistantProvider syncUrl={false}>
             <Box sx={{ mr: { md: skaiOpen ? `${SKAI_PANEL_WIDTH}px` : 0 }, transition: 'margin 300ms ease' }}>
                 <Page>
-                    <DashboardExportProvider>
-                        <Stack spacing={1}>
-                            <CardStatTiles>
-                                <CardSkaiBar panelOpen={skaiOpen} onOpenPanel={() => setSkaiOpen(true)} />
-                            </CardStatTiles>
-                            <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
-                                <CardRunsChart />
-                                <CardAttention />
-                            </Box>
-                            <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
-                                <CardProjects />
-                                <CardLatestRuns />
-                            </Box>
-                            <Box
-                                sx={{
-                                    display: 'grid',
-                                    // four across only where each card keeps room for its name column
-                                    gridTemplateColumns: {
-                                        xs: '1fr',
-                                        sm: 'repeat(2, minmax(0, 1fr))',
-                                        xl: 'repeat(4, minmax(0, 1fr))',
-                                    },
-                                    gap: 1,
-                                }}
-                            >
-                                <CardDatatypes />
-                                <CardCompute />
-                                <CardMyApps />
-                                <CardMyResources />
-                            </Box>
-                        </Stack>
-                    </DashboardExportProvider>
+                    <Stack spacing={1}>
+                        <CardStatTiles>
+                            <CardSkaiBar panelOpen={skaiOpen} onOpenPanel={() => setSkaiOpen(true)} />
+                        </CardStatTiles>
+                        <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
+                            <CardRunsChart />
+                            <CardAttention />
+                        </Box>
+                        <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
+                            <CardProjects />
+                            <CardLatestRuns />
+                        </Box>
+                        <Box
+                            sx={{
+                                display: 'grid',
+                                // four across only where each card keeps room for its name column
+                                gridTemplateColumns: {
+                                    xs: '1fr',
+                                    sm: 'repeat(2, minmax(0, 1fr))',
+                                    xl: 'repeat(4, minmax(0, 1fr))',
+                                },
+                                gap: 1,
+                            }}
+                        >
+                            <CardDatatypes />
+                            <CardCompute />
+                            <CardMyApps />
+                            <CardMyResources />
+                        </Box>
+                    </Stack>
                 </Page>
             </Box>
             <Drawer

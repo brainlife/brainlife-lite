@@ -1,44 +1,21 @@
 import PageSection from '@/components/Layout/PageSection';
-import { isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
-import { resourceQueries } from '@/hooks/resourceQueries';
 import { statusColors } from '@/themeMui';
 import { Box, Link, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
-import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { ownedResources } from '../Hub.helpers';
-import { useDashboardSheet } from '../hooks/useDashboardExport';
-import useDashboardProjects from '../hooks/useDashboardProjects';
+import useDashboardManagedResources from '../hooks/useDashboardManagedResources';
 import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
 /** Resources the user owns or administers: health, recent jobs, and jobs run on them by everyone. */
 function CardMyResources() {
-    const { sub } = useDashboardProjects();
-    const { data, isLoading } = useQuery(resourceQueries.list());
-    const resources = useMemo(() => ownedResources(data?.resources ?? [], sub), [data, sub]);
+    const { resources: managed, isLoading } = useDashboardManagedResources();
+    const resources = managed.map(({ resource }) => resource);
     const numberCell = (key: string, value: number | undefined) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {(value ?? 0).toLocaleString()}
         </Box>
-    );
-
-    useDashboardSheet(
-        'Resources you manage',
-        ['resource', 'resource_id', 'role', 'status', 'last_ok', 'jobs_finished', 'jobs_failed', 'jobs_running'],
-        () =>
-            resources.map((resource) => [
-                resource.name,
-                resource._id,
-                isResourceOwner(resource, sub) ? 'owner' : 'admin',
-                resource.status,
-                resource.lastok_date,
-                resource.stats?.total?.finished,
-                resource.stats?.total?.failed,
-                resource.stats?.total?.running,
-            ])
     );
 
     return (

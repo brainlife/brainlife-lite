@@ -1,40 +1,15 @@
 import PageSection from '@/components/Layout/PageSection';
-import { appQueries } from '@/hooks/appQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { timeAgo } from '../Hub.helpers';
-import { useDashboardSheet } from '../hooks/useDashboardExport';
-import useDashboardProjects from '../hooks/useDashboardProjects';
-import useDashboardRuns from '../hooks/useDashboardRuns';
+import useDashboardLatestRuns from '../hooks/useDashboardLatestRuns';
 import CompactRows from './CompactRows';
 
 const SHOWN = 8;
 
 /** The runs that most recently finished or failed across the user's projects. */
 function CardLatestRuns() {
-    const { projects } = useDashboardProjects();
-    const { latest, isLoading } = useDashboardRuns('recent');
-    const { data: resourceData } = useQuery(resourceQueries.list());
-    const services = useMemo(() => [...new Set(latest.map((run) => run.service))], [latest]);
-    const { data: apps = [] } = useQuery(appQueries.byGithubServices.services(services));
-    const projectByGroup = useMemo(() => new Map(projects.map((project) => [project.group_id, project])), [projects]);
-    const appName = (service: string) => apps.find((app) => app.github === service)?.name ?? service.split('/').pop();
-    const resourceName = (id: string | undefined) =>
-        resourceData?.resources.find((resource) => resource._id === id)?.name ?? '';
-
-    useDashboardSheet('Latest runs', ['status', 'app', 'service', 'project', 'resource', 'ended'], () =>
-        latest.map((run) => [
-            run.status,
-            appName(run.service),
-            run.service,
-            run.groupId === undefined ? '' : projectByGroup.get(run.groupId)?.name,
-            resourceName(run.resourceId),
-            run.ended,
-        ])
-    );
+    const { latest, isLoading } = useDashboardLatestRuns();
 
     return (
         <PageSection title="Latest runs">
@@ -53,7 +28,7 @@ function CardLatestRuns() {
                         columns="minmax(0, 1.2fr) minmax(0, 1fr) 88px"
                         header={['App', 'Project', 'Ended']}
                         rows={latest.slice(0, SHOWN).map((run) => {
-                            const project = run.groupId === undefined ? undefined : projectByGroup.get(run.groupId);
+                            const { project } = run;
                             return {
                                 key: run.id,
                                 cells: [
@@ -75,7 +50,7 @@ function CardLatestRuns() {
                                             }}
                                         />
                                         <Typography variant="data" noWrap>
-                                            {appName(run.service)}
+                                            {run.appName}
                                         </Typography>
                                     </Stack>,
                                     project ? (
