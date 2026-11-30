@@ -1,4 +1,3 @@
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { userQueries } from '@/hooks/userQueries';
@@ -11,7 +10,7 @@ import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, ReactNode, useMemo } from 'react';
 import { useDashboardExport, useDashboardSheet } from '../hooks/useDashboardExport';
-import { summarizeDatatypes, summarizeProjects } from '../Hub.helpers';
+import { datatypeShares, summarizeDatatypes, summarizeProjects } from '../Hub.helpers';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import useDashboardRuns from '../hooks/useDashboardRuns';
 
@@ -89,19 +88,11 @@ function CardStatTiles({ children }: PropsWithChildren) {
     const { data: user } = useQuery(userQueries.detail(sub));
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     // share of the size by datatype: the largest six, the rest as one part
-    const datatypeShares = useMemo(() => {
-        const datatypes = summarizeDatatypes(projects);
-        const total = datatypes.reduce((sum, datatype) => sum + datatype.size, 0);
-        if (!total) return [];
-        const rest = datatypes.slice(6).reduce((sum, datatype) => sum + datatype.size, 0);
-        return [
-            ...datatypes.slice(0, 6).map((datatype) => {
-                const name = datatypesMap?.get(datatype.datatypeId)?.datatype?.name ?? datatype.datatypeId;
-                return { label: name, share: datatype.size / total, color: legacyBrainlifeStringToColor(name) };
-            }),
-            ...(rest ? [{ label: 'other datatypes', share: rest / total, color: 'text.disabled' }] : []),
-        ];
-    }, [projects, datatypesMap]);
+    const shares = useMemo(
+        () =>
+            datatypeShares(summarizeDatatypes(projects), (datatypeId) => datatypesMap?.get(datatypeId)?.datatype?.name),
+        [projects, datatypesMap]
+    );
     const firstName = user?.fullname?.split(' ')[0];
     const { collectSheets } = useDashboardExport();
     useDashboardSheet('Summary', ['metric', 'value'], () => [
@@ -133,7 +124,7 @@ function CardStatTiles({ children }: PropsWithChildren) {
             label: 'Data in your projects',
             value: prettyBytes(totals.size),
             detail: `${totals.datasets.toLocaleString()} datasets · ${totals.subjects.toLocaleString()} subjects`,
-            breakdown: datatypeShares,
+            breakdown: shares,
             color: statusColors.running,
             loading: isLoading,
         },

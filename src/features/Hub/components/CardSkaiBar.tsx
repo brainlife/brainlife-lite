@@ -33,9 +33,8 @@ function CardSkaiBar() {
     const services = useMemo(() => [...new Set(failures.map((failure) => failure.service))], [failures]);
     const { data: apps = [] } = useQuery(appQueries.byGithubServices.services(services));
     const latestFailure = failures[0];
-    const suggestions = skaiSuggestions(
-        latestFailure && (apps.find((app) => app.github === latestFailure.service)?.name ?? undefined)
-    );
+    const latestFailedApp = latestFailure ? apps.find((app) => app.github === latestFailure.service)?.name : undefined;
+    const suggestions = skaiSuggestions(latestFailedApp);
 
     const ask = (text: string) => {
         const prompt = text.trim();
@@ -76,7 +75,7 @@ function CardSkaiBar() {
                                 {formatWhen(latest.updatedAt ?? latest.createdAt)}
                             </Link>
                         )}
-                        <Link component={RouterLink} to="/skai?history" variant="body2" underline="hover">
+                        <Link component={RouterLink} to="/skai" variant="body2" underline="hover">
                             History
                         </Link>
                     </Stack>
@@ -84,6 +83,8 @@ function CardSkaiBar() {
                 <TextField
                     fullWidth
                     multiline
+                    variant="filled"
+                    hiddenLabel
                     maxRows={4}
                     placeholder="Ask anything, e.g. which of my runs failed this week, and why?"
                     value={message}
@@ -92,7 +93,8 @@ function CardSkaiBar() {
                     slotProps={{
                         htmlInput: { 'aria-label': 'Ask SKAI' },
                         input: {
-                            sx: { fontSize: 'body1.fontSize', py: 1.5 },
+                            disableUnderline: true,
+                            sx: { fontSize: 'body1.fontSize', py: 1.5, borderRadius: 3, alignItems: 'flex-end' },
                             endAdornment: (
                                 <InputAdornment position="end">
                                     <IconButton
