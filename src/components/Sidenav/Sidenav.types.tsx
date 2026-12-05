@@ -93,9 +93,9 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             },
             {
                 name: 'Validation Engine',
-                path: '/connects-validation-engine',
+                path: '/validation-engine',
                 icon: <Settings size={NAV_ICON_SIZE} />,
-                matchPath: '/connects-validation-engine',
+                matchPath: '/validation-engine',
                 requiresAuth: true,
                 requiresEngine: true,
             },

@@ -82,6 +82,8 @@ function AppRoutes() {
             </Route>
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
             <Route path="/research" element={<Navigate replace to="/publications?scope=public" />} />
+            {/* old address, kept so existing links still open the page */}
+            <Route path="/connects-validation-engine" element={<Navigate replace to="/validation-engine" />} />
             <Route path="/publications" element={<PublicationsPage />} />
             <Route path="/datatypes" element={<DatatypesPage />} />
             <Route path="/datatypes/:datatypeId" element={<DatatypePage />} />
@@ -152,7 +154,7 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/connects-validation-engine"
+                path="/validation-engine"
                 element={
                     <AuthRouteGuard>
                         <ValidationEngineRouteGuard>

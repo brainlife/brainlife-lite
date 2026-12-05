@@ -1,7 +1,7 @@
 import axios from 'axios';
 import api from '@/axios.config';
 
-export const ENGINE_PATH = '/connects-validation-engine';
+export const ENGINE_PATH = '/validation-engine';
 export function canUseValidationEngine(scopes?: string[]) {
     return !!scopes?.some((scope) => scope === 'admin' || scope === 'engine-teams');
 }
