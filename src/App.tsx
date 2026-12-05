@@ -49,7 +49,7 @@ function AppLayout() {
         return value === 'true';
     });
     useEffect(() => {
-        if (compactViewport && pathname === '/connects-validation-engine') setSidenavExpanded(false);
+        if (compactViewport && pathname === '/validation-engine') setSidenavExpanded(false);
     }, [compactViewport, pathname]);
 
     return (
