@@ -1,6 +1,6 @@
 import { dashboardQueries, type IDashboardSummary } from '@/hooks/dashboardQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import { Alert, Box, Stack } from '@mui/material';
+import { Alert, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import CardConnectivity from './components/CardConnectivity';
@@ -14,20 +14,10 @@ import DashboardControlBar from './components/DashboardControlBar';
 import LazyMount from './components/LazyMount';
 import ProjectOverviewBand from './components/ProjectOverviewBand';
 import useDashboardControls, { type DashboardControls } from './hooks/useDashboardControls';
-import useElementSize from './hooks/useElementSize';
 import useProjectTables from './hooks/useProjectTables';
-
-/** Narrowest grid column: two fit side by side from a 1440px window with the side navigation open. */
-const MIN_COLUMN = 480;
-const GAP_PX = 12;
 
 interface CardSlot {
     id: string;
-    /**
-     * CSS grid-column for a grid of `columns` columns, knowing which other slots are shown; default one column.
-     * Rows are paired so no row is left half empty.
-     */
-    gridColumn?: (columns: number, shown: Set<string>) => string;
     /** Whether the summary (or the participant / phenotype tables the viewer can read) has data for this card. */
     show: (summary: IDashboardSummary, participantsAvailable: boolean, phenotypesAvailable: boolean) => boolean;
     /** Card element, undefined until the card's component exists (B5-B8 add theirs here). */
@@ -35,38 +25,32 @@ interface CardSlot {
 }
 
 const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSummary) => !!s.combos[card]?.length;
-const FULL_ROW = '1 / -1';
-const fullRow = () => FULL_ROW;
 
 /**
- * Grid order: the project-wide cards first (participants, phenotypes, reports, coverage), then one card per
- * derivative (tract profiles, ROI stats, connectivity).
+ * Card order: the project-wide cards first (participants, phenotypes, reports, coverage), then one card per
+ * derivative (tract profiles, ROI stats, connectivity). Every card has its own full-width row; the datatype cards
+ * put their controls in a column beside the plots (DashboardCardBody).
  */
 // eslint-disable-next-line react-refresh/only-export-components -- slot list is extended by the card tasks
 export const cardSlots: CardSlot[] = [
     {
         id: 'participants',
-        gridColumn: fullRow,
         show: (_s, participantsAvailable) => participantsAvailable,
         render: ({ summary, controls }) => <CardParticipants summary={summary} controls={controls} />,
     },
     {
         id: 'phenotypes',
-        gridColumn: fullRow,
         show: (_s, participantsAvailable, phenotypesAvailable) => participantsAvailable && phenotypesAvailable,
         render: ({ projectId, controls }) => <CardPhenotypes projectId={projectId} controls={controls} />,
     },
-    { id: 'reports', gridColumn: fullRow, show: hasCombos('reports'), render: (props) => <CardReports {...props} /> },
+    { id: 'reports', show: hasCombos('reports'), render: (props) => <CardReports {...props} /> },
     {
         id: 'coverage',
-        gridColumn: fullRow,
         show: (s) => s.datatypes.length > 0,
         render: ({ projectId, summary }) => <CardCoverage projectId={projectId} summary={summary} />,
     },
     {
         id: 'tractmeasures',
-        // two columns beside ROI stats on a wide grid, else its own row
-        gridColumn: (columns, shown) => (columns >= 3 && shown.has('parcstats') ? 'span 2' : FULL_ROW),
         show: hasCombos('tractmeasures'),
         render: (props) => <CardTractProfiles {...props} />,
     },
@@ -77,8 +61,6 @@ export const cardSlots: CardSlot[] = [
     },
     {
         id: 'conmat',
-        // beside ROI stats on a two-column grid; its own row (matrix and node strength side by side) otherwise
-        gridColumn: (columns, shown) => (columns === 2 && shown.has('parcstats') ? 'auto' : FULL_ROW),
         show: hasCombos('conmat'),
         render: (props) => <CardConnectivity {...props} />,
     },
@@ -91,14 +73,11 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const tables = useProjectTables(projectId, controls.participantsAvailable);
     const phenotypesAvailable = !!tables.data?.some((table) => table.kind === 'phenotype');
     const summary = summaryQuery.data ?? null;
-    const [gridRef, { width: gridWidth }] = useElementSize<HTMLDivElement>();
-    const columns = Math.max(1, Math.floor((gridWidth + GAP_PX) / (MIN_COLUMN + GAP_PX)));
     const shownSlots = summary
         ? cardSlots.filter(
               (slot) => slot.render && slot.show(summary, controls.participantsAvailable, phenotypesAvailable)
           )
         : [];
-    const shownIds = new Set(shownSlots.map((slot) => slot.id));
 
     return (
         <Stack spacing={1} sx={{ mb: 1 }}>
@@ -107,26 +86,10 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
             )}
             {summaryQuery.isError && <Alert severity="info">Dashboard unavailable</Alert>}
             {summary && <DashboardControlBar controls={controls} />}
-            {summary && (
-                <Box
-                    ref={gridRef}
-                    sx={{
-                        display: 'grid',
-                        gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${MIN_COLUMN}px), 1fr))`,
-                        gridAutoFlow: 'row dense',
-                        gap: `${GAP_PX}px`,
-                    }}
-                >
-                    {shownSlots.map((slot) => (
-                        <LazyMount
-                            key={slot.id}
-                            sx={{ gridColumn: columns < 2 ? FULL_ROW : slot.gridColumn?.(columns, shownIds) ?? 'auto' }}
-                        >
-                            {slot.render?.({ projectId, summary, controls })}
-                        </LazyMount>
-                    ))}
-                </Box>
-            )}
+            {summary &&
+                shownSlots.map((slot) => (
+                    <LazyMount key={slot.id}>{slot.render?.({ projectId, summary, controls })}</LazyMount>
+                ))}
         </Stack>
     );
 }

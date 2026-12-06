@@ -27,6 +27,7 @@ import {
     useTractProfiles,
     type TractProfile,
 } from '../hooks/useTractProfiles';
+import DashboardCardBody from './DashboardCardBody';
 import DashboardPlot from './DashboardPlot';
 import { profileTraces, tractMeanTraces } from './TractProfilePlots';
 
@@ -223,77 +224,83 @@ export default function CardTractProfiles({
 
     return (
         <DashboardCard title="Tract profiles" titleIcon={<TimelineIcon fontSize="inherit" />}>
-            <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>
-                Each tract across subjects. Click a line or point to highlight a subject.
-            </Typography>
-            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 1 }}>
-                {combos.length > 1 && (
-                    <FormControl size="small" sx={{ minWidth: 160 }}>
-                        <InputLabel id="tract-combo">App</InputLabel>
-                        <Select
-                            labelId="tract-combo"
-                            label="App"
-                            value={combo}
-                            onChange={(e) => setCombo(e.target.value)}
+            <DashboardCardBody
+                helper="Each tract across subjects. Click a line or point to highlight a subject."
+                controls={(side) => (
+                    <>
+                        {combos.length > 1 && (
+                            <FormControl size="small" sx={{ minWidth: 160 }}>
+                                <InputLabel id="tract-combo">App</InputLabel>
+                                <Select
+                                    labelId="tract-combo"
+                                    label="App"
+                                    value={combo}
+                                    onChange={(e) => setCombo(e.target.value)}
+                                >
+                                    {combos.map((c) => (
+                                        <MenuItem key={c.key} value={c.key}>
+                                            {c.app_name} ({c.subjects})
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        )}
+                        {view === 'multi' ? (
+                            <Autocomplete
+                                multiple
+                                size="small"
+                                limitTags={MAX_MULTI}
+                                options={tracts}
+                                value={multi}
+                                getOptionDisabled={(o) => multi.length >= MAX_MULTI && !multi.includes(o)}
+                                onChange={(_e, value) => setMulti(value.slice(0, MAX_MULTI))}
+                                renderInput={(params) => (
+                                    <TextField {...params} label={`Tracts (up to ${MAX_MULTI})`} />
+                                )}
+                                sx={{ minWidth: 220, flex: side ? undefined : 1 }}
+                            />
+                        ) : (
+                            <Autocomplete
+                                size="small"
+                                disableClearable
+                                options={tracts}
+                                value={tract}
+                                onChange={(_e, value) => setTract(value)}
+                                renderInput={(params) => <TextField {...params} label="Tract" />}
+                                sx={{ minWidth: 220 }}
+                            />
+                        )}
+                        <FormControl size="small" sx={{ minWidth: 100 }}>
+                            <InputLabel id="tract-measure">Measure</InputLabel>
+                            <Select
+                                labelId="tract-measure"
+                                label="Measure"
+                                value={measure}
+                                onChange={(e) => setMeasure(e.target.value)}
+                            >
+                                {measures.map((m) => (
+                                    <MenuItem key={m} value={m}>
+                                        {m}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                        <ToggleButtonGroup
+                            size="small"
+                            exclusive
+                            orientation={side ? 'vertical' : 'horizontal'}
+                            value={view}
+                            onChange={(_e, next: View | null) => next && setView(next)}
                         >
-                            {combos.map((c) => (
-                                <MenuItem key={c.key} value={c.key}>
-                                    {c.app_name} ({c.subjects})
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                            <ToggleButton value="profile">Profile</ToggleButton>
+                            <ToggleButton value="all">All tracts</ToggleButton>
+                            <ToggleButton value="multi">Small multiples</ToggleButton>
+                        </ToggleButtonGroup>
+                    </>
                 )}
-                {view === 'multi' ? (
-                    <Autocomplete
-                        multiple
-                        size="small"
-                        limitTags={MAX_MULTI}
-                        options={tracts}
-                        value={multi}
-                        getOptionDisabled={(o) => multi.length >= MAX_MULTI && !multi.includes(o)}
-                        onChange={(_e, value) => setMulti(value.slice(0, MAX_MULTI))}
-                        renderInput={(params) => <TextField {...params} label={`Tracts (up to ${MAX_MULTI})`} />}
-                        sx={{ minWidth: 260, flex: 1 }}
-                    />
-                ) : (
-                    <Autocomplete
-                        size="small"
-                        disableClearable
-                        options={tracts}
-                        value={tract}
-                        onChange={(_e, value) => setTract(value)}
-                        renderInput={(params) => <TextField {...params} label="Tract" />}
-                        sx={{ minWidth: 220 }}
-                    />
-                )}
-                <FormControl size="small" sx={{ minWidth: 100 }}>
-                    <InputLabel id="tract-measure">Measure</InputLabel>
-                    <Select
-                        labelId="tract-measure"
-                        label="Measure"
-                        value={measure}
-                        onChange={(e) => setMeasure(e.target.value)}
-                    >
-                        {measures.map((m) => (
-                            <MenuItem key={m} value={m}>
-                                {m}
-                            </MenuItem>
-                        ))}
-                    </Select>
-                </FormControl>
-                <ToggleButtonGroup
-                    size="small"
-                    exclusive
-                    value={view}
-                    onChange={(_e, next: View | null) => next && setView(next)}
-                >
-                    <ToggleButton value="profile">Profile</ToggleButton>
-                    <ToggleButton value="all">All tracts</ToggleButton>
-                    <ToggleButton value="multi">Small multiples</ToggleButton>
-                </ToggleButtonGroup>
-            </Stack>
-            {body()}
+            >
+                {body()}
+            </DashboardCardBody>
         </DashboardCard>
     );
 }
