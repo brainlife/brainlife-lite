@@ -35,7 +35,8 @@ export default function ProjectStatTiles({
     const { auth } = useAuth();
     // signed out, amaretti is not asked (useDashboardRuns): say so instead of showing zero runs
     const signedOut = !auth?.payload?.sub;
-    const runsUnavailable = runsError || signedOut ? { value: '—', detail: 'runs are not available to you' } : null;
+    const runsUnavailable =
+        runsError || signedOut ? { value: '—', detail: 'runs are not available to you', trend: undefined } : null;
 
     const tiles = [
         {

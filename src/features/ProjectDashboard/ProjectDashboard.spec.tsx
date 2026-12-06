@@ -45,7 +45,9 @@ function mockApi(summaryResponse: 'ok' | 'null' | 'error') {
     get.mockImplementation(async (url: string) => {
         const u = String(url);
         if (u.includes('/summary')) {
-            if (summaryResponse === 'error') throw new Error('500');
+            // a refusal, so the summary query does not retry
+            if (summaryResponse === 'error')
+                throw new AxiosError('403', '403', undefined, undefined, { status: 403 } as never);
             if (summaryResponse === 'null')
                 throw new AxiosError('404', '404', undefined, undefined, { status: 404 } as never);
             return { data: summary };

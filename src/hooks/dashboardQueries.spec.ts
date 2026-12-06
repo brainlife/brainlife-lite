@@ -20,9 +20,20 @@ it('resolves a 404 summary to null', async () => {
     mocks.get.mockRejectedValue({ isAxiosError: true, response: { status: 404 } });
     expect(await new QueryClient().fetchQuery(dashboardQueries.summary('p1'))).toBeNull();
 });
-it('throws other summary errors', async () => {
-    mocks.get.mockRejectedValue({ isAxiosError: true, response: { status: 500 } });
+it('throws other summary errors and does not retry a refusal', async () => {
+    mocks.get.mockRejectedValue({ isAxiosError: true, response: { status: 403 } });
     await expect(new QueryClient().fetchQuery(dashboardQueries.summary('p1'))).rejects.toBeTruthy();
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+});
+it('retries the summary unless refused', () => {
+    const retry = dashboardQueries.summary('p1').retry as (count: number, error: unknown) => boolean;
+    expect(retry(0, { response: { status: 401 } })).toBe(false);
+    expect(retry(0, { response: { status: 500 } })).toBe(true);
+});
+it('keeps file and optionalFile in separate cache entries', () => {
+    expect(dashboardQueries.optionalFile('p1', 'a.json').queryKey).not.toEqual(
+        dashboardQueries.file('p1', 'a.json').queryKey
+    );
 });
 it('requests a file by path', async () => {
     mocks.get.mockResolvedValue({ data: { measures: [] } });

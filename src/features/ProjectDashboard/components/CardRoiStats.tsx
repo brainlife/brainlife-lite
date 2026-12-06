@@ -82,7 +82,8 @@ export default function CardRoiStats({
     const [tableChoice, setTable] = useState<string | null>(null);
     const [roiChoice, setRoi] = useState<string | null>(null);
     const [measureChoice, setMeasure] = useState<string | null>(null);
-    const [showAll, setShowAll] = useState(false);
+    // "Show all" holds for the combo, table and measure it was clicked on; another choice starts at the top N again
+    const [showAllFor, setShowAllFor] = useState<string | null>(null);
 
     const combo = combos.find((c) => c.key === comboChoice)?.key ?? combos[0]?.key ?? '';
     const listedTables = combos.find((c) => c.key === combo)?.tables;
@@ -97,6 +98,9 @@ export default function CardRoiStats({
         measureChoice && measures.includes(measureChoice)
             ? measureChoice
             : measures.find((m) => m.toLowerCase().includes('thickness')) ?? measures[0] ?? '';
+
+    const rankingKey = `${combo}|${table}|${measure}`;
+    const showAll = showAllFor === rankingKey;
 
     // until one is picked, the ROI with the highest median (the top of the ranked panel)
     const ranking = useRoiStats(projectId, combo, table, '', measure, controls, RANKING_PARTS);
@@ -190,7 +194,7 @@ export default function CardRoiStats({
                     title={`All ROIs by median (${ranking.ranked.length})`}
                     action={
                         Math.max(ranking.ranked.length, ranking.effects.rows.length) > RANKED_TOP && (
-                            <Button size="small" onClick={() => setShowAll((v) => !v)}>
+                            <Button size="small" onClick={() => setShowAllFor(showAll ? null : rankingKey)}>
                                 {showAll ? `Show top ${RANKED_TOP}` : `Show all ${ranking.ranked.length}`}
                             </Button>
                         )

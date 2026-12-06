@@ -1,14 +1,42 @@
+/* eslint-env node */
 // Walks the project Overview dashboard against fixtures made by make-fixtures.mjs (part A's real merge).
 // Rerun:  node e2e/dashboard/make-fixtures.mjs <warehouse-next-dashboard checkout>   (only to regenerate fixtures)
-//         npx playwright test -c playwright.dashboard.config.mjs
-// Screenshots land in docs/screenshots/dashboard/. No network: every API call is mocked here.
+//         npm run e2e-dashboard   (set PW_BROWSER_PATH when Playwright has no browser at its default path)
+// Every screenshot lands in test-results/dashboard-screenshots/ (git-ignored). With UPDATE_DOC_SHOTS=1 the
+// representative ones in DOC_SHOTS are also copied to docs/screenshots/dashboard/. No network: every API call
+// is mocked here.
 import { test, expect } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { PROJECT, FAKE_JWT, mockApi } from './mock-api.mjs';
 import path from 'node:path';
 
-const SHOTS = path.join(import.meta.dirname, '..', '..', 'docs', 'screenshots', 'dashboard');
-mkdirSync(SHOTS, { recursive: true });
+const ROOT = path.join(import.meta.dirname, '..', '..');
+const SHOTS = path.join(ROOT, 'test-results', 'dashboard-screenshots');
+const DOC_SHOTS_DIR = path.join(ROOT, 'docs', 'screenshots', 'dashboard');
+const DOC_SHOTS = new Set([
+    'desktop-light-99-full-page',
+    'desktop-dark-99-full-page',
+    'wide-light-99-full-page',
+    'phone-light-99-full-page',
+    'desktop-light-00-overview-top',
+    'desktop-light-10-tracts-profile-split-group',
+    'desktop-light-20-roi-split-group',
+    'desktop-light-22-roi-split-age',
+    'desktop-light-30-connectivity-split-group',
+    'desktop-light-51-reports-drawer',
+]);
+
+/** Screenshot file for `name`; call keepDocShot(name) after writing it. */
+const shotFile = (name) => {
+    mkdirSync(SHOTS, { recursive: true });
+    return path.join(SHOTS, `${name}.png`);
+};
+
+function keepDocShot(name) {
+    if (process.env.UPDATE_DOC_SHOTS !== '1' || !DOC_SHOTS.has(name)) return;
+    mkdirSync(DOC_SHOTS_DIR, { recursive: true });
+    copyFileSync(shotFile(name), path.join(DOC_SHOTS_DIR, `${name}.png`));
+}
 
 const card = (page, title) =>
     page
@@ -74,7 +102,7 @@ async function expectLandingSections(page) {
     await expect(page.getByText('Multi-site DWI study').first()).toBeVisible();
 }
 
-async function fullPage(page, file) {
+async function fullPage(page, name) {
     // pass over the page once more so every plot has drawn at its final size, then shoot from the top
     for (let y = 0; y < 12000; y += 600) {
         await page.evaluate((top) => window.scrollTo(0, top), y);
@@ -82,7 +110,8 @@ async function fullPage(page, file) {
     }
     await page.evaluate(() => window.scrollTo(0, 0));
     await settle(page, 1500);
-    await page.screenshot({ path: file, fullPage: true });
+    await page.screenshot({ path: shotFile(name), fullPage: true });
+    keepDocShot(name);
 }
 
 for (const setup of setups) {
@@ -103,7 +132,8 @@ for (const setup of setups) {
         page.on('pageerror', (e) => errors.push(e.message));
         const shot = async (name, locator) => {
             await settle(page, 500);
-            await (locator ?? page).screenshot({ path: path.join(SHOTS, `${setup.name}-${name}.png`) });
+            await (locator ?? page).screenshot({ path: shotFile(`${setup.name}-${name}`) });
+            keepDocShot(`${setup.name}-${name}`);
         };
 
         page.on('console', (m) => process.env.DBG && console.log('console', m.type(), m.text().slice(0, 200)));
@@ -133,7 +163,7 @@ for (const setup of setups) {
         await expectLandingSections(page);
         if (setup.fullPageOnly) {
             await split(page, 'group');
-            await fullPage(page, path.join(SHOTS, `${setup.name}-99-full-page.png`));
+            await fullPage(page, `${setup.name}-99-full-page`);
             expect(errors, errors.join('\n')).toEqual([]);
             await context.close();
             return;
@@ -157,8 +187,9 @@ for (const setup of setups) {
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
         await expect(page.getByText('Data agreement not accepted')).toBeVisible();
         await expect(page.getByText('Resource GPU nodes is failed')).toBeVisible();
+        // the lower half of the band: put its last row at the top of the viewport
         const band = page.getByText('Apps used in this project', { exact: true }).first();
-        await band.scrollIntoViewIfNeeded();
+        await band.evaluate((el) => el.scrollIntoView({ block: 'start' }));
         await settle(page, 600);
         await shot('01-overview-band-lower', page);
 
@@ -223,7 +254,7 @@ for (const setup of setups) {
 
         await split(page, 'group');
         await run('-split-group');
-        await fullPage(page, path.join(SHOTS, `${setup.name}-99-full-page.png`));
+        await fullPage(page, `${setup.name}-99-full-page`);
 
         // numeric split
         await split(page, 'age');
@@ -239,3 +270,28 @@ for (const setup of setups) {
         await context.close();
     });
 }
+
+// A signed-out visitor of a public project whose participants are not published: the page must settle
+// (no reload loop between the page skeleton and the dashboard) and ask for participants at most once.
+test('dashboard signed out, participants refused', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await mockApi(context);
+    let participantRequests = 0;
+    // registered after mockApi, so it takes precedence for this path
+    await context.route(new RegExp(`/api/warehouse/participant/${PROJECT}$`), (route) => {
+        participantRequests++;
+        return route.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"unauthorized"}' });
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`/projects/${PROJECT}`);
+    await expect(page.getByText('Data in this project', { exact: true })).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText('About', { exact: true }).first()).toBeVisible();
+    await settle(page, 6000);
+    await expect(page.getByText('Data in this project', { exact: true })).toBeVisible();
+    expect(participantRequests).toBeLessThanOrEqual(1);
+    await expect(page.getByRole('heading', { name: 'Participants', exact: true })).toHaveCount(0);
+    expect(errors, errors.join('\n')).toEqual([]);
+    await context.close();
+});

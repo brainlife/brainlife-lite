@@ -20,8 +20,8 @@ interface CardSlot {
     id: string;
     /** Whether the summary (or the participant / phenotype tables the viewer can read) has data for this card. */
     show: (summary: IDashboardSummary, participantsAvailable: boolean, phenotypesAvailable: boolean) => boolean;
-    /** Card element, undefined until the card's component exists (B5-B8 add theirs here). */
-    render?: (props: { projectId: string; summary: IDashboardSummary; controls: DashboardControls }) => ReactNode;
+    /** The card element. */
+    render: (props: { projectId: string; summary: IDashboardSummary; controls: DashboardControls }) => ReactNode;
 }
 
 const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSummary) => !!s.combos[card]?.length;
@@ -31,7 +31,7 @@ const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSum
  * derivative (tract profiles, ROI stats, connectivity). Every card has its own full-width row; the datatype cards
  * put their controls in a column beside the plots (DashboardCardBody).
  */
-// eslint-disable-next-line react-refresh/only-export-components -- slot list is extended by the card tasks
+// eslint-disable-next-line react-refresh/only-export-components -- exported for the slot-selection tests
 export const cardSlots: CardSlot[] = [
     {
         id: 'participants',
@@ -74,9 +74,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const phenotypesAvailable = !!tables.data?.some((table) => table.kind === 'phenotype');
     const summary = summaryQuery.data ?? null;
     const shownSlots = summary
-        ? cardSlots.filter(
-              (slot) => slot.render && slot.show(summary, controls.participantsAvailable, phenotypesAvailable)
-          )
+        ? cardSlots.filter((slot) => slot.show(summary, controls.participantsAvailable, phenotypesAvailable))
         : [];
 
     return (
@@ -88,7 +86,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
             {summary && <DashboardControlBar controls={controls} />}
             {summary &&
                 shownSlots.map((slot) => (
-                    <LazyMount key={slot.id}>{slot.render?.({ projectId, summary, controls })}</LazyMount>
+                    <LazyMount key={slot.id}>{slot.render({ projectId, summary, controls })}</LazyMount>
                 ))}
         </Stack>
     );

@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 import axiosInstance from '@/axios.config';
+import { retryUnlessRefused } from './tableQueries';
 
 export type DashboardCard = 'tractmeasures' | 'parcstats' | 'conmat' | 'reports';
 
@@ -150,6 +151,7 @@ export const dashboardQueries = {
                     throw err;
                 }
             },
+            retry: retryUnlessRefused,
         }),
     file: <T>(projectId: string, path: string) =>
         queryOptions({
@@ -159,7 +161,7 @@ export const dashboardQueries = {
     /** Like `file`, but a 404 resolves to null (the file simply does not exist). */
     optionalFile: <T>(projectId: string, path: string) =>
         queryOptions({
-            queryKey: ['dashboard', projectId, 'file', path],
+            queryKey: ['dashboard', projectId, 'file', path, 'optional'],
             queryFn: async ({ signal }): Promise<T | null> => {
                 try {
                     return await getFile<T>(projectId, path, signal);

@@ -1,6 +1,7 @@
+/* eslint-env node */
 import { defineConfig } from '@playwright/test';
 
-// Browser check of the project dashboard against fixtures (no backend). See e2e/dashboard/README in the spec header.
+// Browser check of the project dashboard against fixtures (no backend). How to run: header of e2e/dashboard/dashboard.spec.mjs.
 export default defineConfig({
     testDir: './e2e/dashboard',
     testMatch: 'dashboard.spec.mjs',
