@@ -1,0 +1,156 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import axiosInstance from '@/axios.config';
+import { groupSubjects } from '../ProjectDashboard.helpers';
+import {
+    differenceMatrix,
+    matrixSegment,
+    nodeStrength,
+    useConnectivity,
+    type ConnectivityControls,
+} from './useConnectivity';
+
+vi.mock('@/axios.config', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+const get = vi.mocked(axiosInstance.get);
+const post = vi.mocked(axiosInstance.post);
+
+const subjects = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ subject: `s${i}`, session: i === 0 ? 'ses-1' : null, dataset_id: `d${i}` }));
+
+const meta = (n: number) => ({
+    labels: ['L1', 'L2'],
+    matrices: ['count'],
+    files: {},
+    medianFiles: {},
+    subjects: subjects(n),
+});
+
+// s0, s1 -> A; s2, s3 -> B (categorical split on "grp")
+const participants = ['A', 'A', 'B', 'B'].map((grp, i) => ({ subject: `s${i}`, grp }));
+
+const controls = (split: boolean): ConnectivityControls => ({
+    session: 'first',
+    highlightedSubject: null,
+    visibleSubjects: (all) => all,
+    groupsFor: (subs) =>
+        split ? groupSubjects(subs, participants, 'grp', { categorical: true }) : groupSubjects(subs, null, null),
+});
+
+function wrapper() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+}
+
+const options = { view: 'median' as const, edge: null };
+
+describe('useConnectivity', () => {
+    beforeEach(() => {
+        get.mockReset();
+        post.mockReset();
+    });
+
+    it('two groups: one median request per group, difference = B - A', async () => {
+        get.mockResolvedValue({ data: meta(4) });
+        post.mockImplementation((_url: string, body: unknown) => {
+            const keys = (body as { subjects: string[] }).subjects;
+            return Promise.resolve({
+                data: keys.includes('s0|ses-1') ? { n: 2, median: [1, 2, null, 4] } : { n: 2, median: [3, 2, 5, null] },
+            });
+        });
+        const { result } = renderHook(() => useConnectivity('p', 'c', 'h', 'count', controls(true), options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(result.current.difference).not.toBeNull());
+        expect(post).toHaveBeenCalledTimes(2);
+        const bodies = post.mock.calls.map((c) => (c[1] as { subjects: string[] }).subjects).sort();
+        expect(bodies).toEqual([
+            ['s0|ses-1', 's1|'],
+            ['s2|', 's3|'],
+        ]);
+        expect(result.current.differenceMode).toBe(true);
+        expect(result.current.differenceNames).toEqual(['A', 'B']);
+        expect(result.current.difference).toEqual([2, 0, NaN, NaN]);
+        expect(result.current.median).toBeNull();
+    });
+
+    it('no split: reads the precomputed full median, no POST', async () => {
+        get.mockImplementation((url: string) =>
+            Promise.resolve({
+                data: String(url).endsWith('/median') ? new Float32Array([1, NaN, 3, 4]).buffer : meta(4),
+            })
+        );
+        const { result } = renderHook(() => useConnectivity('p', 'c', 'h', 'a/b', controls(false), options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(result.current.median).not.toBeNull());
+        expect(post).not.toHaveBeenCalled();
+        expect(result.current.median).toEqual([1, NaN, 3, 4]);
+        expect(result.current.n).toBe(2);
+        expect(result.current.difference).toBeNull();
+        expect(String(get.mock.calls.find((c) => String(c[0]).endsWith('/median'))?.[0])).toContain('/a__b/median');
+    });
+
+    it('a group over 2000 subjects: no POST, flagged', async () => {
+        get.mockResolvedValue({ data: meta(2100) });
+        const big: ConnectivityControls = {
+            ...controls(false),
+            groupsFor: (subs) => ({
+                kind: 'categorical',
+                groups: [
+                    { label: 'A', subjects: subs.slice(0, 2050) },
+                    { label: 'B', subjects: subs.slice(2050) },
+                ],
+            }),
+        };
+        const { result } = renderHook(() => useConnectivity('p', 'c', 'h', 'count', big, options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(result.current.tooLarge).toBe(true));
+        expect(result.current.difference).toBeNull();
+        expect(post).not.toHaveBeenCalled();
+    });
+
+    it('edge view groups values per subject and drops missing ones', async () => {
+        get.mockImplementation((url: string) =>
+            Promise.resolve({
+                data: String(url).endsWith('/edge')
+                    ? {
+                          subjects: [
+                              { subject: 's0', session: 'ses-1', value: 1 },
+                              { subject: 's1', session: null, value: null },
+                              { subject: 's2', session: null, value: 3 },
+                          ],
+                      }
+                    : meta(4),
+            })
+        );
+        const { result } = renderHook(
+            () => useConnectivity('p', 'c', 'h', 'count', controls(true), { view: 'edge', edge: { i: 0, j: 1 } }),
+            { wrapper: wrapper() }
+        );
+        await waitFor(() => expect(result.current.edge).not.toBeNull());
+        expect(result.current.edge).toEqual([
+            { subject: 's0', value: 1, group: 'A' },
+            { subject: 's2', value: 3, group: 'B' },
+        ]);
+    });
+});
+
+describe('connectivity helpers', () => {
+    it('matrixSegment replaces slashes with __', () => {
+        expect(matrixSegment('a/b/c')).toBe('a__b__c');
+        expect(matrixSegment('count')).toBe('count');
+    });
+
+    it('differenceMatrix is B minus A', () => {
+        expect(differenceMatrix([1, 2], [4, 1])).toEqual([3, -1]);
+    });
+
+    it('nodeStrength sums rows and ignores NaN', () => {
+        expect(nodeStrength([1, NaN, 2, 3], 2)).toEqual([1, 5]);
+    });
+});

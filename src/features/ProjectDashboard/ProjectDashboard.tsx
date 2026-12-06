@@ -3,6 +3,7 @@ import { projectQueries } from '@/hooks/projectQueries';
 import { Alert, Box, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import CardConnectivity from './components/CardConnectivity';
 import CardCoverage from './components/CardCoverage';
 import CardRoiStats from './components/CardRoiStats';
 import CardTractProfiles from './components/CardTractProfiles';
@@ -34,7 +35,7 @@ export const cardSlots: CardSlot[] = [
         show: hasCombos('parcstats'),
         render: (props) => <CardRoiStats {...props} />,
     },
-    { id: 'conmat', show: hasCombos('conmat') },
+    { id: 'conmat', show: hasCombos('conmat'), render: (props) => <CardConnectivity {...props} /> },
     { id: 'participants', show: (_s, participantsAvailable) => participantsAvailable },
     { id: 'reports', show: hasCombos('reports') },
     {
