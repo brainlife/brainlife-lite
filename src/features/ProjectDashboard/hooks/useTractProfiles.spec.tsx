@@ -96,6 +96,30 @@ describe('useTractProfiles', () => {
         expect(result.current.singleValue).toBe(true);
     });
 
+    it('returns no values when the tract file lacks the selected measure', async () => {
+        mockFiles(5);
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        );
+        const { result } = renderHook(() => useTractProfiles('p', 'c', 't1', 'rd', controls()), { wrapper });
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        expect(result.current.traces[0].subjects?.every((s) => s.values.length === 0)).toBe(true);
+        expect(result.current.traces[0].bands.every((b) => b.median === null)).toBe(true);
+    });
+
+    it('does not fetch while disabled', async () => {
+        mockFiles(5);
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        );
+        const { result } = renderHook(() => useTractProfiles('p', 'c', 't1', 'fa', controls(), false), { wrapper });
+        await waitFor(() => expect(get).toHaveBeenCalled());
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        expect(get.mock.calls.every(([url]) => String(url).endsWith('index.json'))).toBe(true);
+    });
+
     it('reports a failed file load without throwing', async () => {
         get.mockImplementation(async () => {
             throw new Error('500');

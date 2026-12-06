@@ -64,13 +64,13 @@ function visibleRows<T extends { subject: string; session: string | null }>(rows
 }
 
 export function deriveProfile(file: ITractFile, measure: string, controls: TractControls): TractProfile {
-    const m = Math.max(0, file.measures.indexOf(measure));
+    const m = file.measures.indexOf(measure);
     const { bySubject, grouping } = visibleRows(file.subjects, controls);
     const traces = grouping.groups.map((g, i): ProfileTrace => {
         const rows = g.subjects.flatMap((s) => bySubject.get(s) ?? []);
         const all = rows.map((r) => ({
             subject: r.subject,
-            values: r.values[m] ?? [],
+            values: m < 0 ? [] : r.values[m] ?? [],
             ...(grouping.numeric?.has(r.subject) ? { value: grouping.numeric.get(r.subject) } : {}),
         }));
         const individuals = shouldSummarise(rows.length)
@@ -87,13 +87,13 @@ export function deriveProfile(file: ITractFile, measure: string, controls: Tract
 }
 
 export function deriveTractMeans(file: ITractSummaryFile, measure: string, controls: TractControls): TractMeans {
-    const m = Math.max(0, file.measures.indexOf(measure));
+    const m = file.measures.indexOf(measure);
     const { bySubject, grouping } = visibleRows(file.subjects, controls);
     const groups = grouping.groups.map((g, i) => {
         const points = g.subjects.flatMap((s) =>
             (bySubject.get(s) ?? []).map((r) => ({
                 subject: r.subject,
-                means: r.means.map((row) => row?.[m] ?? null),
+                means: r.means.map((row) => (m < 0 ? null : row?.[m] ?? null)),
                 ...(grouping.numeric?.has(s) ? { value: grouping.numeric.get(s) } : {}),
             }))
         );
@@ -114,24 +114,26 @@ export function useTractProfileSet(
     combo: string,
     tracts: string[],
     measure: string,
-    controls: TractControls
+    controls: TractControls,
+    enabled = true
 ) {
     const index = useTractIndex(projectId, combo);
     const slugs = useMemo(() => tracts.map((t) => index.data?.slugs[t]), [tracts, index.data]);
     const files = useQueries({
         queries: slugs.map((slug) => ({
             ...dashboardQueries.file<ITractFile>(projectId, `tractmeasures/${combo}/tracts/${slug}.json`),
-            enabled: !!slug,
+            enabled: !!slug && enabled,
         })),
     });
     const { session, visibleSubjects, groupsFor, highlightedSubject } = controls;
     const loading = index.isPending || files.some((f) => f.isPending && f.fetchStatus !== 'idle');
     const error = index.isError || files.some((f) => f.isError);
-    const datas = files.map((f) => f.data);
+    // changes whenever any file's data changes; a fixed-size dependency, unlike spreading the results
+    const dataKey = files.map((f) => f.dataUpdatedAt).join();
     const items = useMemo(
         () =>
             tracts.map((tract, i) => {
-                const data = datas[i];
+                const data = files[i]?.data;
                 return {
                     tract,
                     profile: data
@@ -139,8 +141,8 @@ export function useTractProfileSet(
                         : null,
                 };
             }),
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- datas is rebuilt each render; its members are the keys
-        [tracts, measure, session, visibleSubjects, groupsFor, highlightedSubject, ...datas]
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- dataKey stands for the files' data
+        [tracts, measure, session, visibleSubjects, groupsFor, highlightedSubject, dataKey]
     );
     return { items, loading, error };
 }
@@ -150,10 +152,11 @@ export function useTractProfiles(
     combo: string,
     tract: string,
     measure: string,
-    controls: TractControls
+    controls: TractControls,
+    enabled = true
 ) {
     const tracts = useMemo(() => [tract], [tract]);
-    const { items, loading, error } = useTractProfileSet(projectId, combo, tracts, measure, controls);
+    const { items, loading, error } = useTractProfileSet(projectId, combo, tracts, measure, controls, enabled);
     const profile = items[0]?.profile ?? null;
     return {
         traces: profile?.traces ?? [],
@@ -165,8 +168,17 @@ export function useTractProfiles(
     };
 }
 
-export function useTractMeans(projectId: string, combo: string, measure: string, controls: TractControls) {
-    const query = useQuery(dashboardQueries.file<ITractSummaryFile>(projectId, `tractmeasures/${combo}/summary.json`));
+export function useTractMeans(
+    projectId: string,
+    combo: string,
+    measure: string,
+    controls: TractControls,
+    enabled = true
+) {
+    const query = useQuery({
+        ...dashboardQueries.file<ITractSummaryFile>(projectId, `tractmeasures/${combo}/summary.json`),
+        enabled,
+    });
     const { session, visibleSubjects, groupsFor, highlightedSubject } = controls;
     const means = useMemo(
         () =>
@@ -175,5 +187,5 @@ export function useTractMeans(projectId: string, combo: string, measure: string,
                 : null,
         [query.data, measure, session, visibleSubjects, groupsFor, highlightedSubject]
     );
-    return { means, loading: query.isPending, error: query.isError };
+    return { means, loading: enabled && query.isPending, error: query.isError };
 }

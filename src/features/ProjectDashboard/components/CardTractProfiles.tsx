@@ -66,8 +66,14 @@ export default function CardTractProfiles({
         [multiChoice, tracts]
     );
 
-    const single = useTractProfiles(projectId, combo, tract, measure, controls);
-    const means = useTractMeans(projectId, combo, measure, controls);
+    const single = useTractProfiles(projectId, combo, tract, measure, controls, view === 'profile');
+    const means = useTractMeans(
+        projectId,
+        combo,
+        measure,
+        controls,
+        view === 'all' || (view === 'profile' && single.singleValue)
+    );
     const set = useTractProfileSet(projectId, combo, view === 'multi' ? multi : [], measure, controls);
 
     const highlighted = controls.highlightedSubject;
