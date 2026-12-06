@@ -116,7 +116,8 @@ export default function CardRoiStats({
                 data={distribution.data}
                 layout={distribution.layout}
                 onClick={handlePointClick}
-                height={380}
+                aspect={0.45}
+                heightRange={[260, 440]}
                 filename={`roi-${roi}`}
             />
         );

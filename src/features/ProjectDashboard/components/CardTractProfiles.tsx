@@ -4,6 +4,7 @@ import TimelineIcon from '@mui/icons-material/Timeline';
 import {
     Alert,
     Autocomplete,
+    Box,
     FormControl,
     InputLabel,
     MenuItem,
@@ -15,7 +16,7 @@ import {
     ToggleButtonGroup,
     Typography,
 } from '@mui/material';
-import type { Data, Layout, PlotMouseEvent } from 'plotly.js';
+import type { Layout, PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo, useState } from 'react';
 import useSchemeTheme from '../hooks/useSchemeTheme';
 import type { DashboardControls } from '../hooks/useDashboardControls';
@@ -31,7 +32,10 @@ import { profileTraces, tractMeanTraces } from './TractProfilePlots';
 
 type View = 'profile' | 'all' | 'multi';
 const MAX_MULTI = 6;
-const MULTI_COLUMNS = 2;
+const MULTI_HEIGHT = 230;
+/** Landscape profile plots: wide and short. */
+const PROFILE_ASPECT = 0.38;
+const PROFILE_RANGE: [number, number] = [260, 420];
 
 export default function CardTractProfiles({
     projectId,
@@ -101,7 +105,6 @@ export default function CardTractProfiles({
             layout: {
                 xaxis: { title: { text: 'Node' } },
                 yaxis: { title: { text: measure } },
-                legend: { orientation: 'h', y: 1.1 },
             } as Partial<Layout>,
         };
     }, [single.traces, single.nodes, single.singleValue, single.kind, highlighted, highlightColor, measure]);
@@ -111,51 +114,37 @@ export default function CardTractProfiles({
         [means.means, highlighted, highlightColor, tract]
     );
 
-    const multiPlot = useMemo(() => {
-        const rows = Math.ceil(multi.length / MULTI_COLUMNS);
+    const multiPlots = useMemo(() => {
         const all = set.items.flatMap((i) => i.profile?.traces ?? []);
-        const lows = all.flatMap((t) => [
-            ...t.bands.map((b) => b.lo2),
+        const values = all.flatMap((t) => [
+            ...t.bands.flatMap((b) => [b.lo2, b.hi2]),
             ...(t.subjects?.flatMap((s) => s.values) ?? []),
         ]);
-        const highs = all.flatMap((t) => [
-            ...t.bands.map((b) => b.hi2),
-            ...(t.subjects?.flatMap((s) => s.values) ?? []),
-        ]);
-        const finite = (xs: (number | null)[]) => xs.filter((v): v is number => v !== null);
-        const range = finite(lows).length ? [Math.min(...finite(lows)), Math.max(...finite(highs))] : undefined;
-        const data: Data[] = [];
-        const layout: Partial<Layout> & Record<string, unknown> = {
-            grid: { rows, columns: Math.min(multi.length, MULTI_COLUMNS), pattern: 'independent' },
-            legend: { orientation: 'h', yref: 'container', y: 1, yanchor: 'top' },
-            margin: { l: 60, r: 10, t: 70, b: 50 },
-            annotations: [],
-        };
-        set.items.forEach(({ tract: name, profile }, i) => {
-            const n = i + 1;
-            layout[`xaxis${n === 1 ? '' : n}`] = { title: { text: 'Node' } };
-            layout[`yaxis${n === 1 ? '' : n}`] = { range, autorange: !range };
-            layout.annotations?.push({
-                text: name,
-                showarrow: false,
-                xref: `x${n === 1 ? '' : n} domain` as never,
-                yref: `y${n === 1 ? '' : n} domain` as never,
-                x: 0.5,
-                y: 1.08,
-            });
-            if (profile)
-                data.push(
-                    ...profileTraces(profile, {
-                        highlighted,
-                        highlightColor,
-                        axis: n === 1 ? '' : String(n),
-                        showLegend: i === 0,
-                        showColorbar: i === 0,
-                    })
-                );
-        });
-        return { data, layout, height: 120 + 230 * Math.max(1, rows) };
-    }, [set.items, multi.length, highlighted, highlightColor]);
+        const finite = values.filter((v): v is number => v !== null);
+        // one y range for every panel, so the tracts compare by eye
+        const range = finite.length ? [Math.min(...finite), Math.max(...finite)] : undefined;
+        return set.items.map(({ tract: name, profile }) => ({
+            tract: name,
+            data: profile
+                ? profileTraces(profile, { highlighted, highlightColor, showLegend: false, showColorbar: true })
+                : [],
+            layout: {
+                showlegend: false,
+                margin: { t: 8 },
+                xaxis: { title: { text: 'Node', standoff: 4 } },
+                yaxis: { range, autorange: !range, title: { text: measure, standoff: 4 } },
+            } as Partial<Layout>,
+        }));
+    }, [set.items, highlighted, highlightColor, measure]);
+    const multiLegend = useMemo(
+        () =>
+            (set.items.find((i) => i.profile)?.profile?.traces ?? []).map((t) => ({
+                group: t.group,
+                color: t.color,
+                n: Math.max(0, ...t.bands.map((b) => b.n)),
+            })),
+        [set.items]
+    );
 
     const loading = view === 'all' ? means.loading : view === 'multi' ? set.loading : single.loading;
     const failed = view === 'all' ? means.error : view === 'multi' ? set.error : single.error;
@@ -176,27 +165,57 @@ export default function CardTractProfiles({
                         data={meanPlot.data}
                         layout={meanPlot.layout}
                         onClick={handlePointClick}
-                        height={380}
+                        aspect={PROFILE_ASPECT}
+                        heightRange={PROFILE_RANGE}
                         filename="tract-means"
                     />
                 </>
             );
         if (view === 'multi')
             return (
-                <DashboardPlot
-                    data={multiPlot.data}
-                    layout={multiPlot.layout}
-                    onClick={handlePointClick}
-                    height={multiPlot.height}
-                    filename="tract-profiles-multiples"
-                />
+                <>
+                    <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', mb: 0.5 }}>
+                        {multiLegend.map((g) => (
+                            <Stack key={g.group} direction="row" spacing={0.5} alignItems="center">
+                                <Box sx={{ width: 14, height: 3, bgcolor: g.color }} />
+                                <Typography variant="caption">
+                                    {g.group} (n={g.n})
+                                </Typography>
+                            </Stack>
+                        ))}
+                    </Stack>
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                            gap: 1,
+                            flex: '1 1 auto',
+                        }}
+                    >
+                        {multiPlots.map((panel) => (
+                            <Stack key={panel.tract} sx={{ minWidth: 0 }}>
+                                <Typography variant="subtitle2" align="center" noWrap>
+                                    {panel.tract}
+                                </Typography>
+                                <DashboardPlot
+                                    data={panel.data}
+                                    layout={panel.layout}
+                                    onClick={handlePointClick}
+                                    height={MULTI_HEIGHT}
+                                    filename={`tract-profile-${panel.tract}`}
+                                />
+                            </Stack>
+                        ))}
+                    </Box>
+                </>
             );
         return (
             <DashboardPlot
                 data={profilePlot.data}
                 layout={profilePlot.layout}
                 onClick={handlePointClick}
-                height={380}
+                aspect={PROFILE_ASPECT}
+                heightRange={PROFILE_RANGE}
                 filename={`tract-profile-${tract}`}
             />
         );

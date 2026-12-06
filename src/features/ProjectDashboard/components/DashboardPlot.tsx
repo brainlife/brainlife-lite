@@ -1,6 +1,8 @@
 import PlotlyChart from '@/components/PlotlyChart';
 import type { Config, Data, Layout, PlotMouseEvent } from 'plotly.js';
+import { Box } from '@mui/material';
 import { useMemo } from 'react';
+import useElementSize from '../hooks/useElementSize';
 import useSchemeTheme from '../hooks/useSchemeTheme';
 
 type PlotlyStatic = { downloadImage: (gd: never, opts: object) => Promise<string> };
@@ -10,14 +12,43 @@ interface DashboardPlotProps {
     layout?: Partial<Layout>;
     onClick?: (event: Readonly<PlotMouseEvent>) => void;
     filename?: string;
-    height?: number;
+    /** fixed height, or a height computed from the measured width; default width × `aspect` */
+    height?: number | ((width: number) => number);
+    /** height / width, default 0.6 */
+    aspect?: number;
+    /** bounds of the aspect height, default [320, 640] */
+    heightRange?: [number, number];
 }
 
-/** react-plotly wrapper that takes its colours and font from the MUI theme. */
-export default function DashboardPlot({ data, layout, onClick, filename = 'dashboard', height }: DashboardPlotProps) {
+const FALLBACK_WIDTH = 600;
+const DEFAULT_RANGE: [number, number] = [320, 640];
+
+/**
+ * react-plotly wrapper that takes its colours and font from the MUI theme. It fills its container's width, and
+ * grows (flex: 1) when the card is taller than the plot needs, so a stretched card has no empty band.
+ */
+export default function DashboardPlot({
+    data,
+    layout,
+    onClick,
+    filename = 'dashboard',
+    height,
+    aspect = 0.6,
+    heightRange = DEFAULT_RANGE,
+}: DashboardPlotProps) {
     const theme = useSchemeTheme();
+    const [ref, box] = useElementSize<HTMLDivElement>();
+    const width = box.width || FALLBACK_WIDTH;
+    const [lowest, highest] = heightRange;
+    const minHeight = Math.round(
+        typeof height === 'function' ? height(width) : height ?? Math.min(highest, Math.max(lowest, width * aspect))
+    );
     const themed = useMemo<Partial<Layout>>(() => {
-        const axisColors = { gridcolor: theme.palette.divider, linecolor: theme.palette.divider };
+        const axisColors = {
+            gridcolor: theme.palette.divider,
+            linecolor: theme.palette.divider,
+            automargin: true,
+        };
         // subplot axes (xaxis2, yaxis3, ...) are coloured like the first ones
         const subplotAxes = Object.fromEntries(
             Object.keys(layout ?? {})
@@ -26,17 +57,21 @@ export default function DashboardPlot({ data, layout, onClick, filename = 'dashb
         );
         return {
             autosize: true,
+            // the measured box, so the plot follows the card when it grows (window resize alone would miss it)
+            ...(box.width && box.height ? { width: box.width, height: box.height } : {}),
             paper_bgcolor: 'rgba(0,0,0,0)',
             plot_bgcolor: 'rgba(0,0,0,0)',
             font: { color: theme.palette.text.primary, family: theme.typography.fontFamily, size: 12 },
-            margin: { l: 60, r: 10, t: 10, b: 50 },
             ...layout,
-            ...(height ? { height } : {}),
+            // a card's partial margin only overrides the sides it names
+            margin: { l: 48, r: 12, t: 28, b: 44, ...layout?.margin },
+            // horizontal, above the plot area, so it never covers data
+            legend: { orientation: 'h', x: 0, xanchor: 'left', y: 1.02, yanchor: 'bottom', ...layout?.legend },
             ...subplotAxes,
             xaxis: { ...axisColors, ...layout?.xaxis },
             yaxis: { ...axisColors, ...layout?.yaxis },
         };
-    }, [layout, height, theme]);
+    }, [layout, theme, box.width, box.height]);
     const config = useMemo<Partial<Config>>(
         () => ({
             responsive: true,
@@ -66,13 +101,17 @@ export default function DashboardPlot({ data, layout, onClick, filename = 'dashb
     );
 
     return (
-        <PlotlyChart
-            data={data}
-            layout={themed}
-            config={config}
-            onClick={onClick}
-            useResizeHandler
-            style={{ width: '100%', height: height ?? '100%' }}
-        />
+        <Box ref={ref} sx={{ position: 'relative', flex: '1 1 auto', width: '100%', minWidth: 0, minHeight }}>
+            <Box sx={{ position: 'absolute', inset: 0 }}>
+                <PlotlyChart
+                    data={data}
+                    layout={themed}
+                    config={config}
+                    onClick={onClick}
+                    useResizeHandler
+                    style={{ width: '100%', height: '100%' }}
+                />
+            </Box>
+        </Box>
     );
 }

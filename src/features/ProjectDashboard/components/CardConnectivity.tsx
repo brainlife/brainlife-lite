@@ -3,9 +3,9 @@ import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import HubIcon from '@mui/icons-material/Hub';
 import {
     Alert,
+    Box,
     Button,
     FormControl,
-    FormHelperText,
     InputLabel,
     MenuItem,
     Select,
@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import type { PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo, useState } from 'react';
+import useElementSize from '../hooks/useElementSize';
 import useSchemeTheme from '../hooks/useSchemeTheme';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import { nodeStrength, useConnectivity, type ConnectivityView } from '../hooks/useConnectivity';
@@ -31,6 +32,13 @@ import {
 } from './ConnectivityPlots';
 import DashboardPlot from './DashboardPlot';
 
+/** Card body width from which the strongest nodes sit beside the matrix. */
+const SIDE_BY_SIDE_WIDTH = 860;
+const SIDE_TOP = 25;
+/** Card body width under which the matrix drops its tick labels. */
+const COMPACT_WIDTH = 420;
+const MIN_SIDE_HEIGHT = 320;
+
 const defaultMatrix = (matrices: string[]) =>
     matrices.find((m) => m.toLowerCase().includes('count')) ?? matrices[0] ?? '';
 
@@ -44,6 +52,7 @@ export default function CardConnectivity({
     controls: DashboardControls;
 }) {
     const theme = useSchemeTheme();
+    const [bodyRef, { width: bodyWidth }] = useElementSize<HTMLDivElement>();
     const combos = useMemo(() => summary.combos.conmat ?? [], [summary.combos.conmat]);
     const [comboChoice, setCombo] = useState<string | null>(null);
     const [stackChoice, setStack] = useState<string | null>(null);
@@ -105,9 +114,10 @@ export default function CardConnectivity({
         [setHighlightedSubject, highlighted]
     );
 
+    const compactMatrix = bodyWidth > 0 && bodyWidth < COMPACT_WIDTH;
     const heatmap = useMemo(
-        () => (shownMatrix ? matrixTrace(shownMatrix, n, labels, conn.differenceMode) : null),
-        [shownMatrix, n, labels, conn.differenceMode]
+        () => (shownMatrix ? matrixTrace(shownMatrix, n, labels, conn.differenceMode, compactMatrix) : null),
+        [shownMatrix, n, labels, conn.differenceMode, compactMatrix]
     );
     const edgeLabel = edgeCell ? edgeName(labels, edgeCell.i, edgeCell.j) : '';
     const edgePlot = useMemo(
@@ -123,6 +133,12 @@ export default function CardConnectivity({
         () => strengthTraces(shown, theme.palette.primary.main),
         [shown, theme.palette.primary.main]
     );
+
+    const sidePlot = useMemo(
+        () => strengthTraces(ranked.slice(0, SIDE_TOP), theme.palette.primary.main),
+        [ranked, theme.palette.primary.main]
+    );
+    const besideStrength = view === 'median' && bodyWidth >= SIDE_BY_SIDE_WIDTH;
 
     const body = () => {
         if (!stack) return <Alert severity="info">This summary has no connectivity stack information.</Alert>;
@@ -140,7 +156,8 @@ export default function CardConnectivity({
                     data={edgePlot.data}
                     layout={edgePlot.layout}
                     onClick={handlePointClick}
-                    height={380}
+                    aspect={0.45}
+                    heightRange={[260, 440]}
                     filename={`edge-${edgeLabel}`}
                 />
             );
@@ -162,6 +179,15 @@ export default function CardConnectivity({
                     )}
                 </>
             );
+        const matrixPlot = (
+            <DashboardPlot
+                data={heatmap.data}
+                layout={heatmap.layout}
+                onClick={handleCellClick}
+                height={heatmap.heightFor}
+                filename={conn.differenceMode ? 'connectivity-difference' : `connectivity-${matrix}`}
+            />
+        );
         return (
             <>
                 {conn.differenceMode && (
@@ -169,13 +195,31 @@ export default function CardConnectivity({
                         {conn.differenceNames?.[1]} − {conn.differenceNames?.[0]} (median difference)
                     </Typography>
                 )}
-                <DashboardPlot
-                    data={heatmap.data}
-                    layout={heatmap.layout}
-                    onClick={handleCellClick}
-                    height={560}
-                    filename={conn.differenceMode ? 'connectivity-difference' : `connectivity-${matrix}`}
-                />
+                {besideStrength ? (
+                    // a wide card shows the strongest nodes beside the square matrix instead of empty space
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: `minmax(0, ${heatmap.maxWidth}px) minmax(240px, 1fr)`,
+                            gap: 1,
+                            flex: '1 1 auto',
+                        }}
+                    >
+                        <Box sx={{ display: 'flex', minWidth: 0 }}>{matrixPlot}</Box>
+                        <Box sx={{ display: 'flex', minWidth: 0 }}>
+                            <DashboardPlot
+                                data={sidePlot.data}
+                                layout={sidePlot.layout}
+                                height={MIN_SIDE_HEIGHT}
+                                filename={`node-strength-${matrix}`}
+                            />
+                        </Box>
+                    </Box>
+                ) : (
+                    <Box sx={{ display: 'flex', flex: '1 1 auto', width: '100%', maxWidth: heatmap.maxWidth }}>
+                        {matrixPlot}
+                    </Box>
+                )}
             </>
         );
     };
@@ -184,7 +228,7 @@ export default function CardConnectivity({
         <DashboardCard title="Connectivity" titleIcon={<HubIcon fontSize="inherit" />}>
             <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>
                 {view === 'edge' && edgeLabel ? edgeLabel : 'Edge i–j across subjects'}. Click a matrix cell to pick an
-                edge.
+                edge.{stacks.length > 1 && ' Stacks with different region labels are never mixed.'}
             </Typography>
             <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 1 }}>
                 {combos.length > 1 && (
@@ -219,7 +263,6 @@ export default function CardConnectivity({
                                 </MenuItem>
                             ))}
                         </Select>
-                        <FormHelperText>Stacks with different region labels are never mixed</FormHelperText>
                     </FormControl>
                 )}
                 {(stack?.matrices.length ?? 0) > 1 && (
@@ -252,7 +295,9 @@ export default function CardConnectivity({
                     <ToggleButton value="strength">Node strength</ToggleButton>
                 </ToggleButtonGroup>
             </Stack>
-            {body()}
+            <Box ref={bodyRef} sx={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                {body()}
+            </Box>
         </DashboardCard>
     );
 }

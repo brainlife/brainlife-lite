@@ -122,7 +122,7 @@ export function rankedTraces(
         layout: {
             xaxis: { title: { text: `${measure} median ± 1 / 2 SD` } },
             yaxis: { autorange: 'reversed', type: 'category', automargin: true, tickfont: { size: 10 } },
-            margin: { l: 120, r: 10, t: 10, b: 50 },
+            margin: { l: 12, t: 8 },
         } as Partial<Layout>,
     };
 }

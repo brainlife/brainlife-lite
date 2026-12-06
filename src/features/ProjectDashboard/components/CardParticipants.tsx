@@ -1,12 +1,12 @@
 import DashboardCard from '@/features/Hub/components/Card';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import PeopleIcon from '@mui/icons-material/People';
-import { Alert, Typography } from '@mui/material';
+import { Alert, Box, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import { useParticipantsCard } from '../hooks/useParticipantsCard';
 import DashboardPlot from './DashboardPlot';
-import { participantsHeight, participantsPlot } from './ParticipantsPlots';
+import { PANEL_HEIGHT, participantsPanelPlot } from './ParticipantsPlots';
 
 export default function CardParticipants({
     summary,
@@ -16,7 +16,7 @@ export default function CardParticipants({
     controls: DashboardControls;
 }) {
     const panels = useParticipantsCard(summary.coverage.subjects, controls);
-    const plot = useMemo(() => participantsPlot(panels), [panels]);
+    const plots = useMemo(() => panels.map((p) => ({ column: p.column, ...participantsPanelPlot(p) })), [panels]);
     const hidden = panels.flatMap((p) => (p.kind === 'numeric' && p.missing > 0 ? [`${p.column}: ${p.missing}`] : []));
 
     return (
@@ -29,12 +29,25 @@ export default function CardParticipants({
             {panels.length === 0 ? (
                 <Alert severity="info">No participant columns to plot.</Alert>
             ) : (
-                <DashboardPlot
-                    data={plot.data}
-                    layout={plot.layout}
-                    height={participantsHeight(panels.length)}
-                    filename="participants"
-                />
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                        gap: 1,
+                        flex: '1 1 auto',
+                    }}
+                >
+                    {plots.map((plot) => (
+                        <Box key={plot.column} sx={{ display: 'flex', minWidth: 0 }}>
+                            <DashboardPlot
+                                data={plot.data}
+                                layout={plot.layout}
+                                height={PANEL_HEIGHT}
+                                filename={`participants-${plot.column}`}
+                            />
+                        </Box>
+                    ))}
+                </Box>
             )}
             {hidden.length > 0 && (
                 <Typography variant="caption" color="text.secondary">

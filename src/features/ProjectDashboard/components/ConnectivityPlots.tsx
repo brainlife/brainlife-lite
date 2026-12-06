@@ -29,21 +29,46 @@ export function edgeName(labels: unknown[], i: number, j: number): string {
     return `${labelName(labels[i], i)} — ${labelName(labels[j], j)}`;
 }
 
+/** Tallest matrix plot; wider cards centre the square matrix. */
+const MATRIX_MAX = 560;
+const MATRIX_MIN = 160;
+const TICK_CHAR_PX = 5.4;
+const COLORBAR_ROOM = 64;
+
+export interface MatrixPlot {
+    data: Data[];
+    layout: Partial<Layout>;
+    /** plot height for a container width that makes the matrix square with no band around it */
+    heightFor: (width: number) => number;
+    /** widest useful plot: past it the capped-height matrix would leave a gap before its colour bar */
+    maxWidth: number;
+}
+
 /** n×n heatmap, row i at the top; sequential scale, or diverging and centred on 0 for a group difference. */
 export function matrixTrace(
     matrix: ArrayLike<number>,
     n: number,
     labels: unknown[],
-    diverging: boolean
-): { data: Data[]; layout: Partial<Layout> } {
+    diverging: boolean,
+    /** a narrow card drops the tick labels (names stay in the hover) so the matrix keeps its room */
+    compact = false
+): MatrixPlot {
     const z = Array.from({ length: n }, (_, i) =>
         Array.from({ length: n }, (_, j) => (Number.isFinite(matrix[i * n + j]) ? matrix[i * n + j] : null))
     );
     const names = Array.from({ length: n }, (_, i) => labelName(labels[i], i));
-    const ticks = n <= MAX_TICK_LABELS;
+    const ticks = n <= MAX_TICK_LABELS && !compact;
     // every k-th label so the tick text of a small plot does not overlap
     const step = Math.ceil(n / MAX_READABLE_TICKS);
     const shownTicks = ticks ? names.map((_, i) => i).filter((i) => i % step === 0) : [];
+    const longest = Math.max(0, ...shownTicks.map((i) => names[i].length)) * TICK_CHAR_PX;
+    // room for the row labels (left) and the -45° column labels (bottom), so the matrix can be sized square
+    const margin = {
+        l: Math.ceil(longest) + (ticks ? 12 : 4),
+        r: COLORBAR_ROOM,
+        t: 8,
+        b: Math.ceil(longest * Math.SQRT1_2) + (ticks ? 16 : 4),
+    };
     const axis = {
         tickmode: 'array',
         tickvals: shownTicks,
@@ -53,6 +78,7 @@ export function matrixTrace(
         showgrid: false,
         showline: false,
         zeroline: false,
+        constrain: 'domain',
     };
     const trace = {
         type: 'heatmap',
@@ -60,7 +86,7 @@ export function matrixTrace(
         x: names.map((_, i) => i),
         y: names.map((_, i) => i),
         colorscale: diverging ? 'RdBu' : 'Viridis',
-        colorbar: { thickness: 12, len: 0.6, y: 1, yanchor: 'top' },
+        colorbar: { thickness: 12, len: 1, x: 1.01, xanchor: 'left', y: 0.5, yanchor: 'middle', outlinewidth: 0 },
         reversescale: diverging,
         ...(diverging ? { zmid: 0 } : {}),
         hoverongaps: false,
@@ -74,10 +100,13 @@ export function matrixTrace(
     return {
         data: [trace],
         layout: {
-            xaxis: { ...axis, side: 'bottom', tickangle: -90, scaleanchor: 'y', constrain: 'domain' },
-            yaxis: { ...axis, autorange: 'reversed' },
-            margin: { l: 10, r: 10, t: 10, b: 10 },
+            xaxis: { ...axis, side: 'bottom', tickangle: -45, scaleanchor: 'y', constraintoward: 'left' },
+            yaxis: { ...axis, autorange: 'reversed', constraintoward: 'top' },
+            margin,
         } as Partial<Layout>,
+        maxWidth: MATRIX_MAX - margin.t - margin.b + margin.l + margin.r,
+        heightFor: (width) =>
+            Math.min(MATRIX_MAX, Math.max(MATRIX_MIN, width - margin.l - margin.r + margin.t + margin.b)),
     };
 }
 
@@ -183,7 +212,7 @@ export function strengthTraces(ranked: RankedNode[], color: string): { data: Dat
         layout: {
             xaxis: { title: { text: 'Node strength (row sum)' } },
             yaxis: { autorange: 'reversed', type: 'category', automargin: true, tickfont: { size: 10 } },
-            margin: { l: 120, r: 10, t: 10, b: 50 },
+            margin: { l: 12, t: 8 },
         } as Partial<Layout>,
     };
 }
