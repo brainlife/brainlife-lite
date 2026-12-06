@@ -85,15 +85,19 @@ export function useDashboardControls(projectId: string) {
         [participants, filters]
     );
 
+    /** Levels metadata or at most 8 distinct integers: a column to treat as categories, not numbers. */
+    const isCategorical = useCallback(
+        (column: string) =>
+            !!data?.columns?.[column]?.Levels || (!!participants && isFewIntegers(participants, column)),
+        [data, participants]
+    );
+
     const groupsFor = useCallback(
         (subjects: string[]) => {
             const column = participantsAvailable ? splitColumn : null;
-            const categorical =
-                !!column &&
-                (!!data?.columns?.[column]?.Levels || (!!participants && isFewIntegers(participants, column)));
-            return groupSubjects(subjects, participants, column, { categorical });
+            return groupSubjects(subjects, participants, column, { categorical: !!column && isCategorical(column) });
         },
-        [data, participants, participantsAvailable, splitColumn]
+        [isCategorical, participants, participantsAvailable, splitColumn]
     );
 
     return {
@@ -112,6 +116,7 @@ export function useDashboardControls(projectId: string) {
         setHighlightedSubject,
         visibleSubjects,
         groupsFor,
+        isCategorical,
     };
 }
 

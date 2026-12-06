@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import CardConnectivity from './components/CardConnectivity';
 import CardCoverage from './components/CardCoverage';
+import CardParticipants from './components/CardParticipants';
+import CardReports from './components/CardReports';
 import CardRoiStats from './components/CardRoiStats';
 import CardTractProfiles from './components/CardTractProfiles';
 import DashboardControlBar from './components/DashboardControlBar';
@@ -36,8 +38,12 @@ export const cardSlots: CardSlot[] = [
         render: (props) => <CardRoiStats {...props} />,
     },
     { id: 'conmat', show: hasCombos('conmat'), render: (props) => <CardConnectivity {...props} /> },
-    { id: 'participants', show: (_s, participantsAvailable) => participantsAvailable },
-    { id: 'reports', show: hasCombos('reports') },
+    {
+        id: 'participants',
+        show: (_s, participantsAvailable) => participantsAvailable,
+        render: ({ summary, controls }) => <CardParticipants summary={summary} controls={controls} />,
+    },
+    { id: 'reports', show: hasCombos('reports'), render: (props) => <CardReports {...props} /> },
     {
         id: 'coverage',
         show: (s) => s.datatypes.length > 0,
