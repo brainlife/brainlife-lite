@@ -177,7 +177,9 @@ export default function CardConnectivity({
         if (conn.tooLarge)
             return (
                 <Alert severity="info">
-                    A group has more than 2000 subjects; narrow the filter or show the median to compare groups.
+                    {conn.differenceMode
+                        ? 'A group has more than 2000 subjects; narrow the filter or show the median to compare groups.'
+                        : 'More than 2000 subjects are shown; narrow the filter or clear it to see their median.'}
                 </Alert>
             );
         if (conn.error) return <Alert severity="warning">Could not load connectivity.</Alert>;

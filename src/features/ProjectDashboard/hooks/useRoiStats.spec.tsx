@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError, type AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
 import { groupSubjects } from '../ProjectDashboard.helpers';
-import { roiEffects, useRoiStats, useRoiTables, type RoiControls } from './useRoiStats';
+import { deriveRoiStats, roiEffects, useRoiStats, useRoiTables, type RoiControls } from './useRoiStats';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 const get = vi.mocked(axiosInstance.get);
@@ -166,5 +166,53 @@ describe('useRoiTables', () => {
         const { result } = renderHook(() => useRoiTables('p', 'c', ['cortex', 'odd']), { wrapper: wrapper() });
         expect(result.current).toEqual({ tables: ['cortex', 'odd'], loading: false, error: false });
         expect(get).not.toHaveBeenCalled();
+    });
+});
+
+describe('deriveRoiStats under Session "All"', () => {
+    // twelve subjects with the same value at ses-1; s0 has a far-off ses-2
+    const sessions = {
+        measures: ['volume'],
+        rois: ['a'],
+        subjects: [
+            ...Array.from({ length: 12 }, (_, i) => ({
+                subject: `s${i}`,
+                session: 'ses-1',
+                dataset_id: `d${i}`,
+                values: [[1]],
+            })),
+            { subject: 's0', session: 'ses-2', dataset_id: 'x', values: [[100]] },
+        ],
+    };
+    const twoGroups = (session: string): RoiControls => ({
+        ...controls(),
+        session,
+        groupsFor: (subjects) =>
+            groupSubjects(
+                subjects,
+                subjects.map((s, i) => ({ subject: s, group: i % 2 ? 'a' : 'b' })),
+                'group',
+                { categorical: true }
+            ),
+    });
+
+    it('asks for one session instead of comparing groups', () => {
+        const stats = deriveRoiStats(sessions, 'a', 'volume', twoGroups('all'));
+        expect(stats.effects).toEqual({
+            kind: 'none',
+            rows: [],
+            names: [],
+            note: 'Choose one session to compare groups',
+        });
+        expect(deriveRoiStats(sessions, 'a', 'volume', twoGroups('first')).effects.note).not.toBe(
+            'Choose one session to compare groups'
+        );
+    });
+
+    it("counts outliers on each subject's first session", () => {
+        // with both sessions pooled the ses-2 value of s0 is beyond 3 SD
+        expect(deriveRoiStats(sessions, 'a', 'volume', twoGroups('all')).ranked[0].outliers).toBe(0);
+        const pooled = { ...sessions, subjects: sessions.subjects.map((r, i) => ({ ...r, subject: `u${i}` })) };
+        expect(deriveRoiStats(pooled, 'a', 'volume', twoGroups('first')).ranked[0].outliers).toBe(1);
     });
 });

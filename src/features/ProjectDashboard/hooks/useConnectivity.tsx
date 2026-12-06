@@ -116,7 +116,9 @@ export function deriveEdge(res: IConmatEdge, controls: ConnectivityControls): Ed
 
 /**
  * The matrix of a stack: the median over the visible subjects, or (`difference`, with a categorical split of at
- * least two real groups) the median of the second largest group minus that of the largest.
+ * least two real groups) the median of the second largest group minus that of the largest. The precomputed
+ * median of every subject is used only while the filters and the session choice leave every subject of the stack
+ * visible; otherwise the median of the visible `subject|session` keys is asked for (at most MAX_MEDIAN_SUBJECTS).
  */
 export function useConnectivity(
     projectId: string,
@@ -154,18 +156,28 @@ export function useConnectivity(
         [split, diffIdx, options.difference]
     );
     const differenceMode = !!diffKeys;
-    const tooLarge = !!diffKeys && diffKeys.some((k) => k.length > MAX_MEDIAN_SUBJECTS);
     const differenceNames = useMemo(
         () => (split && diffIdx ? diffIdx.map((i) => split.grouping.groups[i].label) : null),
         [diffIdx, split]
     );
+    // rows are a subset of the stack's subjects, so the same count means every subject is visible
+    const everySubjectVisible = !!split && !!subjects && split.rows.length === subjects.length;
+    const visibleKeys = useMemo(() => split?.rows.map((r) => subjectSessionKey(r.subject, r.session)) ?? [], [split]);
+    const subsetMode = !differenceMode && !!split && !everySubjectVisible;
+    const tooLarge = differenceMode
+        ? diffKeys.some((k) => k.length > MAX_MEDIAN_SUBJECTS)
+        : subsetMode && visibleKeys.length > MAX_MEDIAN_SUBJECTS;
 
     const wantMedian = ready && !!meta;
-    const [fullQ, aQ, bQ] = useQueries({
+    const [fullQ, subsetQ, aQ, bQ] = useQueries({
         queries: [
             {
                 ...dashboardQueries.conmatMedianFull(projectId, combo, labelHash, seg),
-                enabled: wantMedian && !differenceMode,
+                enabled: wantMedian && !differenceMode && everySubjectVisible,
+            },
+            {
+                ...dashboardQueries.conmatMedian(projectId, combo, labelHash, seg, visibleKeys),
+                enabled: wantMedian && subsetMode && !tooLarge && visibleKeys.length > 0,
             },
             {
                 ...dashboardQueries.conmatMedian(projectId, combo, labelHash, seg, diffKeys?.[0] ?? []),
@@ -179,7 +191,12 @@ export function useConnectivity(
     });
 
     const full = fullQ.data;
-    const median = useMemo(() => (full && !differenceMode ? Array.from(full) : null), [full, differenceMode]);
+    const subsetData = subsetQ.data;
+    const median = useMemo(() => {
+        if (differenceMode) return null;
+        if (subsetMode) return subsetData ? medianValues(subsetData) : null;
+        return full ? Array.from(full) : null;
+    }, [differenceMode, subsetMode, subsetData, full]);
     const aData = aQ.data;
     const bData = bQ.data;
     const difference = useMemo(
@@ -188,11 +205,10 @@ export function useConnectivity(
     );
 
     const n = Math.round(Math.sqrt((difference ?? median)?.length ?? 0));
+    const fetching = (q: { isPending: boolean; fetchStatus: string }) => q.isPending && q.fetchStatus !== 'idle';
     const loading =
-        (!!combo && metaQ.isPending && metaQ.fetchStatus !== 'idle') ||
-        (wantMedian && !differenceMode && fullQ.isPending && fullQ.fetchStatus !== 'idle') ||
-        (differenceMode && !tooLarge && wantMedian && [aQ, bQ].some((q) => q.isPending && q.fetchStatus !== 'idle'));
-    const error = metaQ.isError || fullQ.isError || aQ.isError || bQ.isError;
+        (!!combo && fetching(metaQ)) || (wantMedian && !tooLarge && [fullQ, subsetQ, aQ, bQ].some(fetching));
+    const error = metaQ.isError || fullQ.isError || subsetQ.isError || aQ.isError || bQ.isError;
 
     return {
         labels: meta?.labels ?? [],

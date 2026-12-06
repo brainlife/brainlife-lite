@@ -1,5 +1,16 @@
 import AddIcon from '@mui/icons-material/Add';
-import { Button, Chip, FormControl, InputLabel, MenuItem, Popover, Select, Stack, TextField } from '@mui/material';
+import {
+    Button,
+    Chip,
+    FormControl,
+    InputLabel,
+    MenuItem,
+    Popover,
+    Select,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
 import { useState } from 'react';
 import type { FilterOp, ParticipantFilter } from '../ProjectDashboard.helpers';
 import type { DashboardControls } from '../hooks/useDashboardControls';
@@ -123,7 +134,12 @@ export default function DashboardControlBar({ controls }: { controls: DashboardC
                         </Select>
                     </FormControl>
                     {filters.map((f, i) => (
-                        <Chip key={describe(f)} size="small" label={describe(f)} onDelete={() => handleRemove(i)} />
+                        <Chip
+                            key={`${i}-${describe(f)}`}
+                            size="small"
+                            label={describe(f)}
+                            onDelete={() => handleRemove(i)}
+                        />
                     ))}
                     <AddFilter columns={columns} onAdd={(f) => controls.setFilters([...filters, f])} />
                 </>
@@ -146,6 +162,11 @@ export default function DashboardControlBar({ controls }: { controls: DashboardC
                         ))}
                     </Select>
                 </FormControl>
+            )}
+            {showSessions && session === 'all' && (
+                <Typography variant="caption" color="text.secondary">
+                    All sessions: bands mix sessions of the same subject
+                </Typography>
             )}
             {dirty && (
                 <Button size="small" onClick={handleClear}>

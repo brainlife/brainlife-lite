@@ -120,6 +120,15 @@ describe('useDashboardControls URL validation', () => {
         expect(result.current.c.splitColumn).toBeNull();
     });
 
+    it('keeps session All', async () => {
+        mockApi(ok);
+        const { result } = setup('/p');
+        await waitFor(() => expect(result.current.c.sessions).toEqual(['ses-1', 'ses-2']));
+        act(() => result.current.c.setSession('all'));
+        expect(result.current.search).toContain('ses=all');
+        expect(result.current.c.session).toBe('all');
+    });
+
     it('keeps valid session and split column', async () => {
         mockApi(ok);
         const { result } = setup('/p?ses=ses-2&split=group');

@@ -64,7 +64,8 @@ export function useDashboardControls(projectId: string) {
 
     // URL state that no longer matches the data is treated as the default
     const splitColumn = rawSplit && columns.includes(rawSplit) ? rawSplit : null;
-    const session = rawSession && summary?.sessions.includes(rawSession) ? rawSession : 'first';
+    const session =
+        rawSession === 'all' || (rawSession && summary?.sessions.includes(rawSession)) ? rawSession : 'first';
 
     const setParam = useCallback(
         (key: string, value: string | null) =>

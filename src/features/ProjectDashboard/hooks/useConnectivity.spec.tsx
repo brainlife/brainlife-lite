@@ -96,6 +96,62 @@ describe('useConnectivity', () => {
         expect(String(get.mock.calls.find((c) => String(c[0]).endsWith('/median'))?.[0])).toContain('/a__b/median');
     });
 
+    it('a filter: asks for the median of the visible subjects instead of the full median', async () => {
+        get.mockResolvedValue({ data: meta(4) });
+        post.mockResolvedValue({ data: { n: 2, median: [5, 6, 7, 8] } });
+        const filtered: ConnectivityControls = {
+            ...controls(false),
+            visibleSubjects: (all) => all.filter((s) => s !== 's3'),
+        };
+        const { result } = renderHook(() => useConnectivity('p', 'c', 'h', 'count', filtered, options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(result.current.median).not.toBeNull());
+        expect(result.current.median).toEqual([5, 6, 7, 8]);
+        expect(post).toHaveBeenCalledTimes(1);
+        expect((post.mock.calls[0][1] as { subjects: string[] }).subjects).toEqual(['s0|ses-1', 's1|', 's2|']);
+        expect(get.mock.calls.some((c) => String(c[0]).endsWith('/median'))).toBe(false);
+    });
+
+    it('a session choice that drops repeated sessions asks for the median of the picked ones', async () => {
+        const twoSessions = {
+            ...meta(2),
+            subjects: [...subjects(2), { subject: 's0', session: 'ses-2', dataset_id: 'x' }],
+        };
+        get.mockResolvedValue({ data: twoSessions });
+        post.mockResolvedValue({ data: { n: 2, median: [1, 1, 1, 1] } });
+        const { result } = renderHook(() => useConnectivity('p', 'c', 'h', 'count', controls(false), options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(result.current.median).not.toBeNull());
+        expect((post.mock.calls[0][1] as { subjects: string[] }).subjects).toEqual(['s0|ses-1', 's1|']);
+
+        // "All" keeps every subject and session: the full median again
+        post.mockClear();
+        get.mockImplementation((url: string) =>
+            Promise.resolve({
+                data: String(url).endsWith('/median') ? new Float32Array([2, 2, 2, 2]).buffer : twoSessions,
+            })
+        );
+        const all = renderHook(
+            () => useConnectivity('p', 'c', 'h', 'count', { ...controls(false), session: 'all' }, options),
+            { wrapper: wrapper() }
+        );
+        await waitFor(() => expect(all.result.current.median).toEqual([2, 2, 2, 2]));
+        expect(post).not.toHaveBeenCalled();
+    });
+
+    it('more than 2000 visible subjects for a filtered median: no POST, flagged', async () => {
+        get.mockResolvedValue({ data: meta(2100) });
+        const filtered: ConnectivityControls = { ...controls(false), visibleSubjects: (all) => all.slice(1) };
+        const { result } = renderHook(() => useConnectivity('p', 'c', 'h', 'count', filtered, options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(result.current.tooLarge).toBe(true));
+        expect(result.current.differenceMode).toBe(false);
+        expect(post).not.toHaveBeenCalled();
+    });
+
     it('a group over 2000 subjects: no POST, flagged', async () => {
         get.mockResolvedValue({ data: meta(2100) });
         const big: ConnectivityControls = {

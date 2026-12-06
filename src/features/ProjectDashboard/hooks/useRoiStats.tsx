@@ -160,9 +160,12 @@ export function deriveRoiStats(
         : [];
 
     // one column of values per ROI, rows in `rows` order
-    const columns =
-        parts.ranked || parts.effects ? file.rois.map((_n, i) => rows.map((row) => cell(row.values, i, m))) : [];
-    const outliers = parts.ranked ? outlierCounts(columns) : [];
+    const columnsOf = (list: typeof rows) => file.rois.map((_n, i) => list.map((row) => cell(row.values, i, m)));
+    const columns = parts.ranked || parts.effects ? columnsOf(rows) : [];
+    // Session "All" repeats subjects: outliers are counted on each subject's first session (Ruling B12-3)
+    const outliers = parts.ranked
+        ? outlierCounts(controls.session === 'all' ? columnsOf(pickSession(rows, 'first')) : columns)
+        : [];
     const ranked = parts.ranked
         ? file.rois
               .flatMap((name, i): RankedRoi[] => {
@@ -183,14 +186,17 @@ export function deriveRoiStats(
               })
               .sort((a, b) => b.median - a.median)
         : [];
-    const effects = parts.effects
-        ? roiEffects(
-              file.rois,
-              columns,
-              rows.map((row) => row.subject),
-              grouping
-          )
-        : noEffects;
+    // repeated sessions of one subject are not independent observations, so no effect sizes under "All"
+    const effects = !parts.effects
+        ? noEffects
+        : controls.session === 'all'
+          ? { ...noEffects, note: 'Choose one session to compare groups' }
+          : roiEffects(
+                file.rois,
+                columns,
+                rows.map((row) => row.subject),
+                grouping
+            );
     return { kind: grouping.kind, groups, ranked, effects };
 }
 
