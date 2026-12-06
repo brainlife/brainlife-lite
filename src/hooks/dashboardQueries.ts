@@ -143,6 +143,19 @@ export const dashboardQueries = {
             queryKey: ['dashboard', projectId, 'file', path],
             queryFn: ({ signal }) => getFile<T>(projectId, path, signal),
         }),
+    /** Like `file`, but a 404 resolves to null (the file simply does not exist). */
+    optionalFile: <T>(projectId: string, path: string) =>
+        queryOptions({
+            queryKey: ['dashboard', projectId, 'file', path],
+            queryFn: async ({ signal }): Promise<T | null> => {
+                try {
+                    return await getFile<T>(projectId, path, signal);
+                } catch (err) {
+                    if (axios.isAxiosError(err) && err.response?.status === 404) return null;
+                    throw err;
+                }
+            },
+        }),
     conmatMeta: (projectId: string, combo: string, labelHash: string) =>
         queryOptions({
             queryKey: ['dashboard', projectId, 'conmat', combo, labelHash, 'meta'],

@@ -63,3 +63,9 @@ it('encodes path segments', async () => {
     await new QueryClient().fetchQuery(dashboardQueries.conmatEdge('p1', 'c', 'h', 'a/b', 0, 0));
     expect(mocks.get.mock.calls[0][0]).toBe(`${base}dashboard/p1/conmat/c/h/a%2Fb/edge`);
 });
+it('resolves a 404 optional file to null and throws other errors', async () => {
+    mocks.get.mockRejectedValue({ isAxiosError: true, response: { status: 404 } });
+    expect(await new QueryClient().fetchQuery(dashboardQueries.optionalFile('p1', 'a.json'))).toBeNull();
+    mocks.get.mockRejectedValue({ isAxiosError: true, response: { status: 500 } });
+    await expect(new QueryClient().fetchQuery(dashboardQueries.optionalFile('p1', 'a.json'))).rejects.toBeTruthy();
+});

@@ -4,6 +4,7 @@ import { Alert, Box, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import CardCoverage from './components/CardCoverage';
+import CardRoiStats from './components/CardRoiStats';
 import CardTractProfiles from './components/CardTractProfiles';
 import DashboardControlBar from './components/DashboardControlBar';
 import DashboardStatTiles from './components/DashboardStatTiles';
@@ -28,7 +29,11 @@ export const cardSlots: CardSlot[] = [
         show: hasCombos('tractmeasures'),
         render: (props) => <CardTractProfiles {...props} />,
     },
-    { id: 'parcstats', show: hasCombos('parcstats') },
+    {
+        id: 'parcstats',
+        show: hasCombos('parcstats'),
+        render: (props) => <CardRoiStats {...props} />,
+    },
     { id: 'conmat', show: hasCombos('conmat') },
     { id: 'participants', show: (_s, participantsAvailable) => participantsAvailable },
     { id: 'reports', show: hasCombos('reports') },
