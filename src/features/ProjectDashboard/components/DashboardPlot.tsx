@@ -1,7 +1,7 @@
 import PlotlyChart from '@/components/PlotlyChart';
-import { useTheme } from '@mui/material';
 import type { Config, Data, Layout, PlotMouseEvent } from 'plotly.js';
 import { useMemo } from 'react';
+import useSchemeTheme from '../hooks/useSchemeTheme';
 
 type PlotlyStatic = { downloadImage: (gd: never, opts: object) => Promise<string> };
 
@@ -15,9 +15,16 @@ interface DashboardPlotProps {
 
 /** react-plotly wrapper that takes its colours and font from the MUI theme. */
 export default function DashboardPlot({ data, layout, onClick, filename = 'dashboard', height }: DashboardPlotProps) {
-    const theme = useTheme();
-    const themed = useMemo<Partial<Layout>>(
-        () => ({
+    const theme = useSchemeTheme();
+    const themed = useMemo<Partial<Layout>>(() => {
+        const axisColors = { gridcolor: theme.palette.divider, linecolor: theme.palette.divider };
+        // subplot axes (xaxis2, yaxis3, ...) are coloured like the first ones
+        const subplotAxes = Object.fromEntries(
+            Object.keys(layout ?? {})
+                .filter((key) => /^[xy]axis\d+$/.test(key))
+                .map((key) => [key, { ...axisColors, ...(layout as Record<string, object>)[key] }])
+        );
+        return {
             autosize: true,
             paper_bgcolor: 'rgba(0,0,0,0)',
             plot_bgcolor: 'rgba(0,0,0,0)',
@@ -25,11 +32,11 @@ export default function DashboardPlot({ data, layout, onClick, filename = 'dashb
             margin: { l: 60, r: 10, t: 10, b: 50 },
             ...layout,
             ...(height ? { height } : {}),
-            xaxis: { gridcolor: theme.palette.divider, linecolor: theme.palette.divider, ...layout?.xaxis },
-            yaxis: { gridcolor: theme.palette.divider, linecolor: theme.palette.divider, ...layout?.yaxis },
-        }),
-        [layout, height, theme]
-    );
+            ...subplotAxes,
+            xaxis: { ...axisColors, ...layout?.xaxis },
+            yaxis: { ...axisColors, ...layout?.yaxis },
+        };
+    }, [layout, height, theme]);
     const config = useMemo<Partial<Config>>(
         () => ({
             responsive: true,

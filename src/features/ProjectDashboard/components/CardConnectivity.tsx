@@ -14,10 +14,10 @@ import {
     ToggleButton,
     ToggleButtonGroup,
     Typography,
-    useTheme,
 } from '@mui/material';
 import type { PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo, useState } from 'react';
+import useSchemeTheme from '../hooks/useSchemeTheme';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import { nodeStrength, useConnectivity, type ConnectivityView } from '../hooks/useConnectivity';
 import {
@@ -43,7 +43,7 @@ export default function CardConnectivity({
     summary: IDashboardSummary;
     controls: DashboardControls;
 }) {
-    const theme = useTheme();
+    const theme = useSchemeTheme();
     const combos = useMemo(() => summary.combos.conmat ?? [], [summary.combos.conmat]);
     const [comboChoice, setCombo] = useState<string | null>(null);
     const [stackChoice, setStack] = useState<string | null>(null);

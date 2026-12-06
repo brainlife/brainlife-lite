@@ -15,10 +15,10 @@ import {
     ToggleButton,
     ToggleButtonGroup,
     Typography,
-    useTheme,
 } from '@mui/material';
 import type { PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo, useState } from 'react';
+import useSchemeTheme from '../hooks/useSchemeTheme';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import { useRoiStats, useRoiTables } from '../hooks/useRoiStats';
 import DashboardPlot from './DashboardPlot';
@@ -35,7 +35,7 @@ export default function CardRoiStats({
     summary: IDashboardSummary;
     controls: DashboardControls;
 }) {
-    const theme = useTheme();
+    const theme = useSchemeTheme();
     const combos = useMemo(() => summary.combos.parcstats ?? [], [summary.combos.parcstats]);
     const [comboChoice, setCombo] = useState<string | null>(null);
     const [tableChoice, setTable] = useState<string | null>(null);

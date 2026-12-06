@@ -14,10 +14,10 @@ import {
     ToggleButton,
     ToggleButtonGroup,
     Typography,
-    useTheme,
 } from '@mui/material';
 import type { Data, Layout, PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo, useState } from 'react';
+import useSchemeTheme from '../hooks/useSchemeTheme';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import {
     useTractIndex,
@@ -31,7 +31,7 @@ import { profileTraces, tractMeanTraces } from './TractProfilePlots';
 
 type View = 'profile' | 'all' | 'multi';
 const MAX_MULTI = 6;
-const MULTI_COLUMNS = 3;
+const MULTI_COLUMNS = 2;
 
 export default function CardTractProfiles({
     projectId,
@@ -42,7 +42,7 @@ export default function CardTractProfiles({
     summary: IDashboardSummary;
     controls: DashboardControls;
 }) {
-    const theme = useTheme();
+    const theme = useSchemeTheme();
     const combos = useMemo(() => summary.combos.tractmeasures ?? [], [summary.combos.tractmeasures]);
     const [comboChoice, setCombo] = useState<string | null>(null);
     const [tractChoice, setTract] = useState<string | null>(null);
@@ -127,7 +127,8 @@ export default function CardTractProfiles({
         const data: Data[] = [];
         const layout: Partial<Layout> & Record<string, unknown> = {
             grid: { rows, columns: Math.min(multi.length, MULTI_COLUMNS), pattern: 'independent' },
-            legend: { orientation: 'h', y: 1.12 },
+            legend: { orientation: 'h', yref: 'container', y: 1, yanchor: 'top' },
+            margin: { l: 60, r: 10, t: 70, b: 50 },
             annotations: [],
         };
         set.items.forEach(({ tract: name, profile }, i) => {

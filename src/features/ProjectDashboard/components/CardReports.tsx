@@ -12,10 +12,10 @@ import {
     Stack,
     TextField,
     Typography,
-    useTheme,
 } from '@mui/material';
 import type { PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo, useState } from 'react';
+import useSchemeTheme from '../hooks/useSchemeTheme';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import { useReports } from '../hooks/useReports';
 import { useReportViewer } from '../hooks/useReportViewer';
@@ -32,7 +32,7 @@ export default function CardReports({
     summary: IDashboardSummary;
     controls: DashboardControls;
 }) {
-    const theme = useTheme();
+    const theme = useSchemeTheme();
     const combos = useMemo(() => summary.combos.reports ?? [], [summary.combos.reports]);
     const [comboChoice, setCombo] = useState<string | null>(null);
     const viewer = useReportViewer(projectId);

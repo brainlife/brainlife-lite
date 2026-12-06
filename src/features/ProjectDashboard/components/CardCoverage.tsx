@@ -2,10 +2,11 @@ import DashboardCard from '@/features/Hub/components/Card';
 import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import GridOnIcon from '@mui/icons-material/GridOn';
-import { Typography, useTheme } from '@mui/material';
+import { Typography } from '@mui/material';
 import type { Data, Layout, PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import useSchemeTheme from '../hooks/useSchemeTheme';
 import { sortCoverage } from '../ProjectDashboard.helpers';
 import DashboardPlot from './DashboardPlot';
 
@@ -13,7 +14,7 @@ const HIDE_LABELS_ABOVE = 300;
 const STATE_LABELS = ['none', 'available', 'exists, not archived'];
 
 export default function CardCoverage({ projectId, summary }: { projectId: string; summary: IDashboardSummary }) {
-    const theme = useTheme();
+    const theme = useSchemeTheme();
     const navigate = useNavigate();
     const sorted = useMemo(() => sortCoverage(summary.coverage), [summary.coverage]);
     const names = useMemo(() => new Map(summary.datatypes.map((d) => [d.datatype_id, d.name])), [summary.datatypes]);
@@ -87,8 +88,8 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
                 showticklabels: summary.coverage.subjects.length <= HIDE_LABELS_ABOVE,
                 automargin: true,
             },
-            legend: { orientation: 'h', y: 1.08 },
-            margin: { l: 60, r: 10, t: 30, b: 10 },
+            legend: { orientation: 'h', yref: 'container', y: 1, yanchor: 'top' },
+            margin: { l: 60, r: 10, t: 70, b: 10 },
         }),
         [sorted, labels, summary.coverage.subjects.length]
     );
