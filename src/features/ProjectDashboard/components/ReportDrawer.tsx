@@ -6,20 +6,21 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 export default function ReportDrawer({
     open,
     title,
-    url,
+    frameUrl,
+    linkUrl,
     loading,
     error,
     onClose,
-    onOpenNewTab,
 }: {
     open: boolean;
     title: string;
-    /** ticket URL of the report; null until the ticket arrived */
-    url: string | null;
+    /** ticket URL of the iframe; null until the ticket arrived */
+    frameUrl: string | null;
+    /** current ticket URL for the new-tab link; null until the ticket arrived */
+    linkUrl: string | null;
     loading: boolean;
     error: string | null;
     onClose: () => void;
-    onOpenNewTab: () => void;
 }) {
     return (
         <Drawer
@@ -39,7 +40,15 @@ export default function ReportDrawer({
                 <Typography id="report-drawer-title" variant="h6" sx={{ flex: 1, minWidth: 0 }} noWrap>
                     {title}
                 </Typography>
-                <Button size="small" startIcon={<OpenInNewIcon />} onClick={onOpenNewTab} disabled={loading}>
+                <Button
+                    component="a"
+                    size="small"
+                    startIcon={<OpenInNewIcon />}
+                    href={linkUrl ?? undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    disabled={!linkUrl}
+                >
                     Open in new tab
                 </Button>
                 <IconButton aria-label="Close report" onClick={onClose}>
@@ -53,12 +62,12 @@ export default function ReportDrawer({
                 </Alert>
             )}
             <Box sx={{ flex: 1, minHeight: 0 }}>
-                {url && (
+                {frameUrl && (
                     <iframe
                         title={title}
                         sandbox="allow-scripts"
                         referrerPolicy="no-referrer"
-                        src={url}
+                        src={frameUrl}
                         style={{ width: '100%', height: '100%', border: 0 }}
                     />
                 )}

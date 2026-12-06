@@ -1,6 +1,5 @@
 import DashboardCard from '@/features/Hub/components/Card';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
-import { reportUrl, useReportTicket } from '@/hooks/useReportTicket';
 import DescriptionIcon from '@mui/icons-material/Description';
 import {
     Alert,
@@ -18,7 +17,8 @@ import {
 import type { PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo, useState } from 'react';
 import type { DashboardControls } from '../hooks/useDashboardControls';
-import { useReports, type ReportCell } from '../hooks/useReports';
+import { useReports } from '../hooks/useReports';
+import { useReportViewer } from '../hooks/useReportViewer';
 import DashboardPlot from './DashboardPlot';
 import ReportDrawer from './ReportDrawer';
 import { reportsStrip, stripIndex } from './ReportsPlots';
@@ -35,10 +35,8 @@ export default function CardReports({
     const theme = useTheme();
     const combos = useMemo(() => summary.combos.reports ?? [], [summary.combos.reports]);
     const [comboChoice, setCombo] = useState<string | null>(null);
-    const [selected, setSelected] = useState<ReportCell | null>(null);
-    const [url, setUrl] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const ticket = useReportTicket();
+    const viewer = useReportViewer(projectId);
+    const { selected, open: handleOpen, close: handleClose } = viewer;
 
     const comboItem = combos.find((c) => c.key === comboChoice) ?? combos[0];
     const combo = comboItem?.key ?? '';
@@ -53,46 +51,6 @@ export default function CardReports({
         [cells, groups, theme.palette.action.disabledBackground]
     );
     const withReport = useMemo(() => cells.filter((c) => c.hasReport), [cells]);
-
-    const requestUrl = useCallback(
-        async (cell: ReportCell) => {
-            const res = await ticket.mutateAsync({ projectId, datasetId: cell.datasetId as string });
-            return reportUrl(res.path);
-        },
-        [ticket, projectId]
-    );
-
-    const handleOpen = useCallback(
-        async (cell: ReportCell) => {
-            if (!cell.hasReport || !cell.datasetId) return;
-            setSelected(cell);
-            setUrl(null);
-            setError(null);
-            try {
-                setUrl(await requestUrl(cell));
-            } catch {
-                setError('Could not open this report. Try again.');
-            }
-        },
-        [requestUrl]
-    );
-
-    const handleNewTab = useCallback(async () => {
-        if (!selected) return;
-        setError(null);
-        try {
-            // a fresh ticket on every open: tickets expire after 30 minutes
-            window.open(await requestUrl(selected), '_blank', 'noopener,noreferrer');
-        } catch {
-            setError('Could not open this report in a new tab. Try again.');
-        }
-    }, [selected, requestUrl]);
-
-    const handleClose = useCallback(() => {
-        setSelected(null);
-        setUrl(null);
-        setError(null);
-    }, []);
 
     const handleCellClick = useCallback(
         (e: Readonly<PlotMouseEvent>) => {
@@ -162,11 +120,11 @@ export default function CardReports({
             <ReportDrawer
                 open={!!selected}
                 title={title}
-                url={url}
-                loading={ticket.isPending}
-                error={error}
+                frameUrl={viewer.frameUrl}
+                linkUrl={viewer.linkUrl}
+                loading={viewer.pending}
+                error={viewer.error}
                 onClose={handleClose}
-                onOpenNewTab={() => void handleNewTab()}
             />
         </DashboardCard>
     );
