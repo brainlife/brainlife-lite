@@ -9,7 +9,7 @@
 **Tech Stack:** React + TypeScript + Vite, MUI, TanStack Query, react-plotly.js, vitest.
 
 **Spec:** `docs/superpowers/specs/2026-12-05-project-dashboard-design.md`.
-**Depends on:** part A's API contract (`2026-12-05-project-dashboard-A-warehouse.md`, Task A3 file shapes and Task A5 routes). Tasks B1–B8 run against mocked responses and can start before part A merges; Task B9 needs part A running locally.
+**Depends on:** part A as merged in brainlife/warehouse-next#162. Read its `README.md` "Dashboard API" section and `api/controllers/dashboard.js` + `api/lib/dashboard-merge.js` in `~/git/warehouse-next-dashboard` for the exact routes and file shapes. Differences from the original part A plan: tract files are named by `index.json.slugs[tract]`; connectivity `meta.json` has `files` and `medianFiles`, and matrix URL segments use the file-safe name (`a__b`); `GET .../conmat/:combo/:labelHash/:matrix/median` serves the precomputed full-cohort median (Float32 n×n); reports are opened via `POST dashboard/:projectId/report/:datasetId/ticket` → `{ ticket, path }` (path relative to the API mount), never via `/secondary`; JSON responses are gzip-encoded (the browser decodes them transparently); summary/file routes 404 for projects without dashboard files. Tasks B1–B8 run against mocked responses and can start before part A merges; Task B9 needs part A running locally.
 
 **Repo / branch:** `~/git/brainlife/brainlife-lite`, branch `project-dashboard` (already has the spec and these plans). PR reviewers: `anibalsolon`, `nicoalee`.
 
@@ -21,7 +21,7 @@
 - Summary threshold: groups with **more than 30** subjects draw median, ±1 SD and ±2 SD only (`SUMMARY_THRESHOLD = 30`); ≤ 30 draw each subject plus the bands. A highlighted subject is always drawn.
 - Session default: each subject's **first** session (sorted label order); selector hidden when `summary.hasSessions` is false.
 - Participants: if `GET participant/:projectId` fails (401) the control bar, Participants card and any split/filter are hidden; cards still render.
-- Reports open in an `<iframe sandbox="allow-scripts">` (no `allow-same-origin`) inside a large side drawer, or in a new tab.
+- Reports open in an `<iframe sandbox="allow-scripts">` (no `allow-same-origin`) inside a large side drawer, or in a new tab, always through a report ticket URL (the server also sends a sandbox CSP).
 - SKAI bar is **not** added (brainlife/brainlife-assistant#40); leave the top slot as a plain `Stack` child so it can be inserted later.
 
 ## Review Focus
@@ -43,7 +43,8 @@
 **Interfaces:**
 - Produces:
   - Types exported from the file, matching part A Task A3 exactly: `IDashboardSummary`, `ITractFile`, `ITractSummaryFile`, `IParcTableFile`, `IConmatMeta`, `IReportsFile`.
-  - `dashboardQueries.summary(projectId)`, `.file<T>(projectId, path)`, `.conmatMeta(projectId, combo, labelHash)`, `.conmatEdge(projectId, combo, labelHash, matrix, i, j)` (`queryOptions`, keys `['dashboard', projectId, ...]`).
+  - `dashboardQueries.summary(projectId)`, `.file<T>(projectId, path)`, `.conmatMeta(projectId, combo, labelHash)`, `.conmatMedianFull(projectId, combo, labelHash, matrixSafe)` (GET, `responseType: 'arraybuffer'` → `Float32Array`), `.conmatEdge(projectId, combo, labelHash, matrixSafe, i, j)` (`queryOptions`, keys `['dashboard', projectId, ...]`).
+  - `useReportTicket()` mutation hook in `src/hooks/useReportTicket.tsx`: `POST dashboard/:projectId/report/:datasetId/ticket` → `{ ticket, path }`; the report URL is `${VITE_WAREHOUSE_API_URL}` + `path` without its leading `/dashboard` duplication (check how `VITE_WAREHOUSE_API_URL` ends).
   - `useConmatMedian()` mutation-free query: `dashboardQueries.conmatMedian(projectId, combo, labelHash, matrix, subjectKeys: string[])` using POST (query key includes the sorted keys).
 - [ ] **Step 1: Failing test** with the axios mock pattern used by `src/hooks/*Queries` specs: `summary('p1')` requests `${VITE_WAREHOUSE_API_URL}dashboard/p1/summary`; `file('p1','tractmeasures/c/index.json')` requests `.../dashboard/p1/file/tractmeasures/c/index.json`; a 404 on summary resolves to `null` (not an error).
 - [ ] **Step 2: Run** `npm run unit-test:ci -- src/hooks/dashboardQueries.spec.ts` — FAIL.
@@ -130,7 +131,7 @@
 **Files:** `components/CardConnectivity.tsx`, `hooks/useConnectivity.tsx`, spec beside the hook.
 
 **Interfaces:** consumes `conmatMeta`, `conmatMedian`, `conmatEdge`. `useConnectivity(...) -> { labels, median: number[]|null, difference: number[]|null /* first two groups, B − A */, edge: Array<{ subject, value, group }>|null }`.
-- Views: **Median matrix** heatmap (or **Group difference** when a categorical split has ≥ 2 groups; diverging colour scale centred on 0), click a cell → **Edge** strip/violin per group (scatter vs. numeric split), **Node strength** distribution (row sums of the median, per node, as a ranked dot plot). Label-set `Select` when the combo has more than one stack, with a note that stacks are never mixed.
+- Views: **Median matrix** heatmap — with no split, from `conmatMedianFull` (precomputed; no POST) — (or **Group difference** when a categorical split has ≥ 2 groups; diverging colour scale centred on 0), click a cell → **Edge** strip/violin per group (scatter vs. numeric split), **Node strength** distribution (row sums of the median, per node, as a ranked dot plot). Label-set `Select` when the combo has more than one stack, with a note that stacks are never mixed.
 - [ ] **Step 1: Failing test:** two groups → two median requests with each group's subject keys; `difference` = B − A elementwise.
 - [ ] **Step 2–4:** FAIL → implement → PASS.
 - [ ] **Step 5: Commit** `feat(dashboard): connectivity card`.
@@ -140,7 +141,7 @@
 **Files:** `components/CardParticipants.tsx`, `components/CardReports.tsx`, `components/ReportDrawer.tsx`, `hooks/useReports.tsx` + spec.
 
 - Participants: histogram (numeric) or bar chart (categorical) of the split column, coloured by group; with no split, small multiples of up to 4 columns (first numeric and categorical columns). No table.
-- Reports: per combo, a coverage strip (one cell per subject, filled when a report exists, coloured by group; subjects without a report shown empty in the project's subject order); a subject search `Autocomplete`; clicking a cell opens `ReportDrawer` with the sandboxed iframe pointing at `${VITE_WAREHOUSE_API_URL}secondary/...` for that report (build the URL from the report `path` the same way `SecondaryAnat.tsx` does) and an "open in new tab" button.
+- Reports: per combo, a coverage strip (one cell per subject, filled when a report exists, coloured by group; subjects without a report shown empty in the project's subject order); a subject search `Autocomplete`; clicking a cell requests a report ticket (`useReportTicket`) for that entry's `dataset_id` and opens `ReportDrawer` with the sandboxed iframe pointing at the ticket URL, plus an "open in new tab" button (same ticket URL; tickets last 30 min, request a fresh one on each open).
 - `useReports(projectId, combo) -> { cells: Array<{ subject, hasReport, url|null, group }> }`.
 - [ ] **Step 1: Failing test:** 5 project subjects, 3 with reports → 5 cells, 2 with `hasReport === false`, `url` null on those.
 - [ ] **Step 2–4:** FAIL → implement → PASS.
