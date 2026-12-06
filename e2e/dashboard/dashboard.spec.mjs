@@ -89,15 +89,23 @@ for (const setup of setups) {
         page.on('requestfailed', (r) => process.env.DBG && console.log('failed', r.url()));
         page.on('response', (r) => process.env.DBG && r.status() >= 400 && console.log(r.status(), r.url()));
         await page.goto(`/projects/${PROJECT}`);
-        await expect(page.getByRole('heading', { name: 'Participants', exact: true })).toBeVisible({
-            timeout: 30000,
-        });
+        // the project band comes first; the cards below it mount as they scroll into view
+        await expect(page.getByText('Data in this project', { exact: true })).toBeVisible({ timeout: 30000 });
+        await expect(page.getByLabel('Split by', { exact: true })).toBeVisible({ timeout: 30000 });
         // scroll through so every lazy card mounts (cards below the viewport mount on approach)
         for (let y = 0; y < 12000; y += 400) {
             await page.evaluate((top) => window.scrollTo(0, top), y);
             await page.waitForTimeout(100);
         }
-        for (const t of ['Participants', 'Reports', 'Coverage', 'Tract profiles', 'ROI statistics', 'Connectivity'])
+        for (const t of [
+            'Participants',
+            'Phenotypes',
+            'Reports',
+            'Coverage',
+            'Tract profiles',
+            'ROI statistics',
+            'Connectivity',
+        ])
             await card(page, t).scrollIntoViewIfNeeded();
         await settle(page, 1500);
         await page.evaluate(() => window.scrollTo(0, 0));
@@ -111,6 +119,27 @@ for (const setup of setups) {
         }
         await page.evaluate(() => window.scrollTo(0, 0));
         await shot('00-overview-top', page);
+        // the project-scoped Hub band above the control bar
+        for (const name of [
+            'Data in this project',
+            'Runs, last 30 days',
+            'Compute used, last 30 days',
+            'Derivatives',
+            'Runs per month',
+            'Needs attention',
+            'Latest runs',
+            'Data by datatype',
+            'Compute by resource',
+            'Apps used in this project',
+            'Resources this project can use',
+        ])
+            await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+        await expect(page.getByText('Data agreement not accepted')).toBeVisible();
+        await expect(page.getByText('Resource GPU nodes is failed')).toBeVisible();
+        const band = page.getByText('Apps used in this project', { exact: true }).first();
+        await band.scrollIntoViewIfNeeded();
+        await settle(page, 600);
+        await shot('01-overview-band-lower', page);
 
         const run = async (suffix) => {
             const tract = card(page, 'Tract profiles');
@@ -148,6 +177,11 @@ for (const setup of setups) {
             await conn.getByRole('button', { name: /Median matrix|Group difference/ }).click();
 
             await shot(`40-participants${suffix}`, card(page, 'Participants'));
+            const phenotypes = card(page, 'Phenotypes');
+            await pick(page, phenotypes, 'Column', 'bdi_total');
+            await shot(`41-phenotypes-numeric${suffix}`, phenotypes);
+            await pick(page, phenotypes, 'Column', 'severity');
+            await shot(`42-phenotypes-categorical${suffix}`, phenotypes);
             await shot(`50-reports-strip${suffix}`, card(page, 'Reports'));
             await shot(`60-coverage${suffix}`, card(page, 'Coverage'));
         };
