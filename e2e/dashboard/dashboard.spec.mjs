@@ -36,7 +36,33 @@ const setups = [
     { name: 'desktop-light', viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
     { name: 'desktop-dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
     { name: 'phone-light', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
+    // full-page layout only, at a large desktop size
+    { name: 'wide-light', viewport: { width: 1920, height: 1080 }, colorScheme: 'light', fullPageOnly: true },
 ];
+
+// the rest of the landing page stays below the full-width dashboard
+async function expectLandingSections(page) {
+    for (const name of ['About', 'Citations', 'Related Articles (0)', 'Resources', 'Data Agreements']) {
+        const heading = page.getByText(name, { exact: true }).first();
+        await heading.scrollIntoViewIfNeeded();
+        await expect(heading).toBeVisible();
+    }
+    await expect(page.getByText('Synthetic data.', { exact: true })).toBeVisible();
+    for (const name of ['Admins', 'Members', 'Guests'])
+        await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByText('Multi-site DWI study').first()).toBeVisible();
+}
+
+async function fullPage(page, file) {
+    // pass over the page once more so every plot has drawn at its final size, then shoot from the top
+    for (let y = 0; y < 12000; y += 600) {
+        await page.evaluate((top) => window.scrollTo(0, top), y);
+        await page.waitForTimeout(100);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await settle(page, 1500);
+    await page.screenshot({ path: file, fullPage: true });
+}
 
 for (const setup of setups) {
     test(`dashboard ${setup.name}`, async ({ browser }) => {
@@ -63,14 +89,26 @@ for (const setup of setups) {
         page.on('requestfailed', (r) => process.env.DBG && console.log('failed', r.url()));
         page.on('response', (r) => process.env.DBG && r.status() >= 400 && console.log(r.status(), r.url()));
         await page.goto(`/projects/${PROJECT}`);
-        await expect(page.getByRole('heading', { name: 'Tract profiles', exact: true })).toBeVisible({
+        await expect(page.getByRole('heading', { name: 'Participants', exact: true })).toBeVisible({
             timeout: 30000,
         });
-        // scroll through so every lazy card mounts
-        for (const t of ['Tract profiles', 'ROI statistics', 'Connectivity', 'Participants', 'Reports', 'Coverage'])
+        // scroll through so every lazy card mounts (cards below the viewport mount on approach)
+        for (let y = 0; y < 12000; y += 400) {
+            await page.evaluate((top) => window.scrollTo(0, top), y);
+            await page.waitForTimeout(100);
+        }
+        for (const t of ['Participants', 'Reports', 'Coverage', 'Tract profiles', 'ROI statistics', 'Connectivity'])
             await card(page, t).scrollIntoViewIfNeeded();
-        await card(page, 'Tract profiles').scrollIntoViewIfNeeded();
         await settle(page, 1500);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await expectLandingSections(page);
+        if (setup.fullPageOnly) {
+            await split(page, 'group');
+            await fullPage(page, path.join(SHOTS, `${setup.name}-99-full-page.png`));
+            expect(errors, errors.join('\n')).toEqual([]);
+            await context.close();
+            return;
+        }
         await page.evaluate(() => window.scrollTo(0, 0));
         await shot('00-overview-top', page);
 
@@ -128,6 +166,7 @@ for (const setup of setups) {
 
         await split(page, 'group');
         await run('-split-group');
+        await fullPage(page, path.join(SHOTS, `${setup.name}-99-full-page.png`));
 
         // numeric split
         await split(page, 'age');
