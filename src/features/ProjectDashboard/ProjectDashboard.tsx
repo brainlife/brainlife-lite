@@ -4,17 +4,18 @@ import { Alert, Box, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import CardCoverage from './components/CardCoverage';
+import CardTractProfiles from './components/CardTractProfiles';
 import DashboardControlBar from './components/DashboardControlBar';
 import DashboardStatTiles from './components/DashboardStatTiles';
 import LazyMount from './components/LazyMount';
-import useDashboardControls from './hooks/useDashboardControls';
+import useDashboardControls, { type DashboardControls } from './hooks/useDashboardControls';
 
 interface CardSlot {
     id: string;
     /** Whether the summary has data for this card. */
     show: (summary: IDashboardSummary, participantsAvailable: boolean) => boolean;
     /** Card element, undefined until the card's component exists (B5-B8 add theirs here). */
-    render?: (props: { projectId: string; summary: IDashboardSummary }) => ReactNode;
+    render?: (props: { projectId: string; summary: IDashboardSummary; controls: DashboardControls }) => ReactNode;
 }
 
 const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSummary) => !!s.combos[card]?.length;
@@ -22,7 +23,11 @@ const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSum
 /** Grid order: tract profiles, ROI stats, connectivity, participants, reports, coverage. */
 // eslint-disable-next-line react-refresh/only-export-components -- slot list is extended by the card tasks
 export const cardSlots: CardSlot[] = [
-    { id: 'tractmeasures', show: hasCombos('tractmeasures') },
+    {
+        id: 'tractmeasures',
+        show: hasCombos('tractmeasures'),
+        render: (props) => <CardTractProfiles {...props} />,
+    },
     { id: 'parcstats', show: hasCombos('parcstats') },
     { id: 'conmat', show: hasCombos('conmat') },
     { id: 'participants', show: (_s, participantsAvailable) => participantsAvailable },
@@ -58,7 +63,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
                     {cardSlots
                         .filter((slot) => slot.render && slot.show(summary, controls.participantsAvailable))
                         .map((slot) => (
-                            <LazyMount key={slot.id}>{slot.render?.({ projectId, summary })}</LazyMount>
+                            <LazyMount key={slot.id}>{slot.render?.({ projectId, summary, controls })}</LazyMount>
                         ))}
                 </Box>
             )}
