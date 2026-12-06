@@ -7,7 +7,10 @@ import axiosInstance from '@/axios.config';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectDashboard, { cardSlots } from './ProjectDashboard';
 
+const authState = vi.hoisted(() => ({ value: { auth: { payload: {} as { sub?: number } } } }));
+
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState.value }));
 vi.mock('@/components/PlotlyChart', () => ({
     default: ({ data }: { data: unknown[] }) => <div data-testid="plot" data-traces={data.length} />,
 }));
@@ -70,31 +73,48 @@ function renderPage(ui: 'dashboard' | 'overview') {
 }
 
 describe('ProjectDashboard', () => {
-    beforeEach(() => get.mockReset());
+    beforeEach(() => {
+        get.mockReset();
+        authState.value = { auth: { payload: {} } };
+    });
 
     it('shows no cards when the summary is null, with subjects from the project record', async () => {
         mockApi('null');
         renderPage('overview');
-        expect(await screen.findByText('7')).toBeInTheDocument();
+        expect(await screen.findByText('0 datasets · 7 subjects')).toBeInTheDocument();
+        expect(await screen.findByText('dashboard not built yet')).toBeInTheDocument();
         expect(screen.queryByText('Coverage')).not.toBeInTheDocument();
         expect(screen.queryByTestId('plot')).not.toBeInTheDocument();
         expect(screen.getByText('About')).toBeInTheDocument();
     });
 
     it('with only reports combos selects Reports and Coverage slots, and renders Coverage', async () => {
-        const slots = cardSlots.filter((s) => s.show(summary as never, false)).map((s) => s.id);
+        const slots = cardSlots.filter((s) => s.show(summary as never, false, false)).map((s) => s.id);
         expect(slots).toEqual(['reports', 'coverage']);
         mockApi('ok');
         renderPage('dashboard');
         expect(await screen.findByText('Coverage')).toBeInTheDocument();
         expect(screen.getAllByTestId('plot')).toHaveLength(2);
-        expect(screen.getByText('Derivative types')).toBeInTheDocument();
-        expect(screen.queryByText('Sessions')).not.toBeInTheDocument();
+        expect(screen.getByText('Derivatives')).toBeInTheDocument();
+        expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
+        expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
+        // signed out: the project totals only, not the runs / attention / latest runs cards
+        expect(screen.getByText('Data in this project')).toBeInTheDocument();
+        expect(screen.queryByText('Runs per month')).not.toBeInTheDocument();
+    });
+
+    it('shows the Phenotypes slot after Participants only with participant access and a phenotype table', () => {
+        const shown = (participants: boolean, phenotypes: boolean) =>
+            cardSlots.filter((s) => s.show(summary as never, participants, phenotypes)).map((s) => s.id);
+        expect(shown(true, true).slice(0, 2)).toEqual(['participants', 'phenotypes']);
+        expect(shown(true, false)).not.toContain('phenotypes');
+        expect(shown(false, true)).not.toContain('phenotypes');
     });
 
     it('orders the project-wide cards before the derivative cards and pairs rows by column count', () => {
         expect(cardSlots.map((s) => s.id)).toEqual([
             'participants',
+            'phenotypes',
             'reports',
             'coverage',
             'tractmeasures',

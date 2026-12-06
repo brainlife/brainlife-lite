@@ -1,17 +1,19 @@
 import { dashboardQueries, type IDashboardSummary } from '@/hooks/dashboardQueries';
 import { projectQueries } from '@/hooks/projectQueries';
+import { tableQueries } from '@/hooks/tableQueries';
 import { Alert, Box, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import CardConnectivity from './components/CardConnectivity';
 import CardCoverage from './components/CardCoverage';
 import CardParticipants from './components/CardParticipants';
+import CardPhenotypes from './components/CardPhenotypes';
 import CardReports from './components/CardReports';
 import CardRoiStats from './components/CardRoiStats';
 import CardTractProfiles from './components/CardTractProfiles';
 import DashboardControlBar from './components/DashboardControlBar';
-import DashboardStatTiles from './components/DashboardStatTiles';
 import LazyMount from './components/LazyMount';
+import ProjectOverviewBand from './components/ProjectOverviewBand';
 import useDashboardControls, { type DashboardControls } from './hooks/useDashboardControls';
 import useElementSize from './hooks/useElementSize';
 
@@ -26,8 +28,8 @@ interface CardSlot {
      * Rows are paired so no row is left half empty.
      */
     gridColumn?: (columns: number, shown: Set<string>) => string;
-    /** Whether the summary has data for this card. */
-    show: (summary: IDashboardSummary, participantsAvailable: boolean) => boolean;
+    /** Whether the summary (or the participant / phenotype tables the viewer can read) has data for this card. */
+    show: (summary: IDashboardSummary, participantsAvailable: boolean, phenotypesAvailable: boolean) => boolean;
     /** Card element, undefined until the card's component exists (B5-B8 add theirs here). */
     render?: (props: { projectId: string; summary: IDashboardSummary; controls: DashboardControls }) => ReactNode;
 }
@@ -48,7 +50,12 @@ export const cardSlots: CardSlot[] = [
         show: (_s, participantsAvailable) => participantsAvailable,
         render: ({ summary, controls }) => <CardParticipants summary={summary} controls={controls} />,
     },
-    // the Phenotypes card goes here (later task)
+    {
+        id: 'phenotypes',
+        gridColumn: fullRow,
+        show: (_s, participantsAvailable, phenotypesAvailable) => participantsAvailable && phenotypesAvailable,
+        render: ({ projectId, controls }) => <CardPhenotypes projectId={projectId} controls={controls} />,
+    },
     { id: 'reports', gridColumn: fullRow, show: hasCombos('reports'), render: (props) => <CardReports {...props} /> },
     {
         id: 'coverage',
@@ -81,21 +88,26 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const summaryQuery = useQuery(dashboardQueries.summary(projectId));
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const controls = useDashboardControls(projectId);
+    // same gate as Participants: tables are only read when the viewer can read the participants
+    const tables = useQuery(tableQueries.list(projectId, controls.participantsAvailable));
+    const phenotypesAvailable = !!tables.data?.some((table) => table.kind === 'phenotype');
     const summary = summaryQuery.data ?? null;
     const [gridRef, { width: gridWidth }] = useElementSize<HTMLDivElement>();
     const columns = Math.max(1, Math.floor((gridWidth + GAP_PX) / (MIN_COLUMN + GAP_PX)));
     const shownSlots = summary
-        ? cardSlots.filter((slot) => slot.render && slot.show(summary, controls.participantsAvailable))
+        ? cardSlots.filter(
+              (slot) => slot.render && slot.show(summary, controls.participantsAvailable, phenotypesAvailable)
+          )
         : [];
     const shownIds = new Set(shownSlots.map((slot) => slot.id));
 
-    if (summaryQuery.isError) return <Alert severity="info">Dashboard unavailable</Alert>;
-    if (summaryQuery.isPending) return null;
-
     return (
         <Stack spacing={1} sx={{ mb: 1 }}>
+            {project && (
+                <ProjectOverviewBand project={project} summary={summary} summaryLoading={summaryQuery.isPending} />
+            )}
+            {summaryQuery.isError && <Alert severity="info">Dashboard unavailable</Alert>}
             {summary && <DashboardControlBar controls={controls} />}
-            <DashboardStatTiles summary={summary} subjects={project?.stats?.datasets?.subject_count} />
             {summary && (
                 <Box
                     ref={gridRef}

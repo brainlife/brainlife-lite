@@ -23,7 +23,7 @@ function isMissingCell(v: unknown): boolean {
     return v === null || v === undefined || ['', 'n/a', 'nan'].includes(String(v).trim().toLowerCase());
 }
 
-function isFewIntegers(rows: IParticipantRow[], column: string): boolean {
+export function isFewIntegers(rows: IParticipantRow[], column: string): boolean {
     const values = rows.map((r) => r[column]).filter((v) => !isMissingCell(v));
     if (values.length === 0) return false;
     const distinct = new Set<string>();
