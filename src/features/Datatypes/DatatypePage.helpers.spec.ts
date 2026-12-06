@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
     canCreateDatatype,
     canEditDatatype,
+    datatypeSchema,
     formatAppsCount,
     formatIdentifiability,
     formatStandards,
@@ -136,5 +137,43 @@ describe('standard, governance and apps lines', () => {
         expect(formatAppsCount({ input: 1, output: 0 })).toBe('Input to 1 App · output of none');
         expect(formatAppsCount({ input: 3, output: 2 })).toBe('Input to 3 Apps · output of 2 Apps');
         expect(formatAppsCount(undefined)).toBe('');
+    });
+});
+
+describe('datatypeSchema', () => {
+    it('keeps what an agent needs, in a fixed order, without internal ids', () => {
+        const schema = datatypeSchema({
+            _id: 'dt-1',
+            name: 'neuro/anat/t1w',
+            desc: 'T1-weighted MRI.',
+            admins: ['41'],
+            files: [{ _id: 'f-1', id: 't1', filename: 't1.nii.gz', required: true, desc: 'The volume.' }],
+            datatype_tags: [{ _id: 'tag-1', datatype_tag: 'acpc', desc: 'ACPC aligned.' }],
+            standards: [{ name: 'BIDS', relation: 'equivalent' }],
+            governance: { tier: 3, tier_label: 'directly identifiable or traceable' },
+            apps: { input: 180, output: 59 },
+            uis: ['ui-1'],
+        });
+        expect(Object.keys(schema)).toEqual([
+            'id',
+            'name',
+            'desc',
+            'files',
+            'datatype_tags',
+            'standards',
+            'governance',
+            'apps',
+        ]);
+        expect(schema.id).toBe('dt-1');
+        expect(schema.files).toEqual([{ id: 't1', filename: 't1.nii.gz', required: true, desc: 'The volume.' }]);
+        expect(schema.datatype_tags).toEqual([{ datatype_tag: 'acpc', desc: 'ACPC aligned.' }]);
+    });
+
+    it('leaves out fields the datatype does not have', () => {
+        expect(datatypeSchema({ _id: 'dt-2', name: 'neuro/old', files: [] })).toEqual({
+            id: 'dt-2',
+            name: 'neuro/old',
+            files: [],
+        });
     });
 });

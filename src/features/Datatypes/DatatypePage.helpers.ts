@@ -83,3 +83,25 @@ export function formatAppsCount(count: { input: number; output: number } | undef
     if (!count) return '';
     return `Input to ${apps(count.input)} · output of ${apps(count.output)}`;
 }
+
+function withoutId<T extends { _id?: string }>(item: T): Omit<T, '_id'> {
+    const { _id, ...rest } = item;
+    void _id;
+    return rest;
+}
+
+/**
+ * The datatype as an agent reads it: what it holds and how it may be used, in a fixed order, without internal
+ * subdocument ids or interface-only fields (admins, visualizers, samples). Fields the datatype lacks are left out.
+ */
+export function datatypeSchema(datatype: IDataType): Record<string, unknown> {
+    const schema: Record<string, unknown> = { id: datatype._id, name: datatype.name };
+    if (datatype.desc) schema.desc = datatype.desc;
+    schema.files = (datatype.files ?? []).map(withoutId);
+    const tags = (datatype.datatype_tags ?? []).map((tag) => (typeof tag === 'string' ? tag : withoutId(tag)));
+    if (tags.length) schema.datatype_tags = tags;
+    if (datatype.standards) schema.standards = datatype.standards;
+    if (datatype.governance) schema.governance = datatype.governance;
+    if (datatype.apps) schema.apps = datatype.apps;
+    return schema;
+}
