@@ -94,4 +94,14 @@ describe('useDashboardRuns with a project scope', () => {
         expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent:project:p1')).not.toBeNull();
         expect(JSON.parse(localStorage.getItem('brainlife:dashboard-runs:u1:recent')!).last30.finished).toBe(7);
     });
+
+    it('asks amaretti for nothing when the viewer is signed out', () => {
+        projectsState.value = { sub: undefined as unknown as string, projects: [], isLoading: false };
+        queryResult.value = { data: undefined, isLoading: false, isError: false };
+        const scope = { project: { _id: 'p1', group_id: 42 } } as never;
+        renderHook(() => useDashboardRuns('recent', scope));
+        const enabled = useQuery.mock.calls.map(([options]) => (options as { enabled?: boolean }).enabled);
+        expect(enabled.length).toBeGreaterThan(0);
+        expect(enabled.every((flag) => flag === false)).toBe(true);
+    });
 });

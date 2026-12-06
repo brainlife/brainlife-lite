@@ -106,7 +106,7 @@ export default function CardPhenotypes({ projectId, controls }: { projectId: str
             )}
             {panel && panel.missing > 0 && (
                 <Typography variant="caption" color="text.secondary">
-                    Subjects without a numeric value: {panel.missing}
+                    Subjects without a value: {panel.missing}
                 </Typography>
             )}
         </DashboardCard>

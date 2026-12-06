@@ -2,8 +2,10 @@ import type { IParticipantRow } from '@/hooks/useGetParticipantsByProjectId';
 import { type IProjectTable, type ITableRow, tableQueries } from '@/hooks/tableQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { MISSING_GROUP } from '../ProjectDashboard.consts';
 import { groupSubjects, pickSession, subjectKey } from '../ProjectDashboard.helpers';
 import { type DashboardControls, isFewIntegers } from './useDashboardControls';
+import useProjectTables from './useProjectTables';
 import { groupColor } from './useTractProfiles';
 
 export type PhenotypeControls = Pick<
@@ -22,7 +24,7 @@ export interface PhenotypeSeries {
 export interface PhenotypePanel {
     kind: 'numeric' | 'categorical';
     column: string;
-    /** categorical levels, largest first ('missing' last) */
+    /** categorical levels as shown (Levels labels when the table defines them), in Levels order or largest first */
     levels: string[];
     /** visible subjects with a value */
     n: number;
@@ -39,16 +41,21 @@ export function phenotypeColumns(table: IProjectTable | undefined, rows: ITableR
     return names.filter((name) => !ID_COLUMNS.has(name));
 }
 
+const sessionLabel = (session: string | null | undefined) => (session ? session.replace(/^ses-/i, '') : null);
+
 /**
  * One row per subject as a participants-like row (`subject` = subject key): the controls' session when rows have
- * sessions, else the first; cells without a value are left out.
+ * sessions (labels compared without "ses-"; the first session when no row has it), else the first; cells without a
+ * value are left out.
  */
 export function phenotypeRowsBySubject(rows: ITableRow[], session: string): IParticipantRow[] {
     const keyed = rows.flatMap((row) =>
-        row.subject_key ? [{ subject: subjectKey(row.subject_key), session: row.session ?? null, row }] : []
+        row.subject_key ? [{ subject: subjectKey(row.subject_key), session: sessionLabel(row.session), row }] : []
     );
     const sessionless = keyed.every((entry) => entry.session === null);
-    return pickSession(keyed, sessionless ? 'first' : session).map(({ subject, row }) => {
+    const wanted = session === 'first' || session === 'all' ? session : sessionLabel(session) ?? 'first';
+    const known = wanted === 'first' || wanted === 'all' || keyed.some((entry) => entry.session === wanted);
+    return pickSession(keyed, sessionless || !known ? 'first' : wanted).map(({ subject, row }) => {
         const cells: IParticipantRow = {};
         for (const [name, value] of Object.entries(row.values)) if (value !== null) cells[name] = value;
         return { ...cells, subject };
@@ -93,20 +100,28 @@ export function derivePhenotypePanel(
                 .filter((series) => series.values.length > 0),
         };
     }
-    const levels = grouping.groups.map((group) => group.label);
-    const levelOf = new Map(grouping.groups.flatMap((group) => group.subjects.map((s) => [s, group.label])));
+    // Levels order when the table defines it (else largest first); subjects without a value are counted apart
+    const levelNames = table?.columns?.[column]?.Levels;
+    const order = Object.keys(levelNames ?? {});
+    const rank = (code: string) => (order.includes(code) ? order.indexOf(code) : order.length);
+    const valued = grouping.groups
+        .filter((group) => group.label !== MISSING_GROUP)
+        .map((group, index) => ({ ...group, index }))
+        .sort((a, b) => rank(a.label) - rank(b.label) || a.index - b.index);
+    const codes = valued.map((group) => group.label);
+    const levelOf = new Map(valued.flatMap((group) => group.subjects.map((s) => [s, group.label])));
     return {
         kind: 'categorical',
         column,
-        levels,
-        n: visible.length,
-        missing: 0,
+        levels: codes.map((code) => String(levelNames?.[code] ?? code)),
+        n: levelOf.size,
+        missing: visible.length - levelOf.size,
         series: split
             .map(({ label, color, subjects }) => ({
                 label,
                 color,
                 values: [],
-                counts: levels.map((level) => subjects.filter((subject) => levelOf.get(subject) === level).length),
+                counts: codes.map((code) => subjects.filter((subject) => levelOf.get(subject) === code).length),
             }))
             .filter((series) => series.counts.some((count) => count > 0)),
     };
@@ -114,7 +129,7 @@ export function derivePhenotypePanel(
 
 /** Phenotype tables of the project, the picked table and column, and the column's distribution by split group. */
 export function usePhenotypeCard(projectId: string, controls: PhenotypeControls) {
-    const tablesQuery = useQuery(tableQueries.list(projectId, controls.participantsAvailable));
+    const tablesQuery = useProjectTables(projectId, controls.participantsAvailable);
     const tables = useMemo(
         () => (tablesQuery.data ?? []).filter((table) => table.kind === 'phenotype'),
         [tablesQuery.data]

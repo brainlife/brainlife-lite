@@ -36,9 +36,12 @@ function CardMyResources({
         <PageSection
             title={title}
             action={
-                <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
-                    Resources
-                </Link>
+                // "your resources" is the Hub's list; a project's card has no page of its own to link to
+                scope ? undefined : (
+                    <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
+                        Resources
+                    </Link>
+                )
             }
         >
             <Stack spacing={1}>

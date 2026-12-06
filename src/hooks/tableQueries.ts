@@ -31,6 +31,12 @@ export interface ITableRow {
 /** Rows per request the warehouse allows at most. */
 export const TABLE_ROWS_LIMIT = 10000;
 
+/** An access refusal will not change on a retry; other failures are retried up to 3 times. */
+export function retryUnlessRefused(count: number, error: unknown): boolean {
+    const status = (error as { response?: { status?: number } } | null)?.response?.status;
+    return status !== 401 && status !== 403 && count < 3;
+}
+
 const root = (projectId: string) => `${import.meta.env.VITE_WAREHOUSE_API_URL}table/${projectId}`;
 
 export const tableQueries = {
@@ -40,6 +46,7 @@ export const tableQueries = {
             queryKey: [...tableQueries.all(), projectId],
             queryFn: async ({ signal }) => (await axiosInstance.get<IProjectTable[]>(root(projectId), { signal })).data,
             enabled: !!projectId && enabled,
+            retry: retryUnlessRefused,
         }),
     rows: (projectId: string, tableId: string | undefined) =>
         queryOptions({
@@ -52,5 +59,6 @@ export const tableQueries = {
                     )
                 ).data,
             enabled: !!projectId && !!tableId,
+            retry: retryUnlessRefused,
         }),
 };

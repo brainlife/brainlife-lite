@@ -1,6 +1,5 @@
 import { dashboardQueries, type IDashboardSummary } from '@/hooks/dashboardQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import { tableQueries } from '@/hooks/tableQueries';
 import { Alert, Box, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -16,6 +15,7 @@ import LazyMount from './components/LazyMount';
 import ProjectOverviewBand from './components/ProjectOverviewBand';
 import useDashboardControls, { type DashboardControls } from './hooks/useDashboardControls';
 import useElementSize from './hooks/useElementSize';
+import useProjectTables from './hooks/useProjectTables';
 
 /** Narrowest grid column: two fit side by side from a 1440px window with the side navigation open. */
 const MIN_COLUMN = 480;
@@ -88,8 +88,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const summaryQuery = useQuery(dashboardQueries.summary(projectId));
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const controls = useDashboardControls(projectId);
-    // same gate as Participants: tables are only read when the viewer can read the participants
-    const tables = useQuery(tableQueries.list(projectId, controls.participantsAvailable));
+    const tables = useProjectTables(projectId, controls.participantsAvailable);
     const phenotypesAvailable = !!tables.data?.some((table) => table.kind === 'phenotype');
     const summary = summaryQuery.data ?? null;
     const [gridRef, { width: gridWidth }] = useElementSize<HTMLDivElement>();

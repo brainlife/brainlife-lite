@@ -1,3 +1,4 @@
+import { useAuth } from '@/contexts/AuthContext';
 import { computeTileDetail, runsTileDetail } from '@/features/Hub/components/CardStatTiles.helpers';
 import StatTile from '@/features/Hub/components/StatTile';
 import { datatypeShares, timeAgo } from '@/features/Hub/Hub.helpers';
@@ -31,7 +32,10 @@ export default function ProjectStatTiles({
         [datatypes.totals, datatypes.nameOf]
     );
     const runs = last30.finished + last30.failed;
-    const runsUnavailable = runsError ? { value: '—', detail: 'runs are not available to you' } : null;
+    const { auth } = useAuth();
+    // signed out, amaretti is not asked (useDashboardRuns): say so instead of showing zero runs
+    const signedOut = !auth?.payload?.sub;
+    const runsUnavailable = runsError || signedOut ? { value: '—', detail: 'runs are not available to you' } : null;
 
     const tiles = [
         {

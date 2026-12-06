@@ -17,7 +17,10 @@ export interface DashboardScope {
 function useDashboardProjects(scope?: DashboardScope) {
     const { auth } = useAuth();
     const sub = auth?.payload?.sub?.toString();
-    const { data, isLoading, isError } = useQuery({ ...projectQueries.list.userProjects(sub), enabled: !scope });
+    const { data, isLoading, isError } = useQuery({
+        ...projectQueries.list.userProjects(sub),
+        enabled: !scope && !!sub,
+    });
     const scopedProject = scope?.project;
     const projects = useMemo(
         () => (scopedProject ? [scopedProject] : flattenUserProjects(data)),
