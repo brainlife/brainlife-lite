@@ -5,11 +5,13 @@ import {
     FailureGroup,
     LatestRun,
     MonthlyRuns,
+    ResourceRuns,
     WindowSummary,
     monthlyRuns,
     monthlyRunsWithSaved,
     recentFailures,
     latestRuns,
+    runsByResource,
     windowSummary,
 } from '../Hub.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
@@ -21,6 +23,7 @@ interface CachedRuns {
     last30: WindowSummary;
     failures: FailureGroup[];
     latest?: LatestRun[]; // missing from caches written before it was added
+    resourceRuns?: ResourceRuns[]; // likewise
 }
 
 // Per-user summaries (not raw tasks, which can be several MB) so a revisit renders at once while the query refreshes.
@@ -46,6 +49,7 @@ function writeCache(key: string, value: CachedRuns) {
  * failures) and is quick. `year` adds the monthly chart: amaretti's weekly counts (GET /task/monthly) plus the
  * 60 days of runs for what ended since, or 12 months of runs where the weekly counts aren't available.
  * With a `scope`, the runs of that one project (none for a signed-out viewer, who cannot read them).
+ * `resourceRuns` counts the runs per resource (weekly over the 60 days, and running now).
  */
 function useDashboardRuns(span: 'recent' | 'year', scope?: DashboardScope) {
     const { sub, projects, isLoading: projectsLoading } = useDashboardProjects(scope);
@@ -100,12 +104,13 @@ function useDashboardRuns(span: 'recent' | 'year', scope?: DashboardScope) {
     const last30 = useMemo(() => windowSummary(tasks, now, 30), [tasks, now]);
     const failures = useMemo(() => recentFailures(tasks, now, 7), [tasks, now]);
     const latest = useMemo(() => latestRuns(tasks), [tasks]);
+    const resourceRuns = useMemo(() => runsByResource(tasks, now), [tasks, now]);
 
     // with no projects there is nothing to fetch: the empty summary is the fresh one, not an older cached one
     const fresh = !projectsLoading && !isLoading && !isError;
     useEffect(() => {
-        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest });
-    }, [fresh, sub, cacheKey, months, last30, failures, latest]);
+        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest, resourceRuns });
+    }, [fresh, sub, cacheKey, months, last30, failures, latest, resourceRuns]);
 
     const useCached = !fresh && !!cached;
     return {
@@ -113,6 +118,7 @@ function useDashboardRuns(span: 'recent' | 'year', scope?: DashboardScope) {
         last30: useCached ? cached.last30 : last30,
         failures: useCached ? cached.failures : failures,
         latest: useCached ? cached.latest ?? [] : latest,
+        resourceRuns: useCached ? cached.resourceRuns ?? [] : resourceRuns,
         isLoading: useCached ? false : projectsLoading || isLoading,
         isRefreshing: useCached && isLoading,
         // the summary reflects the latest data: not a cached one still being refreshed (a download waits for this)

@@ -1,7 +1,6 @@
 import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
-import { IApp } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
@@ -335,26 +334,82 @@ export function ownedResources(resources: IResource[], userId: string | undefine
 
 /**
  * Resources a project can use: those enabled for its group, plus any it has run on (public ones included),
- * the most jobs run (all users, all time) first.
+ * the most runs by this project (all time) first, then by name.
  */
 export function projectResources(resources: IResource[], project: IProject): IResource[] {
-    const usedIds = new Set(summarizeComputeByResource([project]).map((total) => total.resourceId));
-    const jobs = (resource: IResource) => (resource.stats?.total?.finished ?? 0) + (resource.stats?.total?.failed ?? 0);
+    const runsById = new Map(summarizeComputeByResource([project]).map((total) => [total.resourceId, total.runs]));
+    const runs = (resource: IResource) => (resource._id ? runsById.get(resource._id) ?? 0 : 0);
     return resources
         .filter(
             (resource) =>
-                (resource.gids ?? []).includes(project.group_id) || (!!resource._id && usedIds.has(resource._id))
+                (resource.gids ?? []).includes(project.group_id) || (!!resource._id && runsById.has(resource._id))
         )
-        .sort((a, b) => jobs(b) - jobs(a));
+        .sort((a, b) => runs(b) - runs(a) || (a.name ?? '').localeCompare(b.name ?? ''));
 }
 
-/** Apps run in a project (populated in the project record), the most runs first, with the run count. */
-export function projectApps(project: IProject): { app: IApp; runs: number }[] {
-    return (project.stats?.apps ?? [])
-        .flatMap(({ app, count }) =>
-            app && typeof app === 'object' && !app.removed ? [{ app, runs: count ?? 0 }] : []
-        )
-        .sort((a, b) => b.runs - a.runs);
+export interface AppRuns {
+    service: string; // the App's repository: how amaretti records the App on a run
+    months: number[]; // runs ended per calendar month (UTC), oldest first
+    finished: number;
+    failed: number;
+    successRate: number | null; // percent, null without ended runs
+}
+
+/** Runs per App that ended in the last `months` calendar months (UTC), the most runs first. */
+export function appRunsByMonth(tasks: TaskHistoryItem[], now: Date, months = 12): AppRuns[] {
+    const keys = Array.from({ length: months }, (_, index) =>
+        monthKey(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (months - 1 - index), 1)))
+    );
+    const indexByMonth = new Map(keys.map((key, index) => [key, index]));
+    const byService = new Map<string, AppRuns>();
+    for (const task of tasks) {
+        const ended = endTime(task);
+        const index = ended === undefined ? undefined : indexByMonth.get(monthKey(new Date(ended)));
+        if (index === undefined || !task.service) continue;
+        const app = byService.get(task.service) ?? {
+            service: task.service,
+            months: Array(months).fill(0),
+            finished: 0,
+            failed: 0,
+            successRate: null,
+        };
+        app.months[index] += 1;
+        if (task.status === ETaskStatus.FINISHED) app.finished += 1;
+        else app.failed += 1;
+        byService.set(task.service, app);
+    }
+    return [...byService.values()]
+        .map((app) => ({ ...app, successRate: (app.finished / (app.finished + app.failed)) * 100 }))
+        .sort((a, b) => b.finished + b.failed - (a.finished + a.failed) || a.service.localeCompare(b.service));
+}
+
+export interface ResourceRuns {
+    resourceId: string;
+    weekly: number[]; // runs ended per week, oldest first
+    running: number; // requested or running now
+}
+
+/** Runs per resource: those that ended in each of the last `weeks` weeks, and those requested or running now. */
+export function runsByResource(tasks: TaskHistoryItem[], now: Date, weeks = 8): ResourceRuns[] {
+    const start = now.valueOf() - weeks * 7 * MS_PER_DAY;
+    const byResource = new Map<string, ResourceRuns>();
+    for (const task of tasks) {
+        if (!task.resource_id) continue;
+        const resource = byResource.get(task.resource_id) ?? {
+            resourceId: task.resource_id,
+            weekly: Array(weeks).fill(0),
+            running: 0,
+        };
+        byResource.set(task.resource_id, resource);
+        if (task.status === ETaskStatus.REQUESTED || task.status === ETaskStatus.RUNNING) {
+            resource.running += 1;
+            continue;
+        }
+        const ended = endTime(task);
+        if (ended === undefined || ended < start || ended > now.valueOf()) continue;
+        resource.weekly[Math.min(weeks - 1, Math.floor((ended - start) / (7 * MS_PER_DAY)))] += 1;
+    }
+    return [...byResource.values()];
 }
 
 /** What the user can act on now, in this order: failed runs, data agreements to accept, resources that are down. */
@@ -407,7 +462,7 @@ export function attentionItems({
     const down = downResources(resources, usedIds).map((resource) => ({
         key: `resource-${resource._id}`,
         severity: 'error' as const,
-        title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
+        title: `${resource.name ?? 'A resource'} is down`,
         detail: resource.lastok_date
             ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}`
             : projectScoped

@@ -19,7 +19,8 @@ const thirds = { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' };
 
 /**
  * The Hub's top section for one project: totals, runs per month beside what needs attention, the latest runs beside
- * the apps used, then data / compute / resources. The Hub's cards, scoped to the project. Signed-out viewers see the totals only.
+ * the apps used, then data / compute / resources. The Hub's cards, scoped to the project: every number comes from
+ * this project's record or its runs, never from all-users statistics. Signed-out viewers see the totals only.
  */
 export default function ProjectOverviewBand({
     project,
@@ -56,7 +57,7 @@ export default function ProjectOverviewBand({
                         <CardMyApps
                             scope={scope}
                             title="Apps used in this project"
-                            subtitle="Runs per month (all users) · runs in this project · success rate"
+                            subtitle="Runs per month in this project · runs · success rate (last 12 months)"
                             emptyText="No apps have run in this project yet."
                         />
                     </Box>
@@ -68,13 +69,13 @@ export default function ProjectOverviewBand({
                         />
                         <CardCompute
                             scope={scope}
-                            subtitle="Hours used by this project (all time) · trend = recent jobs"
+                            subtitle="Hours used by this project (all time) · trend = its runs per week"
                             emptyText="This project has not run anything yet."
                         />
                         <CardMyResources
                             scope={scope}
                             title="Resources this project can use"
-                            subtitle="Enabled for this project or used by it · jobs from all users"
+                            subtitle="Enabled for this project or used by it · this project's jobs · trend = its runs per week"
                             emptyText="No resources are enabled for this project or used by it."
                         />
                     </Box>

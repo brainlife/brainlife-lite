@@ -1,3 +1,4 @@
+/* eslint-env node */
 // Mocked API for the dashboard browser check and the live preview (no backend, no network).
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -302,6 +303,7 @@ export async function mockApi(context) {
         const url = new URL(route.request().url());
         const p = url.pathname.replace(/^.*\/api\/amaretti\//, '');
         if (p === 'resource') return json(route, { count: RESOURCES.length, resources: RESOURCES });
+        // all-users runs per app: the Hub's "Apps you maintain" only; the project band uses the project's runs
         if (p === 'service/usage') {
             const now = new Date();
             return json(

@@ -9,7 +9,10 @@ import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
-/** Hours per resource across the user's projects (or in the `scope` project), with each resource's health and trend. */
+/**
+ * Hours per resource across the user's projects (or in the `scope` project), with each resource's health and a trend
+ * (recent jobs on the Hub; with a `scope`, that project's runs per week).
+ */
 function CardCompute({
     scope,
     subtitle = 'Hours used by your projects (all time) · trend = recent jobs',
@@ -19,7 +22,7 @@ function CardCompute({
     subtitle?: string;
     emptyText?: string;
 }) {
-    const { totals, resourcesById, isLoading } = useDashboardResources(scope);
+    const { totals, resourcesById, trends, isLoading } = useDashboardResources(scope);
 
     return (
         <PageSection
@@ -47,7 +50,7 @@ function CardCompute({
                         rows={totals.slice(0, SHOWN).map((total) => {
                             const resource = resourcesById.get(total.resourceId);
                             const healthy = resource?.status === 'ok';
-                            const trend = (resource?.stats?.recent_job_counts ?? []).map(([, count]) => count);
+                            const trend = trends.get(total.resourceId) ?? [];
                             return {
                                 key: total.resourceId,
                                 cells: [

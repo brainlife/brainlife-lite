@@ -11,7 +11,7 @@ const SHOWN = APPS_WITH_USAGE;
 
 /**
  * Apps the user maintains: runs per month over the last year (all users), users and success rate. With a `scope`,
- * the apps run in that project, with that project's run count in place of the user count.
+ * the apps run in that project, with runs per month, runs and success rate from that project's runs only.
  */
 function CardMyApps({
     scope,
@@ -24,7 +24,7 @@ function CardMyApps({
     subtitle?: string;
     emptyText?: string;
 }) {
-    const { apps, projectRuns, usageMonths, isLoading } = useDashboardApps(scope);
+    const { rows, isLoading } = useDashboardApps(scope);
     const numberCell = (key: string, value: string) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {value}
@@ -48,54 +48,52 @@ function CardMyApps({
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={140} />
-                ) : apps.length === 0 ? (
+                ) : rows.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
                         {emptyText}
                     </Typography>
                 ) : (
                     <CompactRows
                         columns="minmax(0, 1fr) 72px 48px 40px"
-                        header={['App', '12 months', projectRuns ? 'Runs' : 'Users', 'OK']}
-                        rows={apps.slice(0, SHOWN).map((app, index) => {
-                            const months = usageMonths[index] ?? [];
-                            return {
-                                key: app._id ?? app.name,
-                                cells: [
+                        header={['App', '12 months', scope ? 'Runs' : 'Users', 'OK']}
+                        rows={rows.slice(0, SHOWN).map((row) => ({
+                            key: row.key,
+                            cells: [
+                                row.appId ? (
                                     <Link
                                         key="name"
                                         component={RouterLink}
-                                        to={`/apps/${app._id}`}
+                                        to={`/apps/${row.appId}`}
                                         underline="hover"
                                         variant="data"
                                         noWrap
                                         sx={{ display: 'block' }}
                                     >
-                                        {app.name}
-                                    </Link>,
-                                    months.length > 1 ? (
-                                        <SparkLineChart
-                                            key="runs"
-                                            plotType="bar"
-                                            data={months.map((month) => month.runs)}
-                                            height={20}
-                                            width={72}
-                                            color={statusColors.running}
-                                        />
-                                    ) : (
-                                        <Typography key="runs" variant="caption" color="text.disabled">
-                                            —
-                                        </Typography>
-                                    ),
-                                    projectRuns
-                                        ? numberCell('runs', projectRuns[index].toLocaleString())
-                                        : numberCell('users', app.stats?.users?.toLocaleString() ?? '—'),
-                                    numberCell(
-                                        'ok',
-                                        app.stats?.success_rate != null ? `${Math.round(app.stats.success_rate)}%` : '—'
-                                    ),
-                                ],
-                            };
-                        })}
+                                        {row.name}
+                                    </Link>
+                                ) : (
+                                    <Typography key="name" variant="data" noWrap sx={{ display: 'block' }}>
+                                        {row.name}
+                                    </Typography>
+                                ),
+                                row.months.length > 1 ? (
+                                    <SparkLineChart
+                                        key="runs"
+                                        plotType="bar"
+                                        data={row.months}
+                                        height={20}
+                                        width={72}
+                                        color={statusColors.running}
+                                    />
+                                ) : (
+                                    <Typography key="runs" variant="caption" color="text.disabled">
+                                        —
+                                    </Typography>
+                                ),
+                                numberCell('count', row.count?.toLocaleString() ?? '—'),
+                                numberCell('ok', row.successRate != null ? `${Math.round(row.successRate)}%` : '—'),
+                            ],
+                        }))}
                     />
                 )}
             </Stack>

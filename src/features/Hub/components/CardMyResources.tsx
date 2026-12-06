@@ -11,7 +11,7 @@ const SHOWN = 6;
 
 /**
  * Resources the user owns or administers: health, recent jobs, and jobs run on them by everyone. With a `scope`, the
- * resources that project can use (pass a `title`, `subtitle` and `emptyText` that say so).
+ * resources that project can use, with that project's jobs only (pass a `title`, `subtitle` and `emptyText` that say so).
  */
 function CardMyResources({
     scope,
@@ -24,8 +24,7 @@ function CardMyResources({
     subtitle?: string;
     emptyText?: string;
 }) {
-    const { resources: managed, isLoading } = useDashboardManagedResources(scope);
-    const resources = managed.map(({ resource }) => resource);
+    const { resources, isLoading } = useDashboardManagedResources(scope);
     const numberCell = (key: string, value: number | undefined) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {(value ?? 0).toLocaleString()}
@@ -58,10 +57,8 @@ function CardMyResources({
                     <CompactRows
                         columns="minmax(0, 1fr) 72px 56px 52px"
                         header={['Resource', 'Trend', 'Jobs', 'Running']}
-                        rows={resources.slice(0, SHOWN).map((resource) => {
+                        rows={resources.slice(0, SHOWN).map(({ resource, jobs, running, trend }) => {
                             const healthy = resource.status === 'ok';
-                            const trend = (resource.stats?.recent_job_counts ?? []).map(([, count]) => count);
-                            const total = resource.stats?.total;
                             return {
                                 key: resource._id,
                                 cells: [
@@ -105,8 +102,8 @@ function CardMyResources({
                                             curve="natural"
                                         />
                                     ) : null,
-                                    numberCell('jobs', (total?.finished ?? 0) + (total?.failed ?? 0)),
-                                    numberCell('running', total?.running),
+                                    numberCell('jobs', jobs),
+                                    numberCell('running', running),
                                 ],
                             };
                         })}

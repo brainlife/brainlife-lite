@@ -130,6 +130,9 @@ for (const setup of setups) {
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
+        // the project band shows this project's runs only: an app's all-users usage is never asked for
+        const allUsersRequests = [];
+        page.on('request', (r) => r.url().includes('/service/usage') && allUsersRequests.push(r.url()));
         const shot = async (name, locator) => {
             await settle(page, 500);
             await (locator ?? page).screenshot({ path: shotFile(`${setup.name}-${name}`) });
@@ -186,7 +189,14 @@ for (const setup of setups) {
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
         await expect(page.getByText('Data agreement not accepted')).toBeVisible();
-        await expect(page.getByText('Resource GPU nodes is failed')).toBeVisible();
+        // whole rows only: the first four, then "Show all (n)" for the rest (here the resource that is down)
+        const attention = card(page, 'Needs attention');
+        await attention.getByRole('button', { name: /^Show all \(\d+\)$/ }).click();
+        await expect(attention.getByText('GPU nodes is down')).toBeVisible();
+        await attention.getByRole('button', { name: 'Show fewer', exact: true }).click();
+        // apps used: from the project's runs, linked by name, with no all-users statistics loaded
+        await expect(card(page, 'Apps used in this project').getByText('TractSeg')).toBeVisible();
+        expect(allUsersRequests).toEqual([]);
         // the lower half of the band: put its last row at the top of the viewport
         const band = page.getByText('Apps used in this project', { exact: true }).first();
         await band.evaluate((el) => el.scrollIntoView({ block: 'start' }));
