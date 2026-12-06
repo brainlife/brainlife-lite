@@ -1,7 +1,6 @@
-import PlotlyChart from '@/components/PlotlyChart';
 import type { Config, Data, Layout, PlotMouseEvent } from 'plotly.js';
-import { Box } from '@mui/material';
-import { useMemo } from 'react';
+import { Box, Skeleton } from '@mui/material';
+import { lazy, Suspense, useMemo } from 'react';
 import useElementSize from '../hooks/useElementSize';
 import useSchemeTheme from '../hooks/useSchemeTheme';
 
@@ -19,6 +18,9 @@ interface DashboardPlotProps {
     /** bounds of the aspect height, default [320, 640] */
     heightRange?: [number, number];
 }
+
+// Plotly is large: load it on first use, in its own chunk (as components/Plotly.tsx does)
+const PlotlyChart = lazy(() => import('@/components/PlotlyChart'));
 
 const FALLBACK_WIDTH = 600;
 const DEFAULT_RANGE: [number, number] = [320, 640];
@@ -103,14 +105,16 @@ export default function DashboardPlot({
     return (
         <Box ref={ref} sx={{ position: 'relative', flex: '1 1 auto', width: '100%', minWidth: 0, minHeight }}>
             <Box sx={{ position: 'absolute', inset: 0 }}>
-                <PlotlyChart
-                    data={data}
-                    layout={themed}
-                    config={config}
-                    onClick={onClick}
-                    useResizeHandler
-                    style={{ width: '100%', height: '100%' }}
-                />
+                <Suspense fallback={<Skeleton variant="rounded" width="100%" height="100%" />}>
+                    <PlotlyChart
+                        data={data}
+                        layout={themed}
+                        config={config}
+                        onClick={onClick}
+                        useResizeHandler
+                        style={{ width: '100%', height: '100%' }}
+                    />
+                </Suspense>
             </Box>
         </Box>
     );

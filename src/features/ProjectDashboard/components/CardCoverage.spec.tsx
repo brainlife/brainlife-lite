@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
@@ -35,7 +35,7 @@ function Where() {
 }
 
 describe('CardCoverage', () => {
-    it('builds a three-state heatmap with 2-D hover data and navigates on click', () => {
+    it('builds a three-state heatmap with 2-D hover data and navigates on click', async () => {
         plots.length = 0;
         const { getByTestId } = render(
             <MemoryRouter initialEntries={['/projects/p']}>
@@ -45,6 +45,8 @@ describe('CardCoverage', () => {
                 </Routes>
             </MemoryRouter>
         );
+        // the chart is lazy-loaded
+        await waitFor(() => expect(plots.length).toBeGreaterThan(0));
         const heat = plots[0].data[0];
         expect(heat.zmin).toBe(0);
         expect(heat.zmax).toBe(2);
