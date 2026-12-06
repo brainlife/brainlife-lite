@@ -100,14 +100,19 @@ export function deriveRoiStats(
 
 const tablePath = (combo: string, table: string) => `parcstats/${combo}/${table}.json`;
 
-/** Probes the candidate tables of a combo; a 404 means the table does not exist. */
-export function useRoiTables(projectId: string, combo: string) {
+/**
+ * The tables of a combo. When the summary lists them they are used as is; otherwise the candidates are
+ * probed (a 404 means the table does not exist).
+ */
+export function useRoiTables(projectId: string, combo: string, listed?: string[]) {
+    const probing = !listed;
     const results = useQueries({
         queries: CANDIDATE_TABLES.map((table) => ({
             ...dashboardQueries.optionalFile<IParcTableFile>(projectId, tablePath(combo, table)),
-            enabled: !!combo,
+            enabled: !!combo && probing,
         })),
     });
+    if (listed) return { tables: listed, loading: false, error: false };
     const found = CANDIDATE_TABLES.filter((_t, i) => !!results[i]?.data);
     const loading = !!combo && results.some((q) => q.isPending);
     const failed = results.length > 0 && results.every((q) => q.isError);

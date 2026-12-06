@@ -4,12 +4,25 @@ import axiosInstance from '@/axios.config';
 
 export type DashboardCard = 'tractmeasures' | 'parcstats' | 'conmat' | 'reports';
 
+export interface IDashboardConmatStack {
+    labelHash: string;
+    /** number of labels (n) */
+    labels: number;
+    /** original matrix names */
+    matrices: string[];
+    subjects: number;
+}
+
 export interface IDashboardCombo {
     key: string;
     app_id: string;
     app_name: string;
     tags: string[];
     subjects: number;
+    /** conmat combos: label-set stacks, most subjects first (absent in older summaries) */
+    stacks?: IDashboardConmatStack[];
+    /** parcstats combos: the tables the combo has (absent in older summaries) */
+    tables?: string[];
 }
 
 export interface IDashboardDatatype {

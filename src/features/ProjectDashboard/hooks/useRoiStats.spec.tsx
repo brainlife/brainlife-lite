@@ -111,4 +111,10 @@ describe('useRoiTables', () => {
         expect(result.current.tables).toEqual(['subcortical', 'lh.cortex']);
         expect(result.current.error).toBe(false);
     });
+
+    it('uses the summary table list without probing', () => {
+        const { result } = renderHook(() => useRoiTables('p', 'c', ['cortex', 'odd']), { wrapper: wrapper() });
+        expect(result.current).toEqual({ tables: ['cortex', 'odd'], loading: false, error: false });
+        expect(get).not.toHaveBeenCalled();
+    });
 });

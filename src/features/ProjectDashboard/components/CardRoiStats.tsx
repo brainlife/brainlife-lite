@@ -45,7 +45,8 @@ export default function CardRoiStats({
     const [showAll, setShowAll] = useState(false);
 
     const combo = combos.find((c) => c.key === comboChoice)?.key ?? combos[0]?.key ?? '';
-    const probe = useRoiTables(projectId, combo);
+    const listedTables = combos.find((c) => c.key === combo)?.tables;
+    const probe = useRoiTables(projectId, combo, listedTables);
     const table = tableChoice && probe.tables.includes(tableChoice) ? tableChoice : probe.tables[0] ?? '';
     const parts = useMemo(() => ({ groups: view === 'distribution', ranked: view === 'all' }), [view]);
 
