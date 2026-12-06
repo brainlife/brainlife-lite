@@ -6,7 +6,10 @@ import { pickSession, subjectSessionKey, type Grouping } from '../ProjectDashboa
 import { groupColor, type TractControls } from './useTractProfiles';
 
 export type ConnectivityControls = TractControls;
-export type ConnectivityView = 'median' | 'edge' | 'strength';
+export interface EdgeCell {
+    i: number;
+    j: number;
+}
 
 /** The server's limit on subject keys per median request. */
 export const MAX_MEDIAN_SUBJECTS = 2000;
@@ -61,6 +64,21 @@ export function nodeStrength(matrix: ArrayLike<number>, n: number): number[] {
     });
 }
 
+/** The off-diagonal cell with the largest |value| (the default edge until the user clicks one); null when none. */
+export function strongestEdge(matrix: ArrayLike<number>, n: number): EdgeCell | null {
+    let best: EdgeCell | null = null;
+    let bestValue = -Infinity;
+    for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++) {
+            const v = Math.abs(matrix[i * n + j]);
+            if (Number.isFinite(v) && v > bestValue) {
+                bestValue = v;
+                best = { i, j };
+            }
+        }
+    return best;
+}
+
 interface MetaSubject {
     subject: string;
     session: string | null;
@@ -96,16 +114,19 @@ export function deriveEdge(res: IConmatEdge, controls: ConnectivityControls): Ed
     return { kind: grouping.kind, groups, points };
 }
 
+/**
+ * The matrix of a stack: the median over the visible subjects, or (`difference`, with a categorical split of at
+ * least two real groups) the median of the second largest group minus that of the largest.
+ */
 export function useConnectivity(
     projectId: string,
     combo: string,
     labelHash: string,
     matrix: string,
     controls: ConnectivityControls,
-    options: { view: ConnectivityView; edge: { i: number; j: number } | null }
+    options: { difference: boolean }
 ) {
     const seg = matrixSegment(matrix);
-    const { view, edge: cell } = options;
     const ready = !!combo && !!labelHash && !!matrix;
     const { session, visibleSubjects, groupsFor, highlightedSubject } = controls;
 
@@ -128,7 +149,10 @@ export function useConnectivity(
             .filter((g) => g.label !== MISSING_GROUP && g.label !== OTHER_GROUP);
         return real.length >= 2 ? real.slice(0, 2).map((g) => g.i) : null;
     }, [split]);
-    const diffKeys = useMemo(() => (split && diffIdx ? diffIdx.map((i) => split.keys[i]) : null), [split, diffIdx]);
+    const diffKeys = useMemo(
+        () => (split && diffIdx && options.difference ? diffIdx.map((i) => split.keys[i]) : null),
+        [split, diffIdx, options.difference]
+    );
     const differenceMode = !!diffKeys;
     const tooLarge = !!diffKeys && diffKeys.some((k) => k.length > MAX_MEDIAN_SUBJECTS);
     const differenceNames = useMemo(
@@ -136,8 +160,8 @@ export function useConnectivity(
         [diffIdx, split]
     );
 
-    const wantMedian = ready && !!meta && view !== 'edge';
-    const [fullQ, aQ, bQ, edgeQ] = useQueries({
+    const wantMedian = ready && !!meta;
+    const [fullQ, aQ, bQ] = useQueries({
         queries: [
             {
                 ...dashboardQueries.conmatMedianFull(projectId, combo, labelHash, seg),
@@ -151,10 +175,6 @@ export function useConnectivity(
                 ...dashboardQueries.conmatMedian(projectId, combo, labelHash, seg, diffKeys?.[1] ?? []),
                 enabled: wantMedian && differenceMode && !tooLarge,
             },
-            {
-                ...dashboardQueries.conmatEdge(projectId, combo, labelHash, seg, cell?.i ?? 0, cell?.j ?? 0),
-                enabled: ready && view === 'edge' && !!cell,
-            },
         ],
     });
 
@@ -163,23 +183,16 @@ export function useConnectivity(
     const aData = aQ.data;
     const bData = bQ.data;
     const difference = useMemo(
-        () => (aData && bData ? differenceMatrix(medianValues(aData), medianValues(bData)) : null),
-        [aData, bData]
-    );
-    const edgeData = edgeQ.data;
-    const edge = useMemo(
-        () =>
-            edgeData ? deriveEdge(edgeData, { session, visibleSubjects, groupsFor, highlightedSubject }) : emptyEdge,
-        [edgeData, session, visibleSubjects, groupsFor, highlightedSubject]
+        () => (differenceMode && aData && bData ? differenceMatrix(medianValues(aData), medianValues(bData)) : null),
+        [differenceMode, aData, bData]
     );
 
     const n = Math.round(Math.sqrt((difference ?? median)?.length ?? 0));
     const loading =
         (!!combo && metaQ.isPending && metaQ.fetchStatus !== 'idle') ||
         (wantMedian && !differenceMode && fullQ.isPending && fullQ.fetchStatus !== 'idle') ||
-        (differenceMode && !tooLarge && wantMedian && [aQ, bQ].some((q) => q.isPending && q.fetchStatus !== 'idle')) ||
-        (view === 'edge' && !!cell && edgeQ.isPending && edgeQ.fetchStatus !== 'idle');
-    const error = metaQ.isError || (view === 'edge' ? edgeQ.isError : fullQ.isError || aQ.isError || bQ.isError);
+        (differenceMode && !tooLarge && wantMedian && [aQ, bQ].some((q) => q.isPending && q.fetchStatus !== 'idle'));
+    const error = metaQ.isError || fullQ.isError || aQ.isError || bQ.isError;
 
     return {
         labels: meta?.labels ?? [],
@@ -187,11 +200,50 @@ export function useConnectivity(
         median,
         difference,
         differenceMode,
+        /** a categorical split with two real groups: the group difference can be shown */
+        differenceAvailable: !!diffIdx,
         differenceNames,
         tooLarge,
-        edge: edgeData ? edge.points : null,
-        edgeResult: edge,
         loading,
         error,
+    };
+}
+
+/** One edge (cell i, j) across the visible subjects, grouped by the split; nothing is asked for without a cell. */
+export function useConnectivityEdge(
+    projectId: string,
+    combo: string,
+    labelHash: string,
+    matrix: string,
+    controls: ConnectivityControls,
+    cell: EdgeCell | null
+) {
+    const ready = !!combo && !!labelHash && !!matrix && !!cell;
+    const { session, visibleSubjects, groupsFor, highlightedSubject } = controls;
+    const [edgeQ] = useQueries({
+        queries: [
+            {
+                ...dashboardQueries.conmatEdge(
+                    projectId,
+                    combo,
+                    labelHash,
+                    matrixSegment(matrix),
+                    cell?.i ?? 0,
+                    cell?.j ?? 0
+                ),
+                enabled: ready,
+            },
+        ],
+    });
+    const edgeData = edgeQ.data;
+    const edge = useMemo(
+        () =>
+            edgeData ? deriveEdge(edgeData, { session, visibleSubjects, groupsFor, highlightedSubject }) : emptyEdge,
+        [edgeData, session, visibleSubjects, groupsFor, highlightedSubject]
+    );
+    return {
+        edge,
+        loading: ready && edgeQ.isPending && edgeQ.fetchStatus !== 'idle',
+        error: edgeQ.isError,
     };
 }

@@ -8,7 +8,9 @@ import {
     differenceMatrix,
     matrixSegment,
     nodeStrength,
+    strongestEdge,
     useConnectivity,
+    useConnectivityEdge,
     type ConnectivityControls,
 } from './useConnectivity';
 
@@ -45,7 +47,7 @@ function wrapper() {
     );
 }
 
-const options = { view: 'median' as const, edge: null };
+const options = { difference: true };
 
 describe('useConnectivity', () => {
     beforeEach(() => {
@@ -149,7 +151,19 @@ describe('useConnectivity', () => {
         expect(post).not.toHaveBeenCalled();
     });
 
-    it('edge view groups values per subject and drops missing ones', async () => {
+    it('the median switch shows the plain median even with two groups', async () => {
+        get.mockResolvedValue({ data: meta(4) });
+        const { result } = renderHook(
+            () => useConnectivity('p', 'c', 'h', 'count', controls(true), { difference: false }),
+            { wrapper: wrapper() }
+        );
+        await waitFor(() => expect(result.current.median).not.toBeNull());
+        expect(result.current.differenceMode).toBe(false);
+        expect(result.current.differenceAvailable).toBe(true);
+        expect(post).not.toHaveBeenCalled();
+    });
+
+    it('an edge groups values per subject and drops missing ones', async () => {
         get.mockImplementation((url: string) =>
             Promise.resolve({
                 data: String(url).endsWith('/edge')
@@ -164,11 +178,11 @@ describe('useConnectivity', () => {
             })
         );
         const { result } = renderHook(
-            () => useConnectivity('p', 'c', 'h', 'count', controls(true), { view: 'edge', edge: { i: 0, j: 1 } }),
+            () => useConnectivityEdge('p', 'c', 'h', 'count', controls(true), { i: 0, j: 1 }),
             { wrapper: wrapper() }
         );
-        await waitFor(() => expect(result.current.edge).not.toBeNull());
-        expect(result.current.edge).toEqual([
+        await waitFor(() => expect(result.current.edge.points.length).toBeGreaterThan(0));
+        expect(result.current.edge.points).toEqual([
             { subject: 's0', value: 1, group: 'A' },
             { subject: 's2', value: 3, group: 'B' },
         ]);
@@ -187,5 +201,13 @@ describe('connectivity helpers', () => {
 
     it('nodeStrength sums rows and ignores NaN', () => {
         expect(nodeStrength([1, NaN, 2, 3], 2)).toEqual([1, 5]);
+    });
+
+    it('strongestEdge picks the off-diagonal cell with the largest |value|', () => {
+        // diagonal 9s are ignored; -5 at (0, 2) is the strongest off-diagonal value
+        const matrix = [9, 1, -5, 1, 9, 2, -5, 2, 9];
+        expect(strongestEdge(matrix, 3)).toEqual({ i: 0, j: 2 });
+        expect(strongestEdge([NaN, NaN, NaN, NaN], 2)).toBeNull();
+        expect(strongestEdge([], 0)).toBeNull();
     });
 });

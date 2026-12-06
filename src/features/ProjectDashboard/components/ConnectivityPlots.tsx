@@ -2,16 +2,13 @@ import type { Data, Layout } from 'plotly.js';
 import type { EdgeResult } from '../hooks/useConnectivity';
 import { withAlpha } from './TractProfilePlots';
 
-export const STRENGTH_TOP = 40;
+export const STRENGTH_TOP = 25;
+/** Above this many nodes the node-strength plot hides its node names (they stay in the hover). */
+const MAX_STRENGTH_LABELS = 60;
 /** Above this many nodes the heatmap hides its tick labels. */
 export const MAX_TICK_LABELS = 100;
 const MAX_READABLE_TICKS = 10;
 const MAX_HOVER_LABELS = 150;
-const PX_PER_NODE = 18;
-
-export function strengthHeight(count: number): number {
-    return Math.max(320, count * PX_PER_NODE + 80);
-}
 
 /** Display name of a label from meta.json (a string, or an object with a name). */
 export function labelName(label: unknown, index: number): string {
@@ -113,13 +110,20 @@ export function matrixTrace(
 interface EdgeOptions {
     highlighted: string | null;
     highlightColor: string;
-    edgeLabel: string;
+    /** y-axis title: the matrix the values come from */
+    valueLabel: string;
+    /** numeric split column (x-axis title of the scatter) */
+    splitColumn?: string | null;
 }
 
 /** Violin per group (every subject when the group is small), or a scatter against the numeric split column. */
 export function edgeTraces(edge: EdgeResult, options: EdgeOptions): { data: Data[]; layout: Partial<Layout> } {
-    const { highlighted, highlightColor, edgeLabel } = options;
-    const layout = { yaxis: { title: { text: edgeLabel } } } as Partial<Layout>;
+    const { highlighted, highlightColor, valueLabel } = options;
+    const layout = {
+        showlegend: false,
+        yaxis: { title: { text: valueLabel, standoff: 4 } },
+        margin: { t: 4 },
+    } as Partial<Layout>;
     const data: Data[] = [];
     if (edge.kind === 'numeric') {
         for (const g of edge.groups) {
@@ -140,7 +144,10 @@ export function edgeTraces(edge: EdgeResult, options: EdgeOptions): { data: Data
                 showlegend: false,
             } as Data);
         }
-        return { data, layout };
+        return {
+            data,
+            layout: { ...layout, xaxis: { title: { text: options.splitColumn ?? '', standoff: 4 } } },
+        };
     }
     const nameOf = new Map<string, string>();
     for (const g of edge.groups) {
@@ -188,31 +195,45 @@ export interface RankedNode {
     strength: number;
 }
 
-/** Nodes by strength, highest first. */
-export function rankNodes(strength: number[], labels: unknown[]): RankedNode[] {
+/** Nodes by strength, highest first; by |strength| for a group difference (either sign is a large change). */
+export function rankNodes(strength: number[], labels: unknown[], byMagnitude = false): RankedNode[] {
+    const size = (s: number) => (byMagnitude ? Math.abs(s) : s);
     return strength
         .map((s, i) => ({ name: labelName(labels[i], i), strength: s }))
-        .sort((a, b) => b.strength - a.strength);
+        .sort((a, b) => size(b.strength) - size(a.strength));
 }
 
-/** Ranked dot plot of node strength (row sums of the shown matrix). */
+/** Node strength (row sums of the shown matrix) as bars in rank order: landscape, beside the matrix. */
 export function strengthTraces(ranked: RankedNode[], color: string): { data: Data[]; layout: Partial<Layout> } {
+    const names = ranked.length <= MAX_STRENGTH_LABELS;
     return {
         data: [
             {
-                type: 'scatter',
-                mode: 'markers',
-                x: ranked.map((r) => r.strength),
-                y: ranked.map((r) => r.name),
-                marker: { color, size: 7 },
-                hovertemplate: '%{y}<br>strength %{x:.4g}<extra></extra>',
+                type: 'bar',
+                x: ranked.map((r) => r.name),
+                y: ranked.map((r) => r.strength),
+                marker: { color },
+                hovertemplate: '%{x}<br>strength %{y:.4g}<extra></extra>',
                 showlegend: false,
             } as Data,
         ],
         layout: {
-            xaxis: { title: { text: 'Node strength (row sum)' } },
-            yaxis: { autorange: 'reversed', type: 'category', automargin: true, tickfont: { size: 10 } },
-            margin: { l: 12, t: 8 },
+            xaxis: { type: 'category', tickangle: -45, tickfont: { size: 9 }, showticklabels: names },
+            yaxis: { title: { text: 'Row sum', standoff: 4 } },
+            margin: { t: 4, b: names ? 8 : 12 },
         } as Partial<Layout>,
     };
+}
+
+/** A square outline on the matrix cell whose edge is shown beside it. */
+export function selectedCellTrace(cell: { i: number; j: number }, color: string): Data {
+    return {
+        type: 'scatter',
+        mode: 'markers',
+        x: [cell.j],
+        y: [cell.i],
+        marker: { symbol: 'square-open', size: 12, color, line: { width: 2, color } },
+        hoverinfo: 'skip',
+        showlegend: false,
+    } as Data;
 }
