@@ -19,6 +19,8 @@ export interface IParticipants {
     _id?: string;
 }
 
+export type IParticipantRow = NonNullable<IParticipants['subjects']>[number];
+
 function useGetParticipantsByProjectId(projectId: string | undefined, enabled: boolean) {
     return useQuery<IParticipants, AxiosError, IParticipants, [string, string | undefined]>({
         queryKey: ['participants', projectId],
