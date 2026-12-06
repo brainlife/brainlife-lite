@@ -204,3 +204,80 @@ export function sortCoverage(coverage: SortedCoverage): SortedCoverage {
         cells: rows.map((i) => cols.map((j) => coverage.cells[i][j] ?? 0)),
     };
 }
+
+const finite = (values: (number | null)[]) => values.filter((v): v is number => v !== null && Number.isFinite(v));
+const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
+const sampleVariance = (xs: number[], m = mean(xs)) => xs.reduce((s, x) => s + (x - m) ** 2, 0) / (xs.length - 1);
+
+export interface EffectSize {
+    value: number;
+    lo: number;
+    hi: number;
+}
+
+/**
+ * Cohen's d of `b` against `a`: (mean b − mean a) / pooled SD, pooled SD = √(((na−1)·sa² + (nb−1)·sb²) / (na+nb−2)).
+ * 95% CI by the normal approximation (Hedges & Olkin): SE = √((na+nb)/(na·nb) + d²/(2·(na+nb))), d ± 1.96·SE.
+ * Null with fewer than 2 values in a group or no spread at all.
+ */
+export function cohensD(a: (number | null)[], b: (number | null)[]): EffectSize | null {
+    const xa = finite(a);
+    const xb = finite(b);
+    const na = xa.length;
+    const nb = xb.length;
+    if (na < 2 || nb < 2) return null;
+    const ma = mean(xa);
+    const mb = mean(xb);
+    const pooled = Math.sqrt(((na - 1) * sampleVariance(xa, ma) + (nb - 1) * sampleVariance(xb, mb)) / (na + nb - 2));
+    if (!(pooled > 0)) return null;
+    const d = (mb - ma) / pooled;
+    const se = Math.sqrt((na + nb) / (na * nb) + (d * d) / (2 * (na + nb)));
+    return { value: d, lo: d - 1.96 * se, hi: d + 1.96 * se };
+}
+
+/** Ranks 1..n, ties get their average rank. */
+function ranks(xs: number[]): number[] {
+    const order = xs.map((x, i) => ({ x, i })).sort((p, q) => p.x - q.x);
+    const out = new Array<number>(xs.length);
+    for (let start = 0; start < order.length; ) {
+        let end = start;
+        while (end + 1 < order.length && order[end + 1].x === order[start].x) end++;
+        const rank = (start + end) / 2 + 1;
+        for (let k = start; k <= end; k++) out[order[k].i] = rank;
+        start = end + 1;
+    }
+    return out;
+}
+
+/** Spearman's rank correlation (Pearson's r of the ranks, ties averaged) over the pairs where both are finite. */
+export function spearman(x: (number | null)[], y: (number | null)[]): number | null {
+    const pairs = x.flatMap((xi, i) => {
+        const yi = y[i];
+        return xi !== null && yi !== null && Number.isFinite(xi) && Number.isFinite(yi) ? [[xi, yi]] : [];
+    });
+    if (pairs.length < 3) return null;
+    const rx = ranks(pairs.map((p) => p[0]));
+    const ry = ranks(pairs.map((p) => p[1]));
+    const mx = mean(rx);
+    const my = mean(ry);
+    let sxy = 0;
+    let sxx = 0;
+    let syy = 0;
+    for (let i = 0; i < rx.length; i++) {
+        sxy += (rx[i] - mx) * (ry[i] - my);
+        sxx += (rx[i] - mx) ** 2;
+        syy += (ry[i] - my) ** 2;
+    }
+    return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
+}
+
+/** Per column of values (one column per ROI), how many values lie more than `limit` SD from the column mean. */
+export function outlierCounts(columns: (number | null)[][], limit = 3): number[] {
+    return columns.map((column) => {
+        const xs = finite(column);
+        if (xs.length < 3) return 0;
+        const m = mean(xs);
+        const sd = Math.sqrt(sampleVariance(xs, m));
+        return sd > 0 ? xs.filter((x) => Math.abs(x - m) / sd > limit).length : 0;
+    });
+}

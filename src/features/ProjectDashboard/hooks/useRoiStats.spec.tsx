@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError, type AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
 import { groupSubjects } from '../ProjectDashboard.helpers';
-import { useRoiStats, useRoiTables, type RoiControls } from './useRoiStats';
+import { roiEffects, useRoiStats, useRoiTables, type RoiControls } from './useRoiStats';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 const get = vi.mocked(axiosInstance.get);
@@ -92,6 +92,56 @@ describe('useRoiStats', () => {
         expect(result.current.noMeasure.ranked).toEqual([]);
         expect(result.current.noRoi.groups[0].points).toEqual([]);
         expect(result.current.ok.groups[0].points.map((p) => p.value)).toEqual([5, 6, 7, 8]);
+    });
+});
+
+describe('roiEffects', () => {
+    const subjects = ['s0', 's1', 's2', 's3', 's4', 's5', 's6'];
+    // roi a: group B is higher (d > 0); roi b: no difference; s6 is missing and never counted
+    const columns = [
+        [1, 2, 3, 3, 4, 5, 100],
+        [1, 2, 3, 1, 2, 3, 100],
+    ];
+    const categorical = {
+        kind: 'categorical' as const,
+        groups: [
+            { label: 'A', subjects: ['s0', 's1', 's2'] },
+            { label: 'B', subjects: ['s3', 's4', 's5'] },
+            { label: 'missing', subjects: ['s6'] },
+        ],
+    };
+
+    it("Cohen's d between the two largest real groups, largest |d| first", () => {
+        const effects = roiEffects(['a', 'b'], columns, subjects, categorical);
+        expect(effects.kind).toBe('d');
+        expect(effects.names).toEqual(['A', 'B']);
+        expect(effects.rows.map((row) => row.roi)).toEqual(['a', 'b']);
+        // means 2 and 4, both SD 1: d = 2
+        expect(effects.rows[0].value).toBeCloseTo(2, 10);
+        expect(effects.rows[0].lo).toBeLessThan(2);
+        expect(effects.rows[1].value).toBeCloseTo(0, 10);
+    });
+
+    it("Spearman's r against a numeric split column", () => {
+        const numeric = {
+            kind: 'numeric' as const,
+            groups: [{ label: 'all', subjects }],
+            numeric: new Map(subjects.slice(0, 6).map((s, i) => [s, 6 - i])),
+        };
+        const effects = roiEffects(['a', 'b'], columns, subjects, numeric);
+        expect(effects.kind).toBe('r');
+        expect(effects.rows[0]).toMatchObject({ roi: 'a', lo: null, hi: null });
+        expect(effects.rows[0].value).toBeLessThan(-0.9);
+    });
+
+    it('nothing to compare without a split or with one real group', () => {
+        const none = roiEffects(['a'], columns, subjects, { kind: 'none', groups: [{ label: 'all', subjects }] });
+        expect(none).toMatchObject({ kind: 'none', note: 'Pick a split column to compare groups' });
+        const single = roiEffects(['a'], columns, subjects, {
+            kind: 'categorical',
+            groups: [categorical.groups[0], categorical.groups[2]],
+        });
+        expect(single.kind).toBe('none');
     });
 });
 

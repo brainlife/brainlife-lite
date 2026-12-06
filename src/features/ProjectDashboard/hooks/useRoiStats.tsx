@@ -1,7 +1,17 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { dashboardQueries, type IParcTableFile } from '@/hooks/dashboardQueries';
-import { pickSession, bands, shouldSummarise, type Bands, type Grouping } from '../ProjectDashboard.helpers';
+import { MISSING_GROUP, OTHER_GROUP } from '../ProjectDashboard.consts';
+import {
+    bands,
+    cohensD,
+    outlierCounts,
+    pickSession,
+    shouldSummarise,
+    spearman,
+    type Bands,
+    type Grouping,
+} from '../ProjectDashboard.helpers';
 import { groupColor, type TractControls } from './useTractProfiles';
 
 export type RoiControls = TractControls;
@@ -32,15 +42,79 @@ export interface RankedRoi {
     hi1: number | null;
     lo2: number | null;
     hi2: number | null;
+    /** visible subjects more than 3 SD from this ROI's mean */
+    outliers: number;
+}
+
+/** One ROI's group effect: Cohen's d with its 95% CI, or Spearman's r (no interval). */
+export interface RoiEffect {
+    roi: string;
+    value: number;
+    lo: number | null;
+    hi: number | null;
+}
+
+export interface RoiEffects {
+    /** 'd': Cohen's d between the two largest real groups; 'r': Spearman's r against the numeric split column */
+    kind: 'd' | 'r' | 'none';
+    /** largest |value| first */
+    rows: RoiEffect[];
+    /** 'd': [first group, second group]; d is second − first */
+    names: string[];
+    /** why there is nothing to show ('none') */
+    note: string;
 }
 
 export interface RoiStats {
     kind: Grouping['kind'];
     groups: RoiGroup[];
     ranked: RankedRoi[];
+    effects: RoiEffects;
 }
 
-const emptyStats: RoiStats = { kind: 'none', groups: [], ranked: [] };
+const noEffects: RoiEffects = { kind: 'none', rows: [], names: [], note: '' };
+const emptyStats: RoiStats = { kind: 'none', groups: [], ranked: [], effects: noEffects };
+const allParts = { groups: true, ranked: true, effects: true };
+const byMagnitude = (a: RoiEffect, b: RoiEffect) => Math.abs(b.value) - Math.abs(a.value);
+
+/**
+ * Per-ROI effect of the split: Cohen's d between the two largest groups (the missing and other buckets never take
+ * part) for a categorical split, Spearman's r against the column for a numeric one. Descriptive only.
+ */
+export function roiEffects(
+    rois: string[],
+    columns: (number | null)[][],
+    subjects: string[],
+    grouping: Grouping
+): RoiEffects {
+    if (grouping.kind === 'none') return { ...noEffects, note: 'Pick a split column to compare groups' };
+    if (grouping.kind === 'numeric') {
+        const x = subjects.map((s) => grouping.numeric?.get(s) ?? null);
+        const rows = rois
+            .flatMap((roi, i): RoiEffect[] => {
+                const r = spearman(x, columns[i]);
+                return r === null ? [] : [{ roi, value: r, lo: null, hi: null }];
+            })
+            .sort(byMagnitude);
+        return { kind: 'r', rows, names: [], note: rows.length ? '' : 'Too few subjects with values' };
+    }
+    const real = grouping.groups.filter((g) => g.label !== MISSING_GROUP && g.label !== OTHER_GROUP).slice(0, 2);
+    if (real.length < 2) return { ...noEffects, note: 'The split needs two groups to compare' };
+    const member = real.map((g) => new Set(g.subjects));
+    const rows = rois
+        .flatMap((roi, i): RoiEffect[] => {
+            const values = (k: number) => columns[i].filter((_v, s) => member[k].has(subjects[s]));
+            const d = cohensD(values(0), values(1));
+            return d ? [{ roi, value: d.value, lo: d.lo, hi: d.hi }] : [];
+        })
+        .sort(byMagnitude);
+    return {
+        kind: 'd',
+        rows,
+        names: real.map((g) => g.label),
+        note: rows.length ? '' : 'Too few subjects with values in each group',
+    };
+}
 
 /** Index by name in the file's own lists; -1 when absent (never falls back to 0). */
 function cell(row: (number | null)[][], r: number, m: number): number | null {
@@ -54,7 +128,7 @@ export function deriveRoiStats(
     roi: string,
     measure: string,
     controls: RoiControls,
-    parts = { groups: true, ranked: true }
+    parts = allParts
 ): RoiStats {
     const m = file.measures.indexOf(measure);
     const picked = pickSession(file.subjects, controls.session);
@@ -85,17 +159,39 @@ export function deriveRoiStats(
           })
         : [];
 
+    // one column of values per ROI, rows in `rows` order
+    const columns =
+        parts.ranked || parts.effects ? file.rois.map((_n, i) => rows.map((row) => cell(row.values, i, m))) : [];
+    const outliers = parts.ranked ? outlierCounts(columns) : [];
     const ranked = parts.ranked
         ? file.rois
               .flatMap((name, i): RankedRoi[] => {
-                  const b = bands(rows.map((row) => cell(row.values, i, m)));
+                  const b = bands(columns[i]);
                   return b.median === null
                       ? []
-                      : [{ roi: name, median: b.median, lo1: b.lo1, hi1: b.hi1, lo2: b.lo2, hi2: b.hi2 }];
+                      : [
+                            {
+                                roi: name,
+                                median: b.median,
+                                lo1: b.lo1,
+                                hi1: b.hi1,
+                                lo2: b.lo2,
+                                hi2: b.hi2,
+                                outliers: outliers[i],
+                            },
+                        ];
               })
               .sort((a, b) => b.median - a.median)
         : [];
-    return { kind: grouping.kind, groups, ranked };
+    const effects = parts.effects
+        ? roiEffects(
+              file.rois,
+              columns,
+              rows.map((row) => row.subject),
+              grouping
+          )
+        : noEffects;
+    return { kind: grouping.kind, groups, ranked, effects };
 }
 
 const tablePath = (combo: string, table: string) => `parcstats/${combo}/${table}.json`;
@@ -126,7 +222,7 @@ export function useRoiStats(
     roi: string,
     measure: string,
     controls: RoiControls,
-    parts = { groups: true, ranked: true }
+    parts = allParts
 ) {
     const [query] = useQueries({
         queries: [
@@ -137,7 +233,7 @@ export function useRoiStats(
         ],
     });
     const { session, visibleSubjects, groupsFor, highlightedSubject } = controls;
-    const { groups: wantGroups, ranked: wantRanked } = parts;
+    const { groups: wantGroups, ranked: wantRanked, effects: wantEffects } = parts;
     const file = query.data ?? null;
     const stats = useMemo(
         () =>
@@ -147,10 +243,21 @@ export function useRoiStats(
                       roi,
                       measure,
                       { session, visibleSubjects, groupsFor, highlightedSubject },
-                      { groups: wantGroups, ranked: wantRanked }
+                      { groups: wantGroups, ranked: wantRanked, effects: wantEffects }
                   )
                 : emptyStats,
-        [file, roi, measure, session, visibleSubjects, groupsFor, highlightedSubject, wantGroups, wantRanked]
+        [
+            file,
+            roi,
+            measure,
+            session,
+            visibleSubjects,
+            groupsFor,
+            highlightedSubject,
+            wantGroups,
+            wantRanked,
+            wantEffects,
+        ]
     );
     return {
         file,
