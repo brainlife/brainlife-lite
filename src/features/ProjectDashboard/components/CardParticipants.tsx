@@ -8,6 +8,8 @@ import { useParticipantsCard } from '../hooks/useParticipantsCard';
 import DashboardPlot from './DashboardPlot';
 import { PANEL_HEIGHT, participantsPanelPlot } from './ParticipantsPlots';
 
+const SINGLE_PANEL_MAX = 640;
+
 export default function CardParticipants({
     summary,
     controls,
@@ -35,6 +37,8 @@ export default function CardParticipants({
                         gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
                         gap: 1,
                         flex: '1 1 auto',
+                        // one panel (a split column) stays readable instead of stretching across a wide screen
+                        maxWidth: panels.length === 1 ? SINGLE_PANEL_MAX : undefined,
                     }}
                 >
                     {plots.map((plot) => (

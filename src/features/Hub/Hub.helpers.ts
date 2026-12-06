@@ -366,6 +366,7 @@ export function attentionItems({
     userAgreements,
     resources,
     now,
+    projectScoped = false,
 }: {
     projects: IProject[];
     memberProjects: IProject[]; // where the user is a member or guest
@@ -374,6 +375,8 @@ export function attentionItems({
     userAgreements: Record<string, boolean | undefined>;
     resources: { _id?: string; name?: string; status?: string; active?: boolean; lastok_date?: string }[];
     now: Date;
+    /** one project's dashboard: its name is already on the page, so the rows leave it out */
+    projectScoped?: boolean;
 }): AttentionItem[] {
     const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));
     const appName = (service: string) => apps.find((app) => app.github === service)?.name ?? service.split('/').pop();
@@ -383,7 +386,9 @@ export function attentionItems({
             key: `fail-${failure.service}-${failure.groupId}`,
             severity: 'error' as const,
             title: `${appName(failure.service)} failed ${failure.count} time${failure.count === 1 ? '' : 's'}`,
-            detail: `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now.valueOf())}`,
+            detail: projectScoped
+                ? timeAgo(failure.lastFailed, now.valueOf())
+                : `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now.valueOf())}`,
             action: 'Open',
             to: project ? `/projects/${project._id}/processing/processes` : '/projects?scope=mine',
         };
@@ -392,7 +397,9 @@ export function attentionItems({
         key: `agreement-${project._id}`,
         severity: 'warning' as const,
         title: 'Data agreement not accepted',
-        detail: `${project.name} · required to access its data`,
+        detail: projectScoped
+            ? 'Required to access this project’s data'
+            : `${project.name} · required to access its data`,
         action: 'Review',
         to: `/projects/${project._id}`,
     }));
@@ -403,7 +410,9 @@ export function attentionItems({
         title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
         detail: resource.lastok_date
             ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}`
-            : 'Used by your projects',
+            : projectScoped
+              ? 'Used by this project'
+              : 'Used by your projects',
         action: 'Details',
         to: `/resources/${resource._id}`,
     }));

@@ -252,6 +252,20 @@ describe('attentionItems', () => {
         ]);
     });
 
+    it('leaves the project name out on a project dashboard', () => {
+        const items = attentionItems({
+            projects: [used],
+            memberProjects: [used],
+            failures: [{ service: 'org/app', groupId: 7, count: 1, lastFailed: '2026-11-30T09:00:00Z' }],
+            apps: [{ github: 'org/app', name: 'My App' }],
+            userAgreements: {},
+            resources: [{ _id: 'r1', name: 'Cluster', status: 'failed' }],
+            now,
+            projectScoped: true,
+        });
+        expect(items.map((item) => item.detail)).toEqual(['3 h ago', 'Used by this project']);
+    });
+
     it('names an unknown app by its repository and is empty when nothing needs attention', () => {
         const [failure] = attentionItems({
             projects: [],

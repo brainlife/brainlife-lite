@@ -30,8 +30,9 @@ function useDashboardAttention(scope?: DashboardScope) {
                 userAgreements: user.data?.profile?.private?.agreements ?? {},
                 resources: resources.data?.resources ?? [],
                 now: new Date(),
+                projectScoped: !!scope,
             }),
-        [projects, memberProjects, runs.failures, apps.data, user.data, resources.data]
+        [projects, memberProjects, runs.failures, apps.data, user.data, resources.data, scope]
     );
 
     return {
