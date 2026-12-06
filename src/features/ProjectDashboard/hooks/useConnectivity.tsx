@@ -1,6 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { dashboardQueries, type IConmatEdge, type IConmatMedian } from '@/hooks/dashboardQueries';
+import { MISSING_GROUP, OTHER_GROUP } from '../ProjectDashboard.consts';
 import { pickSession, subjectSessionKey, type Grouping } from '../ProjectDashboard.helpers';
 import { groupColor, type TractControls } from './useTractProfiles';
 
@@ -119,16 +120,20 @@ export function useConnectivity(
             subjects ? connectivityGroups(subjects, { session, visibleSubjects, groupsFor, highlightedSubject }) : null,
         [subjects, session, visibleSubjects, groupsFor, highlightedSubject]
     );
-    const diffKeys = useMemo(
-        () =>
-            split && split.grouping.kind === 'categorical' && split.keys.length >= 2 ? split.keys.slice(0, 2) : null,
-        [split]
-    );
+    // the two largest REAL groups; the missing and other buckets never take part
+    const diffIdx = useMemo(() => {
+        if (!split || split.grouping.kind !== 'categorical') return null;
+        const real = split.grouping.groups
+            .map((g, i) => ({ label: g.label, i }))
+            .filter((g) => g.label !== MISSING_GROUP && g.label !== OTHER_GROUP);
+        return real.length >= 2 ? real.slice(0, 2).map((g) => g.i) : null;
+    }, [split]);
+    const diffKeys = useMemo(() => (split && diffIdx ? diffIdx.map((i) => split.keys[i]) : null), [split, diffIdx]);
     const differenceMode = !!diffKeys;
     const tooLarge = !!diffKeys && diffKeys.some((k) => k.length > MAX_MEDIAN_SUBJECTS);
     const differenceNames = useMemo(
-        () => (diffKeys && split ? split.grouping.groups.slice(0, 2).map((g) => g.label) : null),
-        [diffKeys, split]
+        () => (split && diffIdx ? diffIdx.map((i) => split.grouping.groups[i].label) : null),
+        [diffIdx, split]
     );
 
     const wantMedian = ready && !!meta && view !== 'edge';

@@ -114,6 +114,41 @@ describe('useConnectivity', () => {
         expect(post).not.toHaveBeenCalled();
     });
 
+    it('difference ignores missing/other groups; fewer than 2 real groups uses the plain median', async () => {
+        get.mockImplementation((url: string) =>
+            Promise.resolve({
+                data: String(url).endsWith('/median') ? new Float32Array([1, 2, 3, 4]).buffer : meta(4),
+            })
+        );
+        post.mockResolvedValue({ data: { n: 1, median: [1, 1, 1, 1] } });
+        const withGroups = (groups: { label: string; subjects: string[] }[]): ConnectivityControls => ({
+            ...controls(false),
+            groupsFor: () => ({ kind: 'categorical', groups }),
+        });
+        // missing is largest, but A and B are the two real groups
+        const three = withGroups([
+            { label: 'missing', subjects: ['s0', 's1'] },
+            { label: 'A', subjects: ['s2'] },
+            { label: 'B', subjects: ['s3'] },
+        ]);
+        const r1 = renderHook(() => useConnectivity('p', 'c', 'h', 'count', three, options), { wrapper: wrapper() });
+        await waitFor(() => expect(r1.result.current.difference).not.toBeNull());
+        expect(r1.result.current.differenceNames).toEqual(['A', 'B']);
+        const bodies = post.mock.calls.map((c) => (c[1] as { subjects: string[] }).subjects).sort();
+        expect(bodies).toEqual([['s2|'], ['s3|']]);
+
+        // one real group + missing: plain median
+        post.mockClear();
+        const one = withGroups([
+            { label: 'A', subjects: ['s0', 's1'] },
+            { label: 'missing', subjects: ['s2', 's3'] },
+        ]);
+        const r2 = renderHook(() => useConnectivity('p', 'c', 'h', 'count', one, options), { wrapper: wrapper() });
+        await waitFor(() => expect(r2.result.current.median).not.toBeNull());
+        expect(r2.result.current.differenceMode).toBe(false);
+        expect(post).not.toHaveBeenCalled();
+    });
+
     it('edge view groups values per subject and drops missing ones', async () => {
         get.mockImplementation((url: string) =>
             Promise.resolve({
