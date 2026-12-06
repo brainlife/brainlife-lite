@@ -4,13 +4,27 @@ import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { Link as RouterLink } from 'react-router-dom';
 import useDashboardApps, { APPS_WITH_USAGE } from '../hooks/useDashboardApps';
+import type { DashboardScope } from '../hooks/useDashboardProjects';
 import CompactRows from './CompactRows';
 
 const SHOWN = APPS_WITH_USAGE;
 
-/** Apps the user maintains: runs per month over the last year (all users), users and success rate. */
-function CardMyApps() {
-    const { apps, usageMonths, isLoading } = useDashboardApps();
+/**
+ * Apps the user maintains: runs per month over the last year (all users), users and success rate. With a `scope`,
+ * the apps run in that project, with that project's run count in place of the user count.
+ */
+function CardMyApps({
+    scope,
+    title = 'Apps you maintain',
+    subtitle = 'Runs per month (all users) · users · success rate',
+    emptyText = "You don't maintain any apps.",
+}: {
+    scope?: DashboardScope;
+    title?: string;
+    subtitle?: string;
+    emptyText?: string;
+}) {
+    const { apps, projectRuns, usageMonths, isLoading } = useDashboardApps(scope);
     const numberCell = (key: string, value: string) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {value}
@@ -19,27 +33,29 @@ function CardMyApps() {
 
     return (
         <PageSection
-            title="Apps you maintain"
+            title={title}
             action={
-                <Link component={RouterLink} to="/apps?scope=mine" variant="body2" underline="hover">
-                    My apps
-                </Link>
+                scope ? undefined : (
+                    <Link component={RouterLink} to="/apps?scope=mine" variant="body2" underline="hover">
+                        My apps
+                    </Link>
+                )
             }
         >
             <Stack spacing={1}>
                 <Typography variant="caption" color="text.secondary">
-                    Runs per month (all users) · users · success rate
+                    {subtitle}
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={140} />
                 ) : apps.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
-                        You don&apos;t maintain any apps.
+                        {emptyText}
                     </Typography>
                 ) : (
                     <CompactRows
                         columns="minmax(0, 1fr) 72px 48px 40px"
-                        header={['App', '12 months', 'Users', 'OK']}
+                        header={['App', '12 months', projectRuns ? 'Runs' : 'Users', 'OK']}
                         rows={apps.slice(0, SHOWN).map((app, index) => {
                             const months = usageMonths[index] ?? [];
                             return {
@@ -70,7 +86,9 @@ function CardMyApps() {
                                             —
                                         </Typography>
                                     ),
-                                    numberCell('users', app.stats?.users?.toLocaleString() ?? '—'),
+                                    projectRuns
+                                        ? numberCell('runs', projectRuns[index].toLocaleString())
+                                        : numberCell('users', app.stats?.users?.toLocaleString() ?? '—'),
                                     numberCell(
                                         'ok',
                                         app.stats?.success_rate != null ? `${Math.round(app.stats.success_rate)}%` : '—'

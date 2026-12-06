@@ -4,13 +4,27 @@ import { Box, Link, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { Link as RouterLink } from 'react-router-dom';
 import useDashboardManagedResources from '../hooks/useDashboardManagedResources';
+import type { DashboardScope } from '../hooks/useDashboardProjects';
 import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
-/** Resources the user owns or administers: health, recent jobs, and jobs run on them by everyone. */
-function CardMyResources() {
-    const { resources: managed, isLoading } = useDashboardManagedResources();
+/**
+ * Resources the user owns or administers: health, recent jobs, and jobs run on them by everyone. With a `scope`, the
+ * resources that project can use (pass a `title`, `subtitle` and `emptyText` that say so).
+ */
+function CardMyResources({
+    scope,
+    title = 'Resources you manage',
+    subtitle = 'Owned or administered by you · jobs from all users · trend = recent jobs',
+    emptyText = "You don't own or administer any resources.",
+}: {
+    scope?: DashboardScope;
+    title?: string;
+    subtitle?: string;
+    emptyText?: string;
+}) {
+    const { resources: managed, isLoading } = useDashboardManagedResources(scope);
     const resources = managed.map(({ resource }) => resource);
     const numberCell = (key: string, value: number | undefined) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
@@ -20,7 +34,7 @@ function CardMyResources() {
 
     return (
         <PageSection
-            title="Resources you manage"
+            title={title}
             action={
                 <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
                     Resources
@@ -29,13 +43,13 @@ function CardMyResources() {
         >
             <Stack spacing={1}>
                 <Typography variant="caption" color="text.secondary">
-                    Owned or administered by you · jobs from all users · trend = recent jobs
+                    {subtitle}
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={160} />
                 ) : resources.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
-                        You don&apos;t own or administer any resources.
+                        {emptyText}
                     </Typography>
                 ) : (
                     <CompactRows

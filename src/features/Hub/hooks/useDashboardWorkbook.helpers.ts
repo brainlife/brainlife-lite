@@ -26,7 +26,7 @@ export interface DashboardWorkbookData {
     appUsageMonths: { runs: number }[][]; // for the first apps only; the others have no usage loaded
     projects: IProject[];
     latestRuns: LatestRunRow[];
-    managedResources: { resource: IResource; role: 'owner' | 'admin' }[];
+    managedResources: { resource: IResource; role: 'owner' | 'admin' | 'user' }[];
 }
 
 const tenths = (value: number) => Math.round(value * 10) / 10;

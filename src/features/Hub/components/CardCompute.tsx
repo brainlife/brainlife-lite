@@ -3,14 +3,23 @@ import { statusColors } from '@/themeMui';
 import { Box, Link, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { Link as RouterLink } from 'react-router-dom';
+import type { DashboardScope } from '../hooks/useDashboardProjects';
 import useDashboardResources from '../hooks/useDashboardResources';
 import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
-/** Hours per resource across the user's projects, with each resource's health and recent job trend. */
-function CardCompute() {
-    const { totals, resourcesById, isLoading } = useDashboardResources();
+/** Hours per resource across the user's projects (or in the `scope` project), with each resource's health and trend. */
+function CardCompute({
+    scope,
+    subtitle = 'Hours used by your projects (all time) · trend = recent jobs',
+    emptyText = 'Your projects have not run anything yet.',
+}: {
+    scope?: DashboardScope;
+    subtitle?: string;
+    emptyText?: string;
+}) {
+    const { totals, resourcesById, isLoading } = useDashboardResources(scope);
 
     return (
         <PageSection
@@ -23,13 +32,13 @@ function CardCompute() {
         >
             <Stack spacing={1}>
                 <Typography variant="caption" color="text.secondary">
-                    Hours used by your projects (all time) · trend = recent jobs
+                    {subtitle}
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={160} />
                 ) : totals.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
-                        Your projects have not run anything yet.
+                        {emptyText}
                     </Typography>
                 ) : (
                     <CompactRows

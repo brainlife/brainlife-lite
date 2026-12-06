@@ -4,13 +4,16 @@ import { userQueries } from '@/hooks/userQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { attentionItems } from '../Hub.helpers';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
-/** What needs the user's attention: failed runs this week, data agreements to accept, resources that are down. */
-function useDashboardAttention() {
-    const { sub, buckets, projects, isLoading: projectsLoading } = useDashboardProjects();
-    const runs = useDashboardRuns('recent');
+/**
+ * What needs the user's attention: failed runs this week, data agreements to accept, resources that are down.
+ * With a `scope`, only what concerns that project.
+ */
+function useDashboardAttention(scope?: DashboardScope) {
+    const { sub, memberProjects, projects, isLoading: projectsLoading } = useDashboardProjects(scope);
+    const runs = useDashboardRuns('recent', scope);
     const user = useQuery(userQueries.detail(sub));
     const resources = useQuery(resourceQueries.list());
     const services = useMemo(() => [...new Set(runs.failures.map((failure) => failure.service))], [runs.failures]);
@@ -21,14 +24,14 @@ function useDashboardAttention() {
         () =>
             attentionItems({
                 projects,
-                memberProjects: [...(buckets?.memberOf ?? []), ...(buckets?.guestOf ?? [])],
+                memberProjects,
                 failures: runs.failures,
                 apps: apps.data ?? [],
                 userAgreements: user.data?.profile?.private?.agreements ?? {},
                 resources: resources.data?.resources ?? [],
                 now: new Date(),
             }),
-        [projects, buckets, runs.failures, apps.data, user.data, resources.data]
+        [projects, memberProjects, runs.failures, apps.data, user.data, resources.data]
     );
 
     return {

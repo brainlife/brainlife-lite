@@ -12,7 +12,7 @@ import {
     latestRuns,
     windowSummary,
 } from '../Hub.helpers';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -45,10 +45,12 @@ function writeCache(key: string, value: CachedRuns) {
  * The user's runs across their projects. `recent` loads 60 days (last 30 vs the 30 before, and last week's
  * failures) and is quick. `year` adds the monthly chart: amaretti's weekly counts (GET /task/monthly) plus the
  * 60 days of runs for what ended since, or 12 months of runs where the weekly counts aren't available.
+ * With a `scope`, the runs of that one project.
  */
-function useDashboardRuns(span: 'recent' | 'year') {
-    const { sub, projects, isLoading: projectsLoading } = useDashboardProjects();
-    const cacheKey = `brainlife:dashboard-runs:${sub}:${span}`;
+function useDashboardRuns(span: 'recent' | 'year', scope?: DashboardScope) {
+    const { sub, projects, isLoading: projectsLoading } = useDashboardProjects(scope);
+    const scopeKey = scope ? `:project:${scope.project._id}` : '';
+    const cacheKey = `brainlife:dashboard-runs:${sub}:${span}${scopeKey}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per user / span
     const cached = useMemo(() => (sub ? readCache(cacheKey) : undefined), [cacheKey]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one "now" per mount keeps the query key stable

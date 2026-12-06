@@ -1,6 +1,7 @@
 import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
+import { IApp } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
@@ -17,6 +18,17 @@ export function flattenUserProjects(buckets: UserProjectBuckets | undefined): IP
     }
     const updated = (project: IProject) => new Date(project.update_date || project.create_date || 0).valueOf();
     return [...byId.values()].sort((a, b) => updated(b) - updated(a));
+}
+
+/** The projects where the user is a member or guest but not the owner or an admin. */
+export function memberOrGuestProjects(projects: IProject[], userId: string | undefined): IProject[] {
+    if (!userId) return [];
+    return projects.filter(
+        (project) =>
+            project.user_id !== userId &&
+            !(project.admins ?? []).includes(userId) &&
+            ((project.members ?? []).includes(userId) || (project.guests ?? []).includes(userId))
+    );
 }
 
 export interface ProjectTotals {
@@ -319,6 +331,30 @@ export function ownedResources(resources: IResource[], userId: string | undefine
     return resources
         .filter((resource) => isResourceOwner(resource, userId) || isResourceAdmin(resource, userId))
         .sort((a, b) => jobs(b) - jobs(a));
+}
+
+/**
+ * Resources a project can use: those enabled for its group, plus any it has run on (public ones included),
+ * the most jobs run (all users, all time) first.
+ */
+export function projectResources(resources: IResource[], project: IProject): IResource[] {
+    const usedIds = new Set(summarizeComputeByResource([project]).map((total) => total.resourceId));
+    const jobs = (resource: IResource) => (resource.stats?.total?.finished ?? 0) + (resource.stats?.total?.failed ?? 0);
+    return resources
+        .filter(
+            (resource) =>
+                (resource.gids ?? []).includes(project.group_id) || (!!resource._id && usedIds.has(resource._id))
+        )
+        .sort((a, b) => jobs(b) - jobs(a));
+}
+
+/** Apps run in a project (populated in the project record), the most runs first, with the run count. */
+export function projectApps(project: IProject): { app: IApp; runs: number }[] {
+    return (project.stats?.apps ?? [])
+        .flatMap(({ app, count }) =>
+            app && typeof app === 'object' && !app.removed ? [{ app, runs: count ?? 0 }] : []
+        )
+        .sort((a, b) => b.runs - a.runs);
 }
 
 /** What the user can act on now, in this order: failed runs, data agreements to accept, resources that are down. */

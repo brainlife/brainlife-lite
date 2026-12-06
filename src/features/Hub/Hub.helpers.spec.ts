@@ -9,9 +9,12 @@ import {
     downResources,
     flattenUserProjects,
     latestRuns,
+    memberOrGuestProjects,
     monthlyRuns,
     monthlyRunsWithSaved,
     ownedResources,
+    projectApps,
+    projectResources,
     projectsWithUnacceptedAgreements,
     recentFailures,
     skaiSuggestions,
@@ -340,5 +343,56 @@ describe('skaiSuggestions', () => {
         expect(skaiSuggestions('Align T1 to ACPC')[0]).toBe('Why did Align T1 to ACPC fail this week?');
         expect(skaiSuggestions(undefined)[0]).toBe('Did any of my runs fail this week?');
         expect(skaiSuggestions(undefined)).toHaveLength(3);
+    });
+});
+
+describe('project scope helpers', () => {
+    const scoped = project({
+        _id: 'p',
+        user_id: 'owner',
+        admins: ['admin'],
+        members: ['member'],
+        guests: ['guest'],
+        group_id: 42,
+    } as Partial<IProject> & { _id: string });
+
+    it('memberOrGuestProjects keeps the project only for a member or guest', () => {
+        expect(memberOrGuestProjects([scoped], 'member')).toEqual([scoped]);
+        expect(memberOrGuestProjects([scoped], 'guest')).toEqual([scoped]);
+        expect(memberOrGuestProjects([scoped], 'owner')).toEqual([]);
+        expect(memberOrGuestProjects([scoped], 'admin')).toEqual([]);
+        expect(memberOrGuestProjects([scoped], undefined)).toEqual([]);
+    });
+
+    it('projectResources lists resources enabled for the group or run on by the project, busiest first', () => {
+        const withRuns = {
+            ...scoped,
+            stats: { ...scoped.stats, resources: [{ resource_id: 'public', name: 'Public', total_walltime: 1 }] },
+        } as IProject;
+        const resources = [
+            { _id: 'enabled', name: 'Enabled', gids: [42], stats: { total: { finished: 1 } } },
+            { _id: 'public', name: 'Public', gids: [], stats: { total: { finished: 9 } } },
+            { _id: 'other', name: 'Other', gids: [7] },
+        ] as IResource[];
+        expect(projectResources(resources, withRuns).map((r) => r._id)).toEqual(['public', 'enabled']);
+    });
+
+    it('projectApps lists populated, not removed apps by runs', () => {
+        const withApps = {
+            ...scoped,
+            stats: {
+                ...scoped.stats,
+                apps: [
+                    { count: 2, app: { _id: 'a', name: 'A' } },
+                    { count: 5, app: { _id: 'b', name: 'B' } },
+                    { count: 9, app: 'unpopulated' },
+                    { count: 9, app: { _id: 'c', name: 'C', removed: true } },
+                ],
+            },
+        } as unknown as IProject;
+        expect(projectApps(withApps).map(({ app, runs }) => [app._id, runs])).toEqual([
+            ['b', 5],
+            ['a', 2],
+        ]);
     });
 });

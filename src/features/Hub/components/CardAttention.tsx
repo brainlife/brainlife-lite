@@ -2,13 +2,28 @@ import PageSection from '@/components/Layout/PageSection';
 import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import useDashboardAttention from '../hooks/useDashboardAttention';
+import type { DashboardScope } from '../hooks/useDashboardProjects';
 
-/** What the user can act on now: failed runs, data agreements to accept, resources that are down. */
-function CardAttention() {
-    const { items, isLoading } = useDashboardAttention();
+const HUB_EMPTY =
+    'Nothing needs your attention. No failed runs in the last 7 days, no pending agreements, all your resources are up.';
+
+/**
+ * What the user can act on now: failed runs, data agreements to accept, resources that are down. With a `scope`,
+ * only what concerns that project (pass a `title` and `emptyText` that say so).
+ */
+function CardAttention({
+    scope,
+    title = 'Needs your attention',
+    emptyText = HUB_EMPTY,
+}: {
+    scope?: DashboardScope;
+    title?: string;
+    emptyText?: string;
+}) {
+    const { items, isLoading } = useDashboardAttention(scope);
 
     return (
-        <PageSection title="Needs your attention">
+        <PageSection title={title}>
             <Stack spacing={0.5}>
                 <Typography variant="caption" color="text.secondary">
                     Failed runs (last 7 days), pending agreements and resources that are down
@@ -17,8 +32,7 @@ function CardAttention() {
                     <Skeleton variant="rounded" height={220} />
                 ) : items.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
-                        Nothing needs your attention. No failed runs in the last 7 days, no pending agreements, all your
-                        resources are up.
+                        {emptyText}
                     </Typography>
                 ) : (
                     <Stack

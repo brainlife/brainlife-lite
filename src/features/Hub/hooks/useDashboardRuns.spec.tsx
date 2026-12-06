@@ -8,7 +8,11 @@ const projectsState = vi.hoisted(() => ({
 const queryResult = vi.hoisted(() => ({ value: { data: undefined as unknown, isLoading: false, isError: false } }));
 const useQuery = vi.hoisted(() => vi.fn());
 
-vi.mock('./useDashboardProjects', () => ({ default: () => projectsState.value }));
+vi.mock('./useDashboardProjects', () => ({
+    // with a scope, the hook sees only that project (and never waits for the user's project list)
+    default: (scope?: { project: { group_id?: number } }) =>
+        scope ? { sub: projectsState.value.sub, projects: [scope.project], isLoading: false } : projectsState.value,
+}));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     useQuery,
@@ -70,5 +74,24 @@ describe('useDashboardRuns readiness', () => {
             .map(([options]) => JSON.stringify((options as { queryKey: unknown[] }).queryKey))
             .filter((key) => !key.includes('monthly'));
         expect(new Set(historyKeys).size).toBe(1);
+    });
+});
+
+describe('useDashboardRuns with a project scope', () => {
+    it("asks for that project's group only and caches it apart from the Hub's summary", () => {
+        localStorage.setItem('brainlife:dashboard-runs:u1:recent', JSON.stringify(cachedSummary));
+        projectsState.value = { sub: 'u1', projects: [{ group_id: 1 }, { group_id: 2 }], isLoading: true };
+        queryResult.value = { data: [], isLoading: false, isError: false };
+        const scope = { project: { _id: 'p1', group_id: 42 } } as never;
+        const { result } = renderHook(() => useDashboardRuns('recent', scope));
+        const historyKeys = useQuery.mock.calls
+            .map(([options]) => (options as { queryKey: unknown[] }).queryKey)
+            .filter((key) => key.includes('history'));
+        expect(historyKeys.every((key) => JSON.stringify(key[2]) === '[42]')).toBe(true);
+        // the Hub's cached summary is not shown for the project, and the user's project list is not waited for
+        expect(result.current.last30.finished).toBe(0);
+        expect(result.current.isReady).toBe(true);
+        expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent:project:p1')).not.toBeNull();
+        expect(JSON.parse(localStorage.getItem('brainlife:dashboard-runs:u1:recent')!).last30.finished).toBe(7);
     });
 });
