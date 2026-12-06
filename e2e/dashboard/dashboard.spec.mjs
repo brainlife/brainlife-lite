@@ -26,6 +26,27 @@ async function pick(page, scope, label, option) {
     await settle(page, 400);
 }
 
+// clicks point `index` of trace `trace` of a plotly plot (category y axis); returns that point's y value
+async function clickPoint(page, plot, trace, index) {
+    await plot.scrollIntoViewIfNeeded();
+    const point = await plot.evaluate(
+        (gd, [t, k]) => {
+            const { xaxis, yaxis } = gd._fullLayout;
+            const data = gd.data[t];
+            return {
+                x: xaxis._offset + xaxis.l2p(xaxis.d2l(data.x[k])),
+                y: yaxis._offset + yaxis.l2p(yaxis.d2l(data.y[k])),
+                name: data.y[k],
+            };
+        },
+        [trace, index]
+    );
+    const box = await plot.boundingBox();
+    await page.mouse.click(box.x + point.x, box.y + point.y);
+    await settle(page, 600);
+    return point.name;
+}
+
 async function split(page, column) {
     await page.getByLabel('Split by', { exact: true }).click();
     await page.getByRole('option', { name: column, exact: true }).click();
@@ -153,28 +174,30 @@ for (const setup of setups) {
             }
             await tract.getByRole('button', { name: 'Profile', exact: true }).click();
 
+            // ROI statistics: ranked, distribution and group-effect panels; a click on a ranked ROI selects it
             const roi = card(page, 'ROI statistics');
-            for (const [view, tag] of [
-                ['Distribution', 'distribution'],
-                ['All ROIs', 'all-rois'],
-            ]) {
-                await roi.getByRole('button', { name: view, exact: true }).click();
-                await shot(`20-roi-${tag}${suffix}`, roi);
-            }
-            await roi.getByRole('button', { name: 'Distribution', exact: true }).click();
+            await shot(`20-roi${suffix}`, roi);
+            const picked = await clickPoint(page, roi.locator('.js-plotly-plot').first(), 2, 3);
+            await expect(roi.getByText(new RegExp(`^${picked} (by|across)`))).toBeVisible();
+            await shot(`21-roi-selected${suffix}`, roi);
 
+            // connectivity: the matrix beside the selected edge and node strength; a cell click picks the edge
             const conn = card(page, 'Connectivity');
-            await conn.getByRole('button', { name: /Median matrix|Group difference/ }).click();
-            await shot(`30-connectivity-median${suffix}`, conn);
-            // a click on a matrix cell opens that edge across subjects
+            // the strongest edge until a cell is clicked (the picked cell is kept across split changes)
+            if (!suffix) await expect(conn.getByText(/across subjects \(strongest\)$/)).toBeVisible();
+            await shot(`30-connectivity${suffix}`, conn);
             const plot = conn.locator('.js-plotly-plot').first();
             const box = await plot.boundingBox();
             await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.45);
             await settle(page, 800);
-            await shot(`31-connectivity-edge${suffix}`, conn);
-            await conn.getByRole('button', { name: 'Node strength', exact: true }).click();
-            await shot(`32-connectivity-strength${suffix}`, conn);
-            await conn.getByRole('button', { name: /Median matrix|Group difference/ }).click();
+            await expect(conn.getByText(/across subjects$/)).toBeVisible();
+            await shot(`31-connectivity-edge-picked${suffix}`, conn);
+            if (suffix === '-split-group') {
+                await conn.getByRole('button', { name: 'Median', exact: true }).click();
+                await settle(page, 600);
+                await shot(`32-connectivity-median${suffix}`, conn);
+                await conn.getByRole('button', { name: 'Group difference', exact: true }).click();
+            }
 
             await shot(`40-participants${suffix}`, card(page, 'Participants'));
             const phenotypes = card(page, 'Phenotypes');
@@ -207,6 +230,10 @@ for (const setup of setups) {
         const tract = card(page, 'Tract profiles');
         await tract.getByRole('button', { name: 'Profile', exact: true }).click();
         await shot('11-tracts-profile-split-age', tract);
+        const roiAge = card(page, 'ROI statistics');
+        await expect(roiAge.getByText('Correlation with age per ROI')).toBeVisible();
+        await shot('22-roi-split-age', roiAge);
+        await shot('33-connectivity-split-age', card(page, 'Connectivity'));
 
         expect(errors, errors.join('\n')).toEqual([]);
         await context.close();
