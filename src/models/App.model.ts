@@ -7,6 +7,30 @@ export interface IDatatypeVisualizerOption {
     avatar?: string;
 }
 
+export interface IDatatypeStandard {
+    name: string;
+    relation: 'equivalent' | 'partial' | 'format';
+}
+
+export interface IDatatypeGovernance {
+    /** MDTAA risk tier 1-5 by default. */
+    tier?: number;
+    tier_label?: string;
+    tier_conditions?: string[];
+    /** Nearest Brain Imaging Privacy expert-consensus entry: a separate scale, not an MDTAA tier. */
+    identifiability?: {
+        class: string;
+        entry?: string;
+        label?: string;
+        reid?: number | null;
+        singleout?: number | null;
+        source?: string;
+        url?: string;
+        checked?: string;
+    };
+    metadata_check?: { tool: string; applies: boolean };
+}
+
 export interface IDataType {
     _id?: string;
     name?: string;
@@ -24,6 +48,12 @@ export interface IDataType {
     validator_branch?: string;
     uis?: (string | IDatatypeVisualizerOption)[];
     groupAnalysis?: boolean;
+    /** Community standards it follows (written by the datatype catalog). */
+    standards?: IDatatypeStandard[];
+    /** Default governance (written by the datatype catalog; absent until it is). */
+    governance?: IDatatypeGovernance;
+    /** How many apps read and write it (GET /datatype?apps=count). */
+    apps?: { input: number; output: number };
     bids?: {
         _id: string;
         maps: {

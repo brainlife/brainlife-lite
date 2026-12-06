@@ -1,4 +1,4 @@
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType, IDatatypeGovernance, IDatatypeStandard } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { getId } from '@/utils/common';
 
@@ -57,4 +57,29 @@ export function canEditDatatype(
     const sub = userSub?.toString();
     if (!sub) return false;
     return (datatype.admins ?? []).includes(sub);
+}
+
+/** "BIDS (partial) · MNE": BIDS with its relation; a file format by name. */
+export function formatStandards(standards: IDatatypeStandard[] | undefined): string {
+    return (standards ?? []).map((s) => (s.relation === 'format' ? s.name : `${s.name} (${s.relation})`)).join(' · ');
+}
+
+export function formatTier(governance: Pick<IDatatypeGovernance, 'tier' | 'tier_label'> | undefined): string {
+    if (!governance?.tier) return '';
+    return `Tier ${governance.tier}${governance.tier_label ? `, ${governance.tier_label}` : ''} (default)`;
+}
+
+export function formatIdentifiability(identifiability: IDatatypeGovernance['identifiability'] | undefined): string {
+    if (!identifiability?.class) return '';
+    if (identifiability.class === 'not rated') return 'Not rated by the expert consensus';
+    return identifiability.label ? `${identifiability.class} (${identifiability.label})` : identifiability.class;
+}
+
+function apps(n: number): string {
+    return n ? `${n} App${n === 1 ? '' : 's'}` : 'none';
+}
+
+export function formatAppsCount(count: { input: number; output: number } | undefined): string {
+    if (!count) return '';
+    return `Input to ${apps(count.input)} · output of ${apps(count.output)}`;
 }

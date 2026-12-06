@@ -5,6 +5,7 @@ import {
     getSampleDatasetPath,
     getVisualizerLabel,
 } from '@/features/Datatypes/DatatypePage.helpers';
+import DatatypeAtAGlance from '@/features/Datatypes/components/DatatypeAtAGlance';
 import DatatypeUploadHints from '@/features/Datatypes/components/DatatypeUploadHints';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { IDataType } from '@/models/App.model';
@@ -26,6 +27,8 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
 
     return (
         <Stack spacing={2}>
+            <DatatypeAtAGlance datatype={datatype} />
+
             <PageSection title="Maintainers">
                 {maintainerIds.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
