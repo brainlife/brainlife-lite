@@ -2,7 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { dashboardQueries } from '@/hooks/dashboardQueries';
+import { projectQueries } from '@/hooks/projectQueries';
+import { retryUnlessRefused } from '@/hooks/tableQueries';
 import useGetParticipantsByProjectId, { type IParticipantRow } from '@/hooks/useGetParticipantsByProjectId';
+import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { applyFilters, groupSubjects, type ParticipantFilter } from '../ProjectDashboard.helpers';
 
 const ID_COLUMNS = new Set(['subject', 'participant_id']);
@@ -37,7 +40,12 @@ export function isFewIntegers(rows: IParticipantRow[], column: string): boolean 
 export function useDashboardControls(projectId: string) {
     const [params, setParams] = useSearchParams();
     const summary = useQuery(dashboardQueries.summary(projectId)).data ?? null;
-    const participantsQuery = useGetParticipantsByProjectId(projectId, true);
+    const { data: project } = useQuery(projectQueries.detail(projectId));
+    const { isAdmin, isMember } = useProjectPrivileges(projectId);
+    // Only ask when the viewer may read the table: a refused request would otherwise be retried, and
+    // ProjectPage shares this query key.
+    const canReadParticipants = isAdmin || isMember || !!project?.publishParticipantsInfo;
+    const participantsQuery = useGetParticipantsByProjectId(projectId, canReadParticipants, retryUnlessRefused);
     const data = participantsQuery.isError ? undefined : participantsQuery.data;
     const participants = data?.subjects ?? null;
     const participantsAvailable = participants !== null;

@@ -7,6 +7,7 @@ import axiosInstance from '@/axios.config';
 import useDashboardControls from './useDashboardControls';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { payload: {} } }) }));
 
 const get = vi.mocked(axiosInstance.get);
 
@@ -22,8 +23,9 @@ function mockApi(participants: unknown | Error) {
     });
 }
 
-function setup(initial = '/p') {
+function setup(initial = '/p', project: object = { _id: 'p', publishParticipantsInfo: true }) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['projects', 'details', 'p'], project);
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>
             <MemoryRouter initialEntries={[initial]}>{children}</MemoryRouter>
@@ -42,6 +44,14 @@ const ok = {
 
 describe('useDashboardControls', () => {
     beforeEach(() => get.mockReset());
+
+    it('does not ask for participants a signed-out viewer cannot read', async () => {
+        mockApi(ok);
+        const { result } = setup('/p', { _id: 'p', publishParticipantsInfo: false });
+        await waitFor(() => expect(result.current.c.sessions).toEqual(['ses-1', 'ses-2']));
+        expect(get.mock.calls.some(([url]) => String(url).includes('participant/'))).toBe(false);
+        expect(result.current.c.participantsAvailable).toBe(false);
+    });
 
     it('hides participants when the query fails with 401', async () => {
         mockApi(new Error('401'));
