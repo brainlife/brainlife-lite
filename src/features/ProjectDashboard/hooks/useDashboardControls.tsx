@@ -42,8 +42,8 @@ export function useDashboardControls(projectId: string) {
     const participants = data?.subjects ?? null;
     const participantsAvailable = participants !== null;
 
-    const splitColumn = params.get('split');
-    const session = params.get('ses') ?? 'first';
+    const rawSplit = params.get('split');
+    const rawSession = params.get('ses');
     const highlightedSubject = params.get('hl');
     const rawFilters = params.get('f');
     const filters = useMemo(() => parseFilters(rawFilters), [rawFilters]);
@@ -53,6 +53,10 @@ export function useDashboardControls(projectId: string) {
         const names = data?.columns && Object.keys(data.columns).length ? Object.keys(data.columns) : null;
         return (names ?? Object.keys(participants[0] ?? {})).filter((c) => !ID_COLUMNS.has(c));
     }, [data, participants]);
+
+    // URL state that no longer matches the data is treated as the default
+    const splitColumn = rawSplit && columns.includes(rawSplit) ? rawSplit : null;
+    const session = rawSession && summary?.sessions.includes(rawSession) ? rawSession : 'first';
 
     const setParam = useCallback(
         (key: string, value: string | null) =>

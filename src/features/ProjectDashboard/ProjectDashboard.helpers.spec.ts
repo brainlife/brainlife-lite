@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MISSING_GROUP, OTHER_GROUP } from './ProjectDashboard.consts';
 import {
     applyFilters,
+    sortCoverage,
     bands,
     bandsAlong,
     groupSubjects,
@@ -209,5 +210,26 @@ describe('pickSession', () => {
     });
     it('a label keeps that session', () => {
         expect(pickSession(rows, 'ses-2')).toEqual([{ subject: '01', session: 'ses-2' }]);
+    });
+});
+
+describe('sortCoverage', () => {
+    it('sorts rows and columns by available count, descending', () => {
+        const sorted = sortCoverage({
+            subjects: ['a', 'b', 'c'],
+            datatype_ids: ['x', 'y'],
+            cells: [
+                [0, 1],
+                [1, 1],
+                [0, 2],
+            ],
+        });
+        expect(sorted.subjects).toEqual(['b', 'a', 'c']);
+        expect(sorted.datatype_ids).toEqual(['y', 'x']);
+        expect(sorted.cells).toEqual([
+            [1, 1],
+            [1, 0],
+            [2, 0],
+        ]);
     });
 });

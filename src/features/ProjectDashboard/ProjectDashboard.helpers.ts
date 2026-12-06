@@ -185,3 +185,22 @@ export function pickSession<T extends { subject: string; session: string | null 
     }
     return rows.filter((r) => first.get(r.subject) === r);
 }
+
+export interface SortedCoverage {
+    subjects: string[];
+    datatype_ids: string[];
+    cells: number[][];
+}
+
+/** Rows sorted by number of available derivatives (desc), columns by how many subjects have them (desc). */
+export function sortCoverage(coverage: SortedCoverage): SortedCoverage {
+    const rowScore = coverage.cells.map((row) => row.filter((c) => c === 1).length);
+    const colScore = coverage.datatype_ids.map((_, j) => coverage.cells.filter((row) => row[j] === 1).length);
+    const rows = coverage.subjects.map((_, i) => i).sort((a, b) => rowScore[b] - rowScore[a] || a - b);
+    const cols = coverage.datatype_ids.map((_, j) => j).sort((a, b) => colScore[b] - colScore[a] || a - b);
+    return {
+        subjects: rows.map((i) => coverage.subjects[i]),
+        datatype_ids: cols.map((j) => coverage.datatype_ids[j]),
+        cells: rows.map((i) => cols.map((j) => coverage.cells[i][j] ?? 0)),
+    };
+}

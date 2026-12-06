@@ -4,6 +4,7 @@ import Markdown from '@/components/Markdown/Markdown';
 import ProjectOverviewAccordionItemCitations from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemRelatedArticles from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles';
 import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPageSidebar';
+import ProjectDashboard from '@/features/ProjectDashboard/ProjectDashboard';
 import { projectQueries } from '@/hooks/projectQueries';
 import { Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -35,6 +36,7 @@ function ProjectOverview() {
             header={<ProjectPageHeader project={project} />}
             main={
                 <>
+                    {projectId && <ProjectDashboard projectId={projectId} />}
                     <PageSection title="About">
                         {project.readme ? (
                             <Markdown markdown={project.readme} />

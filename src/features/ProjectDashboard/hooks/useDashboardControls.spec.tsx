@@ -92,9 +92,29 @@ describe('useDashboardControls', () => {
     it('omits ses from the URL when first', async () => {
         mockApi(ok);
         const { result } = setup('/p?ses=ses-2');
-        expect(result.current.c.session).toBe('ses-2');
+        await waitFor(() => expect(result.current.c.session).toBe('ses-2'));
         act(() => result.current.c.setSession('first'));
         expect(result.current.search).not.toContain('ses=');
         expect(result.current.c.session).toBe('first');
+    });
+});
+
+describe('useDashboardControls URL validation', () => {
+    beforeEach(() => get.mockReset());
+
+    it('falls back to defaults for unknown session and split column', async () => {
+        mockApi(ok);
+        const { result } = setup('/p?ses=ses-9&split=nope');
+        await waitFor(() => expect(result.current.c.columns).toContain('group'));
+        expect(result.current.c.session).toBe('first');
+        expect(result.current.c.splitColumn).toBeNull();
+    });
+
+    it('keeps valid session and split column', async () => {
+        mockApi(ok);
+        const { result } = setup('/p?ses=ses-2&split=group');
+        await waitFor(() => expect(result.current.c.columns).toContain('group'));
+        expect(result.current.c.session).toBe('ses-2');
+        expect(result.current.c.splitColumn).toBe('group');
     });
 });
