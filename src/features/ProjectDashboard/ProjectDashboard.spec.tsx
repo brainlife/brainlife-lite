@@ -92,6 +92,27 @@ describe('ProjectDashboard', () => {
         expect(screen.queryByText('Sessions')).not.toBeInTheDocument();
     });
 
+    it('orders the project-wide cards before the derivative cards and pairs rows by column count', () => {
+        expect(cardSlots.map((s) => s.id)).toEqual([
+            'participants',
+            'reports',
+            'coverage',
+            'tractmeasures',
+            'parcstats',
+            'conmat',
+        ]);
+        const column = (id: string, columns: number, shown: string[]) =>
+            cardSlots.find((s) => s.id === id)?.gridColumn?.(columns, new Set(shown)) ?? 'auto';
+        const all = cardSlots.map((s) => s.id);
+        expect(column('tractmeasures', 2, all)).toBe('1 / -1');
+        expect(column('conmat', 2, all)).toBe('auto');
+        expect(column('tractmeasures', 3, all)).toBe('span 2');
+        expect(column('conmat', 3, all)).toBe('1 / -1');
+        // without ROI stats neither card is left beside an empty cell
+        expect(column('conmat', 2, ['tractmeasures', 'conmat'])).toBe('1 / -1');
+        expect(column('tractmeasures', 3, ['tractmeasures', 'conmat'])).toBe('1 / -1');
+    });
+
     it('shows an info alert and still renders About when the summary fails', async () => {
         mockApi('error');
         renderPage('overview');

@@ -34,9 +34,9 @@ function ProjectOverview() {
         <OverviewLayout
             sx={{ pb: 4 }}
             header={<ProjectPageHeader project={project} />}
+            beforeColumns={projectId && <ProjectDashboard projectId={projectId} />}
             main={
                 <>
-                    {projectId && <ProjectDashboard projectId={projectId} />}
                     <PageSection title="About">
                         {project.readme ? (
                             <Markdown markdown={project.readme} />
