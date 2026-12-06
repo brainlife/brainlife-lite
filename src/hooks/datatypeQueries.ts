@@ -63,6 +63,7 @@ export const datatypeQueries = {
                             find: JSON.stringify({ _id: datatypeId }),
                             populate: 'uis',
                             limit: 1,
+                            apps: 'count',
                         },
                     }
                 );
