@@ -3,6 +3,8 @@ import { useTheme } from '@mui/material';
 import type { Config, Data, Layout, PlotMouseEvent } from 'plotly.js';
 import { useMemo } from 'react';
 
+type PlotlyStatic = { downloadImage: (gd: never, opts: object) => Promise<string> };
+
 interface DashboardPlotProps {
     data: Data[];
     layout?: Partial<Layout>;
@@ -44,7 +46,9 @@ export default function DashboardPlot({ data, layout, onClick, filename = 'dashb
                         path: 'm214-7h429v214h-429v-214z m500 0h72v500h-572v-500h72v214h428v-214z m-572 571v-71h572v71h-572z',
                     },
                     click: (gd) => {
-                        void import('plotly.js').then((Plotly) =>
+                        // the same bundle react-plotly.js uses, so no second Plotly chunk is loaded
+                        // @ts-expect-error plotly.js/dist/plotly has no type declarations
+                        void import('plotly.js/dist/plotly').then(({ default: Plotly }: { default: PlotlyStatic }) =>
                             Plotly.downloadImage(gd as never, { format: 'svg', filename, width: 900, height: 600 })
                         );
                     },

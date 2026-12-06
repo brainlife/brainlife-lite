@@ -10,13 +10,14 @@ import { sortCoverage } from '../ProjectDashboard.helpers';
 import DashboardPlot from './DashboardPlot';
 
 const HIDE_LABELS_ABOVE = 300;
+const STATE_LABELS = ['none', 'available', 'exists, not archived'];
 
 export default function CardCoverage({ projectId, summary }: { projectId: string; summary: IDashboardSummary }) {
     const theme = useTheme();
     const navigate = useNavigate();
     const sorted = useMemo(() => sortCoverage(summary.coverage), [summary.coverage]);
     const names = useMemo(() => new Map(summary.datatypes.map((d) => [d.datatype_id, d.name])), [summary.datatypes]);
-    const labels = sorted.datatype_ids.map((id) => names.get(id) ?? id);
+    const labels = useMemo(() => sorted.datatype_ids.map((id) => names.get(id) ?? id), [sorted.datatype_ids, names]);
 
     const none = 'rgba(0,0,0,0)';
     const available = theme.palette.primary.main;
@@ -51,8 +52,10 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
                     [2 / 3, notArchived],
                     [1, notArchived],
                 ],
-                hovertemplate: 'subject %{y}<br>%{text}<extra></extra>',
-                text: sorted.datatype_ids.map((id) => names.get(id) ?? id) as unknown as string[],
+                hovertemplate: '%{y}<br>%{customdata}<extra></extra>',
+                customdata: sorted.cells.map((row) =>
+                    row.map((c, j) => `${labels[j]}: ${STATE_LABELS[c] ?? STATE_LABELS[0]}`)
+                ),
             } as Data,
             ...(
                 [
@@ -72,7 +75,7 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
                     }) as Data
             ),
         ],
-        [sorted, names, summary.coverage.subjects.length, available, notArchived, theme.palette.divider]
+        [sorted, labels, summary.coverage.subjects.length, available, notArchived, theme.palette.divider]
     );
 
     const heatmapLayout = useMemo<Partial<Layout>>(
