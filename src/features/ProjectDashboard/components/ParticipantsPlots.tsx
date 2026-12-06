@@ -49,7 +49,11 @@ export function participantsPlot(panels: ParticipantsPanel[]): { data: Data[]; l
             automargin: true,
             ...(categorical ? { type: 'category' } : {}),
         };
-        layout[`yaxis${suffix(k)}`] = { title: { text: 'subjects' }, automargin: true };
+        // inner subplots of a grid do not make room for a title: only the first column carries it
+        layout[`yaxis${suffix(k)}`] = {
+            automargin: true,
+            ...(k % COLUMNS_PER_ROW === 0 ? { title: { text: 'subjects' } } : {}),
+        };
     });
     if (multiple)
         layout.grid = {

@@ -5,6 +5,7 @@ import { withAlpha } from './TractProfilePlots';
 export const STRENGTH_TOP = 40;
 /** Above this many nodes the heatmap hides its tick labels. */
 export const MAX_TICK_LABELS = 100;
+const MAX_READABLE_TICKS = 10;
 const MAX_HOVER_LABELS = 150;
 const PX_PER_NODE = 18;
 
@@ -40,13 +41,18 @@ export function matrixTrace(
     );
     const names = Array.from({ length: n }, (_, i) => labelName(labels[i], i));
     const ticks = n <= MAX_TICK_LABELS;
+    // every k-th label so the tick text of a small plot does not overlap
+    const step = Math.ceil(n / MAX_READABLE_TICKS);
+    const shownTicks = ticks ? names.map((_, i) => i).filter((i) => i % step === 0) : [];
     const axis = {
         tickmode: 'array',
-        tickvals: ticks ? names.map((_, i) => i) : [],
-        ticktext: ticks ? names : [],
+        tickvals: shownTicks,
+        ticktext: shownTicks.map((i) => names[i]),
         tickfont: { size: 9 },
         automargin: true,
         showgrid: false,
+        showline: false,
+        zeroline: false,
     };
     const trace = {
         type: 'heatmap',
@@ -54,6 +60,7 @@ export function matrixTrace(
         x: names.map((_, i) => i),
         y: names.map((_, i) => i),
         colorscale: diverging ? 'RdBu' : 'Viridis',
+        colorbar: { thickness: 12, len: 0.6, y: 1, yanchor: 'top' },
         reversescale: diverging,
         ...(diverging ? { zmid: 0 } : {}),
         hoverongaps: false,
