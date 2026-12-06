@@ -101,7 +101,9 @@ function groupCategorical(subjects: string[], cells: Map<string, CellValue>): Gr
             continue;
         }
         const label = String(v);
-        byLabel.set(label, [...(byLabel.get(label) ?? []), s]);
+        const bucket = byLabel.get(label);
+        if (bucket) bucket.push(s);
+        else byLabel.set(label, [s]);
     }
     let groups = [...byLabel].map(([label, subs]) => ({ label, subjects: subs })).sort(bySizeThenLabel);
     if (groups.length > MAX_GROUPS) {
@@ -116,14 +118,15 @@ function groupCategorical(subjects: string[], cells: Map<string, CellValue>): Gr
 export function groupSubjects(
     subjects: string[],
     participants: IParticipantRow[] | null,
-    column: string | null
+    column: string | null,
+    options?: { categorical?: boolean }
 ): Grouping {
     if (!participants || !column) return { kind: 'none', groups: [{ label: 'all', subjects }] };
     const rows = indexRows(participants);
     const cells = new Map<string, CellValue>(subjects.map((s) => [s, rows.get(subjectKey(s))?.[column]]));
     const present = subjects.filter((s) => !isMissing(cells.get(s)));
     const parsed = present.filter((s) => toNumber(cells.get(s)) !== null);
-    if (present.length > 0 && parsed.length / present.length >= NUMERIC_SHARE) {
+    if (!options?.categorical && present.length > 0 && parsed.length / present.length >= NUMERIC_SHARE) {
         const withValue = new Set(parsed);
         const numeric = new Map(parsed.map((s) => [s, toNumber(cells.get(s)) as number]));
         const groups = [

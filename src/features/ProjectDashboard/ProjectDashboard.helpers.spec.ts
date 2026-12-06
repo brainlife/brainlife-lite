@@ -90,6 +90,29 @@ describe('groupSubjects', () => {
         const r = groupSubjects(['01'], [{ participant_id: 'sub-01', g: 'a' }], 'g');
         expect(r.groups).toEqual([{ label: 'a', subjects: ['01'] }]);
     });
+    it('forces categorical grouping with the categorical option', () => {
+        const rows = [
+            { subject: 'sub-01', run: 1 },
+            { subject: 'sub-02', run: 2 },
+            { subject: 'sub-03', run: 1 },
+        ];
+        expect(groupSubjects(['01', '02', '03'], rows, 'run').kind).toBe('numeric');
+        const r = groupSubjects(['01', '02', '03'], rows, 'run', { categorical: true });
+        expect(r.kind).toBe('categorical');
+        expect(r.groups).toEqual([
+            { label: '1', subjects: ['01', '03'] },
+            { label: '2', subjects: ['02'] },
+        ]);
+    });
+    it('keeps every subject once when many share a label', () => {
+        const rows = Array.from({ length: 50 }, (_, i) => ({ subject: `s${i}`, g: i % 2 ? 'a' : 'b' }));
+        const r = groupSubjects(
+            rows.map((x) => x.subject),
+            rows,
+            'g'
+        );
+        expect(r.groups.map((g) => g.subjects.length)).toEqual([25, 25]);
+    });
     it('collapses to top 7 plus other above MAX_GROUPS', () => {
         const rows = Array.from({ length: 10 }, (_, i) => ({ subject: `s${i}`, g: `v${i}` }));
         const r = groupSubjects(
