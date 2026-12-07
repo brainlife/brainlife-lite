@@ -27,6 +27,8 @@ export interface IDatatypeGovernance {
         source?: string;
         url?: string;
         checked?: string;
+        /** "unverified" until a person has checked that the entry fits this datatype. */
+        review?: string;
     };
     metadata_check?: { tool: string; applies: boolean };
 }
