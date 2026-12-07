@@ -13,6 +13,8 @@ const governance: NonNullable<IDataType['governance']> = {
         class: 'DISTINCTIVE',
         entry: 'raw-eeg-meg',
         label: 'EEG/MEG raw and preprocessed signals',
+        reid: 2,
+        singleout: 3,
         url: 'https://brainimagingprivacy.github.io/consensus.html#raw-eeg-meg',
     },
     metadata_check: { tool: 'metaprivBIDS', applies: false },
@@ -22,22 +24,45 @@ it('shows standard, governance and apps, with the consensus labelled as not an M
     render(
         <DatatypeAtAGlance
             datatype={{
-                standards: [{ name: 'BIDS', relation: 'partial' }],
+                standards: [
+                    { name: 'BIDS', relation: 'partial' },
+                    { name: 'MNE', relation: 'format' },
+                ],
                 governance,
-                apps: { input: 1, output: 1 },
+                apps: { input: 180, output: 1 },
             }}
         />
     );
-    expect(screen.getByText('BIDS (partial)')).toBeInTheDocument();
-    expect(screen.getByText('Tier 2, pseudonymised participant-level (default)')).toBeInTheDocument();
-    expect(screen.getByText('DISTINCTIVE (EEG/MEG raw and preprocessed signals)')).toBeInTheDocument();
+    expect(screen.getByText('BIDS')).toBeInTheDocument();
+    expect(screen.getByText('partial')).toBeInTheDocument();
+    expect(screen.getByText('MNE')).toBeInTheDocument();
+    expect(screen.getByText('Tier 2')).toBeInTheDocument();
+    expect(screen.getByText('pseudonymised participant-level (default)')).toBeInTheDocument();
+    expect(screen.getByText('DISTINCTIVE')).toBeInTheDocument();
+    expect(screen.getByText('EEG/MEG raw and preprocessed signals')).toBeInTheDocument();
+    expect(screen.getByLabelText('Re-identification: 2 of 5')).toBeInTheDocument();
+    expect(screen.getByLabelText('Singling out: 3 of 5')).toBeInTheDocument();
     const note = screen.getByText(
         (_, element) =>
             element?.tagName === 'P' && element.textContent === 'Identifiability: expert consensus; not an MDTAA tier'
     );
     expect(note.querySelector('a')).toHaveAttribute('href', governance.identifiability?.url); // the link is inside the note
-    expect(screen.getByText('Input to 1 App · output of 1 App')).toBeInTheDocument();
+    expect(screen.getByText('180')).toBeInTheDocument();
+    expect(screen.getByText('Apps read it')).toBeInTheDocument();
+    expect(screen.getByText('App writes it')).toBeInTheDocument();
     expect(screen.queryByText(/metaprivBIDS/)).not.toBeInTheDocument();
+});
+
+it('leaves out the scores when the consensus does not rate the datatype', () => {
+    render(
+        <DatatypeAtAGlance
+            datatype={{
+                governance: { ...governance, identifiability: { class: 'not rated', reid: null, singleout: null } },
+            }}
+        />
+    );
+    expect(screen.getByText('Not rated by the expert consensus')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Re-identification/)).not.toBeInTheDocument();
 });
 
 it('asks for a metadata check only when it applies', () => {

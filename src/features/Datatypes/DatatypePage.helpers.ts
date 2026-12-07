@@ -105,3 +105,18 @@ export function datatypeSchema(datatype: IDataType): Record<string, unknown> {
     if (datatype.apps) schema.apps = datatype.apps;
     return schema;
 }
+
+export type GovernanceColor = 'success' | 'warning' | 'error' | 'secondary';
+
+/** Tier 1-2 low risk, 3 directly identifiable, 4-5 restricted; grey when unknown. */
+export function tierColor(tier: number | undefined): GovernanceColor {
+    if (!tier) return 'secondary';
+    return tier <= 2 ? 'success' : tier === 3 ? 'warning' : 'error';
+}
+
+export function identifiabilityColor(cls: string | undefined): GovernanceColor {
+    if (cls === 'IDENTIFIABLE') return 'error';
+    if (cls === 'DISTINCTIVE') return 'warning';
+    if (cls === 'LOW LIKELIHOOD') return 'success';
+    return 'secondary';
+}
