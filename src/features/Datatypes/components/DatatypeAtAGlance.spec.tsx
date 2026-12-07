@@ -53,3 +53,28 @@ it('shows nothing for a datatype without any of the fields', () => {
     const { container } = render(<DatatypeAtAGlance datatype={{ name: 'neuro/old' }} />);
     expect(container).toBeEmptyDOMElement();
 });
+
+it('lists what moves the tier under it', () => {
+    render(
+        <DatatypeAtAGlance
+            datatype={{
+                governance: { ...governance, tier: 3, tier_conditions: ['Tier 2 once defaced and header-scrubbed'] },
+            }}
+        />
+    );
+    expect(screen.getByText('Tier 2 once defaced and header-scrubbed')).toBeInTheDocument();
+});
+
+it('marks an identifiability rating nobody has checked yet as provisional', () => {
+    const unverified = { ...governance.identifiability!, review: 'unverified' };
+    const { rerender } = render(
+        <DatatypeAtAGlance datatype={{ governance: { ...governance, identifiability: unverified } }} />
+    );
+    expect(screen.getByText(/provisional/)).toBeInTheDocument();
+    rerender(
+        <DatatypeAtAGlance
+            datatype={{ governance: { ...governance, identifiability: { ...unverified, review: 'verified' } } }}
+        />
+    );
+    expect(screen.queryByText(/provisional/)).not.toBeInTheDocument();
+});

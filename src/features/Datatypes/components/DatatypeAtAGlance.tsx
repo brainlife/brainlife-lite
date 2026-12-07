@@ -45,6 +45,12 @@ function DatatypeAtAGlance({ datatype }: { datatype: IDataType }) {
                 {(tier || identifiabilityText) && (
                     <Row label="Governance">
                         {tier && <Typography variant="body2">{tier}</Typography>}
+                        {tier &&
+                            datatype.governance?.tier_conditions?.map((condition) => (
+                                <Typography key={condition} variant="body2" color="text.secondary">
+                                    {condition}
+                                </Typography>
+                            ))}
                         {identifiabilityText && (
                             <>
                                 <Typography variant="body2">{identifiabilityText}</Typography>
@@ -58,6 +64,7 @@ function DatatypeAtAGlance({ datatype }: { datatype: IDataType }) {
                                         'expert consensus'
                                     )}
                                     {'; not an MDTAA tier'}
+                                    {identifiability?.review === 'unverified' && ' (provisional: not yet checked)'}
                                 </Typography>
                             </>
                         )}
