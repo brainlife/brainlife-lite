@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/axios.config';
-import { groupSubjects } from '../ProjectDashboard.helpers';
+import { groupSubjects, NO_TAG_FILTER } from '../ProjectDashboard.helpers';
 import { useReports, type ReportsControls } from './useReports';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
@@ -22,6 +22,7 @@ const file = { subjects: [entry('s0', null), entry('s2', null), entry('s4', null
 const participants = subjects.map((subject, i) => ({ subject, grp: i % 2 ? 'B' : 'A' }));
 const controls = (over: Partial<ReportsControls> = {}): ReportsControls => ({
     session: 'first',
+    tagFilter: NO_TAG_FILTER,
     visibleSubjects: (all) => all,
     groupsFor: (subs) => groupSubjects(subs, participants, 'grp', { categorical: true }),
     ...over,

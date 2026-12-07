@@ -22,6 +22,9 @@ import useSchemeTheme from '../hooks/useSchemeTheme';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import { useRoiStats, useRoiTables } from '../hooks/useRoiStats';
 import DashboardCardBody from './DashboardCardBody';
+import RunsNote from './RunsNote';
+import CardTagControl from './CardTagControl';
+import { useCardTags } from '../hooks/useCardTags';
 import DashboardPlot from './DashboardPlot';
 import {
     distributionTraces,
@@ -85,13 +88,15 @@ export default function CardRoiStats({
     // "Show all" holds for the combo, table and measure it was clicked on; another choice starts at the top N again
     const [showAllFor, setShowAllFor] = useState<string | null>(null);
 
-    const combo = combos.find((c) => c.key === comboChoice)?.key ?? combos[0]?.key ?? '';
-    const listedTables = combos.find((c) => c.key === combo)?.tables;
+    const comboItem = combos.find((c) => c.key === comboChoice) ?? combos[0];
+    const combo = comboItem?.key ?? '';
+    const cardTags = useCardTags(controls, 'parcstats', comboItem);
+    const listedTables = comboItem?.tables;
     const probe = useRoiTables(projectId, combo, listedTables);
     const table = tableChoice && probe.tables.includes(tableChoice) ? tableChoice : probe.tables[0] ?? '';
 
     // the file's own lists decide the defaults; useRoiStats is called again below with the resolved names
-    const first = useRoiStats(projectId, combo, table, '', '', controls, NO_PARTS);
+    const first = useRoiStats(projectId, combo, table, '', '', cardTags.cardControls, NO_PARTS);
     const rois = useMemo(() => first.file?.rois ?? [], [first.file]);
     const measures = useMemo(() => first.file?.measures ?? [], [first.file]);
     const measure =
@@ -103,9 +108,9 @@ export default function CardRoiStats({
     const showAll = showAllFor === rankingKey;
 
     // until one is picked, the ROI with the highest median (the top of the ranked panel)
-    const ranking = useRoiStats(projectId, combo, table, '', measure, controls, RANKING_PARTS);
+    const ranking = useRoiStats(projectId, combo, table, '', measure, cardTags.cardControls, RANKING_PARTS);
     const roi = roiChoice && rois.includes(roiChoice) ? roiChoice : ranking.ranked[0]?.roi ?? rois[0] ?? '';
-    const stats = useRoiStats(projectId, combo, table, roi, measure, controls, DISTRIBUTION_PARTS);
+    const stats = useRoiStats(projectId, combo, table, roi, measure, cardTags.cardControls, DISTRIBUTION_PARTS);
 
     const highlighted = controls.highlightedSubject;
     const highlightColor = theme.palette.text.primary;
@@ -246,6 +251,7 @@ export default function CardRoiStats({
                 helper="Click an ROI in the ranked or effect panel to see its distribution; click a point to highlight a subject. Effects are descriptive (no p-values)."
                 controls={() => (
                     <>
+                        <CardTagControl tags={cardTags} controls={controls} />
                         {combos.length > 1 && (
                             <FormControl size="small" sx={{ minWidth: 160 }}>
                                 <InputLabel id="roi-combo">App</InputLabel>
@@ -309,6 +315,7 @@ export default function CardRoiStats({
             >
                 <Box ref={plotsRef} sx={{ minWidth: 0 }}>
                     {body()}
+                    <RunsNote count={stats.multipleRuns} />
                 </Box>
             </DashboardCardBody>
         </DashboardCard>

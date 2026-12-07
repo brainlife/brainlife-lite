@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError, type AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
-import { groupSubjects } from '../ProjectDashboard.helpers';
+import { groupSubjects, NO_TAG_FILTER } from '../ProjectDashboard.helpers';
 import { deriveRoiStats, roiEffects, useRoiStats, useRoiTables, type RoiControls } from './useRoiStats';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
@@ -28,6 +28,7 @@ const file = (n = 4) => ({
 
 const controls = (numeric = false): RoiControls => ({
     session: 'first',
+    tagFilter: NO_TAG_FILTER,
     highlightedSubject: null,
     visibleSubjects: (all) => all,
     groupsFor: (subjects) =>

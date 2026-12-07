@@ -7,10 +7,21 @@ import {
     type ITractSummaryFile,
 } from '@/hooks/dashboardQueries';
 import { GROUP_COLORS, MISSING_COLOR, MISSING_GROUP } from '../ProjectDashboard.consts';
-import { bandsAlong, pickSession, shouldSummarise, type Bands, type Grouping } from '../ProjectDashboard.helpers';
+import {
+    bandsAlong,
+    countMany,
+    pickRuns,
+    pickSession,
+    shouldSummarise,
+    type Bands,
+    type Grouping,
+} from '../ProjectDashboard.helpers';
 import type { DashboardControls } from './useDashboardControls';
 
-export type TractControls = Pick<DashboardControls, 'session' | 'visibleSubjects' | 'groupsFor' | 'highlightedSubject'>;
+export type TractControls = Pick<
+    DashboardControls,
+    'session' | 'visibleSubjects' | 'groupsFor' | 'highlightedSubject' | 'tagFilter'
+>;
 
 export interface ProfileSubject {
     subject: string;
@@ -32,6 +43,8 @@ export interface TractProfile {
     nodes: number[];
     singleValue: boolean;
     kind: Grouping['kind'];
+    /** shown subject-sessions where several runs matched the tag filter (the newest is used) */
+    multipleRuns: number;
 }
 
 export interface TractPoint {
@@ -45,27 +58,33 @@ export interface TractMeans {
     tracts: string[];
     kind: Grouping['kind'];
     groups: { group: string; color: string; points: TractPoint[]; showPoints: boolean }[];
+    multipleRuns: number;
 }
 
 export function groupColor(label: string, index: number): string {
     return label === MISSING_GROUP ? MISSING_COLOR : GROUP_COLORS[index % GROUP_COLORS.length];
 }
 
-/** Rows (one per subject-session) after the session pick and visibility filter, grouped by subject. */
-function visibleRows<T extends { subject: string; session: string | null }>(rows: T[], controls: TractControls) {
-    const picked = pickSession(rows, controls.session);
+/** Rows (one per subject-session) after the run pick, session pick and visibility filter, grouped by subject. */
+function visibleRows<T extends { subject: string; session: string | null; tags?: string[]; date?: string }>(
+    rows: T[],
+    controls: TractControls
+) {
+    const runs = pickRuns(rows, controls.tagFilter);
+    const picked = pickSession(runs.rows, controls.session);
     const visible = new Set(controls.visibleSubjects([...new Set(picked.map((r) => r.subject))]));
     const bySubject = new Map<string, T[]>();
     for (const r of picked) {
         if (!visible.has(r.subject)) continue;
         bySubject.set(r.subject, [...(bySubject.get(r.subject) ?? []), r]);
     }
-    return { bySubject, grouping: controls.groupsFor([...bySubject.keys()]) };
+    const multipleRuns = countMany([...bySubject.values()].flat(), runs.many);
+    return { bySubject, grouping: controls.groupsFor([...bySubject.keys()]), multipleRuns };
 }
 
 export function deriveProfile(file: ITractFile, measure: string, controls: TractControls): TractProfile {
     const m = file.measures.indexOf(measure);
-    const { bySubject, grouping } = visibleRows(file.subjects, controls);
+    const { bySubject, grouping, multipleRuns } = visibleRows(file.subjects, controls);
     const traces = grouping.groups.map((g, i): ProfileTrace => {
         const rows = g.subjects.flatMap((s) => bySubject.get(s) ?? []);
         const all = rows.map((r) => ({
@@ -83,12 +102,12 @@ export function deriveProfile(file: ITractFile, measure: string, controls: Tract
             ...(individuals.length ? { subjects: individuals } : {}),
         };
     });
-    return { traces, nodes: file.nodes, singleValue: file.nodes.length === 0, kind: grouping.kind };
+    return { traces, nodes: file.nodes, singleValue: file.nodes.length === 0, kind: grouping.kind, multipleRuns };
 }
 
 export function deriveTractMeans(file: ITractSummaryFile, measure: string, controls: TractControls): TractMeans {
     const m = file.measures.indexOf(measure);
-    const { bySubject, grouping } = visibleRows(file.subjects, controls);
+    const { bySubject, grouping, multipleRuns } = visibleRows(file.subjects, controls);
     const groups = grouping.groups.map((g, i) => {
         const points = g.subjects.flatMap((s) =>
             (bySubject.get(s) ?? []).map((r) => ({
@@ -99,7 +118,7 @@ export function deriveTractMeans(file: ITractSummaryFile, measure: string, contr
         );
         return { group: g.label, color: groupColor(g.label, i), points, showPoints: !shouldSummarise(points.length) };
     });
-    return { tracts: file.tracts, kind: grouping.kind, groups };
+    return { tracts: file.tracts, kind: grouping.kind, groups, multipleRuns };
 }
 
 const indexPath = (combo: string) => `tractmeasures/${combo}/index.json`;
@@ -125,7 +144,7 @@ export function useTractProfileSet(
             enabled: !!slug && enabled,
         })),
     });
-    const { session, visibleSubjects, groupsFor, highlightedSubject } = controls;
+    const { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter } = controls;
     const loading = index.isPending || files.some((f) => f.isPending && f.fetchStatus !== 'idle');
     const error = index.isError || files.some((f) => f.isError);
     // changes whenever any file's data changes; a fixed-size dependency, unlike spreading the results
@@ -137,12 +156,18 @@ export function useTractProfileSet(
                 return {
                     tract,
                     profile: data
-                        ? deriveProfile(data, measure, { session, visibleSubjects, groupsFor, highlightedSubject })
+                        ? deriveProfile(data, measure, {
+                              session,
+                              visibleSubjects,
+                              groupsFor,
+                              highlightedSubject,
+                              tagFilter,
+                          })
                         : null,
                 };
             }),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- dataKey stands for the files' data
-        [tracts, measure, session, visibleSubjects, groupsFor, highlightedSubject, dataKey]
+        [tracts, measure, session, visibleSubjects, groupsFor, highlightedSubject, tagFilter, dataKey]
     );
     return { items, loading, error };
 }
@@ -163,6 +188,7 @@ export function useTractProfiles(
         nodes: profile?.nodes ?? [],
         singleValue: profile?.singleValue ?? false,
         kind: profile?.kind ?? 'none',
+        multipleRuns: profile?.multipleRuns ?? 0,
         loading,
         error,
     };
@@ -179,13 +205,19 @@ export function useTractMeans(
         ...dashboardQueries.file<ITractSummaryFile>(projectId, `tractmeasures/${combo}/summary.json`),
         enabled,
     });
-    const { session, visibleSubjects, groupsFor, highlightedSubject } = controls;
+    const { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter } = controls;
     const means = useMemo(
         () =>
             query.data
-                ? deriveTractMeans(query.data, measure, { session, visibleSubjects, groupsFor, highlightedSubject })
+                ? deriveTractMeans(query.data, measure, {
+                      session,
+                      visibleSubjects,
+                      groupsFor,
+                      highlightedSubject,
+                      tagFilter,
+                  })
                 : null,
-        [query.data, measure, session, visibleSubjects, groupsFor, highlightedSubject]
+        [query.data, measure, session, visibleSubjects, groupsFor, highlightedSubject, tagFilter]
     );
     return { means, loading: enabled && query.isPending, error: query.isError };
 }

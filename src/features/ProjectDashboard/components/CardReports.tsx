@@ -20,6 +20,9 @@ import type { DashboardControls } from '../hooks/useDashboardControls';
 import { useReports } from '../hooks/useReports';
 import { useReportViewer } from '../hooks/useReportViewer';
 import DashboardPlot from './DashboardPlot';
+import RunsNote from './RunsNote';
+import CardTagControl from './CardTagControl';
+import { useCardTags } from '../hooks/useCardTags';
 import ReportDrawer from './ReportDrawer';
 import { reportsStrip, stripIndex } from './ReportsPlots';
 
@@ -40,12 +43,14 @@ export default function CardReports({
 
     const comboItem = combos.find((c) => c.key === comboChoice) ?? combos[0];
     const combo = comboItem?.key ?? '';
+    const cardTags = useCardTags(controls, 'reports', comboItem);
     const {
         cells,
         groups,
+        multipleRuns,
         loading,
         error: loadError,
-    } = useReports(projectId, combo, controls, summary.coverage.subjects);
+    } = useReports(projectId, combo, cardTags.cardControls, summary.coverage.subjects);
     const strip = useMemo(
         () => reportsStrip(cells, groups, theme.palette.action.disabledBackground),
         [cells, groups, theme.palette.action.disabledBackground]
@@ -115,8 +120,10 @@ export default function CardReports({
                     onChange={(_e, cell) => cell && void handleOpen(cell)}
                     renderInput={(params) => <TextField {...params} label="Find subject" />}
                 />
+                <CardTagControl tags={cardTags} controls={controls} />
             </Stack>
             {body()}
+            <RunsNote count={multipleRuns} />
             <ReportDrawer
                 open={!!selected}
                 title={title}

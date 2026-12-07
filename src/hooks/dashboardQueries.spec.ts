@@ -57,11 +57,16 @@ it('reads the full median as a Float32Array', async () => {
 it('posts the subjects for a partial median and sorts the key', async () => {
     mocks.post.mockResolvedValue({ data: { n: 1, median: [0.5] } });
     const options = dashboardQueries.conmatMedian('p1', 'c', 'h', 'm', ['b|', 'a|']);
-    expect(options.queryKey).toEqual(['dashboard', 'p1', 'conmat', 'c', 'h', 'm', 'median', ['a|', 'b|']]);
+    expect(options.queryKey).toEqual(['dashboard', 'p1', 'conmat', 'c', 'h', 'm', 'median', 'subjects', ['a|', 'b|']]);
     const result = await new QueryClient().fetchQuery(options);
     expect(result).toEqual({ n: 1, median: [0.5] });
     expect(mocks.post.mock.calls[0][0]).toBe(`${base}dashboard/p1/conmat/c/h/m/median`);
     expect(mocks.post.mock.calls[0][1]).toEqual({ subjects: ['a|', 'b|'] });
+});
+it('posts dataset ids for a median of picked runs', async () => {
+    mocks.post.mockResolvedValue({ data: { n: 1, median: [0.5] } });
+    await new QueryClient().fetchQuery(dashboardQueries.conmatMedian('p1', 'c', 'h', 'm', ['d2', 'd1'], 'datasets'));
+    expect(mocks.post.mock.calls[0][1]).toEqual({ datasets: ['d1', 'd2'] });
 });
 it('requests one edge', async () => {
     mocks.get.mockResolvedValue({ data: { subjects: [] } });

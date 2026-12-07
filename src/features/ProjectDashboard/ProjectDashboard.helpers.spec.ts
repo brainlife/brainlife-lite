@@ -10,6 +10,11 @@ import {
     bandsAlong,
     groupSubjects,
     pickSession,
+    pickRuns,
+    countMany,
+    parseTagFilter,
+    formatTagFilter,
+    NO_TAG_FILTER,
     shouldSummarise,
     subjectKey,
     subjectSessionKey,
@@ -281,5 +286,64 @@ describe('outlierCounts', () => {
             ])
         ).toEqual([1, 0, 0]);
         expect(outlierCounts([[...flat, 10]], 5)).toEqual([0]);
+    });
+});
+
+describe('pickRuns (user tags)', () => {
+    const run = (subject: string, dataset_id: string, date: string, tags: string[], session: string | null = null) => ({
+        subject,
+        session,
+        dataset_id,
+        date,
+        tags,
+    });
+    const rows = [
+        run('s1', 'a', '2022-01-01', ['final']),
+        run('s1', 'b', '2022-02-01', ['test']),
+        run('s2', 'c', '2022-01-01', ['final', 'qc']),
+        run('s2', 'd', '2022-03-01', ['final']),
+        run('s3', 'e', '2022-01-01', []),
+    ];
+    const ids = (r: { rows: { dataset_id: string }[] }) => r.rows.map((x) => x.dataset_id);
+
+    it('no filter: the newest run per subject-session, whatever its tags', () => {
+        const r = pickRuns(rows, NO_TAG_FILTER);
+        expect(ids(r)).toEqual(['b', 'd', 'e']);
+        expect([...r.many].sort()).toEqual(['s1|', 's2|']);
+    });
+
+    it('required tags must all be there; excluded ones must not', () => {
+        expect(ids(pickRuns(rows, { require: ['final'], exclude: [] }))).toEqual(['a', 'd']);
+        expect(ids(pickRuns(rows, { require: ['final', 'qc'], exclude: [] }))).toEqual(['c']);
+        expect(ids(pickRuns(rows, { require: [], exclude: ['test'] }))).toEqual(['a', 'd', 'e']);
+        expect(pickRuns(rows, { require: ['final'], exclude: ['qc'] }).many.size).toBe(0);
+    });
+
+    it('files built before user tags (no tags or date) keep their rows', () => {
+        const old = [
+            { subject: 's1', session: null },
+            { subject: 's2', session: 'x' },
+        ];
+        expect(pickRuns(old, NO_TAG_FILTER).rows).toEqual(old);
+        expect(pickRuns(old, { require: ['final'], exclude: [] }).rows).toEqual([]);
+    });
+
+    it('countMany counts only the rows still shown', () => {
+        const r = pickRuns(rows, NO_TAG_FILTER);
+        expect(countMany(r.rows, r.many)).toBe(2);
+        expect(
+            countMany(
+                r.rows.filter((x) => x.subject !== 's1'),
+                r.many
+            )
+        ).toBe(1);
+    });
+
+    it('the URL form round-trips; "~" is an explicit empty selection', () => {
+        expect(parseTagFilter(null)).toBeNull();
+        expect(parseTagFilter('~')).toEqual(NO_TAG_FILTER);
+        expect(parseTagFilter('final,-test')).toEqual({ require: ['final'], exclude: ['test'] });
+        expect(formatTagFilter({ require: ['final'], exclude: ['test'] })).toBe('final,-test');
+        expect(formatTagFilter(NO_TAG_FILTER)).toBe('~');
     });
 });

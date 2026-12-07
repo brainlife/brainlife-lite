@@ -165,6 +165,73 @@ export function applyFilters(
     });
 }
 
+/** User tags a run must carry (`require`, all of them) and must not carry (`exclude`, any of them). */
+export interface TagFilter {
+    require: string[];
+    exclude: string[];
+}
+
+export const NO_TAG_FILTER: TagFilter = { require: [], exclude: [] };
+
+export function isTagFilterEmpty(filter: TagFilter): boolean {
+    return filter.require.length === 0 && filter.exclude.length === 0;
+}
+
+/** One run of an App for a subject-session; files built before user tags carry no `tags` or `date`. */
+interface Run {
+    subject: string;
+    session: string | null;
+    dataset_id?: string;
+    tags?: string[];
+    date?: string;
+}
+
+/** Same order as the warehouse build: the later date wins, then the larger dataset id. */
+function isNewer(a: Run, b: Run): boolean {
+    if ((a.date ?? '') !== (b.date ?? '')) return (a.date ?? '') > (b.date ?? '');
+    return (a.dataset_id ?? '') > (b.dataset_id ?? '');
+}
+
+/**
+ * The runs the user-tag filter keeps, then the newest per subject-session. `many` holds the subject-session keys
+ * where more than one run matched, so a card can say the newest was used.
+ */
+export function pickRuns<T extends Run>(rows: T[], filter: TagFilter): { rows: T[]; many: Set<string> } {
+    const matching = rows.filter((r) => {
+        const tags = r.tags ?? [];
+        return filter.require.every((t) => tags.includes(t)) && !filter.exclude.some((t) => tags.includes(t));
+    });
+    const best = new Map<string, T>();
+    const many = new Set<string>();
+    for (const r of matching) {
+        const key = subjectSessionKey(r.subject, r.session);
+        const cur = best.get(key);
+        if (cur) many.add(key);
+        if (!cur || isNewer(r, cur)) best.set(key, r);
+    }
+    const kept = new Set(best.values());
+    return { rows: matching.filter((r) => kept.has(r)), many };
+}
+
+/** How many of `rows` (after the session pick and filters) had several matching runs. */
+export function countMany(rows: { subject: string; session: string | null }[], many: Set<string>): number {
+    return many.size === 0 ? 0 : rows.filter((r) => many.has(subjectSessionKey(r.subject, r.session))).length;
+}
+
+/** Tag filter in the URL: "final,-test" (a leading "-" excludes); "~" is an explicit empty filter. */
+export function parseTagFilter(raw: string | null): TagFilter | null {
+    if (raw === null) return null;
+    const parts = raw === '~' ? [] : raw.split(',').filter(Boolean);
+    return {
+        require: parts.filter((t) => !t.startsWith('-')),
+        exclude: parts.filter((t) => t.startsWith('-')).map((t) => t.slice(1)),
+    };
+}
+
+export function formatTagFilter(filter: TagFilter): string {
+    return isTagFilterEmpty(filter) ? '~' : [...filter.require, ...filter.exclude.map((t) => `-${t}`)].join(',');
+}
+
 function compareSession(a: string | null, b: string | null): number {
     if (a === b) return 0;
     if (a === null) return -1;

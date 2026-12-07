@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { dashboardQueries, type IReportsFile } from '@/hooks/dashboardQueries';
-import { pickSession } from '../ProjectDashboard.helpers';
+import { countMany, pickRuns, pickSession } from '../ProjectDashboard.helpers';
 import type { DashboardControls } from './useDashboardControls';
 import { groupColor } from './useTractProfiles';
 
-export type ReportsControls = Pick<DashboardControls, 'session' | 'visibleSubjects' | 'groupsFor'>;
+export type ReportsControls = Pick<DashboardControls, 'session' | 'visibleSubjects' | 'groupsFor' | 'tagFilter'>;
 
 export interface ReportCell {
     subject: string;
@@ -24,6 +24,8 @@ export interface ReportGroup {
 export interface ReportsResult {
     cells: ReportCell[];
     groups: ReportGroup[];
+    /** shown subjects where several runs matched the tag filter (the newest is used) */
+    multipleRuns: number;
 }
 
 /** One cell per visible project subject, in the given order; filled when the (session-picked) reports file has an entry. */
@@ -32,7 +34,8 @@ export function deriveReports(
     subjects: string[],
     controls: ReportsControls
 ): ReportsResult {
-    const picked = pickSession(file?.subjects ?? [], controls.session);
+    const runs = pickRuns(file?.subjects ?? [], controls.tagFilter);
+    const picked = pickSession(runs.rows, controls.session);
     const byId = new Map<string, (typeof picked)[number]>();
     for (const r of picked) if (!byId.has(r.subject)) byId.set(r.subject, r);
     const visible = controls.visibleSubjects(subjects);
@@ -50,7 +53,12 @@ export function deriveReports(
         };
     });
     const groups = grouping.groups.map((g, i) => ({ group: g.label, color: groupColor(g.label, i) }));
-    return { cells, groups };
+    const shown = new Set(visible);
+    const multipleRuns = countMany(
+        [...byId.values()].filter((r) => shown.has(r.subject)),
+        runs.many
+    );
+    return { cells, groups, multipleRuns };
 }
 
 export function useReports(projectId: string, combo: string, controls: ReportsControls, subjects: string[]) {
@@ -58,11 +66,11 @@ export function useReports(projectId: string, combo: string, controls: ReportsCo
         ...dashboardQueries.file<IReportsFile>(projectId, `reports/${combo}.json`),
         enabled: !!combo,
     });
-    const { session, visibleSubjects, groupsFor } = controls;
+    const { session, visibleSubjects, groupsFor, tagFilter } = controls;
     const file = q.data;
     const derived = useMemo(
-        () => deriveReports(file, subjects, { session, visibleSubjects, groupsFor }),
-        [file, subjects, session, visibleSubjects, groupsFor]
+        () => deriveReports(file, subjects, { session, visibleSubjects, groupsFor, tagFilter }),
+        [file, subjects, session, visibleSubjects, groupsFor, tagFilter]
     );
     return {
         ...derived,

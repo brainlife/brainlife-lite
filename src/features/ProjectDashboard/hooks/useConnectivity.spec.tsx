@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/axios.config';
-import { groupSubjects } from '../ProjectDashboard.helpers';
+import { groupSubjects, NO_TAG_FILTER } from '../ProjectDashboard.helpers';
 import {
     differenceMatrix,
     matrixSegment,
@@ -34,6 +34,7 @@ const participants = ['A', 'A', 'B', 'B'].map((grp, i) => ({ subject: `s${i}`, g
 
 const controls = (split: boolean): ConnectivityControls => ({
     session: 'first',
+    tagFilter: NO_TAG_FILTER,
     highlightedSubject: null,
     visibleSubjects: (all) => all,
     groupsFor: (subs) =>
@@ -58,9 +59,9 @@ describe('useConnectivity', () => {
     it('two groups: one median request per group, difference = B - A', async () => {
         get.mockResolvedValue({ data: meta(4) });
         post.mockImplementation((_url: string, body: unknown) => {
-            const keys = (body as { subjects: string[] }).subjects;
+            const keys = (body as { datasets: string[] }).datasets;
             return Promise.resolve({
-                data: keys.includes('s0|ses-1') ? { n: 2, median: [1, 2, null, 4] } : { n: 2, median: [3, 2, 5, null] },
+                data: keys.includes('d0') ? { n: 2, median: [1, 2, null, 4] } : { n: 2, median: [3, 2, 5, null] },
             });
         });
         const { result } = renderHook(() => useConnectivity('p', 'c', 'h', 'count', controls(true), options), {
@@ -68,10 +69,10 @@ describe('useConnectivity', () => {
         });
         await waitFor(() => expect(result.current.difference).not.toBeNull());
         expect(post).toHaveBeenCalledTimes(2);
-        const bodies = post.mock.calls.map((c) => (c[1] as { subjects: string[] }).subjects).sort();
+        const bodies = post.mock.calls.map((c) => (c[1] as { datasets: string[] }).datasets).sort();
         expect(bodies).toEqual([
-            ['s0|ses-1', 's1|'],
-            ['s2|', 's3|'],
+            ['d0', 'd1'],
+            ['d2', 'd3'],
         ]);
         expect(result.current.differenceMode).toBe(true);
         expect(result.current.differenceNames).toEqual(['A', 'B']);
@@ -96,6 +97,35 @@ describe('useConnectivity', () => {
         expect(String(get.mock.calls.find((c) => String(c[0]).endsWith('/median'))?.[0])).toContain('/a__b/median');
     });
 
+    it('several runs per subject: no tag filter reads the full median; a tag filter asks for its runs', async () => {
+        const runs = {
+            ...meta(2),
+            subjects: [
+                { subject: 's0', session: null, dataset_id: 'old', tags: ['final'], date: '2022-01-01' },
+                { subject: 's0', session: null, dataset_id: 'new', tags: ['test'], date: '2022-02-01' },
+                { subject: 's1', session: null, dataset_id: 'd1', tags: ['final'], date: '2022-01-01' },
+            ],
+        };
+        get.mockImplementation((url: string) =>
+            Promise.resolve({ data: String(url).endsWith('/median') ? new ArrayBuffer(16) : runs })
+        );
+        post.mockResolvedValue({ data: { n: 2, median: [1, 2, 3, 4] } });
+        const plain = renderHook(() => useConnectivity('p', 'c', 'h', 'count', controls(false), options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(plain.result.current.median).not.toBeNull());
+        expect(post).not.toHaveBeenCalled();
+        expect(plain.result.current.multipleRuns).toBe(1);
+
+        const tagged: ConnectivityControls = { ...controls(false), tagFilter: { require: ['final'], exclude: [] } };
+        const filtered = renderHook(() => useConnectivity('p', 'c', 'h', 'count', tagged, options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(filtered.result.current.median).toEqual([1, 2, 3, 4]));
+        expect((post.mock.calls[0][1] as { datasets: string[] }).datasets).toEqual(['d1', 'old']);
+        expect(filtered.result.current.multipleRuns).toBe(0);
+    });
+
     it('a filter: asks for the median of the visible subjects instead of the full median', async () => {
         get.mockResolvedValue({ data: meta(4) });
         post.mockResolvedValue({ data: { n: 2, median: [5, 6, 7, 8] } });
@@ -109,7 +139,7 @@ describe('useConnectivity', () => {
         await waitFor(() => expect(result.current.median).not.toBeNull());
         expect(result.current.median).toEqual([5, 6, 7, 8]);
         expect(post).toHaveBeenCalledTimes(1);
-        expect((post.mock.calls[0][1] as { subjects: string[] }).subjects).toEqual(['s0|ses-1', 's1|', 's2|']);
+        expect((post.mock.calls[0][1] as { datasets: string[] }).datasets).toEqual(['d0', 'd1', 'd2']);
         expect(get.mock.calls.some((c) => String(c[0]).endsWith('/median'))).toBe(false);
     });
 
@@ -124,7 +154,7 @@ describe('useConnectivity', () => {
             wrapper: wrapper(),
         });
         await waitFor(() => expect(result.current.median).not.toBeNull());
-        expect((post.mock.calls[0][1] as { subjects: string[] }).subjects).toEqual(['s0|ses-1', 's1|']);
+        expect((post.mock.calls[0][1] as { datasets: string[] }).datasets).toEqual(['d0', 'd1']);
 
         // "All" keeps every subject and session: the full median again
         post.mockClear();
@@ -192,8 +222,8 @@ describe('useConnectivity', () => {
         const r1 = renderHook(() => useConnectivity('p', 'c', 'h', 'count', three, options), { wrapper: wrapper() });
         await waitFor(() => expect(r1.result.current.difference).not.toBeNull());
         expect(r1.result.current.differenceNames).toEqual(['A', 'B']);
-        const bodies = post.mock.calls.map((c) => (c[1] as { subjects: string[] }).subjects).sort();
-        expect(bodies).toEqual([['s2|'], ['s3|']]);
+        const bodies = post.mock.calls.map((c) => (c[1] as { datasets: string[] }).datasets).sort();
+        expect(bodies).toEqual([['d2'], ['d3']]);
 
         // one real group + missing: plain median
         post.mockClear();

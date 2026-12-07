@@ -37,6 +37,9 @@ import {
     STRENGTH_TOP,
 } from './ConnectivityPlots';
 import DashboardCardBody from './DashboardCardBody';
+import RunsNote from './RunsNote';
+import CardTagControl from './CardTagControl';
+import { useCardTags } from '../hooks/useCardTags';
 import DashboardPlot from './DashboardPlot';
 
 /** Share of the plot area the square matrix takes (at least MATRIX_MIN px); the linked panels take the rest. */
@@ -76,6 +79,7 @@ export default function CardConnectivity({
 
     const comboItem = combos.find((c) => c.key === comboChoice) ?? combos[0];
     const combo = comboItem?.key ?? '';
+    const cardTags = useCardTags(controls, 'conmat', comboItem);
     const stacks = useMemo(() => comboItem?.stacks ?? [], [comboItem]);
     const stack = stacks.find((s) => s.labelHash === stackChoice) ?? stacks[0];
     const matrix = stack?.matrices.includes(matrixChoice ?? '')
@@ -83,12 +87,14 @@ export default function CardConnectivity({
         : defaultMatrix(stack?.matrices ?? []);
     const labelHash = stack?.labelHash ?? '';
 
-    const conn = useConnectivity(projectId, combo, labelHash, matrix, controls, { difference: showDifference });
+    const conn = useConnectivity(projectId, combo, labelHash, matrix, cardTags.cardControls, {
+        difference: showDifference,
+    });
     const { labels, n } = conn;
     const shownMatrix = conn.differenceMode ? conn.difference : conn.median;
     const strongest = useMemo(() => (shownMatrix ? strongestEdge(shownMatrix, n) : null), [shownMatrix, n]);
     const cell = pickedCell && pickedCell.i < n && pickedCell.j < n ? pickedCell : strongest;
-    const edge = useConnectivityEdge(projectId, combo, labelHash, matrix, controls, cell);
+    const edge = useConnectivityEdge(projectId, combo, labelHash, matrix, cardTags.cardControls, cell);
 
     const highlighted = controls.highlightedSubject;
     const highlightColor = theme.palette.text.primary;
@@ -245,6 +251,7 @@ export default function CardConnectivity({
                 helper={`Click a matrix cell to see that edge across subjects.${stacks.length > 1 ? ' Stacks with different region labels are never mixed.' : ''}`}
                 controls={(side) => (
                     <>
+                        <CardTagControl tags={cardTags} controls={controls} />
                         {combos.length > 1 && (
                             <FormControl size="small" sx={{ minWidth: 160 }}>
                                 <InputLabel id="conn-combo">App</InputLabel>
@@ -313,6 +320,7 @@ export default function CardConnectivity({
             >
                 <Box ref={plotsRef} sx={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                     {body()}
+                    <RunsNote count={conn.multipleRuns} />
                 </Box>
             </DashboardCardBody>
         </DashboardCard>

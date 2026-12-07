@@ -24,6 +24,23 @@ export interface IDashboardCombo {
     stacks?: IDashboardConmatStack[];
     /** parcstats combos: the tables the combo has (absent in older summaries) */
     tables?: string[];
+    /** rows kept: one per subject-session and user-tag set (absent in older summaries) */
+    runs?: number;
+    /** user tag -> subjects with a run carrying it (absent in older summaries) */
+    user_tags?: Record<string, number>;
+}
+
+/** What every row of a card file carries about its run (absent in files built before user tags). */
+export interface IDashboardRun {
+    dataset_id: string;
+    /** the dataset's user tags, sorted */
+    tags?: string[];
+    date?: string;
+}
+
+// settings (GET/PUT /dashboard/:project/settings)
+export interface IDashboardSettings {
+    tags: { require: string[]; exclude: string[] };
 }
 
 export interface IDashboardDatatype {
@@ -63,38 +80,36 @@ export interface ITractFile {
     measures: string[];
     /** node positions; empty when the tract has a single value per measure */
     nodes: number[];
-    subjects: {
+    subjects: (IDashboardRun & {
         subject: string;
         session: string | null;
-        dataset_id: string;
         /** [measure][node] */
         values: (number | null)[][];
-    }[];
+    })[];
 }
 
 // tractmeasures/<combo>/summary.json
 export interface ITractSummaryFile {
     measures: string[];
     tracts: string[];
-    subjects: {
+    subjects: (Partial<IDashboardRun> & {
         subject: string;
         session: string | null;
         /** [tract][measure] mean over nodes */
         means: (number | null)[][];
-    }[];
+    })[];
 }
 
 // parcstats/<combo>/<table>.json
 export interface IParcTableFile {
     measures: string[];
     rois: string[];
-    subjects: {
+    subjects: (IDashboardRun & {
         subject: string;
         session: string | null;
-        dataset_id: string;
         /** [roi][measure] */
         values: (number | null)[][];
-    }[];
+    })[];
 }
 
 // conmat/<combo>/<labelHash>/meta.json
@@ -105,18 +120,17 @@ export interface IConmatMeta {
     files: Record<string, string>;
     /** matrix name -> .median.bin file name */
     medianFiles: Record<string, string>;
-    subjects: { subject: string; session: string | null; dataset_id: string }[];
+    subjects: (IDashboardRun & { subject: string; session: string | null })[];
 }
 
 // reports/<combo>.json
 export interface IReportsFile {
-    subjects: {
+    subjects: (IDashboardRun & {
         subject: string;
         session: string | null;
-        dataset_id: string;
         date: string;
         path: string;
-    }[];
+    })[];
 }
 
 export interface IConmatMedian {
@@ -125,7 +139,7 @@ export interface IConmatMedian {
 }
 
 export interface IConmatEdge {
-    subjects: { subject: string; session: string | null; value: number | null }[];
+    subjects: { subject: string; session: string | null; dataset_id?: string; value: number | null }[];
 }
 
 const root = (projectId: string) => `${import.meta.env.VITE_WAREHOUSE_API_URL}dashboard/${projectId}`;
@@ -171,6 +185,20 @@ export const dashboardQueries = {
                 }
             },
         }),
+    settings: (projectId: string) =>
+        queryOptions({
+            queryKey: ['dashboard', projectId, 'settings'],
+            queryFn: async ({ signal }): Promise<IDashboardSettings | null> => {
+                try {
+                    const res = await axiosInstance.get<IDashboardSettings>(`${root(projectId)}/settings`, { signal });
+                    return res.data;
+                } catch (err) {
+                    if (axios.isAxiosError(err) && err.response?.status === 404) return null;
+                    throw err;
+                }
+            },
+            retry: retryUnlessRefused,
+        }),
     conmatMeta: (projectId: string, combo: string, labelHash: string) =>
         queryOptions({
             queryKey: ['dashboard', projectId, 'conmat', combo, labelHash, 'meta'],
@@ -187,14 +215,22 @@ export const dashboardQueries = {
                 return new Float32Array(res.data);
             },
         }),
-    conmatMedian: (projectId: string, combo: string, labelHash: string, matrixSafe: string, subjectKeys: string[]) => {
-        const sorted = [...subjectKeys].sort();
+    /** `by`: the keys are `subject|session` (files built before user tags) or dataset ids (one per run). */
+    conmatMedian: (
+        projectId: string,
+        combo: string,
+        labelHash: string,
+        matrixSafe: string,
+        keys: string[],
+        by: 'subjects' | 'datasets' = 'subjects'
+    ) => {
+        const sorted = [...keys].sort();
         return queryOptions({
-            queryKey: ['dashboard', projectId, 'conmat', combo, labelHash, matrixSafe, 'median', sorted],
+            queryKey: ['dashboard', projectId, 'conmat', combo, labelHash, matrixSafe, 'median', by, sorted],
             queryFn: async ({ signal }): Promise<IConmatMedian> => {
                 const res = await axiosInstance.post<IConmatMedian>(
                     `${conmatPath(projectId, combo, labelHash, matrixSafe)}/median`,
-                    { subjects: sorted },
+                    { [by]: sorted },
                     { signal }
                 );
                 return res.data;
@@ -213,3 +249,12 @@ export const dashboardQueries = {
             },
         }),
 };
+
+/** Project admins save the default user-tag selection every viewer opens on. */
+export async function saveDashboardSettings(
+    projectId: string,
+    settings: IDashboardSettings
+): Promise<IDashboardSettings> {
+    const res = await axiosInstance.put<IDashboardSettings>(`${root(projectId)}/settings`, settings);
+    return res.data;
+}

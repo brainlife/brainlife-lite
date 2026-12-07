@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/axios.config';
-import { groupSubjects } from '../ProjectDashboard.helpers';
+import { groupSubjects, NO_TAG_FILTER } from '../ProjectDashboard.helpers';
 import { useTractProfiles, type TractControls } from './useTractProfiles';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
@@ -31,6 +31,7 @@ function mockFiles(n: number, nodes = [0, 1, 2]) {
 
 const controls = (over: Partial<TractControls> & { numeric?: boolean } = {}): TractControls => ({
     session: 'first',
+    tagFilter: NO_TAG_FILTER,
     highlightedSubject: null,
     visibleSubjects: (all) => all,
     groupsFor: (subjects) =>

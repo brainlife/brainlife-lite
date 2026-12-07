@@ -6,6 +6,8 @@ import {
     bands,
     cohensD,
     outlierCounts,
+    countMany,
+    pickRuns,
     pickSession,
     shouldSummarise,
     spearman,
@@ -70,10 +72,12 @@ export interface RoiStats {
     groups: RoiGroup[];
     ranked: RankedRoi[];
     effects: RoiEffects;
+    /** shown subject-sessions where several runs matched the tag filter (the newest is used) */
+    multipleRuns: number;
 }
 
 const noEffects: RoiEffects = { kind: 'none', rows: [], names: [], note: '' };
-const emptyStats: RoiStats = { kind: 'none', groups: [], ranked: [], effects: noEffects };
+const emptyStats: RoiStats = { kind: 'none', groups: [], ranked: [], effects: noEffects, multipleRuns: 0 };
 const allParts = { groups: true, ranked: true, effects: true };
 const byMagnitude = (a: RoiEffect, b: RoiEffect) => Math.abs(b.value) - Math.abs(a.value);
 
@@ -131,7 +135,8 @@ export function deriveRoiStats(
     parts = allParts
 ): RoiStats {
     const m = file.measures.indexOf(measure);
-    const picked = pickSession(file.subjects, controls.session);
+    const runs = pickRuns(file.subjects, controls.tagFilter);
+    const picked = pickSession(runs.rows, controls.session);
     const visible = new Set(controls.visibleSubjects([...new Set(picked.map((r) => r.subject))]));
     const rows = picked.filter((r) => visible.has(r.subject));
     const grouping = controls.groupsFor([...new Set(rows.map((r) => r.subject))]);
@@ -197,7 +202,7 @@ export function deriveRoiStats(
                 rows.map((row) => row.subject),
                 grouping
             );
-    return { kind: grouping.kind, groups, ranked, effects };
+    return { kind: grouping.kind, groups, ranked, effects, multipleRuns: countMany(rows, runs.many) };
 }
 
 const tablePath = (combo: string, table: string) => `parcstats/${combo}/${table}.json`;
@@ -238,7 +243,7 @@ export function useRoiStats(
             },
         ],
     });
-    const { session, visibleSubjects, groupsFor, highlightedSubject } = controls;
+    const { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter } = controls;
     const { groups: wantGroups, ranked: wantRanked, effects: wantEffects } = parts;
     const file = query.data ?? null;
     const stats = useMemo(
@@ -248,7 +253,7 @@ export function useRoiStats(
                       file,
                       roi,
                       measure,
-                      { session, visibleSubjects, groupsFor, highlightedSubject },
+                      { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter },
                       { groups: wantGroups, ranked: wantRanked, effects: wantEffects }
                   )
                 : emptyStats,
@@ -260,6 +265,7 @@ export function useRoiStats(
             visibleSubjects,
             groupsFor,
             highlightedSubject,
+            tagFilter,
             wantGroups,
             wantRanked,
             wantEffects,

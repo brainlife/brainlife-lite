@@ -74,7 +74,7 @@ for (const s of subjects) {
 
 const shards = [];
 let n = 0;
-const shard = (datatype_id, card, c, u, payload) =>
+const shard = (datatype_id, card, c, u, payload, extra = {}) =>
     shards.push({
         version: 1,
         dataset_id: `ds${String(++n).padStart(5, '0')}`,
@@ -85,6 +85,7 @@ const shard = (datatype_id, card, c, u, payload) =>
         combo: c,
         date: DATE,
         payload,
+        ...extra,
     });
 
 // tract profiles: smooth bumps, patients have a lower FA mid-tract
@@ -106,7 +107,26 @@ for (const u of units) {
             rows.push({ tract: t, node: k + 1, values: [r(ad, 6), r(fa, 4), r(md, 6), r(rd, 6)] });
         }
     });
-    shard(DT.tract, 'tractmeasures', C.tract, u, { measures: MEASURES, rows });
+    shard(DT.tract, 'tractmeasures', C.tract, u, { measures: MEASURES, rows }, { user_tags: ['final'] });
+    // an earlier run of the same App for the first 12 subjects, told apart only by its user tag; it is older, so
+    // the unfiltered view keeps the "final" run (no rand(): the other cards' data stay as they were)
+    if (Number(u.subject) <= 12) {
+        const earlier = rows.map((row) => ({
+            ...row,
+            values: row.values.map((v, i) => r(v * (i === 1 ? 0.95 : 1.03), 6)),
+        }));
+        shard(
+            DT.tract,
+            'tractmeasures',
+            C.tract,
+            u,
+            { measures: MEASURES, rows: earlier },
+            {
+                user_tags: ['pilot'],
+                date: '2026-10-01T10:00:00.000Z',
+            }
+        );
+    }
 }
 
 // parc-stats

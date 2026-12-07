@@ -29,6 +29,9 @@ import {
 } from '../hooks/useTractProfiles';
 import DashboardCardBody from './DashboardCardBody';
 import DashboardPlot from './DashboardPlot';
+import RunsNote from './RunsNote';
+import CardTagControl from './CardTagControl';
+import { useCardTags } from '../hooks/useCardTags';
 import { profileTraces, tractMeanTraces } from './TractProfilePlots';
 
 type View = 'profile' | 'all' | 'multi';
@@ -55,7 +58,9 @@ export default function CardTractProfiles({
     const [view, setView] = useState<View>('profile');
     const [multiChoice, setMulti] = useState<string[] | null>(null);
 
-    const combo = combos.find((c) => c.key === comboChoice)?.key ?? combos[0]?.key ?? '';
+    const comboItem = combos.find((c) => c.key === comboChoice) ?? combos[0];
+    const combo = comboItem?.key ?? '';
+    const cardTags = useCardTags(controls, 'tractmeasures', comboItem);
     const index = useTractIndex(projectId, combo).data;
     const tracts = useMemo(() => index?.tracts ?? [], [index]);
     const measures = index?.measures ?? [];
@@ -71,15 +76,15 @@ export default function CardTractProfiles({
         [multiChoice, tracts]
     );
 
-    const single = useTractProfiles(projectId, combo, tract, measure, controls, view === 'profile');
+    const single = useTractProfiles(projectId, combo, tract, measure, cardTags.cardControls, view === 'profile');
     const means = useTractMeans(
         projectId,
         combo,
         measure,
-        controls,
+        cardTags.cardControls,
         view === 'all' || (view === 'profile' && single.singleValue)
     );
-    const set = useTractProfileSet(projectId, combo, view === 'multi' ? multi : [], measure, controls);
+    const set = useTractProfileSet(projectId, combo, view === 'multi' ? multi : [], measure, cardTags.cardControls);
 
     const highlighted = controls.highlightedSubject;
     const highlightColor = theme.palette.text.primary;
@@ -100,6 +105,7 @@ export default function CardTractProfiles({
             nodes: single.nodes,
             singleValue: single.singleValue,
             kind: single.kind,
+            multipleRuns: single.multipleRuns,
         };
         return {
             data: profileTraces(profile, { highlighted, highlightColor }),
@@ -108,7 +114,16 @@ export default function CardTractProfiles({
                 yaxis: { title: { text: measure } },
             } as Partial<Layout>,
         };
-    }, [single.traces, single.nodes, single.singleValue, single.kind, highlighted, highlightColor, measure]);
+    }, [
+        single.traces,
+        single.nodes,
+        single.singleValue,
+        single.kind,
+        single.multipleRuns,
+        highlighted,
+        highlightColor,
+        measure,
+    ]);
 
     const meanPlot = useMemo(
         () => (means.means ? tractMeanTraces(means.means, { highlighted, highlightColor, tract }) : null),
@@ -150,6 +165,11 @@ export default function CardTractProfiles({
     const loading = view === 'all' ? means.loading : view === 'multi' ? set.loading : single.loading;
     const failed = view === 'all' ? means.error : view === 'multi' ? set.error : single.error;
     const showStrip = view === 'all' || (view === 'profile' && single.singleValue);
+    const multipleRuns = showStrip
+        ? means.means?.multipleRuns ?? 0
+        : view === 'multi'
+          ? Math.max(0, ...set.items.map((i) => i.profile?.multipleRuns ?? 0))
+          : single.multipleRuns;
 
     const body = () => {
         if (failed) return <Alert severity="warning">Could not load tract profiles.</Alert>;
@@ -228,6 +248,7 @@ export default function CardTractProfiles({
                 helper="Each tract across subjects. Click a line or point to highlight a subject."
                 controls={(side) => (
                     <>
+                        <CardTagControl tags={cardTags} controls={controls} />
                         {combos.length > 1 && (
                             <FormControl size="small" sx={{ minWidth: 160 }}>
                                 <InputLabel id="tract-combo">App</InputLabel>
@@ -300,6 +321,7 @@ export default function CardTractProfiles({
                 )}
             >
                 {body()}
+                <RunsNote count={multipleRuns} />
             </DashboardCardBody>
         </DashboardCard>
     );

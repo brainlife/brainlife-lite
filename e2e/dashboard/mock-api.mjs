@@ -171,7 +171,8 @@ const projectRecord = {
     access: 'public',
     group_id: GROUP_ID,
     user_id: '2',
-    admins: [],
+    // DASHBOARD_ADMIN=1 (live preview): the signed-in user is a project admin, e.g. to save the default tags
+    admins: process.env.DASHBOARD_ADMIN ? ['1'] : [],
     members: ['1'],
     agreements: [{ _id: 'agreement-1', agreement: 'Do not try to identify participants.' }],
     guests: [],
@@ -200,7 +201,11 @@ const projectRecord = {
     group_analysis: false,
 };
 
+// the project's saved tag selection (GET/PUT /dashboard/:p/settings), per browser context
+let settings = { tags: { require: [], exclude: [] } };
+
 export async function mockApi(context) {
+    settings = { tags: { require: [], exclude: [] } };
     await context.route(/\/api\/warehouse\//, async (route) => {
         const url = new URL(route.request().url());
         const p = url.pathname.replace(/^.*\/api\/warehouse\//, '');
@@ -232,6 +237,10 @@ export async function mockApi(context) {
         if (!dash) return json(route, {}, 404);
         const rest = dash[1];
         if (rest === 'summary') return route.fulfill({ contentType: 'application/json', body: read('summary.json') });
+        if (rest === 'settings') {
+            if (method === 'PUT') settings = JSON.parse(route.request().postData() ?? '{}');
+            return json(route, settings);
+        }
         const file = rest.match(/^file\/(.*)$/);
         if (file) {
             const rel = decodeURIComponent(file[1]);
@@ -251,9 +260,11 @@ export async function mockApi(context) {
                 });
             const data = floats(read(`${dir}/${meta.files[matrix]}`));
             if (kind === 'median') {
-                const want = new Set(route.request().postDataJSON().subjects);
+                const body = route.request().postDataJSON();
+                const byDataset = Array.isArray(body.datasets);
+                const want = new Set(byDataset ? body.datasets : body.subjects);
                 const rows = meta.subjects
-                    .map((s, i) => [`${s.subject}|${s.session ?? ''}`, i])
+                    .map((s, i) => [byDataset ? s.dataset_id : `${s.subject}|${s.session ?? ''}`, i])
                     .filter(([k]) => want.has(k))
                     .map(([, i]) => i);
                 const median = Array.from({ length: n * n }, (_, k) => {
@@ -272,7 +283,12 @@ export async function mockApi(context) {
             return json(route, {
                 subjects: meta.subjects.map((s, idx) => {
                     const v = data[idx * n * n + i * n + j];
-                    return { subject: s.subject, session: s.session, value: Number.isNaN(v) ? null : v };
+                    return {
+                        subject: s.subject,
+                        session: s.session,
+                        dataset_id: s.dataset_id,
+                        value: Number.isNaN(v) ? null : v,
+                    };
                 }),
             });
         }
