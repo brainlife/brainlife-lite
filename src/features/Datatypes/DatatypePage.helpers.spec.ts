@@ -2,6 +2,8 @@ import { IApp } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { describe, expect, it } from 'vitest';
 import {
+    identifiabilityColor,
+    tierColor,
     canCreateDatatype,
     canEditDatatype,
     datatypeSchema,
@@ -175,5 +177,19 @@ describe('datatypeSchema', () => {
             name: 'neuro/old',
             files: [],
         });
+    });
+});
+
+describe('governance colours', () => {
+    it('colours the tier from low to high risk', () => {
+        expect([1, 2, 3, 4, 5].map(tierColor)).toEqual(['success', 'success', 'warning', 'error', 'error']);
+        expect(tierColor(undefined)).toBe('secondary');
+    });
+
+    it('colours the consensus class, grey when not rated', () => {
+        expect(identifiabilityColor('IDENTIFIABLE')).toBe('error');
+        expect(identifiabilityColor('DISTINCTIVE')).toBe('warning');
+        expect(identifiabilityColor('LOW LIKELIHOOD')).toBe('success');
+        expect(identifiabilityColor('not rated')).toBe('secondary');
     });
 });
