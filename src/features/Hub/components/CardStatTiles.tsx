@@ -90,7 +90,7 @@ function CardStatTiles({ children }: PropsWithChildren) {
                             size="small"
                             startIcon={<Download size={14} />}
                             disabled={!workbook.isReady}
-                            onClick={workbook.download}
+                            onClick={() => void workbook.download()}
                             sx={{ textTransform: 'none', flexShrink: 0 }}
                         >
                             Download data

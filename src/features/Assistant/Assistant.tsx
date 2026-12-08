@@ -118,6 +118,13 @@ function Assistant() {
         }
     };
 
+    const handleSessionDelete = (id: string) => {
+        deleteSession(id).catch((error: unknown) => {
+            console.error(error);
+            enqueueSnackbar('Could not delete conversation', { variant: 'error' });
+        });
+    };
+
     const bottomRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (bottomRef.current) {
@@ -169,7 +176,7 @@ function Assistant() {
                         sx={{ px: 1, pt: 1, flexShrink: 0 }}
                     >
                         <Tooltip title="Share conversation" placement="bottom">
-                            <IconButton size="small" onClick={handleShare}>
+                            <IconButton size="small" onClick={() => void handleShare()}>
                                 <Share2 size={18} />
                             </IconButton>
                         </Tooltip>
@@ -249,7 +256,7 @@ function Assistant() {
                                                     </IconButton>
                                                 </Tooltip>
                                                 <Tooltip title="New chat" placement="top">
-                                                    <IconButton color="inherit" onClick={handleNewChat}>
+                                                    <IconButton color="inherit" onClick={() => void handleNewChat()}>
                                                         <CirclePlus />
                                                     </IconButton>
                                                 </Tooltip>
@@ -300,8 +307,8 @@ function Assistant() {
                 sessions={sessions}
                 sessionsLoading={sessionsLoading}
                 currentSessionId={currentSessionId}
-                onLoadSession={loadSession}
-                onDeleteSession={deleteSession}
+                onLoadSession={(id) => void loadSession(id)}
+                onDeleteSession={handleSessionDelete}
             />
         </>
     );
