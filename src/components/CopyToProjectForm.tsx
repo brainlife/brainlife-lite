@@ -34,8 +34,8 @@ function CopyToProjectForm({
     defaultDescription?: string;
     title?: ReactNode;
     onCancel: () => void;
-    onCopyToNewProject: (project: { name: string; desc: string }) => void;
-    onCopyToExistingProject: (project: IProject) => void;
+    onCopyToNewProject: (project: { name: string; desc: string }) => void | Promise<void>;
+    onCopyToExistingProject: (project: IProject) => void | Promise<void>;
     sx?: SxProps<Theme>;
 }) {
     const [selectedProject, setSelectedProject] = useState<IProject>();

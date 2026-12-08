@@ -45,7 +45,7 @@ function JupyterNotebookModal({
 
     const iframeURL = useMemo(() => {
         if (!containerJSON?.port) return undefined;
-        return `https://brainlife.io/ipython/${containerJSON.port}/lab?token=${containerJSON.token}`;
+        return `${(import.meta.env.VITE_LEGACY_UI_URL || 'https://brainlife.io').replace(/\/$/, '')}/ipython/${containerJSON.port}/lab?token=${containerJSON.token}`;
     }, [containerJSON]);
 
     return (

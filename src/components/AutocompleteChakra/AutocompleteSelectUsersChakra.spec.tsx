@@ -38,3 +38,19 @@ it('maps the profile payload returned by a user search into options', async () =
         find: JSON.stringify({ $or: [{ fullname: { $regex: 'Ada', $options: 'i' } }] }),
     });
 });
+
+it('rejects the options request when the user search fails', async () => {
+    vi.useFakeTimers();
+    vi.mocked(queryUsers).mockRejectedValue(new Error('search failed'));
+    render(
+        <QueryClientProvider client={new QueryClient()}>
+            <AutocompleteSelectUsers selectedOptions={[]} onChange={vi.fn()} />
+        </QueryClientProvider>
+    );
+
+    const options = vi.mocked(AutocompleteAsync).mock.calls[0][0].getOptionsRequest('Ada');
+    const rejection = expect(options).rejects.toThrow('search failed');
+    await act(() => vi.advanceTimersByTimeAsync(500));
+
+    await rejection;
+});

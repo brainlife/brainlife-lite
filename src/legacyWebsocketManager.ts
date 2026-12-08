@@ -43,26 +43,26 @@ const legacyRegisterFunctionsWithWebsocket = (
                 bind: { ex: bindEx, key: bindKey },
             })
         );
-        onOpen && onOpen(e);
+        if (onOpen) onOpen(e);
     };
 
     websocket.onmessage = (message: MessageEvent<string>) => {
         try {
             const parsedData: ILegacyWebSocketMessage = JSON.parse(message.data);
-            onMessage && onMessage(parsedData);
-        } catch (e) {
+            if (onMessage) onMessage(parsedData);
+        } catch {
             throw new Error('could not parsed incoming message');
         }
     };
 
     websocket.onclose = (e) => {
-        onClose && onClose(e);
+        if (onClose) onClose(e);
     };
 
     websocket.onerror = (e) => {
         websocket.close();
         delete activeWebsockets[bindKey];
-        onError && onError(e);
+        if (onError) onError(e);
     };
 };
 
