@@ -305,7 +305,7 @@ export default function EvaluationActivity({
                     variant="contained"
                     size="small"
                     disabled={busy || !!retryingId}
-                    onClick={retryStorage}
+                    onClick={() => void retryStorage()}
                     sx={{ mb: 2 }}
                 >
                     {retryingId === batch.id ? 'Requesting retry…' : 'Retry saving results'}
@@ -527,7 +527,7 @@ export default function EvaluationActivity({
                         variant="contained"
                         size="small"
                         disabled={busy || !!retryingId}
-                        onClick={retryStorage}
+                        onClick={() => void retryStorage()}
                         sx={{ mt: 2, alignSelf: 'flex-start', flexShrink: 0 }}
                     >
                         {retryingId === batch.id ? 'Requesting retry…' : 'Retry saving results'}

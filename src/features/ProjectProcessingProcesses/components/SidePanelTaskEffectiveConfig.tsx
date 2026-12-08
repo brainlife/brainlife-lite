@@ -60,7 +60,7 @@ function SidePanelTaskEffectiveConfig({ task }: { task: ITask }) {
                         </Typography>
                     )}
                     <Stack direction="row" spacing={1}>
-                        <Button size="small" onClick={copy}>
+                        <Button size="small" onClick={() => void copy()}>
                             Copy JSON
                         </Button>
                         <Button
