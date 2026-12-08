@@ -24,7 +24,7 @@ function AddRuleModalConfigureOutput({
 
     const updateValue = (nextValue: IRuleOutputControl) => {
         if (!output.id) return;
-        setFieldValue(`ruleOutputSettings.${index}.value`, nextValue);
+        void setFieldValue(`ruleOutputSettings.${index}.value`, nextValue);
     };
 
     return (

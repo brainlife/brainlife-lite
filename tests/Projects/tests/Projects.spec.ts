@@ -8,22 +8,22 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
     // ARRANGE
-    page.route(`*/**/api/warehouse/project?find=%7B%22members*`, async (route) => {
+    await page.route(`*/**/api/warehouse/project?find=%7B%22members*`, async (route) => {
         await route.fulfill({
             json: projectsMembersApiResponse,
         });
     });
-    page.route(`*/**/api/warehouse/project?find=%7B%22guests*`, async (route) => {
+    await page.route(`*/**/api/warehouse/project?find=%7B%22guests*`, async (route) => {
         await route.fulfill({
             json: projectsGuestsApiResponse,
         });
     });
-    page.route(`*/**/api/warehouse/project?find=%7B%22admins*`, async (route) => {
+    await page.route(`*/**/api/warehouse/project?find=%7B%22admins*`, async (route) => {
         await route.fulfill({
             json: projectsAdminsApiResponse,
         });
     });
-    page.route(`*/**/api/auth/profile/list?find=%7B%22sub*`, async (route) => {
+    await page.route(`*/**/api/auth/profile/list?find=%7B%22sub*`, async (route) => {
         await route.fulfill({
             json: usersApiResponse,
         });
@@ -76,7 +76,7 @@ test('should show the correct number of guest projects', async ({ page }) => {
 
 test('should not show a duplicate if the user is both a member and a guest of a project', async ({ page }) => {
     // ARRANGE
-    page.route(`*/**/api/warehouse/project?find=%7B%22guests*`, async (route) => {
+    await page.route(`*/**/api/warehouse/project?find=%7B%22guests*`, async (route) => {
         await route.fulfill({
             json: projectsGuestsApiResponseDuplicate,
         });
@@ -101,7 +101,7 @@ test('should not show a duplicate if the user is both a member and a guest of a 
 
 test('should not show a duplicate if the user is both an admin and a member of a project', async ({ page }) => {
     // ARRANGE
-    page.route(`*/**/api/warehouse/project?find=%7B%22members*`, async (route) => {
+    await page.route(`*/**/api/warehouse/project?find=%7B%22members*`, async (route) => {
         await route.fulfill({
             json: projectsMembersApiResponseDuplicate,
         });
