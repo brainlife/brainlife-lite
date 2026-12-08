@@ -47,7 +47,7 @@ module.exports = {
         'react-refresh/only-export-components': 'off',
         'react/jsx-key': 'error',
         '@typescript-eslint/await-thenable': 'error',
-        '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+        '@typescript-eslint/no-misused-promises': 'error',
         '@typescript-eslint/no-floating-promises': [
             'error',
             {

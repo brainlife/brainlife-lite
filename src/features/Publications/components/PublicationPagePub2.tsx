@@ -812,7 +812,9 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                 className="project-card"
                                 role="button"
                                 tabIndex={0}
-                                onClick={() => navigate(`/projects/${project._id}`)}
+                                onClick={() => {
+                                    navigate(`/projects/${project._id}`);
+                                }}
                                 onKeyDown={(event) => {
                                     if (event.key === 'Enter' || event.key === ' ') {
                                         event.preventDefault();
@@ -849,7 +851,7 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                             size="small"
                                             variant="outlined"
                                             startIcon={<Copy size={14} />}
-                                            onClick={handleCopyCitation}
+                                            onClick={() => void handleCopyCitation()}
                                         >
                                             Copy
                                         </Button>

@@ -56,7 +56,7 @@ function ProcessesTableDelete({ table }: { table: Table<ProcessesTableRow> }) {
         <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
             <ConfirmationDialog
                 isOpen={isOpen}
-                onClose={handleDeleteInstances}
+                onClose={(ok) => void handleDeleteInstances(ok)}
                 title="Are you sure you want to delete the selected processes?"
                 modalContent="This action cannot be undone."
             />
