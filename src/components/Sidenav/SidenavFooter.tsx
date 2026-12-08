@@ -9,7 +9,7 @@ import ColorModeToggle from './ColorModeToggle';
 import { useState } from 'react';
 import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
-import useBrainlifeLogo from './hooks/useBrainlifeLogo';
+import useBrainlifeLogo from './useBrainlifeLogo';
 import { useQuery } from '@tanstack/react-query';
 
 function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
