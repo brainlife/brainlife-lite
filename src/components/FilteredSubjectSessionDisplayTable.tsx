@@ -73,7 +73,7 @@ function FilteredSubjectSessionDisplayTable({
                     sessionString: value.sessionString,
                 };
             });
-        } catch (error) {
+        } catch {
             setInvalidRegex(true);
             return [];
         }
