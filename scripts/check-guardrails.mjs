@@ -22,7 +22,7 @@ function hasBareTsExpectError(line) {
     return description.trim() === '';
 }
 
-function findViolations(file, lineNumber, text) {
+export function findViolations(file, lineNumber, text) {
     return RULES.filter((rule) => rule.test(text)).map((rule) => ({
         file,
         line: lineNumber,
@@ -31,7 +31,7 @@ function findViolations(file, lineNumber, text) {
     }));
 }
 
-function parseAddedLines(diff) {
+export function parseAddedLines(diff) {
     const added = [];
     let file = null;
     let line = 0;
