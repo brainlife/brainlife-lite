@@ -48,7 +48,7 @@ export default function AwsBatchOutputViewer({ source }: { source: AwsBatchOutpu
                     });
                     if (!cancelled) setFiles(data.files || []);
                 }
-            } catch (err) {
+            } catch {
                 if (!cancelled)
                     setError(
                         timedOut

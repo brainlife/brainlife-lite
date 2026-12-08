@@ -732,7 +732,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         try {
             await getTaskFiles(taskId);
             return true;
-        } catch (e) {
+        } catch {
             return false;
         }
     };
