@@ -60,7 +60,7 @@ npm run unit-test:ci        # Vitest (also runs in CI)
 npm run e2e-dev             # Playwright end-to-end tests
 ```
 
-CI runs codespell, the unit tests and Playwright on every pull request.
+CI runs `npm run verify`, codespell and Playwright on every pull request.
 
 Run `npm run verify` before calling work done or opening a pull request. It is the single check: type checking, lint (zero warnings allowed), unit tests and a production build. `npm run verify:e2e` runs the Playwright tests separately.
 

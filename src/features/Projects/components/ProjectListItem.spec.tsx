@@ -47,7 +47,8 @@ function TestWrapper({ children }: PropsWithChildren) {
 
 describe('ProjectListItem', () => {
     it('should render', () => {
-        render(<ProjectListItem {...project} />, { wrapper: TestWrapper });
+        const { container } = render(<ProjectListItem {...project} />, { wrapper: TestWrapper });
+        expect(container).not.toBeEmptyDOMElement();
     });
 
     it('should show the project name', () => {
