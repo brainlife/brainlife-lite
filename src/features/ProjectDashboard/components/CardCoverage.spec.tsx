@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import CardCoverage from './CardCoverage';
 
-type Trace = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Trace = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- the test reads Plotly trace fields that differ per chart type
 type PlotProps = { data: Trace[]; onClick?: (e: unknown) => void };
 const plots: PlotProps[] = [];
 vi.mock('@/components/PlotlyChart', () => ({

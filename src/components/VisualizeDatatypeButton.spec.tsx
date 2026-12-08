@@ -569,3 +569,21 @@ describe('registered JSON viewer', () => {
         }
     });
 });
+
+describe('dataset whose datatype is only an id (project data table rows)', () => {
+    const original = mocks.datatype;
+    afterEach(() => {
+        mocks.datatype = original;
+    });
+    it('lists the viewers of the datatype loaded by id', async () => {
+        mocks.datatype = { _id: 't1', name: 'neuro/anat/t1w', uis: [{ _id: 'niivue', ui: 'niivue', name: 'Niivue' }] };
+        render(
+            <VisualizeDatatypeButton dataset={{ ...dataset, storage: 'local', datatype: 't1' as IDataset['datatype'] }}>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        fireEvent.click(screen.getByText('Visualize'));
+        expect(await screen.findByText('Niivue')).toBeInTheDocument();
+        expect(screen.queryByText('No visualizers')).not.toBeInTheDocument();
+    });
+});
