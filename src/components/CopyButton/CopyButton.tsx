@@ -23,16 +23,25 @@ function CopyButton({
             return;
         }
 
-        navigator.clipboard.writeText(textToCopy);
-        setShowIsCopied(true);
-        enqueueSnackbar({
-            message: 'Copied',
-            variant: 'success',
-        });
+        navigator.clipboard
+            .writeText(textToCopy)
+            .then(() => {
+                setShowIsCopied(true);
+                enqueueSnackbar({
+                    message: 'Copied',
+                    variant: 'success',
+                });
 
-        setTimeout(() => {
-            setShowIsCopied(false);
-        }, 2000);
+                setTimeout(() => {
+                    setShowIsCopied(false);
+                }, 2000);
+            })
+            .catch(() => {
+                enqueueSnackbar({
+                    message: 'Unable to copy to clipboard',
+                    variant: 'error',
+                });
+            });
     };
 
     return (
