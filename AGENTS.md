@@ -189,6 +189,18 @@ Get to green by fixing code. Keep the checks as strong as you found them:
 
 A reviewer reads every agent pull request before it merges. The reviewer labels it `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`.
 
+### Reverting a merged PR and the production build
+
+There are no preview deploys. A merged PR reaches production only through the manual build below.
+
+To revert a merged PR, never force-push or rewrite `main`:
+
+1. Create a fresh worktree from `main`, named as in [Scope and branches](#scope-and-branches).
+2. Revert the merge commit on that branch. For a squash merge, run `git revert <merge sha>`. For a true merge commit, run `git revert -m 1 <merge sha>`.
+3. Run `npm run verify` until it exits 0, push the branch, and open a new PR against `main`.
+
+The production build is `scripts/build.sh`. It runs on the production server, so agents never run it or edit it. After the revert PR merges, a person re-runs `scripts/build.sh` on the server.
+
 ### Reporting
 
 End every piece of work with a report that someone can check without rerunning everything blind:
