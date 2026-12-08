@@ -689,13 +689,11 @@ export default function ValidationEnginePage() {
                                                         severity="info"
                                                         action={
                                                             <Button
-                                                                onClick={async () => {
-                                                                    try {
-                                                                        await engineApi.requestTeamAccess(team.trim());
-                                                                        await teamAccess.refetch();
-                                                                    } catch (err) {
-                                                                        setError(engineError(err));
-                                                                    }
+                                                                onClick={() => {
+                                                                    engineApi
+                                                                        .requestTeamAccess(team.trim())
+                                                                        .then(() => teamAccess.refetch())
+                                                                        .catch((err) => setError(engineError(err)));
                                                                 }}
                                                             >
                                                                 Request access
@@ -988,7 +986,7 @@ export default function ValidationEnginePage() {
                                                         type="file"
                                                         multiple
                                                         accept=".nii.gz,.json"
-                                                        onChange={async (event) => {
+                                                        onChange={(event) => {
                                                             const files = Array.from(event.target.files || []);
                                                             const file = files.find(
                                                                 (file) => file.name === row.filename.split('/').pop()
@@ -1009,11 +1007,7 @@ export default function ValidationEnginePage() {
                                                             }
                                                             attempts.current.add(row.id);
                                                             setBusy(true);
-                                                            try {
-                                                                await upload(row, file, label);
-                                                            } finally {
-                                                                setBusy(false);
-                                                            }
+                                                            void upload(row, file, label).finally(() => setBusy(false));
                                                         }}
                                                     />
                                                 </Button>

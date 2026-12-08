@@ -13,7 +13,7 @@ dotenv.config({
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-    testDir: './tests',
+    testDir: './e2e',
     /* Run tests in files in parallel */
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -28,7 +28,7 @@ export default defineConfig({
     use: {
         /* Base URL to use in actions like `await page.goto('/')`. */
         baseURL: `http://localhost:5173`,
-        storageState: './tests/setup/storageState.json',
+        storageState: './e2e/setup/storageState.json',
         /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
         trace: 'on-first-retry',
     },
@@ -37,7 +37,7 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
-            use: { ...devices['Desktop Chrome'], storageState: './tests/setup/storageState.json' },
+            use: { ...devices['Desktop Chrome'], storageState: './e2e/setup/storageState.json' },
         },
 
         /* Test against mobile viewports. */
