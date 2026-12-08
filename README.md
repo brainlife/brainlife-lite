@@ -62,6 +62,8 @@ npm run e2e-dev             # Playwright end-to-end tests
 
 CI runs codespell, the unit tests and Playwright on every pull request.
 
+Run `npm run verify` before calling work done or opening a pull request. It is the single check: type checking, lint (zero warnings allowed), unit tests and a production build. `npm run verify:e2e` runs the Playwright tests separately.
+
 ## 🗂️ Layout
 
 `src/features/<Feature>` holds one folder per screen (Projects, ProjectData, Apps, Publications, PublicDatasets, ValidationEngine, …); shared layout and inputs live in `src/components`; the MUI theme is `src/themeMui.ts`. Design notes are in [`docs/`](docs).
