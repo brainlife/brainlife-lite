@@ -19,7 +19,13 @@ export interface IParticipants {
     _id?: string;
 }
 
-function useGetParticipantsByProjectId(projectId: string | undefined, enabled: boolean) {
+export type IParticipantRow = NonNullable<IParticipants['subjects']>[number];
+
+function useGetParticipantsByProjectId(
+    projectId: string | undefined,
+    enabled: boolean,
+    retry?: (count: number, error: AxiosError) => boolean
+) {
     return useQuery<IParticipants, AxiosError, IParticipants, [string, string | undefined]>({
         queryKey: ['participants', projectId],
         queryFn: async () => {
@@ -27,6 +33,7 @@ function useGetParticipantsByProjectId(projectId: string | undefined, enabled: b
             return res.data;
         },
         enabled: !!projectId && enabled,
+        ...(retry && { retry }),
     });
 }
 
