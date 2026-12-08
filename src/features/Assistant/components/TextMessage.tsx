@@ -21,7 +21,7 @@ function TextMessage({ message }: { message: IMessage }) {
         return (
             <Box>
                 <AgentMarkdown
-                    markdown={message.content}
+                    markdown={message.content as string}
                     onLinkClick={handleLinkClick}
                     provenance={typeof message.provenance === 'object' ? message.provenance : undefined}
                 />
@@ -32,7 +32,7 @@ function TextMessage({ message }: { message: IMessage }) {
 
     return (
         <UserBubble>
-            <Typography variant="body1">{message.content}</Typography>
+            <Typography variant="body1">{message.content as string}</Typography>
         </UserBubble>
     );
 }

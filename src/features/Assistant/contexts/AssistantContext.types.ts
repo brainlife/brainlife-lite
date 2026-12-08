@@ -69,7 +69,7 @@ export interface ITaskStatus {
 export interface IMcpCall {
     server: string;
     tool: string;
-    args?: Record<string, any>;
+    args?: Record<string, unknown>;
 }
 
 export interface IPlanStep {
@@ -160,7 +160,7 @@ export interface IMessage {
     id: string;
     type: EMessageType;
     author: string | 'AGENT';
-    content: any;
+    content: unknown;
     sentAt: Date;
     provenance?: IProvenanceContent;
     // uuid matching the target message's provenance field
@@ -172,7 +172,7 @@ export interface IClientTool {
     platform: string;
     tool: string;
     tool_call_id: string | null;
-    arguments?: Record<string, any>;
+    arguments?: Record<string, unknown>;
 }
 
 export type TPanelType = 'PLOT' | 'VISUALIZATION' | 'TEXT' | 'REASONING' | 'ROUTE';
@@ -181,7 +181,7 @@ export interface IPanel {
     id: string;
     title?: string;
     type: TPanelType;
-    content: any;
+    content: unknown;
 }
 
 export interface IToolCall {
@@ -192,7 +192,7 @@ export interface IToolCall {
 
 export interface IContextObject {
     hash: string;
-    object: any;
+    object: unknown;
 }
 
 export type ISessionContext = {
@@ -201,6 +201,9 @@ export type ISessionContext = {
 
 export type TPlotMessageContent = {
     type: 'LINE' | 'BAR';
+    title?: string;
+    xLabel?: string;
+    yLabel?: string;
     data: {
         x: string;
         y: number;

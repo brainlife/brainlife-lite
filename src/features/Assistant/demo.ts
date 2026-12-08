@@ -47,7 +47,7 @@ export async function replaySession(
     // panel state mirror, so ui_update_panel can merge into the last known panel
     const known: Record<string, IPanel> = {};
 
-    const panelFromArgs = (args: Record<string, any>): IPanel => {
+    const panelFromArgs = (args: Record<string, unknown>): IPanel => {
         const exported = panels?.find((p) => p.id === args.id);
         if (exported) return exported;
         let content = args.content;
@@ -60,10 +60,10 @@ export async function replaySession(
                 /* keep string */
             }
         }
-        return { ...(args as IPanel), content };
+        return { ...(args as unknown as IPanel), content };
     };
 
-    const applyUiTool = (tool: string, args: Record<string, any> | null | undefined) => {
+    const applyUiTool = (tool: string, args: Record<string, unknown> | null | undefined) => {
         if (!args) return;
         // ui_open_project/dataset/pipeline drive the same fixed-id ROUTE panel as the live app
         const toRoute = NAVIGATE_TOOLS[tool];
@@ -77,16 +77,16 @@ export async function replaySession(
             const panel = panelFromArgs(args);
             known[panel.id] = panel;
             api.addPanel(panel);
-        } else if (tool === 'ui_update_panel' && known[args.id]) {
+        } else if (tool === 'ui_update_panel' && known[String(args.id)]) {
             const panel = {
-                ...known[args.id],
-                ...(args.title !== undefined && { title: args.title }),
+                ...known[String(args.id)],
+                ...(args.title !== undefined && { title: args.title as string }),
                 ...(args.content !== undefined && { content: args.content }),
             };
             known[panel.id] = panel;
             api.addPanel(panel);
         } else if (tool === 'ui_remove_panel') {
-            delete known[args.id];
+            delete known[String(args.id)];
             api.removePanel(String(args.id));
         }
     };

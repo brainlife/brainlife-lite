@@ -5,6 +5,7 @@ import {
     EMessageType,
     EReactPhase,
     IClientTool,
+    IProvenanceContent,
     IForm,
     IMessage,
     IPanel,
@@ -24,7 +25,7 @@ export function attachProvenance(messages: IMessage[], provenance: IMessage): IM
     }
     if (i < 0) return messages;
     const next = [...messages];
-    next[i] = { ...next[i], provenance: provenance.content };
+    next[i] = { ...next[i], provenance: provenance.content as IProvenanceContent };
     return next;
 }
 
@@ -138,15 +139,19 @@ export function upsertTaskStatus(statuses: ITaskStatus[], status: ITaskStatus): 
     return i >= 0 ? statuses.map((t, j) => (j === i ? status : t)) : [...statuses, status];
 }
 
+const asText = (value: unknown) => (typeof value === 'string' ? value : undefined);
+
 // Navigation tools drive a single fixed-id 'ROUTE' panel rendering the app inside a MemoryRouter
-export const NAVIGATE_TOOLS: Record<string, (args: Record<string, any>) => string | null> = {
+export const NAVIGATE_TOOLS: Record<string, (args: Record<string, unknown>) => string | null> = {
     ui_open_project: (a) =>
-        isMongoId(a.projectId) ? `/projects/${a.projectId}/${PROJECT_TABS.has(a.tab) ? a.tab : 'overview'}` : null,
-    ui_open_dataset: (a) =>
-        isMongoId(a.projectId)
-            ? `/projects/${a.projectId}/data${isMongoId(a.datasetId) ? `/${a.datasetId}` : ''}`
+        isMongoId(asText(a.projectId))
+            ? `/projects/${a.projectId}/${PROJECT_TABS.has(asText(a.tab) ?? '') ? a.tab : 'overview'}`
             : null,
-    ui_open_pipeline: (a) => (isMongoId(a.projectId) ? `/projects/${a.projectId}/processing/pipeline` : null),
+    ui_open_dataset: (a) =>
+        isMongoId(asText(a.projectId))
+            ? `/projects/${a.projectId}/data${isMongoId(asText(a.datasetId)) ? `/${a.datasetId}` : ''}`
+            : null,
+    ui_open_pipeline: (a) => (isMongoId(asText(a.projectId)) ? `/projects/${a.projectId}/processing/pipeline` : null),
 };
 
 export function isPanelTool(clientTool: IClientTool): boolean {
@@ -167,7 +172,7 @@ function parsePanelContent(type: IPanel['type'] | undefined, content: unknown) {
     return content;
 }
 
-export function applyPanelTool(panels: IPanel[], tool: string, args: Record<string, any>): IPanel[] {
+export function applyPanelTool(panels: IPanel[], tool: string, args: Record<string, unknown>): IPanel[] {
     const toRoute = NAVIGATE_TOOLS[tool];
     if (toRoute) {
         const route = toRoute(args);
@@ -181,7 +186,7 @@ export function applyPanelTool(panels: IPanel[], tool: string, args: Record<stri
     }
     switch (tool) {
         case 'ui_add_panel': {
-            const panel = args as IPanel;
+            const panel = args as unknown as IPanel;
             if (panel.type === 'ROUTE') return panels;
             const added = { ...panel, content: parsePanelContent(panel.type, panel.content) };
             return [...panels.filter((p) => p.id !== panel.id), added];
@@ -191,7 +196,7 @@ export function applyPanelTool(panels: IPanel[], tool: string, args: Record<stri
                 p.id === args.id && p.type !== 'ROUTE'
                     ? {
                           ...p,
-                          ...(args.title !== undefined && { title: args.title }),
+                          ...(args.title !== undefined && { title: args.title as string }),
                           ...(args.content !== undefined && { content: parsePanelContent(p.type, args.content) }),
                       }
                     : p

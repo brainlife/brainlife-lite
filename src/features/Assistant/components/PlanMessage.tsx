@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { IMcpCall, IMessage, IPlanMessageContent } from '../contexts/AssistantContext.types';
 import ExpandChevron from './ExpandChevron';
 
-const summarizeArgs = (args?: Record<string, any>) => {
+const summarizeArgs = (args?: Record<string, unknown>) => {
     if (!args) return '';
     const parts = Object.entries(args).map(([k, v]) => {
         const value = typeof v === 'string' ? `"${v}"` : JSON.stringify(v);

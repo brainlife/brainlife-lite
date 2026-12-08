@@ -17,7 +17,7 @@ export interface IAssistantContext {
     loadSession: (id: string) => Promise<void>;
     deleteSession: (id: string) => Promise<void>;
     shareSession: () => Promise<string | null>;
-    sendMessage: (type: EMessageType, content: any) => void;
+    sendMessage: (type: EMessageType, content: unknown) => void;
     sendFeedback: (messageId: string, feedback: 'up' | 'down') => void;
     updateMessage: (id: string, patch: Partial<IMessage>) => void;
     addPanel: (panel: IPanel) => void;

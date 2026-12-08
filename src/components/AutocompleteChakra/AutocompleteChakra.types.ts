@@ -1,7 +1,7 @@
 export interface IAutocompleteBaseOption<T> {
     value: T;
     label: string;
-    data?: any;
+    data?: unknown;
     isFixed?: boolean;
     isDisabled?: boolean;
 }
