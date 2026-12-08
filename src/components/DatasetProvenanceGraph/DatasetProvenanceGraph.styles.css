@@ -5,7 +5,7 @@
 
     .react-flow__edge-simpleGraphEdge.selected {
         .react-flow__edge-path {
-            stroke: var(--chakra-colors-gray-600) !important;
+            stroke: var(--mui-palette-grey-600) !important;
         }
     }
 
@@ -53,7 +53,7 @@
     .react-flow__node-PipelineDatatypeNode.selected {
         & .datatype-node-container {
             outline: 30px solid;
-            outline-color: var(--chakra-colors-gray-200);
+            outline-color: var(--mui-palette-grey-200);
         }
     } */
 }

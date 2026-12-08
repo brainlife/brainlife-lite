@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
     year: {} as Record<string, unknown>,
 }));
 const downloadFile = vi.hoisted(() => vi.fn());
+const enqueueSnackbar = vi.hoisted(() => vi.fn());
 const toXlsx = vi.hoisted(() => vi.fn(async () => new Uint8Array([1])));
 
 vi.mock('./useDashboardProjects', () => ({ default: () => state.projects }));
@@ -22,6 +23,7 @@ vi.mock('./useDashboardResources', () => ({ default: () => ({ totals: [], resour
 vi.mock('./useDashboardLatestRuns', () => ({ default: () => ({ latest: [], ...ready }) }));
 vi.mock('./useDashboardManagedResources', () => ({ default: () => ({ resources: [], ...ready }) }));
 vi.mock('./useDashboardApps', () => ({ default: () => ({ apps: [], usageMonths: [], ...ready }) }));
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
 vi.mock('@/utils/helper', () => ({ downloadFile }));
 vi.mock('@/utils/xlsx.helpers', () => ({ toXlsx }));
 
@@ -60,6 +62,16 @@ describe('useDashboardWorkbook', () => {
             new Uint8Array([1]),
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         );
+    });
+
+    it('reports a failed spreadsheet build instead of rejecting', async () => {
+        toXlsx.mockRejectedValueOnce(new Error('xlsx failed'));
+        const { result } = renderHook(() => useDashboardWorkbook());
+
+        await act(() => result.current.download());
+
+        expect(enqueueSnackbar).toHaveBeenCalledWith('Unable to download the dashboard data', { variant: 'error' });
+        expect(downloadFile).not.toHaveBeenCalled();
     });
 
     it('waits while projects load, or while runs come from the cache and are refreshing', () => {
