@@ -10,7 +10,7 @@ The goal is modular code: one job per file, logic you can test without rendering
 
 Use [Material UI](https://mui.com/) for interface components. Prefer the existing MUI components and their props (`variant`, `color`, `spacing`, `size`, `alignItems`) over custom markup.
 
-Do not add new `.css` files, CSS modules, global classes, or `styled()` components for ordinary layout. A few older screens still have their own stylesheets and some still use Chakra (`src/theme.ts`). Leave those alone unless the task is to change them. New UI uses MUI.
+Do not add new `.css` files, CSS modules, global classes, or `styled()` components for ordinary layout. A few older screens still have their own stylesheets. Leave those alone unless the task is to change them. New UI uses MUI.
 
 When a MUI prop is not enough, override with a small `sx` object: spacing, display, or a color token. Do not build a stylesheet inside `sx` (long blocks, nested `& .Mui…` selectors, media-query systems, or pseudo-element styling). If the override is getting large, use an existing layout component or a token in the theme instead.
 
@@ -27,7 +27,7 @@ New dialogs use `BaseModal`. Use a custom `Dialog` only when the modal needs mor
 
 Also look in `src/components` for inputs and display pieces (`FormInput`, `Datatype`, `Avatar`, selectors) before inventing a new one.
 
-Global MUI styles belong in `src/themeMui.ts` only. Do not create a second theme, and do not add new global styles to the older Chakra theme in `src/theme.ts`.
+Global MUI styles belong in `src/themeMui.ts` only. Do not create a second theme.
 
 ## File size
 
