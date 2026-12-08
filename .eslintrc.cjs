@@ -11,7 +11,7 @@ module.exports = {
     parser: '@typescript-eslint/parser',
     plugins: ['react-refresh', '@typescript-eslint', 'prettier'],
     rules: {
-        'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+        'react-refresh/only-export-components': 'off',
         indent: 'off',
         'prettier/prettier': 2,
     },
