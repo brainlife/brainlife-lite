@@ -157,6 +157,8 @@ npx eslint --fix src/path/to/File.tsx
 
 `npm run lint` checks the whole project and fails on any warning. Use it when you need a full pass. Fix problems in the files you touched; leave pre-existing issues in other files alone.
 
+`npm run verify` is the gate every change must pass before it is reported done. It runs `tsc --noEmit`, `npm run lint`, `vitest run` and `vite build`. `npm run verify:e2e` runs the Playwright tests separately.
+
 ## Adding to this guide
 
 When a convention is settled, add it here under the closest section, or start a new section. Keep each rule short enough that an agent can apply it without guessing. Do not copy the same rule into editor-specific files; point those files at this one.
