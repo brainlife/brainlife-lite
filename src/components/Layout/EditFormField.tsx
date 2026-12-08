@@ -1,8 +1,6 @@
 import { Box, Checkbox, Stack, Typography } from '@mui/material';
 import { ReactNode, useId } from 'react';
 
-export const EDIT_FORM_MAX_WIDTH = 900;
-
 export type EditFormFieldProps = {
     label: string;
     required?: boolean;
@@ -11,15 +9,6 @@ export type EditFormFieldProps = {
     showDivider?: boolean;
     disabled?: boolean;
     children: ReactNode;
-};
-
-export const editFormDisabledInputSx = {
-    '& .MuiOutlinedInput-root.Mui-disabled': {
-        bgcolor: 'action.disabledBackground',
-    },
-    '& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline': {
-        borderColor: 'action.disabled',
-    },
 };
 
 export function EditFormField({

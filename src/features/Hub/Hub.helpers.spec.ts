@@ -1,4 +1,4 @@
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra.helpers';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { describe, expect, it } from 'vitest';

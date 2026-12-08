@@ -1,9 +1,9 @@
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
-import { CHIP_STYLES } from '@/components/DatatypeNext';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra.helpers';
+import { CHIP_STYLES } from '@/components/DatatypeNext.consts';
 import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
-import { getAppLabel } from '@/components/selectors/AppSelector';
+import { getAppLabel } from '@/components/selectors/AppSelector.helpers';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';

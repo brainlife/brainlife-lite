@@ -1,8 +1,9 @@
 import { IDataType } from '@/models/App.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Autocomplete, Box, TextField } from '@mui/material';
-import { legacyBrainlifeStringToColor } from '../DatatypeChakra';
-import DatatypeNext, { CHIP_STYLES } from '../DatatypeNext';
+import { legacyBrainlifeStringToColor } from '../DatatypeChakra.helpers';
+import DatatypeNext from '../DatatypeNext';
+import { CHIP_STYLES } from '../DatatypeNext.consts';
 import DatatypeOutlineChip from '../DatatypeOutlineChip';
 
 function DatatypeSelector({

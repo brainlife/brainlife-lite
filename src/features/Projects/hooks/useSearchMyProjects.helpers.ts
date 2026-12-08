@@ -1,5 +1,5 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { getUserLabel } from '@/components/selectors/UsersSelector';
+import { getUserLabel } from '@/components/selectors/UsersSelector.helpers';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
 import { ProjectAccessFilter } from '@/hooks/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';

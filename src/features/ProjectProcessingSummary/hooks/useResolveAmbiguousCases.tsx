@@ -1,7 +1,7 @@
 import {
     getSubjectSessionInclusionStatus,
     selectSubjectSessionCases,
-} from '@/components/FilteredSubjectSessionByInputDisplayTable';
+} from '@/components/FilteredSubjectSessionByInputDisplayTable.helpers';
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { updateRuleWithInputs } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { appQueries } from '@/hooks/appQueries';

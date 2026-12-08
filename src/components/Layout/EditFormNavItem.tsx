@@ -1,29 +1,6 @@
 import { Box, ListItemButton, Typography } from '@mui/material';
 import { ReactNode } from 'react';
-
-export const editFormNavItemSx = {
-    display: 'grid',
-    gridTemplateColumns: '20px minmax(0, 1fr)',
-    gap: 0.875,
-    alignItems: 'center',
-    minHeight: 42,
-    width: '100%',
-    py: 0.75,
-    px: 0.875,
-    border: '1px solid transparent',
-    borderRadius: 1.25,
-    bgcolor: 'transparent',
-    color: '#50657c',
-    textAlign: 'left',
-    overflow: 'hidden',
-    '&.Mui-selected': {
-        bgcolor: 'background.paper',
-        borderColor: '#8db6df',
-        color: '#15588f',
-        boxShadow: 'inset 3px 0 #2378c9',
-        '&:hover': { bgcolor: 'background.paper' },
-    },
-};
+import { editFormNavItemSx } from './EditFormNavItem.consts';
 
 function EditFormNavItem({
     label,

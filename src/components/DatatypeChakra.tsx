@@ -4,40 +4,7 @@ import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } fro
 import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { BookCheck, HelpCircle, Layers3, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
-
-/**
- * Most common hashcode implementations multiply by 31 for mathematical reasons as it is odd, prime, and provides an acceptable distribution with minimal collisions:
- * https://stackoverflow.com/questions/299304/why-does-javas-hashcode-in-string-use-31-as-a-multiplier
- */
-export const stringToColor = (stringArg: string) => {
-    if (!stringArg) return 'black';
-    // first step: create binary hashcode from string
-    let hash = 0;
-    for (let i = 0; i < stringArg.length; i++) {
-        const charCode = stringArg.charCodeAt(i);
-        const multiplier = (hash << 5) - hash; // Mathematically, 31 * i === (i << 5) - i
-        hash = charCode + multiplier;
-    }
-    // second step: create hexadecimal string
-    // a hexadecimal string describes the RGB value with the first two digits corresponding to R, second two to G, and final two to B.
-    let color = '#';
-    for (let i = 0; i < 3; i++) {
-        const value = (hash >> (i * 8)) & 0xff; // mask the ith 8th binary digits which correspond to a number between 0 and 255
-        const hexColor = `00${value.toString(16)}`; // need the '00' to pad in case we don't have enough hexadecimal digits
-        color = `${color}${hexColor.substring(hexColor.length - 2)}`;
-    }
-    return color;
-};
-
-// create a hash from the given string and return a color on the HSL color wheel
-export const legacyBrainlifeStringToColor = (stringArg: string) => {
-    const hash = stringArg.split('').reduce((a, b) => {
-        a = (a << 5) - a + b.charCodeAt(0);
-        return a & a;
-    }, 0);
-    const numhash = Math.abs(hash + 120) % 360;
-    return `hsl(${numhash}, 50%, 55%)`;
-};
+import { legacyBrainlifeStringToColor } from './DatatypeChakra.helpers';
 
 export interface IDatatypeDisplay {
     supportsJupyterNotebook: boolean;

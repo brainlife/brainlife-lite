@@ -1,5 +1,5 @@
 import DatatypeChipNext from '@/components/DatatypeChipNext';
-import { CHIP_STYLES } from '@/components/DatatypeNext';
+import { CHIP_STYLES } from '@/components/DatatypeNext.consts';
 import Markdown from '@/components/Markdown/Markdown';
 import { IDataType } from '@/models/App.model';
 import { Box, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';

@@ -2,7 +2,7 @@ import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Tooltip, Typography, TypographyOwnProps } from '@mui/material';
 import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
 import { useMemo } from 'react';
-import { legacyBrainlifeStringToColor } from './DatatypeChakra';
+import { legacyBrainlifeStringToColor } from './DatatypeChakra.helpers';
 import DatatypeChip from './DatatypeChips';
 
 export interface IDisplayDatatype {

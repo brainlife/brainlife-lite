@@ -1,11 +1,12 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import Tabs from '@/components/Tabs';
-import FilteredSubjectSessionByInputDisplayTable, {
+import FilteredSubjectSessionByInputDisplayTable from '@/components/FilteredSubjectSessionByInputDisplayTable';
+import {
     getSubjectSessionInclusionStatus,
     getSubjectSessionInputStatus,
     selectSubjectSessionCases,
     SubjectSessionInputStatus,
-} from '@/components/FilteredSubjectSessionByInputDisplayTable';
+} from '@/components/FilteredSubjectSessionByInputDisplayTable.helpers';
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { IDatasetWithDatatypeAndUIs } from '@/hooks/datasetQueries';
 import { IApp, IDataType } from '@/models/App.model';

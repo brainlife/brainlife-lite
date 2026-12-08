@@ -1,5 +1,5 @@
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
-import { CHIP_STYLES } from '@/components/DatatypeNext';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra.helpers';
+import { CHIP_STYLES } from '@/components/DatatypeNext.consts';
 import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';

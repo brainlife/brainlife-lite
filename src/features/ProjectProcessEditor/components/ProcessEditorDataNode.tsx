@@ -1,5 +1,5 @@
 import DatatypeNext from '@/components/DatatypeNext';
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra.helpers';
 import DataStatusIcon from '@/components/DataStatusIcon';
 import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import type { IProcessEditorDataNodeData } from '@/features/ProjectProcessEditor/processEditor.types';

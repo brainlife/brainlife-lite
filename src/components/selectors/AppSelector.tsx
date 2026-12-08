@@ -1,10 +1,7 @@
 import { IApp } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
-
-export function getAppLabel(app: IApp): string {
-    return app.name || app._id || 'Unknown app';
-}
+import { getAppLabel } from './AppSelector.helpers';
 
 function AppSelector({
     options,

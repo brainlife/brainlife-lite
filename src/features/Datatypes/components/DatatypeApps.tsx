@@ -1,5 +1,5 @@
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
-import { CHIP_STYLES } from '@/components/DatatypeNext';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra.helpers';
+import { CHIP_STYLES } from '@/components/DatatypeNext.consts';
 import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import InputDebounced from '@/components/InputDebounced';
 import { DatatypeAppRole, getDatatypeAppRole } from '@/features/Datatypes/DatatypePage.helpers';

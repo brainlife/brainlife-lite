@@ -8,7 +8,8 @@ import {
     optionalInputDescription,
     readOnlyDescription,
 } from './AppSettingsConfigParamCard';
-import { EditFormCheckboxField, editFormDisabledInputSx } from '@/components/Layout/EditFormField';
+import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import { editFormDisabledInputSx } from '@/components/Layout/EditFormField.consts';
 
 function AppSettingsConfigParamNumber({
     param,

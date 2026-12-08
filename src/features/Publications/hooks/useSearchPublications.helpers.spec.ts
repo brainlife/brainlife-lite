@@ -1,6 +1,6 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { getAppLabel } from '@/components/selectors/AppSelector';
-import { getUserLabel } from '@/components/selectors/UsersSelector';
+import { getAppLabel } from '@/components/selectors/AppSelector.helpers';
+import { getUserLabel } from '@/components/selectors/UsersSelector.helpers';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IPublication } from '@models/Publication.model';

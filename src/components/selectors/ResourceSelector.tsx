@@ -4,24 +4,11 @@ import {
     getMyResources,
     getPublicResources,
     getSharedResources,
-    isPublicResource,
-    isResourceAdmin,
-    isResourceOwner,
 } from '@/features/Resources/ResourcesPage.helpers';
 import { IResource } from '@/models/Resource.model';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 import { useMemo } from 'react';
-
-export function getResourceLabel(resource: IResource): string {
-    return resource.name || resource._id || 'Unknown resource';
-}
-
-export function getResourceGroupLabel(resource: IResource, userId: string | undefined): string {
-    if (isPublicResource(resource)) return 'Public';
-    if (isResourceOwner(resource, userId)) return 'Owned';
-    if (isResourceAdmin(resource, userId)) return 'Administrated';
-    return 'Shared';
-}
+import { getResourceGroupLabel, getResourceLabel } from './ResourceSelector.helpers';
 
 function ResourceSelector({
     options,

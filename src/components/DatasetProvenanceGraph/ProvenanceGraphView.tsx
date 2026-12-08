@@ -16,26 +16,9 @@ import ReactFlow, {
 import 'reactflow/dist/style.css';
 import { createProvenanceGraph, createSimpleProvenanceGraph } from './DatasetProvenanceGraph.utils';
 import './DatasetProvenanceGraph.styles.css';
-import { EProvenanceFlowchartSelected, EProvenanceFlowchartType } from './DatasetProvenanceGraph.types';
-import DatasetProvenanceGraphNodeDataset from './DatasetProvenanceGraphNodeDataset';
+import { EProvenanceFlowchartSelected } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphDetailBox from './DatasetProvenanceGraphDetailBox';
-import DatasetProvenanceGraphNodeOutput from './DatasetProvenanceGraphNodeOutput';
-import DatasetProvenanceGraphEdgeSimple from './DatasetProvenanceGraphEdgeSimple';
-import DatasetProvenanceGraphNodeStorage from './DatasetProvenanceGraphNodeStorage';
-import DatasetProvenanceGraphNodeTask from './DatasetProvenanceGraphNodeTask';
-import DatasetProvenanceGraphNodeUser from './DatasetProvenanceGraphNodeUser';
-
-export const provenanceFlowchartNodeTypes = {
-    [EProvenanceFlowchartType.DATASET]: DatasetProvenanceGraphNodeDataset,
-    [EProvenanceFlowchartType.OUTPUT]: DatasetProvenanceGraphNodeOutput,
-    [EProvenanceFlowchartType.TASK]: DatasetProvenanceGraphNodeTask,
-    [EProvenanceFlowchartType.STORAGE]: DatasetProvenanceGraphNodeStorage,
-    [EProvenanceFlowchartType.USER]: DatasetProvenanceGraphNodeUser,
-};
-
-export const provenanceFlowchartEdgeTypes = {
-    simpleGraphEdge: DatasetProvenanceGraphEdgeSimple,
-};
+import { provenanceFlowchartEdgeTypes, provenanceFlowchartNodeTypes } from './ProvenanceGraphView.consts';
 
 function ProvenanceGraphView({
     prov,

@@ -1,4 +1,5 @@
-import DatatypeNext, { NAME_STYLES } from '@/components/DatatypeNext';
+import DatatypeNext from '@/components/DatatypeNext';
+import { NAME_STYLES } from '@/components/DatatypeNext.consts';
 import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import SelectUserProject from '@/components/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';

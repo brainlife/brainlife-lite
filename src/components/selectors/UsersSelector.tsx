@@ -6,14 +6,6 @@ import { HTMLAttributes, useEffect, useState } from 'react';
 
 const USER_SEARCH_DEBOUNCE_MS = 250;
 
-export function getUserLabel(user: IBrainlifeLiteProfile): string {
-    if (user.fullname && user.email) {
-        return `${user.fullname} <${user.email}>`;
-    }
-
-    return user.fullname || user.username || user.email || user.sub?.toString() || 'Unknown user';
-}
-
 function userMatchesQuery(user: IBrainlifeLiteProfile, query: string): boolean {
     const searchableText = `${user.fullname?.toLocaleLowerCase() ?? ''}${user.email?.toLocaleLowerCase() || ''}${user.username?.toLocaleLowerCase() || ''}${user.sub?.toString().toLocaleLowerCase() || ''}`;
     return searchableText.includes(query.toLocaleLowerCase());
