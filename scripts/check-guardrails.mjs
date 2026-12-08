@@ -1,4 +1,3 @@
-// Fails when a change adds lines that game the verify gate: skipped tests, TS suppressions, bare @ts-expect-error.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -23,7 +22,7 @@ function hasBareTsExpectError(line) {
     return description.trim() === '';
 }
 
-export function findViolations(file, lineNumber, text) {
+function findViolations(file, lineNumber, text) {
     return RULES.filter((rule) => rule.test(text)).map((rule) => ({
         file,
         line: lineNumber,
@@ -32,8 +31,7 @@ export function findViolations(file, lineNumber, text) {
     }));
 }
 
-// Returns [{ file, line, text }] for each added line in `git diff --unified=0` output.
-export function parseAddedLines(diff) {
+function parseAddedLines(diff) {
     const added = [];
     let file = null;
     let line = 0;
@@ -44,6 +42,8 @@ export function parseAddedLines(diff) {
             line = Number(/\+(\d+)/.exec(row)[1]);
         } else if (row.startsWith('+') && file) {
             added.push({ file, line: line++, text: row.slice(1) });
+        } else if (row.startsWith(' ')) {
+            line++;
         }
     }
     return added;
