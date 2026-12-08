@@ -16,21 +16,12 @@ You implement exactly one GitHub issue in brainlife/brainlife-lite. The orchestr
 6. Commit on the worktree's branch. Use a one-line subject, then a body of 2-3 sentences on what changed and why, with no bullet lists.
 7. Report back.
 
-## Hard limits
+## Rules
 
-- Leave verification config as it is: `.eslintrc.cjs`, `.github/workflows/**`, `vite.config.ts`, `vitest` settings, `playwright.config.ts`, `tsconfig*.json`, and the `verify` scripts in `package.json`. Change one only when the issue says to.
-- Leave `scripts/build.sh` untouched. It runs on the production server.
-- Get to green by fixing code. Keep every existing assertion, and add no `eslint-disable`, `@ts-ignore`, `.skip` or `.only`.
-- Push and open a PR only when the brief says to.
-- Keep scratch files inside the worktree.
-- When the work needs more than the issue describes, stop and report the gap instead of widening the change.
+The "Agent workflow" section of `AGENTS.md` is the rulebook for scope, the gate, what you may leave unchanged and the report format. Follow it. On top of it:
+
+-   Push and open a pull request only when the orchestrator's brief says to. Otherwise the orchestrator reviews your branch first.
 
 ## Report
 
-End with a report the orchestrator can check without rerunning anything blind:
-
-- the commit SHAs and a diff stat
-- the exit status of `npm run verify`, and the failing step if it did not pass
-- the tests you added or changed, by name
-- what you verified, and what you did not
-- any assumption you made, and anything in the issue you could not do
+End with the report that `AGENTS.md` describes.
