@@ -11,13 +11,15 @@ import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { v4 as uuidv4 } from 'uuid';
 
-let nextPid = 1;
-function createPid() {
-    return nextPid++;
+// pids only need to be unique within one draft, so each new row takes the highest pid in the draft plus one.
+export function getNextPid(draft: IAppEditDraft): number {
+    const pids = [...draft.configParams, ...draft.inputs, ...draft.outputs].map((row) => row.pid);
+    return Math.max(0, ...pids) + 1;
 }
 
 export function convertAppToEditDraft(app: IApp): IAppEditDraft {
-    nextPid = 1;
+    let lastPid = 0;
+    const createPid = () => ++lastPid;
     const inputIdToInputFiles: Record<string, IAppEditInputFile[]> = {};
     const configParams: IAppEditConfigParam[] = [];
 
@@ -328,7 +330,11 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
     };
 }
 
-export function createDefaultConfigParam(type: IAppEditConfigParam['type'], maxOrder: number): IAppEditConfigParam {
+export function createDefaultConfigParam(
+    type: IAppEditConfigParam['type'],
+    maxOrder: number,
+    pid: number
+): IAppEditConfigParam {
     const param: IAppEditConfigParam = {
         id: '',
         type,
@@ -337,7 +343,7 @@ export function createDefaultConfigParam(type: IAppEditConfigParam['type'], maxO
         desc: '',
         default: '',
         _order: maxOrder + 1,
-        pid: createPid(),
+        pid,
     };
 
     switch (type) {
@@ -357,9 +363,9 @@ export function createDefaultConfigParam(type: IAppEditConfigParam['type'], maxO
     return param;
 }
 
-export function createDefaultInput(): IAppEditInput {
+export function createDefaultInput(pid: number): IAppEditInput {
     return {
-        pid: createPid(),
+        pid,
         id: '',
         datatype: undefined,
         datatype_tags: [],
@@ -369,9 +375,9 @@ export function createDefaultInput(): IAppEditInput {
     };
 }
 
-export function createDefaultOutput(): IAppEditOutput {
+export function createDefaultOutput(pid: number): IAppEditOutput {
     return {
-        pid: createPid(),
+        pid,
         id: '',
         datatype: undefined,
         datatype_tags: [],
@@ -381,7 +387,6 @@ export function createDefaultOutput(): IAppEditOutput {
 }
 
 export function createNewAppEditDraft(): IAppEditDraft {
-    nextPid = 1;
     return {
         app: {
             _id: uuidv4(),

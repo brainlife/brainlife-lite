@@ -27,14 +27,13 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
     const [isDirty, setIsDirty] = useState(false);
 
     // Reset the draft only when the entity id or version changes, not on refetch (which keeps local edits).
+    // While the entity is undefined, keep the last key so the same entity coming back keeps the draft.
     const draftKey = resource ? `${resource._id}:${resource.__v}` : null;
     const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
-    if (draftKey !== syncedDraftKey) {
+    if (resource && draftKey !== syncedDraftKey) {
         setSyncedDraftKey(draftKey);
-        if (resource) {
-            setDraft(resource);
-            setIsDirty(false);
-        }
+        setDraft(resource);
+        setIsDirty(false);
     }
 
     const updateField = useCallback(<K extends keyof IResource>(field: K, value: IResource[K]) => {

@@ -5,6 +5,7 @@ import {
     createDefaultInput,
     createDefaultOutput,
     createNewAppEditDraft,
+    getNextPid,
     serializeEditDraft,
     sortConfigParamsByOrder,
     validateEditDraft,
@@ -64,15 +65,12 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
     const [isDirty, setIsDirty] = useState(false);
 
     // Reset the draft only when the app id or isNew changes, not on refetch (which keeps local edits).
+    // While editing, an undefined app keeps the last key so the same app coming back keeps the draft.
     const draftKey = `${isNew}:${app?._id ?? ''}`;
     const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
-    if (draftKey !== syncedDraftKey) {
+    if ((isNew || app) && draftKey !== syncedDraftKey) {
         setSyncedDraftKey(draftKey);
-        if (isNew) {
-            setDraft(createNewAppEditDraft());
-        } else {
-            setDraft(app ? convertAppToEditDraft(app) : null);
-        }
+        setDraft(app && !isNew ? convertAppToEditDraft(app) : createNewAppEditDraft());
         setIsDirty(false);
     }
 
@@ -127,7 +125,7 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
             updateDraft((current) => {
                 const configParams = [...current.configParams];
                 const maxOrder = configParams.reduce((max, param) => Math.max(max, param._order || 0), 1);
-                configParams.push(createDefaultConfigParam(type, maxOrder));
+                configParams.push(createDefaultConfigParam(type, maxOrder, getNextPid(current)));
                 sortConfigParamsByOrder(configParams);
                 return { ...current, configParams };
             });
@@ -194,7 +192,7 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
     const addInput = useCallback(() => {
         updateDraft((current) => ({
             ...current,
-            inputs: [...current.inputs, createDefaultInput()],
+            inputs: [...current.inputs, createDefaultInput(getNextPid(current))],
         }));
     }, [updateDraft]);
 
@@ -300,7 +298,7 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
     const addOutput = useCallback(() => {
         updateDraft((current) => ({
             ...current,
-            outputs: [...current.outputs, createDefaultOutput()],
+            outputs: [...current.outputs, createDefaultOutput(getNextPid(current))],
         }));
     }, [updateDraft]);
 

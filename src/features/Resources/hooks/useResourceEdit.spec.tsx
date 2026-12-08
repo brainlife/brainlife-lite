@@ -155,6 +155,24 @@ describe('useResourceEdit', () => {
             expect(getApi(hook).draft.name).toBe('Edited locally');
             expect(getApi(hook).isDirty).toBe(true);
         });
+
+        it('keeps local edits when the same resource returns after being undefined', async () => {
+            const hook = await renderReadyForm(buildResource({ __v: 1 }));
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+
+            act(() => {
+                hook.rerender({ currentResource: undefined });
+            });
+            act(() => {
+                hook.rerender({ currentResource: buildResource({ __v: 1, name: 'Changed on server' }) });
+            });
+
+            expect(getApi(hook).draft.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+        });
     });
 
     describe('field updates', () => {
