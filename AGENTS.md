@@ -177,7 +177,7 @@ The work is done when `npm run verify` exits 0 in your worktree. Run it before y
 
 Get to green by fixing code. Keep the checks as strong as you found them:
 
--   Leave verification config unchanged unless the issue asks for the change: `.eslintrc.cjs`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, `scripts/check-guardrails.mjs`, and the `lint`, `guardrails` and `verify*` scripts in `package.json`.
+-   Leave verification config unchanged unless the issue asks for the change: `.eslintrc.cjs`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
 -   Leave `scripts/build.sh` alone. It builds production on the server.
 -   Keep every existing assertion. When a test fails, fix the code or explain on the PR why the expectation changed.
 -   When a lint rule must be disabled, use a single-line disable with a reason: `// eslint-disable-next-line some-rule -- reason`. Use `@ts-expect-error -- reason` in place of `@ts-ignore`, and run every test instead of using `.skip` or `.only`. `npm run verify` fails on these patterns.
