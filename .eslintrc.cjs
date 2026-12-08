@@ -82,8 +82,6 @@ const grandfatheredDefaultAxiosImportFiles = [
 const grandfatheredCssImportFiles = [
     'src/App.tsx',
     'src/components/Avatar/AvatarProfile.tsx',
-    'src/components/Avatar/AvatarProfileChakra.tsx',
-    'src/components/Avatar/AvatarProfileProjectUserChakra.tsx',
     'src/components/BaseConfigTable/BaseConfigTable.tsx',
     'src/components/DatasetProvenanceGraph/DatasetProvenanceGraphDetailBox.tsx',
     'src/components/DatasetProvenanceGraph/DatasetProvenanceGraphNodeDataset.tsx',
@@ -97,7 +95,6 @@ const grandfatheredCssImportFiles = [
     'src/components/Tabs.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',
     'src/features/Assistant/components/ReasoningGraph.tsx',
-    'src/features/ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart.tsx',
     'src/features/ProjectProcessEditor/components/ProcessEditorFlowchart.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineFlowchart.tsx',
     'src/features/Publications/PublicationSettings.tsx',
