@@ -46,6 +46,15 @@ module.exports = {
         'react/jsx-key': 'error',
         '@typescript-eslint/await-thenable': 'error',
         '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+        '@typescript-eslint/no-floating-promises': [
+            'error',
+            {
+                allowForKnownSafeCalls: [
+                    { from: 'package', name: ['NavigateFunction'], package: 'react-router' },
+                    { from: 'package', name: ['invalidateQueries'], package: '@tanstack/query-core' },
+                ],
+            },
+        ],
         indent: 'off',
         'prettier/prettier': 2,
         '@eslint-community/eslint-comments/require-description': 'error',
