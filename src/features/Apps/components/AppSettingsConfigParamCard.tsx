@@ -12,42 +12,6 @@ export const optionalInputDescription =
 export const advancedOptionDescription = 'Show this option under the advanced configuration section';
 export const readOnlyDescription = 'Value will be fixed to the default value and cannot be modified by the user';
 
-export function configParamHasDefault(param: IAppEditConfigParam): boolean {
-    const { type, default: defaultValue } = param;
-
-    if (type === 'number') {
-        return typeof defaultValue === 'number' && Number.isFinite(defaultValue);
-    }
-
-    if (type === 'boolean') {
-        return typeof defaultValue === 'boolean';
-    }
-
-    return defaultValue !== '' && defaultValue !== null && defaultValue !== undefined;
-}
-
-export function applyConfigParamDisableResets(
-    param: IAppEditConfigParam,
-    updates: Partial<IAppEditConfigParam>
-): Partial<IAppEditConfigParam> {
-    const nextParam = { ...param, ...updates };
-    const update = { ...updates };
-    const hasDefault = configParamHasDefault(nextParam);
-
-    if (!hasDefault && nextParam.type !== 'boolean') {
-        update.readonly = false;
-    }
-
-    if (nextParam.type === 'string' || nextParam.type === 'number' || nextParam.type === 'enum') {
-        const canUseAdvanced = hasDefault || !!nextParam.optional;
-        if (!canUseAdvanced) {
-            update.advanced = false;
-        }
-    }
-
-    return update;
-}
-
 function getConfigTypeChip(type: IAppEditConfigParam['type']) {
     switch (type) {
         case 'string':

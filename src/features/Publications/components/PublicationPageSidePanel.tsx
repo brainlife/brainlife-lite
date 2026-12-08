@@ -1,14 +1,7 @@
 import { Box, Tab, Tabs, Typography } from '@mui/material';
 import { IPublicationRelease } from '@models/Publication.model';
 import React, { useMemo } from 'react';
-
-export enum EPublicationTab {
-    PUBLICATION = 'PUBLICATION',
-    TITLE = 'TITLE',
-    DATA = 'DATA',
-    PREPROCESSING = 'PREPROCESSING',
-    ANALYSIS = 'ANALYSIS',
-}
+import { EPublicationTab } from './PublicationPageSidePanel.consts';
 
 function PublicationPageSidePanel({
     releases,

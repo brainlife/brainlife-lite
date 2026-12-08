@@ -5,7 +5,8 @@ import { IApp, IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_MY_PROJECTS_FILTERS, IMyProjectsFilters } from './useSearchMyProjects';
+import { IMyProjectsFilters } from './useSearchMyProjects';
+import { EMPTY_MY_PROJECTS_FILTERS } from './useSearchMyProjects.consts';
 import {
     buildProjectAppFilterOptions,
     buildProjectDatatypeFilterOptions,

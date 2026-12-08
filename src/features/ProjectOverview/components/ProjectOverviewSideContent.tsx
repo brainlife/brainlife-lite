@@ -9,15 +9,7 @@ import { TrashIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { SyntheticEvent, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-
-export enum EProjectTab {
-    CITATIONS = 'CITATIONS',
-    READ_ME = 'READ_ME',
-    RELATED_ARTICLES = 'RELATED_ARTICLES',
-    COMMENTS = 'COMMENTS',
-    EDIT_PROJECT_DETAILS = 'EDIT_PROJECT_DETAILS',
-    EDIT_PROJECT_PERMISSIONS = 'EDIT_PROJECT_PERMISSIONS',
-}
+import { EProjectTab } from './ProjectOverviewSideContent.consts';
 
 function ProjectOverviewSideContent({
     currTabIndex,

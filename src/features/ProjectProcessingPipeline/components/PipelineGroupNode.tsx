@@ -4,16 +4,9 @@ import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 import { GROUP_NODE_HEIGHT, GROUP_NODE_WIDTH } from '../hooks/usePipelineGraph.defs';
 import type { IPipelineGroupNodeData, IPipelineNodeHandle } from '../pipeline.types';
+import { resolveGroupColor } from './PipelineGroupNode.helpers';
 
 const HANDLE_SIZE = 15;
-
-/** Blue-grey default when the group has no color — readable for dashed border + fill. */
-export const DEFAULT_GROUP_FILL = '#546e7a';
-
-export function resolveGroupColor(color: string | undefined): string {
-    if (!color || color === 'inherit') return DEFAULT_GROUP_FILL;
-    return color;
-}
 
 function renderHandles(handles: IPipelineNodeHandle[]) {
     return handles.map((handle) => {

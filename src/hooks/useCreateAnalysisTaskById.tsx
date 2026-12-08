@@ -6,7 +6,7 @@ import { AxiosError } from 'axios';
 import {
     ProjectAnalysesModalNewNotebookListItemTemplate,
     ProjectAnalysesModalNewNotebookListItemTemplateApp,
-} from '../features/ProjectAnalyses/components/ProjectAnalysesModalNew';
+} from '../features/ProjectAnalyses/components/ProjectAnalysesModalNew.consts';
 import { taskQueries } from './taskQueries';
 
 /**

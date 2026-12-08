@@ -1,13 +1,8 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { Box, FormLabel, Stack, TextField } from '@mui/material';
 import { useId } from 'react';
-import {
-    advancedOptionDescription,
-    applyConfigParamDisableResets,
-    configParamHasDefault,
-    optionalInputDescription,
-    readOnlyDescription,
-} from './AppSettingsConfigParamCard';
+import { advancedOptionDescription, optionalInputDescription, readOnlyDescription } from './AppSettingsConfigParamCard';
+import { applyConfigParamDisableResets, configParamHasDefault } from './AppSettingsConfigParamCard.helpers';
 import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import { editFormDisabledInputSx } from '@/components/Layout/EditFormField.consts';
 

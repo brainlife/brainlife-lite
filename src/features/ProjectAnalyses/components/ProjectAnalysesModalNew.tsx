@@ -10,16 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-
-export enum ProjectAnalysesModalNewNotebookListItemTemplateApp {
-    PYTHON_APP = 'brainlife/ga-python',
-    MATLAB_APP = 'brainlife/ga-octave',
-}
-
-export enum ProjectAnalysesModalNewNotebookListItemTemplate {
-    PYTHON = 'BLANK_TEMPLATE_PYTHON',
-    MATLAB = 'BLANK_TEMPLATE_MATLAB',
-}
+import { ProjectAnalysesModalNewNotebookListItemTemplate } from './ProjectAnalysesModalNew.consts';
 
 const NotebookTemplateDefaults: (IGAArchive & { desc: string })[] = [
     {

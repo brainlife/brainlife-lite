@@ -6,13 +6,8 @@ import SidePanelTaskResults from './SidePanelTaskResults';
 import SidePanelTaskRun from './SidePanelTaskRun';
 import SidePanelTaskSetup from './SidePanelTaskSetup';
 import SidePanelTaskStepper from './SidePanelTaskStepper';
+import { ESidePanelTaskView } from './SidePanelTask.consts';
 import TaskStepHeader from './TaskStepHeader';
-
-export enum ESidePanelTaskView {
-    SETUP = 'SETUP',
-    RUN = 'RUN',
-    RESULTS = 'RESULTS',
-}
 
 function SidePanelAppTask({
     isSelected,

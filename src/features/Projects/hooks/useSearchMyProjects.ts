@@ -15,6 +15,7 @@ import { IApp, IDataType } from '@/models/App.model';
 import { IResource } from '@/models/Resource.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { EMPTY_MY_PROJECTS_FILTERS } from './useSearchMyProjects.consts';
 import {
     buildProjectAppFilterOptions,
     buildProjectDatatypeFilterOptions,
@@ -35,17 +36,6 @@ export interface IMyProjectsFilters {
     sortBy: ProjectSortBy;
     sortDirection: ProjectSortDirection;
 }
-
-export const EMPTY_MY_PROJECTS_FILTERS: IMyProjectsFilters = {
-    search: '',
-    apps: [],
-    datatypes: [],
-    users: [],
-    resources: [],
-    access: '',
-    sortBy: 'update_date',
-    sortDirection: 'desc',
-};
 
 function buildResourceFilter(resources: IResource[]): UserProjectsListParams['resourceFilter'] {
     if (resources.length === 0) return undefined;

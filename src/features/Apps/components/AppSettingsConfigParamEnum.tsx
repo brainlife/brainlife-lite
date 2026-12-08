@@ -4,13 +4,8 @@ import { editFormDisabledInputSx } from '@/components/Layout/EditFormField.const
 import { Box, Button, FormLabel, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';
 import { ReactNode, useId } from 'react';
-import {
-    advancedOptionDescription,
-    applyConfigParamDisableResets,
-    configParamHasDefault,
-    optionalInputDescription,
-    readOnlyDescription,
-} from './AppSettingsConfigParamCard';
+import { advancedOptionDescription, optionalInputDescription, readOnlyDescription } from './AppSettingsConfigParamCard';
+import { applyConfigParamDisableResets, configParamHasDefault } from './AppSettingsConfigParamCard.helpers';
 
 function EnumOptionField({ label, children }: { label: string; children: ReactNode }) {
     return (

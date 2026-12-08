@@ -1,0 +1,7 @@
+export enum EPublicationTab {
+    PUBLICATION = 'PUBLICATION',
+    TITLE = 'TITLE',
+    DATA = 'DATA',
+    PREPROCESSING = 'PREPROCESSING',
+    ANALYSIS = 'ANALYSIS',
+}

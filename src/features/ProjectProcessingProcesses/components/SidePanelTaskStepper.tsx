@@ -1,7 +1,7 @@
 import { ITask } from '@/models/Instance.model';
 import { Box, Button, Step, StepLabel, Stepper, Typography } from '@mui/material';
 import { CircleDashed, Clock } from 'lucide-react';
-import { ESidePanelTaskView } from './SidePanelTask';
+import { ESidePanelTaskView } from './SidePanelTask.consts';
 
 function SidePanelTaskStepper({
     onSetSelectedView,

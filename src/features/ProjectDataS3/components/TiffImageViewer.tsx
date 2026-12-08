@@ -5,7 +5,7 @@ import {
     TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES,
     TIFF_PREVIEW_RANGE_STEPS,
     tryDecodeTiffToPngDataUrl,
-} from './S3PreviewModal';
+} from './S3PreviewModal.helpers';
 
 interface Props {
     fileUrl: string;
