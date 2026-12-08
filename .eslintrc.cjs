@@ -45,7 +45,7 @@ module.exports = {
     ignorePatterns: ['dist', '.eslintrc.cjs'],
     parser: '@typescript-eslint/parser',
     parserOptions: { project: ['./tsconfig.eslint.json', './tsconfig.eslint.node.json'], tsconfigRootDir: __dirname },
-    plugins: ['react-refresh', '@typescript-eslint', 'prettier', '@eslint-community/eslint-comments'],
+    plugins: ['react', 'react-refresh', '@typescript-eslint', 'prettier', '@eslint-community/eslint-comments'],
     settings: {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
@@ -59,6 +59,9 @@ module.exports = {
     },
     rules: {
         'react-refresh/only-export-components': 'off',
+        'react/jsx-key': 'error',
+        '@typescript-eslint/await-thenable': 'error',
+        '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
         indent: 'off',
         'prettier/prettier': 2,
         '@eslint-community/eslint-comments/require-description': 'error',
@@ -82,6 +85,7 @@ module.exports = {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
             plugins: ['@vitest'],
             rules: {
+                '@vitest/expect-expect': 'error',
                 '@vitest/no-focused-tests': 'error',
                 '@vitest/no-disabled-tests': 'error',
                 '@vitest/no-test-prefixes': 'error',
