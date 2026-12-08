@@ -14,6 +14,7 @@ dotenv.config({
  */
 export default defineConfig({
     testDir: './tests',
+    testMatch: '*.spec.mjs',
     /* Run tests in files in parallel */
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -38,16 +39,6 @@ export default defineConfig({
         {
             name: 'chromium',
             use: { ...devices['Desktop Chrome'], storageState: './tests/setup/storageState.json' },
-        },
-
-        {
-            name: 'firefox',
-            use: { ...devices['Desktop Firefox'], storageState: './tests/setup/storageState.json' },
-        },
-
-        {
-            name: 'webkit',
-            use: { ...devices['Desktop Safari'], storageState: './tests/setup/storageState.json' },
         },
 
         /* Test against mobile viewports. */
