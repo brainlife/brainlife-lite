@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars -- the serializers drop draft-only fields (pid, files) by destructuring them out, and the ESLint config has no ignoreRestSiblings or underscore-prefix exemption */
 import {
     IDatatypesMap,
     IAppEditConfigParam,

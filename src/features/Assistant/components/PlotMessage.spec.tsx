@@ -3,11 +3,12 @@ import { ReadOnlyAssistantProvider } from '../contexts/AssistantContext';
 import { EMessageType, IMessage } from '../contexts/AssistantContext.types';
 import PlotMessage from './PlotMessage';
 
-const plotted = vi.hoisted(() => ({ props: undefined as any })); // eslint-disable-line @typescript-eslint/no-explicit-any
+type PlottedProps = { plotlyData: Array<Record<string, unknown>>; plotlyLayout: unknown };
+const plotted = vi.hoisted(() => ({ props: undefined as PlottedProps | undefined }));
 
 // plotly can't load in jsdom; what's handed to it is the point here
 vi.mock('@/components/Plotly', () => ({
-    default: (props: unknown) => {
+    default: (props: PlottedProps) => {
         plotted.props = props;
         return null;
     },
@@ -36,7 +37,7 @@ function renderPlot(content: object, currentSessionId?: string) {
 describe('PlotMessage', () => {
     it('draws a line through the points', () => {
         renderPlot({ type: 'LINE' });
-        expect(plotted.props.plotlyData).toEqual([
+        expect(plotted.props?.plotlyData).toEqual([
             {
                 x: ['AChE', 'BChE'],
                 y: [8.17, 5.13],
@@ -46,17 +47,17 @@ describe('PlotMessage', () => {
 
     it('draws bars', () => {
         renderPlot({ type: 'BAR' });
-        expect(plotted.props.plotlyData).toEqual([{ type: 'bar', x: ['AChE', 'BChE'], y: [8.17, 5.13] }]);
+        expect(plotted.props?.plotlyData).toEqual([{ type: 'bar', x: ['AChE', 'BChE'], y: [8.17, 5.13] }]);
     });
 
     it('draws bars for a type it does not know', () => {
         renderPlot({ type: 'PIE' });
-        expect(plotted.props.plotlyData[0].type).toBe('bar');
+        expect(plotted.props?.plotlyData[0].type).toBe('bar');
     });
 
     it.each(['LINE', 'BAR'])('labels a %s plot', (type) => {
         renderPlot({ type, title: 'Inhibition', xLabel: 'Target', yLabel: 'pKi' });
-        expect(plotted.props.plotlyLayout).toEqual({
+        expect(plotted.props?.plotlyLayout).toEqual({
             title: 'Inhibition',
             xaxis: { title: 'Target' },
             yaxis: { title: 'pKi' },
@@ -65,7 +66,7 @@ describe('PlotMessage', () => {
 
     it.each(['LINE', 'BAR'])('leaves the layout of an unlabelled %s plot to plotly', (type) => {
         renderPlot({ type });
-        expect(plotted.props.plotlyLayout).toEqual({});
+        expect(plotted.props?.plotlyLayout).toEqual({});
     });
 
     it('offers feedback within a session', () => {
@@ -89,6 +90,6 @@ describe('PlotMessage', () => {
 
     it('does not fail on a missing point', () => {
         renderPlot({ type: 'BAR', data: [{ x: 'AChE', y: 8.17 }, null] });
-        expect(plotted.props.plotlyData[0].x).toEqual(['AChE', undefined]);
+        expect(plotted.props?.plotlyData[0].x).toEqual(['AChE', undefined]);
     });
 });

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any -- these fields hold free-form JSON from the warehouse API whose shape is not modeled */
 import { ITask } from './Instance.model';
 import { IApp } from './App.model';
 import { IProjectPipeline } from './Pipeline.model';

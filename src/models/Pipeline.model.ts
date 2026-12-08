@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any -- these rule fields hold free-form JSON from the warehouse API whose shape is not modeled */
 import { IApp, IAppWithInputOutputDatatypes } from './App.model';
 import { ETaskStatus } from './Instance.model';
 

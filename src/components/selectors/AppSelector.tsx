@@ -49,7 +49,7 @@ function AppSelector({
                 ))
             }
             renderOption={(props, app) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `key` is pulled out so it is not spread onto the <li>; React needs it passed directly
                 const { key, ...optionProps } = props;
                 const appId = getId(app);
                 return (

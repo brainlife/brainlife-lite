@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable react-hooks/exhaustive-deps -- the memo depends on summaries of `queries` (length, flags), because listing the useQueries result itself changes identity every render and loops infinitely */
 import axiosInstance from '@/axios.config';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { IRuleLog } from '@/hooks/useGetRuleLog';
