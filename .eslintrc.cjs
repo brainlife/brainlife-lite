@@ -19,6 +19,19 @@ const grandfatheredUndescribedDisableFiles = [
     'src/utils/xlsx.helpers.ts',
 ];
 
+const grandfatheredLongFiles = [
+    'src/components/VisualizeDatatypeButton.tsx',
+    'src/features/Apps/hooks/useAppEditForm.spec.tsx',
+    'src/features/CompatibleViewer/CompatibleViewerDialog.tsx',
+    'src/features/ProjectDataS3/components/S3PreviewModal.tsx',
+    'src/features/Publications/components/PublicationPagePub2.tsx',
+    'src/features/Publications/components/PublicationPathTree.tsx',
+    'src/features/ValidationEngine/EngineLeaderboard.tsx',
+    'src/features/ValidationEngine/EvaluationActivity.tsx',
+    'src/features/ValidationEngine/ValidationEnginePage.tsx',
+    'src/utils/neuroglancer.utils.ts',
+];
+
 module.exports = {
     root: true,
     env: { browser: true, es2020: true },
@@ -61,6 +74,7 @@ module.exports = {
         'prettier/prettier': 2,
         '@eslint-community/eslint-comments/require-description': 'error',
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
+        'max-lines': ['error', { max: 600 }],
     },
     overrides: [
         {
@@ -71,6 +85,10 @@ module.exports = {
         {
             files: grandfatheredUndescribedDisableFiles,
             rules: { '@eslint-community/eslint-comments/require-description': 'off' },
+        },
+        {
+            files: grandfatheredLongFiles,
+            rules: { 'max-lines': 'off' },
         },
         {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
