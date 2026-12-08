@@ -67,9 +67,8 @@ function CopyToProjectForm({
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
         submit().catch((error: unknown) => {
-            enqueueSnackbar(error instanceof Error ? error.message : 'Unable to copy to the project', {
-                variant: 'error',
-            });
+            console.error(error);
+            enqueueSnackbar('Unable to copy to project', { variant: 'error' });
         });
     };
 

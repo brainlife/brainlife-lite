@@ -24,6 +24,7 @@ import {
     Globe,
     Link as LinkIcon,
 } from 'lucide-react';
+import { useSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import PublicationPathTree from './PublicationPathTree';
@@ -45,6 +46,7 @@ interface PublicationPagePub2Props {
 
 function PublicationPagePub2({ publication, project, publicationId, resolvedProjectId }: PublicationPagePub2Props) {
     const navigate = useNavigate();
+    const { enqueueSnackbar } = useSnackbar();
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString();
     const isOwner =
@@ -173,7 +175,7 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
         try {
             await navigator.clipboard.writeText(apaCitation);
         } catch {
-            /* no-op */
+            enqueueSnackbar('Unable to copy citation to clipboard', { variant: 'error' });
         }
     };
 

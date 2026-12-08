@@ -13,7 +13,9 @@ describe('CopyToProjectForm', () => {
     });
 
     it('shows an error snackbar when the copy callback rejects', async () => {
-        const onCopyToNewProject = vi.fn().mockRejectedValue(new Error('copy failed'));
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const error = new Error('copy failed');
+        const onCopyToNewProject = vi.fn().mockRejectedValue(error);
         render(
             <CopyToProjectForm
                 defaultMode="new"
@@ -27,7 +29,11 @@ describe('CopyToProjectForm', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
-        await waitFor(() => expect(enqueueSnackbar).toHaveBeenCalledWith('copy failed', { variant: 'error' }));
+        await waitFor(() =>
+            expect(enqueueSnackbar).toHaveBeenCalledWith('Unable to copy to project', { variant: 'error' })
+        );
+        expect(consoleError).toHaveBeenCalledWith(error);
+        consoleError.mockRestore();
         expect(onCopyToNewProject).toHaveBeenCalledWith({ name: 'Name', desc: 'Description' });
     });
 

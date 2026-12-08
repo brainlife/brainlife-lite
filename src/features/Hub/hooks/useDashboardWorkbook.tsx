@@ -67,7 +67,8 @@ function useDashboardWorkbook() {
                 await toXlsx(sheets),
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
             );
-        } catch {
+        } catch (error) {
+            console.error(error);
             enqueueSnackbar('Unable to download the dashboard data', { variant: 'error' });
         }
     };

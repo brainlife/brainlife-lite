@@ -10,12 +10,21 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
     const { enqueueSnackbar } = useSnackbar();
     const [selectedApp, setSelectedApp] = useState<IApp>();
 
-    const handleSelectApp = () => {
-        mutateAsync(selectedApp?._id)
-            .then((app) => {
-                if (app) onNext(app);
-            })
-            .catch(() => enqueueSnackbar('Unable to load the selected app', { variant: 'error' }));
+    const handleSelectApp = async () => {
+        let app;
+        try {
+            app = await mutateAsync(selectedApp?._id);
+        } catch (error) {
+            console.error(error);
+            enqueueSnackbar('Unable to load the selected app', { variant: 'error' });
+        }
+        if (!app) return;
+        try {
+            onNext(app);
+        } catch (error) {
+            console.error(error);
+            enqueueSnackbar('Unable to continue with the selected app', { variant: 'error' });
+        }
     };
 
     return (
@@ -45,7 +54,7 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
                 <Button
                     variant="contained"
                     color="primary"
-                    onClick={handleSelectApp}
+                    onClick={() => void handleSelectApp()}
                     disabled={!selectedApp}
                     loading={isPending}
                     sx={{ maxWidth: '400px' }}

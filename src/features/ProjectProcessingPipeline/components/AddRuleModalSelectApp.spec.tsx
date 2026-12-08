@@ -43,4 +43,25 @@ describe('AddRuleModalSelectApp', () => {
         await waitFor(() => expect(onNext).toHaveBeenCalledWith(app));
         expect(enqueueSnackbar).not.toHaveBeenCalled();
     });
+
+    it('does not report an onNext failure as a load failure', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const app = { _id: 'app-1', name: 'My app' };
+        mutateAsync.mockResolvedValue(app);
+        const onNext = vi.fn(() => {
+            throw new Error('next failed');
+        });
+        render(<AddRuleModalSelectApp onNext={onNext} onClose={vi.fn()} />);
+
+        fireEvent.click(screen.getByText('Pick app'));
+        fireEvent.click(screen.getByRole('button', { name: 'Continue with My app' }));
+
+        await waitFor(() =>
+            expect(enqueueSnackbar).toHaveBeenCalledWith('Unable to continue with the selected app', {
+                variant: 'error',
+            })
+        );
+        expect(enqueueSnackbar).not.toHaveBeenCalledWith('Unable to load the selected app', expect.anything());
+        consoleError.mockRestore();
+    });
 });

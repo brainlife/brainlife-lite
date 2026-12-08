@@ -29,14 +29,21 @@ function ProcessEditorAddAppModalSelectApp({
     const handleSelectApp = async () => {
         if (!selectedApp?._id) return;
         setIsPending(true);
+        let app;
         try {
-            const app = await queryClient.fetchQuery(appQueries.detail(selectedApp._id));
-            if (!app) return;
-            onNext(app);
-        } catch {
+            app = await queryClient.fetchQuery(appQueries.detail(selectedApp._id));
+        } catch (error) {
+            console.error(error);
             enqueueSnackbar('Unable to load the selected app', { variant: 'error' });
         } finally {
             setIsPending(false);
+        }
+        if (!app) return;
+        try {
+            onNext(app);
+        } catch (error) {
+            console.error(error);
+            enqueueSnackbar('Unable to continue with the selected app', { variant: 'error' });
         }
     };
 

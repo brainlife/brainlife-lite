@@ -2,6 +2,7 @@ import { ReadOnlyAssistantProvider } from '@/features/Assistant/contexts/Assista
 import { fireEvent, render, screen } from '@testing-library/react';
 import { SnackbarProvider } from 'notistack';
 import { MemoryRouter } from 'react-router-dom';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import SkaiSidePanel from './SkaiSidePanel';
 
 beforeAll(() => {
