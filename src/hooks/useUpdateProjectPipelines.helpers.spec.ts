@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest';
 import type { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from '@/models/Pipeline.model';
 import { v4 as uuid } from 'uuid';
 import {
@@ -19,7 +19,7 @@ vi.mock('uuid', () => ({
 
 function resetUuidMock() {
     let counter = 0;
-    vi.mocked(uuid).mockImplementation(() => {
+    (vi.mocked(uuid) as unknown as MockedFunction<() => string>).mockImplementation(() => {
         counter += 1;
         return `uuid-${counter}`;
     });
