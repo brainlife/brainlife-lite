@@ -11,7 +11,6 @@ module.exports = {
     parser: '@typescript-eslint/parser',
     plugins: ['react-refresh', '@typescript-eslint', 'prettier'],
     rules: {
-        // Off: fixing the 41 warnings meant moving exports across 233 files for a dev-only Fast Refresh benefit (#429).
         'react-refresh/only-export-components': 'off',
         indent: 'off',
         'prettier/prettier': 2,
