@@ -2,16 +2,20 @@ import AppsPicker from '@/features/Apps/components/AppsPicker';
 import useGetAppByIdImperative from '@/hooks/useGetAppByIdImperative';
 import { IApp } from '@/models/App.model';
 import { Button, DialogActions, DialogContent } from '@mui/material';
+import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 
 function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
     const { mutateAsync, isPending } = useGetAppByIdImperative();
+    const { enqueueSnackbar } = useSnackbar();
     const [selectedApp, setSelectedApp] = useState<IApp>();
 
-    const handleSelectApp = async () => {
-        const app = await mutateAsync(selectedApp?._id);
-        if (!app) return;
-        onNext(app);
+    const handleSelectApp = () => {
+        mutateAsync(selectedApp?._id)
+            .then((app) => {
+                if (app) onNext(app);
+            })
+            .catch(() => enqueueSnackbar('Unable to load the selected app', { variant: 'error' }));
     };
 
     return (

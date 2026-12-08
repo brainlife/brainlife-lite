@@ -5,6 +5,7 @@ import { IApp, IAppWithInputOutputDatatypes } from '@/models/App.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { Box, Button, DialogActions, DialogContent, Typography } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { getIncompatibleAppIds } from './ProcessEditorAddAppModal.utils';
 
@@ -20,6 +21,7 @@ function ProcessEditorAddAppModalSelectApp({
     const [selectedApp, setSelectedApp] = useState<IApp>();
     const [isPending, setIsPending] = useState(false);
     const queryClient = useQueryClient();
+    const { enqueueSnackbar } = useSnackbar();
     const { apps } = useAllApps();
 
     const disabledAppIds = useMemo(() => getIncompatibleAppIds(apps, dataNodes), [apps, dataNodes]);
@@ -31,6 +33,8 @@ function ProcessEditorAddAppModalSelectApp({
             const app = await queryClient.fetchQuery(appQueries.detail(selectedApp._id));
             if (!app) return;
             onNext(app);
+        } catch {
+            enqueueSnackbar('Unable to load the selected app', { variant: 'error' });
         } finally {
             setIsPending(false);
         }
@@ -74,7 +78,7 @@ function ProcessEditorAddAppModalSelectApp({
                 <Button
                     variant="contained"
                     color="primary"
-                    onClick={handleSelectApp}
+                    onClick={() => void handleSelectApp()}
                     disabled={!selectedApp}
                     loading={isPending}
                     sx={{ width: '400px' }}

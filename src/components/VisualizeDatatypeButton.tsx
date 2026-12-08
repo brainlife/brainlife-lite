@@ -1020,6 +1020,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         onMenuClose?.();
     };
 
+    const handleVisualizerOpenError = (error: unknown, option: IDatatypeVisualizerOption) => {
+        setViewerModal({ isOpen: true, path: '', title: option.name ?? option.ui ?? 'Viewer' });
+        setViewerIsLoading(false);
+        setViewerError(error instanceof Error ? error.message : 'Unable to open the viewer');
+    };
+
     /**
      * The central entrypoint for opening the visualizer. Either we are given a dataset (like if the user is viewing the datasets page),
      * or runConfigs (if the user ran an app).
@@ -1322,7 +1328,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                 <DatasetViewerSidebar
                                     datasets={compatibleDatasets}
                                     selectedDatasetIds={selectedDatasetIds}
-                                    onToggleDataset={handleToggleDatasetFromSidebar}
+                                    onToggleDataset={(targetDataset) =>
+                                        void handleToggleDatasetFromSidebar(targetDataset)
+                                    }
                                     activeViewerOption={selectedOption}
                                     maxSelected={MAX_COMPARE_DATASETS}
                                     compact={isDenseCompareView}
@@ -1756,7 +1764,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     visualizerOptions.map((option) => (
                         <MenuItem
                             key={option.ui}
-                            onClick={() => handleSelectVisualizer(option)}
+                            onClick={() => {
+                                handleSelectVisualizer(option).catch((error: unknown) =>
+                                    handleVisualizerOpenError(error, option)
+                                );
+                            }}
                             sx={{ whiteSpace: 'wrap', width: '300px', padding: '0.8rem 0.6rem' }}
                         >
                             {option.avatar ? (
