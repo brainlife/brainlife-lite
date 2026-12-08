@@ -1,5 +1,4 @@
 const grandfatheredUndescribedDisableFiles = [
-    'src/components/AutocompleteChakra/AutocompleteSelectUsersChakra.tsx',
     'src/components/selectors/AppSelector.tsx',
     'src/features/Apps/AppSettings.helpers.ts',
     'src/features/Assistant/components/Panel.tsx',
@@ -15,7 +14,6 @@ const grandfatheredUndescribedDisableFiles = [
     'src/hooks/useCreateApp.tsx',
     'src/models/Pipeline.model.ts',
     'src/models/Project.model.ts',
-    'src/theme.ts',
     'src/utils/xlsx.helpers.ts',
 ];
 
