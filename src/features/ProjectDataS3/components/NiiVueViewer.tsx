@@ -298,7 +298,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                         {meshCollectionLabel}
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 0.75, my: 0.75 }}>
-                        <Button size="small" variant="outlined" onClick={loadAllMeshes}>
+                        <Button size="small" variant="outlined" onClick={() => void loadAllMeshes()}>
                             Select all
                         </Button>
                         <Button size="small" variant="outlined" onClick={clearMeshes}>
