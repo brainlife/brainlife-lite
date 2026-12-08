@@ -1,0 +1,24 @@
+# Files that predate the folder shapes in AGENTS.md "Folder structure".
+# This list only shrinks. When you move or delete a file, remove its line.
+# Never add new paths here.
+src/components/Flowchart/utils/utils.ts
+src/components/Sidenav/hooks/useBrainlifeLogo.tsx
+src/components/Sidenav/hooks/useSidenavAppNavContext.tsx
+src/components/Sidenav/hooks/useSidenavDatatypeNavContext.tsx
+src/components/Sidenav/hooks/useSidenavProjectNavContext.tsx
+src/components/Sidenav/hooks/useSidenavPublicationNavContext.tsx
+src/components/Sidenav/hooks/useSidenavResourceNavContext.tsx
+src/features/Assistant/demo/default.json
+src/features/Assistant/demo/skai-session-tractography.json
+src/features/DANDI/img/dandi_logo.svg
+src/features/EMBER/img/ember-logo-BRFrWvat.png
+src/features/ProjectDataS3/components/csd/README.md
+src/features/ProjectDataS3/components/csd/csd-glyphs.js
+src/features/ProjectDataS3/components/csd/csd-mesh.js
+src/features/ProjectDataS3/components/csd/csd-overlay.d.ts
+src/features/ProjectDataS3/components/csd/csd-overlay.js
+src/features/ProjectDataS3/components/csd/mesh-loader.d.ts
+src/features/ProjectDataS3/components/csd/mesh-loader.js
+src/features/ProjectDataS3/helpers/dataset.helpers.ts
+src/features/ProjectDataS3/helpers/s3.helpers.ts
+src/features/ProjectProcessingProcesses/styles/ProjectProcesses.modules.css
