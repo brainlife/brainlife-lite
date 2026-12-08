@@ -149,11 +149,27 @@ function AvatarProfile({
     const handleClick = () => {
         if (!user.email) return;
         const contact = user.fullname ? `${user.fullname} <${user.email}>` : user.email;
-        navigator.clipboard.writeText(contact);
-        enqueueSnackbar({
-            variant: 'success',
-            message: 'E-mail copied',
-        });
+        if (!navigator.clipboard) {
+            enqueueSnackbar({
+                variant: 'error',
+                message: 'Unable to copy e-mail to clipboard',
+            });
+            return;
+        }
+        navigator.clipboard
+            .writeText(contact)
+            .then(() => {
+                enqueueSnackbar({
+                    variant: 'success',
+                    message: 'E-mail copied',
+                });
+            })
+            .catch(() => {
+                enqueueSnackbar({
+                    variant: 'error',
+                    message: 'Unable to copy e-mail to clipboard',
+                });
+            });
     };
 
     const tooltipTitle = (

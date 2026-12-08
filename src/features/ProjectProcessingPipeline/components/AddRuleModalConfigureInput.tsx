@@ -63,7 +63,7 @@ function AddRuleModalConfigureInput({
 
     const updateValue = (nextValue: IRuleInputControl) => {
         if (!input.id) return;
-        setFieldValue(`ruleInputSettings.${index}.value`, nextValue);
+        void setFieldValue(`ruleInputSettings.${index}.value`, nextValue);
     };
 
     return (
