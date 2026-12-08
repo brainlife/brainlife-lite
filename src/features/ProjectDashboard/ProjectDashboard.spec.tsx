@@ -92,6 +92,6 @@ describe('ProjectDashboard', () => {
     });
 
     it('orders the project-wide cards before the derivative cards', () => {
-        expect(cardSlots.map((s) => s.id)).toEqual(['coverage', 'tractmeasures']);
+        expect(cardSlots.map((s) => s.id)).toEqual(['coverage', 'tractmeasures', 'parcstats', 'conmat']);
     });
 });

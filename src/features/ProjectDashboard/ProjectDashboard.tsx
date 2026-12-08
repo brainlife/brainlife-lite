@@ -3,7 +3,9 @@ import { projectQueries } from '@/hooks/projectQueries';
 import { Alert, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import CardConnectivity from './components/CardConnectivity';
 import CardCoverage from './components/CardCoverage';
+import CardRoiStats from './components/CardRoiStats';
 import CardTractProfiles from './components/CardTractProfiles';
 import DashboardControlBar from './components/DashboardControlBar';
 import LazyMount from './components/LazyMount';
@@ -37,6 +39,16 @@ export const cardSlots: CardSlot[] = [
         id: 'tractmeasures',
         show: hasCombos('tractmeasures'),
         render: (props) => <CardTractProfiles {...props} />,
+    },
+    {
+        id: 'parcstats',
+        show: hasCombos('parcstats'),
+        render: (props) => <CardRoiStats {...props} />,
+    },
+    {
+        id: 'conmat',
+        show: hasCombos('conmat'),
+        render: (props) => <CardConnectivity {...props} />,
     },
 ];
 
