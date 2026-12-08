@@ -58,8 +58,6 @@ function useDataTableState({
     const enableSelection = Boolean(onSelectItems);
 
     const columns = useMemo(() => {
-        if (appsMap.size === 0) return [];
-
         const columns = [];
 
         columns.push(

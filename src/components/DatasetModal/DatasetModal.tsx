@@ -225,7 +225,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                     },
                 }
             );
-        } catch (e) {
+        } catch {
             enqueueSnackbar('There was an error', { variant: 'error' });
             return;
         }
