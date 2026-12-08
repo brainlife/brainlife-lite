@@ -70,9 +70,9 @@ describe('ProjectDashboard', () => {
         authState.value = { auth: { payload: {} } };
     });
 
-    it('selects the Coverage slot when the summary lists datatypes, and renders Coverage', async () => {
+    it('with only reports combos selects Reports and Coverage slots, and renders Coverage', async () => {
         const slots = cardSlots.filter((s) => s.show(summary as never, false, false)).map((s) => s.id);
-        expect(slots).toEqual(['coverage']);
+        expect(slots).toEqual(['reports', 'coverage']);
         mockApi('ok');
         renderPage();
         expect(await screen.findByText('Coverage')).toBeInTheDocument();
@@ -85,6 +85,14 @@ describe('ProjectDashboard', () => {
         expect(screen.queryByText('Runs per month')).not.toBeInTheDocument();
     });
 
+    it('shows the Phenotypes slot after Participants only with participant access and a phenotype table', () => {
+        const shown = (participants: boolean, phenotypes: boolean) =>
+            cardSlots.filter((s) => s.show(summary as never, participants, phenotypes)).map((s) => s.id);
+        expect(shown(true, true).slice(0, 2)).toEqual(['participants', 'phenotypes']);
+        expect(shown(true, false)).not.toContain('phenotypes');
+        expect(shown(false, true)).not.toContain('phenotypes');
+    });
+
     it('shows an info alert when the summary fails', async () => {
         mockApi('error');
         renderPage();
@@ -92,6 +100,14 @@ describe('ProjectDashboard', () => {
     });
 
     it('orders the project-wide cards before the derivative cards', () => {
-        expect(cardSlots.map((s) => s.id)).toEqual(['coverage', 'tractmeasures', 'parcstats', 'conmat']);
+        expect(cardSlots.map((s) => s.id)).toEqual([
+            'participants',
+            'phenotypes',
+            'reports',
+            'coverage',
+            'tractmeasures',
+            'parcstats',
+            'conmat',
+        ]);
     });
 });

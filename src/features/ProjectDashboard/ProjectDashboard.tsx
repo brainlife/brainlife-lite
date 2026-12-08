@@ -5,6 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import CardConnectivity from './components/CardConnectivity';
 import CardCoverage from './components/CardCoverage';
+import CardParticipants from './components/CardParticipants';
+import CardPhenotypes from './components/CardPhenotypes';
+import CardReports from './components/CardReports';
 import CardRoiStats from './components/CardRoiStats';
 import CardTractProfiles from './components/CardTractProfiles';
 import DashboardControlBar from './components/DashboardControlBar';
@@ -30,6 +33,17 @@ const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSum
  */
 // eslint-disable-next-line react-refresh/only-export-components -- exported for the slot-selection tests
 export const cardSlots: CardSlot[] = [
+    {
+        id: 'participants',
+        show: (_s, participantsAvailable) => participantsAvailable,
+        render: ({ summary, controls }) => <CardParticipants summary={summary} controls={controls} />,
+    },
+    {
+        id: 'phenotypes',
+        show: (_s, participantsAvailable, phenotypesAvailable) => participantsAvailable && phenotypesAvailable,
+        render: ({ projectId, controls }) => <CardPhenotypes projectId={projectId} controls={controls} />,
+    },
+    { id: 'reports', show: hasCombos('reports'), render: (props) => <CardReports {...props} /> },
     {
         id: 'coverage',
         show: (s) => s.datatypes.length > 0,
