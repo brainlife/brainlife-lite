@@ -10,6 +10,7 @@ import DatatypeFiles from '@/features/Datatypes/components/DatatypeFiles';
 import DatatypeOfficialTags from '@/features/Datatypes/components/DatatypeOfficialTags';
 import DatatypePageHeader from '@/features/Datatypes/components/DatatypePageHeader';
 import DatatypePageSidebar from '@/features/Datatypes/components/DatatypePageSidebar';
+import DatatypeSchema from '@/features/Datatypes/components/DatatypeSchema';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Settings } from '@mui/icons-material';
 import { Alert, Box, Button, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
@@ -132,6 +133,8 @@ function DatatypePage() {
                             >
                                 <DatatypeApps datatypeId={datatype._id || ''} />
                             </PageSection>
+
+                            <DatatypeSchema datatype={datatype} />
                         </>
                     }
                     sidebar={<DatatypePageSidebar datatype={datatype} />}

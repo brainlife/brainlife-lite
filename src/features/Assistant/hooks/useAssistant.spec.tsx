@@ -2,7 +2,13 @@ import axiosInstance from '@/axios.config';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
-import { EMessageType, EReactPhase, IMessage, IReasoningMessageContent } from '../contexts/AssistantContext.types';
+import {
+    EMessageType,
+    EReactPhase,
+    IForm,
+    IMessage,
+    IReasoningMessageContent,
+} from '../contexts/AssistantContext.types';
 import useAssistant from './useAssistant';
 
 const PROJECT_ID = '64a1b2c3d4e5f60718293a4b';
@@ -114,6 +120,20 @@ describe('useAssistant session lifecycle', () => {
         expect(result.current.messages.map((m) => m.type)).toEqual([EMessageType.REASONING, EMessageType.TEXT]);
         expect(result.current.taskStatuses).toHaveLength(1);
         expect(mockNavigate).toHaveBeenCalledWith('/skai/s1', { replace: true });
+    });
+
+    it('leaves the URL alone when embedded in another page', async () => {
+        mockGet.mockImplementation(async (url: string) => {
+            if (url.endsWith('/ticket')) return { data: { ticket: 'ticket-1' } };
+            if (url.endsWith('/sessions/s1')) return { data: { session: session('s1') } };
+            return { data: { sessions: [] } };
+        });
+        const { result } = renderHook(() => useAssistant({ syncUrl: false }), { wrapper });
+
+        await act(() => result.current.loadSession('s1'));
+        await act(() => result.current.startNewChat());
+
+        expect(mockNavigate).not.toHaveBeenCalled();
     });
 
     it('restores panels when reopening a session, without re-running the tool calls', async () => {
@@ -311,7 +331,7 @@ describe('useAssistant client tools', () => {
 
         const form = result.current.messages[0];
         expect(form.type).toBe(EMessageType.FORM);
-        expect(form.content.fields[0]).toMatchObject({ id: 'token', secret: true });
+        expect((form.content as IForm).fields?.[0]).toMatchObject({ id: 'token', secret: true });
     });
 
     it('stores a submitted DANDI token', async () => {

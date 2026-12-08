@@ -53,7 +53,7 @@ export interface IProduct {
         base_affine?: string;
         errors?: string[];
         warnings?: string[];
-        meta?: any;
+        meta?: Record<string, unknown>;
         tags?: string[];
         datatype_tags?: string[];
         brainlife?: TBrainlifeProduct[];

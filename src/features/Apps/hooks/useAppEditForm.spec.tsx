@@ -1,4 +1,4 @@
-import { convertAppToEditDraft } from '@/features/Apps/AppSettings.helpers';
+import { convertAppToEditDraft, createNewAppEditDraft } from '@/features/Apps/AppSettings.helpers';
 import useAppEdit, { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import { IApp, IDataType } from '@/models/App.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -159,16 +159,37 @@ describe('useAppEdit', () => {
             expect(getApi(hook).isDirty).toBe(true);
         });
 
-        it('resets draft when app becomes undefined', async () => {
+        it('keeps the existing draft when app becomes undefined', async () => {
             const hook = await renderReadyForm(buildSampleApp());
+
+            act(() => {
+                getApi(hook).updateAppField('name', 'Edited locally');
+            });
 
             act(() => {
                 hook.rerender({ currentApp: undefined });
             });
 
-            await waitFor(() => {
-                expect(hook.result.current).toBeNull();
+            expect(getApi(hook).draft.app.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+        });
+
+        it('keeps local edits when the same app returns after being undefined', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+
+            act(() => {
+                getApi(hook).updateAppField('name', 'Edited locally');
             });
+
+            act(() => {
+                hook.rerender({ currentApp: undefined });
+            });
+            act(() => {
+                hook.rerender({ currentApp: buildSampleApp({ name: 'Changed on server' }) });
+            });
+
+            expect(getApi(hook).draft.app.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
         });
 
         it('re-initializes draft when app id changes', async () => {
@@ -189,6 +210,74 @@ describe('useAppEdit', () => {
                 expect(getApi(hook).draft.app._id).toBe('app-2');
                 expect(getApi(hook).draft.app.name).toBe('Replacement App');
             });
+        });
+
+        it('resets dirty state when app id changes', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+
+            act(() => {
+                getApi(hook).updateAppField('name', 'Edited locally');
+            });
+            expect(getApi(hook).isDirty).toBe(true);
+
+            act(() => {
+                hook.rerender({ currentApp: buildSampleApp({ _id: 'app-2', name: 'Replacement App' }) });
+            });
+
+            expect(getApi(hook).draft.app.name).toBe('Replacement App');
+            expect(getApi(hook).isDirty).toBe(false);
+        });
+
+        it('keeps local edits and dirty state when a refetch returns the same id', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+
+            act(() => {
+                getApi(hook).updateAppField('name', 'Edited locally');
+            });
+
+            act(() => {
+                hook.rerender({ currentApp: buildSampleApp({ name: 'Changed on server' }) });
+            });
+
+            expect(getApi(hook).draft.app.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+        });
+
+        it('keeps local edits when a refetch of the same id has a different version', async () => {
+            const hook = await renderReadyForm(buildSampleApp({ __v: 1 }));
+
+            act(() => {
+                getApi(hook).updateAppField('name', 'Edited locally');
+            });
+
+            act(() => {
+                hook.rerender({ currentApp: buildSampleApp({ __v: 2, name: 'Saved App' }) });
+            });
+
+            expect(getApi(hook).draft.app.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+        });
+
+        it('switches to a fresh new-app draft when isNew becomes true', async () => {
+            const hook = renderHook(({ currentApp, isNew }) => useAppEdit(currentApp, { isNew }), {
+                initialProps: { currentApp: buildSampleApp() as IApp | undefined, isNew: false },
+            });
+            await waitFor(() => {
+                expect(hook.result.current).not.toBeNull();
+            });
+
+            act(() => {
+                getApi(hook).updateAppField('name', 'Edited locally');
+            });
+            expect(getApi(hook).isDirty).toBe(true);
+
+            act(() => {
+                hook.rerender({ currentApp: undefined, isNew: true });
+            });
+
+            expect(getApi(hook).draft.app).toMatchObject({ name: '', github: '', admins: [] });
+            expect(getApi(hook).draft.app._id).not.toBe('app-1');
+            expect(getApi(hook).isDirty).toBe(false);
         });
     });
 
@@ -349,6 +438,21 @@ describe('useAppEdit', () => {
     });
 
     describe('inputs', () => {
+        it('addInput gives each new input an unused pid after another draft was built', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+
+            createNewAppEditDraft();
+            act(() => {
+                getApi(hook).addInput();
+                getApi(hook).addInput();
+                getApi(hook).addInput();
+            });
+
+            const inputPids = getApi(hook).draft.inputs.map((input) => input.pid);
+            expect(inputPids).toHaveLength(4);
+            expect(new Set(inputPids).size).toBe(4);
+        });
+
         it('addInput appends a default input', async () => {
             const hook = await renderReadyForm(buildSampleApp());
             const initialCount = getApi(hook).draft.inputs.length;

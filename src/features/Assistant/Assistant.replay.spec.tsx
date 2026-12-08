@@ -8,6 +8,7 @@ import { ReadOnlyAssistantProvider } from './contexts/AssistantContext';
 import {
     EMessageType,
     EReactPhase,
+    IClientTool,
     IMessage,
     IPanel,
     IPlanMessageContent,
@@ -49,8 +50,9 @@ const fragmentOf = (md: string) =>
 // panels arrive via CLIENT_TOOL messages or ui_add_panel actions inside reasoning steps
 const expectedPanelTitles = new Set<string>();
 for (const m of history) {
-    if (m.type === EMessageType.CLIENT_TOOL && m.content.tool === 'ui_add_panel' && m.content.arguments?.title) {
-        expectedPanelTitles.add(m.content.arguments.title);
+    const clientTool = m.content as IClientTool;
+    if (m.type === EMessageType.CLIENT_TOOL && clientTool.tool === 'ui_add_panel' && clientTool.arguments?.title) {
+        expectedPanelTitles.add(clientTool.arguments.title as string);
     }
     if (m.type === EMessageType.REASONING) {
         for (const s of (m.content as IReasoningMessageContent).steps ?? []) {
@@ -109,7 +111,7 @@ describe('Assistant session replay', () => {
 
         for (const message of history) {
             if (message.type === EMessageType.TEXT && message.author !== 'AGENT') {
-                expect(screen.getByText(message.content)).toBeInTheDocument();
+                expect(screen.getByText(message.content as string)).toBeInTheDocument();
             } else if (message.type === EMessageType.TEXT) {
                 // agent markdown renders across elements; match a distinctive plain word
                 const fragment = fragmentOf(String(message.content));

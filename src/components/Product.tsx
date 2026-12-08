@@ -1,5 +1,5 @@
 import { IBrainlifeProductPlotly, IProduct, TBrainlifeProduct } from '@/models/Product.model';
-import { Alert, Box, Tab, Tabs, Typography } from '@mui/material';
+import { Alert, AlertColor, Box, Tab, Tabs, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import BrainlifePlotly from './Plotly';
 import ProductImagePNGDisplay from './ProductImagePNGDisplay';
@@ -54,7 +54,7 @@ function Product({ product, skipFollow = true }: { product: IProduct | undefined
                         icon: { sx: { marginRight: '16px' } },
                     }}
                     sx={{ padding: '4px 8px', marginBottom: '8px' }}
-                    severity={alertProduct.type === 'danger' ? 'error' : (alertProduct.type as any)} // this is safe because we filter alerts above
+                    severity={alertProduct.type === 'danger' ? 'error' : (alertProduct.type as AlertColor)} // this is safe because we filter alerts above
                 >
                     <Typography
                         variant="body2"

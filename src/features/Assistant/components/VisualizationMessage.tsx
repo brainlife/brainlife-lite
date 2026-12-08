@@ -4,7 +4,7 @@ import MessageFeedback from './MessageFeedback';
 import { safeIframeUrl } from './Panel.helpers';
 
 function VisualizationMessage({ message }: { message: IMessage }) {
-    const url = safeIframeUrl(message.content.url);
+    const url = safeIframeUrl((message.content as { url?: unknown }).url);
     if (!url) return null;
 
     return (

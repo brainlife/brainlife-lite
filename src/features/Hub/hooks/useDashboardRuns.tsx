@@ -3,11 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import {
     FailureGroup,
+    LatestRun,
     MonthlyRuns,
     WindowSummary,
     monthlyRuns,
     monthlyRunsWithSaved,
     recentFailures,
+    latestRuns,
     windowSummary,
 } from '../Hub.helpers';
 import useDashboardProjects from './useDashboardProjects';
@@ -18,6 +20,7 @@ interface CachedRuns {
     months: MonthlyRuns[];
     last30: WindowSummary;
     failures: FailureGroup[];
+    latest?: LatestRun[]; // missing from caches written before it was added
 }
 
 // Per-user summaries (not raw tasks, which can be several MB) so a revisit renders at once while the query refreshes.
@@ -48,7 +51,6 @@ function useDashboardRuns(span: 'recent' | 'year') {
     const cacheKey = `brainlife:dashboard-runs:${sub}:${span}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per user / span
     const cached = useMemo(() => (sub ? readCache(cacheKey) : undefined), [cacheKey]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one "now" per mount keeps the query key stable
     const now = useMemo(() => new Date(), []);
     const groupIds = useMemo(
         () => projects.map((project) => project.group_id).filter((id): id is number => typeof id === 'number'),
@@ -90,19 +92,24 @@ function useDashboardRuns(span: 'recent' | 'year') {
     }, [tasks, now, span, saved]);
     const last30 = useMemo(() => windowSummary(tasks, now, 30), [tasks, now]);
     const failures = useMemo(() => recentFailures(tasks, now, 7), [tasks, now]);
+    const latest = useMemo(() => latestRuns(tasks), [tasks]);
 
-    const fresh = !isLoading && !isError && groupIds.length > 0;
+    // with no projects there is nothing to fetch: the empty summary is the fresh one, not an older cached one
+    const fresh = !projectsLoading && !isLoading && !isError;
     useEffect(() => {
-        if (fresh && sub) writeCache(cacheKey, { months, last30, failures });
-    }, [fresh, sub, cacheKey, months, last30, failures]);
+        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest });
+    }, [fresh, sub, cacheKey, months, last30, failures, latest]);
 
     const useCached = !fresh && !!cached;
     return {
         months: useCached ? cached.months : months,
         last30: useCached ? cached.last30 : last30,
         failures: useCached ? cached.failures : failures,
+        latest: useCached ? cached.latest ?? [] : latest,
         isLoading: useCached ? false : projectsLoading || isLoading,
         isRefreshing: useCached && isLoading,
+        // the summary reflects the latest data: not a cached one still being refreshed (a download waits for this)
+        isReady: !projectsLoading && !isLoading,
         isError,
         // amaretti stops at the limit, so the oldest part of the window may be undercounted for very busy users
         isCapped: tasks.length >= AMARETTI_UNBOUNDED_LIMIT,

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
+import CommandPalette from './components/CommandPalette';
 import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
 import { useEffect, useState } from 'react';
@@ -48,7 +49,7 @@ function AppLayout() {
         return value === 'true';
     });
     useEffect(() => {
-        if (compactViewport && pathname === '/connects-validation-engine') setSidenavExpanded(false);
+        if (compactViewport && pathname === '/validation-engine') setSidenavExpanded(false);
     }, [compactViewport, pathname]);
 
     return (
@@ -88,6 +89,7 @@ function AppLayout() {
                 <AppRoutes />
             </Box>
             <SwitchUserBadge />
+            {!isPublicationViewer && <CommandPalette />}
         </SnackbarProvider>
     );
 }

@@ -303,10 +303,7 @@ describe('buildPipelineGraph', () => {
 
         const graph = buildPipelineGraph([timeseries, fmriprep], makePipelines([]));
 
-        expect(graph.edges.map((edge) => edge.id).sort()).toEqual([
-            'fmriprep->timeseries',
-            'timeseries->fmriprep',
-        ]);
+        expect(graph.edges.map((edge) => edge.id).sort()).toEqual(['fmriprep->timeseries', 'timeseries->fmriprep']);
     });
 
     it('merges passed-through input datatype tags (and extra tags) onto outputs', () => {

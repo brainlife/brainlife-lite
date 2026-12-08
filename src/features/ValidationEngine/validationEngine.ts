@@ -1,7 +1,7 @@
 import axios from 'axios';
 import api from '@/axios.config';
 
-export const ENGINE_PATH = '/connects-validation-engine';
+export const ENGINE_PATH = '/validation-engine';
 export function canUseValidationEngine(scopes?: string[]) {
     return !!scopes?.some((scope) => scope === 'admin' || scope === 'engine-teams');
 }
@@ -318,7 +318,15 @@ export const PREDICTION_PATTERN =
 export function filenameIssue(filename: string): string | undefined {
     const parts = filename.split('/');
     const match = parts.at(-1)?.match(PREDICTION_PATTERN);
-    if (parts.some((part) => !part || part === '.' || part === '..' || /[\\\x00-\x1f]/.test(part)))
+    if (
+        parts.some(
+            (part) =>
+                !part ||
+                part === '.' ||
+                part === '..' ||
+                [...part].some((char) => char === '\\' || char.charCodeAt(0) <= 0x1f)
+        )
+    )
         return 'Choose a relative subject folder path without empty folders or parent-directory references.';
     if (!match)
         return 'Rename this file to follow the example above, then select it again. Use the assigned numeric subject label and a compressed .nii.gz file.';

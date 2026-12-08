@@ -12,15 +12,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { ITask } from '@/models/Instance.model';
 import { effectiveConfigJson } from '@/utils/effectiveTaskConfig';
-
-function downloadText(filename: string, content: string) {
-    const url = URL.createObjectURL(new Blob([content], { type: 'application/json;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+import { downloadFile } from '@/utils/helper';
 
 function SidePanelTaskEffectiveConfig({ task }: { task: ITask }) {
     const [query, setQuery] = useState('');
@@ -73,7 +65,13 @@ function SidePanelTaskEffectiveConfig({ task }: { task: ITask }) {
                         </Button>
                         <Button
                             size="small"
-                            onClick={() => downloadText(`config-${task._id || 'task'}.json`, `${json}\n`)}
+                            onClick={() =>
+                                downloadFile(
+                                    `config-${task._id || 'task'}.json`,
+                                    `${json}\n`,
+                                    'application/json;charset=utf-8'
+                                )
+                            }
                         >
                             Download JSON
                         </Button>

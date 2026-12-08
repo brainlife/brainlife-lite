@@ -1,40 +1,22 @@
 import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
-import CsvDownloadButton from '@/components/CsvDownloadButton';
 import PageSection from '@/components/Layout/PageSection';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Box, Skeleton, Stack, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
 import prettyBytes from 'pretty-bytes';
-import { useMemo } from 'react';
-import { summarizeDatatypes } from '../Hub.helpers';
+import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 
 const SHOWN = 6;
 
 /** Size per datatype across the user's projects (subjects in parentheses), largest first. */
 function CardDatatypes() {
-    const { projects, isLoading } = useDashboardProjects();
-    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
-    const totals = useMemo(() => summarizeDatatypes(projects), [projects]);
-    const nameOf = (id: string) => datatypesMap?.get(id)?.datatype?.name ?? id;
+    const { projects } = useDashboardProjects();
+    const { totals, nameOf, isLoading } = useDashboardDatatypes();
     const shown = totals.slice(0, SHOWN);
     const rest = totals.slice(SHOWN);
     const largest = shown[0]?.size || 1;
 
     return (
-        <PageSection
-            title="Your data by datatype"
-            action={
-                <CsvDownloadButton
-                    filename="brainlife-data-by-datatype.csv"
-                    header={['datatype', 'datatype_id', 'size_bytes', 'datasets', 'subjects', 'projects']}
-                    disabled={isLoading || totals.length === 0}
-                    getRows={() =>
-                        totals.map((t) => [nameOf(t.datatypeId), t.datatypeId, t.size, t.count, t.subjects, t.projects])
-                    }
-                />
-            }
-        >
+        <PageSection title="Your data by datatype">
             <Stack spacing={1}>
                 <Typography variant="caption" color="text.secondary">
                     {`Size across your ${projects.length} projects · subjects in parentheses`}

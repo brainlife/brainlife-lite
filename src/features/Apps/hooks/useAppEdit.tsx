@@ -5,6 +5,7 @@ import {
     createDefaultInput,
     createDefaultOutput,
     createNewAppEditDraft,
+    getNextPid,
     serializeEditDraft,
     sortConfigParamsByOrder,
     validateEditDraft,
@@ -15,7 +16,7 @@ import useUpdateAppById from '@/hooks/useUpdateAppById';
 import { IApp, IDataType } from '@/models/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export type AppEditApi = {
@@ -57,23 +58,19 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
     const { enqueueSnackbar } = useSnackbar();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
-    const [draft, setDraft] = useState<IAppEditDraft | null>(() => (isNew ? createNewAppEditDraft() : null));
+    const [draft, setDraft] = useState<IAppEditDraft | null>(() => {
+        if (isNew) return createNewAppEditDraft();
+        return app ? convertAppToEditDraft(app) : null;
+    });
     const [isDirty, setIsDirty] = useState(false);
 
-    useEffect(() => {
-        if (isNew) {
-            setDraft(createNewAppEditDraft());
-            setIsDirty(false);
-            return;
-        }
-        if (!app) {
-            setDraft(null);
-            setIsDirty(false);
-            return;
-        }
-        setDraft(convertAppToEditDraft(app));
+    const draftKey = `${isNew}:${app?._id ?? ''}`;
+    const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
+    if ((isNew || app) && draftKey !== syncedDraftKey) {
+        setSyncedDraftKey(draftKey);
+        setDraft(app && !isNew ? convertAppToEditDraft(app) : createNewAppEditDraft());
         setIsDirty(false);
-    }, [app?._id, isNew]);
+    }
 
     const updateDraft = useCallback((updater: (current: IAppEditDraft) => IAppEditDraft) => {
         setIsDirty(true);
@@ -126,7 +123,7 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
             updateDraft((current) => {
                 const configParams = [...current.configParams];
                 const maxOrder = configParams.reduce((max, param) => Math.max(max, param._order || 0), 1);
-                configParams.push(createDefaultConfigParam(type, maxOrder));
+                configParams.push(createDefaultConfigParam(type, maxOrder, getNextPid(current)));
                 sortConfigParamsByOrder(configParams);
                 return { ...current, configParams };
             });
@@ -193,7 +190,7 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
     const addInput = useCallback(() => {
         updateDraft((current) => ({
             ...current,
-            inputs: [...current.inputs, createDefaultInput()],
+            inputs: [...current.inputs, createDefaultInput(getNextPid(current))],
         }));
     }, [updateDraft]);
 
@@ -299,7 +296,7 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
     const addOutput = useCallback(() => {
         updateDraft((current) => ({
             ...current,
-            outputs: [...current.outputs, createDefaultOutput()],
+            outputs: [...current.outputs, createDefaultOutput(getNextPid(current))],
         }));
     }, [updateDraft]);
 

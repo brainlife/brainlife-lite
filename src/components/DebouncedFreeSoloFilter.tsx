@@ -53,7 +53,6 @@ function DebouncedFreeSoloFilter({
         }, FILTER_DEBOUNCE_MS);
         return () => clearTimeout(timeout);
         // emit is stable over refs
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [inputValue]);
 
     return (
