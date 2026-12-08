@@ -1,0 +1,20 @@
+name: Clear ready-to-merge
+
+on:
+    pull_request:
+        types: [synchronize]
+
+permissions:
+    pull-requests: write
+
+jobs:
+    clear-label:
+        name: Remove ready-to-merge after new commits
+        if: contains(github.event.pull_request.labels.*.name, 'ready-to-merge')
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        steps:
+            - name: Remove label
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: gh pr edit ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --remove-label ready-to-merge

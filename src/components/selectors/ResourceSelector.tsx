@@ -55,8 +55,6 @@ function ResourceSelector({
         return Array.from(resourcesById.values());
     }, [options, userId]);
 
-    console;
-
     return (
         <Autocomplete
             multiple

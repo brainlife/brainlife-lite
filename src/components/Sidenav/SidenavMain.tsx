@@ -6,11 +6,11 @@ import { SIDENAV_SECTIONS } from './Sidenav.types';
 import { canUseValidationEngine } from '@/features/ValidationEngine/validationEngine';
 import SidenavNavItem from './SidenavNavItem';
 
-import useSidenavAppNavContext from './hooks/useSidenavAppNavContext';
-import useSidenavDatatypeNavContext from './hooks/useSidenavDatatypeNavContext';
-import useSidenavProjectNavContext from './hooks/useSidenavProjectNavContext';
-import useSidenavPublicationNavContext from './hooks/useSidenavPublicationNavContext';
-import useSidenavResourceNavContext from './hooks/useSidenavResourceNavContext';
+import useSidenavAppNavContext from './useSidenavAppNavContext';
+import useSidenavDatatypeNavContext from './useSidenavDatatypeNavContext';
+import useSidenavProjectNavContext from './useSidenavProjectNavContext';
+import useSidenavPublicationNavContext from './useSidenavPublicationNavContext';
+import useSidenavResourceNavContext from './useSidenavResourceNavContext';
 
 function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { pathname } = useLocation();

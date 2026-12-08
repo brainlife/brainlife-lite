@@ -149,7 +149,7 @@ async function generateZarrThumbnail(_neuroglancerUrl: string, zarrSrc: string):
         if (response.ok) {
             return previewImageUrl;
         }
-    } catch (error) {
+    } catch {
         console.debug('No preview image found for Zarr slice:', previewImageUrl);
     }
 
