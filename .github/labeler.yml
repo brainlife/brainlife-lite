@@ -1,11 +1,17 @@
 ready-for-human:
     - changed-files:
           - any-glob-to-any-file:
-                - .eslintrc.cjs
+                - '**/.eslintrc*'
+                - .eslintignore
                 - .github/workflows/**
                 - .github/labeler.yml
-                - vite.config.ts
-                - playwright.config.ts
+                - vite.config.*
+                - vitest.config.*
+                - vitest.workspace.*
+                - tests/setup/**
+                - playwright*.config.*
+                - .prettierrc*
+                - .codespellignore
                 - tsconfig*.json
                 - scripts/build.sh
                 - .claude/settings.json

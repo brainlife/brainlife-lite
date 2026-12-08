@@ -184,7 +184,7 @@ Get to green by fixing code. Keep the checks as strong as you found them:
 
 ### Labels and review
 
-A reviewer reads every agent pull request before it merges. The reviewer labels it `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`.
+A reviewer reads every agent pull request before it merges. The reviewer labels it `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`. CI also adds `ready-for-human` to any pull request that changes verification config, so a person reviews it, and a person removes it.
 
 ### Reporting
 

@@ -24,3 +24,5 @@ Pull requests use two more labels on top of the triage roles.
 | `agent-changes-requested` | Review asked for changes. The agent that opened the PR fixes it. |
 
 Pushing a new commit invalidates the review, so remove `ready-to-merge` when you push.
+
+CI also adds `ready-for-human` to any pull request that changes verification config, so a person reviews it, and a person removes it.
