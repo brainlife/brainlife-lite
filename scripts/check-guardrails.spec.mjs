@@ -9,7 +9,7 @@ import { findViolations, parseAddedLines } from './check-guardrails.mjs';
 
 const SCRIPT = resolve(dirname(fileURLToPath(import.meta.url)), 'check-guardrails.mjs');
 
-const patternsFor = (text) => findViolations('src/a.ts', 1, text).map((violation) => violation.pattern);
+const patternsFor = (text) => findViolations({ file: 'src/a.ts', line: 1, text }).map((violation) => violation.pattern);
 
 describe('parseAddedLines', () => {
     it('tracks files, hunks and line numbers', () => {
@@ -35,6 +35,20 @@ describe('parseAddedLines', () => {
             { file: 'src/a.ts', line: 21, text: 'third' },
             { file: 'src/b.ts', line: 1, text: 'fourth' },
         ]);
+    });
+
+    it('keeps parsing after an added line that starts with "++ "', () => {
+        const diff = ['--- a/src/a.ts', '+++ b/src/a.ts', '@@ -0,0 +1,3 @@', '+first', '+++ note', '+third'].join('\n');
+        assert.deepEqual(parseAddedLines(diff), [
+            { file: 'src/a.ts', line: 1, text: 'first' },
+            { file: 'src/a.ts', line: 2, text: '++ note' },
+            { file: 'src/a.ts', line: 3, text: 'third' },
+        ]);
+    });
+
+    it('handles quoted paths', () => {
+        const diff = ['--- "a/src/my file.ts"', '+++ "b/src/my file.ts"', '@@ -0,0 +1 @@', '+x'].join('\n');
+        assert.deepEqual(parseAddedLines(diff), [{ file: 'src/my file.ts', line: 1, text: 'x' }]);
     });
 
     it('ignores deleted files', () => {
@@ -64,7 +78,7 @@ describe('findViolations', () => {
     });
 
     it('reports file, line and text', () => {
-        assert.deepEqual(findViolations('src/a.ts', 7, 'it.skip("x")'), [
+        assert.deepEqual(findViolations({ file: 'src/a.ts', line: 7, text: 'it.skip("x")' }), [
             { file: 'src/a.ts', line: 7, pattern: '.skip(', text: 'it.skip("x")' },
         ]);
     });
@@ -99,6 +113,54 @@ describe('findViolations', () => {
         });
     });
 
+    describe('skip and only variants', () => {
+        for (const text of [
+            "test.skip.each([1])('x', () => {});",
+            "it.skipIf(cond)('x', () => {});",
+            "it.runIf(cond)('x', () => {});",
+            "describe.only.each([1])('x', () => {});",
+            "it.skip ('x', () => {});",
+            "it .only('x', () => {});",
+            "it.todo('x');",
+            "xit('x', () => {});",
+            "xdescribe('x', () => {});",
+            "xtest('x', () => {});",
+            "fit('x', () => {});",
+            "fdescribe('x', () => {});",
+            "suite.skip('x', () => {});",
+            "bench.only('x', () => {});",
+            'page.skip(1);',
+        ]) {
+            it(`flags ${text}`, () => {
+                assert.equal(patternsFor(text).length, 1);
+            });
+        }
+        for (const text of ['const skipped = 1; skipped(2);', 'maxit(3);', 'prefit(4);', 'const fitness = 1;']) {
+            it(`ignores ${text}`, () => {
+                assert.deepEqual(patternsFor(text), []);
+            });
+        }
+    });
+
+    describe('directive case and descriptions', () => {
+        it('flags directives case-insensitively', () => {
+            assert.deepEqual(patternsFor('// @TS-NOCHECK'), ['@ts-nocheck']);
+            assert.deepEqual(patternsFor('// @Ts-Ignore'), ['@ts-ignore']);
+            assert.deepEqual(patternsFor('// @TS-EXPECT-ERROR'), ['@ts-expect-error without description']);
+        });
+        for (const text of [
+            '{/* @ts-expect-error */}',
+            '/* @ts-expect-error */ foo();',
+            '// @ts-expect-error -',
+            '// @ts-expect-error --:',
+            '// @ts-expect-error - : -',
+        ]) {
+            it(`flags bare form: ${text}`, () => {
+                assert.deepEqual(patternsFor(text), ['@ts-expect-error without description']);
+            });
+        }
+    });
+
     it('yields nothing for a clean line', () => {
         assert.deepEqual(patternsFor('const skip = items.filter(Boolean);'), []);
     });
@@ -107,7 +169,13 @@ describe('findViolations', () => {
 describe('check-guardrails CLI', () => {
     let repo;
 
-    const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' });
+    const isolatedEnv = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
+    const git = (...args) =>
+        execFileSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], {
+            cwd: repo,
+            encoding: 'utf8',
+            env: isolatedEnv,
+        });
     const write = (file, content) => {
         mkdirSync(dirname(join(repo, file)), { recursive: true });
         writeFileSync(join(repo, file), content);
@@ -117,7 +185,7 @@ describe('check-guardrails CLI', () => {
         git('commit', '-q', '-m', message);
     };
     const run = (env = {}) => {
-        const childEnv = { ...process.env, ...env };
+        const childEnv = { ...isolatedEnv, ...env };
         if (!('GUARDRAIL_BASE' in env)) delete childEnv.GUARDRAIL_BASE;
         const result = spawnSync('node', [SCRIPT], { cwd: repo, encoding: 'utf8', env: childEnv });
         return { status: result.status, output: result.stdout + result.stderr };
@@ -152,6 +220,29 @@ describe('check-guardrails CLI', () => {
         const { status, output } = run();
         assert.equal(status, 1);
         assert.match(output, /src\/a\.spec\.ts:2 {2}\.skip\(/);
+    });
+
+    it('fails a violation in a path containing a space', () => {
+        write('src/my file.spec.ts', "it.skip('x', () => {});\n");
+        commitAll('spaced');
+        const { status, output } = run();
+        assert.equal(status, 1);
+        assert.match(output, /src\/my file\.spec\.ts:1 {2}\.skip\(/);
+    });
+
+    it('fails a violation in a non-ASCII path', () => {
+        write('src/café.spec.ts', "it.skip('x', () => {});\n");
+        commitAll('unicode');
+        const { status, output } = run();
+        assert.equal(status, 1);
+        assert.match(output, /src\/café\.spec\.ts:1 {2}\.skip\(/);
+    });
+
+    it('can be imported without a script path', () => {
+        const result = spawnSync('node', ['--input-type=module', '-e', `await import(${JSON.stringify(SCRIPT)})`], {
+            encoding: 'utf8',
+        });
+        assert.equal(result.status, 0, result.stderr);
     });
 
     it('fails an uncommitted change', () => {

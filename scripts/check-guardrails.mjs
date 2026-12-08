@@ -4,49 +4,70 @@ import { pathToFileURL } from 'node:url';
 
 const SCANNED_FILE = /^(src|tests)\/.+\.(ts|tsx|js|jsx|mjs|cjs)$/;
 
+const TEST_FUNCTION = '(?:it|test|describe|suite|bench)';
+
 const RULES = [
-    { name: '.skip(', test: (line) => line.includes('.skip(') },
-    { name: '.only(', test: (line) => line.includes('.only(') },
-    { name: '@ts-ignore', test: (line) => line.includes('@ts-ignore') },
-    { name: '@ts-nocheck', test: (line) => line.includes('@ts-nocheck') },
+    { name: '.skip(', test: (line) => /\.\s*skip(?:If)?\s*[.(]/.test(line) },
+    { name: '.only(', test: (line) => /\.\s*only\s*[.(]/.test(line) },
+    {
+        name: 'skipped or focused test',
+        test: (line) =>
+            new RegExp(`\\b${TEST_FUNCTION}\\s*\\.\\s*(?:runIf|todo)\\b`).test(line) ||
+            /(?<![\w$.])(?:xit|xdescribe|xtest|fit|fdescribe)\s*\(/.test(line),
+    },
+    { name: '@ts-ignore', test: (line) => /@ts-ignore/i.test(line) },
+    { name: '@ts-nocheck', test: (line) => /@ts-nocheck/i.test(line) },
     { name: '@ts-expect-error without description', test: hasBareTsExpectError },
 ];
 
 function hasBareTsExpectError(line) {
-    const index = line.indexOf('@ts-expect-error');
-    if (index === -1) return false;
+    const match = /@ts-expect-error/i.exec(line);
+    if (!match) return false;
     const description = line
-        .slice(index + '@ts-expect-error'.length)
-        .replace(/\*\/\s*$/, '')
-        .replace(/^\s*(--|:)?/, '');
+        .slice(match.index + match[0].length)
+        .split('*/')[0]
+        .replace(/^[\s:-]+/, '');
     return description.trim() === '';
 }
 
-export function findViolations(file, lineNumber, text) {
+export function findViolations({ file, line, text }) {
     return RULES.filter((rule) => rule.test(text)).map((rule) => ({
         file,
-        line: lineNumber,
+        line,
         pattern: rule.name,
         text,
     }));
 }
 
+function parseHeaderPath(header, prefix) {
+    const rawPath = header.replace(/\t.*$/, '');
+    if (rawPath === '/dev/null') return null;
+    const unquotedPath = rawPath.startsWith('"') ? rawPath.slice(1, -1).replace(/\\(["\\])/g, '$1') : rawPath;
+    return unquotedPath.startsWith(prefix) ? unquotedPath.slice(prefix.length) : null;
+}
+
 export function parseAddedLines(diff) {
-    const added = [];
+    const addedLines = [];
     let file = null;
-    let line = 0;
-    for (const row of diff.split('\n')) {
-        if (row.startsWith('+++ ')) {
-            file = row.startsWith('+++ b/') ? row.slice(6) : null;
-        } else if (row.startsWith('@@')) {
-            line = Number(/\+(\d+)/.exec(row)[1]);
-        } else if (row.startsWith('+') && file) {
-            added.push({ file, line: line++, text: row.slice(1) });
-        } else if (row.startsWith(' ')) {
-            line++;
+    let newLineNumber = 0;
+    let afterOldFileHeader = false;
+    for (const diffRow of diff.split('\n')) {
+        if (afterOldFileHeader && diffRow.startsWith('+++ ')) {
+            file = parseHeaderPath(diffRow.slice(4), 'b/');
+            afterOldFileHeader = false;
+            continue;
+        }
+        afterOldFileHeader = diffRow.startsWith('--- ');
+        if (afterOldFileHeader) continue;
+        if (diffRow.startsWith('@@')) {
+            newLineNumber = Number(/\+(\d+)/.exec(diffRow)[1]);
+        } else if (diffRow.startsWith('+') && file) {
+            addedLines.push({ file, line: newLineNumber++, text: diffRow.slice(1) });
+        } else if (diffRow.startsWith(' ')) {
+            newLineNumber++;
         }
     }
-    return added;
+    return addedLines;
 }
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -61,7 +82,7 @@ function resolveBase() {
 }
 
 function collectAddedLines(base) {
-    const tracked = parseAddedLines(git('diff', '--unified=0', '--no-color', base));
+    const tracked = parseAddedLines(git('-c', 'core.quotePath=false', 'diff', '--unified=0', '--no-color', base));
     const untracked = git('ls-files', '--others', '--exclude-standard')
         .split('\n')
         .filter((file) => SCANNED_FILE.test(file))
@@ -86,7 +107,7 @@ function main() {
         console.error(`guardrails: could not diff against ${base}: ${error.message}`);
         process.exit(2);
     }
-    const violations = addedLines.flatMap(({ file, line, text }) => findViolations(file, line, text));
+    const violations = addedLines.flatMap(({ file, line, text }) => findViolations({ file, line, text }));
     if (violations.length === 0) {
         console.log(`guardrails: ok (${addedLines.length} added lines checked)`);
         return;
@@ -99,4 +120,4 @@ function main() {
     process.exit(1);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
