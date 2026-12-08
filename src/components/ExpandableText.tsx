@@ -49,7 +49,7 @@ function ExpandableText({
         observer.observe(element);
 
         let cancelled = false;
-        document.fonts?.ready.then(() => {
+        void document.fonts?.ready.then(() => {
             if (!cancelled) measure();
         });
 
