@@ -1,6 +1,5 @@
 import { IProvDatasetNode } from '@/hooks/useGetDatasetProvenance';
-import { Box } from '@chakra-ui/react';
-import { Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { Handle, NodeProps, Position } from 'reactflow';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import { NODE_SIZE } from './DatasetProvenanceGraph.utils';

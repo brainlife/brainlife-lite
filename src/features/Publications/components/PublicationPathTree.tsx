@@ -1,6 +1,13 @@
 import axiosInstance from '@/axios.config';
-import { Spinner } from '@chakra-ui/react';
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
+import {
+    Button,
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
+} from '@mui/material';
 import { ChevronDown, ChevronRight, Copy, Download, File, Folder, Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -739,7 +746,7 @@ function PublicationPathTree({
                     aria-label={`Download ${item.isFolder ? 'folder: ' : ''}${item.name}`}
                 >
                     {collectionKey === item.key || downloadingKeys.has(item.key) ? (
-                        <Spinner size="xs" />
+                        <CircularProgress size={12} color="inherit" />
                     ) : (
                         <Download size={14} />
                     )}
@@ -929,7 +936,7 @@ function PublicationPathTree({
                     </div>
                     {loadingSubjects ? (
                         <div className="pub2-path-browser-loading">
-                            <Spinner size="sm" />
+                            <CircularProgress size={16} color="inherit" />
                             <span>Discovering subjects...</span>
                         </div>
                     ) : visibleSubjects.length === 0 ? (
@@ -994,7 +1001,7 @@ function PublicationPathTree({
                                                 }
                                             >
                                                 {collectionKey === `subject:${subject}` ? (
-                                                    <Spinner size="xs" />
+                                                    <CircularProgress size={12} color="inherit" />
                                                 ) : (
                                                     <Download size={14} />
                                                 )}
@@ -1020,7 +1027,7 @@ function PublicationPathTree({
                                     {expanded &&
                                         (loadingSubjectFiles[subject] ? (
                                             <div className="pub2-path-browser-loading pub2-path-browser-subject-child">
-                                                <Spinner size="sm" />
+                                                <CircularProgress size={16} color="inherit" />
                                                 <span>Loading files...</span>
                                             </div>
                                         ) : files.length === 0 ? (
@@ -1126,7 +1133,11 @@ function PublicationPathTree({
                                 void downloadEntries(rootEntries, `subject-${subjectLabel}`, 'selected-subject')
                             }
                         >
-                            {collectionKey === 'selected-subject' ? <Spinner size="xs" /> : <Download size={14} />}
+                            {collectionKey === 'selected-subject' ? (
+                                <CircularProgress size={12} color="inherit" />
+                            ) : (
+                                <Download size={14} />
+                            )}
                             Download subject {subjectLabel}
                         </button>
                     )}
@@ -1154,7 +1165,7 @@ function PublicationPathTree({
                 </div>
                 {isLoading ? (
                     <div className="pub2-path-browser-loading">
-                        <Spinner size="sm" />
+                        <CircularProgress size={16} color="inherit" />
                         <span>Loading objects...</span>
                     </div>
                 ) : error ? (
