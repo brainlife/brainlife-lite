@@ -26,7 +26,7 @@ function AddRuleModalConfigureSettings({
                 ...update[foundIndex],
                 value,
             };
-            setFieldValue('appConfigs', update);
+            void setFieldValue('appConfigs', update);
         },
         [setFieldValue, values.appConfigs]
     );
