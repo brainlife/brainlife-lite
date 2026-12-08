@@ -1,10 +1,12 @@
 import { dashboardQueries, type IDashboardSummary } from '@/hooks/dashboardQueries';
+import { projectQueries } from '@/hooks/projectQueries';
 import { Alert, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import CardCoverage from './components/CardCoverage';
 import DashboardControlBar from './components/DashboardControlBar';
 import LazyMount from './components/LazyMount';
+import ProjectOverviewBand from './components/ProjectOverviewBand';
 import useDashboardControls, { type DashboardControls } from './hooks/useDashboardControls';
 import useProjectTables from './hooks/useProjectTables';
 
@@ -32,6 +34,7 @@ export const cardSlots: CardSlot[] = [
 
 export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const summaryQuery = useQuery(dashboardQueries.summary(projectId));
+    const { data: project } = useQuery(projectQueries.detail(projectId));
     const controls = useDashboardControls(projectId);
     const tables = useProjectTables(projectId, controls.participantsAvailable);
     const phenotypesAvailable = !!tables.data?.some((table) => table.kind === 'phenotype');
@@ -42,6 +45,9 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
 
     return (
         <Stack spacing={1} sx={{ mb: 1 }}>
+            {project && (
+                <ProjectOverviewBand project={project} summary={summary} summaryLoading={summaryQuery.isPending} />
+            )}
             {summaryQuery.isError && <Alert severity="info">Dashboard unavailable</Alert>}
             {summary && <DashboardControlBar controls={controls} />}
             {summary &&

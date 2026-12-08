@@ -77,6 +77,12 @@ describe('ProjectDashboard', () => {
         renderPage();
         expect(await screen.findByText('Coverage')).toBeInTheDocument();
         expect(screen.getAllByTestId('plot')).toHaveLength(2);
+        expect(screen.getByText('Derivatives')).toBeInTheDocument();
+        expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
+        expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
+        // signed out: the project totals only, not the runs / attention / latest runs cards
+        expect(screen.getByText('Data in this project')).toBeInTheDocument();
+        expect(screen.queryByText('Runs per month')).not.toBeInTheDocument();
     });
 
     it('shows an info alert when the summary fails', async () => {
