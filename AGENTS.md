@@ -57,10 +57,13 @@ Feature top-level files (pages, pure helpers used by that feature) sit directly 
 
 Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `utils/` under those directories. Some older areas are deeper than this. Do not copy that as a pattern for new files.
 
+`npm run lint` checks these shapes. Older files that break them are exempted in `.eslintrc.cjs`.
+
 Other homes that already exist:
 
 -   `src/hooks/` for shared data hooks and network requests
 -   `src/contexts/` for app-wide context (auth)
+-   `src/guards/` for route guards that gate a page on auth, admin, or project state
 -   `src/models/` for shared API types (`*.model.ts`)
 -   `src/utils/helper.ts` for pure helpers used across features
 
@@ -157,7 +160,56 @@ npx eslint --fix src/path/to/File.tsx
 
 `npm run lint` checks the whole project and fails on any warning. Use it when you need a full pass. Fix problems in the files you touched; leave pre-existing issues in other files alone.
 
-`npm run verify` is the gate every change must pass before it is reported done. It runs `tsc --noEmit`, `npm run lint`, `vitest run` and `vite build`. `npm run verify:e2e` runs the Playwright tests separately.
+`npm run verify` is the gate every change must pass before it is reported done. Its steps are the `verify` script in `package.json`. `npm run verify:e2e` runs the Playwright tests separately.
+
+## Agent workflow
+
+These rules apply to any AI agent changing this repository, whether it works alone or as a worker for an orchestrator.
+
+### Scope and branches
+
+Take one issue at a time. Work in a fresh git worktree branched from `main`, at `../worktrees/<issue-number>-<short-name>` next to the main checkout, and keep every file you write inside it.
+
+For an issue labelled `ready-for-agent`, you may push your branch and open a pull request against `main`. People merge. Push new commits on top of the branch and leave its history as it is. After a squash merge of a branch yours stacks on, merge `main` into your branch.
+
+When the work needs more than the issue describes, stop and say so on the issue instead of widening the change.
+
+### The gate
+
+The work is done when `npm run verify` exits 0 in your worktree. Run it before you report done and before every push. When it or CI fails, read the failure, fix the cause, and push again.
+
+Get to green by fixing code. Keep the checks as strong as you found them:
+
+-   Leave verification config unchanged unless the issue asks for the change: `.eslintrc.cjs`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
+-   Leave `scripts/build.sh` alone. It builds production on the server.
+-   Keep every existing assertion. When a test fails, fix the code or explain on the PR why the expectation changed.
+-   When a lint rule must be disabled, use a single-line disable with a reason: `// eslint-disable-next-line some-rule -- reason`. Use `@ts-expect-error -- reason` in place of `@ts-ignore`, and run every test instead of using `.skip` or `.only`. `npm run verify` fails on these patterns.
+
+### Labels and review
+
+A reviewer reads every agent pull request before it merges. The reviewer labels it `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`.
+
+### Reverting a merged PR and the production build
+
+There are no preview deploys. A merged PR reaches production only through the manual build below.
+
+To revert a merged PR, never force-push or rewrite `main`:
+
+1. Create a fresh worktree from `main`, named as in [Scope and branches](#scope-and-branches).
+2. Revert the merge commit on that branch. For a squash merge, run `git revert <merge sha>`. For a true merge commit, run `git revert -m 1 <merge sha>`.
+3. Run `npm run verify` until it exits 0, push the branch, and open a new PR against `main`.
+
+The production build is `scripts/build.sh`. It runs on the production server, so agents never run it or edit it. After the revert PR merges, a person re-runs `scripts/build.sh` on the server.
+
+### Reporting
+
+End every piece of work with a report that someone can check without rerunning everything blind:
+
+-   the branch, the commit SHAs and a diff stat
+-   the exit status of `npm run verify`, and the failing step when it did not pass
+-   the tests you added or changed, by name
+-   what you verified, and what you did not
+-   any assumption you made, and anything in the issue you could not do
 
 ## Adding to this guide
 
