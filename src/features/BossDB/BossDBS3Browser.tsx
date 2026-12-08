@@ -420,7 +420,7 @@ export default function BossDBS3Browser() {
                             {result.IsTruncated && (
                                 <TableRow>
                                     <TableCell colSpan={5} sx={{ textAlign: 'center', py: 2 }}>
-                                        <Button variant="outlined" onClick={() => load(continuationToken, true)}>
+                                        <Button variant="outlined" onClick={() => void load(continuationToken, true)}>
                                             Load more…
                                         </Button>
                                     </TableCell>

@@ -13,7 +13,7 @@ dotenv.config({
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-    testDir: './tests',
+    testDir: './e2e',
     /* Run tests in files in parallel */
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -28,7 +28,7 @@ export default defineConfig({
     use: {
         /* Base URL to use in actions like `await page.goto('/')`. */
         baseURL: `http://localhost:5173`,
-        storageState: './tests/setup/storageState.json',
+        storageState: './e2e/setup/storageState.json',
         /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
         trace: 'on-first-retry',
     },
@@ -38,7 +38,7 @@ export default defineConfig({
         {
             name: 'chromium',
             testIgnore: '**/dashboard/**',
-            use: { ...devices['Desktop Chrome'], storageState: './tests/setup/storageState.json' },
+            use: { ...devices['Desktop Chrome'], storageState: './e2e/setup/storageState.json' },
         },
         {
             // the project dashboard against fixtures, signed in by the spec itself; how to run: e2e/dashboard/dashboard.spec.mjs

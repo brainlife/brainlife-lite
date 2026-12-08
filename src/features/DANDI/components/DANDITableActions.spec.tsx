@@ -36,7 +36,12 @@ vi.mock('@/components/CopyToProjectForm', () => ({
                       onSubmit: () => onCopyToExistingProject({ _id: 'project' } as IProject),
                   })
                 : actions}
-            <button type="button" onClick={() => onCopyToExistingProject({ _id: 'project' } as IProject)}>
+            <button
+                type="button"
+                onClick={() => {
+                    void onCopyToExistingProject({ _id: 'project' } as IProject);
+                }}
+            >
                 Confirm project
             </button>
         </div>
