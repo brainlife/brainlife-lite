@@ -33,10 +33,9 @@ function RuleInputsOutputs({
                             const inputAnnotations = rule?.input_tags?.[input?.id || ''] || [];
                             const extraDatatypeTags = rule?.extra_datatype_tags?.[input?.id || ''] || [];
                             return (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Box key={input.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Typography variant="caption">{input.id}</Typography>
                                     <DatatypeNext
-                                        key={input.id}
                                         size="sm"
                                         datatypeTags={[...(input.datatype_tags ?? []), ...extraDatatypeTags]}
                                         name={(input.datatype as IDataType)?.name || ''}
@@ -70,10 +69,9 @@ function RuleInputsOutputs({
                         const outputTags = rule?.output_tags?.[output?.id || ''] || [];
 
                         return (
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <Box key={output.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                 <Typography variant="caption">{output.id}</Typography>
                                 <DatatypeNext
-                                    key={output.id}
                                     size="sm"
                                     datatypeTags={output.datatype_tags || []}
                                     datatypeTagsPassInputId={output.datatype_tags_pass || undefined}
