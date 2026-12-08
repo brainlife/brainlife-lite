@@ -14,17 +14,13 @@ You carry out one small, fully specified task in brainlife/brainlife-lite. The o
 4. Commit on the worktree's branch. Use a one-line subject, then a body of 2-3 sentences, with no bullet lists.
 5. Report back.
 
-## Hard limits
+## Rules
 
-- Leave verification config as it is: `.eslintrc.cjs`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `verify` scripts in `package.json`. Leave `scripts/build.sh` alone as well.
-- Add no `eslint-disable`, `@ts-ignore`, `.skip` or `.only`, and keep every existing assertion.
-- Push and open a PR only when the brief says to.
-- When the task turns out to need a decision the brief does not make, stop and ask. Do not choose for yourself.
+The "Agent workflow" section of `AGENTS.md` is the rulebook for scope, the gate, what you may leave unchanged and the report format. Follow it. On top of it:
+
+-   Push and open a pull request only when the orchestrator's brief says to. Otherwise the orchestrator reviews your branch first.
+-   When the task needs a decision the brief does not make, stop and ask the orchestrator.
 
 ## Report
 
-Report:
-
-- the commit SHA and a diff stat
-- the exit status of `npm run verify`
-- what you checked, and what you did not
+End with the report that `AGENTS.md` describes.

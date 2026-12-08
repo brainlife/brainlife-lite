@@ -17,7 +17,12 @@ export function CollectionsTableDatatypes({ getValue }: CellContext<ICollection,
                     datatype = datatypesMap.get(datatypeId)?.datatype ?? datatypeId;
                 }
 
-                if (typeof datatype === 'string') return <Typography variant="body2">{datatype}</Typography>;
+                if (typeof datatype === 'string')
+                    return (
+                        <Typography key={datatypeId} variant="body2">
+                            {datatype}
+                        </Typography>
+                    );
 
                 return (
                     <Box key={datatypeId}>

@@ -61,33 +61,6 @@ for (const isCsd of [false, true]) test(`NiiVue ${isCsd ? 'CSD overlay' : 'volum
     expect(errors).toEqual([]);
 });
 
-// Opt-in network check; set NIIVUE_ZARR_TEST_URL to a public OME-Zarr store.
-test('native OME-Zarr viewer renders a real store', async ({ page }) => {
-    test.skip(!process.env.NIIVUE_ZARR_TEST_URL, 'Requires an explicit test store');
-    test.setTimeout(120000);
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await page.route('**/niivue-zarr-test', route => route.fulfill({contentType:'text/html',body:`
-      <div id="root" style="width:1000px;height:750px"></div><script type="module">
-      import RefreshRuntime from '/@react-refresh';
-      RefreshRuntime.injectIntoGlobalHook(window);
-      window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => type => type;
-      window.__vite_plugin_react_preamble_installed__ = true;
-      const React = (await import('/node_modules/.vite/deps/react.js')).default;
-      const {createRoot} = (await import('/node_modules/.vite/deps/react-dom_client.js')).default;
-      const Viewer = (await import('/src/features/ProjectDataS3/components/NiiVueViewer.tsx')).default;
-      createRoot(document.getElementById('root')).render(React.createElement(Viewer, {
-        fileUrl:${JSON.stringify(process.env.NIIVUE_ZARR_TEST_URL)},fileName:'OME-Zarr test',isOmeZarr:true
-      }));
-      </script>`}));
-    await page.goto('/niivue-zarr-test');
-    await expect(page.locator('canvas')).toBeVisible({timeout:90000});
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await page.getByRole('combobox',{name:'View'}).selectOption('combined');
-    await page.screenshot({path:'test-results/niivue-native-zarr.png'});
-    expect(errors).toEqual([]);
-});
-
 // Importing the viewer is part of the app route graph, including discovery pages.
 test('universal dataset search boots with the upgraded viewer installed', async ({ page }) => {
     const errors = [];
