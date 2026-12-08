@@ -1,7 +1,7 @@
 import useUpdateResource from '@/hooks/useUpdateResource';
 import { IResource } from '@/models/Resource.model';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
@@ -23,15 +23,19 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: updateResource, isPending: isSubmitting } = useUpdateResource();
-    const [draft, setDraft] = useState<IResource | null>(null);
+    const [draft, setDraft] = useState<IResource | null>(resource ?? null);
     const [isDirty, setIsDirty] = useState(false);
 
-    useEffect(() => {
+    // Reset the draft only when the entity id or version changes, not on refetch (which keeps local edits).
+    const draftKey = resource ? `${resource._id}:${resource.__v}` : null;
+    const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
+    if (draftKey !== syncedDraftKey) {
+        setSyncedDraftKey(draftKey);
         if (resource) {
             setDraft(resource);
             setIsDirty(false);
         }
-    }, [resource?._id, resource?.__v]); // prevent draft from being updated on refetch, only on update
+    }
 
     const updateField = useCallback(<K extends keyof IResource>(field: K, value: IResource[K]) => {
         setIsDirty(true);

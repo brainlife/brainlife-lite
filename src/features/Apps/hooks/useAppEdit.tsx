@@ -15,7 +15,7 @@ import useUpdateAppById from '@/hooks/useUpdateAppById';
 import { IApp, IDataType } from '@/models/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export type AppEditApi = {
@@ -57,23 +57,24 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
     const { enqueueSnackbar } = useSnackbar();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
-    const [draft, setDraft] = useState<IAppEditDraft | null>(() => (isNew ? createNewAppEditDraft() : null));
+    const [draft, setDraft] = useState<IAppEditDraft | null>(() => {
+        if (isNew) return createNewAppEditDraft();
+        return app ? convertAppToEditDraft(app) : null;
+    });
     const [isDirty, setIsDirty] = useState(false);
 
-    useEffect(() => {
+    // Reset the draft only when the app id or isNew changes, not on refetch (which keeps local edits).
+    const draftKey = `${isNew}:${app?._id ?? ''}`;
+    const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
+    if (draftKey !== syncedDraftKey) {
+        setSyncedDraftKey(draftKey);
         if (isNew) {
             setDraft(createNewAppEditDraft());
-            setIsDirty(false);
-            return;
+        } else {
+            setDraft(app ? convertAppToEditDraft(app) : null);
         }
-        if (!app) {
-            setDraft(null);
-            setIsDirty(false);
-            return;
-        }
-        setDraft(convertAppToEditDraft(app));
         setIsDirty(false);
-    }, [app?._id, isNew]);
+    }
 
     const updateDraft = useCallback((updater: (current: IAppEditDraft) => IAppEditDraft) => {
         setIsDirty(true);

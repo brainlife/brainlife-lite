@@ -1,7 +1,7 @@
 import useUpdateProjectById from '@/hooks/useUpdateProjectById';
 import { IProject } from '@/models/Project.model';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export type ProjectUserRole = keyof Pick<IProject, 'admins' | 'members' | 'guests'>;
@@ -26,15 +26,19 @@ function useProjectEdit(project: IProject | undefined): ProjectEditFormApi | nul
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: updateProject, isPending: isSubmitting } = useUpdateProjectById();
-    const [draft, setDraft] = useState<IProject | null>(null);
+    const [draft, setDraft] = useState<IProject | null>(project ?? null);
     const [isDirty, setIsDirty] = useState(false);
 
-    useEffect(() => {
+    // Reset the draft only when the entity id or version changes, not on refetch (which keeps local edits).
+    const draftKey = project ? `${project._id}:${project.__v}` : null;
+    const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
+    if (draftKey !== syncedDraftKey) {
+        setSyncedDraftKey(draftKey);
         if (project) {
             setDraft(project);
             setIsDirty(false);
         }
-    }, [project?._id, project?.__v]); // prevent draft from being updated on refetch, only on update
+    }
 
     const updateField = useCallback(<K extends keyof IProject>(field: K, value: IProject[K]) => {
         setIsDirty(true);
