@@ -74,13 +74,6 @@ describe('collectRequiredIoDatatypes', () => {
 
         const datatypes = collectRequiredIoDatatypes(apps);
 
-        expect(datatypes.map((datatype) => datatype._id)).toEqual([
-            'dt-0',
-            'dt-1',
-            'dt-2',
-            'dt-3',
-            'dt-4',
-            'dt-5',
-        ]);
+        expect(datatypes.map((datatype) => datatype._id)).toEqual(['dt-0', 'dt-1', 'dt-2', 'dt-3', 'dt-4', 'dt-5']);
     });
 });

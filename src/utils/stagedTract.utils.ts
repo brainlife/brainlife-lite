@@ -25,7 +25,10 @@ export async function stagedTractSource(options: {
             if (entry.directory) await visit(child, label, depth + 1);
             else if (/\.tck$/i.test(name)) {
                 const encoded = child.split('/').map(encodeURIComponent).join('/');
-                const url = new URL(`${options.apiUrl.replace(/\/?$/, '/')}task/download/${encodeURIComponent(options.taskId)}/${encoded}`, window.location.origin);
+                const url = new URL(
+                    `${options.apiUrl.replace(/\/?$/, '/')}task/download/${encodeURIComponent(options.taskId)}/${encoded}`,
+                    window.location.origin
+                );
                 if (options.token) url.searchParams.set('at', options.token);
                 meshSources.push({ name: label, url: url.toString(), size: entry.attrs?.size });
             }

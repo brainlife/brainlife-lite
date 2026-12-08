@@ -114,7 +114,8 @@ export default function PublicationVisualizationViewer({
             filterMeshFiles(listQuery.data || []).map((file, index) => {
                 const name = getListedFileName(file);
                 // Tract direction colors come from NiiVue; only surfaces use the palette.
-                const isTract = visualization?.viewer === 'tractview' ||
+                const isTract =
+                    visualization?.viewer === 'tractview' ||
                     visualization?.datatype === 'neuro/tcks' ||
                     visualization?.datatype === 'neuro/track/tck' ||
                     /\.(tck|trk|trx)$/i.test(name);

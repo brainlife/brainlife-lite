@@ -76,7 +76,11 @@ function ProjectOverviewAccordionItemCitationsList({
                                             {item.name}
                                         </Typography>
                                     ) : (
-                                        <Typography variant="body2" color="primary.main" sx={{ wordBreak: 'break-word' }}>
+                                        <Typography
+                                            variant="body2"
+                                            color="primary.main"
+                                            sx={{ wordBreak: 'break-word' }}
+                                        >
                                             {item.name}
                                         </Typography>
                                     )}

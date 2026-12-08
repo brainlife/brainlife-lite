@@ -36,7 +36,10 @@ describe('current archive detail pages return to universal search', () => {
         client.setQueryData<unknown>(dandiQueries.detail('123').queryKey, archive);
         client.setQueryData<unknown>(emberQueries.detail('123').queryKey, archive);
         client.setQueryData<unknown>(bossDBQueries.list().queryKey, { '123': { id: '123', name: 'Mouse microscopy' } });
-        client.setQueryData<unknown>(['collections', '123'], { _id: '123', dataset_description: { Name: 'Mouse study' } });
+        client.setQueryData<unknown>(['collections', '123'], {
+            _id: '123',
+            dataset_description: { Name: 'Mouse study' },
+        });
         const detail = `/public-datasets/${source}/123`;
         rememberDatasetSearch(detail, searchUrl, 450);
         const { unmount } = render(
