@@ -1,14 +1,16 @@
-/* eslint-disable react-hooks/exhaustive-deps -- the memo depends on summaries of `queries` (length, flags), because listing the useQueries result itself changes identity every render and loops infinitely */
 import axiosInstance from '@/axios.config';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { IRuleLog } from '@/hooks/useGetRuleLog';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 
 function useGetActiveRuleLogsForProject(projectId: string | undefined) {
     const { data, isLoading, isError } = useQuery(ruleQueries.projects.id(projectId, true));
 
-    const queries = useQueries({
+    const {
+        data: logs,
+        isLoading: isLogsLoading,
+        isError: isLogsError,
+    } = useQueries({
         queries: (data ?? [])
             .filter((rule) => rule.active && !rule.removed)
             .map((rule) => {
@@ -19,23 +21,14 @@ function useGetActiveRuleLogsForProject(projectId: string | undefined) {
                     enabled: !!rule._id && !isLoading && !isError,
                 };
             }),
+        combine: (results) => ({
+            data: results.map((query) => query.data?.data),
+            isLoading: results.some((query) => query.isLoading),
+            isError: results.some((query) => query.isError),
+        }),
     });
 
-    return useMemo(() => {
-        return {
-            data: queries.map((query) => query.data?.data),
-            isLoading: queries.some((query) => query.isLoading),
-            isError: queries.some((query) => query.isError),
-            rules: data,
-        };
-        // putting queries in the dependencies array will cause a infinite loop
-    }, [
-        queries.length,
-        queries.every((q) => q.dataUpdatedAt),
-        queries.some((q) => q.isLoading),
-        queries.some((q) => q.isError),
-        data,
-    ]);
+    return { data: logs, isLoading: isLogsLoading, isError: isLogsError, rules: data };
 }
 
 export default useGetActiveRuleLogsForProject;

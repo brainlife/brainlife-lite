@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- the serializers drop draft-only fields (pid, files) by destructuring them out, and the ESLint config has no ignoreRestSiblings or underscore-prefix exemption */
 import {
     IDatatypesMap,
     IAppEditConfigParam,
@@ -292,11 +291,13 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
     }
 
     for (const param of configParams) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid is destructured out to leave the draft-only field off the serialized app; the config has no ignoreRestSiblings
         const { pid: _paramPid, ...paramData } = param;
         config[param.id] = { ...paramData };
     }
 
     const serializedInputs = inputs.map((input) => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files is destructured out to leave the draft-only field off the serialized app; the config has no ignoreRestSiblings
         const { pid: _inputPid, files: _inputFiles, ...rest } = input;
         return {
             ...rest,
@@ -310,6 +311,7 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
             parsedFiles = JSON.parse(output.files);
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files is destructured out to leave the draft-only field off the serialized app; the config has no ignoreRestSiblings
         const { pid: _outputPid, files: _outputFilesJson, ...outputRest } = output;
         return {
             ...outputRest,

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- these rule fields hold free-form JSON from the warehouse API whose shape is not modeled */
 import { IApp, IAppWithInputOutputDatatypes } from './App.model';
 import { ETaskStatus } from './Instance.model';
 
@@ -41,10 +40,11 @@ export interface IRule {
     config?: { [key: string]: string | number | boolean };
     create_date?: string;
     extra_datatype_tags?: {
-        [key: string]: any[];
+        [key: string]: string[];
     };
     handle_date?: string;
     input_multicount?: { [key: string]: number | null };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values are null or a project id; the rule edit form types the override as string | undefined, so a precise type would force a null-to-undefined conversion that changes the saved payload
     input_project_override?: { [key: string]: any };
     // false unintuitively means that the input is to be used, "ignore" means to skip
     input_selection?: { [key: string]: 'ignore' | false };

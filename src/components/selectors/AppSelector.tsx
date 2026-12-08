@@ -49,7 +49,7 @@ function AppSelector({
                 ))
             }
             renderOption={(props, app) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `key` is pulled out so it is not spread onto the <li>; React needs it passed directly
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the MUI-provided `key` is pulled out so it is not spread into the JSX; `appId` is used as the key instead
                 const { key, ...optionProps } = props;
                 const appId = getId(app);
                 return (

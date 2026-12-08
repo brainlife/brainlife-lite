@@ -1,5 +1,8 @@
 import { IApp } from '@/models/App.model';
-import { buildRuleConfigFromAppAndTaskConfig } from './ProjectProcessingPipeline.helpers';
+import {
+    buildRuleConfigFromAppAndTaskConfig,
+    removeUndefinedOrNullProperties,
+} from './ProjectProcessingPipeline.helpers';
 
 const app: IApp = {
     _id: 'app',
@@ -50,5 +53,26 @@ describe('buildRuleConfigFromAppAndTaskConfig', () => {
     it('returns an empty config when task or app configuration is absent', () => {
         expect(buildRuleConfigFromAppAndTaskConfig(app, undefined)).toEqual({});
         expect(buildRuleConfigFromAppAndTaskConfig({ ...app, config: undefined }, {})).toEqual({});
+    });
+});
+
+describe('removeUndefinedOrNullProperties', () => {
+    it('removes properties that are null or undefined', () => {
+        const input = { a: null, b: undefined, c: 'kept' };
+
+        expect(removeUndefinedOrNullProperties(input)).toEqual({ c: 'kept' });
+        expect(Object.keys(input)).toEqual(['c']);
+    });
+
+    it('keeps other falsy values', () => {
+        expect(removeUndefinedOrNullProperties({ empty: '', zero: 0, no: false })).toEqual({
+            empty: '',
+            zero: 0,
+            no: false,
+        });
+    });
+
+    it('returns undefined when given undefined', () => {
+        expect(removeUndefinedOrNullProperties(undefined)).toBeUndefined();
     });
 });

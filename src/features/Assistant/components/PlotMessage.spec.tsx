@@ -35,6 +35,10 @@ function renderPlot(content: object, currentSessionId?: string) {
 }
 
 describe('PlotMessage', () => {
+    beforeEach(() => {
+        plotted.props = undefined;
+    });
+
     it('draws a line through the points', () => {
         renderPlot({ type: 'LINE' });
         expect(plotted.props?.plotlyData).toEqual([
@@ -80,8 +84,6 @@ describe('PlotMessage', () => {
         ['null data', { type: 'LINE', data: null }],
         ['data that is not a list', { type: 'BAR', data: 'AChE' }],
     ])('renders nothing for %s', (_, content) => {
-        plotted.props = undefined;
-
         const { container } = renderPlot(content, 'session-1');
 
         expect(plotted.props).toBeUndefined();

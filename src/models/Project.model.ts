@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- these fields hold free-form JSON from the warehouse API whose shape is not modeled */
 import { ITask } from './Instance.model';
 import { IApp } from './App.model';
 import { IProjectPipeline } from './Pipeline.model';
@@ -54,10 +53,10 @@ export interface IImportedDLDataset {
     dataset_id?: string;
     path?: string;
     dataset_description?: {
-        Authors?: any[];
-        Acknowledgements?: any[];
-        Funding?: any[];
-        ReferencesAndLinks?: any[];
+        Authors?: string[];
+        Acknowledgements?: string[];
+        Funding?: string[];
+        ReferencesAndLinks?: string[];
         Name?: string;
         BIDSVersion?: string;
         License?: string;
@@ -79,6 +78,7 @@ export interface IProjectDataset {
     metadata: {
         name?: string;
         description?: string;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dataset metadata is free-form and consumers read arbitrary keys off it
         [key: string]: any;
     };
 }
@@ -86,7 +86,7 @@ export interface IProjectDataset {
 export interface IProject {
     _id: string;
     __v?: number;
-    xnat?: { enabled: boolean; scans: any[] };
+    xnat?: { enabled: boolean; scans: unknown[] };
     user_id: string;
     update_date?: string;
     removed?: boolean;
@@ -95,7 +95,7 @@ export interface IProject {
     noPublicResource?: boolean;
     listed?: boolean;
     limitResource?: boolean;
-    importedDLDatasets?: any[];
+    importedDLDatasets?: IImportedDLDataset[];
     datasets?: IProjectDataset[]; // External datasets like BossDB, DANDI
     agreements?: {
         agreement?: string | undefined;
@@ -116,6 +116,7 @@ export interface IProject {
     storage_config?: {
         prefix?: string;
         bucket?: string;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- storage_config holds provider-specific keys (provider, storage, project, path) that consumers read directly, and their shapes are not modeled
         [key: string]: any;
     };
     stats: {
@@ -135,7 +136,7 @@ export interface IProject {
         };
         publications?: number;
         groupanalysis?: {
-            sessions: any[];
+            sessions: unknown[];
         };
         comments?: number;
     };
