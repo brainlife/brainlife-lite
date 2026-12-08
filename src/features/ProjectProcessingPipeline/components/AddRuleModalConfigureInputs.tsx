@@ -10,13 +10,13 @@ import AddRuleModalConfigureInput from './AddRuleModalConfigureInput';
 function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRuleModalConfigureState>) {
     const updateSubjectFilter = useCallback(
         (newValue: string) => {
-            setFieldValue('globalInputSubjectFilter', newValue);
+            void setFieldValue('globalInputSubjectFilter', newValue);
         },
         [setFieldValue]
     );
     const updateSessionFilter = useCallback(
         (newValue: string) => {
-            setFieldValue('globalInputSessionFilter', newValue);
+            void setFieldValue('globalInputSessionFilter', newValue);
         },
         [setFieldValue]
     );
