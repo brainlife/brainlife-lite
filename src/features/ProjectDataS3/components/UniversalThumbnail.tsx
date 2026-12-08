@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { getFileExtension, IMAGE_EXTENSIONS, isZarrSlice } from '../helpers/s3.helpers';
+import { getFileExtension, IMAGE_EXTENSIONS, isZarrSlice } from '../s3.helpers';
 import LazyThumbnail from './LazyThumbnail';
 import ZarrThumbnail from './ZarrThumbnail';
 import { Box, Typography } from '@mui/material';

@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, memo } from 'react';
 import { Modal, Box, Typography, IconButton, Button, Grid, Paper, Skeleton, Alert } from '@mui/material';
 import { Close, ChevronLeft, ChevronRight, Download } from '@mui/icons-material';
 import * as UTIF from 'utif';
-import type { S3Item } from '../helpers/s3.helpers';
+import type { S3Item } from '../s3.helpers';
 import {
     getFileExtension,
     IMAGE_EXTENSIONS,
@@ -10,7 +10,7 @@ import {
     getDirectS3UrlForZarrSlice,
     isNeuroimagingItem,
     isZarrSlice,
-} from '../helpers/s3.helpers';
+} from '../s3.helpers';
 import { imageCache } from '@/utils/imageCache';
 import UniversalThumbnail from './UniversalThumbnail';
 import useInView from '@/hooks/useInView';
