@@ -4,6 +4,7 @@ import { Alert, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import CardCoverage from './components/CardCoverage';
+import CardTractProfiles from './components/CardTractProfiles';
 import DashboardControlBar from './components/DashboardControlBar';
 import LazyMount from './components/LazyMount';
 import ProjectOverviewBand from './components/ProjectOverviewBand';
@@ -18,6 +19,8 @@ interface CardSlot {
     render: (props: { projectId: string; summary: IDashboardSummary; controls: DashboardControls }) => ReactNode;
 }
 
+const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSummary) => !!s.combos[card]?.length;
+
 /**
  * Card order: the project-wide cards first (participants, phenotypes, reports, coverage), then one card per
  * derivative (tract profiles, ROI stats, connectivity). Every card has its own full-width row; the datatype cards
@@ -29,6 +32,11 @@ export const cardSlots: CardSlot[] = [
         id: 'coverage',
         show: (s) => s.datatypes.length > 0,
         render: ({ projectId, summary }) => <CardCoverage projectId={projectId} summary={summary} />,
+    },
+    {
+        id: 'tractmeasures',
+        show: hasCombos('tractmeasures'),
+        render: (props) => <CardTractProfiles {...props} />,
     },
 ];
 
