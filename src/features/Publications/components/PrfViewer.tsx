@@ -25,15 +25,15 @@ const LEGACY_PRF_VIEWER_DOCUMENT = `<!doctype html>
     <link href="style.css" rel="stylesheet">
 </head>
 <body>
-    <script src="node_modules/vue/dist/vue.min.js"><\/script>
-    <script src="node_modules/three/build/three.min.js"><\/script>
-    <script src="node_modules/three/examples/js/loaders/VTKLoader.js"><\/script>
-    <script src="node_modules/panning-orbit-controls/dist/panning-orbit-controls.js"><\/script>
-    <script src="node_modules/dat.gui/build/dat.gui.min.js"><\/script>
-    <script src="node_modules/nifti-reader-js/release/current/nifti-reader-min.js"><\/script>
-    <script src="node_modules/gifti-reader-js/release/current/gifti-reader-min.js"><\/script>
-    <script src="node_modules/matrix-inverse/matrix-inverse.js"><\/script>
-    <script src="main.js" defer><\/script>
+    <script src="node_modules/vue/dist/vue.min.js"></script>
+    <script src="node_modules/three/build/three.min.js"></script>
+    <script src="node_modules/three/examples/js/loaders/VTKLoader.js"></script>
+    <script src="node_modules/panning-orbit-controls/dist/panning-orbit-controls.js"></script>
+    <script src="node_modules/dat.gui/build/dat.gui.min.js"></script>
+    <script src="node_modules/nifti-reader-js/release/current/nifti-reader-min.js"></script>
+    <script src="node_modules/gifti-reader-js/release/current/gifti-reader-min.js"></script>
+    <script src="node_modules/matrix-inverse/matrix-inverse.js"></script>
+    <script src="main.js" defer></script>
     <div id="app"></div>
 </body>
 </html>`;
