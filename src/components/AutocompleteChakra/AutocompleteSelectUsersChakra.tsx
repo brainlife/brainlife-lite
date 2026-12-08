@@ -38,22 +38,21 @@ function AutocompleteSelectUsers({
         clearTimeout(debounce);
         // even though this promise does not resolve when the timeout is cleared, it should be garbage collected as there is no reference to it
         return new Promise((res, rej) => {
-            debounce = setTimeout(async () => {
-                try {
-                    const users = await queryUsers({
-                        find: JSON.stringify({ $or: [{ fullname: { $regex: userInput, $options: 'i' } }] }),
-                    });
-                    res(
-                        users.profiles.map((user) => ({
-                            label: user.fullname || '',
-                            value: user,
-                            isFixed: false,
-                            isDisabled: false,
-                        }))
-                    );
-                } catch (error) {
-                    rej(error);
-                }
+            debounce = setTimeout(() => {
+                queryUsers({
+                    find: JSON.stringify({ $or: [{ fullname: { $regex: userInput, $options: 'i' } }] }),
+                })
+                    .then((users) =>
+                        res(
+                            users.profiles.map((user) => ({
+                                label: user.fullname || '',
+                                value: user,
+                                isFixed: false,
+                                isDisabled: false,
+                            }))
+                        )
+                    )
+                    .catch(rej);
             }, 500);
         });
     };

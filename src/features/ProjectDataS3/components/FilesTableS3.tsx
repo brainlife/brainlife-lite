@@ -16,8 +16,8 @@ import {
 import { ArrowDown, DatabaseZap, Download, Eye, File, Folder } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { forwardRef, useCallback, useMemo, useState } from 'react';
-import type { S3Item } from '../helpers/s3.helpers';
-import { getFileExtension, getS3Url, VISUALIZABLE_EXTENSIONS, isNeuroimagingItem } from '../helpers/s3.helpers';
+import type { S3Item } from '../s3.helpers';
+import { getFileExtension, getS3Url, VISUALIZABLE_EXTENSIONS, isNeuroimagingItem } from '../s3.helpers';
 import S3PreviewModal from './S3PreviewModal';
 import { IProject } from '@/models/Project.model';
 import TextPreviewDialog from '@/components/TextPreviewDialog';

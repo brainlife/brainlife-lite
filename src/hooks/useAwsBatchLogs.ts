@@ -133,7 +133,7 @@ export function useAwsBatchLogs(
                 setError('');
                 setCanRetry(false);
                 setPhase(hasMore ? 'loading' : active ? 'live' : 'complete');
-                if (hasMore || active) timer = setTimeout(poll, hasMore ? 100 : 5000);
+                if (hasMore || active) timer = setTimeout(() => void poll(), hasMore ? 100 : 5000);
             } catch (err) {
                 if (cancelled) return;
                 const failure = apiError(err);
@@ -146,7 +146,7 @@ export function useAwsBatchLogs(
                 ) {
                     setPhase(active ? 'waiting' : 'complete');
                     setError(active ? '' : 'No CloudWatch log stream is available for this job.');
-                    if (active) timer = setTimeout(poll, 5000);
+                    if (active) timer = setTimeout(() => void poll(), 5000);
                 } else {
                     if (isTaskRunChangedError(err)) {
                         setRunChanged(true);
