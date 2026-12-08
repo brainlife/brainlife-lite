@@ -42,7 +42,7 @@ jobs:
               uses: actions/cache@v4
               with:
                   path: ~/.cache/ms-playwright
-                  key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+                  key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}-chromium
 
             - name: Install Playwright Chromium
               if: steps.playwright-cache.outputs.cache-hit != 'true'
@@ -56,7 +56,7 @@ jobs:
               run: npm run verify:e2e
 
             - name: Upload Playwright report
-              if: failure()
+              if: ${{ !cancelled() }}
               uses: actions/upload-artifact@v4
               with:
                   name: playwright-report
