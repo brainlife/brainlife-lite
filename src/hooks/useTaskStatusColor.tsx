@@ -19,7 +19,7 @@ export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | undefined)
         case ETaskStatus.STOP_REQUESTED:
             return '#ffe3b1';
         default:
-            return 'var(--mui-palette-primary-main)';
+            return undefined;
     }
 }
 
