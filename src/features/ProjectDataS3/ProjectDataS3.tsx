@@ -103,47 +103,52 @@ function ProjectDataS3() {
 
     const fetchFiles = useCallback(
         async (projectId: string, prefix: string, continuationToken: string | null) => {
-            const res = await getS3Files({
-                projectId: projectId,
-                prefix: prefix,
-                continuationToken: continuationToken,
-            });
-            const newItems: S3Item[] = [
-                ...res.folders.map((folder) => ({
-                    name: folder.Name,
-                    path: folder.Prefix,
-                    type: 'folder' as const,
-                    size: undefined,
-                    selected: false,
-                    modified: undefined,
-                })),
-                ...res.objects.map((obj) => ({
-                    name: obj.Name,
-                    path: obj.Key,
-                    type: 'file' as const,
-                    size: obj.Size,
-                    selected: false,
-                    modified: obj.LastModified,
-                })),
-            ];
-            setS3Items((prev) => {
-                if (continuationToken) {
-                    return [...prev, ...newItems];
-                } else {
-                    return newItems;
-                }
-            });
-            setContinuationToken(res.nextContinuationToken || null);
-            updateBreadcrumbs(prefix);
+            try {
+                const res = await getS3Files({
+                    projectId: projectId,
+                    prefix: prefix,
+                    continuationToken: continuationToken,
+                });
+                const newItems: S3Item[] = [
+                    ...res.folders.map((folder) => ({
+                        name: folder.Name,
+                        path: folder.Prefix,
+                        type: 'folder' as const,
+                        size: undefined,
+                        selected: false,
+                        modified: undefined,
+                    })),
+                    ...res.objects.map((obj) => ({
+                        name: obj.Name,
+                        path: obj.Key,
+                        type: 'file' as const,
+                        size: obj.Size,
+                        selected: false,
+                        modified: obj.LastModified,
+                    })),
+                ];
+                setS3Items((prev) => {
+                    if (continuationToken) {
+                        return [...prev, ...newItems];
+                    } else {
+                        return newItems;
+                    }
+                });
+                setContinuationToken(res.nextContinuationToken || null);
+                updateBreadcrumbs(prefix);
+            } catch (error) {
+                console.error('Error loading files:', error);
+                enqueueSnackbar('Error loading files', { variant: 'error' });
+            }
         },
-        [getS3Files, updateBreadcrumbs]
+        [enqueueSnackbar, getS3Files, updateBreadcrumbs]
     );
 
     // initial fetch
     useEffect(() => {
         if (!projectId) return;
         const path = searchParams.get('path');
-        fetchFiles(projectId, path ?? '', null);
+        void fetchFiles(projectId, path ?? '', null);
     }, [fetchFiles, projectId, searchParams, updateBreadcrumbs]);
 
     // apply filters
@@ -212,7 +217,7 @@ function ProjectDataS3() {
             searchParams.set('path', item.path);
             setSearchParams(searchParams);
         } else {
-            handleDownloadSingleFile(item);
+            void handleDownloadSingleFile(item);
         }
     };
 
@@ -321,9 +326,9 @@ function ProjectDataS3() {
 
     const handleClickDownload = (item: S3Item) => {
         if (item.type === 'file') {
-            handleDownloadSingleFile(item);
+            void handleDownloadSingleFile(item);
         } else {
-            downloadMultipleItems([item]);
+            void downloadMultipleItems([item]);
         }
     };
 
@@ -564,7 +569,7 @@ function ProjectDataS3() {
                     handleClick={handleClick}
                     onScrollToEnd={() => {
                         if (!projectId || !continuationToken) return;
-                        fetchFiles(projectId, searchParams.get('path') ?? '', continuationToken);
+                        void fetchFiles(projectId, searchParams.get('path') ?? '', continuationToken);
                     }}
                     tableContainerProps={{
                         sx: { maxHeight: `calc(100vh - ${offsetTopPage}px)`, overflow: 'auto' },

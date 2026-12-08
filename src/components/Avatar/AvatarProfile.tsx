@@ -149,11 +149,20 @@ function AvatarProfile({
     const handleClick = () => {
         if (!user.email) return;
         const contact = user.fullname ? `${user.fullname} <${user.email}>` : user.email;
-        navigator.clipboard.writeText(contact);
-        enqueueSnackbar({
-            variant: 'success',
-            message: 'E-mail copied',
-        });
+        navigator.clipboard
+            .writeText(contact)
+            .then(() => {
+                enqueueSnackbar({
+                    variant: 'success',
+                    message: 'E-mail copied',
+                });
+            })
+            .catch(() => {
+                enqueueSnackbar({
+                    variant: 'error',
+                    message: 'Could not copy e-mail',
+                });
+            });
     };
 
     const tooltipTitle = (

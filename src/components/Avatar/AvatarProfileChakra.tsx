@@ -31,13 +31,24 @@ function AvatarProfileChakra({
 
     const handleClick = () => {
         if (!email) return;
-        navigator.clipboard.writeText(email);
-        toast({
-            title: 'Copied',
-            isClosable: true,
-            position: 'top-right',
-            status: 'success',
-        });
+        navigator.clipboard
+            .writeText(email)
+            .then(() => {
+                toast({
+                    title: 'Copied',
+                    isClosable: true,
+                    position: 'top-right',
+                    status: 'success',
+                });
+            })
+            .catch(() => {
+                toast({
+                    title: 'Could not copy',
+                    isClosable: true,
+                    position: 'top-right',
+                    status: 'error',
+                });
+            });
     };
 
     const institution = profile?.public?.institution;
