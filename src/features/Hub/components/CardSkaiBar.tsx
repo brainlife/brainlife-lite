@@ -47,7 +47,7 @@ function CardSkaiBar({ panelOpen, onOpenPanel }: { panelOpen: boolean; onOpenPan
 
     const continueLatest = () => {
         if (!latest) return;
-        loadSession(latest.id);
+        void loadSession(latest.id);
         onOpenPanel();
     };
 

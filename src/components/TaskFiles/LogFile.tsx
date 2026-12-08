@@ -24,7 +24,7 @@ function LogFile({ taskId, fileName }: { taskId?: string; fileName?: string }) {
         e.stopPropagation();
         e.preventDefault();
 
-        refetch();
+        void refetch();
     };
 
     if (isLoading) {
