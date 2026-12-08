@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/axios.config';
+import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectDashboard, { cardSlots } from './ProjectDashboard';
 
 const authState = vi.hoisted(() => ({ value: { auth: { payload: {} as { sub?: number } } } }));
@@ -13,7 +14,13 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState.value }));
 vi.mock('@/components/PlotlyChart', () => ({
     default: ({ data }: { data: unknown[] }) => <div data-testid="plot" data-traces={data.length} />,
 }));
+vi.mock('@features/ProjectOverview/components/ProjectPageSidebar', () => ({ default: () => null }));
+vi.mock('@features/ProjectOverview/components/ProjectPageHeader', () => ({ default: () => null }));
 vi.mock('./components/DashboardControlBar', () => ({ default: () => <div>controls</div> }));
+vi.mock('@features/ProjectOverview/components/ProjectOverviewAccordionItemCitations', () => ({ default: () => null }));
+vi.mock('@features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles', () => ({
+    default: () => null,
+}));
 
 const get = vi.mocked(axiosInstance.get);
 const project = {
@@ -50,14 +57,17 @@ function mockApi(summaryResponse: 'ok' | 'null' | 'error') {
     });
 }
 
-function renderPage() {
+function renderPage(ui: 'dashboard' | 'overview') {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     client.setQueryData(['projects', 'details', 'p'], project);
     return render(
         <QueryClientProvider client={client}>
             <MemoryRouter initialEntries={['/projects/p']}>
                 <Routes>
-                    <Route path="/projects/:projectId" element={<ProjectDashboard projectId="p" />} />
+                    <Route
+                        path="/projects/:projectId"
+                        element={ui === 'overview' ? <ProjectOverview /> : <ProjectDashboard projectId="p" />}
+                    />
                 </Routes>
             </MemoryRouter>
         </QueryClientProvider>
@@ -70,11 +80,21 @@ describe('ProjectDashboard', () => {
         authState.value = { auth: { payload: {} } };
     });
 
+    it('shows no cards when the summary is null, with subjects from the project record', async () => {
+        mockApi('null');
+        renderPage('overview');
+        expect(await screen.findByText('0 datasets · 7 subjects')).toBeInTheDocument();
+        expect(await screen.findByText('dashboard not built yet')).toBeInTheDocument();
+        expect(screen.queryByText('Coverage')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('plot')).not.toBeInTheDocument();
+        expect(screen.getByText('About')).toBeInTheDocument();
+    });
+
     it('with only reports combos selects Reports and Coverage slots, and renders Coverage', async () => {
         const slots = cardSlots.filter((s) => s.show(summary as never, false, false)).map((s) => s.id);
         expect(slots).toEqual(['reports', 'coverage']);
         mockApi('ok');
-        renderPage();
+        renderPage('dashboard');
         expect(await screen.findByText('Coverage')).toBeInTheDocument();
         expect(screen.getAllByTestId('plot')).toHaveLength(2);
         expect(screen.getByText('Derivatives')).toBeInTheDocument();
@@ -93,12 +113,6 @@ describe('ProjectDashboard', () => {
         expect(shown(false, true)).not.toContain('phenotypes');
     });
 
-    it('shows an info alert when the summary fails', async () => {
-        mockApi('error');
-        renderPage();
-        expect(await screen.findByText('Dashboard unavailable')).toBeInTheDocument();
-    });
-
     it('orders the project-wide cards before the derivative cards', () => {
         expect(cardSlots.map((s) => s.id)).toEqual([
             'participants',
@@ -109,5 +123,13 @@ describe('ProjectDashboard', () => {
             'parcstats',
             'conmat',
         ]);
+    });
+
+    it('shows an info alert and still renders About when the summary fails', async () => {
+        mockApi('error');
+        renderPage('overview');
+        expect(await screen.findByText('Dashboard unavailable')).toBeInTheDocument();
+        expect(screen.getByText('About')).toBeInTheDocument();
+        expect(screen.getByText('About text')).toBeInTheDocument();
     });
 });
