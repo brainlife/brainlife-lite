@@ -118,6 +118,52 @@ describe('useProjectEdit', () => {
                 expect(getApi(hook).isDirty).toBe(false);
             });
         });
+
+        it('keeps local edits and dirty state when a refetch returns the same id and version', async () => {
+            const hook = await renderReadyForm(buildProject({ __v: 1 }));
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+
+            act(() => {
+                hook.rerender({ currentProject: buildProject({ __v: 1, name: 'Changed on server' }) });
+            });
+
+            expect(getApi(hook).draft.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+        });
+
+        it('resets dirty state when project id changes', async () => {
+            const hook = await renderReadyForm(buildProject());
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+            expect(getApi(hook).isDirty).toBe(true);
+
+            act(() => {
+                hook.rerender({ currentProject: buildProject({ _id: 'project-2', name: 'Replacement Project' }) });
+            });
+
+            expect(getApi(hook).draft.name).toBe('Replacement Project');
+            expect(getApi(hook).isDirty).toBe(false);
+        });
+
+        it('keeps the existing draft when project becomes undefined', async () => {
+            const hook = await renderReadyForm(buildProject());
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+
+            act(() => {
+                hook.rerender({ currentProject: undefined });
+            });
+
+            expect(getApi(hook).draft.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+        });
     });
 
     describe('field updates', () => {
