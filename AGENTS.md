@@ -57,10 +57,13 @@ Feature top-level files (pages, pure helpers used by that feature) sit directly 
 
 Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `utils/` under those directories. Some older areas are deeper than this. Do not copy that as a pattern for new files.
 
+`npm run lint` checks these shapes. Older files that break them are exempted in `.eslintrc.cjs`.
+
 Other homes that already exist:
 
 -   `src/hooks/` for shared data hooks and network requests
 -   `src/contexts/` for app-wide context (auth)
+-   `src/guards/` for route guards that gate a page on auth, admin, or project state
 -   `src/models/` for shared API types (`*.model.ts`)
 -   `src/utils/helper.ts` for pure helpers used across features
 
