@@ -38,7 +38,7 @@ function CopyButton({
             })
             .catch(() => {
                 enqueueSnackbar({
-                    message: 'Could not copy to clipboard',
+                    message: 'Unable to copy to clipboard',
                     variant: 'error',
                 });
             });

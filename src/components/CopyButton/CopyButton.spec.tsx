@@ -32,7 +32,7 @@ describe('CopyButton', () => {
         fireEvent.click(screen.getByRole('button', { name: 'copy it' }));
 
         await waitFor(() =>
-            expect(enqueueSnackbar).toHaveBeenCalledWith({ message: 'Could not copy to clipboard', variant: 'error' })
+            expect(enqueueSnackbar).toHaveBeenCalledWith({ message: 'Unable to copy to clipboard', variant: 'error' })
         );
         expect(enqueueSnackbar).not.toHaveBeenCalledWith({ message: 'Copied', variant: 'success' });
     });

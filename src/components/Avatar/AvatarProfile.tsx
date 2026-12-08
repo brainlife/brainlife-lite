@@ -149,6 +149,13 @@ function AvatarProfile({
     const handleClick = () => {
         if (!user.email) return;
         const contact = user.fullname ? `${user.fullname} <${user.email}>` : user.email;
+        if (!navigator.clipboard) {
+            enqueueSnackbar({
+                variant: 'error',
+                message: 'Unable to copy e-mail to clipboard',
+            });
+            return;
+        }
         navigator.clipboard
             .writeText(contact)
             .then(() => {
@@ -160,7 +167,7 @@ function AvatarProfile({
             .catch(() => {
                 enqueueSnackbar({
                     variant: 'error',
-                    message: 'Could not copy e-mail',
+                    message: 'Unable to copy e-mail to clipboard',
                 });
             });
     };

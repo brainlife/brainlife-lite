@@ -138,7 +138,11 @@ function ProjectDataS3() {
                 updateBreadcrumbs(prefix);
             } catch (error) {
                 console.error('Error loading files:', error);
-                enqueueSnackbar('Error loading files', { variant: 'error' });
+                enqueueSnackbar('Error loading files', {
+                    variant: 'error',
+                    key: 'load-files-error',
+                    preventDuplicate: true,
+                });
             }
         },
         [enqueueSnackbar, getS3Files, updateBreadcrumbs]

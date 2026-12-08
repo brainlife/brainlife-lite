@@ -31,6 +31,15 @@ function AvatarProfileChakra({
 
     const handleClick = () => {
         if (!email) return;
+        if (!navigator.clipboard) {
+            toast({
+                title: 'Unable to copy e-mail to clipboard',
+                isClosable: true,
+                position: 'top-right',
+                status: 'error',
+            });
+            return;
+        }
         navigator.clipboard
             .writeText(email)
             .then(() => {
@@ -43,7 +52,7 @@ function AvatarProfileChakra({
             })
             .catch(() => {
                 toast({
-                    title: 'Could not copy',
+                    title: 'Unable to copy e-mail to clipboard',
                     isClosable: true,
                     position: 'top-right',
                     status: 'error',

@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProjectDataS3 from './ProjectDataS3';
@@ -29,7 +29,15 @@ vi.mock('./hooks/useDownloadSingleFile', () => ({
     default: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
-vi.mock('./components/FilesTableS3', () => ({ default: () => null }));
+vi.mock('./components/FilesTableS3', () => ({
+    default: ({ s3Items }: { s3Items: { name: string }[] }) => (
+        <ul>
+            {s3Items.map((item) => (
+                <li key={item.name}>{item.name}</li>
+            ))}
+        </ul>
+    ),
+}));
 vi.mock('./components/MapS3DataToDatatypeDialog', () => ({ default: () => null }));
 vi.mock('./components/S3ProjectDataViewSwitch', () => ({ default: () => null }));
 vi.mock('./components/S3SelectionReferences', () => ({ default: () => null }));
@@ -56,15 +64,25 @@ describe('ProjectDataS3 file listing', () => {
 
         renderPage();
 
-        await waitFor(() => expect(enqueueSnackbar).toHaveBeenCalledWith('Error loading files', { variant: 'error' }));
+        await waitFor(() =>
+            expect(enqueueSnackbar).toHaveBeenCalledWith('Error loading files', {
+                variant: 'error',
+                key: 'load-files-error',
+                preventDuplicate: true,
+            })
+        );
     });
 
     it('stays quiet when the file list loads', async () => {
-        getS3Files.mockResolvedValue({ folders: [], objects: [], nextContinuationToken: null });
+        getS3Files.mockResolvedValue({
+            folders: [],
+            objects: [{ Name: 'scan.nii.gz', Key: 'scan.nii.gz', Size: 1, LastModified: '2024-01-01' }],
+            nextContinuationToken: null,
+        });
 
         renderPage();
 
-        await waitFor(() => expect(getS3Files).toHaveBeenCalled());
+        expect(await screen.findByText('scan.nii.gz')).toBeInTheDocument();
         expect(enqueueSnackbar).not.toHaveBeenCalled();
     });
 });
