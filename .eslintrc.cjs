@@ -46,14 +46,14 @@ module.exports = {
     parser: '@typescript-eslint/parser',
     plugins: ['react-refresh', '@typescript-eslint', 'prettier', '@eslint-community/eslint-comments'],
     settings: {
-        'boundaries/elements': [
-            { type: 'src-root', pattern: 'src/*', mode: 'full' },
-            { type: 'shared', pattern: 'src/{components,contexts,guards,hooks,models,utils}/*', mode: 'full' },
-            { type: 'component-group', pattern: 'src/components/*/*', mode: 'full' },
-            { type: 'feature-root', pattern: 'src/features/*/*', mode: 'full' },
-            { type: 'feature-part', pattern: 'src/features/*/{components,hooks,contexts}/*', mode: 'full' },
-            { type: 'asset', pattern: 'src/assets/**', mode: 'full' },
-            { type: 'fixture', pattern: '**/{__mocks__,__fixtures__,fixtures,mocks}/**', mode: 'full' },
+        'boundaries/files': [
+            { category: 'src-root', pattern: 'src/*' },
+            { category: 'shared', pattern: 'src/{components,contexts,guards,hooks,models,utils}/*' },
+            { category: 'component-group', pattern: 'src/components/*/*' },
+            { category: 'feature-root', pattern: 'src/features/*/*' },
+            { category: 'feature-part', pattern: 'src/features/*/{components,hooks,contexts}/*' },
+            { category: 'asset', pattern: 'src/assets/**' },
+            { category: 'fixture', pattern: '**/{__mocks__,__fixtures__}/**' },
         ],
     },
     rules: {

@@ -63,6 +63,7 @@ Other homes that already exist:
 
 -   `src/hooks/` for shared data hooks and network requests
 -   `src/contexts/` for app-wide context (auth)
+-   `src/guards/` for route guards that gate a page on auth, admin, or project state
 -   `src/models/` for shared API types (`*.model.ts`)
 -   `src/utils/helper.ts` for pure helpers used across features
 
