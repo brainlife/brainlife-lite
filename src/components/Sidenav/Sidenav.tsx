@@ -1,4 +1,4 @@
-import useBrainlifeLogo from './hooks/useBrainlifeLogo';
+import useBrainlifeLogo from './useBrainlifeLogo';
 import '@/components/Sidenav/Sidenav.styles.css';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from '@/components/Sidenav/Sidenav.types';
 import SidenavDocsLink from '@/components/Sidenav/SidenavDocsLink';

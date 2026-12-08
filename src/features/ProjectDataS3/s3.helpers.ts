@@ -92,7 +92,7 @@ export const getFilenameFromContentDisposition = (cd: string | null): string | n
     if (rfc5987 && rfc5987[2]) {
         try {
             return decodeURIComponent(rfc5987[2]);
-        } catch (_) {
+        } catch {
             return rfc5987[2];
         }
     }

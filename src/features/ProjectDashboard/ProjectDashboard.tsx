@@ -28,7 +28,6 @@ const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSum
  * derivative (tract profiles, ROI stats, connectivity). Every card has its own full-width row; the datatype cards
  * put their controls in a column beside the plots (DashboardCardBody).
  */
-// eslint-disable-next-line react-refresh/only-export-components -- exported for the slot-selection tests
 export const cardSlots: CardSlot[] = [
     {
         id: 'coverage',

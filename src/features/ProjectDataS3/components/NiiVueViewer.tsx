@@ -1,5 +1,5 @@
-import { attachCsdOverlay } from './csd/csd-overlay';
-import { createMeshLoader } from './csd/mesh-loader';
+import { attachCsdOverlay } from './csd-overlay';
+import { createMeshLoader } from './mesh-loader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, Checkbox, CircularProgress, Typography } from '@mui/material';
 import { loadOmeZarrVolumes, NiiVue, SHOW_RENDER, SLICE_TYPE, type NVMesh } from '@niivue/niivue';
