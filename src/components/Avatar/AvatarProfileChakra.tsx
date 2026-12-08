@@ -31,13 +31,33 @@ function AvatarProfileChakra({
 
     const handleClick = () => {
         if (!email) return;
-        navigator.clipboard.writeText(email);
-        toast({
-            title: 'Copied',
-            isClosable: true,
-            position: 'top-right',
-            status: 'success',
-        });
+        if (!navigator.clipboard) {
+            toast({
+                title: 'Unable to copy e-mail to clipboard',
+                isClosable: true,
+                position: 'top-right',
+                status: 'error',
+            });
+            return;
+        }
+        navigator.clipboard
+            .writeText(email)
+            .then(() => {
+                toast({
+                    title: 'Copied',
+                    isClosable: true,
+                    position: 'top-right',
+                    status: 'success',
+                });
+            })
+            .catch(() => {
+                toast({
+                    title: 'Unable to copy e-mail to clipboard',
+                    isClosable: true,
+                    position: 'top-right',
+                    status: 'error',
+                });
+            });
     };
 
     const institution = profile?.public?.institution;

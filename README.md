@@ -57,7 +57,7 @@ All settings are Vite environment variables; copy [`.env.example`](.env.example)
 ```bash
 npm run lint
 npm run unit-test:ci        # Vitest (also runs in CI)
-npm run e2e-dev             # Playwright end-to-end tests
+npm run verify:e2e         # Playwright end-to-end tests
 ```
 
 CI runs `npm run verify`, codespell and Playwright on every pull request.
