@@ -29,7 +29,9 @@ function ProjectAgreementsGuard({ children }: { children: React.ReactNode }) {
     } else {
         return (
             <ProjectAgreements
-                onCancel={() => navigate(`/projects/${projectId}`)}
+                onCancel={() => {
+                    navigate(`/projects/${projectId}`);
+                }}
                 userAgreements={userAgreements}
                 agreements={agreements}
             />
