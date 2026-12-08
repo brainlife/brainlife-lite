@@ -19,6 +19,20 @@ const grandfatheredUndescribedDisableFiles = [
     'src/utils/xlsx.helpers.ts',
 ];
 
+const grandfatheredDeepFolderFiles = [
+    'src/components/Flowchart/utils/utils.ts',
+    'src/components/Sidenav/hooks/useBrainlifeLogo.tsx',
+    'src/components/Sidenav/hooks/useSidenavAppNavContext.tsx',
+    'src/components/Sidenav/hooks/useSidenavDatatypeNavContext.tsx',
+    'src/components/Sidenav/hooks/useSidenavProjectNavContext.tsx',
+    'src/components/Sidenav/hooks/useSidenavPublicationNavContext.tsx',
+    'src/components/Sidenav/hooks/useSidenavResourceNavContext.tsx',
+    'src/features/ProjectDataS3/components/csd/csd-overlay.d.ts',
+    'src/features/ProjectDataS3/components/csd/mesh-loader.d.ts',
+    'src/features/ProjectDataS3/helpers/dataset.helpers.ts',
+    'src/features/ProjectDataS3/helpers/s3.helpers.ts',
+];
+
 module.exports = {
     root: true,
     env: { browser: true, es2020: true },
@@ -31,6 +45,17 @@ module.exports = {
     ignorePatterns: ['dist', '.eslintrc.cjs'],
     parser: '@typescript-eslint/parser',
     plugins: ['react-refresh', '@typescript-eslint', 'prettier', '@eslint-community/eslint-comments'],
+    settings: {
+        'boundaries/elements': [
+            { type: 'src-root', pattern: 'src/*', mode: 'full' },
+            { type: 'shared', pattern: 'src/{components,contexts,guards,hooks,models,utils}/*', mode: 'full' },
+            { type: 'component-group', pattern: 'src/components/*/*', mode: 'full' },
+            { type: 'feature-root', pattern: 'src/features/*/*', mode: 'full' },
+            { type: 'feature-part', pattern: 'src/features/*/{components,hooks,contexts}/*', mode: 'full' },
+            { type: 'asset', pattern: 'src/assets/**', mode: 'full' },
+            { type: 'fixture', pattern: '**/{__mocks__,__fixtures__,fixtures,mocks}/**', mode: 'full' },
+        ],
+    },
     rules: {
         'react-refresh/only-export-components': 'off',
         indent: 'off',
@@ -39,6 +64,15 @@ module.exports = {
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
     },
     overrides: [
+        {
+            files: ['src/**'],
+            plugins: ['boundaries'],
+            rules: { 'boundaries/no-unknown-files': 'error' },
+        },
+        {
+            files: grandfatheredDeepFolderFiles,
+            rules: { 'boundaries/no-unknown-files': 'off' },
+        },
         {
             files: grandfatheredUndescribedDisableFiles,
             rules: { '@eslint-community/eslint-comments/require-description': 'off' },

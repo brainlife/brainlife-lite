@@ -57,7 +57,7 @@ Feature top-level files (pages, pure helpers used by that feature) sit directly 
 
 Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `utils/` under those directories. Some older areas are deeper than this. Do not copy that as a pattern for new files.
 
-`npm run structure` checks these shapes. Older files that break them are listed in `scripts/folder-depth-allowlist.txt`, a list that only shrinks.
+`npm run lint` checks these shapes. Older files that break them are exempted in `.eslintrc.cjs`.
 
 Other homes that already exist:
 
