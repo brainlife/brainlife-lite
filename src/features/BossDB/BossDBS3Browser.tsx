@@ -165,7 +165,7 @@ export default function BossDBS3Browser() {
 
     useEffect(() => {
         // load whenever prefix changes
-        load();
+        void load();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [prefix]);
 
