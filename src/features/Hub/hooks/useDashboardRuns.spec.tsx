@@ -68,7 +68,7 @@ describe('useDashboardRuns readiness', () => {
         renderHook(() => useDashboardRuns('recent'));
         const historyKeys = useQuery.mock.calls
             .map(([options]) => JSON.stringify((options as { queryKey: unknown[] }).queryKey))
-            .filter((key) => !key.includes('monthly'));
+            .filter((key) => key.includes('"history"'));
         expect(new Set(historyKeys).size).toBe(1);
     });
 });

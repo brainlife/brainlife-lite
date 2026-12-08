@@ -1,3 +1,4 @@
+import { appQueries } from '@/hooks/appQueries';
 import { AMARETTI_UNBOUNDED_LIMIT, taskQueries } from '@/hooks/taskQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
@@ -6,6 +7,7 @@ import {
     LatestRun,
     MonthlyRuns,
     WindowSummary,
+    bidsAppRuns,
     monthlyRuns,
     monthlyRunsWithSaved,
     recentFailures,
@@ -21,6 +23,7 @@ interface CachedRuns {
     last30: WindowSummary;
     failures: FailureGroup[];
     latest?: LatestRun[]; // missing from caches written before it was added
+    bidsApp?: number; // missing from caches written before it was added
 }
 
 // Per-user summaries (not raw tasks, which can be several MB) so a revisit renders at once while the query refreshes.
@@ -93,12 +96,15 @@ function useDashboardRuns(span: 'recent' | 'year') {
     const last30 = useMemo(() => windowSummary(tasks, now, 30), [tasks, now]);
     const failures = useMemo(() => recentFailures(tasks, now, 7), [tasks, now]);
     const latest = useMemo(() => latestRuns(tasks), [tasks]);
+    // BIDS App runs, counted apart from brainlife App runs (bids-to-brainlife proposal); none until Apps carry a kind
+    const { data: bidsAppBranches = [] } = useQuery(appQueries.bidsAppBranches());
+    const bidsApp = useMemo(() => bidsAppRuns(tasks, now, bidsAppBranches, 30), [tasks, now, bidsAppBranches]);
 
     // with no projects there is nothing to fetch: the empty summary is the fresh one, not an older cached one
     const fresh = !projectsLoading && !isLoading && !isError;
     useEffect(() => {
-        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest });
-    }, [fresh, sub, cacheKey, months, last30, failures, latest]);
+        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest, bidsApp });
+    }, [fresh, sub, cacheKey, months, last30, failures, latest, bidsApp]);
 
     const useCached = !fresh && !!cached;
     return {
@@ -106,6 +112,7 @@ function useDashboardRuns(span: 'recent' | 'year') {
         last30: useCached ? cached.last30 : last30,
         failures: useCached ? cached.failures : failures,
         latest: useCached ? cached.latest ?? [] : latest,
+        bidsAppRuns: useCached ? cached.bidsApp ?? 0 : bidsApp,
         isLoading: useCached ? false : projectsLoading || isLoading,
         isRefreshing: useCached && isLoading,
         // the summary reflects the latest data: not a cached one still being refreshed (a download waits for this)

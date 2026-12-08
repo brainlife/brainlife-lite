@@ -64,6 +64,12 @@ function change(current: number, previous: number) {
     return Math.round(((current - previous) / previous) * 100);
 }
 
+// brainlife App and BIDS App runs apart, once there are BIDS App runs (the tile's value is the total)
+function runsByKind(runs: number, bidsApp: number) {
+    if (!bidsApp) return '';
+    return `${(runs - bidsApp).toLocaleString()} brainlife Apps · ${bidsApp.toLocaleString()} BIDS Apps · `;
+}
+
 function greeting(now: Date) {
     const hour = now.getHours();
     return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -72,7 +78,7 @@ function greeting(now: Date) {
 /** Greeting, then `children` (the SKAI bar), then four totals: data, runs and compute in the last 30 days, publications. */
 function CardStatTiles({ children }: PropsWithChildren) {
     const { sub, projects, isLoading } = useDashboardProjects();
-    const { last30, isLoading: runsLoading } = useDashboardRuns('recent');
+    const { last30, bidsAppRuns, isLoading: runsLoading } = useDashboardRuns('recent');
     const { publications, isLoading: publicationsLoading } = useDashboardPublications();
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
     const monthAgo = Date.now() - 30 * 86_400_000;
@@ -105,7 +111,7 @@ function CardStatTiles({ children }: PropsWithChildren) {
             detail:
                 last30.successRate === null
                     ? 'no runs ended'
-                    : `${last30.successRate.toFixed(1)}% succeeded · ${last30.failed.toLocaleString()} failed${runsChange === null ? '' : ` · ${runsChange > 0 ? '+' : ''}${runsChange}%`}`,
+                    : `${runsByKind(runs, bidsAppRuns)}${last30.successRate.toFixed(1)}% succeeded · ${last30.failed.toLocaleString()} failed${runsChange === null ? '' : ` · ${runsChange > 0 ? '+' : ''}${runsChange}%`}`,
             trend: last30.dailyRuns,
             color: statusColors.success,
             loading: runsLoading,

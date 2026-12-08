@@ -1,4 +1,5 @@
 import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
+import { appBranchKey } from '@/hooks/appQueries';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';
@@ -183,6 +184,18 @@ export interface WindowSummary {
     previousComputeHours: number;
     dailyRuns: number[]; // runs ended per day, oldest first
     dailyHours: number[];
+}
+
+/** Runs of BIDS Apps (tasks whose App branch is in `bidsAppBranches`) that ended in the last `days` days. */
+export function bidsAppRuns(tasks: TaskHistoryItem[], now: Date, bidsAppBranches: string[], days = 30): number {
+    if (!bidsAppBranches.length) return 0;
+    const branches = new Set(bidsAppBranches);
+    const { finished, failed } = windowSummary(
+        tasks.filter((task) => branches.has(appBranchKey(task.service, task.service_branch))),
+        now,
+        days
+    );
+    return finished + failed;
 }
 
 /** Runs and compute hours that ended in the last `days` days, compared with the `days` before. */
