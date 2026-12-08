@@ -119,35 +119,49 @@ const grandfatheredCssImportFiles = [
     'src/main.tsx',
 ];
 
-const defaultAxiosImportRestriction = {
-    name: 'axios',
-    importNames: ['default'],
-    message: 'Use the shared client from @/axios.config inside src/hooks (AGENTS.md: Network requests).',
-};
+const defaultAxiosMessage =
+    'Use the shared client from @/axios.config inside src/hooks (AGENTS.md: Network requests). In tests, mock @/axios.config instead.';
+const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
+
+const defaultAxiosImportRestriction = { name: 'axios', importNames: ['default'], message: defaultAxiosMessage };
+const defaultAxiosSubpathRestriction = { group: ['axios/*'], importNames: ['default'], message: defaultAxiosMessage };
 
 const styledImportRestrictions = [
     ...['@mui/material', '@mui/material/styles', '@mui/system'].map((name) => ({
         name,
         importNames: ['styled'],
-        message: 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).',
+        message: styledMessage,
     })),
-    {
-        name: '@emotion/styled',
-        message: 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).',
-    },
+    { name: '@emotion/styled', message: styledMessage },
 ];
 
+const styledSubpathRestriction = {
+    group: [
+        '@mui/material/styles/styled',
+        '@mui/system/styled',
+        '@mui/styled-engine',
+        '@mui/styled-engine/*',
+        '@emotion/styled/*',
+    ],
+    message: styledMessage,
+};
+
 const cssImportRestriction = {
-    group: ['**/*.css'],
+    group: ['**/*.css', '**/*.css?*'],
     message: 'Do not add new .css imports; use MUI props, sx or a theme token (AGENTS.md: UI).',
 };
 
-// no-restricted-imports options do not merge across overrides, so each override sets the full list it needs.
-const restrictedImportsExcept = ({ axios, css }) => [
+// Options do not merge across overrides: each override sets the full rule, so the grandfather lists and
+// src/hooks/** must not overlap (a later override replaces the earlier one). `true` means restricted.
+const restrictedImports = ({ axios, css }) => [
     'error',
     {
         paths: [...(axios ? [defaultAxiosImportRestriction] : []), ...styledImportRestrictions],
-        patterns: css ? [cssImportRestriction] : [],
+        patterns: [
+            ...(axios ? [defaultAxiosSubpathRestriction] : []),
+            styledSubpathRestriction,
+            ...(css ? [cssImportRestriction] : []),
+        ],
     },
 ];
 
@@ -194,7 +208,7 @@ module.exports = {
         '@eslint-community/eslint-comments/require-description': 'error',
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
         'max-lines': ['error', { max: 600 }],
-        'no-restricted-imports': restrictedImportsExcept({ axios: true, css: true }),
+        'no-restricted-imports': restrictedImports({ axios: true, css: true }),
     },
     overrides: [
         {
@@ -216,15 +230,15 @@ module.exports = {
         },
         {
             files: grandfatheredCssImportFiles,
-            rules: { 'no-restricted-imports': restrictedImportsExcept({ axios: true, css: false }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
             files: grandfatheredDefaultAxiosImportFiles,
-            rules: { 'no-restricted-imports': restrictedImportsExcept({ axios: false, css: true }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
             files: ['src/hooks/**', 'src/axios.config.ts'],
-            rules: { 'no-restricted-imports': restrictedImportsExcept({ axios: false, css: true }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
