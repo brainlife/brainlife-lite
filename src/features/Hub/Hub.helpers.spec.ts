@@ -1,6 +1,7 @@
 import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
+import type { TaskHistoryItem } from '@/hooks/taskQueries';
 import { describe, expect, it } from 'vitest';
 import {
     attentionItems,
@@ -9,9 +10,13 @@ import {
     downResources,
     flattenUserProjects,
     latestRuns,
+    memberOrGuestProjects,
     monthlyRuns,
     monthlyRunsWithSaved,
     ownedResources,
+    projectResources,
+    appRunsByMonth,
+    runsByResource,
     projectsWithUnacceptedAgreements,
     recentFailures,
     skaiSuggestions,
@@ -245,8 +250,22 @@ describe('attentionItems', () => {
         expect(items.map((item) => [item.severity, item.title, item.detail, item.to])).toEqual([
             ['error', 'My App failed 2 times', 'Used · 3 h ago', '/projects/used/processing/processes'],
             ['warning', 'Data agreement not accepted', 'Shared · required to access its data', '/projects/shared'],
-            ['error', 'Resource Cluster is failed', 'Last OK 2 days ago', '/resources/r1'],
+            ['error', 'Cluster is down', 'Last OK 2 days ago', '/resources/r1'],
         ]);
+    });
+
+    it('leaves the project name out on a project dashboard', () => {
+        const items = attentionItems({
+            projects: [used],
+            memberProjects: [used],
+            failures: [{ service: 'org/app', groupId: 7, count: 1, lastFailed: '2026-11-30T09:00:00Z' }],
+            apps: [{ github: 'org/app', name: 'My App' }],
+            userAgreements: {},
+            resources: [{ _id: 'r1', name: 'Cluster', status: 'failed' }],
+            now,
+            projectScoped: true,
+        });
+        expect(items.map((item) => item.detail)).toEqual(['3 h ago', 'Used by this project']);
     });
 
     it('names an unknown app by its repository and is empty when nothing needs attention', () => {
@@ -340,5 +359,82 @@ describe('skaiSuggestions', () => {
         expect(skaiSuggestions('Align T1 to ACPC')[0]).toBe('Why did Align T1 to ACPC fail this week?');
         expect(skaiSuggestions(undefined)[0]).toBe('Did any of my runs fail this week?');
         expect(skaiSuggestions(undefined)).toHaveLength(3);
+    });
+});
+
+describe('project scope helpers', () => {
+    const scoped = project({
+        _id: 'p',
+        user_id: 'owner',
+        admins: ['admin'],
+        members: ['member'],
+        guests: ['guest'],
+        group_id: 42,
+    } as Partial<IProject> & { _id: string });
+
+    it('memberOrGuestProjects keeps the project only for a member or guest', () => {
+        expect(memberOrGuestProjects([scoped], 'member')).toEqual([scoped]);
+        expect(memberOrGuestProjects([scoped], 'guest')).toEqual([scoped]);
+        expect(memberOrGuestProjects([scoped], 'owner')).toEqual([]);
+        expect(memberOrGuestProjects([scoped], 'admin')).toEqual([]);
+        expect(memberOrGuestProjects([scoped], undefined)).toEqual([]);
+    });
+
+    it("projectResources lists resources enabled for the group or run on by the project, the project's busiest first", () => {
+        const withRuns = {
+            ...scoped,
+            stats: {
+                ...scoped.stats,
+                resources: [{ resource_id: 'public', name: 'Public', total_walltime: 1, count: 3 }],
+            },
+        } as IProject;
+        // the all-users job counts would put 'enabled' first: they are not used for a project
+        const resources = [
+            { _id: 'enabled', name: 'Enabled', gids: [42], stats: { total: { finished: 99 } } },
+            { _id: 'public', name: 'Public', gids: [], stats: { total: { finished: 1 } } },
+            { _id: 'other', name: 'Other', gids: [7] },
+        ] as IResource[];
+        expect(projectResources(resources, withRuns).map((r) => r._id)).toEqual(['public', 'enabled']);
+    });
+});
+
+describe('appRunsByMonth', () => {
+    const now = new Date('2026-11-30T12:00:00Z');
+    it('counts runs per app and month over 12 months, with runs and success rate, most runs first', () => {
+        const tasks = [
+            { status: 'finished', service: 'org/a', finish_date: '2026-11-02T00:00:00Z' },
+            { status: 'failed', service: 'org/a', fail_date: '2026-10-02T00:00:00Z' },
+            { status: 'finished', service: 'org/b', finish_date: '2026-11-03T00:00:00Z' },
+            { status: 'finished', service: 'org/b', finish_date: '2026-11-04T00:00:00Z' },
+            { status: 'finished', service: 'org/b', finish_date: '2025-11-30T00:00:00Z' }, // before the 12 months
+            { status: 'running', service: 'org/c' }, // not ended
+        ] as TaskHistoryItem[];
+        const apps = appRunsByMonth(tasks, now);
+        expect(
+            apps.map(({ service, finished, failed, successRate }) => [service, finished, failed, successRate])
+        ).toEqual([
+            ['org/a', 1, 1, 50],
+            ['org/b', 2, 0, 100],
+        ]);
+        expect(apps[0].months).toHaveLength(12);
+        expect(apps[0].months.slice(-2)).toEqual([1, 1]);
+        expect(apps[1].months.slice(-2)).toEqual([0, 2]);
+    });
+});
+
+describe('runsByResource', () => {
+    it('counts runs per resource per week and those running now', () => {
+        const now = new Date('2026-11-30T00:00:00Z');
+        const tasks = [
+            { status: 'finished', resource_id: 'r1', finish_date: '2026-11-29T00:00:00Z' },
+            { status: 'failed', resource_id: 'r1', fail_date: '2026-10-06T12:00:00Z' },
+            { status: 'finished', resource_id: 'r1', finish_date: '2026-09-01T00:00:00Z' }, // before the 8 weeks
+            { status: 'running', resource_id: 'r1' },
+            { status: 'requested', resource_id: 'r2' },
+        ] as TaskHistoryItem[];
+        expect(runsByResource(tasks, now)).toEqual([
+            { resourceId: 'r1', weekly: [1, 0, 0, 0, 0, 0, 0, 1], running: 1 },
+            { resourceId: 'r2', weekly: [0, 0, 0, 0, 0, 0, 0, 0], running: 1 },
+        ]);
     });
 });

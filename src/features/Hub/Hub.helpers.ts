@@ -19,6 +19,17 @@ export function flattenUserProjects(buckets: UserProjectBuckets | undefined): IP
     return [...byId.values()].sort((a, b) => updated(b) - updated(a));
 }
 
+/** The projects where the user is a member or guest but not the owner or an admin. */
+export function memberOrGuestProjects(projects: IProject[], userId: string | undefined): IProject[] {
+    if (!userId) return [];
+    return projects.filter(
+        (project) =>
+            project.user_id !== userId &&
+            !(project.admins ?? []).includes(userId) &&
+            ((project.members ?? []).includes(userId) || (project.guests ?? []).includes(userId))
+    );
+}
+
 export interface ProjectTotals {
     projects: number;
     size: number;
@@ -321,6 +332,86 @@ export function ownedResources(resources: IResource[], userId: string | undefine
         .sort((a, b) => jobs(b) - jobs(a));
 }
 
+/**
+ * Resources a project can use: those enabled for its group, plus any it has run on (public ones included),
+ * the most runs by this project (all time) first, then by name.
+ */
+export function projectResources(resources: IResource[], project: IProject): IResource[] {
+    const runsById = new Map(summarizeComputeByResource([project]).map((total) => [total.resourceId, total.runs]));
+    const runs = (resource: IResource) => (resource._id ? runsById.get(resource._id) ?? 0 : 0);
+    return resources
+        .filter(
+            (resource) =>
+                (resource.gids ?? []).includes(project.group_id) || (!!resource._id && runsById.has(resource._id))
+        )
+        .sort((a, b) => runs(b) - runs(a) || (a.name ?? '').localeCompare(b.name ?? ''));
+}
+
+export interface AppRuns {
+    service: string; // the App's repository: how amaretti records the App on a run
+    months: number[]; // runs ended per calendar month (UTC), oldest first
+    finished: number;
+    failed: number;
+    successRate: number | null; // percent, null without ended runs
+}
+
+/** Runs per App that ended in the last `months` calendar months (UTC), the most runs first. */
+export function appRunsByMonth(tasks: TaskHistoryItem[], now: Date, months = 12): AppRuns[] {
+    const keys = Array.from({ length: months }, (_, index) =>
+        monthKey(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (months - 1 - index), 1)))
+    );
+    const indexByMonth = new Map(keys.map((key, index) => [key, index]));
+    const byService = new Map<string, AppRuns>();
+    for (const task of tasks) {
+        const ended = endTime(task);
+        const index = ended === undefined ? undefined : indexByMonth.get(monthKey(new Date(ended)));
+        if (index === undefined || !task.service) continue;
+        const app = byService.get(task.service) ?? {
+            service: task.service,
+            months: Array(months).fill(0),
+            finished: 0,
+            failed: 0,
+            successRate: null,
+        };
+        app.months[index] += 1;
+        if (task.status === ETaskStatus.FINISHED) app.finished += 1;
+        else app.failed += 1;
+        byService.set(task.service, app);
+    }
+    return [...byService.values()]
+        .map((app) => ({ ...app, successRate: (app.finished / (app.finished + app.failed)) * 100 }))
+        .sort((a, b) => b.finished + b.failed - (a.finished + a.failed) || a.service.localeCompare(b.service));
+}
+
+export interface ResourceRuns {
+    resourceId: string;
+    weekly: number[]; // runs ended per week, oldest first
+    running: number; // requested or running now
+}
+
+/** Runs per resource: those that ended in each of the last `weeks` weeks, and those requested or running now. */
+export function runsByResource(tasks: TaskHistoryItem[], now: Date, weeks = 8): ResourceRuns[] {
+    const start = now.valueOf() - weeks * 7 * MS_PER_DAY;
+    const byResource = new Map<string, ResourceRuns>();
+    for (const task of tasks) {
+        if (!task.resource_id) continue;
+        const resource = byResource.get(task.resource_id) ?? {
+            resourceId: task.resource_id,
+            weekly: Array(weeks).fill(0),
+            running: 0,
+        };
+        byResource.set(task.resource_id, resource);
+        if (task.status === ETaskStatus.REQUESTED || task.status === ETaskStatus.RUNNING) {
+            resource.running += 1;
+            continue;
+        }
+        const ended = endTime(task);
+        if (ended === undefined || ended < start || ended > now.valueOf()) continue;
+        resource.weekly[Math.min(weeks - 1, Math.floor((ended - start) / (7 * MS_PER_DAY)))] += 1;
+    }
+    return [...byResource.values()];
+}
+
 /** What the user can act on now, in this order: failed runs, data agreements to accept, resources that are down. */
 export function attentionItems({
     projects,
@@ -330,6 +421,7 @@ export function attentionItems({
     userAgreements,
     resources,
     now,
+    projectScoped = false,
 }: {
     projects: IProject[];
     memberProjects: IProject[]; // where the user is a member or guest
@@ -338,6 +430,8 @@ export function attentionItems({
     userAgreements: Record<string, boolean | undefined>;
     resources: { _id?: string; name?: string; status?: string; active?: boolean; lastok_date?: string }[];
     now: Date;
+    /** one project's dashboard: its name is already on the page, so the rows leave it out */
+    projectScoped?: boolean;
 }): AttentionItem[] {
     const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));
     const appName = (service: string) => apps.find((app) => app.github === service)?.name ?? service.split('/').pop();
@@ -347,7 +441,9 @@ export function attentionItems({
             key: `fail-${failure.service}-${failure.groupId}`,
             severity: 'error' as const,
             title: `${appName(failure.service)} failed ${failure.count} time${failure.count === 1 ? '' : 's'}`,
-            detail: `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now.valueOf())}`,
+            detail: projectScoped
+                ? timeAgo(failure.lastFailed, now.valueOf())
+                : `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now.valueOf())}`,
             action: 'Open',
             to: project ? `/projects/${project._id}/processing/processes` : '/projects?scope=mine',
         };
@@ -356,7 +452,9 @@ export function attentionItems({
         key: `agreement-${project._id}`,
         severity: 'warning' as const,
         title: 'Data agreement not accepted',
-        detail: `${project.name} · required to access its data`,
+        detail: projectScoped
+            ? 'Required to access this project’s data'
+            : `${project.name} · required to access its data`,
         action: 'Review',
         to: `/projects/${project._id}`,
     }));
@@ -364,10 +462,12 @@ export function attentionItems({
     const down = downResources(resources, usedIds).map((resource) => ({
         key: `resource-${resource._id}`,
         severity: 'error' as const,
-        title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
+        title: `${resource.name ?? 'A resource'} is down`,
         detail: resource.lastok_date
             ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}`
-            : 'Used by your projects',
+            : projectScoped
+              ? 'Used by this project'
+              : 'Used by your projects',
         action: 'Details',
         to: `/resources/${resource._id}`,
     }));
