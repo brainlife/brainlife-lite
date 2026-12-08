@@ -380,7 +380,9 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                     <Button
                         variant="contained"
                         startIcon={<Database size={16} />}
-                        onClick={() => navigate(`/projects/${projectId}/data`)}
+                        onClick={() => {
+                            navigate(`/projects/${projectId}/data`);
+                        }}
                     >
                         View Project Data
                     </Button>
@@ -391,7 +393,7 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                             isPending ? <CircularProgress size={16} color="inherit" /> : <DatabaseZap size={16} />
                         }
                         disabled={!datatype?._id || datatypeFiles.length === 0 || items.length === 0 || isPending}
-                        onClick={handleRegister}
+                        onClick={() => void handleRegister()}
                     >
                         Add to project data
                     </Button>

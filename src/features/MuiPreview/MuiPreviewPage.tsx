@@ -59,7 +59,6 @@ function MuiPreviewPage() {
                         onChange={(_event, next: 'light' | 'dark' | 'system' | null) => {
                             if (!next) return;
                             setMode(next);
-                            if (next !== 'system') localStorage.setItem('chakra-ui-color-mode', next);
                         }}
                     >
                         <ToggleButton value="light">Light</ToggleButton>

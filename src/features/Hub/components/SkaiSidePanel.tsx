@@ -7,6 +7,7 @@ import { IForm } from '@/features/Assistant/contexts/AssistantContext.types';
 import useChatComposer from '@/features/Assistant/hooks/useChatComposer';
 import { Alert, Box, IconButton, Link, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { ChevronRight, Maximize2, Plus, Send } from 'lucide-react';
+import { useSnackbar } from 'notistack';
 import { useEffect, useRef } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
@@ -14,12 +15,20 @@ export const SKAI_PANEL_WIDTH = 440;
 
 /** The SKAI conversation beside the dashboard: messages, running tasks, an open form and the follow-up input. */
 function SkaiSidePanel({ onClose }: { onClose: () => void }) {
+    const { enqueueSnackbar } = useSnackbar();
     const { messages, panels, sessions, currentSessionId, startNewChat, taskStatuses, dismissTaskStatus, cancelTask } =
         useAssistantContext();
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
         useChatComposer();
     const title = sessions.find((session) => session.id === currentSessionId)?.name || 'New conversation';
     const fullScreen = currentSessionId ? `/skai/${currentSessionId}` : '/skai';
+
+    const handleNewChat = () => {
+        startNewChat().catch((error: unknown) => {
+            console.error(error);
+            enqueueSnackbar('There was an error', { variant: 'error' });
+        });
+    };
 
     // keep the newest message in view without scrolling the dashboard behind the panel
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -49,7 +58,7 @@ function SkaiSidePanel({ onClose }: { onClose: () => void }) {
                     </Typography>
                 </Box>
                 <Tooltip title="New chat">
-                    <IconButton size="small" aria-label="New chat" onClick={() => startNewChat()}>
+                    <IconButton size="small" aria-label="New chat" onClick={handleNewChat}>
                         <Plus size={16} />
                     </IconButton>
                 </Tooltip>
