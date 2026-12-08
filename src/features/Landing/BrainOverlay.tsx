@@ -78,12 +78,7 @@ export default function BrainOverlay() {
                 />
             </motion.div>
 
-            <Box
-                position="absolute"
-                inset={0}
-                pointerEvents="none"
-                zIndex={1}
-            >
+            <Box position="absolute" inset={0} pointerEvents="none" zIndex={1}>
                 {/* subtle atmospheric glow, much reduced */}
                 <Box
                     position="absolute"

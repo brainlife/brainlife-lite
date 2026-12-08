@@ -2,7 +2,13 @@ import axiosInstance from '@/axios.config';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
-import { EMessageType, EReactPhase, IMessage, IReasoningMessageContent } from '../contexts/AssistantContext.types';
+import {
+    EMessageType,
+    EReactPhase,
+    IForm,
+    IMessage,
+    IReasoningMessageContent,
+} from '../contexts/AssistantContext.types';
 import useAssistant from './useAssistant';
 
 const PROJECT_ID = '64a1b2c3d4e5f60718293a4b';
@@ -325,7 +331,7 @@ describe('useAssistant client tools', () => {
 
         const form = result.current.messages[0];
         expect(form.type).toBe(EMessageType.FORM);
-        expect(form.content.fields[0]).toMatchObject({ id: 'token', secret: true });
+        expect((form.content as IForm).fields?.[0]).toMatchObject({ id: 'token', secret: true });
     });
 
     it('stores a submitted DANDI token', async () => {

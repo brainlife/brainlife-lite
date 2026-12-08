@@ -77,6 +77,14 @@ describe('anonymous batch filenames and scores', () => {
         ])
             expect(filenameIssue(bad)).toBeTruthy();
     });
+    it('rejects backslashes and control characters in folder or file names', () => {
+        const name = 'sub-01_stain-PV_seg-White+Gray_desc-pred_SPIM.nii.gz';
+        for (const bad of ['a\\b', 'a\u0000b', 'a\u001fb', 'a\nb', 'a\tb'])
+            expect(filenameIssue(`${bad}/sub-01/${name}`)).toBeTruthy();
+        expect(filenameIssue(`a b /sub-01/${name}`)).toBeUndefined();
+        expect(filenameIssue(`a\u0020b/sub-01/${name}`)).toBeUndefined();
+        expect(filenameIssue(`a\u007fb/sub-01/${name}`)).toBeUndefined();
+    });
     it('preserves zero mean and deviation and distinguishes empty metrics', () => {
         expect(formatSummary({ mean: 0, std: 0, n: 2 })).toBe('0.0000 ± 0.0000');
         expect(formatSummary({ mean: null, std: null, n: 0 })).toBe('—');

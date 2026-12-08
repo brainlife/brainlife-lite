@@ -109,7 +109,7 @@ describe('replayPanels route guard', () => {
 
     it('ignores tools from other platforms and non-tool messages', () => {
         const otherPlatform = clientTool('ui_add_panel', { id: 'x', type: 'TEXT' });
-        otherPlatform.content.platform = 'dandi';
+        (otherPlatform.content as IClientTool).platform = 'dandi';
         const text: IMessage = { id: 't', type: EMessageType.TEXT, author: 'AGENT', content: 'hi', sentAt: new Date() };
         expect(replayPanels([otherPlatform, text])).toEqual([]);
     });

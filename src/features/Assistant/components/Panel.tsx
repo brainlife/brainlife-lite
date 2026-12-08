@@ -11,11 +11,11 @@ import ReasoningPanel from './ReasoningPanel';
 
 function PanelContent({ panel }: { panel: IPanel }) {
     if (panel.type === 'PLOT') {
-        const content = panel.content;
+        const content = panel.content as Partial<TPlotMessageContent> | undefined;
         // Guard: panel content is agent-supplied, and a throw here would white-screen the whole SPA
         if (!Array.isArray(content?.data)) return null;
-        const xAxis = (content.data as TPlotMessageContent['data']).map((item) => item?.x);
-        const yAxis = (content.data as TPlotMessageContent['data']).map((item) => item?.y);
+        const xAxis = content.data.map((item) => item?.x);
+        const yAxis = content.data.map((item) => item?.y);
 
         return (
             <BrainlifePlotly
@@ -37,7 +37,7 @@ function PanelContent({ panel }: { panel: IPanel }) {
     }
 
     if (panel.type === 'VISUALIZATION') {
-        const url = safeIframeUrl(panel.content?.url);
+        const url = safeIframeUrl((panel.content as { url?: unknown } | undefined)?.url);
         if (!url) return null;
         return (
             <Box
@@ -64,7 +64,7 @@ function PanelContent({ panel }: { panel: IPanel }) {
     }
 
     if (panel.type === 'ROUTE') {
-        const route = panel.content?.route;
+        const route = (panel.content as { route?: unknown } | undefined)?.route;
         // Guard: MemoryRouter throws on non-string entries, and with no app-level
         // ErrorBoundary a malformed agent call would white-screen the whole SPA.
         if (typeof route !== 'string') return null;

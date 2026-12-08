@@ -216,7 +216,7 @@ function useAssistant({ syncUrl = true }: { syncUrl?: boolean } = {}) {
 
         switch (message.type) {
             case EMessageType.MESSAGE_DEFER:
-                setMessages((prev) => applyMessageDefer(prev, message.content));
+                setMessages((prev) => applyMessageDefer(prev, message.content as { id: string; defer: string }));
                 break;
 
             case EMessageType.CLIENT_TOOL: {
@@ -296,12 +296,17 @@ function useAssistant({ syncUrl = true }: { syncUrl?: boolean } = {}) {
     });
 
     const sendMessage = useCallback(
-        (type: EMessageType, content: any) => {
+        (type: EMessageType, content: unknown) => {
             if (!auth.payload.id) return;
 
             // TODO improve how to get this info
-            if (type === EMessageType.TOOL_CALL && DANDI_TOKEN_TOOLS.has(content?.tool) && content.arguments?.token) {
-                localStorage.setItem('dandi_token', content.arguments.token);
+            const toolCall = content as IToolCall | undefined;
+            if (
+                type === EMessageType.TOOL_CALL &&
+                DANDI_TOKEN_TOOLS.has(toolCall?.tool ?? '') &&
+                toolCall?.arguments?.token
+            ) {
+                localStorage.setItem('dandi_token', toolCall.arguments.token);
             }
 
             const message: IMessage = {

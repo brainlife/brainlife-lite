@@ -5,17 +5,16 @@ import { IMessage, TPlotMessageContent } from '../contexts/AssistantContext.type
 import MessageFeedback from './MessageFeedback';
 
 function PlotMessage({ message }: { message: IMessage }) {
-    if (!Array.isArray(message.content?.data)) return null;
-    const xAxis = (message.content as TPlotMessageContent).data.map((item) => item?.x);
-    const yAxis = (message.content as TPlotMessageContent).data.map((item) => item?.y);
+    const content = message.content as Partial<TPlotMessageContent> | undefined;
+    if (!Array.isArray(content?.data)) return null;
+    const xAxis = content.data.map((item) => item?.x);
+    const yAxis = content.data.map((item) => item?.y);
 
-    const title = message.content.title;
-    const xLabel = message.content.xLabel;
-    const yLabel = message.content.yLabel;
+    const { title, xLabel, yLabel } = content;
 
     let PlotElement: ReactNode;
 
-    if (message.content.type === 'LINE') {
+    if (content.type === 'LINE') {
         PlotElement = (
             <BrainlifePlotly
                 plotlyData={[
