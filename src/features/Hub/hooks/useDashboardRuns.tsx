@@ -51,7 +51,6 @@ function useDashboardRuns(span: 'recent' | 'year') {
     const cacheKey = `brainlife:dashboard-runs:${sub}:${span}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per user / span
     const cached = useMemo(() => (sub ? readCache(cacheKey) : undefined), [cacheKey]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one "now" per mount keeps the query key stable
     const now = useMemo(() => new Date(), []);
     const groupIds = useMemo(
         () => projects.map((project) => project.group_id).filter((id): id is number => typeof id === 'number'),
