@@ -68,6 +68,89 @@ const grandfatheredLongFiles = [
     'src/utils/neuroglancer.utils.ts',
 ];
 
+const grandfatheredDefaultAxiosImportFiles = [
+    'src/components/CopyDatasetsToProjectButton.tsx',
+    'src/features/BossDB/components/BossDBCopyToProjectButton.tsx',
+    'src/features/Collection/components/CollectionPageStatsBar.spec.tsx',
+    'src/features/CompatibleViewer/CompatibleViewerDialog.tsx',
+    'src/features/CompetitionReview/launchReview.ts',
+    'src/features/DANDI/components/DANDICopyToProject.tsx',
+    'src/features/EMBER/EmberSearchPage.spec.tsx',
+    'src/features/EMBER/components/EmberCopyToProject.tsx',
+    'src/features/PublicDatasetsAggregate/openNeuroSizes.queries.spec.ts',
+    'src/features/PublicDatasetsAggregate/openNeuroSizes.queries.ts',
+    'src/features/PublicDatasetsAggregate/publicDatasetCatalog.queries.spec.ts',
+    'src/features/PublicDatasetsAggregate/publicDatasetCatalog.queries.ts',
+    'src/features/ValidationEngine/validationEngine.ts',
+];
+
+const grandfatheredCssImportFiles = [
+    'src/App.tsx',
+    'src/components/Avatar/AvatarProfile.tsx',
+    'src/components/Avatar/AvatarProfileChakra.tsx',
+    'src/components/Avatar/AvatarProfileProjectUserChakra.tsx',
+    'src/components/BaseConfigTable/BaseConfigTable.tsx',
+    'src/components/DatasetProvenanceGraph/DatasetProvenanceGraphDetailBox.tsx',
+    'src/components/DatasetProvenanceGraph/DatasetProvenanceGraphNodeDataset.tsx',
+    'src/components/DatasetProvenanceGraph/DatasetProvenanceGraphNodeOutput.tsx',
+    'src/components/DatasetProvenanceGraph/DatasetProvenanceGraphNodeStorage.tsx',
+    'src/components/DatasetProvenanceGraph/DatasetProvenanceGraphNodeTask.tsx',
+    'src/components/DatasetProvenanceGraph/ProvenanceGraphView.tsx',
+    'src/components/Markdown/AgentMarkdown.tsx',
+    'src/components/Markdown/Markdown.tsx',
+    'src/components/Sidenav/Sidenav.tsx',
+    'src/components/Tabs.tsx',
+    'src/features/Apps/components/AppConfigurations.tsx',
+    'src/features/Assistant/components/ReasoningGraph.tsx',
+    'src/features/ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart.tsx',
+    'src/features/ProjectProcessEditor/components/ProcessEditorFlowchart.tsx',
+    'src/features/ProjectProcessingPipeline/components/PipelineFlowchart.tsx',
+    'src/features/Publications/PublicationSettings.tsx',
+    'src/features/Publications/components/PublicationPageHeader.tsx',
+    'src/features/Publications/components/PublicationPagePub2.tsx',
+    'src/features/Publications/components/PublicationPageSkeleton.tsx',
+    'src/features/Publications/components/PublicationSettingsAppearance.tsx',
+    'src/features/Publications/components/PublicationSettingsGroupData.tsx',
+    'src/features/Publications/components/PublicationSettingsGroupMedia.tsx',
+    'src/features/Publications/components/PublicationSettingsGroupMediaInteractive.tsx',
+    'src/features/Publications/components/PublicationSettingsGroupPeople.tsx',
+    'src/features/Publications/components/PublicationSettingsGroups.tsx',
+    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
+    'src/main.tsx',
+];
+
+const defaultAxiosImportRestriction = {
+    name: 'axios',
+    importNames: ['default'],
+    message: 'Use the shared client from @/axios.config inside src/hooks (AGENTS.md: Network requests).',
+};
+
+const styledImportRestrictions = [
+    ...['@mui/material', '@mui/material/styles', '@mui/system'].map((name) => ({
+        name,
+        importNames: ['styled'],
+        message: 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).',
+    })),
+    {
+        name: '@emotion/styled',
+        message: 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).',
+    },
+];
+
+const cssImportRestriction = {
+    group: ['**/*.css'],
+    message: 'Do not add new .css imports; use MUI props, sx or a theme token (AGENTS.md: UI).',
+};
+
+// no-restricted-imports options do not merge across overrides, so each override sets the full list it needs.
+const restrictedImportsExcept = ({ axios, css }) => [
+    'error',
+    {
+        paths: [...(axios ? [defaultAxiosImportRestriction] : []), ...styledImportRestrictions],
+        patterns: css ? [cssImportRestriction] : [],
+    },
+];
+
 module.exports = {
     root: true,
     env: { browser: true, es2020: true },
@@ -111,6 +194,7 @@ module.exports = {
         '@eslint-community/eslint-comments/require-description': 'error',
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
         'max-lines': ['error', { max: 600 }],
+        'no-restricted-imports': restrictedImportsExcept({ axios: true, css: true }),
     },
     overrides: [
         {
@@ -129,6 +213,18 @@ module.exports = {
         {
             files: grandfatheredLongFiles,
             rules: { 'max-lines': 'off' },
+        },
+        {
+            files: grandfatheredCssImportFiles,
+            rules: { 'no-restricted-imports': restrictedImportsExcept({ axios: true, css: false }) },
+        },
+        {
+            files: grandfatheredDefaultAxiosImportFiles,
+            rules: { 'no-restricted-imports': restrictedImportsExcept({ axios: false, css: true }) },
+        },
+        {
+            files: ['src/hooks/**', 'src/axios.config.ts'],
+            rules: { 'no-restricted-imports': restrictedImportsExcept({ axios: false, css: true }) },
         },
         {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
