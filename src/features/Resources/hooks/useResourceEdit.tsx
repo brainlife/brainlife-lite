@@ -1,7 +1,7 @@
 import useUpdateResource from '@/hooks/useUpdateResource';
 import { IResource } from '@/models/Resource.model';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
@@ -23,15 +23,16 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: updateResource, isPending: isSubmitting } = useUpdateResource();
-    const [draft, setDraft] = useState<IResource | null>(null);
+    const [draft, setDraft] = useState<IResource | null>(resource ?? null);
     const [isDirty, setIsDirty] = useState(false);
 
-    useEffect(() => {
-        if (resource) {
-            setDraft(resource);
-            setIsDirty(false);
-        }
-    }, [resource?._id, resource?.__v]); // prevent draft from being updated on refetch, only on update
+    const draftKey = resource ? `${resource._id}:${resource.__v}` : null;
+    const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
+    if (resource && draftKey !== syncedDraftKey) {
+        setSyncedDraftKey(draftKey);
+        setDraft(resource);
+        setIsDirty(false);
+    }
 
     const updateField = useCallback(<K extends keyof IResource>(field: K, value: IResource[K]) => {
         setIsDirty(true);
