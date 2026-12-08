@@ -31,9 +31,13 @@ Global MUI styles belong in `src/themeMui.ts` only. Do not create a second theme
 
 ## File size
 
-A component should stay within about 300–400 lines. Past that, split it.
+A `.tsx` file must not exceed 300 lines. This covers components and the hooks that live in `.tsx` files.
 
-A file must not exceed 600 lines.
+A `.ts` file must not exceed 600 lines.
+
+Tests (`*.spec.*`, `*.test.*`, and files under `tests/`) have no line limit.
+
+`npm run lint` enforces these limits. Older files over them are exempted in `.eslintrc.cjs`.
 
 A one-off child that only the parent renders may live in the parent file. Anything reused, or anything that would push the file toward the limit, moves to its own sibling file in the same directory. Do not create a new folder just to hold the split, and do not split a file you are not already changing.
 
