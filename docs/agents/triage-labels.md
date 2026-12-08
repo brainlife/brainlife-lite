@@ -14,4 +14,13 @@ When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the 
 
 Edit the "Label in our tracker" column to match whatever vocabulary you actually use.
 
-Note: as of setup, only `wontfix` exists on brainlife/brainlife-lite. The other four labels have not been created on GitHub; create them before running `/triage`.
+## Review labels
+
+Pull requests use two more labels on top of the triage roles.
+
+| Label                     | Meaning                                                          |
+| ------------------------- | ---------------------------------------------------------------- |
+| `ready-to-merge`          | Reviewed and green. A person merges it by hand.                  |
+| `agent-changes-requested` | Review asked for changes. The agent that opened the PR fixes it. |
+
+Pushing a new commit invalidates the review, so remove `ready-to-merge` when you push.
