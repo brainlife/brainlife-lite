@@ -3,30 +3,42 @@ import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { timeAgo } from '../Hub.helpers';
 import useDashboardLatestRuns from '../hooks/useDashboardLatestRuns';
+import type { DashboardScope } from '../hooks/useDashboardProjects';
 import CompactRows from './CompactRows';
 
 const SHOWN = 8;
 
-/** The runs that most recently finished or failed across the user's projects. */
-function CardLatestRuns() {
-    const { latest, isLoading } = useDashboardLatestRuns();
+/**
+ * The runs that most recently finished or failed across the user's projects. With a `scope`, those of that project,
+ * with the resource each ran on in place of the project column.
+ */
+function CardLatestRuns({
+    scope,
+    subtitle = 'Runs that finished or failed most recently in your projects',
+    emptyText = 'No runs ended in the last 60 days.',
+}: {
+    scope?: DashboardScope;
+    subtitle?: string;
+    emptyText?: string;
+}) {
+    const { latest, isLoading } = useDashboardLatestRuns(scope);
 
     return (
         <PageSection title="Latest runs">
             <Stack spacing={1}>
                 <Typography variant="caption" color="text.secondary">
-                    Runs that finished or failed most recently in your projects
+                    {subtitle}
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={180} />
                 ) : latest.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
-                        No runs ended in the last 60 days.
+                        {emptyText}
                     </Typography>
                 ) : (
                     <CompactRows
                         columns="minmax(0, 1.2fr) minmax(0, 1fr) 88px"
-                        header={['App', 'Project', 'Ended']}
+                        header={['App', scope ? 'Resource' : 'Project', 'Ended']}
                         rows={latest.slice(0, SHOWN).map((run) => {
                             const { project } = run;
                             return {
@@ -53,7 +65,11 @@ function CardLatestRuns() {
                                             {run.appName}
                                         </Typography>
                                     </Stack>,
-                                    project ? (
+                                    scope ? (
+                                        <Typography key="resource" variant="data" noWrap sx={{ display: 'block' }}>
+                                            {run.resourceName || '—'}
+                                        </Typography>
+                                    ) : project ? (
                                         <Link
                                             key="project"
                                             component={RouterLink}

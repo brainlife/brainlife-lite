@@ -4,14 +4,27 @@ import { Box, Link, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { Link as RouterLink } from 'react-router-dom';
 import useDashboardManagedResources from '../hooks/useDashboardManagedResources';
+import type { DashboardScope } from '../hooks/useDashboardProjects';
 import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
-/** Resources the user owns or administers: health, recent jobs, and jobs run on them by everyone. */
-function CardMyResources() {
-    const { resources: managed, isLoading } = useDashboardManagedResources();
-    const resources = managed.map(({ resource }) => resource);
+/**
+ * Resources the user owns or administers: health, recent jobs, and jobs run on them by everyone. With a `scope`, the
+ * resources that project can use, with that project's jobs only (pass a `title`, `subtitle` and `emptyText` that say so).
+ */
+function CardMyResources({
+    scope,
+    title = 'Resources you manage',
+    subtitle = 'Owned or administered by you · jobs from all users · trend = recent jobs',
+    emptyText = "You don't own or administer any resources.",
+}: {
+    scope?: DashboardScope;
+    title?: string;
+    subtitle?: string;
+    emptyText?: string;
+}) {
+    const { resources, isLoading } = useDashboardManagedResources(scope);
     const numberCell = (key: string, value: number | undefined) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {(value ?? 0).toLocaleString()}
@@ -20,31 +33,32 @@ function CardMyResources() {
 
     return (
         <PageSection
-            title="Resources you manage"
+            title={title}
             action={
-                <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
-                    Resources
-                </Link>
+                // "your resources" is the Hub's list; a project's card has no page of its own to link to
+                scope ? undefined : (
+                    <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
+                        Resources
+                    </Link>
+                )
             }
         >
             <Stack spacing={1}>
                 <Typography variant="caption" color="text.secondary">
-                    Owned or administered by you · jobs from all users · trend = recent jobs
+                    {subtitle}
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={160} />
                 ) : resources.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
-                        You don&apos;t own or administer any resources.
+                        {emptyText}
                     </Typography>
                 ) : (
                     <CompactRows
                         columns="minmax(0, 1fr) 72px 56px 52px"
                         header={['Resource', 'Trend', 'Jobs', 'Running']}
-                        rows={resources.slice(0, SHOWN).map((resource) => {
+                        rows={resources.slice(0, SHOWN).map(({ resource, jobs, running, trend }) => {
                             const healthy = resource.status === 'ok';
-                            const trend = (resource.stats?.recent_job_counts ?? []).map(([, count]) => count);
-                            const total = resource.stats?.total;
                             return {
                                 key: resource._id,
                                 cells: [
@@ -88,8 +102,8 @@ function CardMyResources() {
                                             curve="natural"
                                         />
                                     ) : null,
-                                    numberCell('jobs', (total?.finished ?? 0) + (total?.failed ?? 0)),
-                                    numberCell('running', total?.running),
+                                    numberCell('jobs', jobs),
+                                    numberCell('running', running),
                                 ],
                             };
                         })}

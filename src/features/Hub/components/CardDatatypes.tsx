@@ -3,29 +3,39 @@ import PageSection from '@/components/Layout/PageSection';
 import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
-import useDashboardProjects from '../hooks/useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from '../hooks/useDashboardProjects';
 
 const SHOWN = 6;
 
-/** Size per datatype across the user's projects (subjects in parentheses), largest first. */
-function CardDatatypes() {
-    const { projects } = useDashboardProjects();
-    const { totals, nameOf, isLoading } = useDashboardDatatypes();
+/** Size per datatype across the user's projects or in the `scope` project (subjects in parentheses), largest first. */
+function CardDatatypes({
+    scope,
+    title = 'Your data by datatype',
+    emptyText = 'No datasets in your projects yet.',
+}: {
+    scope?: DashboardScope;
+    title?: string;
+    emptyText?: string;
+}) {
+    const { projects } = useDashboardProjects(scope);
+    const { totals, nameOf, isLoading } = useDashboardDatatypes(scope);
     const shown = totals.slice(0, SHOWN);
     const rest = totals.slice(SHOWN);
     const largest = shown[0]?.size || 1;
 
     return (
-        <PageSection title="Your data by datatype">
+        <PageSection title={title}>
             <Stack spacing={1}>
                 <Typography variant="caption" color="text.secondary">
-                    {`Size across your ${projects.length} projects · subjects in parentheses`}
+                    {scope
+                        ? 'Size in this project · subjects in parentheses'
+                        : `Size across your ${projects.length} projects · subjects in parentheses`}
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={160} />
                 ) : totals.length === 0 ? (
                     <Typography variant="data" color="text.secondary">
-                        No datasets in your projects yet.
+                        {emptyText}
                     </Typography>
                 ) : (
                     <Stack spacing={1}>
