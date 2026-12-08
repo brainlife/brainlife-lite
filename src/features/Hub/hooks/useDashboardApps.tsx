@@ -32,7 +32,7 @@ function useDashboardApps(scope?: DashboardScope) {
     const { sub } = useDashboardProjects(scope);
     const { data, isLoading } = useQuery({ ...appQueries.byUserId(sub), enabled: !scope && !!sub });
     const scopedProject = scope?.project;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one "now" per mount keeps the query key stable
+    // one "now" per mount keeps the query key stable
     const now = useMemo(() => new Date(), []);
 
     // the project's runs over 12 months (the same request as the runs chart when amaretti has no monthly counts)
