@@ -64,8 +64,6 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
     });
     const [isDirty, setIsDirty] = useState(false);
 
-    // Reset the draft only when the app id or isNew changes, not on refetch (which keeps local edits).
-    // While editing, an undefined app keeps the last key so the same app coming back keeps the draft.
     const draftKey = `${isNew}:${app?._id ?? ''}`;
     const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
     if ((isNew || app) && draftKey !== syncedDraftKey) {

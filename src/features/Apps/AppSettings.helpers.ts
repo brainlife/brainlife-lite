@@ -11,7 +11,6 @@ import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { v4 as uuidv4 } from 'uuid';
 
-// pids only need to be unique within one draft, so each new row takes the highest pid in the draft plus one.
 export function getNextPid(draft: IAppEditDraft): number {
     const pids = [...draft.configParams, ...draft.inputs, ...draft.outputs].map((row) => row.pid);
     return Math.max(0, ...pids) + 1;

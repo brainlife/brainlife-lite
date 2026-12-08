@@ -29,8 +29,6 @@ function useProjectEdit(project: IProject | undefined): ProjectEditFormApi | nul
     const [draft, setDraft] = useState<IProject | null>(project ?? null);
     const [isDirty, setIsDirty] = useState(false);
 
-    // Reset the draft only when the entity id or version changes, not on refetch (which keeps local edits).
-    // While the entity is undefined, keep the last key so the same entity coming back keeps the draft.
     const draftKey = project ? `${project._id}:${project.__v}` : null;
     const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
     if (project && draftKey !== syncedDraftKey) {
