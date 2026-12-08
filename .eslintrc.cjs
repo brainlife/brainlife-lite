@@ -45,25 +45,23 @@ module.exports = {
         },
         {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
-            plugins: ['vitest'],
+            plugins: ['@vitest'],
             rules: {
-                'vitest/no-focused-tests': 'error',
-                'vitest/no-disabled-tests': 'error',
+                '@vitest/no-focused-tests': 'error',
+                '@vitest/no-disabled-tests': 'error',
+                '@vitest/no-test-prefixes': 'error',
+                '@vitest/warn-todo': 'error',
                 'no-restricted-syntax': [
                     'error',
                     {
-                        selector: 'CallExpression[callee.name=/^(fit|fdescribe)$/]',
-                        message: 'Focused tests are not allowed.',
+                        selector:
+                            'MemberExpression[property.name=/^(skipIf|runIf)$/][object.name=/^(it|test|describe|suite)$/]',
+                        message: 'Conditional tests are not allowed.',
                     },
                     {
                         selector:
-                            'MemberExpression[property.name=/^(skipIf|runIf|todo)$/][object.name=/^(it|test|describe|suite)$/]',
-                        message: 'Conditional and todo tests are not allowed.',
-                    },
-                    {
-                        selector:
-                            'MemberExpression[property.name=/^(skipIf|runIf|todo)$/][object.object.name=/^(it|test|describe|suite)$/]',
-                        message: 'Conditional and todo tests are not allowed.',
+                            'MemberExpression[property.name=/^(skipIf|runIf)$/][object.object.name=/^(it|test|describe|suite)$/]',
+                        message: 'Conditional tests are not allowed.',
                     },
                 ],
             },
