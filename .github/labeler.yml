@@ -1,0 +1,12 @@
+ready-for-human:
+    - changed-files:
+          - any-glob-to-any-file:
+                - .eslintrc.cjs
+                - .github/workflows/**
+                - .github/labeler.yml
+                - vite.config.ts
+                - playwright.config.ts
+                - tsconfig*.json
+                - scripts/build.sh
+                - .claude/settings.json
+                - .claude/hooks/**
