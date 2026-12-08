@@ -302,7 +302,7 @@ function S3PreviewModal({
             });
         };
 
-        preloadImages();
+        void preloadImages();
     }, [currentFileIndex, files, isOpen, bucketName, currentPath, project]);
 
     // Navigation functions
@@ -434,7 +434,7 @@ function S3PreviewModal({
             }
         };
 
-        loadTiffPreview();
+        void loadTiffPreview();
 
         return () => {
             cancelled = true;
