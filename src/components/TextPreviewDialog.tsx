@@ -152,7 +152,7 @@ function TextPreviewDialog({
             }
         };
 
-        load();
+        void load();
 
         return () => {
             cancelled = true;

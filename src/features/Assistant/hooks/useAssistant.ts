@@ -145,7 +145,7 @@ function useAssistant({ syncUrl = true }: { syncUrl?: boolean } = {}) {
     useEffect(() => {
         // re-fire mid-load and reload the previous session
         if (syncUrl && urlSessionId && urlSessionId !== sessionIdRef.current) {
-            loadSessionRef.current(urlSessionId);
+            void loadSessionRef.current(urlSessionId);
         }
     }, [urlSessionId, syncUrl]);
 
@@ -323,7 +323,7 @@ function useAssistant({ syncUrl = true }: { syncUrl?: boolean } = {}) {
 
             if (!sessionId) {
                 pendingMessages.current.push(message);
-                openSession();
+                void openSession();
                 return;
             }
 
