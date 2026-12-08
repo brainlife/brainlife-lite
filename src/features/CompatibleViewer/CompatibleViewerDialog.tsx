@@ -785,12 +785,18 @@ export default function CompatibleViewerDialog({
                             </Stack>
                         )}
                         {related.isError && (
-                            <Alert severity="error" action={<Button onClick={() => related.refetch()}>Retry</Button>}>
+                            <Alert
+                                severity="error"
+                                action={<Button onClick={() => void related.refetch()}>Retry</Button>}
+                            >
                                 Could not load related project datasets.
                             </Alert>
                         )}
                         {files.isError && (
-                            <Alert severity="error" action={<Button onClick={() => files.refetch()}>Retry</Button>}>
+                            <Alert
+                                severity="error"
+                                action={<Button onClick={() => void files.refetch()}>Retry</Button>}
+                            >
                                 {axios.isAxiosError(files.error) &&
                                 typeof files.error.response?.data?.message === 'string'
                                     ? files.error.response.data.message
@@ -806,7 +812,7 @@ export default function CompatibleViewerDialog({
                                 severity="warning"
                                 action={
                                     problem.startsWith('No supported image files') ? (
-                                        <Button disabled={files.isFetching} onClick={() => files.refetch()}>
+                                        <Button disabled={files.isFetching} onClick={() => void files.refetch()}>
                                             Refresh files
                                         </Button>
                                     ) : undefined
@@ -899,7 +905,7 @@ export default function CompatibleViewerDialog({
                     Sessions last up to one hour.
                 </Typography>
                 {taskId && (
-                    <Button onClick={stop} disabled={stopping}>
+                    <Button onClick={() => void stop()} disabled={stopping}>
                         {stopping ? 'Stopping…' : 'Stop session'}
                     </Button>
                 )}
@@ -910,7 +916,7 @@ export default function CompatibleViewerDialog({
                     <Button
                         variant="contained"
                         startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <Layers size={16} />}
-                        onClick={launch}
+                        onClick={() => void launch()}
                         disabled={
                             locked || !!problem || !project || files.isPending || files.isFetching || files.isError
                         }

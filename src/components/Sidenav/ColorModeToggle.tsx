@@ -18,7 +18,6 @@ function ColorModeToggle() {
                 onClick={() => {
                     const nextMode = isDark ? 'light' : 'dark';
                     setMode(nextMode);
-                    localStorage.setItem('chakra-ui-color-mode', nextMode);
                 }}
             >
                 {isDark ? <Sun size={15} /> : <Moon size={15} />}

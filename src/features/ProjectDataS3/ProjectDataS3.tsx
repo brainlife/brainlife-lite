@@ -496,7 +496,7 @@ function ProjectDataS3() {
                         <XCircle size={16} style={{ marginRight: '4px' }} />
                         Unselect all
                     </Button>
-                    <Button size="small" variant="contained" color="primary" onClick={() => downloadSelected()}>
+                    <Button size="small" variant="contained" color="primary" onClick={() => void downloadSelected()}>
                         <DownloadIcon style={{ marginRight: '4px' }} size={16} />
                         Download{' '}
                         {selectedItems.length > 1
@@ -505,7 +505,13 @@ function ProjectDataS3() {
                               ? `${selectedItems[0].name}`
                               : `${selectedItems[0].name} folder`}
                     </Button>
-                    <Button size="small" variant="contained" color="primary" onClick={copySelectedPaths} sx={{ ml: 1 }}>
+                    <Button
+                        size="small"
+                        variant="contained"
+                        color="primary"
+                        onClick={() => void copySelectedPaths()}
+                        sx={{ ml: 1 }}
+                    >
                         Copy Path
                     </Button>
                     <Button
