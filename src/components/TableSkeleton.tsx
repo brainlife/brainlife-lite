@@ -1,97 +1,33 @@
-import { Skeleton, TableContainer, Table, Tbody, Td, Th, Thead, Tr } from '@chakra-ui/react';
+import { Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+
+const COLUMN_COUNT = 4;
+const ROW_COUNT = 5;
 
 function TableSkeleton() {
+    const columns = [...Array(COLUMN_COUNT).keys()];
     return (
         <TableContainer>
             <Table>
-                <Thead>
-                    <Tr>
-                        <Th>
-                            <Skeleton w="100%" h="30px" />
-                        </Th>
-                        <Th>
-                            <Skeleton w="100%" h="30px" />
-                        </Th>
-                        <Th>
-                            <Skeleton w="100%" h="30px" />
-                        </Th>
-                        <Th>
-                            <Skeleton w="100%" h="30px" />
-                        </Th>
-                    </Tr>
-                </Thead>
-                <Tbody>
-                    <Tr>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                    </Tr>
-                    <Tr>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                    </Tr>
-                    <Tr>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                    </Tr>
-                    <Tr>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                    </Tr>
-                    <Tr>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                        <Td px="0">
-                            <Skeleton w="100%" h="30px" borderRadius="0" />
-                        </Td>
-                    </Tr>
-                </Tbody>
+                <TableHead>
+                    <TableRow>
+                        {columns.map((column) => (
+                            <TableCell key={column}>
+                                <Skeleton variant="rounded" height={30} />
+                            </TableCell>
+                        ))}
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {[...Array(ROW_COUNT).keys()].map((row) => (
+                        <TableRow key={row}>
+                            {columns.map((column) => (
+                                <TableCell key={column} sx={{ px: 0 }}>
+                                    <Skeleton variant="rectangular" height={30} />
+                                </TableCell>
+                            ))}
+                        </TableRow>
+                    ))}
+                </TableBody>
             </Table>
         </TableContainer>
     );
