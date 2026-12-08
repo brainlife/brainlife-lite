@@ -1,6 +1,6 @@
 import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collections/contexts/useCollectionNavigation';
 import { COLLECTION_PAGE_SIZE_OPTIONS } from '@/features/Collections/contexts/CollectionNavigationContext.defs';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';

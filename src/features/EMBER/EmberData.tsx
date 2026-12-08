@@ -20,7 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 import EmberTableActions from './components/EmberTableActions';
 import EmberTableBody from './components/EmberTableBody';
 import EmberTableHead from './components/EmberTableHead';
-import { useEmberNavigation } from './contexts/EmberNavigationContext';
+import { useEmberNavigation } from './contexts/useEmberNavigation';
 import { EMBER_FILE_TYPE_OPTIONS, EMBER_PAGE_SIZE_OPTIONS } from './contexts/EmberNavigationContext.defs';
 import useEmberTableState from './hooks/useEmberTableState';
 

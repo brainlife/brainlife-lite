@@ -1,4 +1,4 @@
-import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react';
+import { PropsWithChildren, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
     buildDataPath,
@@ -13,10 +13,12 @@ import {
     DANDISearchOptions,
     DANDISearchRequest,
     DANDITableFiltersState,
-    DANDIView,
     DEFAULT_DANDI_SEARCH_REQUEST,
     EMPTY_DANDI_TABLE_FILTERS,
 } from './DANDINavigationContext.defs';
+import { DANDINavigationContext, DANDINavigationContextValue } from './DANDINavigationContext.context';
+
+export type { DANDINavigationContextValue } from './DANDINavigationContext.context';
 
 export type {
     DANDIOrdering,
@@ -25,24 +27,6 @@ export type {
     DANDITableFiltersState,
     DANDIView,
 } from './DANDINavigationContext.defs';
-
-export interface DANDINavigationContextValue {
-    identifier: string | undefined;
-    currentView: DANDIView;
-    dataTableFilters: DANDITableFiltersState;
-    searchRequest: DANDISearchRequest;
-
-    updateDataTableFilter: (updates: Partial<DANDITableFiltersState>, options?: { replace?: boolean }) => void;
-    clearDataTableFilters: () => void;
-
-    updateSearchRequest: (updates: Partial<DANDISearchRequest>, options?: { replace?: boolean }) => void;
-    clearSearchRequest: () => void;
-
-    goToOverview: (options?: DANDISearchOptions) => void;
-    goToData: (options?: DANDISearchOptions) => void;
-}
-
-const DANDINavigationContext = createContext<DANDINavigationContextValue | null>(null);
 
 export function DANDINavigationProvider({ children }: PropsWithChildren) {
     const { identifier } = useParams<{ identifier: string }>();
@@ -139,12 +123,4 @@ export function DANDINavigationProvider({ children }: PropsWithChildren) {
     };
 
     return <DANDINavigationContext.Provider value={value}>{children}</DANDINavigationContext.Provider>;
-}
-
-export function useDANDINavigation(): DANDINavigationContextValue {
-    const context = useContext(DANDINavigationContext);
-    if (!context) {
-        throw new Error('useDANDINavigation must be used within DANDINavigationProvider');
-    }
-    return context;
 }

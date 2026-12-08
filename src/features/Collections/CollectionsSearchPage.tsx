@@ -23,11 +23,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { filterAndSortCollections, latestCollectionsGroupedByKey, paginateItems } from './Collections.helpers';
 import CollectionsPageListItem from './components/CollectionsPageListItem';
-import {
-    CollectionNavigationProvider,
-    CollectionOrdering,
-    useCollectionNavigation,
-} from './contexts/CollectionNavigationContext';
+import { CollectionNavigationProvider, CollectionOrdering } from './contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from './contexts/useCollectionNavigation';
 import {
     COLLECTION_SEARCH_PAGE_SIZE_OPTIONS,
     COLLECTION_SORT_OPTIONS,

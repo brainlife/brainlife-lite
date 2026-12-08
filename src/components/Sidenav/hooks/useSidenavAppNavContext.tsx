@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { isAppAdmin } from '@/features/Apps/AppsPage.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { useQuery } from '@tanstack/react-query';

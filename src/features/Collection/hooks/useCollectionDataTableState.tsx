@@ -1,4 +1,4 @@
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collections/contexts/useCollectionNavigation';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useGetDatasetsForCollection from '@/hooks/useGetDatasetsForCollection';
 import { ICollectionDataset } from '@/models/Dataset.model';

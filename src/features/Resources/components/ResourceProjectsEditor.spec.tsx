@@ -48,7 +48,7 @@ const { USER_SUB, userProjects, queryState, ownedProject, adminProject, memberPr
     }
 );
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/contexts/useAuth', () => ({
     useAuth: () => ({ auth: { payload: { sub: USER_SUB } } }),
 }));
 

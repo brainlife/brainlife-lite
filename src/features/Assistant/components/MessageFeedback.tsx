@@ -2,7 +2,7 @@ import ThumbDownOutlinedIcon from '@mui/icons-material/ThumbDownOutlined';
 import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined';
 import { IconButton, Stack, Typography } from '@mui/material';
 import { IMessage } from '../contexts/AssistantContext.types';
-import { useAssistantContext } from '../contexts/AssistantContext';
+import { useAssistantContext } from '../contexts/useAssistantContext';
 
 function MessageFeedback({ message }: { message: IMessage }) {
     const { currentSessionId, sendFeedback } = useAssistantContext();

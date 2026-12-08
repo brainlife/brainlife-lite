@@ -21,7 +21,7 @@ import {
     ROW_ID_SEPARATOR,
     SUBJECT_SESSION_COLUMN_ID,
 } from '../BossDB.helpers';
-import { useBossDBNavigation } from '../contexts/BossDBNavigationContext';
+import { useBossDBNavigation } from '../contexts/useBossDBNavigation';
 import { BossDBTableSelectCell } from '../components/BossDBTableSelect';
 import { BossDBTableHeader } from '../components/BossDBTableHead';
 import BossDBTableCell from '../components/BossDBTableCell';

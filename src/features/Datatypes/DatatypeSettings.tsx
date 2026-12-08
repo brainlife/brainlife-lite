@@ -3,7 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import EditFormContainer from '@/components/Layout/EditFormContainer';
 import useEditFormSection from '@/components/Layout/useEditFormSection';
 import Tabs from '@/components/Tabs';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeSettingsAccess from '@/features/Datatypes/components/DatatypeSettingsAccess';
 import DatatypeSettingsDetails from '@/features/Datatypes/components/DatatypeSettingsDetails';

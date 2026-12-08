@@ -16,7 +16,7 @@ import PipelineAutomationsList from './components/PipelineAutomationsList';
 import PipelineFlowchart from './components/PipelineFlowchart';
 import PipelineViewSettings from './components/PipelineViewSettings';
 import usePipelineGraph from './hooks/usePipelineGraph';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import usePipelineViewSettings from './hooks/usePipelineViewSettings';
 import type { IPipelineEdgeData } from './pipeline.types';
 

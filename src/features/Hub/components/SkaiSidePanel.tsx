@@ -2,7 +2,7 @@ import { SkaiIcon } from '@/components/SkaiIcon';
 import ChatContent from '@/features/Assistant/components/ChatContent';
 import FormPrompt from '@/features/Assistant/components/FormPrompt';
 import TaskStatusBar from '@/features/Assistant/components/TaskStatusBar';
-import { useAssistantContext } from '@/features/Assistant/contexts/AssistantContext';
+import { useAssistantContext } from '@/features/Assistant/contexts/useAssistantContext';
 import { IForm } from '@/features/Assistant/contexts/AssistantContext.types';
 import useChatComposer from '@/features/Assistant/hooks/useChatComposer';
 import { Alert, Box, IconButton, Link, Stack, TextField, Tooltip, Typography } from '@mui/material';

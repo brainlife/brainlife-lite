@@ -1,7 +1,7 @@
 import PageSection from '@/components/Layout/PageSection';
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import InitialPrompt from '@/features/ProjectProcessing/components/InitialPrompt';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction';
 import SummaryRecentUpdates from '@/features/ProjectProcessingSummary/components/SummaryRecentUpdates';
 import SummaryResourcesInUse from '@/features/ProjectProcessingSummary/components/SummaryResourcesInUse';

@@ -1,7 +1,7 @@
 import awsLogo from '@/assets/aws.png';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { resolveBannerImageUrl } from '../bannerImage.utils';
 import { getHeroOverlayGradient } from '../heroGradient.utils';

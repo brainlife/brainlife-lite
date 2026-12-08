@@ -19,7 +19,7 @@ import RefreshIconButton from '../RefreshIconButton';
 import TaskDirectory from './TaskDirectory';
 import TaskFile from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { TaskFileRunProps, useTaskFileList } from '@/hooks/useTaskFileList';
 
 function TaskFiles(props: TaskFileRunProps) {

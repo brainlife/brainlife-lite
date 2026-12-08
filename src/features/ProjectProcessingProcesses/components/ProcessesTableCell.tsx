@@ -1,5 +1,5 @@
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { getChartColorForTaskStatus, getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { isAutomation } from '@/utils/instance.helpers';

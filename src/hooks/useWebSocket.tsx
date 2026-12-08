@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { ITask } from '@/models/Instance.model';
 import { useCallback, useEffect, useRef, useState } from 'react';
 

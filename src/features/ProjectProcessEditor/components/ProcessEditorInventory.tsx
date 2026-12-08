@@ -3,7 +3,7 @@ import {
     ProcessEditorInventoryDataItem,
 } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';
 import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.canvas';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import type {
     ProcessGraph,
     ProcessGraphAppNode,

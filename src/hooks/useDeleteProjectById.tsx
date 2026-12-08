@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { projectQueries } from './projectQueries';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import axios from 'axios';
 
 function useDeleteProjectById() {

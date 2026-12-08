@@ -1,7 +1,7 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
 import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import CreateProcessModal from '@/features/ProjectProcessingPipeline/components/CreateProcessModal';
 import useDeleteInstance from '@/hooks/useDeleteInstance';
 import useUpdateInstanceById from '@/hooks/useUpdateInstanceById';

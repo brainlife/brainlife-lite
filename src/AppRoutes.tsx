@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import CompetitionReview from '@/features/CompetitionReview/CompetitionReview';
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';

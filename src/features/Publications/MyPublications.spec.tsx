@@ -12,7 +12,7 @@ const axiosGetMock = vi.hoisted(() => vi.fn());
 
 const authState = vi.hoisted(() => ({ sub: 101 as number | undefined }));
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/contexts/useAuth', () => ({
     useAuth: () => ({
         auth: {
             jwt: 'token',

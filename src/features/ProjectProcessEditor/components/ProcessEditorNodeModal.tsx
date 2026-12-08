@@ -2,7 +2,7 @@ import {
     PROCESS_EDITOR_APP_NODE_TYPE,
     PROCESS_EDITOR_DATA_NODE_TYPE,
 } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { ITask } from '@/models/Instance.model';
 import { Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Typography } from '@mui/material';
 import { XIcon } from 'lucide-react';

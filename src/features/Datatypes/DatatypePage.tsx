@@ -3,7 +3,7 @@ import OverviewLayout from '@/components/Layout/OverviewLayout';
 import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeApps from '@/features/Datatypes/components/DatatypeApps';
 import DatatypeFiles from '@/features/Datatypes/components/DatatypeFiles';

@@ -1,6 +1,6 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import {
     NeedsActionItem,
     NeedsActionMissingInput,

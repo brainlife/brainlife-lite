@@ -1,9 +1,9 @@
 import Tabs from '@/components/Tabs';
 import {
     ProjectProcessingNavigationProvider,
-    useProjectProcessingNavigation,
     type ProcessingView,
 } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { usesS3Storage } from '@/utils/Project.helpers';

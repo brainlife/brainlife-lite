@@ -9,7 +9,7 @@ import ProcessesTableDelete from './components/ProcessesTableActions';
 import ProcessesTableFilters from './components/ProcessesTableFilters';
 import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
 import SidePanelContents from './components/SidePanelContents';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import NewCustomProcessButton from '@/features/ProjectProcessingPipeline/components/NewCustomProcessButton';
 import useProcessesTableState from './hooks/useProcessesTableState';
 import { useProcessesTableFilters } from './hooks/useProcessesTableFilters';

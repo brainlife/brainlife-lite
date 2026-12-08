@@ -15,7 +15,8 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import EMBERPageListItem from './components/EMBERPageListItem';
-import { EmberNavigationProvider, EmberOrdering, useEmberNavigation } from './contexts/EmberNavigationContext';
+import { EmberNavigationProvider, EmberOrdering } from './contexts/EmberNavigationContext';
+import { useEmberNavigation } from './contexts/useEmberNavigation';
 import { EMBER_SEARCH_PAGE_SIZE_OPTIONS, EMBER_SORT_OPTIONS } from './contexts/EmberNavigationContext.defs';
 import InputDebounced from '@/components/InputDebounced';
 

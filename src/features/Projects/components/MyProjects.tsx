@@ -2,7 +2,7 @@ import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import NewProjectModal from '@/components/NewProjectModal';
 import { Alert, Box, Button } from '@mui/material';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';

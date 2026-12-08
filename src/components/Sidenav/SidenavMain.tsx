@@ -1,7 +1,7 @@
 import { Box, Divider, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { SIDENAV_SECTIONS } from './Sidenav.types';
 import { canUseValidationEngine } from '@/features/ValidationEngine/validationEngine';
 import SidenavNavItem from './SidenavNavItem';

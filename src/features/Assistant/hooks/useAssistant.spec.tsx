@@ -27,7 +27,7 @@ vi.mock('react-router-dom', () => ({
     useParams: () => ({}),
 }));
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/contexts/useAuth', () => ({
     useAuth: () => ({ auth: { jwt: 'test-jwt', payload: { id: 'user-1', sub: 'user-1' } } }),
 }));
 

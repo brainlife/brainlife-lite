@@ -6,7 +6,8 @@ import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { SyntheticEvent } from 'react';
 import { Outlet } from 'react-router-dom';
-import { BossDBNavigationProvider, useBossDBNavigation } from './contexts/BossDBNavigationContext';
+import { BossDBNavigationProvider } from './contexts/BossDBNavigationContext';
+import { useBossDBNavigation } from './contexts/useBossDBNavigation';
 
 function BossDBPageContent() {
     const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();

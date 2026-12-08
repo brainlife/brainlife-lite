@@ -17,7 +17,7 @@ import DANDIDatatypeCell from '../components/DANDIDatatypeCell';
 import DANDITableCell from '../components/DANDITableCell';
 import DANDITableHeader from '../components/DANDITableHeader';
 import { DANDITableSelectCell } from '../components/DANDITableSelect';
-import { useDANDINavigation } from '../contexts/DANDINavigationContext';
+import { useDANDINavigation } from '../contexts/useDANDINavigation';
 import { canRegisterDandiAsset } from '../dandiDatatypeMapping';
 import {
     SUBJECT_SESSION_COLUMN_ID,

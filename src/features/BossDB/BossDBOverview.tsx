@@ -10,7 +10,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import BossDBContributors from './components/BossDBContributors';
 import BossDBPageHeader from './components/BossDBPageHeader';
 import BossDBPageSidebar from './components/BossDBPageSidebar';
-import { useBossDBNavigation } from './contexts/BossDBNavigationContext';
+import { useBossDBNavigation } from './contexts/useBossDBNavigation';
 
 const overviewPaddingSx = { pt: 2, pb: 6 };
 

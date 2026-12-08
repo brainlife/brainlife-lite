@@ -1,7 +1,7 @@
 import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collections/contexts/useCollectionNavigation';
 import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import { Box, Button, Grid, Link, Stack, Typography } from '@mui/material';

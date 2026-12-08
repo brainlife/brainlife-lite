@@ -18,7 +18,7 @@ import {
 import BossDBTableActions from './components/BossDBTableActions';
 import BossDBTableBody from './components/BossDBTableBody';
 import BossDBTableHead from './components/BossDBTableHead';
-import { useBossDBNavigation } from './contexts/BossDBNavigationContext';
+import { useBossDBNavigation } from './contexts/useBossDBNavigation';
 import { BOSSDB_PAGE_SIZE_OPTIONS } from './contexts/BossDBNavigationContext.defs';
 import useBossDBTableState from './hooks/useBossDBTableState';
 

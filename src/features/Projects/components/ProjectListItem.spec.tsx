@@ -16,7 +16,7 @@ vi.mock('@/hooks/datatypeQueries', () => ({
     },
 }));
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/contexts/useAuth', () => ({
     useAuth: () => ({ auth: { payload: { sub: 2 } } }),
 }));
 

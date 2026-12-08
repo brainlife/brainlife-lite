@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { projectQueries } from '@/hooks/projectQueries';
 import { IProject } from '@/models/Project.model';
 import { Box, Button, TextField, CircularProgress, Paper, Typography } from '@mui/material';

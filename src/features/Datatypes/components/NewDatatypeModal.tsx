@@ -1,5 +1,5 @@
 import BaseModal from '@/components/Layout/BaseModal';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { getFileViewerId } from '@/features/Datatypes/DatatypePage.helpers';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useCreateDatatype from '@/hooks/useCreateDatatype';

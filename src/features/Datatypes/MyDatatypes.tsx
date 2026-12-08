@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { canCreateDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import NewDatatypeModal from '@/features/Datatypes/components/NewDatatypeModal';
 import { datatypeQueries } from '@/hooks/datatypeQueries';

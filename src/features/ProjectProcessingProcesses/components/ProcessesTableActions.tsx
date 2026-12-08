@@ -1,5 +1,5 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { instanceQueries } from '@/hooks/instanceQueries';
 import useDeleteInstance from '@/hooks/useDeleteInstance';
 import { Box, Button } from '@mui/material';

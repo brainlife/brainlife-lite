@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 import {
     IAuth,
@@ -9,15 +9,9 @@ import {
     tryParseJWT,
 } from './AuthContext.helpers';
 import { clearSwitchUserJwt } from '@/features/Admin/switchUser.helpers';
+import { AuthContext, IAuthContext } from './AuthContext.context';
 
-interface IAuthContext {
-    auth: IAuth;
-    validateAndSetJWT: (jwt: string, doExpirationCheck: boolean) => void;
-    clearAuth: () => void;
-    refreshJwt: () => Promise<void>;
-}
-
-const AuthContext = createContext<IAuthContext | undefined>(undefined);
+export type { IAuthContext } from './AuthContext.context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [auth, setAuth] = useState<IAuth>(resolveInitialAuth);
@@ -68,12 +62,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): IAuthContext {
-    const context = useContext(AuthContext);
-    if (context === undefined) {
-        throw new Error('useAuth must be used within an AuthProvider');
-    }
-    return context;
 }

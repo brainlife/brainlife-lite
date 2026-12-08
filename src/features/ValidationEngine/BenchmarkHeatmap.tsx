@@ -20,7 +20,7 @@ import {
     Typography,
     useMediaQuery,
 } from '@mui/material';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine';
 import { metricLabel, metricDirection } from './enginePresentation';
 import { benchmarkImageScore, heatmapColor, heatmapGradient } from './heatmapData';

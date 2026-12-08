@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';

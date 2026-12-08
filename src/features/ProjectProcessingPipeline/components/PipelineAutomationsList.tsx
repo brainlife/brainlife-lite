@@ -18,7 +18,7 @@ import type { PipelineGraph, PipelineGraphGroup, PipelineGraphNode } from '../pi
 import EditAutomationGroupDialog from './EditAutomationGroupDialog';
 import PipelineAutomationsListGroup from './PipelineAutomationsListGroup';
 import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 
 const EXPANDED_WIDTH = 300;
 const COLLAPSED_WIDTH = 40;

@@ -11,7 +11,7 @@ const { createPublication } = vi.hoisted(() => ({
     createPublication: vi.fn(),
 }));
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/contexts/useAuth', () => ({
     useAuth: () => ({
         auth: {
             jwt: 'token',

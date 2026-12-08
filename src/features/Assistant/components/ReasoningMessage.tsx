@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import { Brain, Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useAssistantContext } from '../contexts/AssistantContext';
+import { useAssistantContext } from '../contexts/useAssistantContext';
 import { EReactPhase, IMessage, IReasoningMessageContent, IReasoningStep } from '../contexts/AssistantContext.types';
 import ExpandChevron from './ExpandChevron';
 import { phaseMeta } from './ReasoningPanel.helpers';

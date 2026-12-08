@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAssistantContext } from '../contexts/AssistantContext';
+import { useAssistantContext } from '../contexts/useAssistantContext';
 import { EMessageType, IForm, IFormResponse, SkaiLocationState } from '../contexts/AssistantContext.types';
 
 const consumedSkaiPromptIds = new Set<string>();

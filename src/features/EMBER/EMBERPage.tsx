@@ -6,7 +6,8 @@ import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { SyntheticEvent } from 'react';
 import { Outlet } from 'react-router-dom';
-import { EmberNavigationProvider, useEmberNavigation } from './contexts/EmberNavigationContext';
+import { EmberNavigationProvider } from './contexts/EmberNavigationContext';
+import { useEmberNavigation } from './contexts/useEmberNavigation';
 
 function EmberPageContent() {
     const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();

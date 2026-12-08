@@ -11,7 +11,7 @@ import {
     IToolCall,
 } from '../contexts/AssistantContext.types';
 import { normalizeMessage } from '../normalize';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { CLIENT_TOOLS, DANDI_TOKEN_TOOL, DANDI_TOKEN_TOOLS } from './useAssistant.consts';
 import {
     aggregateReasoningHistory,

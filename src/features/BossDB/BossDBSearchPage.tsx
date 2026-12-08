@@ -18,7 +18,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { filterAndSortCollections, paginateItems } from './BossDB.helpers';
 import BossDBPageListItem from './components/BossDBPageListItem';
-import { BossDBNavigationProvider, BossDBOrdering, useBossDBNavigation } from './contexts/BossDBNavigationContext';
+import { BossDBNavigationProvider, BossDBOrdering } from './contexts/BossDBNavigationContext';
+import { useBossDBNavigation } from './contexts/useBossDBNavigation';
 import { BOSSDB_SEARCH_PAGE_SIZE_OPTIONS, BOSSDB_SORT_OPTIONS } from './contexts/BossDBNavigationContext.defs';
 
 function BossDBLoadingSkeleton() {

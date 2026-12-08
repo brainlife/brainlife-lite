@@ -1,6 +1,6 @@
 import BaseModal from '@/components/Layout/BaseModal';
 import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import useCreateResource from '@/hooks/useCreateResource';
 import { ResourceType } from '@/models/Resource.model';
 import { Box, Button, FormControl, FormControlLabel, Radio, RadioGroup, TextField, Typography } from '@mui/material';

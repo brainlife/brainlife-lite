@@ -15,7 +15,8 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import DANDIPageListItem from './components/DANDIPageListItem';
-import { DANDINavigationProvider, DANDIOrdering, useDANDINavigation } from './contexts/DANDINavigationContext';
+import { DANDINavigationProvider, DANDIOrdering } from './contexts/DANDINavigationContext';
+import { useDANDINavigation } from './contexts/useDANDINavigation';
 import { DANDI_SEARCH_PAGE_SIZE_OPTIONS, DANDI_SORT_OPTIONS } from './contexts/DANDINavigationContext.defs';
 import InputDebounced from '@/components/InputDebounced';
 

@@ -1,6 +1,6 @@
 import { Paper, Table as MuiTable, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { isProcessesTableColumnVisible, ProcessesTableRow } from '../processesTable.types';
 import ProcessesTableBody from './ProcessesTableBody';
 

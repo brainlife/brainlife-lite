@@ -1,31 +1,8 @@
-import { createContext, useContext, useMemo } from 'react';
+import { useMemo } from 'react';
 import useAssistant from '../hooks/useAssistant';
-import { EMessageType, IChatSessionSummary, IMessage, IPanel, ITaskStatus } from './AssistantContext.types';
+import { AssistantContext, IAssistantContext } from './AssistantContext.context';
 
-export interface IAssistantContext {
-    messages: IMessage[];
-    panels: IPanel[];
-    taskStatuses: ITaskStatus[];
-    dismissTaskStatus: (jobId: string) => void;
-    cancelTask: (jobId: string) => void;
-    isLoading: boolean;
-    sessions: IChatSessionSummary[];
-    sessionsLoading: boolean;
-    currentSessionId: string | undefined;
-    focusedPanel: { id: string; nonce: number } | null;
-    startNewChat: () => Promise<void>;
-    loadSession: (id: string) => Promise<void>;
-    deleteSession: (id: string) => Promise<void>;
-    shareSession: () => Promise<string | null>;
-    sendMessage: (type: EMessageType, content: unknown) => void;
-    sendFeedback: (messageId: string, feedback: 'up' | 'down') => void;
-    updateMessage: (id: string, patch: Partial<IMessage>) => void;
-    addPanel: (panel: IPanel) => void;
-    focusPanel: (id: string) => void;
-    removePanel: (id: string) => void;
-}
-
-const AssistantContext = createContext<IAssistantContext | undefined>(undefined);
+export type { IAssistantContext } from './AssistantContext.context';
 
 /** `syncUrl={false}` embeds the chat in another page (the dashboard side panel) without touching its URL. */
 export function AssistantProvider({ children, syncUrl }: { children: React.ReactNode; syncUrl?: boolean }) {
@@ -116,12 +93,4 @@ export function ReadOnlyAssistantProvider({
 }) {
     const value = useMemo(() => ({ ...readOnlyContext, ...overrides }), [overrides]);
     return <AssistantContext.Provider value={value}>{children}</AssistantContext.Provider>;
-}
-
-export function useAssistantContext(): IAssistantContext {
-    const context = useContext(AssistantContext);
-    if (!context) {
-        throw new Error('useAssistant must be used within an AssistantProvider');
-    }
-    return context;
 }

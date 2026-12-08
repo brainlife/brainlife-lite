@@ -1,10 +1,8 @@
 import DatasetModal from '@/components/DatasetModal/DatasetModal';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectData/components/DataTable';
-import {
-    DataTableFiltersState,
-    EMPTY_DATA_TABLE_FILTERS,
-} from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
+import { DataTableFiltersState } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
+import { EMPTY_DATA_TABLE_FILTERS } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import useStageData from '@/hooks/useStageData';

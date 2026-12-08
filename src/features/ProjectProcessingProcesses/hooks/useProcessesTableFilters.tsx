@@ -1,4 +1,4 @@
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { appQueries } from '@/hooks/appQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { IProjectInstanceStat } from '@/models/Project.model';

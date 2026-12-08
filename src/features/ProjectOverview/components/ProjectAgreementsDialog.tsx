@@ -1,5 +1,5 @@
 import ProjectAgreements from '@/components/ProjectAgreements';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { userQueries } from '@/hooks/userQueries';
 import { IProject } from '@models/Project.model';
 import { Box, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from '@mui/material';

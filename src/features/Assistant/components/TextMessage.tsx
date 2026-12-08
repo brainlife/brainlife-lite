@@ -1,7 +1,7 @@
 import AgentMarkdown from '@/components/Markdown/AgentMarkdown';
 import { Box, Typography } from '@mui/material';
 import { IMessage } from '../contexts/AssistantContext.types';
-import { useAssistantContext } from '../contexts/AssistantContext';
+import { useAssistantContext } from '../contexts/useAssistantContext';
 import MessageFeedback from './MessageFeedback';
 import UserBubble from './UserBubble';
 

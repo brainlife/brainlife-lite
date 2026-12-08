@@ -5,7 +5,7 @@ import OverviewLayout from '@/components/Layout/OverviewLayout';
 import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import PublicationPageHeader from '@/features/Publications/components/PublicationPageHeader';
 import PublicationPageSidebar from '@/features/Publications/components/PublicationPageSidebar';
 import PublicationPageRelease from '@/features/Publications/components/PublicationPageRelease';

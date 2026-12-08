@@ -1,6 +1,6 @@
 import ProvenanceGraphView from '@/components/DatasetProvenanceGraph/ProvenanceGraphView';
 import { EProvenanceFlowchartSelected } from '@/components/DatasetProvenanceGraph/DatasetProvenanceGraph.types';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { appQueries } from '@/hooks/appQueries';
 import { IApp } from '@/models/App.model';
 import { Alert, Box, Skeleton, Tab, Tabs, ToggleButton } from '@mui/material';

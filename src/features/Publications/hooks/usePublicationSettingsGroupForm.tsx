@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import {
     IPublicationDetail,

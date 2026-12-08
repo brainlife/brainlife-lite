@@ -6,7 +6,7 @@ import TaskFiles from './TaskFiles';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), enqueueSnackbar: vi.fn() }));
 vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'test-jwt' } }) }));
+vi.mock('@/contexts/useAuth', () => ({ useAuth: () => ({ auth: { jwt: 'test-jwt' } }) }));
 vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mocks.enqueueSnackbar }),
     enqueueSnackbar: mocks.enqueueSnackbar,

@@ -2,7 +2,7 @@ import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import InputDebounced from '@/components/InputDebounced';
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { Button, InputAdornment, Link, Stack } from '@mui/material';

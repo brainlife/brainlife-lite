@@ -1,4 +1,4 @@
-import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react';
+import { PropsWithChildren, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
     buildDataPath,
@@ -14,9 +14,11 @@ import {
     EmberSearchOptions,
     EmberSearchRequest,
     EmberTableFiltersState,
-    EmberView,
     EMPTY_EMBER_TABLE_FILTERS,
 } from './EmberNavigationContext.defs';
+import { EmberNavigationContext, EmberNavigationContextValue } from './EmberNavigationContext.context';
+
+export type { EmberNavigationContextValue } from './EmberNavigationContext.context';
 
 export type {
     EmberOrdering,
@@ -25,24 +27,6 @@ export type {
     EmberTableFiltersState,
     EmberView,
 } from './EmberNavigationContext.defs';
-
-export interface EmberNavigationContextValue {
-    identifier: string | undefined;
-    currentView: EmberView;
-    dataTableFilters: EmberTableFiltersState;
-    searchRequest: EmberSearchRequest;
-
-    updateDataTableFilter: (updates: Partial<EmberTableFiltersState>, options?: { replace?: boolean }) => void;
-    clearDataTableFilters: () => void;
-
-    updateSearchRequest: (updates: Partial<EmberSearchRequest>, options?: { replace?: boolean }) => void;
-    clearSearchRequest: () => void;
-
-    goToOverview: (options?: EmberSearchOptions) => void;
-    goToData: (options?: EmberSearchOptions) => void;
-}
-
-const EmberNavigationContext = createContext<EmberNavigationContextValue | null>(null);
 
 export function EmberNavigationProvider({ children }: PropsWithChildren) {
     const { identifier } = useParams<{ identifier: string }>();
@@ -139,12 +123,4 @@ export function EmberNavigationProvider({ children }: PropsWithChildren) {
     };
 
     return <EmberNavigationContext.Provider value={value}>{children}</EmberNavigationContext.Provider>;
-}
-
-export function useEmberNavigation(): EmberNavigationContextValue {
-    const context = useContext(EmberNavigationContext);
-    if (!context) {
-        throw new Error('useEmberNavigation must be used within EmberNavigationProvider');
-    }
-    return context;
 }

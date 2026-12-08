@@ -1,4 +1,4 @@
-import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react';
+import { PropsWithChildren, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
     bossdbFiltersStateToSearchParams,
@@ -13,10 +13,12 @@ import {
     BossDBSearchOptions,
     BossDBSearchRequest,
     BossDBTableFiltersState,
-    BossDBView,
     DEFAULT_BOSSDB_SEARCH_REQUEST,
     EMPTY_BOSSDB_TABLE_FILTERS,
 } from './BossDBNavigationContext.defs';
+import { BossDBNavigationContext, BossDBNavigationContextValue } from './BossDBNavigationContext.context';
+
+export type { BossDBNavigationContextValue } from './BossDBNavigationContext.context';
 
 export type {
     BossDBOrdering,
@@ -25,24 +27,6 @@ export type {
     BossDBTableFiltersState,
     BossDBView,
 } from './BossDBNavigationContext.defs';
-
-export interface BossDBNavigationContextValue {
-    identifier: string | undefined;
-    currentView: BossDBView;
-    dataTableFilters: BossDBTableFiltersState;
-    searchRequest: BossDBSearchRequest;
-
-    updateDataTableFilter: (updates: Partial<BossDBTableFiltersState>, options?: { replace?: boolean }) => void;
-    clearDataTableFilters: () => void;
-
-    updateSearchRequest: (updates: Partial<BossDBSearchRequest>, options?: { replace?: boolean }) => void;
-    clearSearchRequest: () => void;
-
-    goToOverview: (options?: BossDBSearchOptions) => void;
-    goToData: (options?: BossDBSearchOptions) => void;
-}
-
-const BossDBNavigationContext = createContext<BossDBNavigationContextValue | null>(null);
 
 export function BossDBNavigationProvider({ children }: PropsWithChildren) {
     const { identifier } = useParams<{ identifier: string }>();
@@ -138,12 +122,4 @@ export function BossDBNavigationProvider({ children }: PropsWithChildren) {
     };
 
     return <BossDBNavigationContext.Provider value={value}>{children}</BossDBNavigationContext.Provider>;
-}
-
-export function useBossDBNavigation(): BossDBNavigationContextValue {
-    const context = useContext(BossDBNavigationContext);
-    if (!context) {
-        throw new Error('useBossDBNavigation must be used within BossDBNavigationProvider');
-    }
-    return context;
 }

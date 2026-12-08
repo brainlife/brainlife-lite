@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
     assets: [] as { asset_id: string; path: string }[],
     placeholder: false,
 }));
-vi.mock('../contexts/DANDINavigationContext', () => ({
+vi.mock('../contexts/useDANDINavigation', () => ({
     useDANDINavigation: () => ({ ...state, updateDataTableFilter: vi.fn() }),
 }));
 vi.mock('@tanstack/react-query', () => ({

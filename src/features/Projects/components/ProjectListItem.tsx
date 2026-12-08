@@ -4,7 +4,7 @@ import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import OverflowItems from '@/components/OverflowItems';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IDataType } from '@/models/App.model';

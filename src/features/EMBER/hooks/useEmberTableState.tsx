@@ -22,7 +22,7 @@ import {
 import EmberTableCell from '../components/EmberTableCell';
 import EmberTableHeader from '../components/EmberTableHeader';
 import { EmberTableSelectCell } from '../components/EmberTableSelect';
-import { useEmberNavigation } from '../contexts/EmberNavigationContext';
+import { useEmberNavigation } from '../contexts/useEmberNavigation';
 import {
     SUBJECT_SESSION_COLUMN_ID,
     fileTypeFromPath,

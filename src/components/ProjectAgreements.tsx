@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { userQueries } from '@/hooks/userQueries';
 import useUpdateUserProfile from '@/hooks/useUpdateUserProfile';
 import { IProject } from '@/models/Project.model';

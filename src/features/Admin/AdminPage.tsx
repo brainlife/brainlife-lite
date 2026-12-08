@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
 import Tabs from '@/components/Tabs';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import MuiPreviewPage from '@/features/MuiPreview/MuiPreviewPage';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';

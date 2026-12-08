@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { validationImageQueries } from '@hooks/validationImageQueries';
 import type { ReviewMetricGroup, ReviewOverlay } from '@models/ValidationImageReview.model';
 export function useImageReview(initialBatch: string, initialImage?: string, initialGroup: ReviewMetricGroup = 'raw') {

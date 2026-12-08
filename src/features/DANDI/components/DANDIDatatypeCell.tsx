@@ -1,7 +1,7 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import { Typography } from '@mui/material';
 import { DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '../dandiDatatypeMapping';
-import { useDANDINavigation } from '../contexts/DANDINavigationContext';
+import { useDANDINavigation } from '../contexts/useDANDINavigation';
 import type { DANDITableCellContext } from '../hooks/useDANDITableState';
 
 function DANDIDatatypeCell(context: DANDITableCellContext) {

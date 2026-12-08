@@ -1,9 +1,7 @@
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Page from '@/components/Layout/Page';
-import {
-    CollectionNavigationProvider,
-    useCollectionNavigation,
-} from '@/features/Collections/contexts/CollectionNavigationContext';
+import { CollectionNavigationProvider } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collections/contexts/useCollectionNavigation';
 import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';

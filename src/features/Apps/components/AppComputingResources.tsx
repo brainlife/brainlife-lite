@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IApp } from '@/models/App.model';
 import { IResource } from '@/models/Resource.model';

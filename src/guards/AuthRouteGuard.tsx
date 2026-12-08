@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { Alert, AlertTitle } from '@mui/material';
 import { PropsWithChildren } from 'react';
 

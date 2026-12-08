@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { appQueries } from '@/hooks/appQueries';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';

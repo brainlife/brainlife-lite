@@ -1,5 +1,5 @@
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { RuleWithApp } from '@/hooks/ruleQueries';
 import { IApp } from '@/models/App.model';
 import { ListItemButton, Stack, Typography } from '@mui/material';

@@ -1,4 +1,4 @@
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { taskQueries } from '@/hooks/taskQueries';
 import { IRuleLogGroup } from '@/hooks/useGetRuleLog';
 import { ETaskStatus } from '@/models/Instance.model';

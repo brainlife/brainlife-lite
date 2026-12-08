@@ -2,7 +2,7 @@ import ConfirmationDialog from '@/components/ConfirmationDialog';
 import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
 import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
 import { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import useDeleteInstance from '@/hooks/useDeleteInstance';
 import { IInstance, ITask } from '@/models/Instance.model';
 import { Box, Button, Stack } from '@mui/material';

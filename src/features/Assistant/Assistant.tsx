@@ -8,7 +8,7 @@ import FormPrompt from './components/FormPrompt';
 import PanelArea from './components/PanelArea';
 import SessionModal from './components/SessionModal';
 import TaskStatusBar from './components/TaskStatusBar';
-import { useAssistantContext } from './contexts/AssistantContext';
+import { useAssistantContext } from './contexts/useAssistantContext';
 import { IForm } from './contexts/AssistantContext.types';
 import useChatComposer from './hooks/useChatComposer';
 import { useSnackbar } from 'notistack';

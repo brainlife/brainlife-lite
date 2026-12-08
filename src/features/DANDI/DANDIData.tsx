@@ -20,7 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 import DANDITableActions from './components/DANDITableActions';
 import DANDITableBody from './components/DANDITableBody';
 import DANDITableHead from './components/DANDITableHead';
-import { useDANDINavigation } from './contexts/DANDINavigationContext';
+import { useDANDINavigation } from './contexts/useDANDINavigation';
 import { DANDI_FILE_TYPE_OPTIONS, DANDI_PAGE_SIZE_OPTIONS } from './contexts/DANDINavigationContext.defs';
 import useDANDITableState from './hooks/useDANDITableState';
 

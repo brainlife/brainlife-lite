@@ -1,8 +1,6 @@
 import DatasetModal from '@/components/DatasetModal/DatasetModal';
-import {
-    ProjectDataNavigationProvider,
-    useProjectDataNavigation,
-} from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
+import { ProjectDataNavigationProvider } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
+import { useProjectDataNavigation } from '@/features/ProjectData/contexts/useProjectDataNavigation';
 import S3ProjectDataViewSwitch from '@/features/ProjectDataS3/components/S3ProjectDataViewSwitch';
 import { projectQueries } from '@/hooks/projectQueries';
 import { Box } from '@mui/material';

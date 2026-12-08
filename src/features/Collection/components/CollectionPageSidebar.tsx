@@ -1,6 +1,6 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import PageSection from '@/components/Layout/PageSection';
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collections/contexts/useCollectionNavigation';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
 import { ICollection } from '@/models/Collection.model';

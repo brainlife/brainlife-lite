@@ -1,5 +1,5 @@
 import { NeedsActionItem } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/useProjectProcessingNavigation';
 import { Box, Button, Chip, Divider, Stack, Typography } from '@mui/material';
 
 function SummaryNeedsActionAmbiguous({

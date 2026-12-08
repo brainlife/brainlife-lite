@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({
     dataTableFilters: { version: 'draft', pageIndex: 0, pageSize: 20, searchTerm: '', fileType: '' },
     assets: [] as { asset_id: string; path: string }[],
 }));
-vi.mock('../contexts/EmberNavigationContext', () => ({
+vi.mock('../contexts/useEmberNavigation', () => ({
     useEmberNavigation: () => ({ ...state, updateDataTableFilter: vi.fn() }),
 }));
 vi.mock('@tanstack/react-query', () => ({

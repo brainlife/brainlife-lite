@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { projectQueries } from '@/hooks/projectQueries';
 import { IProject } from '@/models/Project.model';
 import { Box, Button, Input, Spinner } from '@chakra-ui/react';

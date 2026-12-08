@@ -10,7 +10,7 @@ import PublicationSettingsGroups from './PublicationSettingsGroups';
 
 const mockAxiosGet = vi.hoisted(() => vi.fn());
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/contexts/useAuth', () => ({
     useAuth: () => ({ auth: { payload: { scopes: {} } } }),
 }));
 

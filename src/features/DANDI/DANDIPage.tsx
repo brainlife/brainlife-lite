@@ -6,7 +6,8 @@ import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { SyntheticEvent } from 'react';
 import { Outlet } from 'react-router-dom';
-import { DANDINavigationProvider, useDANDINavigation } from './contexts/DANDINavigationContext';
+import { DANDINavigationProvider } from './contexts/DANDINavigationContext';
+import { useDANDINavigation } from './contexts/useDANDINavigation';
 
 function DANDIPageContent() {
     const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
