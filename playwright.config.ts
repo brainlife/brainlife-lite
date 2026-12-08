@@ -37,7 +37,22 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
+            testIgnore: '**/dashboard/**',
             use: { ...devices['Desktop Chrome'], storageState: './tests/setup/storageState.json' },
+        },
+        {
+            // the project dashboard against fixtures, signed in by the spec itself; how to run: e2e/dashboard/dashboard.spec.mjs
+            name: 'dashboard',
+            testDir: './e2e/dashboard',
+            fullyParallel: false,
+            timeout: 240000,
+            expect: { timeout: 15000 },
+            use: {
+                ...devices['Desktop Chrome'],
+                storageState: { cookies: [], origins: [] },
+                actionTimeout: 15000,
+                launchOptions: process.env.PW_BROWSER_PATH ? { executablePath: process.env.PW_BROWSER_PATH } : {},
+            },
         },
 
         /* Test against mobile viewports. */
