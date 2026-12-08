@@ -19,20 +19,6 @@ const grandfatheredUndescribedDisableFiles = [
     'src/utils/xlsx.helpers.ts',
 ];
 
-const grandfatheredDeepFolderFiles = [
-    'src/components/Flowchart/utils/utils.ts',
-    'src/components/Sidenav/hooks/useBrainlifeLogo.tsx',
-    'src/components/Sidenav/hooks/useSidenavAppNavContext.tsx',
-    'src/components/Sidenav/hooks/useSidenavDatatypeNavContext.tsx',
-    'src/components/Sidenav/hooks/useSidenavProjectNavContext.tsx',
-    'src/components/Sidenav/hooks/useSidenavPublicationNavContext.tsx',
-    'src/components/Sidenav/hooks/useSidenavResourceNavContext.tsx',
-    'src/features/ProjectDataS3/components/csd/csd-overlay.d.ts',
-    'src/features/ProjectDataS3/components/csd/mesh-loader.d.ts',
-    'src/features/ProjectDataS3/helpers/dataset.helpers.ts',
-    'src/features/ProjectDataS3/helpers/s3.helpers.ts',
-];
-
 module.exports = {
     root: true,
     env: { browser: true, es2020: true },
@@ -81,10 +67,6 @@ module.exports = {
             files: ['src/**'],
             plugins: ['boundaries'],
             rules: { 'boundaries/no-unknown-files': 'error' },
-        },
-        {
-            files: grandfatheredDeepFolderFiles,
-            rules: { 'boundaries/no-unknown-files': 'off' },
         },
         {
             files: grandfatheredUndescribedDisableFiles,

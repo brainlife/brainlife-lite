@@ -1,5 +1,5 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
+import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/Flowchart.helpers';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
 import { projectQueries } from '@/hooks/projectQueries';

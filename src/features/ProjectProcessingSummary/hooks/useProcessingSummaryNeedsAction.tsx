@@ -1,4 +1,4 @@
-import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
+import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/Flowchart.helpers';
 import useGetActiveRuleLogsForProject from '@/features/ProjectProcessingProcesses/hooks/useGetActiveRuleLogsForProject';
 import { RuleWithApp } from '@/hooks/ruleQueries';
 import { IDataType } from '@/models/App.model';
