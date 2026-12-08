@@ -1,5 +1,5 @@
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
+import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
 import { CHIP_STYLES } from '@/components/DatatypeNext';
 import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';

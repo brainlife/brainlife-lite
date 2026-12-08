@@ -210,7 +210,7 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                                     Back to CloudWatch
                                 </Button>
                                 {!!focusedLog.data?.text && !focusedLog.data.binary && (
-                                    <Button size="small" onClick={copy}>
+                                    <Button size="small" onClick={() => void copy()}>
                                         Copy excerpt
                                     </Button>
                                 )}
@@ -218,7 +218,7 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                                     <Button
                                         size="small"
                                         disabled={focusedLog.downloading}
-                                        onClick={focusedLog.download}
+                                        onClick={() => void focusedLog.download()}
                                     >
                                         Download log
                                     </Button>
@@ -279,7 +279,7 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                                 )}
                                 {!!logs.events.length && (
                                     <>
-                                        <Button size="small" onClick={copy}>
+                                        <Button size="small" onClick={() => void copy()}>
                                             Copy loaded logs
                                         </Button>
                                         <Button size="small" onClick={download}>
