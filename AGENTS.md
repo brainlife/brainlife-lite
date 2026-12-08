@@ -159,7 +159,44 @@ npx eslint --fix src/path/to/File.tsx
 
 `npm run lint` checks the whole project and fails on any warning. Use it when you need a full pass. Fix problems in the files you touched; leave pre-existing issues in other files alone.
 
-`npm run verify` is the gate every change must pass before it is reported done. It runs `tsc --noEmit`, `npm run lint`, `vitest run` and `vite build`. `npm run verify:e2e` runs the Playwright tests separately.
+`npm run verify` is the gate every change must pass before it is reported done. Its steps are the `verify` script in `package.json`. `npm run verify:e2e` runs the Playwright tests separately.
+
+## Agent workflow
+
+These rules apply to any AI agent changing this repository, whether it works alone or as a worker for an orchestrator.
+
+### Scope and branches
+
+Take one issue at a time. Work in a fresh git worktree branched from `main`, at `../worktrees/<issue-number>-<short-name>` next to the main checkout, and keep every file you write inside it.
+
+For an issue labelled `ready-for-agent`, you may push your branch and open a pull request against `main`. People merge. Push new commits on top of the branch and leave its history as it is. After a squash merge of a branch yours stacks on, merge `main` into your branch.
+
+When the work needs more than the issue describes, stop and say so on the issue instead of widening the change.
+
+### The gate
+
+The work is done when `npm run verify` exits 0 in your worktree. Run it before you report done and before every push. When it or CI fails, read the failure, fix the cause, and push again.
+
+Get to green by fixing code. Keep the checks as strong as you found them:
+
+-   Leave verification config unchanged unless the issue asks for the change: `.eslintrc.cjs`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
+-   Leave `scripts/build.sh` alone. It builds production on the server.
+-   Keep every existing assertion. When a test fails, fix the code or explain on the PR why the expectation changed.
+-   When a lint rule must be disabled, use a single-line disable with a reason: `// eslint-disable-next-line some-rule -- reason`. Use `@ts-expect-error -- reason` in place of `@ts-ignore`, and run every test instead of using `.skip` or `.only`. `npm run verify` fails on these patterns.
+
+### Labels and review
+
+A reviewer reads every agent pull request before it merges. The reviewer labels it `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`.
+
+### Reporting
+
+End every piece of work with a report that someone can check without rerunning everything blind:
+
+-   the branch, the commit SHAs and a diff stat
+-   the exit status of `npm run verify`, and the failing step when it did not pass
+-   the tests you added or changed, by name
+-   what you verified, and what you did not
+-   any assumption you made, and anything in the issue you could not do
 
 ## Adding to this guide
 
