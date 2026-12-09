@@ -6,10 +6,6 @@ import { describeLatestRuns } from '../Hub.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
-/**
- * The runs that most recently finished or failed across the user's projects (or in the `scope` project), with app,
- * project and resource names.
- */
 function useDashboardLatestRuns(scope?: DashboardScope) {
     const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
     const runs = useDashboardRuns('recent', scope);

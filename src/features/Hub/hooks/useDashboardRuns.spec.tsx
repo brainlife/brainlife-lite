@@ -9,7 +9,6 @@ const queryResult = vi.hoisted(() => ({ value: { data: undefined as unknown, isL
 const useQuery = vi.hoisted(() => vi.fn());
 
 vi.mock('./useDashboardProjects', () => ({
-    // with a scope, the hook sees only that project (and never waits for the user's project list)
     default: (scope?: { project: { group_id?: number } }) =>
         scope ? { sub: projectsState.value.sub, projects: [scope.project], isLoading: false } : projectsState.value,
 }));
@@ -88,7 +87,6 @@ describe('useDashboardRuns with a project scope', () => {
             .map(([options]) => (options as { queryKey: unknown[] }).queryKey)
             .filter((key) => key.includes('history'));
         expect(historyKeys.every((key) => JSON.stringify(key[2]) === '[42]')).toBe(true);
-        // the Hub's cached summary is not shown for the project, and the user's project list is not waited for
         expect(result.current.last30.finished).toBe(0);
         expect(result.current.isReady).toBe(true);
         expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent:project:p1')).not.toBeNull();
