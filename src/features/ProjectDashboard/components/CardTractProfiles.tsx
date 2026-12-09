@@ -160,9 +160,15 @@ export default function CardTractProfiles({
         [set.items]
     );
 
-    const loading = view === 'all' ? means.loading : view === 'multi' ? set.loading : single.loading;
-    const failed = view === 'all' ? means.error : view === 'multi' ? set.error : single.error;
     const showStrip = view === 'all' || (view === 'profile' && single.singleValue);
+    const loading =
+        view === 'all'
+            ? means.loading
+            : view === 'multi'
+              ? set.loading
+              : single.loading || (showStrip && means.loading);
+    const failed =
+        view === 'all' ? means.error : view === 'multi' ? set.error : single.error || (showStrip && means.error);
     const multipleRuns = showStrip
         ? means.means?.multipleRuns ?? 0
         : view === 'multi'

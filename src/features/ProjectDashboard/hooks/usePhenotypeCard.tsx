@@ -2,7 +2,6 @@ import type { IParticipantRow } from '@/hooks/useGetParticipantsByProjectId';
 import { type IProjectTable, type ITableRow, tableQueries } from '@/hooks/tableQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { MISSING_GROUP } from '../ProjectDashboard.consts';
 import { groupSubjects, pickSession, subjectKey } from '../ProjectDashboard.helpers';
 import { type DashboardControls, isFewIntegers } from './useDashboardControls';
 import useProjectTables from './useProjectTables';
@@ -43,8 +42,8 @@ export function phenotypeRowsBySubject(rows: ITableRow[], session: string): IPar
         row.subject_key ? [{ subject: subjectKey(row.subject_key), session: sessionLabel(row.session), row }] : []
     );
     const sessionless = keyed.every((entry) => entry.session === null);
-    const wanted = session === 'first' || session === 'all' ? session : sessionLabel(session) ?? 'first';
-    const known = wanted === 'first' || wanted === 'all' || keyed.some((entry) => entry.session === wanted);
+    const wanted = session === 'first' || session === 'all' ? 'first' : sessionLabel(session) ?? 'first';
+    const known = wanted === 'first' || keyed.some((entry) => entry.session === wanted);
     return pickSession(keyed, sessionless || !known ? 'first' : wanted).map(({ subject, row }) => {
         const cells: IParticipantRow = {};
         for (const [name, value] of Object.entries(row.values)) if (value !== null) cells[name] = value;
@@ -64,7 +63,7 @@ export function derivePhenotypePanel(
     const grouping = groupSubjects(visible, bySubject, column, { categorical });
     const split = controls.groupsFor(visible).groups.map((group, index) => ({
         label: group.label,
-        color: groupColor(group.label, index),
+        color: groupColor(group.kind, index),
         subjects: group.subjects,
     }));
     if (grouping.kind === 'numeric') {
@@ -89,7 +88,7 @@ export function derivePhenotypePanel(
     const order = Object.keys(levelNames ?? {});
     const rank = (code: string) => (order.includes(code) ? order.indexOf(code) : order.length);
     const valued = grouping.groups
-        .filter((group) => group.label !== MISSING_GROUP)
+        .filter((group) => group.kind !== 'missing')
         .map((group, index) => ({ ...group, index }))
         .sort((a, b) => rank(a.label) - rank(b.label) || a.index - b.index);
     const codes = valued.map((group) => group.label);
@@ -141,6 +140,6 @@ export function usePhenotypeCard(projectId: string, controls: PhenotypeControls)
         setColumn,
         panel,
         isLoading: tablesQuery.isLoading || rowsQuery.isLoading,
-        isError: rowsQuery.isError,
+        isError: tablesQuery.isError || rowsQuery.isError,
     };
 }

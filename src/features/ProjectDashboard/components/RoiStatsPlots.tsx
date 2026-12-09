@@ -1,6 +1,6 @@
+import { alpha } from '@mui/material/styles';
 import type { Data, Layout } from 'plotly.js';
 import type { RankedRoi, RoiEffects, RoiGroup } from '../hooks/useRoiStats';
-import { withAlpha } from './TractProfilePlots';
 
 export const RANKED_TOP = 25;
 const PX_PER_ROI = 16;
@@ -79,7 +79,7 @@ export function distributionTraces(
             meanline: { visible: false },
             spanmode: 'hard',
             line: { color: g.color },
-            fillcolor: withAlpha(g.color, 0.25),
+            fillcolor: alpha(g.color, 0.25),
             marker: { color: g.color, size: 5 },
             jitter: 0.4,
             pointpos: 0,
@@ -127,7 +127,7 @@ export function rankedTraces(ranked: RankedRoi[], options: RankedOptions): { dat
                 symmetric: false,
                 array: ranked.map((r) => (r[hi] === null ? 0 : (r[hi] as number) - r.median)),
                 arrayminus: ranked.map((r) => (r[lo] === null ? 0 : r.median - (r[lo] as number))),
-                color: withAlpha(color, width > 1.5 ? 0.9 : 0.4),
+                color: alpha(color, width > 1.5 ? 0.9 : 0.4),
                 thickness: width,
                 width: 0,
             },
@@ -198,7 +198,7 @@ export function effectTraces(effects: RoiEffects, options: EffectOptions): { dat
                       symmetric: false,
                       array: rows.map((r) => (r.hi ?? r.value) - r.value),
                       arrayminus: rows.map((r) => r.value - (r.lo ?? r.value)),
-                      color: withAlpha(mutedColor, 0.8),
+                      color: alpha(mutedColor, 0.8),
                       thickness: 1.5,
                       width: 0,
                   },

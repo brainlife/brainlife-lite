@@ -1,7 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { dashboardQueries, type IParcTableFile } from '@/hooks/dashboardQueries';
-import { MISSING_GROUP, OTHER_GROUP } from '../ProjectDashboard.consts';
 import {
     bands,
     cohensD,
@@ -16,7 +15,7 @@ import {
 } from '../ProjectDashboard.helpers';
 import { groupColor, type TractControls } from './useTractProfiles';
 
-export type RoiControls = TractControls;
+export type RoiControls = Omit<TractControls, 'highlightedSubject'>;
 
 export const CANDIDATE_TABLES = ['cortex', 'subcortical', 'lh.cortex', 'rh.cortex', 'rois', 'whole_brain'];
 
@@ -88,7 +87,7 @@ export function roiEffects(
             .sort(byMagnitude);
         return { kind: 'r', rows, names: [], note: rows.length ? '' : 'Too few subjects with values' };
     }
-    const real = grouping.groups.filter((g) => g.label !== MISSING_GROUP && g.label !== OTHER_GROUP).slice(0, 2);
+    const real = grouping.groups.filter((g) => !g.kind).slice(0, 2);
     if (real.length < 2) return { ...noEffects, note: 'The split needs two groups to compare' };
     const member = real.map((g) => new Set(g.subjects));
     const rows = rois
@@ -141,7 +140,7 @@ export function deriveRoiStats(
                   });
               return {
                   group: g.label,
-                  color: groupColor(g.label, i),
+                  color: groupColor(g.kind, i),
                   bands: bands(points.map((p) => p.value)),
                   points,
                   showPoints: !shouldSummarise(points.length),
@@ -221,7 +220,7 @@ export function useRoiStats(
             },
         ],
     });
-    const { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter } = controls;
+    const { session, visibleSubjects, groupsFor, tagFilter } = controls;
     const { groups: wantGroups, ranked: wantRanked, effects: wantEffects } = parts;
     const file = query.data ?? null;
     const stats = useMemo(
@@ -231,23 +230,11 @@ export function useRoiStats(
                       file,
                       roi,
                       measure,
-                      { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter },
+                      { session, visibleSubjects, groupsFor, tagFilter },
                       { groups: wantGroups, ranked: wantRanked, effects: wantEffects }
                   )
                 : emptyStats,
-        [
-            file,
-            roi,
-            measure,
-            session,
-            visibleSubjects,
-            groupsFor,
-            highlightedSubject,
-            tagFilter,
-            wantGroups,
-            wantRanked,
-            wantEffects,
-        ]
+        [file, roi, measure, session, visibleSubjects, groupsFor, tagFilter, wantGroups, wantRanked, wantEffects]
     );
     return {
         file,

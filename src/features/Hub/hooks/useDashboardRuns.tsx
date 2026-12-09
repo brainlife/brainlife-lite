@@ -57,12 +57,13 @@ function useDashboardRuns(span: 'recent' | 'year', scope?: DashboardScope) {
     const cached = useMemo(() => (sub ? readCache(cacheKey) : undefined), [cacheKey]);
     const now = useMemo(() => new Date(), []);
     // amaretti only answers signed-in users: a signed-out viewer of a project page asks for nothing
+    const projectScoped = !!scope;
     const groupIds = useMemo(
         () =>
-            scope && !sub
+            projectScoped && !sub
                 ? []
                 : projects.map((project) => project.group_id).filter((id): id is number => typeof id === 'number'),
-        [projects, scope, sub]
+        [projects, projectScoped, sub]
     );
     // whole UTC days, so every card on the page shares one 60-day query
     const recentSince = useMemo(

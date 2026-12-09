@@ -84,7 +84,7 @@ describe('ProjectDashboard', () => {
         expect(shown(false, true)).not.toContain('phenotypes');
     });
 
-    it('orders the project-wide cards before the derivative cards', () => {
+    it('lists the project-wide cards in slot order', () => {
         expect(cardSlots.map((s) => s.id)).toEqual([
             'participants',
             'phenotypes',

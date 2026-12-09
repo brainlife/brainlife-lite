@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/axios.config';
-import { groupSubjects, NO_TAG_FILTER } from '../ProjectDashboard.helpers';
+import { groupSubjects, NO_TAG_FILTER, subjectSessionKey, type SubjectGroup } from '../ProjectDashboard.helpers';
 import {
     differenceMatrix,
     matrixSegment,
@@ -34,7 +34,6 @@ const participants = ['A', 'A', 'B', 'B'].map((grp, i) => ({ subject: `s${i}`, g
 const controls = (split: boolean): ConnectivityControls => ({
     session: 'first',
     tagFilter: NO_TAG_FILTER,
-    highlightedSubject: null,
     visibleSubjects: (all) => all,
     groupsFor: (subs) =>
         split ? groupSubjects(subs, participants, 'grp', { categorical: true }) : groupSubjects(subs, null, null),
@@ -125,6 +124,29 @@ describe('useConnectivity', () => {
         expect(filtered.result.current.multipleRuns).toBe(0);
     });
 
+    it('mixed rows with and without a dataset id: sends only subject|session keys', async () => {
+        const mixed = {
+            ...meta(2),
+            subjects: [
+                { subject: 's0', session: 'ses-1', dataset_id: 'd0' },
+                { subject: 's1', session: null },
+                { subject: 's2', session: null, dataset_id: 'd2' },
+            ],
+        };
+        get.mockResolvedValue({ data: mixed });
+        post.mockResolvedValue({ data: { n: 2, median: [1, 2, 3, 4] } });
+        const filtered: ConnectivityControls = { ...controls(false), visibleSubjects: () => ['s0', 's1'] };
+        const { result } = renderHook(() => useConnectivity('p', 'c', 'h', 'count', filtered, options), {
+            wrapper: wrapper(),
+        });
+        await waitFor(() => expect(post).toHaveBeenCalled());
+        expect(result.current.tooLarge).toBe(false);
+        const body = post.mock.calls[0][1] as Record<string, string[]>;
+        expect(Object.values(body).flat().sort()).toEqual(
+            [subjectSessionKey('s0', 'ses-1'), subjectSessionKey('s1', null)].sort()
+        );
+    });
+
     it('a filter: asks for the median of the visible subjects instead of the full median', async () => {
         get.mockResolvedValue({ data: meta(4) });
         post.mockResolvedValue({ data: { n: 2, median: [5, 6, 7, 8] } });
@@ -207,12 +229,12 @@ describe('useConnectivity', () => {
             })
         );
         post.mockResolvedValue({ data: { n: 1, median: [1, 1, 1, 1] } });
-        const withGroups = (groups: { label: string; subjects: string[] }[]): ConnectivityControls => ({
+        const withGroups = (groups: SubjectGroup[]): ConnectivityControls => ({
             ...controls(false),
             groupsFor: () => ({ kind: 'categorical', groups }),
         });
         const three = withGroups([
-            { label: 'missing', subjects: ['s0', 's1'] },
+            { label: 'missing', kind: 'missing', subjects: ['s0', 's1'] },
             { label: 'A', subjects: ['s2'] },
             { label: 'B', subjects: ['s3'] },
         ]);
@@ -225,7 +247,7 @@ describe('useConnectivity', () => {
         post.mockClear();
         const one = withGroups([
             { label: 'A', subjects: ['s0', 's1'] },
-            { label: 'missing', subjects: ['s2', 's3'] },
+            { label: 'missing', kind: 'missing', subjects: ['s2', 's3'] },
         ]);
         const r2 = renderHook(() => useConnectivity('p', 'c', 'h', 'count', one, options), { wrapper: wrapper() });
         await waitFor(() => expect(r2.result.current.median).not.toBeNull());
