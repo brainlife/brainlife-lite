@@ -44,7 +44,7 @@ export function isFewIntegers(rows: IParticipantRow[], column: string): boolean 
         if (typeof v === 'boolean' || !Number.isInteger(Number(v))) return false;
         distinct.add(String(Number(v)));
     }
-    return distinct.size <= MAX_INTEGER_LEVELS && distinct.size < rows.length / 2;
+    return distinct.size <= MAX_INTEGER_LEVELS && distinct.size <= rows.length / 2;
 }
 
 const sameFilter = (a: TagFilter, b: TagFilter) => formatTagFilter(a) === formatTagFilter(b);
