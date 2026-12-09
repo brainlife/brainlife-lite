@@ -330,3 +330,8 @@ export function outlierCounts(columns: (number | null)[][], limit = 3): number[]
         return sd > 0 ? xs.filter((x) => Math.abs(x - m) / sd > limit).length : 0;
     });
 }
+
+export function processingStatusText(counts: { running: number; failed: number; needsAction: number }): string {
+    const { running, failed, needsAction } = counts;
+    return `${running} running · ${failed} failed · ${needsAction} ${needsAction === 1 ? 'needs' : 'need'} action`;
+}

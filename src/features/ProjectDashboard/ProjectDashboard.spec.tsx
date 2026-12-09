@@ -63,12 +63,12 @@ describe('ProjectDashboard', () => {
     });
 
     it('with only reports combos selects Reports and Coverage slots, and renders Coverage', async () => {
-        const slots = cardSlots.filter((s) => s.show(summary as never, false, false)).map((s) => s.id);
+        const slots = cardSlots.filter((s) => s.show(summary as never, false)).map((s) => s.id);
         expect(slots).toEqual(['reports', 'coverage']);
         mockApi();
         renderPage();
         expect(await screen.findByText('Coverage')).toBeInTheDocument();
-        expect(screen.getAllByTestId('plot')).toHaveLength(2);
+        expect(screen.getAllByTestId('plot')).toHaveLength(1);
         expect(screen.getByText('Derivatives')).toBeInTheDocument();
         expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
         expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
@@ -76,18 +76,17 @@ describe('ProjectDashboard', () => {
         expect(screen.queryByText('Runs per month')).not.toBeInTheDocument();
     });
 
-    it('shows the Phenotypes slot after Participants only with participant access and a phenotype table', () => {
-        const shown = (participants: boolean, phenotypes: boolean) =>
-            cardSlots.filter((s) => s.show(summary as never, participants, phenotypes)).map((s) => s.id);
-        expect(shown(true, true).slice(0, 2)).toEqual(['participants', 'phenotypes']);
-        expect(shown(true, false)).not.toContain('phenotypes');
-        expect(shown(false, true)).not.toContain('phenotypes');
+    it('shows Participants (which holds the phenotypes) only with participant access', () => {
+        const shown = (participants: boolean) =>
+            cardSlots.filter((s) => s.show(summary as never, participants)).map((s) => s.id);
+        expect(shown(true)[0]).toBe('participants');
+        expect(shown(false)).not.toContain('participants');
+        expect(shown(true)).not.toContain('phenotypes');
     });
 
     it('lists the project-wide cards in slot order', () => {
         expect(cardSlots.map((s) => s.id)).toEqual([
             'participants',
-            'phenotypes',
             'reports',
             'coverage',
             'tractmeasures',

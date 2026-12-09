@@ -1,21 +1,9 @@
-import AddIcon from '@mui/icons-material/Add';
-import {
-    Button,
-    Chip,
-    FormControl,
-    InputLabel,
-    MenuItem,
-    Popover,
-    Select,
-    Stack,
-    TextField,
-    Typography,
-} from '@mui/material';
-import { useState } from 'react';
+import { Button, Chip, FormControl, InputLabel, MenuItem, Select, Stack, Typography } from '@mui/material';
 import type { FilterOp, ParticipantFilter } from '../ProjectDashboard.helpers';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 
 const NONE = '__none__';
+// Filters are no longer added here; a shared link can still carry them, so they stay visible and removable.
 const OPS: { op: FilterOp; label: string }[] = [
     { op: 'eq', label: '=' },
     { op: 'ne', label: '!=' },
@@ -30,73 +18,6 @@ const opLabel = (op: FilterOp) => OPS.find((o) => o.op === op)?.label ?? op;
 
 function describe(f: ParticipantFilter): string {
     return f.op === 'notMissing' ? `${f.column} has a value` : `${f.column} ${opLabel(f.op)} ${f.value ?? ''}`;
-}
-
-function AddFilter({ columns, onAdd }: { columns: string[]; onAdd: (f: ParticipantFilter) => void }) {
-    const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-    const [column, setColumn] = useState('');
-    const [op, setOp] = useState<FilterOp>('eq');
-    const [value, setValue] = useState('');
-    const needsValue = op !== 'notMissing';
-
-    const handleAdd = () => {
-        onAdd({ column, op, ...(needsValue ? { value } : {}) });
-        setAnchor(null);
-        setValue('');
-    };
-
-    return (
-        <>
-            <Button size="small" startIcon={<AddIcon />} onClick={(e) => setAnchor(e.currentTarget)}>
-                Filter
-            </Button>
-            <Popover open={!!anchor} anchorEl={anchor} onClose={() => setAnchor(null)}>
-                <Stack spacing={1.5} sx={{ p: 2, width: 260 }}>
-                    <FormControl size="small">
-                        <InputLabel id="filter-column-label">Column</InputLabel>
-                        <Select
-                            labelId="filter-column-label"
-                            label="Column"
-                            value={column}
-                            onChange={(e) => setColumn(e.target.value)}
-                        >
-                            {columns.map((c) => (
-                                <MenuItem key={c} value={c}>
-                                    {c}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                    <FormControl size="small">
-                        <InputLabel id="filter-op-label">Operator</InputLabel>
-                        <Select
-                            labelId="filter-op-label"
-                            label="Operator"
-                            value={op}
-                            onChange={(e) => setOp(e.target.value as FilterOp)}
-                        >
-                            {OPS.map((o) => (
-                                <MenuItem key={o.op} value={o.op}>
-                                    {o.label}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                    {needsValue && (
-                        <TextField
-                            size="small"
-                            label="Value"
-                            value={value}
-                            onChange={(e) => setValue(e.target.value)}
-                        />
-                    )}
-                    <Button variant="contained" disabled={!column || (needsValue && value === '')} onClick={handleAdd}>
-                        Add filter
-                    </Button>
-                </Stack>
-            </Popover>
-        </>
-    );
 }
 
 export default function DashboardControlBar({ controls }: { controls: DashboardControls }) {
@@ -140,7 +61,6 @@ export default function DashboardControlBar({ controls }: { controls: DashboardC
                             onDelete={() => handleRemove(i)}
                         />
                     ))}
-                    <AddFilter columns={columns} onAdd={(f) => controls.setFilters([...filters, f])} />
                 </>
             )}
             {showSessions && (

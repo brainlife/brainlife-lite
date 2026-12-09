@@ -1,5 +1,3 @@
-import DashboardCard from '@/features/Hub/components/Card';
-import TableChartIcon from '@mui/icons-material/TableChart';
 import { Alert, MenuItem, Skeleton, Stack, TextField, Typography } from '@mui/material';
 import type { Data, Layout } from 'plotly.js';
 import { useMemo } from 'react';
@@ -43,7 +41,7 @@ function phenotypePlot(panel: PhenotypePanel): { data: Data[]; layout: Partial<L
     };
 }
 
-export default function CardPhenotypes({ projectId, controls }: { projectId: string; controls: DashboardControls }) {
+export default function PhenotypeSection({ projectId, controls }: { projectId: string; controls: DashboardControls }) {
     const { tables, table, setTableId, columns, column, setColumn, panel, isLoading, isError } = usePhenotypeCard(
         projectId,
         controls
@@ -51,7 +49,8 @@ export default function CardPhenotypes({ projectId, controls }: { projectId: str
     const plot = useMemo(() => (panel ? phenotypePlot(panel) : null), [panel]);
 
     return (
-        <DashboardCard title="Phenotypes" titleIcon={<TableChartIcon fontSize="inherit" />}>
+        <Stack spacing={0.5}>
+            <Typography variant="subtitle2">Phenotypes</Typography>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ my: 1, flexWrap: 'wrap', rowGap: 1 }}>
                 <TextField
                     select
@@ -107,6 +106,6 @@ export default function CardPhenotypes({ projectId, controls }: { projectId: str
                     Subjects without a value: {panel.missing}
                 </Typography>
             )}
-        </DashboardCard>
+        </Stack>
     );
 }

@@ -7,15 +7,20 @@ import type { DashboardControls } from '../hooks/useDashboardControls';
 import { useParticipantsCard } from '../hooks/useParticipantsCard';
 import DashboardPlot from './DashboardPlot';
 import { PANEL_HEIGHT, participantsPanelPlot } from './ParticipantsPlots';
+import PhenotypeSection from './PhenotypeSection';
 
 const SINGLE_PANEL_MAX = 640;
 
 export default function CardParticipants({
+    projectId,
     summary,
     controls,
+    phenotypesAvailable,
 }: {
+    projectId: string;
     summary: IDashboardSummary;
     controls: DashboardControls;
+    phenotypesAvailable: boolean;
 }) {
     const panels = useParticipantsCard(summary.coverage.subjects, controls);
     const plots = useMemo(() => panels.map((p) => ({ column: p.column, ...participantsPanelPlot(p) })), [panels]);
@@ -57,6 +62,7 @@ export default function CardParticipants({
                     Subjects without a value — {hidden.join(', ')}
                 </Typography>
             )}
+            {phenotypesAvailable && <PhenotypeSection projectId={projectId} controls={controls} />}
         </DashboardCard>
     );
 }

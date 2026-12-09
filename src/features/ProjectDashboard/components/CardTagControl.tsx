@@ -10,10 +10,14 @@ export default function CardTagControl({
     controls,
 }: {
     tags: CardTags;
-    controls: Pick<DashboardControls, 'saveTagFilterAsDefault' | 'savingTagFilter' | 'saveTagFilterError'>;
+    controls: Pick<
+        DashboardControls,
+        'canSaveTagFilter' | 'saveTagFilterAsDefault' | 'savingTagFilter' | 'saveTagFilterError'
+    >;
 }) {
     const { tags, filter, setFilter } = cardTags;
-    if (tags.length === 0) return null;
+    // admins pick the project default; others see the chips only when a link changed the selection, to reset it
+    if (tags.length === 0 || (!controls.canSaveTagFilter && !cardTags.changed)) return null;
     const many = tags.length > MAX_TAG_CHIPS;
     const shown = many ? tags.filter((t) => tagStateOf(filter, t.tag) !== 'off') : tags;
 

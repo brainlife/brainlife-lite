@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 import CardConnectivity from './components/CardConnectivity';
 import CardCoverage from './components/CardCoverage';
 import CardParticipants from './components/CardParticipants';
-import CardPhenotypes from './components/CardPhenotypes';
 import CardReports from './components/CardReports';
 import CardRoiStats from './components/CardRoiStats';
 import CardTractProfiles from './components/CardTractProfiles';
@@ -18,8 +17,13 @@ import useProjectTables from './hooks/useProjectTables';
 
 interface CardSlot {
     id: string;
-    show: (summary: IDashboardSummary, participantsAvailable: boolean, phenotypesAvailable: boolean) => boolean;
-    render: (props: { projectId: string; summary: IDashboardSummary; controls: DashboardControls }) => ReactNode;
+    show: (summary: IDashboardSummary, participantsAvailable: boolean) => boolean;
+    render: (props: {
+        projectId: string;
+        summary: IDashboardSummary;
+        controls: DashboardControls;
+        phenotypesAvailable: boolean;
+    }) => ReactNode;
 }
 
 const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSummary) => !!s.combos[card]?.length;
@@ -28,14 +32,15 @@ export const cardSlots: CardSlot[] = [
     {
         id: 'participants',
         show: (_s, participantsAvailable) => participantsAvailable,
-        render: ({ summary, controls }) => <CardParticipants summary={summary} controls={controls} />,
+        render: (props) => <CardParticipants {...props} />,
     },
     {
-        id: 'phenotypes',
-        show: (_s, participantsAvailable, phenotypesAvailable) => participantsAvailable && phenotypesAvailable,
-        render: ({ projectId, controls }) => <CardPhenotypes projectId={projectId} controls={controls} />,
+        id: 'reports',
+        show: hasCombos('reports'),
+        render: ({ projectId, summary, controls }) => (
+            <CardReports projectId={projectId} summary={summary} controls={controls} />
+        ),
     },
-    { id: 'reports', show: hasCombos('reports'), render: (props) => <CardReports {...props} /> },
     {
         id: 'coverage',
         show: (s) => s.datatypes.length > 0,
@@ -46,17 +51,23 @@ export const cardSlots: CardSlot[] = [
     {
         id: 'tractmeasures',
         show: hasCombos('tractmeasures'),
-        render: (props) => <CardTractProfiles {...props} />,
+        render: ({ projectId, summary, controls }) => (
+            <CardTractProfiles projectId={projectId} summary={summary} controls={controls} />
+        ),
     },
     {
         id: 'parcstats',
         show: hasCombos('parcstats'),
-        render: (props) => <CardRoiStats {...props} />,
+        render: ({ projectId, summary, controls }) => (
+            <CardRoiStats projectId={projectId} summary={summary} controls={controls} />
+        ),
     },
     {
         id: 'conmat',
         show: hasCombos('conmat'),
-        render: (props) => <CardConnectivity {...props} />,
+        render: ({ projectId, summary, controls }) => (
+            <CardConnectivity projectId={projectId} summary={summary} controls={controls} />
+        ),
     },
 ];
 
@@ -67,9 +78,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const tables = useProjectTables(projectId, controls.participantsAvailable);
     const phenotypesAvailable = !!tables.data?.some((table) => table.kind === 'phenotype');
     const summary = summaryQuery.data ?? null;
-    const shownSlots = summary
-        ? cardSlots.filter((slot) => slot.show(summary, controls.participantsAvailable, phenotypesAvailable))
-        : [];
+    const shownSlots = summary ? cardSlots.filter((slot) => slot.show(summary, controls.participantsAvailable)) : [];
 
     return (
         <Stack spacing={1} sx={{ mb: 1 }}>
@@ -80,7 +89,9 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
             {summary && <DashboardControlBar controls={controls} />}
             {summary &&
                 shownSlots.map((slot) => (
-                    <LazyMount key={slot.id}>{slot.render({ projectId, summary, controls })}</LazyMount>
+                    <LazyMount key={slot.id}>
+                        {slot.render({ projectId, summary, controls, phenotypesAvailable })}
+                    </LazyMount>
                 ))}
         </Stack>
     );

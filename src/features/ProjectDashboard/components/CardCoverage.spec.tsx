@@ -5,14 +5,8 @@ import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import CardCoverage from './CardCoverage';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 
-type HeatmapTrace = {
-    zmin: number;
-    zmax: number;
-    colorscale: [number, string][];
-    z: number[][];
-    customdata: string[][];
-};
-type PlotProps = { data: HeatmapTrace[]; onClick?: (e: unknown) => void };
+type BarTrace = { name: string; y: string[]; x: number[] };
+type PlotProps = { data: BarTrace[]; onClick?: (e: unknown) => void };
 const plots: PlotProps[] = [];
 vi.mock('@/components/PlotlyChart', () => ({
     default: (props: PlotProps) => {
@@ -44,7 +38,7 @@ function Where() {
 const allVisible = { visibleSubjects: (subjects: string[]) => subjects } as DashboardControls;
 
 describe('CardCoverage', () => {
-    it('draws only the subjects the subject filter keeps', async () => {
+    it('counts only the subjects the subject filter keeps', async () => {
         plots.length = 0;
         const onlySecondSubject = { visibleSubjects: () => ['02'] } as unknown as DashboardControls;
         render(
@@ -53,12 +47,14 @@ describe('CardCoverage', () => {
             </MemoryRouter>
         );
         await waitFor(() => expect(plots.length).toBeGreaterThan(0));
-        const heat = plots[0].data[0] as unknown as { x: string[]; z: number[][] };
-        expect(heat.x).toEqual(['02']);
-        expect(heat.z.every((row) => row.length === 1)).toBe(true);
+        const [available, notArchived] = plots[0].data;
+        const count = (trace: BarTrace, id: string) => trace.x[trace.y.indexOf(id)];
+        expect(count(available, 'dt1')).toBe(1);
+        expect(count(available, 'dt2')).toBe(0);
+        expect(count(notArchived, 'dt2')).toBe(1);
     });
 
-    it('builds a three-state heatmap with 2-D hover data and navigates on click', async () => {
+    it('stacks available and not-archived subjects per datatype and navigates on click', async () => {
         plots.length = 0;
         const { getByTestId } = render(
             <MemoryRouter initialEntries={['/projects/p']}>
@@ -72,14 +68,12 @@ describe('CardCoverage', () => {
             </MemoryRouter>
         );
         await waitFor(() => expect(plots.length).toBeGreaterThan(0));
-        const heat = plots[0].data[0];
-        expect(heat.zmin).toBe(0);
-        expect(heat.zmax).toBe(2);
-        expect(heat.colorscale.map(([stop]) => stop)).toEqual([0, 1 / 3, 1 / 3, 2 / 3, 2 / 3, 1]);
-        expect(heat.customdata).toHaveLength(heat.z.length);
-        expect(heat.customdata[0]).toHaveLength(heat.z[0].length);
-        expect(heat.customdata.flat()).toContain('conmat: exists, not archived');
-        act(() => plots[0].onClick?.({ points: [{ x: 'dt2' }] }));
+        const [available, notArchived] = plots[0].data;
+        expect([available.name, notArchived.name]).toEqual(['Available', 'Exists, not archived']);
+        const total = (id: string) => available.x[available.y.indexOf(id)] + notArchived.x[notArchived.y.indexOf(id)];
+        expect(total('dt1')).toBe(1);
+        expect(total('dt2')).toBe(2);
+        act(() => plots[0].onClick?.({ points: [{ y: 'dt2' }] }));
         expect(getByTestId('where').textContent).toBe('/projects/p/data?datatable_datatype=dt2');
     });
 });

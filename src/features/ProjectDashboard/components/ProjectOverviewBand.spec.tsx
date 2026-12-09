@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import type { IProject } from '@/models/Project.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ProjectOverviewBand from './ProjectOverviewBand';
 
@@ -73,8 +73,12 @@ describe('ProjectOverviewBand', () => {
                 </MemoryRouter>
             </QueryClientProvider>
         );
-        expect(await screen.findByText('App A')).toBeInTheDocument();
-        await waitFor(() => expect(mockGet.mock.calls.some(([url]) => url.endsWith('app?'))).toBe(true));
+        expect(await screen.findByText('0 running · 0 failed · 0 need action')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Open Processing' })).toHaveAttribute(
+            'href',
+            `/projects/${project._id}/processing`
+        );
+        expect(screen.queryByText('App A')).not.toBeInTheDocument();
 
         const requests = mockGet.mock.calls.map(([url, config]) => ({
             url,
@@ -85,12 +89,12 @@ describe('ProjectOverviewBand', () => {
             const find = typeof params.find === 'string' ? JSON.parse(params.find) : params.find;
             const scoped =
                 JSON.stringify(find?._group_id) === '{"$in":[42]}' ||
+                find?._group_id === 42 ||
                 params.group_ids === '42' ||
                 JSON.stringify(params).includes(project._id as string);
             return !scoped && !isCatalogLookup(url, params);
         });
         expect(unscoped).toEqual([]);
         expect(requests.filter(({ url }) => url.endsWith('task')).length).toBeGreaterThan(0);
-        expect(requests.some(({ url }) => url.endsWith('task/monthly'))).toBe(true);
     });
 });

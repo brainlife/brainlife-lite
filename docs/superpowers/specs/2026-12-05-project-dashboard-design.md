@@ -152,3 +152,13 @@ Per project, per card datatype, warehouse keeps one combined file in secondary s
 - Charting library choice among those already in brainlife-lite (plotly.js is likely the best fit for heatmaps, bands and linked selection).
 - Exact card layout within the Hub grid, empty/loading states, and URL state for selections.
 - Tests: readers against real archived files, aggregation add/replace/remove, endpoint access rules, card rendering with small and large groups.
+
+## Reduction after review (2026-12-09)
+
+Review on brainlife-lite#449 found that the project band repeated the Processing tab's summary and that the page was too busy. The Overview is now a quick look; detail lives in Processing and the Data tab.
+
+- Band: the four stat tiles plus one Processing line ("N running · N failed · N need action", link to Processing). Runs per month, Needs attention, Latest runs, Apps used, Data by datatype, Compute and Resources are no longer on the Overview.
+- Control bar: Split by and Session. Filters can no longer be added there; a link that carries filters still shows them as removable chips.
+- Tag chips: shown to project admins (who save the default). Others see them only when a link changed the selection, so they can reset it.
+- One summary plot per card: Tract profiles shows one tract (no All tracts / Small multiples); ROI shows the ranked medians only (no per-ROI distribution or group-effect panel); Connectivity shows the matrix only (no edge or node-strength panels); Coverage shows subjects per datatype (no per-subject grid). Phenotypes sit inside the Participants card.
+- Plot helpers and data hooks for the removed panels stay in place for now and are removed in a follow-up once this layout is accepted.

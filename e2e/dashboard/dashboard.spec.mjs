@@ -46,26 +46,6 @@ async function pick(page, scope, label, option) {
     await settle(page, 400);
 }
 
-async function clickPoint(page, plot, trace, index) {
-    await plot.scrollIntoViewIfNeeded();
-    const point = await plot.evaluate(
-        (gd, [t, k]) => {
-            const { xaxis, yaxis } = gd._fullLayout;
-            const data = gd.data[t];
-            return {
-                x: xaxis._offset + xaxis.l2p(xaxis.d2l(data.x[k])),
-                y: yaxis._offset + yaxis.l2p(yaxis.d2l(data.y[k])),
-                name: data.y[k],
-            };
-        },
-        [trace, index]
-    );
-    const box = await plot.boundingBox();
-    await page.mouse.click(box.x + point.x, box.y + point.y);
-    await settle(page, 600);
-    return point.name;
-}
-
 async function split(page, column) {
     await page.getByLabel('Split by', { exact: true }).click();
     await page.getByRole('option', { name: column, exact: true }).click();
@@ -135,15 +115,7 @@ for (const setup of setups) {
             await page.evaluate((top) => window.scrollTo(0, top), y);
             await page.waitForTimeout(100);
         }
-        for (const t of [
-            'Participants',
-            'Phenotypes',
-            'Reports',
-            'Coverage',
-            'Tract profiles',
-            'ROI statistics',
-            'Connectivity',
-        ])
+        for (const t of ['Participants', 'Reports', 'Coverage', 'Tract profiles', 'ROI statistics', 'Connectivity'])
             await card(page, t).scrollIntoViewIfNeeded();
         await settle(page, 1500);
         await page.evaluate(() => window.scrollTo(0, 0));
@@ -162,54 +134,31 @@ for (const setup of setups) {
             'Runs, last 30 days',
             'Compute used, last 30 days',
             'Derivatives',
-            'Runs per month',
-            'Needs attention',
-            'Latest runs',
-            'Data by datatype',
-            'Compute by resource',
-            'Apps used in this project',
-            'Resources this project can use',
+            'Processing',
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
-        await expect(page.getByText('Data agreement not accepted')).toBeVisible();
-        const attention = card(page, 'Needs attention');
-        await attention.getByRole('button', { name: /^Show all \(\d+\)$/ }).click();
-        await expect(attention.getByText('Resource GPU nodes is failed')).toBeVisible();
-        await attention.getByRole('button', { name: 'Show fewer', exact: true }).click();
-        await expect(card(page, 'Apps used in this project').getByText('TractSeg')).toBeVisible();
+        await expect(page.getByText(/^\d+ running · \d+ failed · \d+ needs? action$/)).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Open Processing' })).toHaveAttribute(
+            'href',
+            `/projects/${PROJECT}/processing`
+        );
+        for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Apps used in this project'])
+            await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
         expect(allUsersRequests).toEqual([]);
-        const band = page.getByText('Apps used in this project', { exact: true }).first();
-        await band.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-        await settle(page, 600);
-        await shot('01-overview-band-lower', page);
 
         const run = async (suffix) => {
             const tract = card(page, 'Tract profiles');
-            for (const [view, tag] of [
-                ['Profile', 'profile'],
-                ['All tracts', 'all-tracts'],
-                ['Small multiples', 'small-multiples'],
-            ]) {
-                await tract.getByRole('button', { name: view, exact: true }).click();
-                await shot(`10-tracts-${tag}${suffix}`, tract);
-            }
-            await tract.getByRole('button', { name: 'Profile', exact: true }).click();
+            await expect(tract.getByRole('button', { name: 'Small multiples' })).toHaveCount(0);
+            await shot(`10-tracts-profile${suffix}`, tract);
 
             const roi = card(page, 'ROI statistics');
+            await expect(roi.getByText(/^All ROIs by median \(\d+\)$/)).toBeVisible();
+            await expect(roi.locator('.js-plotly-plot')).toHaveCount(1);
             await shot(`20-roi${suffix}`, roi);
-            const picked = await clickPoint(page, roi.locator('.js-plotly-plot').first(), 2, 3);
-            await expect(roi.getByText(new RegExp(`^${picked} (by|across)`))).toBeVisible();
-            await shot(`21-roi-selected${suffix}`, roi);
 
             const conn = card(page, 'Connectivity');
-            if (!suffix) await expect(conn.getByText(/across subjects \(strongest\)$/)).toBeVisible();
+            await expect(conn.locator('.js-plotly-plot')).toHaveCount(1);
             await shot(`30-connectivity${suffix}`, conn);
-            const plot = conn.locator('.js-plotly-plot').first();
-            const box = await plot.boundingBox();
-            await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.45);
-            await settle(page, 800);
-            await expect(conn.getByText(/across subjects$/)).toBeVisible();
-            await shot(`31-connectivity-edge-picked${suffix}`, conn);
             if (suffix === '-split-group') {
                 await conn.getByRole('button', { name: 'Median', exact: true }).click();
                 await settle(page, 600);
@@ -217,14 +166,17 @@ for (const setup of setups) {
                 await conn.getByRole('button', { name: 'Group difference', exact: true }).click();
             }
 
-            await shot(`40-participants${suffix}`, card(page, 'Participants'));
-            const phenotypes = card(page, 'Phenotypes');
+            const phenotypes = card(page, 'Participants');
+            await expect(phenotypes.getByText('Phenotypes', { exact: true })).toBeVisible();
+            await shot(`40-participants${suffix}`, phenotypes);
             await pick(page, phenotypes, 'Column', 'bdi_total');
             await shot(`41-phenotypes-numeric${suffix}`, phenotypes);
             await pick(page, phenotypes, 'Column', 'severity');
             await shot(`42-phenotypes-categorical${suffix}`, phenotypes);
             await shot(`50-reports-strip${suffix}`, card(page, 'Reports'));
-            await shot(`60-coverage${suffix}`, card(page, 'Coverage'));
+            const coverage = card(page, 'Coverage');
+            await expect(coverage.locator('.js-plotly-plot')).toHaveCount(1);
+            await shot(`60-coverage${suffix}`, coverage);
         };
 
         await run('');
@@ -243,12 +195,8 @@ for (const setup of setups) {
         await fullPage(page, `${setup.name}-99-full-page`);
 
         await split(page, 'age');
-        const tract = card(page, 'Tract profiles');
-        await tract.getByRole('button', { name: 'Profile', exact: true }).click();
-        await shot('11-tracts-profile-split-age', tract);
-        const roiAge = card(page, 'ROI statistics');
-        await expect(roiAge.getByText('Correlation with age per ROI')).toBeVisible();
-        await shot('22-roi-split-age', roiAge);
+        await shot('11-tracts-profile-split-age', card(page, 'Tract profiles'));
+        await shot('22-roi-split-age', card(page, 'ROI statistics'));
         await shot('33-connectivity-split-age', card(page, 'Connectivity'));
 
         expect(errors, errors.join('\n')).toEqual([]);
