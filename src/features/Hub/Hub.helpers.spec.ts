@@ -250,7 +250,7 @@ describe('attentionItems', () => {
         expect(items.map((item) => [item.severity, item.title, item.detail, item.to])).toEqual([
             ['error', 'My App failed 2 times', 'Used · 3 h ago', '/projects/used/processing/processes'],
             ['warning', 'Data agreement not accepted', 'Shared · required to access its data', '/projects/shared'],
-            ['error', 'Cluster is down', 'Last OK 2 days ago', '/resources/r1'],
+            ['error', 'Resource Cluster is failed', 'Last OK 2 days ago', '/resources/r1'],
         ]);
     });
 
