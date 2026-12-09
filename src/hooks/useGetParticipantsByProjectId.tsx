@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import axiosInstance from '@/axios.config';
+import { retryUnlessRefused } from '@/utils/helper';
 
 export interface IParticipants {
     columns: {
@@ -27,6 +28,7 @@ function useGetParticipantsByProjectId(projectId: string | undefined, enabled: b
             return res.data;
         },
         enabled: !!projectId && enabled,
+        retry: retryUnlessRefused,
     });
 }
 
