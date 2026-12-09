@@ -28,10 +28,8 @@ export interface ITableRow {
     values: Record<string, TableCell>;
 }
 
-/** Rows per request the warehouse allows at most. */
 export const TABLE_ROWS_LIMIT = 10000;
 
-/** An access refusal will not change on a retry; other failures are retried up to 3 times. */
 export function retryUnlessRefused(count: number, error: unknown): boolean {
     const status = (error as { response?: { status?: number } } | null)?.response?.status;
     return status !== 401 && status !== 403 && count < 3;

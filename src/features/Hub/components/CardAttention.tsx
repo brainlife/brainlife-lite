@@ -5,16 +5,11 @@ import { Link as RouterLink } from 'react-router-dom';
 import useDashboardAttention from '../hooks/useDashboardAttention';
 import type { DashboardScope } from '../hooks/useDashboardProjects';
 
-// rows shown before "Show all": whole rows only, never one cut in half by a scroll box
 const SHOWN = 4;
 
 const HUB_EMPTY =
     'Nothing needs your attention. No failed runs in the last 7 days, no pending agreements, all your resources are up.';
 
-/**
- * What the user can act on now: failed runs, data agreements to accept, resources that are down. With a `scope`,
- * only what concerns that project (pass a `title` and `emptyText` that say so).
- */
 function CardAttention({
     scope,
     title = 'Needs your attention',
