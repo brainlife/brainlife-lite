@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/axios.config';
-import { groupSubjects, NO_TAG_FILTER, subjectSessionKey } from '../ProjectDashboard.helpers';
+import { groupSubjects, NO_TAG_FILTER, subjectSessionKey, type SubjectGroup } from '../ProjectDashboard.helpers';
 import {
     differenceMatrix,
     matrixSegment,
@@ -229,12 +229,12 @@ describe('useConnectivity', () => {
             })
         );
         post.mockResolvedValue({ data: { n: 1, median: [1, 1, 1, 1] } });
-        const withGroups = (groups: { label: string; subjects: string[] }[]): ConnectivityControls => ({
+        const withGroups = (groups: SubjectGroup[]): ConnectivityControls => ({
             ...controls(false),
             groupsFor: () => ({ kind: 'categorical', groups }),
         });
         const three = withGroups([
-            { label: 'missing', subjects: ['s0', 's1'] },
+            { label: 'missing', kind: 'missing', subjects: ['s0', 's1'] },
             { label: 'A', subjects: ['s2'] },
             { label: 'B', subjects: ['s3'] },
         ]);
@@ -247,7 +247,7 @@ describe('useConnectivity', () => {
         post.mockClear();
         const one = withGroups([
             { label: 'A', subjects: ['s0', 's1'] },
-            { label: 'missing', subjects: ['s2', 's3'] },
+            { label: 'missing', kind: 'missing', subjects: ['s2', 's3'] },
         ]);
         const r2 = renderHook(() => useConnectivity('p', 'c', 'h', 'count', one, options), { wrapper: wrapper() });
         await waitFor(() => expect(r2.result.current.median).not.toBeNull());

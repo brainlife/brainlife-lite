@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { WindowSummary } from '../Hub.helpers';
 import { computeTileDetail, percentChange, runsTileDetail } from './CardStatTiles.helpers';
 
-const window = (over: Partial<WindowSummary> = {}): WindowSummary => ({
+const summary = (over: Partial<WindowSummary> = {}): WindowSummary => ({
     finished: 9,
     failed: 1,
     successRate: 90,
@@ -22,13 +22,13 @@ describe('stat tile details', () => {
     });
 
     it('runsTileDetail', () => {
-        expect(runsTileDetail(window())).toBe('90.0% succeeded · 1 failed · +25%');
-        expect(runsTileDetail(window({ previousRuns: 0 }))).toBe('90.0% succeeded · 1 failed');
-        expect(runsTileDetail(window({ successRate: null }))).toBe('no runs ended');
+        expect(runsTileDetail(summary())).toBe('90.0% succeeded · 1 failed · +25%');
+        expect(runsTileDetail(summary({ previousRuns: 0 }))).toBe('90.0% succeeded · 1 failed');
+        expect(runsTileDetail(summary({ successRate: null }))).toBe('no runs ended');
     });
 
     it('computeTileDetail', () => {
-        expect(computeTileDetail(window())).toBe('no earlier runs to compare');
-        expect(computeTileDetail(window({ previousComputeHours: 16 }))).toBe('-25% vs previous 30 days');
+        expect(computeTileDetail(summary())).toBe('no earlier runs to compare');
+        expect(computeTileDetail(summary({ previousComputeHours: 16 }))).toBe('-25% vs previous 30 days');
     });
 });

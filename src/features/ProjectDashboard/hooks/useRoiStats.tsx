@@ -1,7 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { dashboardQueries, type IParcTableFile } from '@/hooks/dashboardQueries';
-import { MISSING_GROUP, OTHER_GROUP } from '../ProjectDashboard.consts';
 import {
     bands,
     cohensD,
@@ -88,7 +87,7 @@ export function roiEffects(
             .sort(byMagnitude);
         return { kind: 'r', rows, names: [], note: rows.length ? '' : 'Too few subjects with values' };
     }
-    const real = grouping.groups.filter((g) => g.label !== MISSING_GROUP && g.label !== OTHER_GROUP).slice(0, 2);
+    const real = grouping.groups.filter((g) => !g.kind).slice(0, 2);
     if (real.length < 2) return { ...noEffects, note: 'The split needs two groups to compare' };
     const member = real.map((g) => new Set(g.subjects));
     const rows = rois
@@ -141,7 +140,7 @@ export function deriveRoiStats(
                   });
               return {
                   group: g.label,
-                  color: groupColor(g.label, i),
+                  color: groupColor(g.kind, i),
                   bands: bands(points.map((p) => p.value)),
                   points,
                   showPoints: !shouldSummarise(points.length),

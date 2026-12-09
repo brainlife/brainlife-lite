@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError, type AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
-import { groupSubjects, NO_TAG_FILTER } from '../ProjectDashboard.helpers';
+import { groupSubjects, NO_TAG_FILTER, type SubjectGroup } from '../ProjectDashboard.helpers';
 import { deriveRoiStats, roiEffects, useRoiStats, useRoiTables, type RoiControls } from './useRoiStats';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
@@ -100,14 +100,12 @@ describe('roiEffects', () => {
         [1, 2, 3, 3, 4, 5, 100],
         [1, 2, 3, 1, 2, 3, 100],
     ];
-    const categorical = {
-        kind: 'categorical' as const,
-        groups: [
-            { label: 'A', subjects: ['s0', 's1', 's2'] },
-            { label: 'B', subjects: ['s3', 's4', 's5'] },
-            { label: 'missing', subjects: ['s6'] },
-        ],
-    };
+    const categoricalGroups: SubjectGroup[] = [
+        { label: 'A', subjects: ['s0', 's1', 's2'] },
+        { label: 'B', subjects: ['s3', 's4', 's5'] },
+        { label: 'missing', kind: 'missing', subjects: ['s6'] },
+    ];
+    const categorical = { kind: 'categorical' as const, groups: categoricalGroups };
 
     it("Cohen's d between the two largest real groups, largest |d| first", () => {
         const effects = roiEffects(['a', 'b'], columns, subjects, categorical);

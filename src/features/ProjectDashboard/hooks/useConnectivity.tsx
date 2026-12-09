@@ -1,7 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { dashboardQueries, type IConmatEdge, type IConmatMedian } from '@/hooks/dashboardQueries';
-import { MISSING_GROUP, OTHER_GROUP } from '../ProjectDashboard.consts';
 import {
     countMany,
     isTagFilterEmpty,
@@ -124,7 +123,7 @@ export function deriveEdge(res: IConmatEdge, controls: ConnectivityControls): Ed
         if (grouping.kind === 'numeric' && x === undefined) return [];
         return [{ subject: r.subject, value, group: grouping.groups[gi].label, ...(x !== undefined ? { x } : {}) }];
     });
-    const groups = grouping.groups.map((g, i) => ({ group: g.label, color: groupColor(g.label, i) }));
+    const groups = grouping.groups.map((g, i) => ({ group: g.label, color: groupColor(g.kind, i) }));
     return { kind: grouping.kind, groups, points };
 }
 
@@ -152,9 +151,7 @@ export function useConnectivity(
     );
     const diffIdx = useMemo(() => {
         if (!split || split.grouping.kind !== 'categorical') return null;
-        const real = split.grouping.groups
-            .map((g, i) => ({ label: g.label, i }))
-            .filter((g) => g.label !== MISSING_GROUP && g.label !== OTHER_GROUP);
+        const real = split.grouping.groups.map((g, i) => ({ kind: g.kind, i })).filter((g) => !g.kind);
         return real.length >= 2 ? real.slice(0, 2).map((g) => g.i) : null;
     }, [split]);
     const diffKeys = useMemo(

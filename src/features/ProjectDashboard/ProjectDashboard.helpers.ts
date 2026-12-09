@@ -12,6 +12,7 @@ export interface Bands {
 
 export interface SubjectGroup {
     label: string;
+    kind?: 'other' | 'missing';
     subjects: string[];
 }
 
@@ -104,13 +105,13 @@ function groupCategorical(subjects: string[], cells: Map<string, CellValue>): Gr
         if (bucket) bucket.push(s);
         else byLabel.set(label, [s]);
     }
-    let groups = [...byLabel].map(([label, subs]) => ({ label, subjects: subs })).sort(bySizeThenLabel);
+    let groups: SubjectGroup[] = [...byLabel].map(([label, subs]) => ({ label, subjects: subs })).sort(bySizeThenLabel);
     if (groups.length > MAX_GROUPS) {
         const keep = groups.slice(0, MAX_GROUPS - 1);
         const rest = groups.slice(MAX_GROUPS - 1).flatMap((g) => g.subjects);
-        groups = [...keep, { label: OTHER_GROUP, subjects: rest }];
+        groups = [...keep, { label: OTHER_GROUP, kind: 'other', subjects: rest }];
     }
-    if (missing.length) groups.push({ label: MISSING_GROUP, subjects: missing });
+    if (missing.length) groups.push({ label: MISSING_GROUP, kind: 'missing', subjects: missing });
     return { kind: 'categorical', groups };
 }
 
@@ -130,8 +131,8 @@ export function groupSubjects(
         const numeric = new Map(parsed.map((s) => [s, toNumber(cells.get(s)) as number]));
         const groups = [
             { label: 'all', subjects: subjects.filter((s) => withValue.has(s)) },
-            { label: MISSING_GROUP, subjects: subjects.filter((s) => !withValue.has(s)) },
-        ].filter((g) => g.subjects.length > 0);
+            { label: MISSING_GROUP, kind: 'missing', subjects: subjects.filter((s) => !withValue.has(s)) },
+        ].filter((g) => g.subjects.length > 0) as SubjectGroup[];
         return { kind: 'numeric', groups, numeric };
     }
     return groupCategorical(subjects, cells);
