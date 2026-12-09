@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ProjectOverviewBand from './ProjectOverviewBand';
+import ProjectResourceCards from './ProjectResourceCards';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 7 } } }) }));
@@ -70,14 +71,15 @@ describe('ProjectOverviewBand', () => {
             <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
                 <MemoryRouter>
                     <ProjectOverviewBand project={project} summary={null} summaryLoading={false} />
+                    <ProjectResourceCards project={project} />
                 </MemoryRouter>
             </QueryClientProvider>
         );
-        expect(await screen.findByText('0 running · 0 failed · 0 need action')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Open Processing' })).toHaveAttribute(
-            'href',
-            `/projects/${project._id}/processing`
-        );
+        expect(await screen.findByText('Data in this project')).toBeInTheDocument();
+        expect(await screen.findByText('Data by datatype')).toBeInTheDocument();
+        expect(screen.getByText('Apps used in this project')).toBeInTheDocument();
+        expect(screen.getByText('Compute by resource')).toBeInTheDocument();
+        expect(screen.queryByText('Processing')).not.toBeInTheDocument();
         expect(screen.queryByText('App A')).not.toBeInTheDocument();
 
         const requests = mockGet.mock.calls.map(([url, config]) => ({

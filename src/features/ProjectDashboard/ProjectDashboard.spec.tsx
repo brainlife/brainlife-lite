@@ -69,10 +69,6 @@ describe('ProjectDashboard', () => {
         renderPage();
         expect(await screen.findByText('Coverage')).toBeInTheDocument();
         expect(screen.getAllByTestId('plot')).toHaveLength(1);
-        expect(screen.getByText('Derivatives')).toBeInTheDocument();
-        expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
-        expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
-        expect(screen.getByText('Data in this project')).toBeInTheDocument();
         expect(screen.queryByText('Runs per month')).not.toBeInTheDocument();
     });
 

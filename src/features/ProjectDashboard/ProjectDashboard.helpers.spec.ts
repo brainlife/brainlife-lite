@@ -3,7 +3,6 @@ import { MISSING_GROUP, OTHER_GROUP } from './ProjectDashboard.consts';
 import {
     cohensD,
     outlierCounts,
-    processingStatusText,
     spearman,
     applyFilters,
     sortCoverage,
@@ -356,16 +355,5 @@ describe('pickRuns (user tags)', () => {
         expect(parseTagFilter('final,-test')).toEqual({ require: ['final'], exclude: ['test'] });
         expect(formatTagFilter({ require: ['final'], exclude: ['test'] })).toBe('final,-test');
         expect(formatTagFilter(NO_TAG_FILTER)).toBe('~');
-    });
-});
-
-describe('processingStatusText', () => {
-    it('counts running, failed and needs-action items', () => {
-        expect(processingStatusText({ running: 3, failed: 2, needsAction: 1 })).toBe(
-            '3 running · 2 failed · 1 needs action'
-        );
-        expect(processingStatusText({ running: 0, failed: 0, needsAction: 0 })).toBe(
-            '0 running · 0 failed · 0 need action'
-        );
     });
 });

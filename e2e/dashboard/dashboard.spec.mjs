@@ -60,7 +60,7 @@ const setups = [
 ];
 
 async function expectLandingSections(page) {
-    for (const name of ['About', 'Citations', 'Related Articles (0)', 'Resources', 'Data Agreements']) {
+    for (const name of ['About', 'Citations', 'Resources', 'Data Agreements']) {
         const heading = page.getByText(name, { exact: true }).first();
         await heading.scrollIntoViewIfNeeded();
         await expect(heading).toBeVisible();
@@ -135,14 +135,15 @@ for (const setup of setups) {
             'Compute used, last 30 days',
             'Derivatives',
             'Processing',
+            'Running',
+            'Failed',
+            'Needs action',
+            'Data by datatype',
+            'Apps used in this project',
+            'Compute by resource',
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
-        await expect(page.getByText(/^\d+ running · \d+ failed · \d+ needs? action$/)).toBeVisible();
-        await expect(page.getByRole('link', { name: 'Open Processing' })).toHaveAttribute(
-            'href',
-            `/projects/${PROJECT}/processing`
-        );
-        for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Apps used in this project'])
+        for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Related Articles (0)'])
             await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
         expect(allUsersRequests).toEqual([]);
 

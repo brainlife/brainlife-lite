@@ -1,0 +1,39 @@
+import { useAuth } from '@/contexts/AuthContext';
+import CardCompute from '@/features/Hub/components/CardCompute';
+import CardDatatypes from '@/features/Hub/components/CardDatatypes';
+import CardMyApps from '@/features/Hub/components/CardMyApps';
+import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
+import type { IProject } from '@/models/Project.model';
+import { Box, Stack } from '@mui/material';
+import { useMemo } from 'react';
+
+export default function ProjectResourceCards({ project }: { project: IProject }) {
+    const { auth } = useAuth();
+    const scope = useMemo<DashboardScope>(() => ({ project }), [project]);
+
+    if (!auth?.payload?.sub) return null;
+
+    return (
+        <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+            <CardDatatypes
+                scope={scope}
+                title="Data by datatype"
+                emptyText="No datasets in this project yet."
+                fillHeight
+            />
+            <Stack spacing={1}>
+                <CardMyApps
+                    scope={scope}
+                    title="Apps used in this project"
+                    subtitle="Runs per month in this project · runs · success rate (last 12 months)"
+                    emptyText="No apps have run in this project yet."
+                />
+                <CardCompute
+                    scope={scope}
+                    subtitle="Hours used by this project (all time) · trend = its runs per week"
+                    emptyText="This project has not run anything yet."
+                />
+            </Stack>
+        </Box>
+    );
+}

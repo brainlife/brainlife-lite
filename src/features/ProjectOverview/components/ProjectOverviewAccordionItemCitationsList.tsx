@@ -34,7 +34,7 @@ function ProjectOverviewAccordionItemCitationsList({
             </Typography>
 
             {isLoading ? (
-                <Skeleton variant="rounded" height={48} />
+                <Skeleton variant="rounded" height={32} />
             ) : isError ? (
                 <Typography variant="body2" color="error">
                     {errorLabel}
@@ -44,9 +44,9 @@ function ProjectOverviewAccordionItemCitationsList({
                     {emptyLabel}
                 </Typography>
             ) : (
-                <List disablePadding sx={{ maxHeight: 300, overflow: 'auto' }} className="sleek-scrollbar">
+                <List disablePadding sx={{ maxHeight: 180, overflow: 'auto' }} className="sleek-scrollbar">
                     {items.map((item) => (
-                        <Box key={item.key} sx={{ pb: 0.5, pr: 0.5 }}>
+                        <Box key={item.key} sx={{ pb: 0.25, pr: 0.5 }}>
                             <ListItem
                                 disableGutters
                                 sx={{
@@ -55,7 +55,7 @@ function ProjectOverviewAccordionItemCitationsList({
                                     alignItems: 'flex-start',
                                     gap: 1,
                                     px: 1,
-                                    py: 0.75,
+                                    py: 0.25,
                                 }}
                             >
                                 <Box sx={{ flexShrink: 0, display: 'flex' }}>{item.avatar}</Box>

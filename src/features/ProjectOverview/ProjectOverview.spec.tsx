@@ -17,9 +17,6 @@ vi.mock('@features/ProjectOverview/components/ProjectPageSidebar', () => ({ defa
 vi.mock('@features/ProjectOverview/components/ProjectPageHeader', () => ({ default: () => null }));
 vi.mock('@features/ProjectDashboard/components/DashboardControlBar', () => ({ default: () => <div>controls</div> }));
 vi.mock('@features/ProjectOverview/components/ProjectOverviewAccordionItemCitations', () => ({ default: () => null }));
-vi.mock('@features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles', () => ({
-    default: () => null,
-}));
 
 const get = vi.mocked(axiosInstance.get);
 const project = {

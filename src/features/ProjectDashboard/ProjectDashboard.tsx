@@ -11,7 +11,7 @@ import CardRoiStats from './components/CardRoiStats';
 import CardTractProfiles from './components/CardTractProfiles';
 import DashboardControlBar from './components/DashboardControlBar';
 import LazyMount from './components/LazyMount';
-import ProjectOverviewBand from './components/ProjectOverviewBand';
+import ProjectResourceCards from './components/ProjectResourceCards';
 import useDashboardControls, { type DashboardControls } from './hooks/useDashboardControls';
 import useProjectTables from './hooks/useProjectTables';
 
@@ -82,9 +82,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
 
     return (
         <Stack spacing={1} sx={{ mb: 1 }}>
-            {project && (
-                <ProjectOverviewBand project={project} summary={summary} summaryLoading={summaryQuery.isPending} />
-            )}
+            {project && <ProjectResourceCards project={project} />}
             {summaryQuery.isError && <Alert severity="info">Dashboard unavailable</Alert>}
             {summary && <DashboardControlBar controls={controls} />}
             {summary &&
