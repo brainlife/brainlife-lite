@@ -4,8 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import CardCoverage from './CardCoverage';
 
-type Trace = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- the test reads Plotly trace fields that differ per chart type
-type PlotProps = { data: Trace[]; onClick?: (e: unknown) => void };
+type HeatmapTrace = {
+    zmin: number;
+    zmax: number;
+    colorscale: [number, string][];
+    z: number[][];
+    customdata: string[][];
+};
+type PlotProps = { data: HeatmapTrace[]; onClick?: (e: unknown) => void };
 const plots: PlotProps[] = [];
 vi.mock('@/components/PlotlyChart', () => ({
     default: (props: PlotProps) => {
@@ -45,12 +51,11 @@ describe('CardCoverage', () => {
                 </Routes>
             </MemoryRouter>
         );
-        // the chart is lazy-loaded
         await waitFor(() => expect(plots.length).toBeGreaterThan(0));
         const heat = plots[0].data[0];
         expect(heat.zmin).toBe(0);
         expect(heat.zmax).toBe(2);
-        expect(heat.colorscale.map((s: [number, string]) => s[0])).toEqual([0, 1 / 3, 1 / 3, 2 / 3, 2 / 3, 1]);
+        expect(heat.colorscale.map(([stop]) => stop)).toEqual([0, 1 / 3, 1 / 3, 2 / 3, 2 / 3, 1]);
         expect(heat.customdata).toHaveLength(heat.z.length);
         expect(heat.customdata[0]).toHaveLength(heat.z[0].length);
         expect(heat.customdata.flat()).toContain('conmat: exists, not archived');
