@@ -14,17 +14,18 @@ function useDashboardResources(scope?: DashboardScope) {
         () => new Map((resources.data?.resources ?? []).map((resource) => [resource._id, resource])),
         [resources.data]
     );
+    const projectScoped = !!scope;
     const trends = useMemo(
         () =>
             new Map<string | undefined, number[]>(
-                scope
+                projectScoped
                     ? runs.resourceRuns.map(({ resourceId, weekly }) => [resourceId, weekly])
                     : [...resourcesById].map(([resourceId, resource]) => [
                           resourceId,
                           (resource.stats?.recent_job_counts ?? []).map(([, count]) => count),
                       ])
             ),
-        [scope, runs.resourceRuns, resourcesById]
+        [projectScoped, runs.resourceRuns, resourcesById]
     );
     return {
         totals,

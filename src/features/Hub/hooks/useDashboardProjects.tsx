@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/hooks/projectQueries';
-import { IProject } from '@/models/Project.model';
+import type { IProject } from '@models/Project.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { flattenUserProjects, memberOrGuestProjects } from '../Hub.helpers';
