@@ -37,7 +37,6 @@ import { profileTraces, tractMeanTraces } from './TractProfilePlots';
 type View = 'profile' | 'all' | 'multi';
 const MAX_MULTI = 6;
 const MULTI_HEIGHT = 230;
-/** Landscape profile plots: wide and short. */
 const PROFILE_ASPECT = 0.38;
 const PROFILE_RANGE: [number, number] = [260, 420];
 
@@ -137,7 +136,6 @@ export default function CardTractProfiles({
             ...(t.subjects?.flatMap((s) => s.values) ?? []),
         ]);
         const finite = values.filter((v): v is number => v !== null);
-        // one y range for every panel, so the tracts compare by eye
         const range = finite.length ? [Math.min(...finite), Math.max(...finite)] : undefined;
         return set.items.map(({ tract: name, profile }) => ({
             tract: name,

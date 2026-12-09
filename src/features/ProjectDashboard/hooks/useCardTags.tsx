@@ -5,14 +5,9 @@ import type { DashboardControls } from './useDashboardControls';
 
 export interface CardTag {
     tag: string;
-    /** subjects with a run carrying it */
     subjects: number;
 }
 
-/**
- * One card's user-tag selection: the tags its App's runs carry, the selection (from the URL, else the project's
- * saved default limited to those tags), and the controls with that selection for the card's data hooks.
- */
 export function useCardTags(controls: DashboardControls, card: DashboardCard, combo: IDashboardCombo | undefined) {
     const tags = useMemo<CardTag[]>(
         () =>
@@ -33,10 +28,8 @@ export function useCardTags(controls: DashboardControls, card: DashboardCard, co
         filter,
         setFilter,
         cardControls,
-        /** the selection differs from what the card opens on */
         changed: key !== formatTagFilter(cardDefault),
         defaultFilter: cardDefault,
-        /** an admin's selection that is not already the project default */
         canSave: controls.canSaveTagFilter && key !== formatTagFilter(savedTagFilter),
     };
 }
