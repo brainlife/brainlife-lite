@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 import { dashboardQueries, saveDashboardSettings, type DashboardCard } from '@/hooks/dashboardQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { retryUnlessRefused } from '@/hooks/tableQueries';
 import useGetParticipantsByProjectId, { type IParticipantRow } from '@/hooks/useGetParticipantsByProjectId';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import { canReadTables } from './useProjectTables';
 import {
     applyFilters,
     formatTagFilter,
@@ -42,7 +44,7 @@ export function isFewIntegers(rows: IParticipantRow[], column: string): boolean 
         if (typeof v === 'boolean' || !Number.isInteger(Number(v))) return false;
         distinct.add(String(Number(v)));
     }
-    return distinct.size <= MAX_INTEGER_LEVELS;
+    return distinct.size <= MAX_INTEGER_LEVELS && distinct.size < rows.length / 2;
 }
 
 const sameFilter = (a: TagFilter, b: TagFilter) => formatTagFilter(a) === formatTagFilter(b);
@@ -52,8 +54,10 @@ export function useDashboardControls(projectId: string) {
     const [params, setParams] = useSearchParams();
     const summary = useQuery(dashboardQueries.summary(projectId)).data ?? null;
     const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { isAdmin, isMember } = useProjectPrivileges(projectId);
-    const canReadParticipants = isAdmin || isMember || !!project?.publishParticipantsInfo;
+    const { auth } = useAuth();
+    const { isAdmin, isGuest } = useProjectPrivileges(projectId);
+    const canReadParticipants =
+        canReadTables(project, auth?.payload?.sub?.toString()) || isGuest || !!project?.publishParticipantsInfo;
     const participantsQuery = useGetParticipantsByProjectId(projectId, canReadParticipants, retryUnlessRefused);
     const data = participantsQuery.isError ? undefined : participantsQuery.data;
     const participants = data?.subjects ?? null;

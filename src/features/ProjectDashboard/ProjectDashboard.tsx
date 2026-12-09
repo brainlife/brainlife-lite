@@ -18,7 +18,9 @@ export const cardSlots: CardSlot[] = [
     {
         id: 'coverage',
         show: (s) => s.datatypes.length > 0,
-        render: ({ projectId, summary }) => <CardCoverage projectId={projectId} summary={summary} />,
+        render: ({ projectId, summary, controls }) => (
+            <CardCoverage projectId={projectId} summary={summary} controls={controls} />
+        ),
     },
 ];
 

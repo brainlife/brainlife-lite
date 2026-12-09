@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/axios.config';
@@ -84,7 +84,16 @@ describe('ProjectDashboard', () => {
         expect(await screen.findByText('Dashboard unavailable')).toBeInTheDocument();
     });
 
-    it('orders the project-wide cards before the derivative cards', () => {
+    it('shows no cards when the summary resolves to null', async () => {
+        mockApi('null');
+        renderPage();
+        await waitFor(() => expect(get).toHaveBeenCalled());
+        expect(screen.queryByText('Coverage')).not.toBeInTheDocument();
+        expect(screen.queryByText('controls')).not.toBeInTheDocument();
+        expect(screen.queryByText('Dashboard unavailable')).not.toBeInTheDocument();
+    });
+
+    it('lists the project-wide cards in slot order', () => {
         expect(cardSlots.map((s) => s.id)).toEqual(['coverage']);
     });
 });
