@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
     dashboardQueries,
@@ -26,7 +26,6 @@ export type TractControls = Pick<
 export interface ProfileSubject {
     subject: string;
     values: (number | null)[];
-    /** value of the split column (numeric split only) */
     value?: number;
 }
 
@@ -34,7 +33,6 @@ export interface ProfileTrace {
     group: string;
     color: string;
     bands: Bands[];
-    /** present when the group is small enough to draw every subject, or for the highlighted subject */
     subjects?: ProfileSubject[];
 }
 
@@ -43,13 +41,11 @@ export interface TractProfile {
     nodes: number[];
     singleValue: boolean;
     kind: Grouping['kind'];
-    /** shown subject-sessions where several runs matched the tag filter (the newest is used) */
     multipleRuns: number;
 }
 
 export interface TractPoint {
     subject: string;
-    /** one value per tract, in `tracts` order */
     means: (number | null)[];
     value?: number;
 }
@@ -65,7 +61,6 @@ export function groupColor(label: string, index: number): string {
     return label === MISSING_GROUP ? MISSING_COLOR : GROUP_COLORS[index % GROUP_COLORS.length];
 }
 
-/** Rows (one per subject-session) after the run pick, session pick and visibility filter, grouped by subject. */
 function visibleRows<T extends { subject: string; session: string | null; tags?: string[]; date?: string }>(
     rows: T[],
     controls: TractControls
@@ -127,7 +122,14 @@ export function useTractIndex(projectId: string, combo: string) {
     return useQuery(dashboardQueries.file<ITractIndexFile>(projectId, indexPath(combo)));
 }
 
-/** Profiles for one or several tracts of a combo; `loading` until every file arrived, `error` if any failed. */
+function combineTractFiles(results: UseQueryResult<ITractFile>[]) {
+    return {
+        data: results.map((result) => result.data),
+        loading: results.some((result) => result.isPending && result.fetchStatus !== 'idle'),
+        error: results.some((result) => result.isError),
+    };
+}
+
 export function useTractProfileSet(
     projectId: string,
     combo: string,
@@ -143,16 +145,15 @@ export function useTractProfileSet(
             ...dashboardQueries.file<ITractFile>(projectId, `tractmeasures/${combo}/tracts/${slug}.json`),
             enabled: !!slug && enabled,
         })),
+        combine: combineTractFiles,
     });
     const { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter } = controls;
-    const loading = index.isPending || files.some((f) => f.isPending && f.fetchStatus !== 'idle');
-    const error = index.isError || files.some((f) => f.isError);
-    // changes whenever any file's data changes; a fixed-size dependency, unlike spreading the results
-    const dataKey = files.map((f) => f.dataUpdatedAt).join();
+    const loading = index.isPending || files.loading;
+    const error = index.isError || files.error;
     const items = useMemo(
         () =>
             tracts.map((tract, i) => {
-                const data = files[i]?.data;
+                const data = files.data[i];
                 return {
                     tract,
                     profile: data
@@ -166,8 +167,7 @@ export function useTractProfileSet(
                         : null,
                 };
             }),
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- dataKey stands for the files' data
-        [tracts, measure, session, visibleSubjects, groupsFor, highlightedSubject, tagFilter, dataKey]
+        [tracts, measure, session, visibleSubjects, groupsFor, highlightedSubject, tagFilter, files.data]
     );
     return { items, loading, error };
 }

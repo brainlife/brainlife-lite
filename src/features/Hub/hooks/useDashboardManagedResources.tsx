@@ -6,11 +6,6 @@ import { ownedResources, projectResources, summarizeComputeByResource } from '..
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
-/**
- * Resources the user owns or administers, busiest first, each with the user's role on it and its jobs, running jobs
- * and recent jobs (all users). With a `scope`, the resources that project can use instead (enabled for it, or run on
- * by it), with that project's own jobs (all time), runs running now and runs per week.
- */
 function useDashboardManagedResources(scope?: DashboardScope) {
     const { sub } = useDashboardProjects(scope);
     const { data, isLoading } = useQuery(resourceQueries.list());

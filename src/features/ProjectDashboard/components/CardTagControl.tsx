@@ -3,7 +3,6 @@ import type { TagFilter } from '../ProjectDashboard.helpers';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import type { CardTags } from '../hooks/useCardTags';
 
-/** Above this many user tags only the selected ones are chips; the rest are picked from a list. */
 const MAX_TAG_CHIPS = 12;
 
 type TagState = 'off' | 'require' | 'exclude';
@@ -13,7 +12,6 @@ function stateOf(filter: TagFilter, tag: string): TagState {
     return filter.exclude.includes(tag) ? 'exclude' : 'off';
 }
 
-/** off -> require -> exclude -> off */
 function cycle(filter: TagFilter, tag: string): TagFilter {
     const require = filter.require.filter((t) => t !== tag);
     const exclude = filter.exclude.filter((t) => t !== tag);
@@ -23,10 +21,6 @@ function cycle(filter: TagFilter, tag: string): TagFilter {
     return { require, exclude };
 }
 
-/**
- * A card's user tags (the tags on its App's runs): click a tag to use only runs that carry it, again to leave those
- * runs out, again to clear it. Nothing is shown when the runs carry no tags.
- */
 export default function CardTagControl({
     tags: cardTags,
     controls,

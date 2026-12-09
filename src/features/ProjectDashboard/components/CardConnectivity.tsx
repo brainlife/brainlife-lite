@@ -42,22 +42,15 @@ import CardTagControl from './CardTagControl';
 import { useCardTags } from '../hooks/useCardTags';
 import DashboardPlot from './DashboardPlot';
 
-/** Share of the plot area the square matrix takes (at least MATRIX_MIN px); the linked panels take the rest. */
 const MATRIX_SHARE = 0.45;
 const MATRIX_MIN = 420;
-/** Plot-area width from which the linked panels sit beside the matrix (else below it). */
 const BESIDE_WIDTH = 640;
-/** Matrix width under which it drops its tick labels. */
 const COMPACT_MATRIX = 300;
 const PANEL_MIN_HEIGHT = 150;
 
 const defaultMatrix = (matrices: string[]) =>
     matrices.find((m) => m.toLowerCase().includes('count')) ?? matrices[0] ?? '';
 
-/**
- * Connectivity of one stack: the median (or group-difference) matrix, and linked to it the picked edge across
- * subjects (the strongest edge until a cell is clicked) and the nodes ranked by strength.
- */
 export default function CardConnectivity({
     projectId,
     summary,
