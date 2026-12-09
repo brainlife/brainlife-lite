@@ -10,11 +10,13 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
 
     return (
         <Stack spacing={1} sx={{ mb: 1 }}>
+            {/* ProjectOverview renders this only once the project has loaded, and shows its own error */}
             {project && (
                 <ProjectOverviewBand
                     project={project}
                     summary={summaryQuery.data ?? null}
                     summaryLoading={summaryQuery.isPending}
+                    summaryUnavailable={summaryQuery.isError}
                 />
             )}
             {summaryQuery.isError && <Alert severity="info">Dashboard unavailable</Alert>}
