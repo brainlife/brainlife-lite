@@ -92,7 +92,7 @@ describe('groupSubjects', () => {
         expect(r.groups).toEqual([
             { label: 'F', subjects: ['01', '04'] },
             { label: 'M', subjects: ['02'] },
-            { label: MISSING_GROUP, subjects: ['03', '05'] },
+            { label: MISSING_GROUP, kind: 'missing', subjects: ['03', '05'] },
         ]);
     });
     it('uses participant_id when subject is absent', () => {
@@ -133,6 +133,19 @@ describe('groupSubjects', () => {
         expect(r.groups[7].label).toBe(OTHER_GROUP);
         expect(r.groups[7].subjects).toHaveLength(3);
     });
+    it('marks only synthetic groups by kind when real values are named other and missing', () => {
+        const values = ['other', 'missing', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        const rows = [...values, 'a', 'a', 'b', 'other', 'missing'].map((g, i) => ({ subject: `s${i}`, g }));
+        const subjects = [...rows.map((x) => x.subject), 'none'];
+        const r = groupSubjects(subjects, rows, 'g');
+        expect(r.groups.filter((g) => g.kind === 'missing')).toEqual([
+            { label: MISSING_GROUP, kind: 'missing', subjects: ['none'] },
+        ]);
+        expect(r.groups.filter((g) => g.kind === 'other')).toHaveLength(1);
+        const real = r.groups.filter((g) => g.kind === undefined).map((g) => g.label);
+        expect(real).toContain('other');
+        expect(real).toContain('missing');
+    });
     it('keeps exactly 8 distinct values', () => {
         const rows = Array.from({ length: 8 }, (_, i) => ({ subject: `s${i}`, g: `v${i}` }));
         const r = groupSubjects(
@@ -155,7 +168,7 @@ describe('groupSubjects', () => {
         expect(r.kind).toBe('numeric');
         expect(r.groups).toEqual([
             { label: 'all', subjects: ['01', '02', '04', '05', '06'] },
-            { label: MISSING_GROUP, subjects: ['03', '07'] },
+            { label: MISSING_GROUP, kind: 'missing', subjects: ['03', '07'] },
         ]);
         expect(r.numeric?.get('02')).toBe(31.5);
         expect(r.numeric?.has('03')).toBe(false);
