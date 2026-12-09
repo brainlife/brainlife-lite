@@ -7,10 +7,6 @@ import { attentionItems } from '../Hub.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
-/**
- * What needs the user's attention: failed runs this week, data agreements to accept, resources that are down.
- * With a `scope`, only what concerns that project.
- */
 function useDashboardAttention(scope?: DashboardScope) {
     const { sub, memberProjects, projects, isLoading: projectsLoading } = useDashboardProjects(scope);
     const runs = useDashboardRuns('recent', scope);

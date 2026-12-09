@@ -12,11 +12,8 @@ import { sortCoverage } from '../ProjectDashboard.helpers';
 import DashboardPlot from './DashboardPlot';
 
 const HIDE_LABELS_ABOVE = 300;
-/** Datatypes are rows (few) and subjects columns (many), so the heatmap is wide and short like its card. */
 const ROW_PX = 36;
-/** Card width per subject column under which the subject labels are hidden (hover still names them). */
 const MIN_LABEL_PX = 12;
-/** Card width under which the heatmap drops its datatype labels. */
 const NARROW_CARD = 480;
 const coverageHeight = (datatypes: number) => Math.max(240, 120 + datatypes * ROW_PX);
 const STATE_LABELS = ['none', 'available', 'exists, not archived'];
@@ -93,7 +90,6 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
             xaxis: {
                 type: 'category',
                 title: { text: 'Subjects', standoff: 4 },
-                // a label per subject only when the columns are wide enough to read them
                 showticklabels:
                     summary.coverage.subjects.length <= HIDE_LABELS_ABOVE &&
                     cardWidth / summary.coverage.subjects.length >= MIN_LABEL_PX,
@@ -103,7 +99,6 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
             yaxis: {
                 tickvals: sorted.datatype_ids,
                 ticktext: labels,
-                // on a phone the bars below carry the names (same row order); the heatmap keeps the width
                 showticklabels: cardWidth >= NARROW_CARD,
                 autorange: 'reversed',
                 automargin: true,

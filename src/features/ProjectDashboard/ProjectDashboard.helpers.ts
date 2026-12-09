@@ -72,7 +72,6 @@ export function bands(values: (number | null)[]): Bands {
     return { median: m, lo1: m - sd, hi1: m + sd, lo2: m - 2 * sd, hi2: m + 2 * sd, n };
 }
 
-/** `series[subject][node]` -> one Bands per node. */
 export function bandsAlong(series: (number | null)[][]): Bands[] {
     const nodes = series.reduce((max, row) => Math.max(max, row.length), 0);
     return Array.from({ length: nodes }, (_, i) => bands(series.map((row) => row[i] ?? null)));
@@ -165,7 +164,6 @@ export function applyFilters(
     });
 }
 
-/** User tags a run must carry (`require`, all of them) and must not carry (`exclude`, any of them). */
 export interface TagFilter {
     require: string[];
     exclude: string[];
@@ -177,7 +175,6 @@ export function isTagFilterEmpty(filter: TagFilter): boolean {
     return filter.require.length === 0 && filter.exclude.length === 0;
 }
 
-/** One run of an App for a subject-session; files built before user tags carry no `tags` or `date`. */
 interface Run {
     subject: string;
     session: string | null;
@@ -186,16 +183,11 @@ interface Run {
     date?: string;
 }
 
-/** Same order as the warehouse build: the later date wins, then the larger dataset id. */
 function isNewer(a: Run, b: Run): boolean {
     if ((a.date ?? '') !== (b.date ?? '')) return (a.date ?? '') > (b.date ?? '');
     return (a.dataset_id ?? '') > (b.dataset_id ?? '');
 }
 
-/**
- * The runs the user-tag filter keeps, then the newest per subject-session. `many` holds the subject-session keys
- * where more than one run matched, so a card can say the newest was used.
- */
 export function pickRuns<T extends Run>(rows: T[], filter: TagFilter): { rows: T[]; many: Set<string> } {
     const matching = rows.filter((r) => {
         const tags = r.tags ?? [];
@@ -213,12 +205,10 @@ export function pickRuns<T extends Run>(rows: T[], filter: TagFilter): { rows: T
     return { rows: matching.filter((r) => kept.has(r)), many };
 }
 
-/** How many of `rows` (after the session pick and filters) had several matching runs. */
 export function countMany(rows: { subject: string; session: string | null }[], many: Set<string>): number {
     return many.size === 0 ? 0 : rows.filter((r) => many.has(subjectSessionKey(r.subject, r.session))).length;
 }
 
-/** Tag filter in the URL: "final,-test" (a leading "-" excludes); "~" is an explicit empty filter. */
 export function parseTagFilter(raw: string | null): TagFilter | null {
     if (raw === null) return null;
     const parts = raw === '~' ? [] : raw.split(',').filter(Boolean);
@@ -259,7 +249,6 @@ export interface SortedCoverage {
     cells: number[][];
 }
 
-/** Rows sorted by number of available derivatives (desc), columns by how many subjects have them (desc). */
 export function sortCoverage(coverage: SortedCoverage): SortedCoverage {
     const rowScore = coverage.cells.map((row) => row.filter((c) => c === 1).length);
     const colScore = coverage.datatype_ids.map((_, j) => coverage.cells.filter((row) => row[j] === 1).length);
@@ -282,11 +271,6 @@ export interface EffectSize {
     hi: number;
 }
 
-/**
- * Cohen's d of `b` against `a`: (mean b − mean a) / pooled SD, pooled SD = √(((na−1)·sa² + (nb−1)·sb²) / (na+nb−2)).
- * 95% CI by the normal approximation (Hedges & Olkin): SE = √((na+nb)/(na·nb) + d²/(2·(na+nb))), d ± 1.96·SE.
- * Null with fewer than 2 values in a group or no spread at all.
- */
 export function cohensD(a: (number | null)[], b: (number | null)[]): EffectSize | null {
     const xa = finite(a);
     const xb = finite(b);
@@ -302,7 +286,6 @@ export function cohensD(a: (number | null)[], b: (number | null)[]): EffectSize 
     return { value: d, lo: d - 1.96 * se, hi: d + 1.96 * se };
 }
 
-/** Ranks 1..n, ties get their average rank. */
 function ranks(xs: number[]): number[] {
     const order = xs.map((x, i) => ({ x, i })).sort((p, q) => p.x - q.x);
     const out = new Array<number>(xs.length);
@@ -316,7 +299,6 @@ function ranks(xs: number[]): number[] {
     return out;
 }
 
-/** Spearman's rank correlation (Pearson's r of the ranks, ties averaged) over the pairs where both are finite. */
 export function spearman(x: (number | null)[], y: (number | null)[]): number | null {
     const pairs = x.flatMap((xi, i) => {
         const yi = y[i];
@@ -338,7 +320,6 @@ export function spearman(x: (number | null)[], y: (number | null)[]): number | n
     return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
 }
 
-/** Per column of values (one column per ROI), how many values lie more than `limit` SD from the column mean. */
 export function outlierCounts(columns: (number | null)[][], limit = 3): number[] {
     return columns.map((column) => {
         const xs = finite(column);
