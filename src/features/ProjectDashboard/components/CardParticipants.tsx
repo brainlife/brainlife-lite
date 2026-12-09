@@ -19,7 +19,7 @@ export default function CardParticipants({
 }) {
     const panels = useParticipantsCard(summary.coverage.subjects, controls);
     const plots = useMemo(() => panels.map((p) => ({ column: p.column, ...participantsPanelPlot(p) })), [panels]);
-    const hidden = panels.flatMap((p) => (p.kind === 'numeric' && p.missing > 0 ? [`${p.column}: ${p.missing}`] : []));
+    const hidden = panels.flatMap((p) => (p.missing > 0 ? [`${p.column}: ${p.missing}`] : []));
 
     return (
         <DashboardCard title="Participants" titleIcon={<PeopleIcon fontSize="inherit" />}>
@@ -54,7 +54,7 @@ export default function CardParticipants({
             )}
             {hidden.length > 0 && (
                 <Typography variant="caption" color="text.secondary">
-                    Subjects without a numeric value — {hidden.join(', ')}
+                    Subjects without a value — {hidden.join(', ')}
                 </Typography>
             )}
         </DashboardCard>

@@ -43,8 +43,8 @@ export function phenotypeRowsBySubject(rows: ITableRow[], session: string): IPar
         row.subject_key ? [{ subject: subjectKey(row.subject_key), session: sessionLabel(row.session), row }] : []
     );
     const sessionless = keyed.every((entry) => entry.session === null);
-    const wanted = session === 'first' || session === 'all' ? session : sessionLabel(session) ?? 'first';
-    const known = wanted === 'first' || wanted === 'all' || keyed.some((entry) => entry.session === wanted);
+    const wanted = session === 'first' || session === 'all' ? 'first' : sessionLabel(session) ?? 'first';
+    const known = wanted === 'first' || keyed.some((entry) => entry.session === wanted);
     return pickSession(keyed, sessionless || !known ? 'first' : wanted).map(({ subject, row }) => {
         const cells: IParticipantRow = {};
         for (const [name, value] of Object.entries(row.values)) if (value !== null) cells[name] = value;
@@ -141,6 +141,6 @@ export function usePhenotypeCard(projectId: string, controls: PhenotypeControls)
         setColumn,
         panel,
         isLoading: tablesQuery.isLoading || rowsQuery.isLoading,
-        isError: rowsQuery.isError,
+        isError: tablesQuery.isError || rowsQuery.isError,
     };
 }
