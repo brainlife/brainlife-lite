@@ -2,8 +2,9 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { PROJECT, FAKE_JWT, mockApi } from './mock-api.ts';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.join(import.meta.dirname, '..', '..');
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SHOTS = path.join(ROOT, 'test-results', 'dashboard-screenshots');
 const DOC_SHOTS_DIR = path.join(ROOT, 'docs', 'screenshots', 'dashboard');
 const DOC_SHOTS = new Set([
@@ -25,10 +26,11 @@ function keepDocShot(name: string) {
     copyFileSync(shotFile(name), path.join(DOC_SHOTS_DIR, `${name}.png`));
 }
 
+const isApi = (url: string) => new URL(url).pathname.includes('/api/');
+
 // Every API call is answered by the mock, so "no call in flight" means the page has all its data.
 function trackApiCalls(page: Page) {
     let pending = 0;
-    const isApi = (url: string) => new URL(url).pathname.includes('/api/');
     page.on('request', (r) => isApi(r.url()) && pending++);
     page.on('requestfinished', (r) => isApi(r.url()) && pending--);
     page.on('requestfailed', (r) => isApi(r.url()) && pending--);
@@ -84,6 +86,12 @@ for (const setup of setups) {
         const pendingApiCalls = trackApiCalls(page);
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
+        // a refused or unmocked call would be retried and land between screenshots
+        const failedApiCalls: string[] = [];
+        page.on(
+            'response',
+            (r) => isApi(r.url()) && r.status() >= 400 && failedApiCalls.push(`${r.status()} ${r.url()}`)
+        );
         const allUsersRequests: string[] = [];
         page.on('request', (r) => r.url().includes('/service/usage') && allUsersRequests.push(r.url()));
 
@@ -106,6 +114,7 @@ for (const setup of setups) {
         if (setup.fullPageOnly) {
             await fullPage(`${setup.name}-99-full-page`);
             expect(errors, errors.join('\n')).toEqual([]);
+            expect(failedApiCalls).toEqual([]);
             await context.close();
             return;
         }
@@ -121,8 +130,9 @@ for (const setup of setups) {
             'Compute by resource',
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+        const processingCounts = page.getByRole('group', { name: 'Processing' });
         for (const label of ['Running', 'Failed', 'Needs action'])
-            await expect(page.getByRole('link', { name: new RegExp(`^\\d+\\s*${label}$`) })).toBeVisible();
+            await expect(processingCounts.getByRole('link', { name: new RegExp(`^\\d+\\s*${label}$`) })).toBeVisible();
         for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Related Articles (0)'])
             await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
         expect(allUsersRequests).toEqual([]);
@@ -130,6 +140,7 @@ for (const setup of setups) {
         await fullPage(`${setup.name}-99-full-page`);
 
         expect(errors, errors.join('\n')).toEqual([]);
+        expect(failedApiCalls).toEqual([]);
         await context.close();
     });
 }
@@ -147,12 +158,16 @@ test('dashboard signed out, participants refused', async ({ browser }) => {
     const pendingApiCalls = trackApiCalls(page);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    const servedAmarettiCalls: string[] = [];
+    page.on('response', (r) => r.url().includes('/api/amaretti/') && r.ok() && servedAmarettiCalls.push(r.url()));
     await page.goto(`/projects/${PROJECT}`);
     await expect(page.getByText('Data in this project', { exact: true })).toBeVisible({ timeout: 30000 });
     await expect(page.getByText('About', { exact: true }).first()).toBeVisible();
     // every request the page makes has returned: a participants request would be in
     await settled(page, pendingApiCalls);
+    await expect(page.getByText('Data in this project', { exact: true })).toBeVisible();
     expect(participantRequests).toBe(0);
+    expect(servedAmarettiCalls).toEqual([]);
     expect(errors, errors.join('\n')).toEqual([]);
     await context.close();
 });

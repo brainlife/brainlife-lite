@@ -54,7 +54,11 @@ function ProcessingCounts({ project }: { project: IProject }) {
             {tasksLoading || needsActionLoading ? (
                 <Skeleton variant="rounded" height={56} />
             ) : (
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, textAlign: 'center' }}>
+                <Box
+                    role="group"
+                    aria-label="Processing"
+                    sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, textAlign: 'center' }}
+                >
                     {counts.map(({ label, value, color, to }) => (
                         <Button
                             key={label}
