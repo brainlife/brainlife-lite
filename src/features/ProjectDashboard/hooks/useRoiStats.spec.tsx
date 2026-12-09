@@ -28,7 +28,6 @@ const file = (n = 4) => ({
 const controls = (numeric = false): RoiControls => ({
     session: 'first',
     tagFilter: NO_TAG_FILTER,
-    highlightedSubject: null,
     visibleSubjects: (all) => all,
     groupsFor: (subjects) =>
         numeric

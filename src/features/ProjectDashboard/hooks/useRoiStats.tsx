@@ -16,7 +16,7 @@ import {
 } from '../ProjectDashboard.helpers';
 import { groupColor, type TractControls } from './useTractProfiles';
 
-export type RoiControls = TractControls;
+export type RoiControls = Omit<TractControls, 'highlightedSubject'>;
 
 export const CANDIDATE_TABLES = ['cortex', 'subcortical', 'lh.cortex', 'rh.cortex', 'rois', 'whole_brain'];
 
@@ -221,7 +221,7 @@ export function useRoiStats(
             },
         ],
     });
-    const { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter } = controls;
+    const { session, visibleSubjects, groupsFor, tagFilter } = controls;
     const { groups: wantGroups, ranked: wantRanked, effects: wantEffects } = parts;
     const file = query.data ?? null;
     const stats = useMemo(
@@ -231,23 +231,11 @@ export function useRoiStats(
                       file,
                       roi,
                       measure,
-                      { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter },
+                      { session, visibleSubjects, groupsFor, tagFilter },
                       { groups: wantGroups, ranked: wantRanked, effects: wantEffects }
                   )
                 : emptyStats,
-        [
-            file,
-            roi,
-            measure,
-            session,
-            visibleSubjects,
-            groupsFor,
-            highlightedSubject,
-            tagFilter,
-            wantGroups,
-            wantRanked,
-            wantEffects,
-        ]
+        [file, roi, measure, session, visibleSubjects, groupsFor, tagFilter, wantGroups, wantRanked, wantEffects]
     );
     return {
         file,
