@@ -2,18 +2,38 @@ import { resourceQueries } from '@/hooks/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { summarizeComputeByResource } from '../Hub.helpers';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
+import useDashboardRuns from './useDashboardRuns';
 
-/** Compute hours per resource across the user's projects, and each resource's record (status, recent jobs). */
-function useDashboardResources() {
-    const { projects, isLoading: projectsLoading } = useDashboardProjects();
+function useDashboardResources(scope?: DashboardScope) {
+    const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
     const resources = useQuery(resourceQueries.list());
+    const runs = useDashboardRuns('recent', scope);
     const totals = useMemo(() => summarizeComputeByResource(projects), [projects]);
     const resourcesById = useMemo(
         () => new Map((resources.data?.resources ?? []).map((resource) => [resource._id, resource])),
         [resources.data]
     );
-    return { totals, resourcesById, isLoading: projectsLoading, isReady: !projectsLoading && !resources.isLoading };
+    const projectScoped = !!scope;
+    const trends = useMemo(
+        () =>
+            new Map<string | undefined, number[]>(
+                projectScoped
+                    ? runs.resourceRuns.map(({ resourceId, weekly }) => [resourceId, weekly])
+                    : [...resourcesById].map(([resourceId, resource]) => [
+                          resourceId,
+                          (resource.stats?.recent_job_counts ?? []).map(([, count]) => count),
+                      ])
+            ),
+        [projectScoped, runs.resourceRuns, resourcesById]
+    );
+    return {
+        totals,
+        resourcesById,
+        trends,
+        isLoading: projectsLoading,
+        isReady: !projectsLoading && !resources.isLoading && (!scope || runs.isReady),
+    };
 }
 
 export default useDashboardResources;
