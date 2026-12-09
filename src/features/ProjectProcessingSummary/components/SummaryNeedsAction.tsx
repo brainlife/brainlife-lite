@@ -12,7 +12,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 const LIST_MAX_HEIGHT = 260;
 
-function SummaryNeedsAction({ items }: { items: NeedsActionItem[] }) {
+function SummaryNeedsAction({ items, activeRuleCount }: { items: NeedsActionItem[]; activeRuleCount: number }) {
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
     const { goToPipeline } = useProjectProcessingNavigation();
@@ -31,10 +31,13 @@ function SummaryNeedsAction({ items }: { items: NeedsActionItem[] }) {
 
     const sortedItems = sortNeedsActionItems(items);
 
-    if (items.length === 0) {
+    // Stay mounted while the Resolve dialog is open, so a refetch that empties the list does not close it mid-edit.
+    if (items.length === 0 && !resolveTarget) {
         return (
             <Typography variant="data" color="text.secondary">
-                {'Nothing needs attention. Every active automation has the data it needs.'}
+                {activeRuleCount === 0
+                    ? 'No active automations.'
+                    : 'Nothing needs attention. Every active automation has the data it needs.'}
             </Typography>
         );
     }

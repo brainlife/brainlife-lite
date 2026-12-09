@@ -117,7 +117,7 @@ function ProjectProcessingSummary() {
                         Fetching action items...
                     </Alert>
                 ) : (
-                    <SummaryNeedsAction items={needsActionItems} />
+                    <SummaryNeedsAction items={needsActionItems} activeRuleCount={activeRules.length} />
                 )}
             </PageSection>
             {project && scope && (
