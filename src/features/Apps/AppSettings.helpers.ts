@@ -297,7 +297,7 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
     }
 
     const serializedInputs = inputs.map((input) => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files is destructured out to leave the draft-only field off the serialized app; the config has no ignoreRestSiblings
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files are destructured out to leave the draft-only fields off the serialized app; the config has no ignoreRestSiblings
         const { pid: _inputPid, files: _inputFiles, ...rest } = input;
         return {
             ...rest,
@@ -311,7 +311,7 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
             parsedFiles = JSON.parse(output.files);
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files is destructured out to leave the draft-only field off the serialized app; the config has no ignoreRestSiblings
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files are destructured out to leave the draft-only fields off the serialized app; the config has no ignoreRestSiblings
         const { pid: _outputPid, files: _outputFilesJson, ...outputRest } = output;
         return {
             ...outputRest,
