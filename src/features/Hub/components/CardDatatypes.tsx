@@ -7,6 +7,10 @@ import useDashboardProjects, { type DashboardScope } from '../hooks/useDashboard
 
 const SHOWN = 6;
 
+/**
+ * Size per datatype across the user's projects, or one project with `scope`
+ * (subjects in parentheses), largest first.
+ */
 function CardDatatypes({
     scope,
     title = 'Your data by datatype',
