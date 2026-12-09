@@ -1,4 +1,5 @@
 import axiosInstance from '@/axios.config';
+import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import type { IProject } from '@/models/Project.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -98,5 +99,24 @@ describe('ProjectOverviewBand', () => {
         });
         expect(unscoped).toEqual([]);
         expect(requests.filter(({ url }) => url.endsWith('task')).length).toBeGreaterThan(0);
+    });
+
+    it('shows the Derivatives tile from the summary', async () => {
+        const summary = {
+            updated: new Date().toISOString(),
+            hasSessions: false,
+            sessions: [],
+            datatypes: [{ datatype_id: 'dt1', name: 'tract measures', card: null, subjects: 2 }],
+        } as unknown as IDashboardSummary;
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <MemoryRouter>
+                    <ProjectOverviewBand project={project} summary={summary} summaryLoading={false} />
+                </MemoryRouter>
+            </QueryClientProvider>
+        );
+        expect(await screen.findByText('Derivatives')).toBeInTheDocument();
+        expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
+        expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
     });
 });

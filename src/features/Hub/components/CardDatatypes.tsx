@@ -22,8 +22,9 @@ function CardDatatypes({
 }) {
     const { projects } = useDashboardProjects(scope);
     const { totals, nameOf, isLoading } = useDashboardDatatypes(scope);
-    const shown = totals.slice(0, fillHeight ? totals.length : SHOWN);
-    const rest = totals.slice(fillHeight ? totals.length : SHOWN);
+    const limit = fillHeight ? totals.length : SHOWN;
+    const shown = totals.slice(0, limit);
+    const rest = totals.slice(limit);
     const largest = shown[0]?.size || 1;
 
     return (

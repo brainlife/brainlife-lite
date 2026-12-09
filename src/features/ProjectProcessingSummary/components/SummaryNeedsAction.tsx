@@ -48,6 +48,7 @@ function SummaryNeedsAction({ items }: { items: NeedsActionItem[] }) {
             >
                 {sortedItems.map((item) => {
                     const ruleId = item.rule?._id ?? '';
+                    const isAmbiguous = item.kind === 'ambiguous';
                     const inputIds = (item.missingInputs ?? []).map((input) => input.inputId).join(',');
                     return (
                         <Stack
@@ -82,27 +83,19 @@ function SummaryNeedsAction({ items }: { items: NeedsActionItem[] }) {
                             >
                                 Pipeline
                             </Button>
-                            {item.kind === 'ambiguous' ? (
-                                <Button
-                                    size="small"
-                                    variant="contained"
-                                    color="warning"
-                                    sx={{ textTransform: 'none', flexShrink: 0 }}
-                                    onClick={() => item.inputId && setResolveTarget({ ruleId, inputId: item.inputId })}
-                                >
-                                    Resolve
-                                </Button>
-                            ) : (
-                                <Button
-                                    size="small"
-                                    variant="contained"
-                                    color="warning"
-                                    sx={{ textTransform: 'none', flexShrink: 0 }}
-                                    onClick={() => handleOpenInData(item)}
-                                >
-                                    Open in Data
-                                </Button>
-                            )}
+                            <Button
+                                size="small"
+                                variant="contained"
+                                color="warning"
+                                sx={{ textTransform: 'none', flexShrink: 0 }}
+                                onClick={() =>
+                                    isAmbiguous
+                                        ? item.inputId && setResolveTarget({ ruleId, inputId: item.inputId })
+                                        : handleOpenInData(item)
+                                }
+                            >
+                                {isAmbiguous ? 'Resolve' : 'Open in Data'}
+                            </Button>
                         </Stack>
                     );
                 })}

@@ -134,15 +134,14 @@ for (const setup of setups) {
             'Runs, last 30 days',
             'Compute used, last 30 days',
             'Derivatives',
-            'Processing',
-            'Running',
-            'Failed',
-            'Needs action',
             'Data by datatype',
             'Apps used in this project',
             'Compute by resource',
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+        const processing = card(page, 'Processing');
+        for (const label of ['Running', 'Failed', 'Needs action'])
+            await expect(processing.getByText(label, { exact: true })).toBeVisible();
         for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Related Articles (0)'])
             await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
         expect(allUsersRequests).toEqual([]);

@@ -13,10 +13,13 @@ import { Link as RouterLink } from 'react-router-dom';
 
 export default function ProjectSidebarProcessing({ project }: { project: IProject }) {
     const { auth } = useAuth();
+    if (!auth?.payload?.sub) return null;
+    return <ProcessingCounts project={project} />;
+}
+
+function ProcessingCounts({ project }: { project: IProject }) {
     const { runningTasks, failedTasks, isLoading: tasksLoading } = useProcessingSummaryTaskStatuses(project.group_id);
     const { needsActionItems, isLoading: needsActionLoading } = useProcessingSummaryNeedsAction(project._id);
-
-    if (!auth?.payload?.sub) return null;
 
     const counts = [
         {
