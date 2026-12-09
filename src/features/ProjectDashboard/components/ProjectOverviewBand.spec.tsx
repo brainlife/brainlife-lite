@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import type { IProject } from '@/models/Project.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ProjectOverviewBand from './ProjectOverviewBand';
 import ProjectResourceCards from './ProjectResourceCards';
@@ -80,8 +80,8 @@ describe('ProjectOverviewBand', () => {
         expect(await screen.findByText('Data by datatype')).toBeInTheDocument();
         expect(screen.getByText('Apps used in this project')).toBeInTheDocument();
         expect(screen.getByText('Compute by resource')).toBeInTheDocument();
-        expect(screen.queryByText('Processing')).not.toBeInTheDocument();
-        expect(screen.queryByText('App A')).not.toBeInTheDocument();
+        expect(await screen.findByText('App A')).toBeInTheDocument();
+        await waitFor(() => expect(mockGet.mock.calls.some(([url]) => url.endsWith('app?'))).toBe(true));
 
         const requests = mockGet.mock.calls.map(([url, config]) => ({
             url,

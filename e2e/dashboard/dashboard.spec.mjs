@@ -112,6 +112,7 @@ for (const setup of setups) {
             'Compute by resource',
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+        await expect(card(page, 'Apps used in this project').getByText('TractSeg')).toBeVisible();
         const processing = card(page, 'Processing');
         for (const label of ['Running', 'Failed', 'Needs action'])
             await expect(processing.getByText(label, { exact: true })).toBeVisible();
