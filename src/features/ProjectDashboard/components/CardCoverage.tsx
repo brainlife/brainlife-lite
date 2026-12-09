@@ -6,6 +6,7 @@ import { Box, Typography } from '@mui/material';
 import type { Data, Layout, PlotMouseEvent } from 'plotly.js';
 import { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { DashboardControls } from '../hooks/useDashboardControls';
 import useElementSize from '../hooks/useElementSize';
 import useSchemeTheme from '../hooks/useSchemeTheme';
 import { sortCoverage } from '../ProjectDashboard.helpers';
@@ -18,11 +19,29 @@ const NARROW_CARD = 480;
 const coverageHeight = (datatypes: number) => Math.max(240, 120 + datatypes * ROW_PX);
 const STATE_LABELS = ['none', 'available', 'exists, not archived'];
 
-export default function CardCoverage({ projectId, summary }: { projectId: string; summary: IDashboardSummary }) {
+export default function CardCoverage({
+    projectId,
+    summary,
+    controls,
+}: {
+    projectId: string;
+    summary: IDashboardSummary;
+    controls: DashboardControls;
+}) {
     const theme = useSchemeTheme();
     const [cardRef, { width: cardWidth }] = useElementSize<HTMLDivElement>();
     const navigate = useNavigate();
-    const sorted = useMemo(() => sortCoverage(summary.coverage), [summary.coverage]);
+    const { visibleSubjects } = controls;
+    const visibleCoverage = useMemo(() => {
+        const visible = new Set(visibleSubjects(summary.coverage.subjects));
+        const keptRows = summary.coverage.subjects.flatMap((subject, i) => (visible.has(subject) ? [i] : []));
+        return {
+            ...summary.coverage,
+            subjects: keptRows.map((i) => summary.coverage.subjects[i]),
+            cells: keptRows.map((i) => summary.coverage.cells[i]),
+        };
+    }, [summary.coverage, visibleSubjects]);
+    const sorted = useMemo(() => sortCoverage(visibleCoverage), [visibleCoverage]);
     const names = useMemo(() => new Map(summary.datatypes.map((d) => [d.datatype_id, d.name])), [summary.datatypes]);
     const labels = useMemo(() => sorted.datatype_ids.map((id) => names.get(id) ?? id), [sorted.datatype_ids, names]);
 
@@ -49,7 +68,7 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
                 zmin: 0,
                 zmax: 2,
                 showscale: false,
-                xgap: summary.coverage.subjects.length > HIDE_LABELS_ABOVE ? 0 : 1,
+                xgap: visibleCoverage.subjects.length > HIDE_LABELS_ABOVE ? 0 : 1,
                 ygap: 1,
                 colorscale: [
                     [0, none],
@@ -82,7 +101,7 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
                     }) as Data
             ),
         ],
-        [sorted, labels, summary.coverage.subjects.length, available, notArchived, theme.palette.divider]
+        [sorted, labels, visibleCoverage.subjects.length, available, notArchived, theme.palette.divider]
     );
 
     const heatmapLayout = useMemo<Partial<Layout>>(
@@ -91,8 +110,8 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
                 type: 'category',
                 title: { text: 'Subjects', standoff: 4 },
                 showticklabels:
-                    summary.coverage.subjects.length <= HIDE_LABELS_ABOVE &&
-                    cardWidth / summary.coverage.subjects.length >= MIN_LABEL_PX,
+                    visibleCoverage.subjects.length <= HIDE_LABELS_ABOVE &&
+                    cardWidth / visibleCoverage.subjects.length >= MIN_LABEL_PX,
                 tickfont: { size: 9 },
                 automargin: true,
             },
@@ -105,13 +124,13 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
             },
             margin: { l: cardWidth >= NARROW_CARD ? 48 : 8, r: 12, t: 28, b: 44 },
         }),
-        [sorted, labels, summary.coverage.subjects.length, cardWidth]
+        [sorted, labels, visibleCoverage.subjects.length, cardWidth]
     );
 
     const bars = useMemo<Data[]>(() => {
         const count = (id: string, state: number) => {
-            const j = summary.coverage.datatype_ids.indexOf(id);
-            return summary.coverage.cells.filter((row) => row[j] === state).length;
+            const j = visibleCoverage.datatype_ids.indexOf(id);
+            return visibleCoverage.cells.filter((row) => row[j] === state).length;
         };
         return [
             ['Available', 1, available],
@@ -128,7 +147,7 @@ export default function CardCoverage({ projectId, summary }: { projectId: string
                     hovertemplate: '%{x} subjects<extra>' + name + '</extra>',
                 }) as Data
         );
-    }, [summary.coverage, sorted.datatype_ids, available, notArchived]);
+    }, [visibleCoverage, sorted.datatype_ids, available, notArchived]);
 
     const barsLayout = useMemo<Partial<Layout>>(
         () => ({
