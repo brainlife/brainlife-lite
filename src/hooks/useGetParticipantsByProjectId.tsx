@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import axiosInstance from '@/axios.config';
+import { retryUnlessRefused } from '@/utils/helper';
 
 export interface IParticipants {
     columns: {
@@ -21,11 +22,7 @@ export interface IParticipants {
 
 export type IParticipantRow = NonNullable<IParticipants['subjects']>[number];
 
-function useGetParticipantsByProjectId(
-    projectId: string | undefined,
-    enabled: boolean,
-    retry?: (count: number, error: AxiosError) => boolean
-) {
+function useGetParticipantsByProjectId(projectId: string | undefined, enabled: boolean) {
     return useQuery<IParticipants, AxiosError, IParticipants, [string, string | undefined]>({
         queryKey: ['participants', projectId],
         queryFn: async () => {
@@ -33,7 +30,7 @@ function useGetParticipantsByProjectId(
             return res.data;
         },
         enabled: !!projectId && enabled,
-        ...(retry && { retry }),
+        retry: retryUnlessRefused,
     });
 }
 

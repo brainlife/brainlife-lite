@@ -5,7 +5,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import useDashboardAttention from '../hooks/useDashboardAttention';
 import type { DashboardScope } from '../hooks/useDashboardProjects';
 
-const SHOWN = 4;
+const SCOPED_ROW_LIMIT = 4;
 
 const HUB_EMPTY =
     'Nothing needs your attention. No failed runs in the last 7 days, no pending agreements, all your resources are up.';
@@ -21,7 +21,8 @@ function CardAttention({
 }) {
     const { items, isLoading } = useDashboardAttention(scope);
     const [showAll, setShowAll] = useState(false);
-    const shownItems = showAll ? items : items.slice(0, SHOWN);
+    const isScoped = scope !== undefined;
+    const visibleItems = isScoped && !showAll ? items.slice(0, SCOPED_ROW_LIMIT) : items;
     const handleShowAllToggle = () => setShowAll((value) => !value);
 
     return (
@@ -38,8 +39,11 @@ function CardAttention({
                     </Typography>
                 ) : (
                     <>
-                        <Stack divider={<Box sx={{ borderTop: 1, borderColor: 'divider' }} />}>
-                            {shownItems.map((item) => (
+                        <Stack
+                            divider={<Box sx={{ borderTop: 1, borderColor: 'divider' }} />}
+                            sx={isScoped ? undefined : { height: 230, overflowY: 'auto', pr: 0.5 }}
+                        >
+                            {visibleItems.map((item) => (
                                 <Stack
                                     key={item.key}
                                     direction="row"
@@ -81,7 +85,7 @@ function CardAttention({
                                 </Stack>
                             ))}
                         </Stack>
-                        {items.length > SHOWN && (
+                        {isScoped && items.length > SCOPED_ROW_LIMIT && (
                             <Button
                                 size="small"
                                 onClick={handleShowAllToggle}

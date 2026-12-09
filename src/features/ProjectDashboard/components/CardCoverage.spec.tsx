@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import CardCoverage from './CardCoverage';
+import type { DashboardControls } from '../hooks/useDashboardControls';
 
 type HeatmapTrace = {
     zmin: number;
@@ -40,13 +41,32 @@ function Where() {
     return <div data-testid="where">{l.pathname + l.search}</div>;
 }
 
+const allVisible = { visibleSubjects: (subjects: string[]) => subjects } as DashboardControls;
+
 describe('CardCoverage', () => {
+    it('draws only the subjects the subject filter keeps', async () => {
+        plots.length = 0;
+        const onlySecondSubject = { visibleSubjects: () => ['02'] } as unknown as DashboardControls;
+        render(
+            <MemoryRouter>
+                <CardCoverage projectId="p" summary={summary} controls={onlySecondSubject} />
+            </MemoryRouter>
+        );
+        await waitFor(() => expect(plots.length).toBeGreaterThan(0));
+        const heat = plots[0].data[0] as unknown as { x: string[]; z: number[][] };
+        expect(heat.x).toEqual(['02']);
+        expect(heat.z.every((row) => row.length === 1)).toBe(true);
+    });
+
     it('builds a three-state heatmap with 2-D hover data and navigates on click', async () => {
         plots.length = 0;
         const { getByTestId } = render(
             <MemoryRouter initialEntries={['/projects/p']}>
                 <Routes>
-                    <Route path="/projects/p" element={<CardCoverage projectId="p" summary={summary} />} />
+                    <Route
+                        path="/projects/p"
+                        element={<CardCoverage projectId="p" summary={summary} controls={allVisible} />}
+                    />
                     <Route path="*" element={<Where />} />
                 </Routes>
             </MemoryRouter>

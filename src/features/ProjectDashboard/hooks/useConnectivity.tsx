@@ -1,7 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { dashboardQueries, type IConmatEdge, type IConmatMedian } from '@/hooks/dashboardQueries';
-import { MISSING_GROUP, OTHER_GROUP } from '../ProjectDashboard.consts';
 import {
     countMany,
     isTagFilterEmpty,
@@ -13,7 +12,7 @@ import {
 } from '../ProjectDashboard.helpers';
 import { groupColor, type TractControls } from './useTractProfiles';
 
-export type ConnectivityControls = TractControls;
+export type ConnectivityControls = Omit<TractControls, 'highlightedSubject'>;
 export interface EdgeCell {
     i: number;
     j: number;
@@ -89,7 +88,13 @@ interface MetaSubject {
     date?: string;
 }
 
-const runKey = (r: MetaSubject) => r.dataset_id ?? subjectSessionKey(r.subject, r.session);
+type RequestKeyMode = 'subjects' | 'datasets';
+
+const requestKeyMode = (rows: MetaSubject[]): RequestKeyMode =>
+    rows.some((r) => !r.dataset_id) ? 'subjects' : 'datasets';
+
+const runKey = (r: MetaSubject, by: RequestKeyMode) =>
+    by === 'datasets' && r.dataset_id ? r.dataset_id : subjectSessionKey(r.subject, r.session);
 
 export function connectivityGroups(subjects: MetaSubject[], controls: ConnectivityControls) {
     const runs = pickRuns(subjects, controls.tagFilter);
@@ -97,26 +102,28 @@ export function connectivityGroups(subjects: MetaSubject[], controls: Connectivi
     const visible = new Set(controls.visibleSubjects([...new Set(picked.map((r) => r.subject))]));
     const rows = picked.filter((r) => visible.has(r.subject));
     const grouping = controls.groupsFor([...new Set(rows.map((r) => r.subject))]);
+    const by = requestKeyMode(subjects);
     const keys = grouping.groups.map((g) => {
         const members = new Set(g.subjects);
-        return rows.filter((r) => members.has(r.subject)).map(runKey);
+        return rows.filter((r) => members.has(r.subject)).map((r) => runKey(r, by));
     });
     return { rows, grouping, keys, multipleRuns: countMany(rows, runs.many) };
 }
 
 export function deriveEdge(res: IConmatEdge, controls: ConnectivityControls): EdgeResult {
     const { rows, grouping } = connectivityGroups(res.subjects, controls);
-    const valueOf = new Map(res.subjects.map((r) => [runKey(r), r.value]));
+    const by = requestKeyMode(res.subjects);
+    const valueOf = new Map(res.subjects.map((r) => [runKey(r, by), r.value]));
     const groupOf = new Map(grouping.groups.flatMap((g, i) => g.subjects.map((s) => [s, i] as const)));
     const points = rows.flatMap((r): EdgePoint[] => {
-        const value = valueOf.get(runKey(r));
+        const value = valueOf.get(runKey(r, by));
         const gi = groupOf.get(r.subject);
         if (typeof value !== 'number' || !Number.isFinite(value) || gi === undefined) return [];
         const x = grouping.numeric?.get(r.subject);
         if (grouping.kind === 'numeric' && x === undefined) return [];
         return [{ subject: r.subject, value, group: grouping.groups[gi].label, ...(x !== undefined ? { x } : {}) }];
     });
-    const groups = grouping.groups.map((g, i) => ({ group: g.label, color: groupColor(g.label, i) }));
+    const groups = grouping.groups.map((g, i) => ({ group: g.label, color: groupColor(g.kind, i) }));
     return { kind: grouping.kind, groups, points };
 }
 
@@ -130,7 +137,7 @@ export function useConnectivity(
 ) {
     const seg = matrixSegment(matrix);
     const ready = !!combo && !!labelHash && !!matrix;
-    const { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter } = controls;
+    const { session, visibleSubjects, groupsFor, tagFilter } = controls;
 
     const [metaQ] = useQueries({
         queries: [{ ...dashboardQueries.conmatMeta(projectId, combo, labelHash), enabled: !!combo && !!labelHash }],
@@ -139,17 +146,12 @@ export function useConnectivity(
     const subjects = meta?.subjects;
 
     const split = useMemo(
-        () =>
-            subjects
-                ? connectivityGroups(subjects, { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter })
-                : null,
-        [subjects, session, visibleSubjects, groupsFor, highlightedSubject, tagFilter]
+        () => (subjects ? connectivityGroups(subjects, { session, visibleSubjects, groupsFor, tagFilter }) : null),
+        [subjects, session, visibleSubjects, groupsFor, tagFilter]
     );
     const diffIdx = useMemo(() => {
         if (!split || split.grouping.kind !== 'categorical') return null;
-        const real = split.grouping.groups
-            .map((g, i) => ({ label: g.label, i }))
-            .filter((g) => g.label !== MISSING_GROUP && g.label !== OTHER_GROUP);
+        const real = split.grouping.groups.map((g, i) => ({ kind: g.kind, i })).filter((g) => !g.kind);
         return real.length >= 2 ? real.slice(0, 2).map((g) => g.i) : null;
     }, [split]);
     const diffKeys = useMemo(
@@ -164,8 +166,8 @@ export function useConnectivity(
     const newestRuns = useMemo(() => (subjects ? pickRuns(subjects, NO_TAG_FILTER).rows.length : 0), [subjects]);
     const everySubjectVisible =
         !!split && !!subjects && isTagFilterEmpty(tagFilter) && split.rows.length === newestRuns;
-    const visibleKeys = useMemo(() => split?.rows.map(runKey) ?? [], [split]);
-    const by = subjects?.some((r) => !r.dataset_id) ? 'subjects' : 'datasets';
+    const by = requestKeyMode(subjects ?? []);
+    const visibleKeys = useMemo(() => split?.rows.map((r) => runKey(r, by)) ?? [], [split, by]);
     const subsetMode = !differenceMode && !!split && !everySubjectVisible;
     const tooLarge = differenceMode
         ? diffKeys.some((k) => k.length > MAX_MEDIAN_SUBJECTS)
@@ -237,7 +239,7 @@ export function useConnectivityEdge(
     cell: EdgeCell | null
 ) {
     const ready = !!combo && !!labelHash && !!matrix && !!cell;
-    const { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter } = controls;
+    const { session, visibleSubjects, groupsFor, tagFilter } = controls;
     const [edgeQ] = useQueries({
         queries: [
             {
@@ -255,11 +257,8 @@ export function useConnectivityEdge(
     });
     const edgeData = edgeQ.data;
     const edge = useMemo(
-        () =>
-            edgeData
-                ? deriveEdge(edgeData, { session, visibleSubjects, groupsFor, highlightedSubject, tagFilter })
-                : emptyEdge,
-        [edgeData, session, visibleSubjects, groupsFor, highlightedSubject, tagFilter]
+        () => (edgeData ? deriveEdge(edgeData, { session, visibleSubjects, groupsFor, tagFilter }) : emptyEdge),
+        [edgeData, session, visibleSubjects, groupsFor, tagFilter]
     );
     return {
         edge,

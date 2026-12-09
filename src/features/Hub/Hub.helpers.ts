@@ -454,7 +454,7 @@ export function attentionItems({
     const down = downResources(resources, usedIds).map((resource) => ({
         key: `resource-${resource._id}`,
         severity: 'error' as const,
-        title: `${resource.name ?? 'A resource'} is down`,
+        title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
         detail: resource.lastok_date
             ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}`
             : projectScoped

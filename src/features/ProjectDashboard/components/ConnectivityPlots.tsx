@@ -1,6 +1,6 @@
+import { alpha } from '@mui/material/styles';
 import type { Data, Layout } from 'plotly.js';
 import type { EdgeResult } from '../hooks/useConnectivity';
-import { withAlpha } from './TractProfilePlots';
 
 export const STRENGTH_TOP = 25;
 const MAX_STRENGTH_LABELS = 60;
@@ -153,7 +153,7 @@ export function edgeTraces(edge: EdgeResult, options: EdgeOptions): { data: Data
             meanline: { visible: false },
             spanmode: 'hard',
             line: { color: g.color },
-            fillcolor: withAlpha(g.color, 0.25),
+            fillcolor: alpha(g.color, 0.25),
             marker: { color: g.color, size: 5 },
             jitter: 0.4,
             pointpos: 0,

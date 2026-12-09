@@ -1,3 +1,4 @@
+import { alpha } from '@mui/material/styles';
 import type { Data, Layout } from 'plotly.js';
 import type { ProfileTrace, TractMeans, TractProfile } from '../hooks/useTractProfiles';
 
@@ -7,12 +8,7 @@ export const VALUE_SCALE: [number, string][] = [
     [1, '#fde725'],
 ];
 
-export function withAlpha(hex: string, alpha: number): string {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
-}
-
-function scaleColor(t: number): string {
+export function scaleColor(t: number): string {
     const clamped = Math.min(1, Math.max(0, t));
     const hi = VALUE_SCALE.findIndex(([stop]) => stop >= clamped);
     const [t1, c1] = VALUE_SCALE[Math.max(hi, 1)];
@@ -63,7 +59,7 @@ export function profileTraces(profile: TractProfile, options: ProfileOptions): D
                 ? highlightColor
                 : numeric && s.value !== undefined
                   ? scaleColor((s.value - min) / (max - min || 1))
-                  : withAlpha(trace.color, 0.45);
+                  : alpha(trace.color, 0.45);
             return {
                 type: 'scatter',
                 mode: 'lines+markers',
@@ -81,9 +77,9 @@ export function profileTraces(profile: TractProfile, options: ProfileOptions): D
         const off = { line: { width: 0 }, mode: 'lines' };
         out.push(
             lines(trace, (b) => b.lo2, off),
-            lines(trace, (b) => b.hi2, { ...off, fill: 'tonexty', fillcolor: withAlpha(trace.color, 0.1) }),
+            lines(trace, (b) => b.hi2, { ...off, fill: 'tonexty', fillcolor: alpha(trace.color, 0.1) }),
             lines(trace, (b) => b.lo1, off),
-            lines(trace, (b) => b.hi1, { ...off, fill: 'tonexty', fillcolor: withAlpha(trace.color, 0.22) }),
+            lines(trace, (b) => b.hi1, { ...off, fill: 'tonexty', fillcolor: alpha(trace.color, 0.22) }),
             ...individual,
             lines(trace, (b) => b.median, {
                 mode: profile.nodes.length ? 'lines' : 'markers',
@@ -115,8 +111,9 @@ export function tractMeanTraces(
     options: { highlighted: string | null; highlightColor: string; tract: string }
 ): { data: Data[]; layout: Partial<Layout> } {
     const { highlighted, highlightColor, tract } = options;
-    const tractIndex = Math.max(0, means.tracts.indexOf(tract));
+    const tractIndex = means.tracts.indexOf(tract);
     if (means.kind === 'numeric') {
+        if (tractIndex === -1) return { data: [], layout: {} };
         const data = means.groups
             .filter((g) => g.points.some((p) => p.value !== undefined))
             .map(
@@ -154,7 +151,7 @@ export function tractMeanTraces(
             meanline: { visible: false },
             spanmode: 'hard',
             line: { color: g.color },
-            fillcolor: withAlpha(g.color, 0.25),
+            fillcolor: alpha(g.color, 0.25),
             marker: { color: g.color, size: 4 },
             jitter: 0.4,
             pointpos: 0,

@@ -16,6 +16,7 @@ function useDashboardAttention(scope?: DashboardScope) {
     // disabled (and never loading) when there are no failures to name
     const apps = useQuery(appQueries.byGithubServices.services(services));
 
+    const projectScoped = !!scope;
     const items = useMemo(
         () =>
             attentionItems({
@@ -26,9 +27,9 @@ function useDashboardAttention(scope?: DashboardScope) {
                 userAgreements: user.data?.profile?.private?.agreements ?? {},
                 resources: resources.data?.resources ?? [],
                 now: new Date(),
-                projectScoped: !!scope,
+                projectScoped,
             }),
-        [projects, memberProjects, runs.failures, apps.data, user.data, resources.data, scope]
+        [projects, memberProjects, runs.failures, apps.data, user.data, resources.data, projectScoped]
     );
 
     return {
