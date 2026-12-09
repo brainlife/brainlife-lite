@@ -174,7 +174,7 @@ for (const setup of setups) {
         await expect(page.getByText('Data agreement not accepted')).toBeVisible();
         const attention = card(page, 'Needs attention');
         await attention.getByRole('button', { name: /^Show all \(\d+\)$/ }).click();
-        await expect(attention.getByText('GPU nodes is down')).toBeVisible();
+        await expect(attention.getByText('Resource GPU nodes is failed')).toBeVisible();
         await attention.getByRole('button', { name: 'Show fewer', exact: true }).click();
         await expect(card(page, 'Apps used in this project').getByText('TractSeg')).toBeVisible();
         expect(allUsersRequests).toEqual([]);
