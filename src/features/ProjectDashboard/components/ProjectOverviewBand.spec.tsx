@@ -1,9 +1,11 @@
 import axiosInstance from '@/axios.config';
+import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import type { IProject } from '@/models/Project.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ProjectOverviewBand from './ProjectOverviewBand';
+import ProjectResourceCards from './ProjectResourceCards';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 7 } } }) }));
@@ -70,11 +72,16 @@ describe('ProjectOverviewBand', () => {
             <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
                 <MemoryRouter>
                     <ProjectOverviewBand project={project} summary={null} summaryLoading={false} />
+                    <ProjectResourceCards project={project} />
                 </MemoryRouter>
             </QueryClientProvider>
         );
-        expect(await screen.findByText('App A')).toBeInTheDocument();
-        await waitFor(() => expect(mockGet.mock.calls.some(([url]) => url.endsWith('app?'))).toBe(true));
+        expect(await screen.findByText('Data in this project')).toBeInTheDocument();
+        expect(await screen.findByText('Data by datatype')).toBeInTheDocument();
+        expect(screen.getByText('Apps used in this project')).toBeInTheDocument();
+        expect(screen.getByText('Compute by resource')).toBeInTheDocument();
+        expect(screen.queryByText('Processing')).not.toBeInTheDocument();
+        expect(screen.queryByText('App A')).not.toBeInTheDocument();
 
         const requests = mockGet.mock.calls.map(([url, config]) => ({
             url,
@@ -85,12 +92,31 @@ describe('ProjectOverviewBand', () => {
             const find = typeof params.find === 'string' ? JSON.parse(params.find) : params.find;
             const scoped =
                 JSON.stringify(find?._group_id) === '{"$in":[42]}' ||
+                find?._group_id === 42 ||
                 params.group_ids === '42' ||
                 JSON.stringify(params).includes(project._id as string);
             return !scoped && !isCatalogLookup(url, params);
         });
         expect(unscoped).toEqual([]);
         expect(requests.filter(({ url }) => url.endsWith('task')).length).toBeGreaterThan(0);
-        expect(requests.some(({ url }) => url.endsWith('task/monthly'))).toBe(true);
+    });
+
+    it('shows the Derivatives tile from the summary', async () => {
+        const summary = {
+            updated: new Date().toISOString(),
+            hasSessions: false,
+            sessions: [],
+            datatypes: [{ datatype_id: 'dt1', name: 'tract measures', card: null, subjects: 2 }],
+        } as unknown as IDashboardSummary;
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <MemoryRouter>
+                    <ProjectOverviewBand project={project} summary={summary} summaryLoading={false} />
+                </MemoryRouter>
+            </QueryClientProvider>
+        );
+        expect(await screen.findByText('Derivatives')).toBeInTheDocument();
+        expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
+        expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
     });
 });

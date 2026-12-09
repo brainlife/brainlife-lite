@@ -13,9 +13,6 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState.value }));
 vi.mock('@features/ProjectOverview/components/ProjectPageSidebar', () => ({ default: () => null }));
 vi.mock('@features/ProjectOverview/components/ProjectPageHeader', () => ({ default: () => null }));
 vi.mock('@features/ProjectOverview/components/ProjectOverviewAccordionItemCitations', () => ({ default: () => null }));
-vi.mock('@features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles', () => ({
-    default: () => null,
-}));
 
 const get = vi.mocked(axiosInstance.get);
 const project = {

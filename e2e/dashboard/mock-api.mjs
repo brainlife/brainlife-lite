@@ -164,6 +164,7 @@ export async function mockApi(context) {
         const url = new URL(route.request().url());
         const p = url.pathname.replace(/^.*\/api\/warehouse\//, '');
         if (p === 'project') return json(route, { count: 1, projects: [projectRecord] });
+        if (p === 'rule') return json(route, { count: 0, rules: [] });
         if (p === 'app') {
             const find = JSON.parse(url.searchParams.get('find') ?? '{}');
             const services = find.github?.$in;
@@ -208,7 +209,7 @@ export async function mockApi(context) {
             const find = JSON.parse(url.searchParams.get('find') ?? '{}');
             if (!find._group_id) return json(route, { tasks: [] });
             const since = find.$or?.[0]?.finish_date?.$gte ?? '1970';
-            const groups = find._group_id.$in ?? [];
+            const groups = typeof find._group_id === 'number' ? [find._group_id] : find._group_id.$in ?? [];
             const tasks = TASKS.filter(
                 (t) =>
                     groups.includes(t._group_id) && (t.status === 'running' || (t.finish_date ?? t.fail_date) >= since)
