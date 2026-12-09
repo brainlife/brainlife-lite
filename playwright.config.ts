@@ -12,6 +12,8 @@ dotenv.config({
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const signedOutStorageState = { cookies: [], origins: [] };
+
 export default defineConfig({
     testDir: './e2e',
     /* Run tests in files in parallel */
@@ -41,7 +43,6 @@ export default defineConfig({
             use: { ...devices['Desktop Chrome'], storageState: './e2e/setup/storageState.json' },
         },
         {
-            // the project dashboard against fixtures, signed in by the spec itself; how to run: e2e/dashboard/dashboard.spec.mjs
             name: 'dashboard',
             testDir: './e2e/dashboard',
             fullyParallel: false,
@@ -49,7 +50,7 @@ export default defineConfig({
             expect: { timeout: 15000 },
             use: {
                 ...devices['Desktop Chrome'],
-                storageState: { cookies: [], origins: [] },
+                storageState: signedOutStorageState,
                 actionTimeout: 15000,
                 launchOptions: process.env.PW_BROWSER_PATH ? { executablePath: process.env.PW_BROWSER_PATH } : {},
             },
