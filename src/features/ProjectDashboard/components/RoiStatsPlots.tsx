@@ -4,10 +4,8 @@ import { withAlpha } from './TractProfilePlots';
 
 export const RANKED_TOP = 25;
 const PX_PER_ROI = 16;
-/** |d| from which a group effect is emphasised (a medium effect); |r| for a numeric split. */
 export const EMPHASIS_D = 0.5;
 export const EMPHASIS_R = 0.3;
-/** Plot-area widths from which the three ROI panels sit in three columns, or in two (ranked and effect on top). */
 const THREE_COLUMNS = 1100;
 const TWO_COLUMNS = 560;
 
@@ -17,14 +15,9 @@ export function rankedHeight(count: number): number {
 
 export interface RoiPanelLayout {
     columns: number;
-    /** CSS grid-template-areas of the panels a (ranked), b (distribution) and c (group effect) */
     areas: string;
 }
 
-/**
- * Where the three panels go for a plot area `width` px wide. With effects: a | b | c on a wide area, else a and c
- * (both one row per ROI, so equally tall) above b. Without (no split), c is a one-line note under a and b.
- */
 export function roiPanelLayout(width: number, effects: boolean): RoiPanelLayout {
     if (width > 0 && width < TWO_COLUMNS) return { columns: 1, areas: '"a" "b" "c"' };
     if (!effects) return { columns: 2, areas: '"a b" "c c"' };
@@ -36,11 +29,9 @@ interface Options {
     highlighted: string | null;
     highlightColor: string;
     measure: string;
-    /** numeric split column (x-axis title of the scatter) */
     splitColumn?: string | null;
 }
 
-/** Violin per group (every subject when the group is small), or a scatter against the numeric split column. */
 export function distributionTraces(
     groups: RoiGroup[],
     numeric: boolean,
@@ -116,16 +107,11 @@ export function distributionTraces(
 interface RankedOptions {
     color: string;
     measure: string;
-    /** the ROI the other panels show */
     selected: string;
     selectedColor: string;
     outlierColor: string;
 }
 
-/**
- * Ranked dot plot: per-ROI median with ±1 SD (thick) and ±2 SD (thin) whiskers, highest median on top; the selected
- * ROI is drawn larger, and ROIs with outlier subjects (|z| > 3) get a marker at the end of their whisker.
- */
 export function rankedTraces(ranked: RankedRoi[], options: RankedOptions): { data: Data[]; layout: Partial<Layout> } {
     const { color, measure, selected, selectedColor, outlierColor } = options;
     const names = ranked.map((r) => r.roi);
@@ -189,10 +175,6 @@ interface EffectOptions {
     selectedColor: string;
 }
 
-/**
- * Per-ROI group effect, largest |value| on top: Cohen's d with its 95% CI (|d| ≥ 0.5 emphasised, guides at ±0.5),
- * or Spearman's r (|r| ≥ 0.3 emphasised). Descriptive: no p-values.
- */
 export function effectTraces(effects: RoiEffects, options: EffectOptions): { data: Data[]; layout: Partial<Layout> } {
     const { color, mutedColor, selected, selectedColor } = options;
     const isD = effects.kind === 'd';
