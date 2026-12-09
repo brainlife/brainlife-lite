@@ -1,12 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { dashboardQueries, saveDashboardSettings, type DashboardCard } from '@/hooks/dashboardQueries';
+import { dashboardQueries, type DashboardCard } from '@/hooks/dashboardQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import { retryUnlessRefused } from '@/hooks/tableQueries';
 import useGetParticipantsByProjectId, { type IParticipantRow } from '@/hooks/useGetParticipantsByProjectId';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import useSaveDashboardSettings from '@/hooks/useSaveDashboardSettings';
 import { canReadTables } from './useProjectTables';
 import {
     applyFilters,
@@ -58,7 +58,7 @@ export function useDashboardControls(projectId: string) {
     const { isAdmin, isGuest } = useProjectPrivileges(projectId);
     const canReadParticipants =
         canReadTables(project, auth?.payload?.sub?.toString()) || isGuest || !!project?.publishParticipantsInfo;
-    const participantsQuery = useGetParticipantsByProjectId(projectId, canReadParticipants, retryUnlessRefused);
+    const participantsQuery = useGetParticipantsByProjectId(projectId, canReadParticipants);
     const data = participantsQuery.isError ? undefined : participantsQuery.data;
     const participants = data?.subjects ?? null;
     const participantsAvailable = participants !== null;
@@ -120,12 +120,19 @@ export function useDashboardControls(projectId: string) {
             setParam(`tags.${card}`, sameFilter(f, defaultFor(tags)) ? null : formatTagFilter(f)),
         [setParam, defaultFor]
     );
-    const saveDefault = useMutation({
-        mutationFn: (f: TagFilter) => saveDashboardSettings(projectId, { tags: f }),
-        onSuccess: (saved) => queryClient.setQueryData(dashboardQueries.settings(projectId).queryKey, saved),
-    });
+    const saveDefault = useSaveDashboardSettings();
     const { mutate: saveMutate } = saveDefault;
-    const saveTagFilterAsDefault = useCallback((f: TagFilter) => saveMutate(f), [saveMutate]);
+    const saveTagFilterAsDefault = useCallback(
+        (f: TagFilter) =>
+            saveMutate(
+                { projectId, settings: { tags: f } },
+                {
+                    onSuccess: (saved) =>
+                        queryClient.setQueryData(dashboardQueries.settings(projectId).queryKey, saved),
+                }
+            ),
+        [saveMutate, projectId, queryClient]
+    );
 
     const visibleSubjects = useCallback(
         (all: string[]) => applyFilters(all, participants, filters),
