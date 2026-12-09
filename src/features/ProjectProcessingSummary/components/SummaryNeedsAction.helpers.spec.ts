@@ -2,7 +2,9 @@ import {
     describeItem,
     sortNeedsActionItems,
 } from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction.helpers';
+import type { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import type { NeedsActionItem } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
+import type { IDataType } from '@/models/App.model';
 import { describe, expect, it } from 'vitest';
 
 describe('describeItem', () => {
@@ -23,6 +25,35 @@ describe('describeItem', () => {
             affectedGroupCount: 2,
         };
         expect(describeItem(item)).toBe('Missing dwi, bvecs · 2 subject/sessions');
+    });
+
+    it('adds the datatype short name and required tags of each missing input', () => {
+        const datatypeMap: IDatatypesMap = new Map([
+            ['dt1', { datatype: { _id: 'dt1', name: 'neuro/anat/t1w' } as IDataType, datatypeTags: [] }],
+        ]);
+        const item: NeedsActionItem = {
+            kind: 'waiting',
+            missingInputs: [
+                { inputId: 't1', datatype: 'dt1', datatypeTags: ['acpc_aligned', '!defaced'] },
+                { inputId: 'mask', datatypeTags: ['brain'] },
+                { inputId: 'other', datatypeTags: [] },
+            ],
+            affectedGroupCount: 1,
+        };
+        expect(describeItem(item, datatypeMap)).toBe(
+            'Missing t1 (anat/t1w, acpc_aligned, !defaced), mask (brain), other · 1 subject/session'
+        );
+    });
+
+    it('uses a populated datatype name when the map has not loaded', () => {
+        const item: NeedsActionItem = {
+            kind: 'waiting',
+            missingInputs: [
+                { inputId: 'dwi', datatype: { _id: 'dt2', name: 'neuro/dwi' } as IDataType, datatypeTags: [] },
+            ],
+            affectedGroupCount: 2,
+        };
+        expect(describeItem(item)).toBe('Missing dwi (dwi) · 2 subject/sessions');
     });
 
     it('treats a missing count as zero', () => {

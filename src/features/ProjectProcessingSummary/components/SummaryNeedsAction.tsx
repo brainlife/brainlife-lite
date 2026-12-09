@@ -6,7 +6,9 @@ import {
     sortNeedsActionItems,
 } from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction.helpers';
 import type { NeedsActionItem } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Box, Button, Stack, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -16,6 +18,7 @@ function SummaryNeedsAction({ items, activeRuleCount }: { items: NeedsActionItem
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
     const { goToPipeline } = useProjectProcessingNavigation();
+    const { data: datatypeMap } = useQuery(datatypeQueries.datatypeMap());
     const [resolveTarget, setResolveTarget] = useState<{ ruleId: string; inputId: string } | null>(null);
 
     const handleOpenInData = (item: NeedsActionItem) => {
@@ -75,7 +78,7 @@ function SummaryNeedsAction({ items, activeRuleCount }: { items: NeedsActionItem
                                     {item.rule?.app?.name ?? 'Unknown app'}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary" noWrap component="div">
-                                    {describeItem(item)}
+                                    {describeItem(item, datatypeMap)}
                                 </Typography>
                             </Box>
                             <Button
