@@ -2,19 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { reportUrl, useReportTicket } from '@/hooks/useReportTicket';
 import type { ReportCell } from './useReports';
 
-/** Tickets last 30 minutes server side; the link's ticket is renewed after this long. */
 export const TICKET_REFRESH_MS = 25 * 60 * 1000;
 
 interface Viewer {
     cell: ReportCell;
-    /** iframe source; set once, never swapped while the drawer is open so the report does not reload */
     frameUrl: string | null;
-    /** href of the "open in new tab" link; renewed in the background */
     linkUrl: string | null;
     issuedAt: number;
 }
 
-/** The report drawer's state: ticket requests guarded against out-of-order responses, link ticket kept fresh. */
 export function useReportViewer(projectId: string) {
     const { mutateAsync } = useReportTicket();
     const [viewer, setViewer] = useState<Viewer | null>(null);

@@ -18,13 +18,11 @@ import { groupColor, type TractControls } from './useTractProfiles';
 
 export type RoiControls = TractControls;
 
-/** Tables probed under parcstats/<combo>/, in order; summary.json does not list them. */
 export const CANDIDATE_TABLES = ['cortex', 'subcortical', 'lh.cortex', 'rh.cortex', 'rois', 'whole_brain'];
 
 export interface RoiPoint {
     subject: string;
     value: number;
-    /** value of the split column (numeric split only) */
     x?: number;
 }
 
@@ -33,7 +31,6 @@ export interface RoiGroup {
     color: string;
     bands: Bands;
     points: RoiPoint[];
-    /** draw every subject (group is small enough) */
     showPoints: boolean;
 }
 
@@ -44,11 +41,9 @@ export interface RankedRoi {
     hi1: number | null;
     lo2: number | null;
     hi2: number | null;
-    /** visible subjects more than 3 SD from this ROI's mean */
     outliers: number;
 }
 
-/** One ROI's group effect: Cohen's d with its 95% CI, or Spearman's r (no interval). */
 export interface RoiEffect {
     roi: string;
     value: number;
@@ -57,13 +52,9 @@ export interface RoiEffect {
 }
 
 export interface RoiEffects {
-    /** 'd': Cohen's d between the two largest real groups; 'r': Spearman's r against the numeric split column */
     kind: 'd' | 'r' | 'none';
-    /** largest |value| first */
     rows: RoiEffect[];
-    /** 'd': [first group, second group]; d is second − first */
     names: string[];
-    /** why there is nothing to show ('none') */
     note: string;
 }
 
@@ -72,7 +63,6 @@ export interface RoiStats {
     groups: RoiGroup[];
     ranked: RankedRoi[];
     effects: RoiEffects;
-    /** shown subject-sessions where several runs matched the tag filter (the newest is used) */
     multipleRuns: number;
 }
 
@@ -81,10 +71,6 @@ const emptyStats: RoiStats = { kind: 'none', groups: [], ranked: [], effects: no
 const allParts = { groups: true, ranked: true, effects: true };
 const byMagnitude = (a: RoiEffect, b: RoiEffect) => Math.abs(b.value) - Math.abs(a.value);
 
-/**
- * Per-ROI effect of the split: Cohen's d between the two largest groups (the missing and other buckets never take
- * part) for a categorical split, Spearman's r against the column for a numeric one. Descriptive only.
- */
 export function roiEffects(
     rois: string[],
     columns: (number | null)[][],
@@ -120,7 +106,6 @@ export function roiEffects(
     };
 }
 
-/** Index by name in the file's own lists; -1 when absent (never falls back to 0). */
 function cell(row: (number | null)[][], r: number, m: number): number | null {
     if (r < 0 || m < 0) return null;
     const v = row?.[r]?.[m];
@@ -164,10 +149,8 @@ export function deriveRoiStats(
           })
         : [];
 
-    // one column of values per ROI, rows in `rows` order
     const columnsOf = (list: typeof rows) => file.rois.map((_n, i) => list.map((row) => cell(row.values, i, m)));
     const columns = parts.ranked || parts.effects ? columnsOf(rows) : [];
-    // Session "All" repeats subjects: outliers are counted on each subject's first session (Ruling B12-3)
     const outliers = parts.ranked
         ? outlierCounts(controls.session === 'all' ? columnsOf(pickSession(rows, 'first')) : columns)
         : [];
@@ -191,7 +174,6 @@ export function deriveRoiStats(
               })
               .sort((a, b) => b.median - a.median)
         : [];
-    // repeated sessions of one subject are not independent observations, so no effect sizes under "All"
     const effects = !parts.effects
         ? noEffects
         : controls.session === 'all'
@@ -207,10 +189,6 @@ export function deriveRoiStats(
 
 const tablePath = (combo: string, table: string) => `parcstats/${combo}/${table}.json`;
 
-/**
- * The tables of a combo. When the summary lists them they are used as is; otherwise the candidates are
- * probed (a 404 means the table does not exist).
- */
 export function useRoiTables(projectId: string, combo: string, listed?: string[]) {
     const probing = !listed;
     const results = useQueries({

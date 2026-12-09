@@ -29,7 +29,6 @@ function DashboardStub() {
     return <div>dashboard {controls.participantsAvailable ? 'with' : 'without'} participants</div>;
 }
 
-/** A signed-out visitor of a public project; the participants endpoint refuses unless the info is published. */
 function mockApi(publishParticipantsInfo: boolean) {
     get.mockImplementation(async (url: string) => {
         const u = String(url);
@@ -45,8 +44,7 @@ function mockApi(publishParticipantsInfo: boolean) {
 const participantRequests = () => get.mock.calls.filter(([url]) => String(url).includes('participant/')).length;
 
 function renderPage() {
-    // default retry on purpose: the loop came from a refused request being retried
-    const client = new QueryClient();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 3 } } });
     return render(
         <QueryClientProvider client={client}>
             <MemoryRouter initialEntries={['/projects/p']}>

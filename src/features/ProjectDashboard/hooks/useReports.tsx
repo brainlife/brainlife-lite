@@ -24,11 +24,9 @@ export interface ReportGroup {
 export interface ReportsResult {
     cells: ReportCell[];
     groups: ReportGroup[];
-    /** shown subjects where several runs matched the tag filter (the newest is used) */
     multipleRuns: number;
 }
 
-/** One cell per visible project subject, in the given order; filled when the (session-picked) reports file has an entry. */
 export function deriveReports(
     file: IReportsFile | undefined,
     subjects: string[],

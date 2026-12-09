@@ -2,10 +2,6 @@ import { Box, Paper, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { ReactNode } from 'react';
 
-/**
- * One dashboard total: a label, a large value, a detail line, and below it a trend line, a breakdown bar or an
- * `extra` line (in that order of preference).
- */
 function StatTile({
     label,
     value,

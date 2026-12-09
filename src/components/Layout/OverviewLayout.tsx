@@ -11,7 +11,6 @@ function OverviewLayout({
 }: {
     header?: ReactNode;
     banner?: ReactNode;
-    /** full-width content between the header/banner and the main/sidebar columns */
     beforeColumns?: ReactNode;
     main: ReactNode;
     sidebar?: ReactNode;
