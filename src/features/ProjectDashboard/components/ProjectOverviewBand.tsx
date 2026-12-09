@@ -17,11 +17,6 @@ const wideAndNarrow = { xs: '1fr', md: 'minmax(0, 1.55fr) minmax(0, 1fr)' };
 const halves = { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' };
 const thirds = { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' };
 
-/**
- * The Hub's top section for one project: totals, runs per month beside what needs attention, the latest runs beside
- * the apps used, then data / compute / resources. The Hub's cards, scoped to the project: every number comes from
- * this project's record or its runs, never from all-users statistics. Signed-out viewers see the totals only.
- */
 export default function ProjectOverviewBand({
     project,
     summary,

@@ -9,10 +9,6 @@ import CompactRows from './CompactRows';
 
 const SHOWN = APPS_WITH_USAGE;
 
-/**
- * Apps the user maintains: runs per month over the last year (all users), users and success rate. With a `scope`,
- * the apps run in that project, with runs per month, runs and success rate from that project's runs only.
- */
 function CardMyApps({
     scope,
     title = 'Apps you maintain',

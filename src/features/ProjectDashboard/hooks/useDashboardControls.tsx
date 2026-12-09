@@ -53,8 +53,6 @@ export function useDashboardControls(projectId: string) {
     const summary = useQuery(dashboardQueries.summary(projectId)).data ?? null;
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const { isAdmin, isMember } = useProjectPrivileges(projectId);
-    // Only ask when the viewer may read the table: a refused request would otherwise be retried, and
-    // ProjectPage shares this query key.
     const canReadParticipants = isAdmin || isMember || !!project?.publishParticipantsInfo;
     const participantsQuery = useGetParticipantsByProjectId(projectId, canReadParticipants, retryUnlessRefused);
     const data = participantsQuery.isError ? undefined : participantsQuery.data;
@@ -67,8 +65,6 @@ export function useDashboardControls(projectId: string) {
     const rawFilters = params.get('f');
     const filters = useMemo(() => parseFilters(rawFilters), [rawFilters]);
 
-    // user tags, per card (each card shows one App's runs): the URL's selection for that card, else the project's
-    // saved default limited to the tags that card's runs carry
     const settings = useQuery(dashboardQueries.settings(projectId)).data ?? null;
     const savedTagFilter = useMemo<TagFilter>(() => settings?.tags ?? NO_TAG_FILTER, [settings]);
     const defaultFor = useCallback(
@@ -78,7 +74,6 @@ export function useDashboardControls(projectId: string) {
         }),
         [savedTagFilter]
     );
-    /** The card's selection as "final,-test" ("~": none), so callers can memoise on a string. */
     const tagFilterKeyFor = useCallback(
         (card: DashboardCard, tags: string[]) =>
             formatTagFilter(parseTagFilter(params.get(`tags.${card}`)) ?? defaultFor(tags)),
@@ -91,7 +86,6 @@ export function useDashboardControls(projectId: string) {
         return (names ?? Object.keys(participants[0] ?? {})).filter((c) => !ID_COLUMNS.has(c));
     }, [data, participants]);
 
-    // URL state that no longer matches the data is treated as the default
     const splitColumn = rawSplit && columns.includes(rawSplit) ? rawSplit : null;
     const session =
         rawSession === 'all' || (rawSession && summary?.sessions.includes(rawSession)) ? rawSession : 'first';
@@ -117,7 +111,6 @@ export function useDashboardControls(projectId: string) {
     );
     const setSession = useCallback((s: string) => setParam('ses', s === 'first' ? null : s), [setParam]);
     const setHighlightedSubject = useCallback((s: string | null) => setParam('hl', s), [setParam]);
-    // matching the card's default drops the parameter, so the page follows later changes to the default
     const setTagFilterFor = useCallback(
         (card: DashboardCard, tags: string[], f: TagFilter) =>
             setParam(`tags.${card}`, sameFilter(f, defaultFor(tags)) ? null : formatTagFilter(f)),
@@ -135,7 +128,6 @@ export function useDashboardControls(projectId: string) {
         [participants, filters]
     );
 
-    /** Levels metadata or at most 8 distinct integers: a column to treat as categories, not numbers. */
     const isCategorical = useCallback(
         (column: string) =>
             !!data?.columns?.[column]?.Levels || (!!participants && isFewIntegers(participants, column)),
@@ -167,13 +159,11 @@ export function useDashboardControls(projectId: string) {
         visibleSubjects,
         groupsFor,
         isCategorical,
-        /** no tag filter: each card replaces it with its own selection (see useCardTags) */
         tagFilter: NO_TAG_FILTER,
         tagFilterKeyFor,
         savedTagFilter,
         setTagFilterFor,
         defaultTagFilterFor: defaultFor,
-        /** project admins may save a card's selection as everyone's default */
         canSaveTagFilter: isAdmin,
         saveTagFilterAsDefault,
         savingTagFilter: saveDefault.isPending,
