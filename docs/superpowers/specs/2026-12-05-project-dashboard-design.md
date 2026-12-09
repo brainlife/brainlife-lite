@@ -13,7 +13,7 @@ Today the only cross-subject view is the Group Analysis tab (Jupyter notebooks, 
 
 ## Goals
 
-- The project's "1. Overview" tab in brainlife-lite becomes a Hub-style dashboard: stat tiles, then one card per derivative type, then the current Overview content (About/README, Citations, Related Articles, sidebar) below.
+- The project's "1. Overview" tab in brainlife-lite becomes a Hub-style dashboard: stat tiles, then one card per derivative type, then the current Overview content (About/README, Citations, sidebar) below.
 - Cards appear automatically for the datatypes the project has.
 - Every card works across subjects, with a shared participants control that splits, colours and filters subjects in every card.
 - Large groups are summarised as median ±1 SD and ±2 SD bands.
@@ -157,7 +157,9 @@ Per project, per card datatype, warehouse keeps one combined file in secondary s
 
 Review on brainlife-lite#449 found that the project band repeated the Processing tab's summary and that the page was too busy. The Overview is now a quick look; detail lives in Processing and the Data tab.
 
-- Band: the four stat tiles plus one Processing line ("N running · N failed · N need action", link to Processing). Runs per month, Needs attention, Latest runs, Apps used, Data by datatype, Compute and Resources are no longer on the Overview.
+- Overview layout: the four stat tiles take the full row above the columns. The main column starts with the dashboard, then three resource cards (Data by datatype on the left, Apps used in this project stacked over Compute by resource on the right), then About and Citations (Apps and Resources side by side). Related Articles is removed.
+- Sidebar: a Processing card comes first, with Running, Failed and Needs action counts that link to the Processes list filtered by status (or to the Processing summary). Signed-in users only.
+- Processing tab: the status chip row, then a Needs attention card (ambiguous inputs first, then missing data; each row has Pipeline plus Resolve or Open in Data; the list scrolls past about 260px), Runs per month across the full width, then Latest runs beside Resources this project can use. Failed runs, pending agreements and resources that are down are not listed under Needs attention.
 - Control bar: Split by and Session. Filters can no longer be added there; a link that carries filters still shows them as removable chips.
 - Tag chips: shown to project admins (who save the default). Others see them only when a link changed the selection, so they can reset it.
 - One summary plot per card: Tract profiles shows one tract (no All tracts / Small multiples); ROI shows the ranked medians only (no per-ROI distribution or group-effect panel); Connectivity shows the matrix only (no edge or node-strength panels); Coverage shows subjects per datatype (no per-subject grid). Phenotypes sit inside the Participants card.

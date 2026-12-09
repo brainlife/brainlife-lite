@@ -1,21 +1,16 @@
 import ResolveAmbiguousCases from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCases';
 import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import {
+    describeItem,
+    sortNeedsActionItems,
+} from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction.helpers';
 import type { NeedsActionItem } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-const KIND_ORDER: Record<NeedsActionItem['kind'], number> = { ambiguous: 0, waiting: 1 };
 const LIST_MAX_HEIGHT = 260;
-
-function describeItem(item: NeedsActionItem) {
-    const count = item.affectedGroupCount ?? 0;
-    const affected = `${count} subject/session${count === 1 ? '' : 's'}`;
-    if (item.kind === 'ambiguous') return `Ambiguous input ${item.inputId} · ${affected}`;
-    const missing = (item.missingInputs ?? []).map((input) => input.inputId).join(', ');
-    return `Missing ${missing} · ${affected}`;
-}
 
 function SummaryNeedsAction({ items }: { items: NeedsActionItem[] }) {
     const { projectId } = useParams<{ projectId: string }>();
@@ -34,7 +29,7 @@ function SummaryNeedsAction({ items }: { items: NeedsActionItem[] }) {
         navigate(buildDataPath(projectId, filters));
     };
 
-    const sortedItems = [...items].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
+    const sortedItems = sortNeedsActionItems(items);
 
     if (items.length === 0) {
         return (
