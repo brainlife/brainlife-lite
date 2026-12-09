@@ -29,7 +29,6 @@ const meta = (n: number) => ({
     subjects: subjects(n),
 });
 
-// s0, s1 -> A; s2, s3 -> B (categorical split on "grp")
 const participants = ['A', 'A', 'B', 'B'].map((grp, i) => ({ subject: `s${i}`, grp }));
 
 const controls = (split: boolean): ConnectivityControls => ({
@@ -156,7 +155,6 @@ describe('useConnectivity', () => {
         await waitFor(() => expect(result.current.median).not.toBeNull());
         expect((post.mock.calls[0][1] as { datasets: string[] }).datasets).toEqual(['d0', 'd1']);
 
-        // "All" keeps every subject and session: the full median again
         post.mockClear();
         get.mockImplementation((url: string) =>
             Promise.resolve({
@@ -213,7 +211,6 @@ describe('useConnectivity', () => {
             ...controls(false),
             groupsFor: () => ({ kind: 'categorical', groups }),
         });
-        // missing is largest, but A and B are the two real groups
         const three = withGroups([
             { label: 'missing', subjects: ['s0', 's1'] },
             { label: 'A', subjects: ['s2'] },
@@ -225,7 +222,6 @@ describe('useConnectivity', () => {
         const bodies = post.mock.calls.map((c) => (c[1] as { datasets: string[] }).datasets).sort();
         expect(bodies).toEqual([['d2'], ['d3']]);
 
-        // one real group + missing: plain median
         post.mockClear();
         const one = withGroups([
             { label: 'A', subjects: ['s0', 's1'] },
@@ -290,7 +286,6 @@ describe('connectivity helpers', () => {
     });
 
     it('strongestEdge picks the off-diagonal cell with the largest |value|', () => {
-        // diagonal 9s are ignored; -5 at (0, 2) is the strongest off-diagonal value
         const matrix = [9, 1, -5, 1, 9, 2, -5, 2, 9];
         expect(strongestEdge(matrix, 3)).toEqual({ i: 0, j: 2 });
         expect(strongestEdge([NaN, NaN, NaN, NaN], 2)).toBeNull();

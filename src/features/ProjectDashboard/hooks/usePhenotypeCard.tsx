@@ -13,7 +13,6 @@ export type PhenotypeControls = Pick<
     'participantsAvailable' | 'visibleSubjects' | 'groupsFor' | 'session'
 >;
 
-/** One split group's share of the column: values (numeric) or a count per level (categorical). */
 export interface PhenotypeSeries {
     label: string;
     color: string;
@@ -24,18 +23,14 @@ export interface PhenotypeSeries {
 export interface PhenotypePanel {
     kind: 'numeric' | 'categorical';
     column: string;
-    /** categorical levels as shown (Levels labels when the table defines them), in Levels order or largest first */
     levels: string[];
-    /** visible subjects with a value */
     n: number;
-    /** visible subjects without a value */
     missing: number;
     series: PhenotypeSeries[];
 }
 
 const ID_COLUMNS = new Set(['participant_id', 'subject', 'session_id', 'session']);
 
-/** Columns to offer: the table's column order (else the first row's keys), without the subject and session ids. */
 export function phenotypeColumns(table: IProjectTable | undefined, rows: ITableRow[]): string[] {
     const names = table?.column_order?.length ? table.column_order : Object.keys(rows[0]?.values ?? {});
     return names.filter((name) => !ID_COLUMNS.has(name));
@@ -43,11 +38,6 @@ export function phenotypeColumns(table: IProjectTable | undefined, rows: ITableR
 
 const sessionLabel = (session: string | null | undefined) => (session ? session.replace(/^ses-/i, '') : null);
 
-/**
- * One row per subject as a participants-like row (`subject` = subject key): the controls' session when rows have
- * sessions (labels compared without "ses-"; the first session when no row has it), else the first; cells without a
- * value are left out.
- */
 export function phenotypeRowsBySubject(rows: ITableRow[], session: string): IParticipantRow[] {
     const keyed = rows.flatMap((row) =>
         row.subject_key ? [{ subject: subjectKey(row.subject_key), session: sessionLabel(row.session), row }] : []
@@ -62,11 +52,6 @@ export function phenotypeRowsBySubject(rows: ITableRow[], session: string): IPar
     });
 }
 
-/**
- * Distribution of one phenotype column over the visible subjects, split into the controls' groups. A column is
- * categorical with Levels metadata or at most 8 distinct integers (the controls' rule), numeric when most values
- * parse as numbers, else categorical.
- */
 export function derivePhenotypePanel(
     table: IProjectTable | undefined,
     rows: ITableRow[],
@@ -100,7 +85,6 @@ export function derivePhenotypePanel(
                 .filter((series) => series.values.length > 0),
         };
     }
-    // Levels order when the table defines it (else largest first); subjects without a value are counted apart
     const levelNames = table?.columns?.[column]?.Levels;
     const order = Object.keys(levelNames ?? {});
     const rank = (code: string) => (order.includes(code) ? order.indexOf(code) : order.length);
@@ -127,7 +111,6 @@ export function derivePhenotypePanel(
     };
 }
 
-/** Phenotype tables of the project, the picked table and column, and the column's distribution by split group. */
 export function usePhenotypeCard(projectId: string, controls: PhenotypeControls) {
     const tablesQuery = useProjectTables(projectId, controls.participantsAvailable);
     const tables = useMemo(

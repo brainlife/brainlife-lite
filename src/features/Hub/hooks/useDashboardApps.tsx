@@ -9,7 +9,6 @@ import useDashboardProjects, { type DashboardScope } from './useDashboardProject
 // usage (runs per month) is loaded for the apps the card lists
 export const APPS_WITH_USAGE = 5;
 
-/** One row of the apps card: runs per month over 12 months, a count (users or runs) and the success rate. */
 export interface DashboardAppRow {
     key: string;
     appId: string | undefined;
@@ -23,19 +22,12 @@ function twelveMonthsAgo(now: Date) {
     return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1)).toISOString();
 }
 
-/**
- * Apps the user maintains, and runs per month over the last year (all users) for the first few. With a `scope`,
- * the apps run in that project in the last 12 months, from that project's runs only: runs per month, runs and
- * success rate (all-users statistics are not loaded).
- */
 function useDashboardApps(scope?: DashboardScope) {
     const { sub } = useDashboardProjects(scope);
     const { data, isLoading } = useQuery({ ...appQueries.byUserId(sub), enabled: !scope && !!sub });
     const scopedProject = scope?.project;
-    // one "now" per mount keeps the query key stable
     const now = useMemo(() => new Date(), []);
 
-    // the project's runs over 12 months (the same request as the runs chart when amaretti has no monthly counts)
     const groupIds = sub && typeof scopedProject?.group_id === 'number' ? [scopedProject.group_id] : [];
     const projectTasks = useQuery({
         ...taskQueries.history(groupIds, twelveMonthsAgo(now)),
@@ -46,7 +38,6 @@ function useDashboardApps(scope?: DashboardScope) {
         [scopedProject, projectTasks.data, now]
     );
     const services = useMemo(() => projectAppRuns.map((app) => app.service), [projectAppRuns]);
-    // names and ids only: the apps' own (all-users) statistics are not shown for a project
     const projectAppRecords = useQuery(appQueries.byGithubServices.services(services));
 
     const apps = useMemo(

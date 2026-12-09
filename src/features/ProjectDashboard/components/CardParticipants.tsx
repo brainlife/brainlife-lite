@@ -37,7 +37,6 @@ export default function CardParticipants({
                         gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
                         gap: 1,
                         flex: '1 1 auto',
-                        // one panel (a split column) stays readable instead of stretching across a wide screen
                         maxWidth: panels.length === 1 ? SINGLE_PANEL_MAX : undefined,
                     }}
                 >

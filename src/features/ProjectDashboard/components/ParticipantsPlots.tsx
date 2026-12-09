@@ -1,10 +1,8 @@
 import type { Data, Layout } from 'plotly.js';
 import type { ParticipantsPanel } from '../hooks/useParticipantsCard';
 
-/** Height of one participants panel. */
 export const PANEL_HEIGHT = 240;
 
-/** Traces and layout of one panel: a histogram for a numeric column, a bar per level for a categorical one. */
 export function participantsPanelPlot(panel: ParticipantsPanel): { data: Data[]; layout: Partial<Layout> } {
     const margin = { l: 48, r: 12, t: 12, b: 44 };
     if (panel.kind === 'numeric') {

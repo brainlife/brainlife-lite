@@ -15,7 +15,6 @@ export interface NumericPanel {
     column: string;
     color: string;
     values: number[];
-    /** subjects without a numeric value */
     missing: number;
 }
 
@@ -57,10 +56,6 @@ function panelFor(
     };
 }
 
-/**
- * The panels to draw: the split column alone (coloured by group), or with no split the first two numeric and
- * first two categorical columns, classified with the controls' own categorical rule.
- */
 export function deriveParticipantsPanels(subjects: string[], controls: ParticipantsControls): ParticipantsPanel[] {
     const visible = controls.visibleSubjects(subjects);
     if (!controls.participants) return [];

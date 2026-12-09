@@ -11,7 +11,7 @@ const participants = subjects.map((subject, i) => ({
     handed: i % 3 ? 'R' : 'L',
     height: 150.5 + i,
     site: i % 2 ? 'x' : 'y',
-    group: i % 2, // few integers: categorical
+    group: i % 2,
 }));
 const columns = ['age', 'sex', 'weight', 'handed', 'height', 'site', 'group'];
 

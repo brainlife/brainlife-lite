@@ -19,7 +19,6 @@ const project = {
     guests: [],
     stats: {
         datasets: { size: 10, count: 1, subject_count: 1, datatypes_detail: [] },
-        // the project record names its apps; their all-users statistics must not be asked for
         apps: [{ count: 1, app: { _id: 'a1', name: 'App A', github: 'org/app-a' } }],
         resources: [{ resource_id: 'r1', name: 'Cluster', total_walltime: 3_600_000, count: 2 }],
     },
@@ -27,17 +26,13 @@ const project = {
 
 const finished = new Date(Date.now() - 2 * 86_400_000).toISOString();
 
-/**
- * Catalog lookups the band may make without the project's filter: they give names, ids and a resource's status, and
- * none of their statistics are shown (asserted per card in the hooks). Everything else must name the project.
- */
 function isCatalogLookup(url: string, params: Record<string, unknown> = {}) {
     const find = String(params.find ?? '');
-    if (url.endsWith('profile/list')) return true; // the viewer's own agreements
-    if (url.endsWith('datatype')) return true; // datatype names
-    if (url.endsWith('resource')) return find.includes('removed'); // resource names, status, enabled groups
-    if (url.endsWith('app') && params.select === 'inputs outputs') return true; // datatype map
-    if (url.endsWith('app?')) return find.includes('"github":{"$in"'); // app names for runs of this project
+    if (url.endsWith('profile/list')) return true;
+    if (url.endsWith('datatype')) return true;
+    if (url.endsWith('resource')) return find.includes('removed');
+    if (url.endsWith('app') && params.select === 'inputs outputs') return true;
+    if (url.endsWith('app?')) return find.includes('"github":{"$in"');
     return false;
 }
 
@@ -85,7 +80,6 @@ describe('ProjectOverviewBand', () => {
             url,
             params: (config?.params ?? {}) as Record<string, unknown>,
         }));
-        // all-users statistics: an app's usage over every user is never asked for
         expect(requests.some(({ url }) => url.endsWith('service/usage'))).toBe(false);
         const unscoped = requests.filter(({ url, params }) => {
             const find = typeof params.find === 'string' ? JSON.parse(params.find) : params.find;
@@ -96,7 +90,6 @@ describe('ProjectOverviewBand', () => {
             return !scoped && !isCatalogLookup(url, params);
         });
         expect(unscoped).toEqual([]);
-        // the project's runs were asked for (60 days, 12 months, monthly counts)
         expect(requests.filter(({ url }) => url.endsWith('task')).length).toBeGreaterThan(0);
         expect(requests.some(({ url }) => url.endsWith('task/monthly'))).toBe(true);
     });

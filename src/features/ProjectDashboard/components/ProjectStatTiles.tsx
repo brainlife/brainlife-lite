@@ -11,10 +11,6 @@ import { Box, Skeleton } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
 
-/**
- * The Hub's four totals for one project: its data, its runs and compute in the last 30 days (with trends), and its
- * derivatives from the dashboard summary (null when the dashboard has not been built, or while `summaryLoading`).
- */
 export default function ProjectStatTiles({
     scope,
     summary,
@@ -33,7 +29,6 @@ export default function ProjectStatTiles({
     );
     const runs = last30.finished + last30.failed;
     const { auth } = useAuth();
-    // signed out, amaretti is not asked (useDashboardRuns): say so instead of showing zero runs
     const signedOut = !auth?.payload?.sub;
     const runsUnavailable =
         runsError || signedOut ? { value: '—', detail: 'runs are not available to you', trend: undefined } : null;

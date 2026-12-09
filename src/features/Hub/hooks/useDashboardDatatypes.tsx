@@ -4,7 +4,6 @@ import { useCallback, useMemo } from 'react';
 import { summarizeDatatypes } from '../Hub.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 
-/** Size per datatype across the user's projects (or in the `scope` project), largest first, with the datatype names. */
 function useDashboardDatatypes(scope?: DashboardScope) {
     const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
     const datatypes = useQuery(datatypeQueries.datatypeMap());

@@ -65,10 +65,6 @@ function Panel({
     );
 }
 
-/**
- * ROI statistics of one table and measure, in three linked panels: every ROI ranked by median (click one to select
- * it), the selected ROI's distribution by split group, and the split's effect on each ROI. Descriptive only.
- */
 export default function CardRoiStats({
     projectId,
     summary,
@@ -85,7 +81,6 @@ export default function CardRoiStats({
     const [tableChoice, setTable] = useState<string | null>(null);
     const [roiChoice, setRoi] = useState<string | null>(null);
     const [measureChoice, setMeasure] = useState<string | null>(null);
-    // "Show all" holds for the combo, table and measure it was clicked on; another choice starts at the top N again
     const [showAllFor, setShowAllFor] = useState<string | null>(null);
 
     const comboItem = combos.find((c) => c.key === comboChoice) ?? combos[0];
@@ -95,7 +90,6 @@ export default function CardRoiStats({
     const probe = useRoiTables(projectId, combo, listedTables);
     const table = tableChoice && probe.tables.includes(tableChoice) ? tableChoice : probe.tables[0] ?? '';
 
-    // the file's own lists decide the defaults; useRoiStats is called again below with the resolved names
     const first = useRoiStats(projectId, combo, table, '', '', cardTags.cardControls, NO_PARTS);
     const rois = useMemo(() => first.file?.rois ?? [], [first.file]);
     const measures = useMemo(() => first.file?.measures ?? [], [first.file]);
@@ -107,7 +101,6 @@ export default function CardRoiStats({
     const rankingKey = `${combo}|${table}|${measure}`;
     const showAll = showAllFor === rankingKey;
 
-    // until one is picked, the ROI with the highest median (the top of the ranked panel)
     const ranking = useRoiStats(projectId, combo, table, '', measure, cardTags.cardControls, RANKING_PARTS);
     const roi = roiChoice && rois.includes(roiChoice) ? roiChoice : ranking.ranked[0]?.roi ?? rois[0] ?? '';
     const stats = useRoiStats(projectId, combo, table, roi, measure, cardTags.cardControls, DISTRIBUTION_PARTS);

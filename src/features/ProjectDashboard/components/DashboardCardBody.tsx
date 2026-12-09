@@ -2,15 +2,9 @@ import { Box, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import useElementSize from '../hooks/useElementSize';
 
-/** Card body width from which the controls sit in a column to the right of the plots. */
 export const SIDE_PANEL_WIDTH = 900;
 const CONTROLS_WIDTH = 260;
 
-/**
- * Body of a full-width datatype card: the plots on the left (they take the rest of the width) and a column of
- * controls on the right, with a helper line under them. Below `SIDE_PANEL_WIDTH` the controls wrap in a row above
- * the plots. `controls` receives `side` so a toggle can turn vertical in the column.
- */
 export default function DashboardCardBody({
     controls,
     helper,
