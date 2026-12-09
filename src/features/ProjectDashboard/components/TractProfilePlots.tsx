@@ -27,13 +27,11 @@ function scaleColor(t: number): string {
 interface ProfileOptions {
     highlighted: string | null;
     highlightColor: string;
-    /** axis suffix for subplots: '' or '2', '3', ... */
     axis?: string;
     showLegend?: boolean;
     showColorbar?: boolean;
 }
 
-/** Median line with two shaded bands per group, plus individual subject lines. */
 export function profileTraces(profile: TractProfile, options: ProfileOptions): Data[] {
     const { highlighted, highlightColor, axis = '', showLegend = true, showColorbar = true } = options;
     const nodes = profile.nodes.length ? profile.nodes : [0];
@@ -112,7 +110,6 @@ export function profileTraces(profile: TractProfile, options: ProfileOptions): D
     return out;
 }
 
-/** One violin per tract and group (all tracts), or a scatter against the split column (numeric). */
 export function tractMeanTraces(
     means: TractMeans,
     options: { highlighted: string | null; highlightColor: string; tract: string }

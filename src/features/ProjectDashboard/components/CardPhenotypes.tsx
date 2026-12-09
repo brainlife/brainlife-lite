@@ -9,7 +9,6 @@ import DashboardPlot from './DashboardPlot';
 
 const PLOT_HEIGHT = 300;
 
-/** A histogram per split group (overlaid) for a numeric column, grouped bars per level for a categorical one. */
 function phenotypePlot(panel: PhenotypePanel): { data: Data[]; layout: Partial<Layout> } {
     const several = panel.series.length > 1;
     const axisTitle = { text: `${panel.column} (n=${panel.n})`, standoff: 4 };
@@ -44,7 +43,6 @@ function phenotypePlot(panel: PhenotypePanel): { data: Data[]; layout: Partial<L
     };
 }
 
-/** Phenotype tables of the project: pick a table and a column, see its distribution coloured by split group. */
 export default function CardPhenotypes({ projectId, controls }: { projectId: string; controls: DashboardControls }) {
     const { tables, table, setTableId, columns, column, setColumn, panel, isLoading, isError } = usePhenotypeCard(
         projectId,

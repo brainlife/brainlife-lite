@@ -1,7 +1,6 @@
 import { Box, type SxProps, type Theme } from '@mui/material';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-/** Renders `children` once the slot scrolls near the viewport; immediately when IntersectionObserver is missing. */
 export default function LazyMount({ children, sx }: { children: ReactNode; sx?: SxProps<Theme> }) {
     const ref = useRef<HTMLDivElement>(null);
     const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');

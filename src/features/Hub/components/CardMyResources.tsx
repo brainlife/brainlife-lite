@@ -9,10 +9,6 @@ import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
-/**
- * Resources the user owns or administers: health, recent jobs, and jobs run on them by everyone. With a `scope`, the
- * resources that project can use, with that project's jobs only (pass a `title`, `subtitle` and `emptyText` that say so).
- */
 function CardMyResources({
     scope,
     title = 'Resources you manage',
@@ -35,7 +31,6 @@ function CardMyResources({
         <PageSection
             title={title}
             action={
-                // "your resources" is the Hub's list; a project's card has no page of its own to link to
                 scope ? undefined : (
                     <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
                         Resources

@@ -18,19 +18,12 @@ import useProjectTables from './hooks/useProjectTables';
 
 interface CardSlot {
     id: string;
-    /** Whether the summary (or the participant / phenotype tables the viewer can read) has data for this card. */
     show: (summary: IDashboardSummary, participantsAvailable: boolean, phenotypesAvailable: boolean) => boolean;
-    /** The card element. */
     render: (props: { projectId: string; summary: IDashboardSummary; controls: DashboardControls }) => ReactNode;
 }
 
 const hasCombos = (card: keyof IDashboardSummary['combos']) => (s: IDashboardSummary) => !!s.combos[card]?.length;
 
-/**
- * Card order: the project-wide cards first (participants, phenotypes, reports, coverage), then one card per
- * derivative (tract profiles, ROI stats, connectivity). Every card has its own full-width row; the datatype cards
- * put their controls in a column beside the plots (DashboardCardBody).
- */
 export const cardSlots: CardSlot[] = [
     {
         id: 'participants',

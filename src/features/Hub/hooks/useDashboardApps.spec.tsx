@@ -19,7 +19,6 @@ const run = (service: string, status: 'finished' | 'failed', days: number) => ({
     ...(status === 'finished' ? { finish_date: daysAgo(days) } : { fail_date: daysAgo(days) }),
 });
 
-// the project record still lists its apps with all-users statistics: the card must not use them
 const project = {
     _id: 'p1',
     group_id: 42,
@@ -77,7 +76,6 @@ describe('useDashboardApps with a project scope', () => {
         const [appA] = result.current.rows;
         expect(appA.months).toHaveLength(12);
         expect(appA.months.reduce((sum, runs) => sum + runs, 0)).toBe(3);
-        // nothing from all users: no app usage, and only the project's group in the runs request
         const urls = mockGet.mock.calls.map(([url]) => url);
         expect(urls.some((url) => url.endsWith('service/usage'))).toBe(false);
         const taskFinds = mockGet.mock.calls

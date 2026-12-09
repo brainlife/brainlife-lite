@@ -17,7 +17,6 @@ const file = (n = 4) => ({
         subject: `s${i}`,
         session: null,
         dataset_id: `d${i}`,
-        // [roi][measure]; roi b is the largest, c the smallest
         values: [
             [0, 2 + i],
             [0, 5 + i],
@@ -98,7 +97,6 @@ describe('useRoiStats', () => {
 
 describe('roiEffects', () => {
     const subjects = ['s0', 's1', 's2', 's3', 's4', 's5', 's6'];
-    // roi a: group B is higher (d > 0); roi b: no difference; s6 is missing and never counted
     const columns = [
         [1, 2, 3, 3, 4, 5, 100],
         [1, 2, 3, 1, 2, 3, 100],
@@ -117,7 +115,6 @@ describe('roiEffects', () => {
         expect(effects.kind).toBe('d');
         expect(effects.names).toEqual(['A', 'B']);
         expect(effects.rows.map((row) => row.roi)).toEqual(['a', 'b']);
-        // means 2 and 4, both SD 1: d = 2
         expect(effects.rows[0].value).toBeCloseTo(2, 10);
         expect(effects.rows[0].lo).toBeLessThan(2);
         expect(effects.rows[1].value).toBeCloseTo(0, 10);
@@ -171,7 +168,6 @@ describe('useRoiTables', () => {
 });
 
 describe('deriveRoiStats under Session "All"', () => {
-    // twelve subjects with the same value at ses-1; s0 has a far-off ses-2
     const sessions = {
         measures: ['volume'],
         rois: ['a'],
@@ -211,7 +207,6 @@ describe('deriveRoiStats under Session "All"', () => {
     });
 
     it("counts outliers on each subject's first session", () => {
-        // with both sessions pooled the ses-2 value of s0 is beyond 3 SD
         expect(deriveRoiStats(sessions, 'a', 'volume', twoGroups('all')).ranked[0].outliers).toBe(0);
         const pooled = { ...sessions, subjects: sessions.subjects.map((r, i) => ({ ...r, subject: `u${i}` })) };
         expect(deriveRoiStats(pooled, 'a', 'volume', twoGroups('first')).ranked[0].outliers).toBe(1);

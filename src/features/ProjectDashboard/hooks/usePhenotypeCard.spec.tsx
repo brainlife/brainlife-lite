@@ -40,7 +40,6 @@ describe('phenotype card derivation', () => {
         ];
         expect(phenotypeRowsBySubject(withSessions, 'first')).toEqual([{ subject: '01', x: 1 }]);
         expect(phenotypeRowsBySubject(withSessions, '2')).toEqual([{ subject: '01', x: 2 }]);
-        // "ses-" is ignored on both sides; a session no row has falls back to the first
         const prefixed: ITableRow[] = [
             { subject_key: '01', session: 'ses-2', values: { x: 2 } },
             { subject_key: '01', session: 'ses-1', values: { x: 1 } },
@@ -72,7 +71,6 @@ describe('phenotype card derivation', () => {
     it('Levels and few integers are categorical; counts per level for each split group', () => {
         const severity = derivePhenotypePanel(table, rows, 'severity', splitByGroup);
         expect(severity.kind).toBe('categorical');
-        // Levels labels, missing counted apart (like the numeric branch)
         expect(severity.levels).toEqual(['Mild', 'Severe']);
         expect(severity.series.map((s) => [s.label, s.counts])).toEqual([
             ['control', [2, 0]],

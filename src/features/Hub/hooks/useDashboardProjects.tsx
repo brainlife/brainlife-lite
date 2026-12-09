@@ -5,15 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { flattenUserProjects, memberOrGuestProjects } from '../Hub.helpers';
 
-/** One project instead of all of the user's projects: the project dashboard reuses the Hub's hooks and cards. */
 export interface DashboardScope {
     project: IProject;
 }
 
-/**
- * The signed-in user's projects (owner, admin, member or guest), each once, newest first; with a `scope`, only
- * that project (the user's project list is then not loaded).
- */
 function useDashboardProjects(scope?: DashboardScope) {
     const { auth } = useAuth();
     const sub = auth?.payload?.sub?.toString();
@@ -26,7 +21,6 @@ function useDashboardProjects(scope?: DashboardScope) {
         () => (scopedProject ? [scopedProject] : flattenUserProjects(data)),
         [scopedProject, data]
     );
-    // where the user is a member or guest: the projects whose data agreements they have to accept
     const memberProjects = useMemo(
         () =>
             scopedProject

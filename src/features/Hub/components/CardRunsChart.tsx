@@ -13,7 +13,6 @@ function monthLabel(month: string) {
     });
 }
 
-/** Finished / failed runs per month across the user's projects (or in the `scope` project) for the last 12 months. */
 function CardRunsChart({ scope, subtitle = 'All your projects' }: { scope?: DashboardScope; subtitle?: string }) {
     const { months, isLoading, isError, isCapped } = useDashboardRuns('year', scope);
 

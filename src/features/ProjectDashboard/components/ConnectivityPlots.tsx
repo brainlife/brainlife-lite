@@ -3,14 +3,11 @@ import type { EdgeResult } from '../hooks/useConnectivity';
 import { withAlpha } from './TractProfilePlots';
 
 export const STRENGTH_TOP = 25;
-/** Above this many nodes the node-strength plot hides its node names (they stay in the hover). */
 const MAX_STRENGTH_LABELS = 60;
-/** Above this many nodes the heatmap hides its tick labels. */
 export const MAX_TICK_LABELS = 100;
 const MAX_READABLE_TICKS = 10;
 const MAX_HOVER_LABELS = 150;
 
-/** Display name of a label from meta.json (a string, or an object with a name). */
 export function labelName(label: unknown, index: number): string {
     if (typeof label === 'string' || typeof label === 'number') return String(label);
     if (label && typeof label === 'object') {
@@ -21,12 +18,10 @@ export function labelName(label: unknown, index: number): string {
     return String(index);
 }
 
-/** `labels[i] — labels[j]` */
 export function edgeName(labels: unknown[], i: number, j: number): string {
     return `${labelName(labels[i], i)} — ${labelName(labels[j], j)}`;
 }
 
-/** Tallest matrix plot; wider cards centre the square matrix. */
 const MATRIX_MAX = 560;
 const MATRIX_MIN = 160;
 const TICK_CHAR_PX = 5.4;
@@ -35,19 +30,15 @@ const COLORBAR_ROOM = 64;
 export interface MatrixPlot {
     data: Data[];
     layout: Partial<Layout>;
-    /** plot height for a container width that makes the matrix square with no band around it */
     heightFor: (width: number) => number;
-    /** widest useful plot: past it the capped-height matrix would leave a gap before its colour bar */
     maxWidth: number;
 }
 
-/** n×n heatmap, row i at the top; sequential scale, or diverging and centred on 0 for a group difference. */
 export function matrixTrace(
     matrix: ArrayLike<number>,
     n: number,
     labels: unknown[],
     diverging: boolean,
-    /** a narrow card drops the tick labels (names stay in the hover) so the matrix keeps its room */
     compact = false
 ): MatrixPlot {
     const z = Array.from({ length: n }, (_, i) =>
@@ -55,11 +46,9 @@ export function matrixTrace(
     );
     const names = Array.from({ length: n }, (_, i) => labelName(labels[i], i));
     const ticks = n <= MAX_TICK_LABELS && !compact;
-    // every k-th label so the tick text of a small plot does not overlap
     const step = Math.ceil(n / MAX_READABLE_TICKS);
     const shownTicks = ticks ? names.map((_, i) => i).filter((i) => i % step === 0) : [];
     const longest = Math.max(0, ...shownTicks.map((i) => names[i].length)) * TICK_CHAR_PX;
-    // room for the row labels (left) and the -45° column labels (bottom), so the matrix can be sized square
     const margin = {
         l: Math.ceil(longest) + (ticks ? 12 : 4),
         r: COLORBAR_ROOM,
@@ -110,13 +99,10 @@ export function matrixTrace(
 interface EdgeOptions {
     highlighted: string | null;
     highlightColor: string;
-    /** y-axis title: the matrix the values come from */
     valueLabel: string;
-    /** numeric split column (x-axis title of the scatter) */
     splitColumn?: string | null;
 }
 
-/** Violin per group (every subject when the group is small), or a scatter against the numeric split column. */
 export function edgeTraces(edge: EdgeResult, options: EdgeOptions): { data: Data[]; layout: Partial<Layout> } {
     const { highlighted, highlightColor, valueLabel } = options;
     const layout = {
@@ -195,7 +181,6 @@ export interface RankedNode {
     strength: number;
 }
 
-/** Nodes by strength, highest first; by |strength| for a group difference (either sign is a large change). */
 export function rankNodes(strength: number[], labels: unknown[], byMagnitude = false): RankedNode[] {
     const size = (s: number) => (byMagnitude ? Math.abs(s) : s);
     return strength
@@ -203,7 +188,6 @@ export function rankNodes(strength: number[], labels: unknown[], byMagnitude = f
         .sort((a, b) => size(b.strength) - size(a.strength));
 }
 
-/** Node strength (row sums of the shown matrix) as bars in rank order: landscape, beside the matrix. */
 export function strengthTraces(ranked: RankedNode[], color: string): { data: Data[]; layout: Partial<Layout> } {
     const names = ranked.length <= MAX_STRENGTH_LABELS;
     return {
@@ -225,7 +209,6 @@ export function strengthTraces(ranked: RankedNode[], color: string): { data: Dat
     };
 }
 
-/** A square outline on the matrix cell whose edge is shown beside it. */
 export function selectedCellTrace(cell: { i: number; j: number }, color: string): Data {
     return {
         type: 'scatter',

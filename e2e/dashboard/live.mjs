@@ -1,7 +1,3 @@
-// Live preview of the project dashboard with the fixture data (no backend):
-//   npm run dev -- --host 127.0.0.1 --port 5180   (in another terminal)
-//   node e2e/dashboard/live.mjs
-// Opens Chrome on the project Overview; close the window to stop.
 import { chromium } from '@playwright/test';
 import { PROJECT, FAKE_JWT, mockApi } from './mock-api.mjs';
 

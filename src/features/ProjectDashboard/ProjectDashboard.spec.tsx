@@ -45,7 +45,6 @@ function mockApi(summaryResponse: 'ok' | 'null' | 'error') {
     get.mockImplementation(async (url: string) => {
         const u = String(url);
         if (u.includes('/summary')) {
-            // a refusal, so the summary query does not retry
             if (summaryResponse === 'error')
                 throw new AxiosError('403', '403', undefined, undefined, { status: 403 } as never);
             if (summaryResponse === 'null')
@@ -100,7 +99,6 @@ describe('ProjectDashboard', () => {
         expect(screen.getByText('Derivatives')).toBeInTheDocument();
         expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
         expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
-        // signed out: the project totals only, not the runs / attention / latest runs cards
         expect(screen.getByText('Data in this project')).toBeInTheDocument();
         expect(screen.queryByText('Runs per month')).not.toBeInTheDocument();
     });

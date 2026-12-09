@@ -1,7 +1,6 @@
 import type { Data, Layout } from 'plotly.js';
 import type { ReportCell, ReportGroup } from '../hooks/useReports';
 
-/** Cells per row of the coverage strip; larger projects wrap. */
 export const STRIP_WIDTH = 50;
 
 export interface StripPlot {
@@ -11,10 +10,8 @@ export interface StripPlot {
     height: number;
 }
 
-/** Index of a cell for a clicked heatmap point (column x, row y). */
 export const stripIndex = (x: number, y: number, width: number) => y * width + x;
 
-/** Coverage strip: filled cells take their group colour, empty cells the muted colour; wrapped in rows of STRIP_WIDTH. */
 export function reportsStrip(cells: ReportCell[], groups: ReportGroup[], emptyColor: string): StripPlot {
     const width = Math.min(STRIP_WIDTH, Math.max(cells.length, 1));
     const rows = Math.max(Math.ceil(cells.length / width), 1);

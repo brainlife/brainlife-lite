@@ -24,9 +24,8 @@ function ProjectPage() {
     const hasCompetitionReview = !!reviewConfigs[projectId || ''] && (isAdmin || isMember || isGuest);
     const canAccess = !projectIsLoading && (isAdmin || isMember);
     // preload this so that when we access the project page, we can detect if the accordion should be default open or not
-    // the dashboard may fetch the same key for other viewers (published participants info), so only wait
-    // for it when this page asked for it
     const { isLoading: participantsIsLoading } = useGetParticipantsByProjectId(projectId, canAccess);
+    const waitingForOwnParticipants = canAccess && participantsIsLoading;
 
     const selectedTab = useMemo(() => {
         if (matchPath({ path: '/projects/:projectId', end: true }, pathname)) return 0;
@@ -120,7 +119,7 @@ function ProjectPage() {
     }
 
     // Technically this is not needed as this should be covered by the ProjectRouteGuard...but lets keep it here just in case.
-    if (projectIsLoading || projectPrivilegesIsLoading || (canAccess && participantsIsLoading)) {
+    if (projectIsLoading || projectPrivilegesIsLoading || waitingForOwnParticipants) {
         return (
             <Page>
                 <ProjectPageSkeleton />

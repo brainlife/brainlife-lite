@@ -38,7 +38,6 @@ export interface IDashboardRun {
     date?: string;
 }
 
-// settings (GET/PUT /dashboard/:project/settings)
 export interface IDashboardSettings {
     tags: { require: string[]; exclude: string[] };
 }
@@ -50,7 +49,6 @@ export interface IDashboardDatatype {
     subjects: number;
 }
 
-// summary.json
 export interface IDashboardSummary {
     version: number;
     updated: string;
@@ -66,7 +64,6 @@ export interface IDashboardSummary {
     };
 }
 
-// tractmeasures/<combo>/index.json
 export interface ITractIndexFile {
     measures: string[];
     tracts: string[];
@@ -74,7 +71,6 @@ export interface ITractIndexFile {
     slugs: Record<string, string>;
 }
 
-// tractmeasures/<combo>/tracts/<slug>.json
 export interface ITractFile {
     tract: string;
     measures: string[];
@@ -88,7 +84,6 @@ export interface ITractFile {
     })[];
 }
 
-// tractmeasures/<combo>/summary.json
 export interface ITractSummaryFile {
     measures: string[];
     tracts: string[];
@@ -100,7 +95,6 @@ export interface ITractSummaryFile {
     })[];
 }
 
-// parcstats/<combo>/<table>.json
 export interface IParcTableFile {
     measures: string[];
     rois: string[];
@@ -112,7 +106,6 @@ export interface IParcTableFile {
     })[];
 }
 
-// conmat/<combo>/<labelHash>/meta.json
 export interface IConmatMeta {
     labels: unknown[];
     matrices: string[];
@@ -123,7 +116,6 @@ export interface IConmatMeta {
     subjects: (IDashboardRun & { subject: string; session: string | null })[];
 }
 
-// reports/<combo>.json
 export interface IReportsFile {
     subjects: (IDashboardRun & {
         subject: string;
@@ -172,7 +164,6 @@ export const dashboardQueries = {
             queryKey: ['dashboard', projectId, 'file', path],
             queryFn: ({ signal }) => getFile<T>(projectId, path, signal),
         }),
-    /** Like `file`, but a 404 resolves to null (the file simply does not exist). */
     optionalFile: <T>(projectId: string, path: string) =>
         queryOptions({
             queryKey: ['dashboard', projectId, 'file', path, 'optional'],
@@ -215,7 +206,6 @@ export const dashboardQueries = {
                 return new Float32Array(res.data);
             },
         }),
-    /** `by`: the keys are `subject|session` (files built before user tags) or dataset ids (one per run). */
     conmatMedian: (
         projectId: string,
         combo: string,
@@ -250,7 +240,6 @@ export const dashboardQueries = {
         }),
 };
 
-/** Project admins save the default user-tag selection every viewer opens on. */
 export async function saveDashboardSettings(
     projectId: string,
     settings: IDashboardSettings

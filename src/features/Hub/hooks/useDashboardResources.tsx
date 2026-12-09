@@ -5,11 +5,6 @@ import { summarizeComputeByResource } from '../Hub.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
-/**
- * Compute hours per resource across the user's projects (or in the `scope` project), each resource's record
- * (status), and a trend per resource: the resource's recent jobs (all users) on the Hub, or with a `scope` that
- * project's runs on it per week.
- */
 function useDashboardResources(scope?: DashboardScope) {
     const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
     const resources = useQuery(resourceQueries.list());

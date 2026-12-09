@@ -9,10 +9,6 @@ import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
-/**
- * Hours per resource across the user's projects (or in the `scope` project), with each resource's health and a trend
- * (recent jobs on the Hub; with a `scope`, that project's runs per week).
- */
 function CardCompute({
     scope,
     subtitle = 'Hours used by your projects (all time) · trend = recent jobs',
