@@ -6,9 +6,11 @@ import {
 } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
 import useProcessingSummaryTaskStatuses from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryTaskStatuses';
+import { ruleQueries } from '@/hooks/ruleQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import type { IProject } from '@/models/Project.model';
 import { Box, Button, Link, Skeleton, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
 
 export default function ProjectSidebarProcessing({ project }: { project: IProject }) {
@@ -18,25 +20,39 @@ export default function ProjectSidebarProcessing({ project }: { project: IProjec
 }
 
 function ProcessingCounts({ project }: { project: IProject }) {
-    const { runningTasks, failedTasks, isLoading: tasksLoading } = useProcessingSummaryTaskStatuses(project.group_id);
-    const { needsActionItems, isLoading: needsActionLoading } = useProcessingSummaryNeedsAction(project._id);
+    const {
+        runningTasks,
+        failedTasks,
+        isLoading: tasksLoading,
+        isError: tasksError,
+    } = useProcessingSummaryTaskStatuses(project.group_id);
+    const {
+        needsActionItems,
+        isLoading: needsActionLoading,
+        isError: needsActionError,
+    } = useProcessingSummaryNeedsAction(project._id);
+    // The rule logs only start once the rules arrive, so the rules request counts as loading too (shared cache).
+    const { isLoading: rulesLoading, isError: rulesError } = useQuery(ruleQueries.projects.id(project._id, true));
 
     const counts = [
         {
             label: 'Running',
             value: runningTasks.length,
+            isError: tasksError,
             color: 'info.main',
             to: buildProcessesPath(project._id, { status: ETaskStatus.RUNNING }),
         },
         {
             label: 'Failed',
             value: failedTasks.length,
+            isError: tasksError,
             color: 'error.main',
             to: buildProcessesPath(project._id, { status: ETaskStatus.FAILED }),
         },
         {
             label: 'Needs action',
             value: needsActionItems.length,
+            isError: rulesError || needsActionError,
             color: 'warning.main',
             to: buildSummaryPath(project._id),
         },
@@ -51,11 +67,11 @@ function ProcessingCounts({ project }: { project: IProject }) {
                 </Link>
             }
         >
-            {tasksLoading || needsActionLoading ? (
+            {tasksLoading || rulesLoading || needsActionLoading ? (
                 <Skeleton variant="rounded" height={56} />
             ) : (
                 <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, textAlign: 'center' }}>
-                    {counts.map(({ label, value, color, to }) => (
+                    {counts.map(({ label, value, isError, color, to }) => (
                         <Button
                             key={label}
                             component={RouterLink}
@@ -63,8 +79,12 @@ function ProcessingCounts({ project }: { project: IProject }) {
                             color="inherit"
                             sx={{ flexDirection: 'column', textTransform: 'none', py: 0.5 }}
                         >
-                            <Typography variant="h5" sx={{ color: value ? color : 'text.disabled' }}>
-                                {value}
+                            <Typography
+                                variant="h5"
+                                sx={{ color: value && !isError ? color : 'text.disabled' }}
+                                title={isError ? `Could not load the ${label.toLowerCase()} count` : undefined}
+                            >
+                                {isError ? '–' : value}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
                                 {label}
