@@ -41,7 +41,8 @@ function mockApi(publishParticipantsInfo: boolean) {
     });
 }
 
-const participantRequests = () => get.mock.calls.filter(([url]) => String(url).includes('participant/')).length;
+const requestCount = (fragment: string) => get.mock.calls.filter(([url]) => String(url).includes(fragment)).length;
+const participantRequests = () => requestCount('participant/');
 
 function renderPage() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: 3 } } });
@@ -69,7 +70,8 @@ describe('ProjectPage with the dashboard', () => {
         mockApi(false);
         renderPage();
         await screen.findByText('dashboard without participants');
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await waitFor(() => expect(screen.queryByText('skeleton')).toBeNull());
+        await waitFor(() => expect(requestCount('/summary')).toBeGreaterThan(0));
         expect(participantRequests()).toBe(0);
         expect(counts.dashboard).toBe(1);
     });
