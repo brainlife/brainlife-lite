@@ -65,3 +65,29 @@ describe('deriveParticipantsPanels', () => {
         expect(deriveParticipantsPanels(subjects, controls({ participants: null }))).toEqual([]);
     });
 });
+
+describe('categorical panel with missing values', () => {
+    const withGaps = [
+        { subject: 's0', sex: 'M' },
+        { subject: 's1', sex: 'F' },
+        { subject: 's2', sex: 'n/a' },
+        { subject: 's3', sex: 'M' },
+    ];
+
+    it('leaves missing subjects out of the bars and reports them separately', () => {
+        const panels = deriveParticipantsPanels(
+            ['s0', 's1', 's2', 's3'],
+            controls({
+                participants: withGaps,
+                columns: ['sex'],
+                groupsFor: (subs) => groupSubjects(subs, withGaps, null, {}),
+            })
+        );
+        const panel = panels[0];
+        expect(panel.kind === 'categorical' && panel.levels.map((l) => [l.label, l.count])).toEqual([
+            ['M', 2],
+            ['F', 1],
+        ]);
+        expect(panel.kind === 'categorical' && panel.missing).toBe(1);
+    });
+});

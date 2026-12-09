@@ -87,3 +87,31 @@ describe('phenotype card derivation', () => {
         expect(derivePhenotypePanel(ordered, rows, 'severity', noSplit).levels).toEqual(['Severe', 'Mild']);
     });
 });
+
+describe('phenotype card with several sessions', () => {
+    const twoSessions: ITableRow[] = ['01', '02', '03'].flatMap((subject) => [
+        {
+            subject_key: subject,
+            session: '1',
+            values: { bdi_total: subject === '03' ? 'n/a' : 10.5, severity: 'mild' },
+        },
+        {
+            subject_key: subject,
+            session: '2',
+            values: { bdi_total: subject === '03' ? 'n/a' : 20.5, severity: 'mild' },
+        },
+    ]);
+
+    it('Session "All" gives one row per subject', () => {
+        expect(phenotypeRowsBySubject(twoSessions, 'all').map((row) => row.subject)).toEqual(['01', '02', '03']);
+    });
+
+    it('does not double the counts and counts subjects without a value once', () => {
+        const numeric = derivePhenotypePanel(table, twoSessions, 'bdi_total', { ...noSplit, session: 'all' });
+        expect(numeric.series.map((s) => s.values)).toEqual([[10.5, 10.5]]);
+        expect([numeric.n, numeric.missing]).toEqual([2, 1]);
+        const categorical = derivePhenotypePanel(table, twoSessions, 'severity', { ...noSplit, session: 'all' });
+        expect(categorical.series.map((s) => s.counts)).toEqual([[3]]);
+        expect([categorical.n, categorical.missing]).toEqual([3, 0]);
+    });
+});

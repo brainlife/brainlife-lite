@@ -1,25 +1,9 @@
 import { Autocomplete, Button, Chip, Stack, TextField, Typography } from '@mui/material';
-import type { TagFilter } from '../ProjectDashboard.helpers';
 import type { DashboardControls } from '../hooks/useDashboardControls';
 import type { CardTags } from '../hooks/useCardTags';
+import { nextTagFilter, tagStateOf } from './CardTagControl.helpers';
 
 const MAX_TAG_CHIPS = 12;
-
-type TagState = 'off' | 'require' | 'exclude';
-
-function stateOf(filter: TagFilter, tag: string): TagState {
-    if (filter.require.includes(tag)) return 'require';
-    return filter.exclude.includes(tag) ? 'exclude' : 'off';
-}
-
-function cycle(filter: TagFilter, tag: string): TagFilter {
-    const require = filter.require.filter((t) => t !== tag);
-    const exclude = filter.exclude.filter((t) => t !== tag);
-    const state = stateOf(filter, tag);
-    if (state === 'off') return { require: [...require, tag], exclude };
-    if (state === 'require') return { require, exclude: [...exclude, tag] };
-    return { require, exclude };
-}
 
 export default function CardTagControl({
     tags: cardTags,
@@ -31,7 +15,7 @@ export default function CardTagControl({
     const { tags, filter, setFilter } = cardTags;
     if (tags.length === 0) return null;
     const many = tags.length > MAX_TAG_CHIPS;
-    const shown = many ? tags.filter((t) => stateOf(filter, t.tag) !== 'off') : tags;
+    const shown = many ? tags.filter((t) => tagStateOf(filter, t.tag) !== 'off') : tags;
 
     return (
         <Stack spacing={0.5} sx={{ minWidth: 0 }}>
@@ -40,7 +24,7 @@ export default function CardTagControl({
             </Typography>
             <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
                 {shown.map(({ tag, subjects }) => {
-                    const state = stateOf(filter, tag);
+                    const state = tagStateOf(filter, tag);
                     return (
                         <Chip
                             key={tag}
@@ -48,7 +32,7 @@ export default function CardTagControl({
                             label={state === 'exclude' ? `not ${tag}` : `${tag} (${subjects})`}
                             color={state === 'require' ? 'primary' : state === 'exclude' ? 'error' : 'default'}
                             variant={state === 'off' ? 'outlined' : 'filled'}
-                            onClick={() => setFilter(cycle(filter, tag))}
+                            onClick={() => setFilter(nextTagFilter(filter, tag))}
                             aria-label={`tag ${tag}: ${state === 'off' ? 'not used' : state === 'require' ? 'required' : 'excluded'}`}
                         />
                     );
@@ -57,10 +41,10 @@ export default function CardTagControl({
                     <Autocomplete
                         size="small"
                         sx={{ minWidth: 160 }}
-                        options={tags.filter((t) => stateOf(filter, t.tag) === 'off')}
+                        options={tags.filter((t) => tagStateOf(filter, t.tag) === 'off')}
                         value={null}
                         getOptionLabel={(t) => `${t.tag} (${t.subjects})`}
-                        onChange={(_e, t) => t && setFilter(cycle(filter, t.tag))}
+                        onChange={(_e, t) => t && setFilter(nextTagFilter(filter, t.tag))}
                         renderInput={(params) => <TextField {...params} label="Add a tag" />}
                     />
                 )}

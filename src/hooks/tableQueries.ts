@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/axios.config';
+import { retryUnlessRefused } from '@/utils/helper';
 
 export type TableCell = string | number | boolean | null;
 
@@ -29,11 +30,6 @@ export interface ITableRow {
 }
 
 export const TABLE_ROWS_LIMIT = 10000;
-
-export function retryUnlessRefused(count: number, error: unknown): boolean {
-    const status = (error as { response?: { status?: number } } | null)?.response?.status;
-    return status !== 401 && status !== 403 && count < 3;
-}
 
 const root = (projectId: string) => `${import.meta.env.VITE_WAREHOUSE_API_URL}table/${projectId}`;
 

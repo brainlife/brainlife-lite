@@ -22,6 +22,7 @@ export interface CategoricalPanel {
     kind: 'categorical';
     column: string;
     levels: { label: string; count: number; color: string }[];
+    missing: number;
 }
 
 export type ParticipantsPanel = NumericPanel | CategoricalPanel;
@@ -40,19 +41,21 @@ function panelFor(
         return {
             kind: 'numeric',
             column,
-            color: groupColor('all', 0),
+            color: groupColor(undefined, 0),
             values,
             missing: subjects.length - values.length,
         };
     }
+    const valued = grouping.groups.filter((group) => group.kind !== 'missing');
     return {
         kind: 'categorical',
         column,
-        levels: grouping.groups.map((g, i) => ({
-            label: g.label,
-            count: g.subjects.length,
-            color: groupColor(g.label, i),
+        levels: valued.map((group, index) => ({
+            label: group.label,
+            count: group.subjects.length,
+            color: groupColor(group.kind, index),
         })),
+        missing: subjects.length - valued.reduce((sum, group) => sum + group.subjects.length, 0),
     };
 }
 

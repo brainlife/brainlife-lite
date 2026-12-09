@@ -6,7 +6,7 @@ import {
     type ITractIndexFile,
     type ITractSummaryFile,
 } from '@/hooks/dashboardQueries';
-import { GROUP_COLORS, MISSING_COLOR, MISSING_GROUP } from '../ProjectDashboard.consts';
+import { GROUP_COLORS, MISSING_COLOR } from '../ProjectDashboard.consts';
 import {
     bandsAlong,
     countMany,
@@ -15,6 +15,7 @@ import {
     shouldSummarise,
     type Bands,
     type Grouping,
+    type SubjectGroup,
 } from '../ProjectDashboard.helpers';
 import type { DashboardControls } from './useDashboardControls';
 
@@ -57,8 +58,8 @@ export interface TractMeans {
     multipleRuns: number;
 }
 
-export function groupColor(label: string, index: number): string {
-    return label === MISSING_GROUP ? MISSING_COLOR : GROUP_COLORS[index % GROUP_COLORS.length];
+export function groupColor(kind: SubjectGroup['kind'], index: number): string {
+    return kind === 'missing' ? MISSING_COLOR : GROUP_COLORS[index % GROUP_COLORS.length];
 }
 
 function visibleRows<T extends { subject: string; session: string | null; tags?: string[]; date?: string }>(
@@ -92,7 +93,7 @@ export function deriveProfile(file: ITractFile, measure: string, controls: Tract
             : all;
         return {
             group: g.label,
-            color: groupColor(g.label, i),
+            color: groupColor(g.kind, i),
             bands: bandsAlong(all.map((s) => s.values)),
             ...(individuals.length ? { subjects: individuals } : {}),
         };
@@ -111,7 +112,7 @@ export function deriveTractMeans(file: ITractSummaryFile, measure: string, contr
                 ...(grouping.numeric?.has(s) ? { value: grouping.numeric.get(s) } : {}),
             }))
         );
-        return { group: g.label, color: groupColor(g.label, i), points, showPoints: !shouldSummarise(points.length) };
+        return { group: g.label, color: groupColor(g.kind, i), points, showPoints: !shouldSummarise(points.length) };
     });
     return { tracts: file.tracts, kind: grouping.kind, groups, multipleRuns };
 }

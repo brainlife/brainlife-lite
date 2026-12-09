@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { computeTileDetail, runsTileDetail } from '@/features/Hub/components/CardStatTiles.helpers';
-import StatTile from '@/features/Hub/components/StatTile';
+import StatTile from '@/components/StatTile';
 import { datatypeShares, timeAgo } from '@/features/Hub/Hub.helpers';
 import useDashboardDatatypes from '@/features/Hub/hooks/useDashboardDatatypes';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';

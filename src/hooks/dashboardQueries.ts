@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 import axiosInstance from '@/axios.config';
-import { retryUnlessRefused } from './tableQueries';
+import { retryUnlessRefused } from '@/utils/helper';
 
 export type DashboardCard = 'tractmeasures' | 'parcstats' | 'conmat' | 'reports';
 
@@ -239,11 +239,3 @@ export const dashboardQueries = {
             },
         }),
 };
-
-export async function saveDashboardSettings(
-    projectId: string,
-    settings: IDashboardSettings
-): Promise<IDashboardSettings> {
-    const res = await axiosInstance.put<IDashboardSettings>(`${root(projectId)}/settings`, settings);
-    return res.data;
-}
