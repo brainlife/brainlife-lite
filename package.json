@@ -13,6 +13,7 @@
         "verify:e2e": "playwright test",
         "preview": "vite preview",
         "e2e-dev": "NODE_ENV=development playwright test",
+        "e2e-dashboard": "playwright test --project=dashboard",
         "e2e-ui-dev": "NODE_ENV=development playwright test --ui",
         "unit-test": "vitest",
         "unit-test:ci": "vitest run",
