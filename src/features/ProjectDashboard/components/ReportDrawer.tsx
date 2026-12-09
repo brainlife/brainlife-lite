@@ -2,7 +2,6 @@ import { Alert, Box, Button, Drawer, IconButton, LinearProgress, Stack, Typograp
 import CloseIcon from '@mui/icons-material/Close';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
-/** Large right-side drawer showing one report in a sandboxed iframe (scripts only, never same-origin). */
 export default function ReportDrawer({
     open,
     title,
@@ -14,9 +13,7 @@ export default function ReportDrawer({
 }: {
     open: boolean;
     title: string;
-    /** ticket URL of the iframe; null until the ticket arrived */
     frameUrl: string | null;
-    /** current ticket URL for the new-tab link; null until the ticket arrived */
     linkUrl: string | null;
     loading: boolean;
     error: string | null;
