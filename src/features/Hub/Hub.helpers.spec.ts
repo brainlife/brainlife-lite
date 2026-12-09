@@ -388,7 +388,6 @@ describe('project scope helpers', () => {
                 resources: [{ resource_id: 'public', name: 'Public', total_walltime: 1, count: 3 }],
             },
         } as IProject;
-        // the all-users job counts would put 'enabled' first: they are not used for a project
         const resources = [
             { _id: 'enabled', name: 'Enabled', gids: [42], stats: { total: { finished: 99 } } },
             { _id: 'public', name: 'Public', gids: [], stats: { total: { finished: 1 } } },
@@ -406,8 +405,8 @@ describe('appRunsByMonth', () => {
             { status: 'failed', service: 'org/a', fail_date: '2026-10-02T00:00:00Z' },
             { status: 'finished', service: 'org/b', finish_date: '2026-11-03T00:00:00Z' },
             { status: 'finished', service: 'org/b', finish_date: '2026-11-04T00:00:00Z' },
-            { status: 'finished', service: 'org/b', finish_date: '2025-11-30T00:00:00Z' }, // before the 12 months
-            { status: 'running', service: 'org/c' }, // not ended
+            { status: 'finished', service: 'org/b', finish_date: '2025-11-30T00:00:00Z' },
+            { status: 'running', service: 'org/c' },
         ] as TaskHistoryItem[];
         const apps = appRunsByMonth(tasks, now);
         expect(
@@ -428,7 +427,7 @@ describe('runsByResource', () => {
         const tasks = [
             { status: 'finished', resource_id: 'r1', finish_date: '2026-11-29T00:00:00Z' },
             { status: 'failed', resource_id: 'r1', fail_date: '2026-10-06T12:00:00Z' },
-            { status: 'finished', resource_id: 'r1', finish_date: '2026-09-01T00:00:00Z' }, // before the 8 weeks
+            { status: 'finished', resource_id: 'r1', finish_date: '2026-09-01T00:00:00Z' },
             { status: 'running', resource_id: 'r1' },
             { status: 'requested', resource_id: 'r2' },
         ] as TaskHistoryItem[];
