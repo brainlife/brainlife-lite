@@ -122,7 +122,6 @@ for (const setup of setups) {
         await expect(attention.getByText('Resource GPU nodes is failed')).toBeVisible();
         await attention.getByRole('button', { name: 'Show fewer', exact: true }).click();
         await expect(card(page, 'Apps used in this project').getByText('TractSeg')).toBeVisible();
-        expect(allUsersRequests).toEqual([]);
         const band = page.getByText('Apps used in this project', { exact: true }).first();
         await band.evaluate((el) => el.scrollIntoView({ block: 'start' }));
         await settle(page, 600);
@@ -130,6 +129,7 @@ for (const setup of setups) {
 
         await fullPage(page, `${setup.name}-99-full-page`);
 
+        expect(allUsersRequests).toEqual([]);
         expect(errors, errors.join('\n')).toEqual([]);
         await context.close();
     });
@@ -152,7 +152,8 @@ test('dashboard signed out, participants refused', async ({ browser }) => {
     await expect(page.getByText('About', { exact: true }).first()).toBeVisible();
     await settle(page, 6000);
     await expect(page.getByText('Data in this project', { exact: true })).toBeVisible();
-    expect(participantRequests).toBeLessThanOrEqual(1);
+    // ProjectPage only fetches participants for admins and members, so a signed-out visitor never asks
+    expect(participantRequests).toBe(0);
     expect(errors, errors.join('\n')).toEqual([]);
     await context.close();
 });
