@@ -1,10 +1,3 @@
-/* eslint-env node */
-// Walks the project Overview dashboard against fixtures made by make-fixtures.mjs (part A's real merge).
-// Rerun:  node e2e/dashboard/make-fixtures.mjs <warehouse-next-dashboard checkout>   (only to regenerate fixtures)
-//         npm run e2e-dashboard   (set PW_BROWSER_PATH when Playwright has no browser at its default path)
-// Every screenshot lands in test-results/dashboard-screenshots/ (git-ignored). With UPDATE_DOC_SHOTS=1 the
-// representative ones in DOC_SHOTS are also copied to docs/screenshots/dashboard/. No network: every API call
-// is mocked here.
 import { test, expect } from '@playwright/test';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { PROJECT, FAKE_JWT, mockApi } from './mock-api.mjs';
@@ -26,7 +19,6 @@ const DOC_SHOTS = new Set([
     'desktop-light-51-reports-drawer',
 ]);
 
-/** Screenshot file for `name`; call keepDocShot(name) after writing it. */
 const shotFile = (name) => {
     mkdirSync(SHOTS, { recursive: true });
     return path.join(SHOTS, `${name}.png`);
@@ -54,7 +46,6 @@ async function pick(page, scope, label, option) {
     await settle(page, 400);
 }
 
-// clicks point `index` of trace `trace` of a plotly plot (category y axis); returns that point's y value
 async function clickPoint(page, plot, trace, index) {
     await plot.scrollIntoViewIfNeeded();
     const point = await plot.evaluate(
@@ -85,11 +76,9 @@ const setups = [
     { name: 'desktop-light', viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
     { name: 'desktop-dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
     { name: 'phone-light', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
-    // full-page layout only, at a large desktop size
     { name: 'wide-light', viewport: { width: 1920, height: 1080 }, colorScheme: 'light', fullPageOnly: true },
 ];
 
-// the rest of the landing page stays below the full-width dashboard
 async function expectLandingSections(page) {
     for (const name of ['About', 'Citations', 'Related Articles (0)', 'Resources', 'Data Agreements']) {
         const heading = page.getByText(name, { exact: true }).first();
@@ -103,7 +92,6 @@ async function expectLandingSections(page) {
 }
 
 async function fullPage(page, name) {
-    // pass over the page once more so every plot has drawn at its final size, then shoot from the top
     for (let y = 0; y < 12000; y += 600) {
         await page.evaluate((top) => window.scrollTo(0, top), y);
         await page.waitForTimeout(100);
@@ -120,7 +108,6 @@ for (const setup of setups) {
         await context.addInitScript((jwt) => {
             try {
                 localStorage.setItem('jwt', jwt);
-                // the app shell is not phone-ready: a phone user collapses the side navigation
                 if (window.innerWidth < 600) localStorage.setItem('sidenav-expanded-state', 'false');
             } catch {
                 // sandboxed report iframe has no storage
@@ -130,7 +117,6 @@ for (const setup of setups) {
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
-        // the project band shows this project's runs only: an app's all-users usage is never asked for
         const allUsersRequests = [];
         page.on('request', (r) => r.url().includes('/service/usage') && allUsersRequests.push(r.url()));
         const shot = async (name, locator) => {
@@ -143,10 +129,8 @@ for (const setup of setups) {
         page.on('requestfailed', (r) => process.env.DBG && console.log('failed', r.url()));
         page.on('response', (r) => process.env.DBG && r.status() >= 400 && console.log(r.status(), r.url()));
         await page.goto(`/projects/${PROJECT}`);
-        // the project band comes first; the cards below it mount as they scroll into view
         await expect(page.getByText('Data in this project', { exact: true })).toBeVisible({ timeout: 30000 });
         await expect(page.getByLabel('Split by', { exact: true })).toBeVisible({ timeout: 30000 });
-        // scroll through so every lazy card mounts (cards below the viewport mount on approach)
         for (let y = 0; y < 12000; y += 400) {
             await page.evaluate((top) => window.scrollTo(0, top), y);
             await page.waitForTimeout(100);
@@ -173,7 +157,6 @@ for (const setup of setups) {
         }
         await page.evaluate(() => window.scrollTo(0, 0));
         await shot('00-overview-top', page);
-        // the project-scoped Hub band above the control bar
         for (const name of [
             'Data in this project',
             'Runs, last 30 days',
@@ -189,15 +172,12 @@ for (const setup of setups) {
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
         await expect(page.getByText('Data agreement not accepted')).toBeVisible();
-        // whole rows only: the first four, then "Show all (n)" for the rest (here the resource that is down)
         const attention = card(page, 'Needs attention');
         await attention.getByRole('button', { name: /^Show all \(\d+\)$/ }).click();
         await expect(attention.getByText('GPU nodes is down')).toBeVisible();
         await attention.getByRole('button', { name: 'Show fewer', exact: true }).click();
-        // apps used: from the project's runs, linked by name, with no all-users statistics loaded
         await expect(card(page, 'Apps used in this project').getByText('TractSeg')).toBeVisible();
         expect(allUsersRequests).toEqual([]);
-        // the lower half of the band: put its last row at the top of the viewport
         const band = page.getByText('Apps used in this project', { exact: true }).first();
         await band.evaluate((el) => el.scrollIntoView({ block: 'start' }));
         await settle(page, 600);
@@ -215,16 +195,13 @@ for (const setup of setups) {
             }
             await tract.getByRole('button', { name: 'Profile', exact: true }).click();
 
-            // ROI statistics: ranked, distribution and group-effect panels; a click on a ranked ROI selects it
             const roi = card(page, 'ROI statistics');
             await shot(`20-roi${suffix}`, roi);
             const picked = await clickPoint(page, roi.locator('.js-plotly-plot').first(), 2, 3);
             await expect(roi.getByText(new RegExp(`^${picked} (by|across)`))).toBeVisible();
             await shot(`21-roi-selected${suffix}`, roi);
 
-            // connectivity: the matrix beside the selected edge and node strength; a cell click picks the edge
             const conn = card(page, 'Connectivity');
-            // the strongest edge until a cell is clicked (the picked cell is kept across split changes)
             if (!suffix) await expect(conn.getByText(/across subjects \(strongest\)$/)).toBeVisible();
             await shot(`30-connectivity${suffix}`, conn);
             const plot = conn.locator('.js-plotly-plot').first();
@@ -252,7 +229,6 @@ for (const setup of setups) {
 
         await run('');
 
-        // reports drawer, once per setup
         const reports = card(page, 'Reports');
         await reports.getByLabel('Find subject').fill('05');
         await page.getByRole('option', { name: '05', exact: true }).click();
@@ -266,7 +242,6 @@ for (const setup of setups) {
         await run('-split-group');
         await fullPage(page, `${setup.name}-99-full-page`);
 
-        // numeric split
         await split(page, 'age');
         const tract = card(page, 'Tract profiles');
         await tract.getByRole('button', { name: 'Profile', exact: true }).click();
@@ -281,8 +256,6 @@ for (const setup of setups) {
     });
 }
 
-// A signed-out visitor of a public project whose participants are not published: the page must settle
-// (no reload loop between the page skeleton and the dashboard) and ask for participants at most once.
 test('dashboard signed out, participants refused', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await mockApi(context);

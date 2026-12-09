@@ -1,5 +1,3 @@
-// Builds realistic dashboard fixtures by running part A's real mergeShards on synthetic shards.
-// Usage: node e2e/dashboard/make-fixtures.mjs /path/to/warehouse-next-dashboard
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -62,11 +60,11 @@ const C = {
 };
 
 const subjects = Array.from({ length: 80 }, (_, i) => String(i + 1).padStart(2, '0'));
-const multi = new Set(subjects.slice(0, 20)); // two sessions each
+const multi = new Set(subjects.slice(0, 20));
 const patient = (s) => Number(s) % 2 === 1;
 const age = {};
 subjects.forEach((s, i) => (age[s] = [7, 31, 58].includes(i) ? 'n/a' : Math.round(20 + rand() * 60)));
-const units = []; // {subject, session}
+const units = [];
 for (const s of subjects) {
     if (multi.has(s)) units.push({ subject: s, session: '1' }, { subject: s, session: '2' });
     else units.push({ subject: s, session: null });
@@ -88,7 +86,6 @@ const shard = (datatype_id, card, c, u, payload, extra = {}) =>
         ...extra,
     });
 
-// tract profiles: smooth bumps, patients have a lower FA mid-tract
 const MEASURES = ['ad', 'fa', 'md', 'rd'];
 for (const u of units) {
     const off = gauss() * 0.02;
@@ -108,8 +105,6 @@ for (const u of units) {
         }
     });
     shard(DT.tract, 'tractmeasures', C.tract, u, { measures: MEASURES, rows }, { user_tags: ['final'] });
-    // an earlier run of the same App for the first 12 subjects, told apart only by its user tag; it is older, so
-    // the unfiltered view keeps the "final" run (no rand(): the other cards' data stay as they were)
     if (Number(u.subject) <= 12) {
         const earlier = rows.map((row) => ({
             ...row,
@@ -129,7 +124,6 @@ for (const u of units) {
     }
 }
 
-// parc-stats
 for (const u of units) {
     const vol = 1 + gauss() * 0.05 - (typeof age[u.subject] === 'number' ? (age[u.subject] - 50) / 600 : 0);
     const th = (i) => 2.5 + 0.3 * Math.sin(i) + gauss() * 0.08 - (patient(u.subject) ? 0.06 : 0);
@@ -147,7 +141,6 @@ for (const u of units) {
     });
 }
 
-// conmat: 30-node stack for everyone, a second 12-node label set for 5 subjects
 const labelsBig = Array.from({ length: 30 }, (_, i) => `${i < 15 ? 'L' : 'R'}_Region${(i % 15) + 1}`);
 const labelsSmall = Array.from({ length: 12 }, (_, i) => `Net${i + 1}`);
 const hash = (l) => createHash('sha1').update(JSON.stringify(l)).digest('hex');
@@ -182,13 +175,11 @@ units
         })
     );
 
-// reports: 70 of 80 subjects
 const missingReport = new Set(subjects.filter((_, i) => i >= 70));
 for (const s of subjects.filter((x) => !missingReport.has(x))) {
     shard(DT.report, 'reports', C.report, { subject: s, session: null }, { index: 'index.html' });
 }
 
-// coverage
 const datatypes = [
     { _id: DT.tract, name: 'neuro/tractmeasures' },
     { _id: DT.parc, name: 'neuro/parc-stats' },
@@ -233,7 +224,6 @@ put('participants.json', {
     })),
 });
 
-// report files: ids of the report datasets, an html page and a tiny png
 put(
     'report/index.html',
     `<!doctype html><html><head><meta charset="utf-8"><title>QC</title>

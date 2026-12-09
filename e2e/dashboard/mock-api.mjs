@@ -1,5 +1,3 @@
-/* eslint-env node */
-// Mocked API for the dashboard browser check and the live preview (no backend, no network).
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
@@ -14,7 +12,6 @@ const CSP =
     "sandbox allow-scripts; default-src 'self' 'unsafe-inline' data: blob:; connect-src 'none'; form-action 'none'";
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-// unsigned token with a far-future expiry: the app only decodes it
 export const FAKE_JWT = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
     exp: 4102444800,
     sub: 1,
@@ -93,7 +90,6 @@ const RESOURCES = [
     },
 ];
 
-// deterministic runs of the project's group over the last 12 months, busier lately, a few failures
 function makeTasks() {
     let seed = 7;
     const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -129,7 +125,6 @@ function makeTasks() {
 }
 const TASKS = makeTasks();
 
-// a phenotype table (BDI) for the 80 subjects: a total score, a severity level and a few-integer visit count
 function phenotypeRows() {
     let seed = 11;
     const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -171,7 +166,6 @@ const projectRecord = {
     access: 'public',
     group_id: GROUP_ID,
     user_id: '2',
-    // DASHBOARD_ADMIN=1 (live preview): the signed-in user is a project admin, e.g. to save the default tags
     admins: process.env.DASHBOARD_ADMIN ? ['1'] : [],
     members: ['1'],
     agreements: [{ _id: 'agreement-1', agreement: 'Do not try to identify participants.' }],
@@ -201,7 +195,6 @@ const projectRecord = {
     group_analysis: false,
 };
 
-// the project's saved tag selection (GET/PUT /dashboard/:p/settings), per browser context
 let settings = { tags: { require: [], exclude: [] } };
 
 export async function mockApi(context) {
@@ -319,7 +312,6 @@ export async function mockApi(context) {
         const url = new URL(route.request().url());
         const p = url.pathname.replace(/^.*\/api\/amaretti\//, '');
         if (p === 'resource') return json(route, { count: RESOURCES.length, resources: RESOURCES });
-        // all-users runs per app: the Hub's "Apps you maintain" only; the project band uses the project's runs
         if (p === 'service/usage') {
             const now = new Date();
             return json(
@@ -330,7 +322,6 @@ export async function mockApi(context) {
                 })
             );
         }
-        // no weekly counts: the chart falls back to 12 months of runs
         if (p === 'task/monthly') return json(route, {}, 404);
         if (p === 'task') {
             const find = JSON.parse(url.searchParams.get('find') ?? '{}');
@@ -346,7 +337,6 @@ export async function mockApi(context) {
         return json(route, {}, 404);
     });
     await context.route(/\/api\/auth\/refresh/, (route) => json(route, { jwt: FAKE_JWT }));
-    // anything else the app asks of other services (auth, amaretti, events) is not part of this check
     await context.route(/\/api\/(?!warehouse\/|amaretti\/|auth\/refresh|auth\/profile\/list)/, (route) =>
         json(route, {}, 404)
     );
