@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test';
-import { PROJECT, FAKE_JWT, mockApi } from './mock-api.mjs';
+import { PROJECT, FAKE_JWT, mockApi } from './mock-api.ts';
 
 const browser = await chromium.launch({ headless: false, channel: process.env.PW_CHANNEL ?? 'chrome' });
 const context = await browser.newContext({ viewport: null });

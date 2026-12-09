@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { copyFileSync, mkdirSync } from 'node:fs';
-import { PROJECT, FAKE_JWT, mockApi } from './mock-api.mjs';
+import { PROJECT, FAKE_JWT, mockApi } from './mock-api.ts';
 import path from 'node:path';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
@@ -14,35 +14,49 @@ const DOC_SHOTS = new Set([
     'desktop-light-00-overview-top',
 ]);
 
-const shotFile = (name) => {
+const shotFile = (name: string) => {
     mkdirSync(SHOTS, { recursive: true });
     return path.join(SHOTS, `${name}.png`);
 };
 
-function keepDocShot(name) {
+function keepDocShot(name: string) {
     if (process.env.UPDATE_DOC_SHOTS !== '1' || !DOC_SHOTS.has(name)) return;
     mkdirSync(DOC_SHOTS_DIR, { recursive: true });
     copyFileSync(shotFile(name), path.join(DOC_SHOTS_DIR, `${name}.png`));
 }
 
-const card = (page, title) =>
-    page
-        .locator('.MuiPaper-root')
-        .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
-        .first();
+// Every API call is answered by the mock, so "no call in flight" means the page has all its data.
+function trackApiCalls(page: Page) {
+    let pending = 0;
+    const isApi = (url: string) => new URL(url).pathname.includes('/api/');
+    page.on('request', (r) => isApi(r.url()) && pending++);
+    page.on('requestfinished', (r) => isApi(r.url()) && pending--);
+    page.on('requestfailed', (r) => isApi(r.url()) && pending--);
+    return () => pending;
+}
 
-async function settle(page, ms = 700) {
-    await page.waitForTimeout(ms);
+const nextFrames = (page: Page) =>
+    page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))))
+    );
+
+// Loaded: no API call in flight, checked twice around a render so a call started by that render counts (a card shows
+// its skeleton only while its call is out), then two frames for the plots to draw.
+async function settled(page: Page, pendingApiCalls: () => number) {
+    await expect.poll(pendingApiCalls).toBe(0);
+    await nextFrames(page);
+    await expect.poll(pendingApiCalls).toBe(0);
+    await nextFrames(page);
 }
 
 const setups = [
-    { name: 'desktop-light', viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
-    { name: 'desktop-dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
-    { name: 'phone-light', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
-    { name: 'wide-light', viewport: { width: 1920, height: 1080 }, colorScheme: 'light', fullPageOnly: true },
+    { name: 'desktop-light', viewport: { width: 1440, height: 900 }, colorScheme: 'light' as const },
+    { name: 'desktop-dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' as const },
+    { name: 'phone-light', viewport: { width: 390, height: 844 }, colorScheme: 'light' as const },
+    { name: 'wide-light', viewport: { width: 1920, height: 1080 }, colorScheme: 'light' as const, fullPageOnly: true },
 ];
 
-async function expectLandingSections(page) {
+async function expectLandingSections(page: Page) {
     for (const name of ['About', 'Citations', 'Resources', 'Data Agreements']) {
         const heading = page.getByText(name, { exact: true }).first();
         await heading.scrollIntoViewIfNeeded();
@@ -52,17 +66,6 @@ async function expectLandingSections(page) {
     for (const name of ['Admins', 'Members', 'Guests'])
         await expect(page.getByText(name, { exact: true })).toBeVisible();
     await expect(page.getByText('Multi-site DWI study').first()).toBeVisible();
-}
-
-async function fullPage(page, name) {
-    for (let y = 0; y < 12000; y += 600) {
-        await page.evaluate((top) => window.scrollTo(0, top), y);
-        await page.waitForTimeout(100);
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await settle(page, 1500);
-    await page.screenshot({ path: shotFile(name), fullPage: true });
-    keepDocShot(name);
 }
 
 for (const setup of setups) {
@@ -78,16 +81,22 @@ for (const setup of setups) {
         }, FAKE_JWT);
         await mockApi(context);
         const page = await context.newPage();
-        const errors = [];
+        const pendingApiCalls = trackApiCalls(page);
+        const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
-        const allUsersRequests = [];
+        const allUsersRequests: string[] = [];
         page.on('request', (r) => r.url().includes('/service/usage') && allUsersRequests.push(r.url()));
-        const shot = async (name, locator) => {
-            await settle(page, 500);
-            await (locator ?? page).screenshot({ path: shotFile(`${setup.name}-${name}`) });
+
+        const shot = async (name: string, locator?: Locator) => {
+            await settled(page, pendingApiCalls);
+            await (locator ?? page).screenshot({ path: shotFile(`${setup.name}-${name}`), animations: 'disabled' });
             keepDocShot(`${setup.name}-${name}`);
         };
-
+        const fullPage = async (name: string) => {
+            await settled(page, pendingApiCalls);
+            await page.screenshot({ path: shotFile(name), fullPage: true, animations: 'disabled' });
+            keepDocShot(name);
+        };
         page.on('console', (m) => process.env.DBG && console.log('console', m.type(), m.text().slice(0, 200)));
         page.on('requestfailed', (r) => process.env.DBG && console.log('failed', r.url()));
         page.on('response', (r) => process.env.DBG && r.status() >= 400 && console.log(r.status(), r.url()));
@@ -95,13 +104,13 @@ for (const setup of setups) {
         await expect(page.getByText('Data in this project', { exact: true })).toBeVisible({ timeout: 30000 });
         await expectLandingSections(page);
         if (setup.fullPageOnly) {
-            await fullPage(page, `${setup.name}-99-full-page`);
+            await fullPage(`${setup.name}-99-full-page`);
             expect(errors, errors.join('\n')).toEqual([]);
             await context.close();
             return;
         }
         await page.evaluate(() => window.scrollTo(0, 0));
-        await shot('00-overview-top', page);
+        await shot('00-overview-top');
         for (const name of [
             'Data in this project',
             'Runs, last 30 days',
@@ -112,14 +121,13 @@ for (const setup of setups) {
             'Compute by resource',
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
-        const processing = card(page, 'Processing');
         for (const label of ['Running', 'Failed', 'Needs action'])
-            await expect(processing.getByText(label, { exact: true })).toBeVisible();
+            await expect(page.getByRole('link', { name: new RegExp(`^\\d+\\s*${label}$`) })).toBeVisible();
         for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Related Articles (0)'])
             await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
         expect(allUsersRequests).toEqual([]);
 
-        await fullPage(page, `${setup.name}-99-full-page`);
+        await fullPage(`${setup.name}-99-full-page`);
 
         expect(errors, errors.join('\n')).toEqual([]);
         await context.close();
@@ -136,14 +144,15 @@ test('dashboard signed out, participants refused', async ({ browser }) => {
         return route.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"unauthorized"}' });
     });
     const page = await context.newPage();
-    const errors = [];
+    const pendingApiCalls = trackApiCalls(page);
+    const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`/projects/${PROJECT}`);
     await expect(page.getByText('Data in this project', { exact: true })).toBeVisible({ timeout: 30000 });
     await expect(page.getByText('About', { exact: true }).first()).toBeVisible();
-    await settle(page, 6000);
-    await expect(page.getByText('Data in this project', { exact: true })).toBeVisible();
-    expect(participantRequests).toBeLessThanOrEqual(1);
+    // every request the page makes has returned: a participants request would be in
+    await settled(page, pendingApiCalls);
+    expect(participantRequests).toBe(0);
     expect(errors, errors.join('\n')).toEqual([]);
     await context.close();
 });

@@ -1,5 +1,5 @@
 import { Box, Divider, Icon, Paper, Typography } from '@mui/material';
-import React, { PropsWithChildren } from 'react';
+import React, { PropsWithChildren, useId } from 'react';
 
 function DashboardCard({
     children,
@@ -9,8 +9,11 @@ function DashboardCard({
     title: string;
     titleIcon: React.ReactNode;
 }) {
+    const titleId = useId();
     return (
         <Paper
+            component="section"
+            aria-labelledby={titleId}
             sx={{
                 padding: '1rem',
                 boxSizing: 'border-box',
@@ -35,7 +38,9 @@ function DashboardCard({
                 >
                     {titleIcon}
                 </Icon>
-                <Typography variant="h6">{title}</Typography>
+                <Typography variant="h6" id={titleId}>
+                    {title}
+                </Typography>
             </Box>
             <Divider />
             {children}

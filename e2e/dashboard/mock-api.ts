@@ -1,14 +1,15 @@
+import type { BrowserContext, Route } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const PROJECT = '5f1e0a1b2c3d4e5f60718293';
 const FIX = path.join(import.meta.dirname, 'fixtures', PROJECT);
 
-const json = (route, body, status = 200) =>
+const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-const read = (rel) => readFileSync(path.join(FIX, rel));
+const read = (rel: string) => readFileSync(path.join(FIX, rel));
 
-const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
 export const FAKE_JWT = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
     exp: 4102444800,
     sub: 1,
@@ -18,19 +19,21 @@ export const FAKE_JWT = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
 })}.sig`;
 
 const GROUP_ID = 4242;
-const DATATYPES = [
+const DATATYPES: [string, string, number, number][] = [
     ['599f305ad1f46fec1759f363', 'neuro/tractmeasures', 2e8, 80],
     ['5edd3b77c5972b8c47b3a2c3', 'neuro/parc-stats', 9e7, 80],
     ['5d34d9f744947d8aea0e0d2f', 'neuro/conmat', 3e8, 80],
     ['5e56dc330f7fa604cc3cc291', 'report/html', 5e7, 70],
     ['5c4f6a8ee470ad0045d1e4d8', 'neuro/dwi', 4.2e10, 60],
 ];
-const APPS = [
-    ['app-tractseg', 'TractSeg', 'brainlife/app-tractseg', 240],
-    ['app-parcstats', 'Parcellation stats', 'brainlife/app-parc-stats', 160],
-    ['app-conmat', 'Connectivity matrix (MRtrix3)', 'brainlife/app-networkneuro', 160],
-    ['app-report', 'QC report', 'brainlife/app-report', 70],
-].map(([_id, name, github, count]) => ({
+const APPS = (
+    [
+        ['app-tractseg', 'TractSeg', 'brainlife/app-tractseg', 240],
+        ['app-parcstats', 'Parcellation stats', 'brainlife/app-parc-stats', 160],
+        ['app-conmat', 'Connectivity matrix (MRtrix3)', 'brainlife/app-networkneuro', 160],
+        ['app-report', 'QC report', 'brainlife/app-report', 70],
+    ] as [string, string, string, number][]
+).map(([_id, name, github, count]) => ({
     count,
     app: { _id, name, github, stats: { users: 12, success_rate: 91 } },
 }));
@@ -87,11 +90,22 @@ const RESOURCES = [
     },
 ];
 
+interface MockTask {
+    _id: string;
+    status: string;
+    service: string;
+    resource_id: string;
+    _group_id: number;
+    start_date: string;
+    finish_date?: string;
+    fail_date?: string;
+}
+
 function makeTasks() {
     let seed = 7;
     const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     const now = Date.now();
-    const tasks = [];
+    const tasks: MockTask[] = [];
     for (let day = 360; day >= 0; day--) {
         const runs = Math.floor(random() * (day < 60 ? 6 : 3));
         for (let k = 0; k < runs; k++) {
@@ -159,7 +173,7 @@ const projectRecord = {
     group_analysis: false,
 };
 
-export async function mockApi(context) {
+export async function mockApi(context: BrowserContext) {
     await context.route(/\/api\/warehouse\//, async (route) => {
         const url = new URL(route.request().url());
         const p = url.pathname.replace(/^.*\/api\/warehouse\//, '');
@@ -212,7 +226,8 @@ export async function mockApi(context) {
             const groups = typeof find._group_id === 'number' ? [find._group_id] : find._group_id.$in ?? [];
             const tasks = TASKS.filter(
                 (t) =>
-                    groups.includes(t._group_id) && (t.status === 'running' || (t.finish_date ?? t.fail_date) >= since)
+                    groups.includes(t._group_id) &&
+                    (t.status === 'running' || (t.finish_date ?? t.fail_date ?? '') >= since)
             );
             return json(route, { tasks });
         }
