@@ -19,7 +19,6 @@ export function flattenUserProjects(buckets: UserProjectBuckets | undefined): IP
     return [...byId.values()].sort((a, b) => updated(b) - updated(a));
 }
 
-/** The projects where the user is a member or guest but not the owner or an admin. */
 export function memberOrGuestProjects(projects: IProject[], userId: string | undefined): IProject[] {
     if (!userId) return [];
     return projects.filter(
@@ -332,10 +331,6 @@ export function ownedResources(resources: IResource[], userId: string | undefine
         .sort((a, b) => jobs(b) - jobs(a));
 }
 
-/**
- * Resources a project can use: those enabled for its group, plus any it has run on (public ones included),
- * the most runs by this project (all time) first, then by name.
- */
 export function projectResources(resources: IResource[], project: IProject): IResource[] {
     const runsById = new Map(summarizeComputeByResource([project]).map((total) => [total.resourceId, total.runs]));
     const runs = (resource: IResource) => (resource._id ? runsById.get(resource._id) ?? 0 : 0);
@@ -348,14 +343,13 @@ export function projectResources(resources: IResource[], project: IProject): IRe
 }
 
 export interface AppRuns {
-    service: string; // the App's repository: how amaretti records the App on a run
-    months: number[]; // runs ended per calendar month (UTC), oldest first
+    service: string;
+    months: number[];
     finished: number;
     failed: number;
-    successRate: number | null; // percent, null without ended runs
+    successRate: number | null;
 }
 
-/** Runs per App that ended in the last `months` calendar months (UTC), the most runs first. */
 export function appRunsByMonth(tasks: TaskHistoryItem[], now: Date, months = 12): AppRuns[] {
     const keys = Array.from({ length: months }, (_, index) =>
         monthKey(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (months - 1 - index), 1)))
@@ -385,11 +379,10 @@ export function appRunsByMonth(tasks: TaskHistoryItem[], now: Date, months = 12)
 
 export interface ResourceRuns {
     resourceId: string;
-    weekly: number[]; // runs ended per week, oldest first
-    running: number; // requested or running now
+    weekly: number[];
+    running: number;
 }
 
-/** Runs per resource: those that ended in each of the last `weeks` weeks, and those requested or running now. */
 export function runsByResource(tasks: TaskHistoryItem[], now: Date, weeks = 8): ResourceRuns[] {
     const start = now.valueOf() - weeks * 7 * MS_PER_DAY;
     const byResource = new Map<string, ResourceRuns>();
@@ -430,7 +423,6 @@ export function attentionItems({
     userAgreements: Record<string, boolean | undefined>;
     resources: { _id?: string; name?: string; status?: string; active?: boolean; lastok_date?: string }[];
     now: Date;
-    /** one project's dashboard: its name is already on the page, so the rows leave it out */
     projectScoped?: boolean;
 }): AttentionItem[] {
     const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));

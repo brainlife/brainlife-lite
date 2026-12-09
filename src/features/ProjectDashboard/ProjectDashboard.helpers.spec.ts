@@ -244,7 +244,6 @@ describe('sortCoverage', () => {
 
 describe('cohensD', () => {
     it('is the mean difference over the pooled SD, with a normal-approximation 95% CI', () => {
-        // means 3 and 5, both variances 2.5: d = 2 / √2.5; SE = √(10/25 + d²/20)
         const effect = cohensD([1, 2, 3, 4, 5], [3, 4, 5, 6, 7])!;
         expect(effect.value).toBeCloseTo(1.2649, 4);
         expect(effect.lo).toBeCloseTo(-0.093, 3);
@@ -263,7 +262,6 @@ describe('spearman', () => {
     it('is 1 / -1 for monotone data and averages tied ranks', () => {
         expect(spearman([1, 2, 3, 4], [10, 20, 30, 1000])).toBeCloseTo(1, 10);
         expect(spearman([1, 2, 3, 4], [4, 3, 2, 1])).toBeCloseTo(-1, 10);
-        // y ranks [1, 2, 3.5, 5, 3.5]: r = 8 / √95
         expect(spearman([1, 2, 3, 4, 5], [5, 6, 7, 8, 7])).toBeCloseTo(0.8208, 4);
     });
 
@@ -277,7 +275,6 @@ describe('spearman', () => {
 describe('outlierCounts', () => {
     it('counts values more than 3 SD from the mean, per column', () => {
         const flat = Array.from({ length: 19 }, () => 0);
-        // 19 zeros and a 10: mean 0.5, SD √5, z(10) = 4.25
         expect(
             outlierCounts([
                 [...flat, 10],
