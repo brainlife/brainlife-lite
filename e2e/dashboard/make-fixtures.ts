@@ -7,7 +7,7 @@ import zlib from 'node:zlib';
 
 const warehouse = process.argv[2];
 if (!warehouse) {
-    console.error('usage: node e2e/dashboard/make-fixtures.mjs <path to warehouse-next-dashboard>');
+    console.error('usage: node e2e/dashboard/make-fixtures.ts <path to warehouse-next-dashboard>');
     process.exit(1);
 }
 const require = createRequire(import.meta.url);
@@ -23,7 +23,7 @@ const rand = () => {
     return seed / 2 ** 32;
 };
 const gauss = () => Math.sqrt(-2 * Math.log(rand() || 1e-9)) * Math.cos(2 * Math.PI * rand());
-const r = (v, d) => Number(v.toFixed(d));
+const r = (v: number, d: number) => Number(v.toFixed(d));
 
 const DT = {
     tract: '599f305ad1f46fec1759f363',
@@ -51,7 +51,23 @@ const CORTEX = Array.from(
 );
 const SUBCORT = ['Thalamus', 'Caudate', 'Putamen', 'Pallidum', 'Hippocampus', 'Amygdala', 'Accumbens', 'VentralDC'];
 
-const combo = (app_id, app_name, tags) => ({ key: comboKey({ app_id, tags }), app_id, app_name, tags });
+interface Combo {
+    key: string;
+    app_id: string;
+    app_name: string;
+    tags: string[];
+}
+interface Unit {
+    subject: string;
+    session: string | null;
+}
+
+const combo = (app_id: string, app_name: string, tags: string[]): Combo => ({
+    key: comboKey({ app_id, tags }),
+    app_id,
+    app_name,
+    tags,
+});
 const C = {
     tract: combo('app-tractmeasures', 'Tract Profiles', ['wmc']),
     parc: combo('app-parcstats', 'Parcellation Stats', ['freesurfer']),
@@ -61,18 +77,18 @@ const C = {
 
 const subjects = Array.from({ length: 80 }, (_, i) => String(i + 1).padStart(2, '0'));
 const multi = new Set(subjects.slice(0, 20));
-const patient = (s) => Number(s) % 2 === 1;
-const age = {};
+const patient = (s: string) => Number(s) % 2 === 1;
+const age: Record<string, number | 'n/a'> = {};
 subjects.forEach((s, i) => (age[s] = [7, 31, 58].includes(i) ? 'n/a' : Math.round(20 + rand() * 60)));
-const units = [];
+const units: Unit[] = [];
 for (const s of subjects) {
     if (multi.has(s)) units.push({ subject: s, session: '1' }, { subject: s, session: '2' });
     else units.push({ subject: s, session: null });
 }
 
-const shards = [];
+const shards: object[] = [];
 let n = 0;
-const shard = (datatype_id, card, c, u, payload, extra = {}) =>
+const shard = (datatype_id: string, card: string, c: Combo, u: Unit, payload: object, extra: object = {}) =>
     shards.push({
         version: 1,
         dataset_id: `ds${String(++n).padStart(5, '0')}`,
@@ -89,8 +105,9 @@ const shard = (datatype_id, card, c, u, payload, extra = {}) =>
 const MEASURES = ['ad', 'fa', 'md', 'rd'];
 for (const u of units) {
     const off = gauss() * 0.02;
-    const aging = typeof age[u.subject] === 'number' ? (age[u.subject] - 50) / 50 : 0;
-    const rows = [];
+    const subjectAge = age[u.subject];
+    const aging = typeof subjectAge === 'number' ? (subjectAge - 50) / 50 : 0;
+    const rows: { tract: string; node: number; values: number[] }[] = [];
     TRACTS.forEach((t, ti) => {
         const baseFa = 0.42 + (ti % 4) * 0.04;
         for (let k = 0; k < NODES; k++) {
@@ -125,8 +142,9 @@ for (const u of units) {
 }
 
 for (const u of units) {
-    const vol = 1 + gauss() * 0.05 - (typeof age[u.subject] === 'number' ? (age[u.subject] - 50) / 600 : 0);
-    const th = (i) => 2.5 + 0.3 * Math.sin(i) + gauss() * 0.08 - (patient(u.subject) ? 0.06 : 0);
+    const subjectAge = age[u.subject];
+    const vol = 1 + gauss() * 0.05 - (typeof subjectAge === 'number' ? (subjectAge - 50) / 600 : 0);
+    const th = (i: number) => 2.5 + 0.3 * Math.sin(i) + gauss() * 0.08 - (patient(u.subject) ? 0.06 : 0);
     shard(DT.parc, 'parcstats', C.parc, u, {
         tables: {
             cortex: {
@@ -143,10 +161,10 @@ for (const u of units) {
 
 const labelsBig = Array.from({ length: 30 }, (_, i) => `${i < 15 ? 'L' : 'R'}_Region${(i % 15) + 1}`);
 const labelsSmall = Array.from({ length: 12 }, (_, i) => `Net${i + 1}`);
-const hash = (l) => createHash('sha1').update(JSON.stringify(l)).digest('hex');
-function matrices(size, u) {
-    const count = [];
-    const dens = [];
+const hash = (l: string[]) => createHash('sha1').update(JSON.stringify(l)).digest('hex');
+function matrices(size: number, u: Unit) {
+    const count: number[] = [];
+    const dens: number[] = [];
     const p = patient(u.subject) ? 0.9 : 1;
     for (let i = 0; i < size; i++)
         for (let j = 0; j < size; j++) {
@@ -187,7 +205,7 @@ const datatypes = [
     { _id: DT.report, name: 'report/html' },
     { _id: DT.dwi, name: 'neuro/dwi' },
 ];
-const datasets = [];
+const datasets: { subject: string; datatype_id: string; hasSecondary: boolean }[] = [];
 for (const s of subjects) {
     datasets.push({ subject: s, datatype_id: DT.tract, hasSecondary: true });
     datasets.push({ subject: s, datatype_id: DT.parc, hasSecondary: true });
@@ -196,11 +214,11 @@ for (const s of subjects) {
     if (Number(s) <= 60) datasets.push({ subject: s, datatype_id: DT.dwi, hasSecondary: false });
 }
 
-const files = mergeShards(shards, { datasets, datatypes }, DATE);
+const files: Map<string, Buffer | string | object> = mergeShards(shards, { datasets, datatypes }, DATE);
 
 rmSync(out, { recursive: true, force: true });
 let total = 0;
-const put = (rel, data) => {
+const put = (rel: string, data: Buffer | string | object) => {
     const f = path.join(out, rel);
     mkdirSync(path.dirname(f), { recursive: true });
     const buf = Buffer.isBuffer(data) ? data : Buffer.from(typeof data === 'string' ? data : JSON.stringify(data));
@@ -231,7 +249,7 @@ put(
 <h1>Quality report for {{id}}</h1><p>Tract overlay and registration check.</p>
 <img src="fig.png" alt="figure" width="360"></body></html>`
 );
-function png(w, h) {
+function png(w: number, h: number) {
     const raw = Buffer.alloc((w * 3 + 1) * h);
     for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -245,12 +263,12 @@ function png(w, h) {
         for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
         return c >>> 0;
     });
-    const crc = (b) => {
+    const crc = (b: Buffer) => {
         let c = 0xffffffff;
         for (const byte of b) c = crcTable[(c ^ byte) & 255] ^ (c >>> 8);
         return (c ^ 0xffffffff) >>> 0;
     };
-    const chunk = (type, data) => {
+    const chunk = (type: string, data: Buffer) => {
         const len = Buffer.alloc(4);
         len.writeUInt32BE(data.length);
         const body = Buffer.concat([Buffer.from(type), data]);

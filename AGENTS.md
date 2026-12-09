@@ -147,6 +147,8 @@ Run a focused check with:
 npm run unit-test:ci -- src/features/Publications/hooks/useSearchPublications.spec.tsx
 ```
 
+Browser tests in `e2e/` are TypeScript (`.ts`), so `npm run verify` type-checks and lints them like `src`. They wait on conditions, never on time: a web-first `expect`, a role or label locator, or a helper that polls a condition (no request in flight). Do not use `page.waitForTimeout` or fixed sleeps, find elements by MUI classes such as `.MuiPaper-root`, or click through Plotly's private `_fullLayout`.
+
 ## Lint and format
 
 ESLint and Prettier are how files get cleaned up. Prettier is enforced as an ESLint error (`prettier/prettier` in `.eslintrc.cjs`). Config is `.prettierrc.json`: single quotes, semicolons, ES5 trailing commas, 4-space indent, print width 120.
