@@ -50,7 +50,7 @@ export function deriveReports(
             group: groupOf.get(subject) ?? 'all',
         };
     });
-    const groups = grouping.groups.map((g, i) => ({ group: g.label, color: groupColor(g.label, i) }));
+    const groups = grouping.groups.map((g, i) => ({ group: g.label, color: groupColor(g.kind, i) }));
     const shown = new Set(visible);
     const multipleRuns = countMany(
         [...byId.values()].filter((r) => shown.has(r.subject)),

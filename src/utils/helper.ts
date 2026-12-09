@@ -10,3 +10,8 @@ export function downloadFile(filename: string, content: BlobPart, type: string) 
     // some browsers start the download after click() returns
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export function retryUnlessRefused(count: number, error: unknown): boolean {
+    const status = (error as { response?: { status?: number } } | null)?.response?.status;
+    return status !== 401 && status !== 403 && count < 3;
+}

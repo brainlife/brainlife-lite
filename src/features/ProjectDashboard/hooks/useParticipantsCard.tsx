@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { MISSING_GROUP } from '../ProjectDashboard.consts';
 import { groupSubjects } from '../ProjectDashboard.helpers';
 import { groupColor } from './useTractProfiles';
 import type { DashboardControls } from './useDashboardControls';
@@ -42,19 +41,19 @@ function panelFor(
         return {
             kind: 'numeric',
             column,
-            color: groupColor('all', 0),
+            color: groupColor(undefined, 0),
             values,
             missing: subjects.length - values.length,
         };
     }
-    const valued = grouping.groups.filter((group) => group.label !== MISSING_GROUP);
+    const valued = grouping.groups.filter((group) => group.kind !== 'missing');
     return {
         kind: 'categorical',
         column,
         levels: valued.map((group, index) => ({
             label: group.label,
             count: group.subjects.length,
-            color: groupColor(group.label, index),
+            color: groupColor(group.kind, index),
         })),
         missing: subjects.length - valued.reduce((sum, group) => sum + group.subjects.length, 0),
     };

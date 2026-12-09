@@ -2,7 +2,6 @@ import type { IParticipantRow } from '@/hooks/useGetParticipantsByProjectId';
 import { type IProjectTable, type ITableRow, tableQueries } from '@/hooks/tableQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { MISSING_GROUP } from '../ProjectDashboard.consts';
 import { groupSubjects, pickSession, subjectKey } from '../ProjectDashboard.helpers';
 import { type DashboardControls, isFewIntegers } from './useDashboardControls';
 import useProjectTables from './useProjectTables';
@@ -64,7 +63,7 @@ export function derivePhenotypePanel(
     const grouping = groupSubjects(visible, bySubject, column, { categorical });
     const split = controls.groupsFor(visible).groups.map((group, index) => ({
         label: group.label,
-        color: groupColor(group.label, index),
+        color: groupColor(group.kind, index),
         subjects: group.subjects,
     }));
     if (grouping.kind === 'numeric') {
@@ -89,7 +88,7 @@ export function derivePhenotypePanel(
     const order = Object.keys(levelNames ?? {});
     const rank = (code: string) => (order.includes(code) ? order.indexOf(code) : order.length);
     const valued = grouping.groups
-        .filter((group) => group.label !== MISSING_GROUP)
+        .filter((group) => group.kind !== 'missing')
         .map((group, index) => ({ ...group, index }))
         .sort((a, b) => rank(a.label) - rank(b.label) || a.index - b.index);
     const codes = valued.map((group) => group.label);

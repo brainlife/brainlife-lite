@@ -7,7 +7,7 @@ const tiles = vi.hoisted(() => [] as { label: string; value: unknown; trend?: nu
 const authState = vi.hoisted(() => ({ value: { auth: { payload: {} as { sub?: number } } } }));
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState.value }));
-vi.mock('@/features/Hub/components/StatTile', () => ({
+vi.mock('@/components/StatTile', () => ({
     default: (props: { label: string; value: unknown; trend?: number[] }) => {
         tiles.push(props);
         return null;

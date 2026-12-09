@@ -40,8 +40,7 @@ function AddFilter({ columns, onAdd }: { columns: string[]; onAdd: (f: Participa
     const needsValue = op !== 'notMissing';
 
     const handleAdd = () => {
-        const numeric = value.trim() !== '' && Number.isFinite(Number(value));
-        onAdd({ column, op, ...(needsValue ? { value: numeric ? Number(value) : value } : {}) });
+        onAdd({ column, op, ...(needsValue ? { value } : {}) });
         setAnchor(null);
         setValue('');
     };
