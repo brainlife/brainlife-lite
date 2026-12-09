@@ -5,10 +5,12 @@ import { IDataset } from '@/models/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
+import DownloadDatasetsModal from '@/components/DatasetDownload/DownloadDatasetsModal';
+import useDownloadAccess from '@/hooks/useDownloadAccess';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Button, Menu, MenuItem, Tooltip } from '@mui/material';
-import { ChevronDown, Layers, Play, Trash, X } from 'lucide-react';
+import { ChevronDown, Download, Layers, Play, Trash, X } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -27,6 +29,8 @@ function DataTableHeaderActions({
     const { canEdit } = useProjectPrivileges(projectId);
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [addToProcessIsOpen, setAddToProcessIsOpen] = useState(false);
+    const [downloadIsOpen, setDownloadIsOpen] = useState(false);
+    const { canDownload, disabledReason } = useDownloadAccess(projectId);
 
     const { data: datatypeMap } = useQuery(datatypeQueries.datatypeMap());
     const [comboViewer, setComboViewer] = useState<ComboViewer>('mrview');
@@ -95,6 +99,12 @@ function DataTableHeaderActions({
             )}
             {hasSelectedItems && (
                 <>
+                    {downloadIsOpen && (
+                        <DownloadDatasetsModal
+                            datasetIds={selectedDatasetIds}
+                            onClose={() => setDownloadIsOpen(false)}
+                        />
+                    )}
                     {canEdit && (
                         <>
                             <ConfirmationDialog
@@ -127,18 +137,21 @@ function DataTableHeaderActions({
                             },
                         }}
                     >
-                        {/* <Tooltip title="Download selected datasets (not yet implemented)">
-                            <Button
-                                color="info"
-                                size="small"
-                                variant="contained"
-                                disableElevation
-                                disabled
-                                startIcon={<Download size={14} />}
-                            >
-                                Download ({selectedItems.length})
-                            </Button>
-                        </Tooltip> */}
+                        <Tooltip title={disabledReason ?? 'Download selected datasets'}>
+                            <span>
+                                <Button
+                                    color="info"
+                                    size="small"
+                                    variant="contained"
+                                    disableElevation
+                                    disabled={!canDownload}
+                                    onClick={() => setDownloadIsOpen(true)}
+                                    startIcon={<Download size={14} />}
+                                >
+                                    Download ({selectedItems.length})
+                                </Button>
+                            </span>
+                        </Tooltip>
                         {showComboButton && (
                             <Tooltip describeChild title="Choose a viewer for the selected datasets">
                                 <Button

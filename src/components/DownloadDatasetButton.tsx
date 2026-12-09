@@ -4,10 +4,12 @@
 // import { useQuery } from '@tanstack/react-query';
 // import { useSnackbar } from 'notistack';
 import { IDataset } from '@/models/Dataset.model';
-import { Button, ButtonOwnProps, Divider, ListSubheader, Menu, MenuItem } from '@mui/material';
+import useDownloadAccess from '@/hooks/useDownloadAccess';
+import { Button, ButtonOwnProps, Divider, ListSubheader, Menu, MenuItem, Tooltip } from '@mui/material';
 import { DownloadIcon } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { forwardRef, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 const DownloadDatasetButton = forwardRef(function DownloadOutputButton(
     {
@@ -16,16 +18,20 @@ const DownloadDatasetButton = forwardRef(function DownloadOutputButton(
         menuAnchorEl,
         onMenuClose,
         hideTrigger = false,
+        onDownloadDataset,
         ...buttonProps
     }: {
         dataset?: IDataset;
         menuAnchorEl?: HTMLElement | null;
         onMenuClose?: () => void;
+        onDownloadDataset?: () => void;
         hideTrigger?: boolean;
     } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const { projectId } = useParams<{ projectId: string | undefined }>();
+    const { canDownload, disabledReason } = useDownloadAccess(projectId);
 
     const datasetSize = useMemo(() => {
         if (!dataset?.size) return '';
@@ -50,10 +56,21 @@ const DownloadDatasetButton = forwardRef(function DownloadOutputButton(
                 transformOrigin={{ horizontal: 'right', vertical: 'top' }}
                 sx={{ maxHeight: '450px' }}
             >
-                <MenuItem sx={{ fontSize: '14px' }}>
-                    <DownloadIcon size={16} style={{ marginRight: '6px' }} />
-                    This Dataset {datasetSize}
-                </MenuItem>
+                <Tooltip title={disabledReason ?? ''}>
+                    <span>
+                        <MenuItem
+                            sx={{ fontSize: '14px' }}
+                            disabled={!canDownload || !dataset?._id}
+                            onClick={() => {
+                                onDownloadDataset?.();
+                                handleClose();
+                            }}
+                        >
+                            <DownloadIcon size={16} style={{ marginRight: '6px' }} />
+                            This Dataset {datasetSize}
+                        </MenuItem>
+                    </span>
+                </Tooltip>
                 <Divider />
                 <ListSubheader>Provenance (history) Data</ListSubheader>
                 <MenuItem sx={{ fontSize: '14px' }}>

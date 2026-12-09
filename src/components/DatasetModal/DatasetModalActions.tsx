@@ -1,3 +1,4 @@
+import DownloadDatasetsModal from '@/components/DatasetDownload/DownloadDatasetsModal';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
 import DownloadDatasetButton from '@/components/DownloadDatasetButton';
@@ -30,6 +31,7 @@ function DatasetModalActions({
 
     const [vizMenuAnchor, setVizMenuAnchor] = useState<HTMLElement | null>(null);
     const [downloadMenuAnchor, setDownloadMenuAnchor] = useState<HTMLElement | null>(null);
+    const [downloadIsOpen, setDownloadIsOpen] = useState(false);
     const [addToProcessIsOpen, setAddToProcessIsOpen] = useState(false);
     const [deleteConfirmationIsOpen, setDeleteConfirmationIsOpen] = useState(false);
 
@@ -106,7 +108,11 @@ function DatasetModalActions({
                     menuAnchorEl={downloadMenuAnchor}
                     onMenuClose={() => setDownloadMenuAnchor(null)}
                     dataset={dataset}
+                    onDownloadDataset={() => setDownloadIsOpen(true)}
                 />
+            )}
+            {downloadIsOpen && datasetId && (
+                <DownloadDatasetsModal datasetIds={[datasetId]} onClose={() => setDownloadIsOpen(false)} />
             )}
 
             <CopyDatasetsToProjectButton

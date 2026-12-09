@@ -25,7 +25,17 @@ vi.mock('./DataTableActionAddToProcessDialog', () => ({ default: () => null }));
 vi.mock('@/features/CompatibleViewer/CompatibleViewerDialog', () => ({
     default: ({ viewer }: { viewer: string }) => <div>Selected viewer: {viewer}</div>,
 }));
-afterEach(cleanup);
+const downloadAccess = vi.hoisted(() => ({
+    value: { canDownload: true } as { canDownload: boolean; disabledReason?: string },
+}));
+vi.mock('@/hooks/useDownloadAccess', () => ({ default: () => downloadAccess.value }));
+vi.mock('@/components/DatasetDownload/DownloadDatasetsModal', () => ({
+    default: ({ datasetIds }: { datasetIds: string[] }) => <div>Download modal for {datasetIds.join(',')}</div>,
+}));
+afterEach(() => {
+    cleanup();
+    downloadAccess.value = { canDownload: true };
+});
 function show(types: string[]) {
     const selectedItems = types.map((datatype, index) => ({
         getIsGrouped: () => false,
@@ -84,4 +94,18 @@ it.each([
     fireEvent.click(screen.getByRole('button', { name: 'Visualize together' }));
     expect(screen.getByRole('menuitem', { name: 'MrView' })).not.toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('menuitem', { name: 'ITK-SNAP' })).toHaveAttribute('aria-disabled', 'true');
+});
+
+it.each([
+    [['dwi'], '0'],
+    [['dwi', 'mask'], '0,1'],
+])('opens the download modal for the selected datasets %j', (types, ids) => {
+    show(types);
+    fireEvent.click(screen.getByRole('button', { name: `Download (${types.length})` }));
+    expect(screen.getByText(`Download modal for ${ids}`)).toBeInTheDocument();
+});
+it('disables Download with the reason when the user cannot download', () => {
+    downloadAccess.value = { canDownload: false, disabledReason: 'Log in to download' };
+    show(['dwi']);
+    expect(screen.getByRole('button', { name: 'Download (1)' })).toBeDisabled();
 });
