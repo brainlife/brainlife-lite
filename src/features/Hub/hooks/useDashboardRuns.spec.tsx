@@ -64,6 +64,21 @@ describe('useDashboardRuns readiness', () => {
         expect(JSON.parse(localStorage.getItem('brainlife:dashboard-runs:u1:recent')!).failures).toEqual([]);
     });
 
+    it.each([
+        ['loading', { data: undefined, isLoading: true, isError: false }, false],
+        ['failed', { data: undefined, isLoading: false, isError: true }, true],
+    ])('while the BIDS App list is %s, caches no split (ready: %s)', (_state, bidsAppResult, ready) => {
+        projectsState.value = { sub: 'u1', projects: [{ group_id: 1 }], isLoading: false };
+        useQuery.mockImplementation((options: { queryKey: unknown[] }) =>
+            options.queryKey.includes('bids-app-branches')
+                ? bidsAppResult
+                : { data: [], isLoading: false, isError: false }
+        );
+        const { result } = renderHook(() => useDashboardRuns('recent'));
+        expect(result.current.isReady).toBe(ready);
+        expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent')).toBeNull();
+    });
+
     it('two users of the hook on one page (a panel and the download) ask for the same runs', () => {
         projectsState.value = { sub: 'u1', projects: [{ group_id: 1 }, { group_id: 2 }], isLoading: false };
         queryResult.value = { data: [], isLoading: false, isError: false };
@@ -71,7 +86,7 @@ describe('useDashboardRuns readiness', () => {
         renderHook(() => useDashboardRuns('recent'));
         const historyKeys = useQuery.mock.calls
             .map(([options]) => JSON.stringify((options as { queryKey: unknown[] }).queryKey))
-            .filter((key) => !key.includes('monthly'));
+            .filter((key) => key.includes('"history"'));
         expect(new Set(historyKeys).size).toBe(1);
     });
 });
@@ -91,6 +106,24 @@ describe('useDashboardRuns with a project scope', () => {
         expect(result.current.isReady).toBe(true);
         expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent:project:p1')).not.toBeNull();
         expect(JSON.parse(localStorage.getItem('brainlife:dashboard-runs:u1:recent')!).last30.finished).toBe(7);
+    });
+
+    it("splits the project's runs into brainlife App and BIDS App runs like the Hub", () => {
+        projectsState.value = { sub: 'u1', projects: [], isLoading: false };
+        const finishDate = new Date(Date.now() - 86_400_000).toISOString();
+        const tasks = [
+            { _id: 't1', status: 'finished', service: 'org/bids-app', service_branch: 'v1', finish_date: finishDate },
+            { _id: 't2', status: 'finished', service: 'org/app', finish_date: finishDate },
+        ];
+        useQuery.mockImplementation((options: { queryKey: unknown[] }) => ({
+            data: options.queryKey.includes('bids-app-branches') ? ['org/bids-app#v1'] : tasks,
+            isLoading: false,
+            isError: false,
+        }));
+        const scope = { project: { _id: 'p1', group_id: 42 } } as never;
+        const { result } = renderHook(() => useDashboardRuns('recent', scope));
+        expect(result.current.last30.finished).toBe(2);
+        expect(result.current.bidsAppRuns).toBe(1);
     });
 
     it('asks amaretti for nothing when the viewer is signed out', () => {
