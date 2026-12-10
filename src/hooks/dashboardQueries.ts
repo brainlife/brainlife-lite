@@ -22,7 +22,7 @@ export interface IDashboardCombo {
 export interface IDashboardDatatype {
     datatype_id: string;
     name: string;
-    card: string | null;
+    card: DashboardCard | null;
     subjects: number;
 }
 
@@ -41,18 +41,22 @@ export interface IDashboardSummary {
     };
 }
 
-const root = (projectId: string) => `${import.meta.env.VITE_WAREHOUSE_API_URL}dashboard/${projectId}`;
-
 export const dashboardQueries = {
     summary: (projectId: string) =>
         queryOptions({
             queryKey: ['dashboard', projectId, 'summary'],
             queryFn: async ({ signal }): Promise<IDashboardSummary | null> => {
                 try {
-                    const res = await axiosInstance.get<IDashboardSummary>(`${root(projectId)}/summary`, { signal });
+                    const res = await axiosInstance.get<IDashboardSummary>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}dashboard/${encodeURIComponent(projectId)}/summary`,
+                        { signal }
+                    );
                     return res.data;
                 } catch (err) {
-                    if (axios.isAxiosError(err) && err.response?.status === 404) return null;
+                    // No summary yet (404), or a private project the user is not a member of (401/403):
+                    // the spec gives non-members nothing, so both read as "no dashboard" rather than an error.
+                    const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+                    if (status === 404 || status === 401 || status === 403) return null;
                     throw err;
                 }
             },
