@@ -4,12 +4,14 @@ import { ReactNode } from 'react';
 function OverviewLayout({
     header,
     banner,
+    beforeColumns,
     main,
     sidebar,
     sx,
 }: {
     header?: ReactNode;
     banner?: ReactNode;
+    beforeColumns?: ReactNode;
     main: ReactNode;
     sidebar?: ReactNode;
     sx?: SxProps<Theme>;
@@ -18,6 +20,7 @@ function OverviewLayout({
         <Stack spacing={1} sx={sx}>
             {header}
             {banner}
+            {beforeColumns}
             <Grid container spacing={1} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: sidebar ? 8 : 12 }} sx={{ minWidth: 0 }}>
                     <Stack spacing={1}>{main}</Stack>
