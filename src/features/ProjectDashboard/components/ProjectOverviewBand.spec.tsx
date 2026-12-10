@@ -35,6 +35,8 @@ function isCatalogLookup(url: string, params: Record<string, unknown> = {}) {
     if (url.endsWith('datatype')) return true;
     if (url.endsWith('resource')) return find.includes('removed');
     if (url.endsWith('app') && params.select === 'inputs outputs') return true;
+    // which App branches are BIDS Apps, to split the project's runs like the Hub does
+    if (url.endsWith('app') && find.includes('"kind":"bids-app"')) return true;
     if (url.endsWith('app?')) return find.includes('"github":{"$in"');
     return false;
 }

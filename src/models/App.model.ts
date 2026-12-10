@@ -175,6 +175,7 @@ export interface IApp {
     config?: { [key: string]: IAppConfig };
     github_branch?: string;
     github?: string;
+    kind?: 'native' | 'bids-app';
     desc_override?: string;
     user_id?: string;
     config_id?: string;

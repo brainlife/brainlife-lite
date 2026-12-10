@@ -22,7 +22,7 @@ export default function ProjectStatTiles({
     summaryUnavailable?: boolean;
     runsVisible: boolean;
 }) {
-    const { last30, isLoading: runsLoading, isError: runsError } = useDashboardRuns('recent', scope);
+    const { last30, bidsAppRuns, isLoading: runsLoading, isError: runsError } = useDashboardRuns('recent', scope);
     const datatypes = useDashboardDatatypes(scope);
     const shares = useMemo(
         () => datatypeShares(datatypes.totals, datatypes.nameOf),
@@ -40,7 +40,7 @@ export default function ProjectStatTiles({
         },
         {
             label: 'Runs, last 30 days',
-            ...runsTile(last30, runsAccess),
+            ...runsTile(last30, bidsAppRuns, runsAccess),
             color: statusColors.success,
             loading: runsVisible && runsLoading,
         },

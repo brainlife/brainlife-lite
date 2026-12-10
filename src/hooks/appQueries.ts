@@ -44,6 +44,11 @@ export const getAppByIdHelper = async (appId: string | undefined) => {
     return res?.data?.apps?.[0] ?? null;
 };
 
+const DEFAULT_APP_BRANCH = 'master';
+
+export const appBranchKey = (repo: string | undefined, branch: string | undefined) =>
+    `${repo ?? ''}#${branch || DEFAULT_APP_BRANCH}`;
+
 export const appQueries = {
     all: () => ['apps'],
     inputOutputSummaries: () =>
@@ -61,6 +66,26 @@ export const appQueries = {
                 });
                 return res.data.apps;
             },
+        }),
+    bidsAppBranches: () =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'bids-app-branches'],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ apps: Pick<IApp, 'github' | 'github_branch' | 'kind'>[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}app`,
+                    {
+                        params: {
+                            find: JSON.stringify({ kind: 'bids-app', removed: false }),
+                            select: 'github github_branch kind',
+                            limit: 1000,
+                        },
+                    }
+                );
+                return (res.data.apps ?? [])
+                    .filter((app) => app.kind === 'bids-app')
+                    .map((app) => appBranchKey(app.github, app.github_branch));
+            },
+            staleTime: 60 * 60 * 1000,
         }),
     list: () =>
         queryOptions({

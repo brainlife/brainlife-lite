@@ -32,12 +32,12 @@ export function dataTile(datasets: IProject['stats']['datasets'] | undefined) {
     };
 }
 
-export function runsTile(last30: WindowSummary, access: RunsAccess) {
+export function runsTile(last30: WindowSummary, bidsAppRunCount: number, access: RunsAccess) {
     const runs = last30.finished + last30.failed;
     return (
         runsUnavailable(access) ?? {
             value: runs.toLocaleString(),
-            detail: runs === 0 ? 'no runs in this project' : runsTileDetail(last30),
+            detail: runs === 0 ? 'no runs in this project' : runsTileDetail(last30, bidsAppRunCount),
             trend: last30.dailyRuns,
         }
     );

@@ -23,7 +23,15 @@ export const PRIMARY_SERVICES_ONLY_QUERY_FILTER = {
 /** Fields the dashboard reads from a task (history query below selects only these). */
 export type TaskHistoryItem = Pick<
     ITask,
-    '_id' | 'status' | 'service' | 'resource_id' | '_group_id' | 'start_date' | 'finish_date' | 'fail_date'
+    | '_id'
+    | 'status'
+    | 'service'
+    | 'service_branch'
+    | 'resource_id'
+    | '_group_id'
+    | 'start_date'
+    | 'finish_date'
+    | 'fail_date'
 >;
 
 /** Finished / failed runs of one project group in one month, precomputed weekly by amaretti (GET /task/monthly). */
@@ -268,7 +276,7 @@ export const taskQueries = {
                                 ],
                                 service: PRIMARY_SERVICES_ONLY_QUERY_FILTER,
                             }),
-                            select: 'status service resource_id _group_id start_date finish_date fail_date',
+                            select: 'status service service_branch resource_id _group_id start_date finish_date fail_date',
                             limit: AMARETTI_UNBOUNDED_LIMIT,
                         },
                     }
