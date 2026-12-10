@@ -108,7 +108,13 @@ function buildConfigAndDepsConfig(
 
         if (!isInputType) {
             if (hasNoValue) throw new Error('Missing required field: ' + configKey);
-            configToBuild[configKey] = value;
+            // number fields hand back the text typed in them; Apps expect a number
+            configToBuild[configKey] =
+                config.type === 'number' && typeof value === 'string'
+                    ? value === ''
+                        ? undefined
+                        : Number(value)
+                    : value;
         } else {
             const inputConfig = inputsConfig.find(({ input }) => input.id === config.input_id);
             if (!inputConfig) return;
