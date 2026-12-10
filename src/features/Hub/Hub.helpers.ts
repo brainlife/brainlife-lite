@@ -186,7 +186,6 @@ export interface WindowSummary {
     dailyHours: number[];
 }
 
-/** Runs of BIDS Apps (tasks whose App branch is in `bidsAppBranches`) that ended in the last `days` days. */
 export function bidsAppRuns(tasks: TaskHistoryItem[], now: Date, bidsAppBranches: string[], days = 30): number {
     if (!bidsAppBranches.length) return 0;
     const branches = new Set(bidsAppBranches);
@@ -196,6 +195,11 @@ export function bidsAppRuns(tasks: TaskHistoryItem[], now: Date, bidsAppBranches
         days
     );
     return finished + failed;
+}
+
+export function runsByKind(totalRuns: number, bidsAppRunCount: number) {
+    if (!bidsAppRunCount) return '';
+    return `${(totalRuns - bidsAppRunCount).toLocaleString()} brainlife Apps · ${bidsAppRunCount.toLocaleString()} BIDS Apps · `;
 }
 
 /** Runs and compute hours that ended in the last `days` days, compared with the `days` before. */

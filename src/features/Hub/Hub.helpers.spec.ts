@@ -15,6 +15,7 @@ import {
     ownedResources,
     projectsWithUnacceptedAgreements,
     recentFailures,
+    runsByKind,
     skaiSuggestions,
     summarizeComputeByResource,
     summarizeDatatypes,
@@ -358,10 +359,10 @@ describe('bidsAppRuns', () => {
     const tasks = [
         run('brainlife/bids-mriqc', 'v26.1.1', '2026-12-01T00:00:00Z'),
         run('brainlife/bids-mriqc', 'v26.1.1', '2026-12-02T00:00:00Z', 'failed'),
-        run('brainlife/app-fmriprep', 'bids-24.1.1', '2026-12-03T00:00:00Z'), // a converted branch
-        run('brainlife/app-fmriprep', '20.2.1', '2026-12-03T00:00:00Z'), // the brainlife App branch of the same repo
+        run('brainlife/app-fmriprep', 'bids-24.1.1', '2026-12-03T00:00:00Z'),
+        run('brainlife/app-fmriprep', '20.2.1', '2026-12-03T00:00:00Z'),
         run('brainlife/app-dtiinit', undefined, '2026-12-04T00:00:00Z'),
-        run('brainlife/bids-mriqc', 'v26.1.1', '2026-09-01T00:00:00Z'), // before the window
+        run('brainlife/bids-mriqc', 'v26.1.1', '2026-09-01T00:00:00Z'),
     ];
 
     it('counts runs of BIDS App branches that ended in the window, finished or failed', () => {
@@ -374,5 +375,15 @@ describe('bidsAppRuns', () => {
 
     it('is 0 while no App is a BIDS App', () => {
         expect(bidsAppRuns(tasks, now, [])).toBe(0);
+    });
+});
+
+describe('runsByKind', () => {
+    it('splits the total into brainlife App and BIDS App runs', () => {
+        expect(runsByKind(1240, 6)).toBe('1,234 brainlife Apps · 6 BIDS Apps · ');
+    });
+
+    it('is empty while there are no BIDS App runs', () => {
+        expect(runsByKind(124, 0)).toBe('');
     });
 });

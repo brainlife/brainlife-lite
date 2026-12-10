@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, ReactNode, useMemo } from 'react';
-import { datatypeShares, summarizeProjects } from '../Hub.helpers';
+import { datatypeShares, runsByKind, summarizeProjects } from '../Hub.helpers';
 import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import useDashboardPublications from '../hooks/useDashboardPublications';
@@ -62,12 +62,6 @@ function StatTile({
 function change(current: number, previous: number) {
     if (!previous) return null;
     return Math.round(((current - previous) / previous) * 100);
-}
-
-// brainlife App and BIDS App runs apart, once there are BIDS App runs (the tile's value is the total)
-function runsByKind(runs: number, bidsApp: number) {
-    if (!bidsApp) return '';
-    return `${(runs - bidsApp).toLocaleString()} brainlife Apps · ${bidsApp.toLocaleString()} BIDS Apps · `;
 }
 
 function greeting(now: Date) {
