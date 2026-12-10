@@ -1,4 +1,4 @@
-import { openNeuroSizesQuery, openNeuroSnapshotKey } from '../openNeuroSizes.queries';
+import { openNeuroSizesQuery, openNeuroSnapshotKey } from '@/hooks/openNeuroQueries';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import useGetDataladCollections from '@/hooks/useGetDataladCollections';
 import { IBossDBProject } from '@/models/BossDB.model';
@@ -9,7 +9,7 @@ import prettyBytes from 'pretty-bytes';
 import { useContext, useMemo } from 'react';
 import { PublicCatalogCacheReadyContext } from '../publicDatasetCache';
 
-import { publicDatasetCatalogQueries, PUBLIC_CATALOG_STALE_TIME } from '../publicDatasetCatalog.queries';
+import { publicDatasetCatalogQueries, PUBLIC_CATALOG_STALE_TIME } from '@/hooks/publicDatasetCatalogQueries';
 
 export type PublicDatasetSource = 'dandi' | 'ember' | 'bossdb' | 'openneuro' | 'collections';
 

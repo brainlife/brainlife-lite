@@ -3,7 +3,7 @@ import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
 import useCreateProject from '@/hooks/useCreateProject';
 import { IProject } from '@/models/Project.model';
 import { Button, Popover, Tooltip } from '@mui/material';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
@@ -34,7 +34,7 @@ function EmberCopyToProject({
     };
 
     const showCopyError = (error: unknown) => {
-        const response = axios.isAxiosError<{ message?: string; errors?: string[] }>(error)
+        const response = isAxiosError<{ message?: string; errors?: string[] }>(error)
             ? error.response?.data
             : undefined;
         enqueueSnackbar(response?.message || response?.errors?.join(', ') || 'There was an error adding data', {

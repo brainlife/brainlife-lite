@@ -15,7 +15,7 @@ import {
     Stepper,
     Typography,
 } from '@mui/material';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useRef, useState } from 'react';
@@ -83,7 +83,7 @@ function DANDICopyToProject({
     };
 
     const showCopyError = (error: unknown) => {
-        const response = axios.isAxiosError<{ message?: string; errors?: string[] }>(error)
+        const response = isAxiosError<{ message?: string; errors?: string[] }>(error)
             ? error.response?.data
             : undefined;
         enqueueSnackbar(response?.message || response?.errors?.join(', ') || 'There was an error adding data', {

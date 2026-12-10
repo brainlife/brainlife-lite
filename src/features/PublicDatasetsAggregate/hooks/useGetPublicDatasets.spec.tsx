@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { publicDatasetCatalogQueries } from '../publicDatasetCatalog.queries';
+import { publicDatasetCatalogQueries } from '@/hooks/publicDatasetCatalogQueries';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import useGetPublicDatasets from './useGetPublicDatasets';
 import { PublicCatalogCacheReadyContext } from '../publicDatasetCache';
