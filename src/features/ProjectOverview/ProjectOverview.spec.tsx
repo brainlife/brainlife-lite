@@ -31,7 +31,7 @@ function mockApi(summaryResponse: 'null' | 'error') {
         const requestUrl = String(url);
         if (requestUrl.includes('/summary')) {
             if (summaryResponse === 'error')
-                throw new AxiosError('403', '403', undefined, undefined, { status: 403 } as never);
+                throw new AxiosError('500', '500', undefined, undefined, { status: 500 } as never);
             throw new AxiosError('404', '404', undefined, undefined, { status: 404 } as never);
         }
         return { data: project };
@@ -39,7 +39,8 @@ function mockApi(summaryResponse: 'null' | 'error') {
 }
 
 function renderOverview() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // the summary query sets its own retry for a 500, so only the delay between retries can be turned off
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
     client.setQueryData(['projects', 'details', 'p'], project);
     return render(
         <QueryClientProvider client={client}>
