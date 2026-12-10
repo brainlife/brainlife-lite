@@ -23,7 +23,7 @@
 | | |
 |---|---|
 | 🧭 **What** | Single-page web app for brainlife.io: projects, datasets, Apps, processing pipelines, publications, public datasets (DANDI, BossDB, OpenNeuro) and in-browser viewers (NiiVue, Zarr) |
-| 🧱 **Stack** | React 18 · TypeScript · Vite · Material UI (older screens: Chakra UI) · Vitest · Playwright |
+| 🧱 **Stack** | React 18 · TypeScript · Vite · Material UI · Vitest · Playwright |
 | 🔌 **Talks to** | [warehouse-next](https://github.com/brainlife/warehouse-next) · [amaretti-next](https://github.com/brainlife/amaretti-next) · [auth-next](https://github.com/brainlife/auth-next) · [event](https://github.com/brainlife/event) · [brainlife-assistant](https://github.com/brainlife/brainlife-assistant) |
 | 🌐 **Production** | API endpoints in [`.env.production`](.env.production) point at `brainlife.io/api/*` |
 | 📐 **Conventions** | [AGENTS.md](AGENTS.md) (read before changing code) · [GLOSSARY.md](GLOSSARY.md) |
@@ -57,7 +57,7 @@ All settings are Vite environment variables; copy [`.env.example`](.env.example)
 ```bash
 npm run lint
 npm run unit-test:ci        # Vitest (also runs in CI)
-npm run e2e-dev             # Playwright end-to-end tests
+npm run verify:e2e         # Playwright end-to-end tests
 ```
 
 CI runs `npm run verify`, codespell and Playwright on every pull request.

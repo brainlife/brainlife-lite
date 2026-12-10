@@ -90,7 +90,7 @@ export default function AwsBatchOutputViewer({ source }: { source: AwsBatchOutpu
                     <Button
                         size="small"
                         onClick={() =>
-                            download([source.subdir, source.entry || 'index.html'].filter(Boolean).join('/'))
+                            void download([source.subdir, source.entry || 'index.html'].filter(Boolean).join('/'))
                         }
                     >
                         Open original HTML

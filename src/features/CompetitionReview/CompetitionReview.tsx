@@ -297,16 +297,16 @@ function ReviewPage({ config: sourceConfig, groupId }: { config: ReviewConfig; g
                     {selectionError && <Alert severity="warning">{selectionError}</Alert>}
                     {error && <Alert severity="error">{error}</Alert>}
                     <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <Button variant="contained" disabled={locked || !!selectionError} onClick={launch}>
+                        <Button variant="contained" disabled={locked || !!selectionError} onClick={() => void launch()}>
                             Open review in FSLeyes
                         </Button>
                         {!!taskId && (
-                            <Button onClick={stop} disabled={stopping}>
+                            <Button onClick={() => void stop()} disabled={stopping}>
                                 {stopping ? 'Stopping…' : 'Stop session'}
                             </Button>
                         )}
                         {!!taskId && !busy && !url && !!error && pair?.reference.url && (
-                            <Button onClick={reconnect} disabled={stopping}>
+                            <Button onClick={() => void reconnect()} disabled={stopping}>
                                 Retry connection
                             </Button>
                         )}

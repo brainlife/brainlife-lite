@@ -1,5 +1,5 @@
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import { appBranchKey } from '@/hooks/appQueries';
+import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';

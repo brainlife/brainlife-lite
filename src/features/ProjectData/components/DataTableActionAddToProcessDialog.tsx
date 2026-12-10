@@ -120,7 +120,7 @@ function DataTableActionAddToProcessDialog({
                     : `Stage these ${datasetCount} datasets into a process, then open the process editor.`
             }
             component="form"
-            onSubmit={handleSubmit}
+            onSubmit={(event) => void handleSubmit(event)}
             body={
                 <>
                     <RadioGroup
