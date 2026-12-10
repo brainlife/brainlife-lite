@@ -1,5 +1,6 @@
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import api from '@/axios.config';
+import { putUploadPart } from '@/hooks/validationEngineUpload';
 
 export const ENGINE_PATH = '/validation-engine';
 export function canUseValidationEngine(scopes?: string[]) {
@@ -124,7 +125,7 @@ export function formatMetric(value: unknown) {
 }
 
 export function engineError(error: unknown) {
-    if (axios.isAxiosError(error)) {
+    if (isAxiosError(error)) {
         if (error.response?.status === 404 || error.response?.status === 503)
             return error.response?.data?.message || 'The validation engine service is not available yet.';
         return error.response?.data?.message || 'The request failed. Please try again.';
@@ -253,14 +254,12 @@ export const engineApi = {
                 throw new Error('Reselect the original file: its size does not match this submission.');
             for (let index = 0; index < data.urls.length; index++) {
                 const start = index * data.partSize;
-                // Bare axios: never send the Brainlife bearer token to object storage.
                 const target = import.meta.env.VALIDATION_ENGINE_DEV_PROXY
                     ? `/api/validation-engine-upload?url=${encodeURIComponent(data.urls[index])}`
                     : data.urls[index];
-                const response = await axios.put(target, file.slice(start, start + data.partSize), {
-                    headers: { 'Content-Type': 'application/octet-stream' },
-                    onUploadProgress: (event) => progress(Math.round((100 * (start + event.loaded)) / file.size)),
-                });
+                const response = await putUploadPart(target, file.slice(start, start + data.partSize), (loaded) =>
+                    progress(Math.round((100 * (start + loaded)) / file.size))
+                );
                 const etag = response.headers.etag;
                 if (!etag)
                     throw new Error('Storage did not expose its upload ETag. Check the bucket CORS configuration.');

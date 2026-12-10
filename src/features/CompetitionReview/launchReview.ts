@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import api from '@/axios.config';
 import { ITask } from '@/models/Instance.model';
 import { ImageSource, ReviewScene, REVIEW_VIEWER, validateRelativePath, validateSourceUrl } from './review';
@@ -140,7 +140,7 @@ function scenePaths(stage: ITask, options: { reference: ImageSource; result: Ima
 }
 
 export function isViewerFilePending(error: unknown): boolean {
-    if (!axios.isAxiosError(error)) return false;
+    if (!isAxiosError(error)) return false;
     const status = error.response?.status;
     if ([404, 409, 503].includes(status || 0)) return true;
     if (status !== 500) return false;

@@ -47,22 +47,6 @@ const grandfatheredLongFiles = [
     'src/utils/neuroglancer.utils.ts',
 ];
 
-const grandfatheredDefaultAxiosImportFiles = [
-    'src/components/CopyDatasetsToProjectButton.tsx',
-    'src/features/BossDB/components/BossDBCopyToProjectButton.tsx',
-    'src/features/Collection/components/CollectionPageStatsBar.spec.tsx',
-    'src/features/CompatibleViewer/CompatibleViewerDialog.tsx',
-    'src/features/CompetitionReview/launchReview.ts',
-    'src/features/DANDI/components/DANDICopyToProject.tsx',
-    'src/features/EMBER/EmberSearchPage.spec.tsx',
-    'src/features/EMBER/components/EmberCopyToProject.tsx',
-    'src/features/PublicDatasetsAggregate/openNeuroSizes.queries.spec.ts',
-    'src/features/PublicDatasetsAggregate/openNeuroSizes.queries.ts',
-    'src/features/PublicDatasetsAggregate/publicDatasetCatalog.queries.spec.ts',
-    'src/features/PublicDatasetsAggregate/publicDatasetCatalog.queries.ts',
-    'src/features/ValidationEngine/validationEngine.ts',
-];
-
 const grandfatheredCssImportFiles = [
     'src/App.tsx',
     'src/components/Avatar/AvatarProfile.tsx',
@@ -203,10 +187,6 @@ module.exports = {
         {
             files: grandfatheredCssImportFiles,
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
-        },
-        {
-            files: grandfatheredDefaultAxiosImportFiles,
-            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
             files: ['src/hooks/**', 'src/axios.config.ts'],

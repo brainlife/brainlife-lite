@@ -1,7 +1,7 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { publicDatasetCatalogQueries } from './publicDatasetCatalog.queries';
+import { publicDatasetCatalogQueries } from './publicDatasetCatalogQueries';
 
 vi.mock('axios', () => ({ default: { get: vi.fn() } }));
 const catalogRequest = vi.fn();

@@ -2,13 +2,12 @@ import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import axios from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import theme from '@/themeMui';
 import EmberSearchPage from './EmberSearchPage';
 
-vi.mock('axios', () => ({ default: { get: vi.fn() } }));
-const get = vi.mocked(axios.get);
+const get = vi.hoisted(() => vi.fn());
+vi.mock('axios', () => ({ default: { get } }));
 const response = (identifier: string, name: string) => ({
     data: {
         count: 140,

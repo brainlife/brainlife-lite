@@ -24,7 +24,7 @@ import {
 } from '@mui/material';
 import { Check, ChevronDown, Layers } from 'lucide-react';
 import api from '@/axios.config';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import { IDataset } from '@/models/Dataset.model';
 import { projectQueries } from '@/hooks/projectQueries';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
@@ -194,7 +194,7 @@ export default function CompatibleViewerDialog({
                 ).data;
             } catch (reason) {
                 if (
-                    axios.isAxiosError(reason) &&
+                    isAxiosError(reason) &&
                     ([404, 409, 503].includes(reason.response?.status || 0) ||
                         (reason.response?.status === 500 &&
                             /ENOENT|no such file/i.test(JSON.stringify(reason.response.data))))
@@ -797,8 +797,7 @@ export default function CompatibleViewerDialog({
                                 severity="error"
                                 action={<Button onClick={() => void files.refetch()}>Retry</Button>}
                             >
-                                {axios.isAxiosError(files.error) &&
-                                typeof files.error.response?.data?.message === 'string'
+                                {isAxiosError(files.error) && typeof files.error.response?.data?.message === 'string'
                                     ? files.error.response.data.message
                                     : 'Could not read the selected dataset files.'}
                             </Alert>

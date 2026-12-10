@@ -1,7 +1,7 @@
 import { dandiQueries } from '@/hooks/dandiQueries';
 import { emberQueries } from '@/hooks/emberQueries';
 import { useQueries } from '@tanstack/react-query';
-import { PUBLIC_CATALOG_STALE_TIME } from '../publicDatasetCatalog.queries';
+import { PUBLIC_CATALOG_STALE_TIME } from '@/hooks/publicDatasetCatalogQueries';
 import { PublicDataset } from './useGetPublicDatasets';
 
 function cleanTerms(terms: string[] | undefined) {
