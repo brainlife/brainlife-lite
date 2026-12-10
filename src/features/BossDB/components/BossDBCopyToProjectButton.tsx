@@ -1,5 +1,5 @@
 import CopyToProjectForm from '@/components/CopyToProjectForm';
-import { getCopyErrorMessage } from '@/components/CopyToProjectForm.helpers';
+import { getCopyErrorMessage } from '@/utils/helper';
 import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
 import useCreateProject from '@/hooks/useCreateProject';
 import { IProject } from '@/models/Project.model';
