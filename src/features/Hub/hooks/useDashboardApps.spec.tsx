@@ -83,4 +83,22 @@ describe('useDashboardApps with a project scope', () => {
             .map(([, config]) => JSON.parse((config?.params as { find: string }).find)._group_id);
         expect(taskFinds).toEqual([{ $in: [42] }]);
     });
+
+    it('keeps loading until the app records for its runs arrive, so rows never show a fallback name first', async () => {
+        let resolveApps: (value: unknown) => void = () => {};
+        const appsResponse = new Promise((resolve) => {
+            resolveApps = resolve;
+        });
+        const taskResponse = mockGet.getMockImplementation()!;
+        mockGet.mockImplementation(async (url: string, config) =>
+            url.endsWith('app?') ? appsResponse : taskResponse(url, config)
+        );
+        const { result } = renderHook(() => useDashboardApps({ project }), { wrapper });
+        await waitFor(() => expect(mockGet.mock.calls.some(([url]) => url.endsWith('app?'))).toBe(true));
+        expect(result.current.isLoading).toBe(true);
+
+        resolveApps({ data: { apps: [{ _id: 'a1', name: 'App A', github: 'org/app-a' }] } });
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(result.current.rows[0].name).toBe('App A');
+    });
 });

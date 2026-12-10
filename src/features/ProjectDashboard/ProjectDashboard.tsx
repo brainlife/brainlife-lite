@@ -9,7 +9,8 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const { data: project } = useQuery(projectQueries.detail(projectId));
 
     return (
-        <Stack spacing={1} sx={{ mb: 1 }}>
+        <Stack spacing={1}>
+            {/* ProjectOverview renders this only once the project has loaded, and shows its own error */}
             {project && <ProjectResourceCards project={project} />}
             {summaryQuery.isError && <Alert severity="info">Dashboard unavailable</Alert>}
         </Stack>

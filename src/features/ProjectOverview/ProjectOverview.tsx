@@ -39,6 +39,7 @@ function ProjectOverview() {
                     project={project}
                     summary={summaryQuery.data ?? null}
                     summaryLoading={summaryQuery.isPending}
+                    summaryUnavailable={summaryQuery.isError}
                 />
             }
             main={

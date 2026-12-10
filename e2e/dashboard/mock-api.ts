@@ -221,16 +221,6 @@ export async function mockApi(context: BrowserContext) {
         const url = new URL(route.request().url());
         const amarettiPath = url.pathname.replace(/^.*\/api\/amaretti\//, '');
         if (amarettiPath === 'resource') return json(route, { count: RESOURCES.length, resources: RESOURCES });
-        if (amarettiPath === 'service/usage') {
-            const now = new Date();
-            return json(
-                route,
-                Array.from({ length: 12 }, (_, i) => {
-                    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1));
-                    return { month: month.toISOString().slice(0, 7), runs: 40 + ((i * 37) % 60), users: 5 + (i % 4) };
-                })
-            );
-        }
         if (amarettiPath === 'task/monthly') return json(route, {}, 404);
         if (amarettiPath === 'task') {
             const find = JSON.parse(url.searchParams.get('find') ?? '{}');

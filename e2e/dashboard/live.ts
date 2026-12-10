@@ -1,4 +1,5 @@
 import { chromium } from '@playwright/test';
+import dotenv from 'dotenv';
 import { PROJECT, FAKE_JWT, mockApi } from './mock-api.ts';
 
 const browser = await chromium.launch({ headless: false, channel: process.env.PW_CHANNEL ?? 'chrome' });
@@ -12,5 +13,6 @@ await context.addInitScript((jwt) => {
 }, FAKE_JWT);
 await mockApi(context);
 const page = await context.newPage();
-await page.goto(`http://127.0.0.1:5180/projects/${PROJECT}`);
+dotenv.config({ path: `.env.${process.env.NODE_ENV || 'development'}` });
+await page.goto(`http://localhost:${process.env.VITE_PORT ?? 5173}/projects/${PROJECT}`);
 browser.on('disconnected', () => process.exit(0));

@@ -130,22 +130,27 @@ for (const setup of setups) {
             'Compute by resource',
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+        const appsCard = page
+            .locator('.MuiPaper-root')
+            .filter({ has: page.getByRole('heading', { name: 'Apps used in this project', exact: true }) })
+            .first();
+        await expect(appsCard.getByText('TractSeg')).toBeVisible();
         const processingCounts = page.getByRole('group', { name: 'Processing' });
         for (const label of ['Running', 'Failed', 'Needs action'])
             await expect(processingCounts.getByRole('link', { name: new RegExp(`^\\d+\\s*${label}$`) })).toBeVisible();
         for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Related Articles (0)'])
             await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
-        expect(allUsersRequests).toEqual([]);
 
         await fullPage(`${setup.name}-99-full-page`);
 
+        expect(allUsersRequests).toEqual([]);
         expect(errors, errors.join('\n')).toEqual([]);
         expect(failedApiCalls).toEqual([]);
         await context.close();
     });
 }
 
-test('dashboard signed out, participants refused', async ({ browser }) => {
+test('dashboard signed out, makes no participants request', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await mockApi(context);
     let participantRequests = 0;
@@ -166,8 +171,13 @@ test('dashboard signed out, participants refused', async ({ browser }) => {
     // every request the page makes has returned: a participants request would be in
     await settled(page, pendingApiCalls);
     await expect(page.getByText('Data in this project', { exact: true })).toBeVisible();
+    // ProjectPage only fetches participants for admins and members, so a signed-out visitor never asks
     expect(participantRequests).toBe(0);
     expect(servedAmarettiCalls).toEqual([]);
+    // the Hub cards and run tiles need the project's runs, which amaretti returns only to admins and members
+    for (const title of ['Data by datatype', 'Apps used in this project', 'Compute by resource'])
+        await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+    await expect(page.getByText('runs are not available to you', { exact: true })).toHaveCount(2);
     expect(errors, errors.join('\n')).toEqual([]);
     await context.close();
 });

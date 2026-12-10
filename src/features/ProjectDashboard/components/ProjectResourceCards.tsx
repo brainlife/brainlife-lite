@@ -6,12 +6,14 @@ import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import type { IProject } from '@/models/Project.model';
 import { Box, Stack } from '@mui/material';
 import { useMemo } from 'react';
+import { canSeeProjectRuns } from './ProjectStatTiles.helpers';
 
 export default function ProjectResourceCards({ project }: { project: IProject }) {
     const { auth } = useAuth();
     const scope = useMemo<DashboardScope>(() => ({ project }), [project]);
 
-    if (!auth?.payload?.sub) return null;
+    // these cards are built from this project's runs, which amaretti returns only to its admins and members
+    if (!canSeeProjectRuns(project, auth?.payload?.sub?.toString())) return null;
 
     return (
         <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
