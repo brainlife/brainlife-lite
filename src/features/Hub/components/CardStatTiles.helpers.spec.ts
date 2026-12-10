@@ -22,9 +22,13 @@ describe('stat tile details', () => {
     });
 
     it('runsTileDetail', () => {
-        expect(runsTileDetail(summary())).toBe('90.0% succeeded · 1 failed · +25%');
-        expect(runsTileDetail(summary({ previousRuns: 0 }))).toBe('90.0% succeeded · 1 failed');
-        expect(runsTileDetail(summary({ successRate: null }))).toBe('no runs ended');
+        expect(runsTileDetail(summary(), 0)).toBe('90.0% succeeded · 1 failed · +25%');
+        expect(runsTileDetail(summary({ previousRuns: 0 }), 0)).toBe('90.0% succeeded · 1 failed');
+        expect(runsTileDetail(summary({ successRate: null }), 0)).toBe('no runs ended');
+    });
+
+    it('runsTileDetail splits brainlife App and BIDS App runs when there are BIDS App runs', () => {
+        expect(runsTileDetail(summary(), 4)).toBe('6 brainlife Apps · 4 BIDS Apps · 90.0% succeeded · 1 failed · +25%');
     });
 
     it('computeTileDetail', () => {

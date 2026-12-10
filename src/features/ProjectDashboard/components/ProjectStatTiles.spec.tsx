@@ -18,6 +18,7 @@ vi.mock('@/features/Hub/hooks/useDashboardRuns', () => ({
     default: () => ({
         isLoading: false,
         isError: false,
+        bidsAppRuns: 0,
         last30: {
             finished: 3,
             failed: 1,
