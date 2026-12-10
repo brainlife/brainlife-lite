@@ -1,4 +1,4 @@
-import type { WindowSummary } from '../Hub.helpers';
+import { runsByKind, type WindowSummary } from '../Hub.helpers';
 
 export function percentChange(current: number, previous: number): number | null {
     if (!previous) return null;
@@ -7,10 +7,11 @@ export function percentChange(current: number, previous: number): number | null 
 
 const signed = (percent: number) => `${percent > 0 ? '+' : ''}${percent}%`;
 
-export function runsTileDetail(last30: WindowSummary): string {
+export function runsTileDetail(last30: WindowSummary, bidsAppRunCount: number): string {
     if (last30.successRate === null) return 'no runs ended';
-    const runsChange = percentChange(last30.finished + last30.failed, last30.previousRuns);
-    return `${last30.successRate.toFixed(1)}% succeeded · ${last30.failed.toLocaleString()} failed${runsChange === null ? '' : ` · ${signed(runsChange)}`}`;
+    const runs = last30.finished + last30.failed;
+    const runsChange = percentChange(runs, last30.previousRuns);
+    return `${runsByKind(runs, bidsAppRunCount)}${last30.successRate.toFixed(1)}% succeeded · ${last30.failed.toLocaleString()} failed${runsChange === null ? '' : ` · ${signed(runsChange)}`}`;
 }
 
 export function computeTileDetail(last30: WindowSummary): string {

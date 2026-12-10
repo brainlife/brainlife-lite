@@ -22,7 +22,7 @@ function greeting(now: Date) {
 /** Greeting, then `children` (the SKAI bar), then four totals: data, runs and compute in the last 30 days, publications. */
 function CardStatTiles({ children }: PropsWithChildren) {
     const { sub, projects, isLoading } = useDashboardProjects();
-    const { last30, isLoading: runsLoading } = useDashboardRuns('recent');
+    const { last30, bidsAppRuns, isLoading: runsLoading } = useDashboardRuns('recent');
     const { publications, isLoading: publicationsLoading } = useDashboardPublications();
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
     const monthAgo = Date.now() - 30 * 86_400_000;
@@ -50,7 +50,7 @@ function CardStatTiles({ children }: PropsWithChildren) {
         {
             label: 'Runs, last 30 days',
             value: runs.toLocaleString(),
-            detail: runsTileDetail(last30),
+            detail: runsTileDetail(last30, bidsAppRuns),
             trend: last30.dailyRuns,
             color: statusColors.success,
             loading: runsLoading,

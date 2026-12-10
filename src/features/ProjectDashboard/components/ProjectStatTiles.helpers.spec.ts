@@ -50,19 +50,25 @@ describe('dataTile', () => {
 
 describe('runsTile', () => {
     it('shows the run count and trend', () => {
-        expect(runsTile(last30, { runsVisible: true, runsError: false })).toEqual({
+        expect(runsTile(last30, 0, { runsVisible: true, runsError: false })).toEqual({
             value: '4',
             detail: '75.0% succeeded · 1 failed',
             trend: [1, 3],
         });
     });
 
+    it('splits brainlife App and BIDS App runs like the Hub', () => {
+        expect(runsTile(last30, 1, { runsVisible: true, runsError: false }).detail).toBe(
+            '3 brainlife Apps · 1 BIDS Apps · 75.0% succeeded · 1 failed'
+        );
+    });
+
     it('says when the project had no runs', () => {
-        expect(runsTile(noRuns, { runsVisible: true, runsError: false }).detail).toBe('no runs in this project');
+        expect(runsTile(noRuns, 0, { runsVisible: true, runsError: false }).detail).toBe('no runs in this project');
     });
 
     it('shows a dash and no trend when runs are hidden from the viewer', () => {
-        expect(runsTile(last30, { runsVisible: false, runsError: false })).toEqual({
+        expect(runsTile(last30, 0, { runsVisible: false, runsError: false })).toEqual({
             value: '—',
             detail: 'runs are not available to you',
             trend: undefined,
@@ -70,7 +76,7 @@ describe('runsTile', () => {
     });
 
     it('says the runs could not be loaded when the request failed', () => {
-        expect(runsTile(last30, { runsVisible: true, runsError: true })).toEqual({
+        expect(runsTile(last30, 0, { runsVisible: true, runsError: true })).toEqual({
             value: '—',
             detail: 'could not load runs',
             trend: undefined,
