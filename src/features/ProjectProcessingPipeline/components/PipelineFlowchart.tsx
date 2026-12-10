@@ -55,7 +55,7 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
             fitView({ duration: 500 });
         }, 100);
         return () => window.clearTimeout(timeoutId);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `nodes` and `pipelineModal` are deliberately omitted; the comment above explains why selection must not retrigger fitView
     }, [fitView, topologySignature]);
 
     const focusedCanvasNodeId = useMemo(() => {

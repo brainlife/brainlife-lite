@@ -1,22 +1,3 @@
-const grandfatheredUndescribedDisableFiles = [
-    'src/components/selectors/AppSelector.tsx',
-    'src/features/Apps/AppSettings.helpers.ts',
-    'src/features/Assistant/components/Panel.tsx',
-    'src/features/Assistant/components/PlotMessage.spec.tsx',
-    'src/features/BossDB/BossDBS3Browser.tsx',
-    'src/features/Collections/components/CollectionsTableFilterDatatypes.tsx',
-    'src/features/Datatypes/hooks/useDatatypeEdit.tsx',
-    'src/features/ProjectProcessEditor/components/ProcessEditorFlowchart.tsx',
-    'src/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers.ts',
-    'src/features/ProjectProcessingPipeline/components/PipelineFlowchart.tsx',
-    'src/features/ProjectProcessingProcesses/hooks/useGetActiveRuleLogsForProject.tsx',
-    'src/features/Publications/hooks/usePublicationEdit.tsx',
-    'src/hooks/useCreateApp.tsx',
-    'src/models/Pipeline.model.ts',
-    'src/models/Project.model.ts',
-    'src/utils/xlsx.helpers.ts',
-];
-
 const grandfatheredLongFiles = [
     'src/AppRoutes.tsx',
     'src/components/AwsBatchTask.tsx',
@@ -210,10 +191,6 @@ module.exports = {
             files: ['src/**'],
             plugins: ['boundaries'],
             rules: { 'boundaries/no-unknown-files': 'error' },
-        },
-        {
-            files: grandfatheredUndescribedDisableFiles,
-            rules: { '@eslint-community/eslint-comments/require-description': 'off' },
         },
         {
             files: ['**/*.tsx'],

@@ -17,7 +17,7 @@ function escapeXml(text: string): string {
     return (
         text
             // characters XML 1.0 does not allow
-            // eslint-disable-next-line no-control-regex
+            // eslint-disable-next-line no-control-regex -- the pattern must match control characters to strip them
             .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')

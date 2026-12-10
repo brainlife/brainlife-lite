@@ -166,7 +166,7 @@ export default function BossDBS3Browser() {
     useEffect(() => {
         // load whenever prefix changes
         void load();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `load` is recreated every render, so listing it would refetch on every render; the effect should run only when `prefix` changes
     }, [prefix]);
 
     const goUpOne = () => {

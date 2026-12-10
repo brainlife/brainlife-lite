@@ -25,10 +25,7 @@ function CollectionsTableFilterDatatypes({ column }: { column: Column<ICollectio
                 distinctDatatypes.set(datatype._id, datatype);
             });
         }
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        return Array.from(distinctDatatypes).map(([_, dataset]) => {
-            return dataset;
-        });
+        return Array.from(distinctDatatypes.values());
     }, [collections, datatypesMap, getCollectionsIsLoading, isLoading]);
 
     const selectedValue = datatypesMap?.get(column.getFilterValue() as string)?.datatype;
