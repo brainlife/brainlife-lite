@@ -1,13 +1,17 @@
 import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { AxiosError } from 'axios';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import theme from '@/themeMui';
 import EmberSearchPage from './EmberSearchPage';
 
 const get = vi.hoisted(() => vi.fn());
-vi.mock('axios', () => ({ default: { get } }));
+vi.mock('axios', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('axios')>();
+    return { ...actual, default: { ...actual.default, get } };
+});
 const response = (identifier: string, name: string) => ({
     data: {
         count: 140,
@@ -100,5 +104,13 @@ describe('EMBER archive loading', () => {
         const url = new URL(String(get.mock.calls.at(-1)?.[0]));
         expect(url.searchParams.get('ordering')).toBe('name');
         expect(url.searchParams.get('page')).toBe('1');
+    });
+
+    it('shows the error alert when the archive request fails', async () => {
+        get.mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK'));
+        renderPage();
+        expect(
+            await screen.findByText('There was an error loading EMBER datasets. Please try again.')
+        ).toBeInTheDocument();
     });
 });

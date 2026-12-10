@@ -1,4 +1,5 @@
 import CopyToProjectForm from '@/components/CopyToProjectForm';
+import { getCopyErrorMessage } from '@/components/CopyToProjectForm.helpers';
 import useCreateProject from '@/hooks/useCreateProject';
 import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
 import { IDandiAsset } from '@/models/Dandi.model';
@@ -15,7 +16,6 @@ import {
     Stepper,
     Typography,
 } from '@mui/material';
-import { isAxiosError } from 'axios';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useRef, useState } from 'react';
@@ -82,15 +82,6 @@ function DANDICopyToProject({
         setOpen(true);
     };
 
-    const showCopyError = (error: unknown) => {
-        const response = isAxiosError<{ message?: string; errors?: string[] }>(error)
-            ? error.response?.data
-            : undefined;
-        enqueueSnackbar(response?.message || response?.errors?.join(', ') || 'There was an error adding data', {
-            variant: 'error',
-        });
-    };
-
     const register = async (projectToCopyTo: string, createdProject: boolean) => {
         const result = await registerVirtualDatasets.mutateAsync({
             provider: 'dandi',
@@ -121,7 +112,7 @@ function DANDICopyToProject({
             if (!newProject._id) return;
             await register(newProject._id, true);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 
@@ -129,7 +120,7 @@ function DANDICopyToProject({
         try {
             await register(project._id, false);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 
