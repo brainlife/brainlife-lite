@@ -1,3 +1,4 @@
+import { appBranchKey } from '@/hooks/appQueries';
 import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/models/Instance.model';
@@ -183,6 +184,22 @@ export interface WindowSummary {
     previousComputeHours: number;
     dailyRuns: number[]; // runs ended per day, oldest first
     dailyHours: number[];
+}
+
+export function bidsAppRuns(tasks: TaskHistoryItem[], now: Date, bidsAppBranches: string[], days = 30): number {
+    if (!bidsAppBranches.length) return 0;
+    const branches = new Set(bidsAppBranches);
+    const { finished, failed } = windowSummary(
+        tasks.filter((task) => branches.has(appBranchKey(task.service, task.service_branch))),
+        now,
+        days
+    );
+    return finished + failed;
+}
+
+export function runsByKind(totalRuns: number, bidsAppRunCount: number) {
+    if (!bidsAppRunCount) return '';
+    return `${(totalRuns - bidsAppRunCount).toLocaleString()} brainlife Apps · ${bidsAppRunCount.toLocaleString()} BIDS Apps · `;
 }
 
 /** Runs and compute hours that ended in the last `days` days, compared with the `days` before. */

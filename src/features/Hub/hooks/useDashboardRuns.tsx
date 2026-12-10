@@ -1,3 +1,4 @@
+import { appQueries } from '@/hooks/appQueries';
 import { AMARETTI_UNBOUNDED_LIMIT, taskQueries } from '@/hooks/taskQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
@@ -6,6 +7,7 @@ import {
     LatestRun,
     MonthlyRuns,
     WindowSummary,
+    bidsAppRuns,
     monthlyRuns,
     monthlyRunsWithSaved,
     recentFailures,
@@ -21,6 +23,7 @@ interface CachedRuns {
     last30: WindowSummary;
     failures: FailureGroup[];
     latest?: LatestRun[]; // missing from caches written before it was added
+    bidsAppRunCount?: number;
 }
 
 // Per-user summaries (not raw tasks, which can be several MB) so a revisit renders at once while the query refreshes.
@@ -93,12 +96,15 @@ function useDashboardRuns(span: 'recent' | 'year') {
     const last30 = useMemo(() => windowSummary(tasks, now, 30), [tasks, now]);
     const failures = useMemo(() => recentFailures(tasks, now, 7), [tasks, now]);
     const latest = useMemo(() => latestRuns(tasks), [tasks]);
+    const bidsApps = useQuery(appQueries.bidsAppBranches());
+    const bidsAppBranches = useMemo(() => bidsApps.data ?? [], [bidsApps.data]);
+    const bidsAppRunCount = useMemo(() => bidsAppRuns(tasks, now, bidsAppBranches, 30), [tasks, now, bidsAppBranches]);
 
     // with no projects there is nothing to fetch: the empty summary is the fresh one, not an older cached one
-    const fresh = !projectsLoading && !isLoading && !isError;
+    const fresh = !projectsLoading && !isLoading && !isError && !bidsApps.isLoading && !bidsApps.isError;
     useEffect(() => {
-        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest });
-    }, [fresh, sub, cacheKey, months, last30, failures, latest]);
+        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest, bidsAppRunCount });
+    }, [fresh, sub, cacheKey, months, last30, failures, latest, bidsAppRunCount]);
 
     const useCached = !fresh && !!cached;
     return {
@@ -106,10 +112,11 @@ function useDashboardRuns(span: 'recent' | 'year') {
         last30: useCached ? cached.last30 : last30,
         failures: useCached ? cached.failures : failures,
         latest: useCached ? cached.latest ?? [] : latest,
+        bidsAppRuns: useCached ? cached.bidsAppRunCount ?? 0 : bidsAppRunCount,
         isLoading: useCached ? false : projectsLoading || isLoading,
         isRefreshing: useCached && isLoading,
         // the summary reflects the latest data: not a cached one still being refreshed (a download waits for this)
-        isReady: !projectsLoading && !isLoading,
+        isReady: !projectsLoading && !isLoading && !bidsApps.isLoading,
         isError,
         // amaretti stops at the limit, so the oldest part of the window may be undercounted for very busy users
         isCapped: tasks.length >= AMARETTI_UNBOUNDED_LIMIT,

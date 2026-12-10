@@ -61,6 +61,21 @@ describe('useDashboardRuns readiness', () => {
         expect(JSON.parse(localStorage.getItem('brainlife:dashboard-runs:u1:recent')!).failures).toEqual([]);
     });
 
+    it.each([
+        ['loading', { data: undefined, isLoading: true, isError: false }, false],
+        ['failed', { data: undefined, isLoading: false, isError: true }, true],
+    ])('while the BIDS App list is %s, caches no split (ready: %s)', (_state, bidsAppResult, ready) => {
+        projectsState.value = { sub: 'u1', projects: [{ group_id: 1 }], isLoading: false };
+        useQuery.mockImplementation((options: { queryKey: unknown[] }) =>
+            options.queryKey.includes('bids-app-branches')
+                ? bidsAppResult
+                : { data: [], isLoading: false, isError: false }
+        );
+        const { result } = renderHook(() => useDashboardRuns('recent'));
+        expect(result.current.isReady).toBe(ready);
+        expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent')).toBeNull();
+    });
+
     it('two users of the hook on one page (a panel and the download) ask for the same runs', () => {
         projectsState.value = { sub: 'u1', projects: [{ group_id: 1 }, { group_id: 2 }], isLoading: false };
         queryResult.value = { data: [], isLoading: false, isError: false };
@@ -68,7 +83,7 @@ describe('useDashboardRuns readiness', () => {
         renderHook(() => useDashboardRuns('recent'));
         const historyKeys = useQuery.mock.calls
             .map(([options]) => JSON.stringify((options as { queryKey: unknown[] }).queryKey))
-            .filter((key) => !key.includes('monthly'));
+            .filter((key) => key.includes('"history"'));
         expect(new Set(historyKeys).size).toBe(1);
     });
 });

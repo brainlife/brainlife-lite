@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, ReactNode, useMemo } from 'react';
-import { datatypeShares, summarizeProjects } from '../Hub.helpers';
+import { datatypeShares, runsByKind, summarizeProjects } from '../Hub.helpers';
 import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import useDashboardPublications from '../hooks/useDashboardPublications';
@@ -72,7 +72,7 @@ function greeting(now: Date) {
 /** Greeting, then `children` (the SKAI bar), then four totals: data, runs and compute in the last 30 days, publications. */
 function CardStatTiles({ children }: PropsWithChildren) {
     const { sub, projects, isLoading } = useDashboardProjects();
-    const { last30, isLoading: runsLoading } = useDashboardRuns('recent');
+    const { last30, bidsAppRuns, isLoading: runsLoading } = useDashboardRuns('recent');
     const { publications, isLoading: publicationsLoading } = useDashboardPublications();
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
     const monthAgo = Date.now() - 30 * 86_400_000;
@@ -105,7 +105,7 @@ function CardStatTiles({ children }: PropsWithChildren) {
             detail:
                 last30.successRate === null
                     ? 'no runs ended'
-                    : `${last30.successRate.toFixed(1)}% succeeded · ${last30.failed.toLocaleString()} failed${runsChange === null ? '' : ` · ${runsChange > 0 ? '+' : ''}${runsChange}%`}`,
+                    : `${runsByKind(runs, bidsAppRuns)}${last30.successRate.toFixed(1)}% succeeded · ${last30.failed.toLocaleString()} failed${runsChange === null ? '' : ` · ${runsChange > 0 ? '+' : ''}${runsChange}%`}`,
             trend: last30.dailyRuns,
             color: statusColors.success,
             loading: runsLoading,
