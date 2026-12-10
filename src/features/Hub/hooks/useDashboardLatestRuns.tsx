@@ -3,13 +3,16 @@ import { resourceQueries } from '@/hooks/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { describeLatestRuns } from '../Hub.helpers';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
-/** The runs that most recently finished or failed across the user's projects, with app, project and resource names. */
-function useDashboardLatestRuns() {
-    const { projects, isLoading: projectsLoading } = useDashboardProjects();
-    const runs = useDashboardRuns('recent');
+/**
+ * The runs that most recently finished or failed across the user's projects (or in the scoped project), with app,
+ * project and resource names.
+ */
+function useDashboardLatestRuns(scope?: DashboardScope) {
+    const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
+    const runs = useDashboardRuns('recent', scope);
     const resources = useQuery(resourceQueries.list());
     const services = useMemo(() => [...new Set(runs.latest.map((run) => run.service))], [runs.latest]);
     // disabled (and never loading) when no runs ended

@@ -1,16 +1,44 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/hooks/projectQueries';
+import type { IProject } from '@models/Project.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { flattenUserProjects } from '../Hub.helpers';
+import { flattenUserProjects, memberOrGuestProjects } from '../Hub.helpers';
 
-/** The signed-in user's projects (owner, admin, member or guest), each once, newest first. */
-function useDashboardProjects() {
+export interface DashboardScope {
+    project: IProject;
+}
+
+/**
+ * The signed-in user's projects (owner, admin, member or guest), each once, newest first; with a scope, just that
+ * project.
+ */
+function useDashboardProjects(scope?: DashboardScope) {
     const { auth } = useAuth();
     const sub = auth?.payload?.sub?.toString();
-    const { data, isLoading, isError } = useQuery(projectQueries.list.userProjects(sub));
-    const projects = useMemo(() => flattenUserProjects(data), [data]);
-    return { sub, buckets: data, projects, isLoading, isError };
+    const { data, isLoading, isError } = useQuery({
+        ...projectQueries.list.userProjects(sub),
+        enabled: !scope && !!sub,
+    });
+    const scopedProject = scope?.project;
+    const projects = useMemo(
+        () => (scopedProject ? [scopedProject] : flattenUserProjects(data)),
+        [scopedProject, data]
+    );
+    const memberProjects = useMemo(
+        () =>
+            scopedProject
+                ? memberOrGuestProjects([scopedProject], sub)
+                : [...(data?.memberOf ?? []), ...(data?.guestOf ?? [])],
+        [scopedProject, data, sub]
+    );
+    return {
+        sub,
+        projects,
+        memberProjects,
+        isLoading: scopedProject ? false : isLoading,
+        isError: scopedProject ? false : isError,
+    };
 }
 
 export default useDashboardProjects;

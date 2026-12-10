@@ -4,31 +4,36 @@ import { userQueries } from '@/hooks/userQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { attentionItems } from '../Hub.helpers';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
-/** What needs the user's attention: failed runs this week, data agreements to accept, resources that are down. */
-function useDashboardAttention() {
-    const { sub, buckets, projects, isLoading: projectsLoading } = useDashboardProjects();
-    const runs = useDashboardRuns('recent');
+/**
+ * What needs the user's attention (failed runs this week, data agreements to accept, resources that are down), across
+ * their projects or in the one scoped project.
+ */
+function useDashboardAttention(scope?: DashboardScope) {
+    const { sub, memberProjects, projects, isLoading: projectsLoading } = useDashboardProjects(scope);
+    const runs = useDashboardRuns('recent', scope);
     const user = useQuery(userQueries.detail(sub));
     const resources = useQuery(resourceQueries.list());
     const services = useMemo(() => [...new Set(runs.failures.map((failure) => failure.service))], [runs.failures]);
     // disabled (and never loading) when there are no failures to name
     const apps = useQuery(appQueries.byGithubServices.services(services));
 
+    const projectScoped = !!scope;
     const items = useMemo(
         () =>
             attentionItems({
                 projects,
-                memberProjects: [...(buckets?.memberOf ?? []), ...(buckets?.guestOf ?? [])],
+                memberProjects,
                 failures: runs.failures,
                 apps: apps.data ?? [],
                 userAgreements: user.data?.profile?.private?.agreements ?? {},
                 resources: resources.data?.resources ?? [],
                 now: new Date(),
+                projectScoped,
             }),
-        [projects, buckets, runs.failures, apps.data, user.data, resources.data]
+        [projects, memberProjects, runs.failures, apps.data, user.data, resources.data, projectScoped]
     );
 
     return {
