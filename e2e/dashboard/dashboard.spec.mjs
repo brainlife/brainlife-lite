@@ -135,7 +135,7 @@ for (const setup of setups) {
     });
 }
 
-test('dashboard signed out, participants refused', async ({ browser }) => {
+test('dashboard signed out, makes no participants request', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await mockApi(context);
     let participantRequests = 0;
