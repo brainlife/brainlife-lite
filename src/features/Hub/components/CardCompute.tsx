@@ -9,6 +9,10 @@ import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
+/**
+ * Hours per resource across the user's projects, or one project with `scope`,
+ * with each resource's health and recent job trend.
+ */
 function CardCompute({
     scope,
     subtitle = 'Hours used by your projects (all time) · trend = recent jobs',
@@ -24,9 +28,11 @@ function CardCompute({
         <PageSection
             title="Compute by resource"
             action={
-                <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
-                    Resources
-                </Link>
+                scope ? undefined : (
+                    <Link component={RouterLink} to="/resources?scope=mine" variant="body2" underline="hover">
+                        Resources
+                    </Link>
+                )
             }
         >
             <Stack spacing={1}>

@@ -8,6 +8,7 @@ import CompactRows from './CompactRows';
 
 const SHOWN = 8;
 
+/** The runs that most recently finished or failed across the user's projects, or in one project with `scope`. */
 function CardLatestRuns({
     scope,
     subtitle = 'Runs that finished or failed most recently in your projects',

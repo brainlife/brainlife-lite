@@ -9,6 +9,11 @@ import CompactRows from './CompactRows';
 
 const SHOWN = APPS_WITH_USAGE;
 
+/**
+ * Apps the user maintains: runs per month over the last year (all users), users and success rate.
+ * With `scope`, the apps run in that project instead. The default labels describe the Hub, so callers
+ * that pass `scope` must also pass `title`, `subtitle` and `emptyText`.
+ */
 function CardMyApps({
     scope,
     title = 'Apps you maintain',

@@ -6,7 +6,8 @@ import { MemoryRouter } from 'react-router-dom';
 import ProjectOverviewBand from './ProjectOverviewBand';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 7 } } }) }));
+const authState = vi.hoisted(() => ({ sub: 7 as number | undefined }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: authState.sub } } }) }));
 
 const mockGet = vi.mocked(axiosInstance.get);
 
@@ -15,7 +16,7 @@ const project = {
     name: 'Scoped',
     group_id: 42,
     admins: [],
-    members: [],
+    members: ['7'],
     guests: [],
     stats: {
         datasets: { size: 10, count: 1, subject_count: 1, datatypes_detail: [] },
@@ -62,17 +63,39 @@ beforeEach(() => {
         return { data: { profiles: [] } };
     });
 });
-afterEach(() => mockGet.mockReset());
+afterEach(() => {
+    mockGet.mockReset();
+    authState.sub = 7;
+});
+
+const cardTitles = [
+    'Runs per month',
+    'Needs attention',
+    'Latest runs',
+    'Apps used in this project',
+    'Data by datatype',
+    'Compute by resource',
+    'Resources this project can use',
+];
+
+function renderBand() {
+    return render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+            <MemoryRouter>
+                <ProjectOverviewBand
+                    project={project}
+                    summary={null}
+                    summaryLoading={false}
+                    summaryUnavailable={false}
+                />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+}
 
 describe('ProjectOverviewBand', () => {
     it("asks only for this project's data (by group id or project id), apart from catalog lookups", async () => {
-        render(
-            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-                <MemoryRouter>
-                    <ProjectOverviewBand project={project} summary={null} summaryLoading={false} />
-                </MemoryRouter>
-            </QueryClientProvider>
-        );
+        renderBand();
         expect(await screen.findByText('App A')).toBeInTheDocument();
         await waitFor(() => expect(mockGet.mock.calls.some(([url]) => url.endsWith('app?'))).toBe(true));
 
@@ -92,5 +115,17 @@ describe('ProjectOverviewBand', () => {
         expect(unscoped).toEqual([]);
         expect(requests.filter(({ url }) => url.endsWith('task')).length).toBeGreaterThan(0);
         expect(requests.some(({ url }) => url.endsWith('task/monthly'))).toBe(true);
+    });
+
+    it('shows the seven Hub cards to a project member', () => {
+        renderBand();
+        for (const title of cardTitles) expect(screen.getByText(title)).toBeInTheDocument();
+    });
+
+    it("shows a signed-in non-member no run cards and a dash for runs, since amaretti won't return them", () => {
+        authState.sub = 99;
+        renderBand();
+        for (const title of cardTitles) expect(screen.queryByText(title)).not.toBeInTheDocument();
+        expect(screen.getAllByText('runs are not available to you')).toHaveLength(2);
     });
 });

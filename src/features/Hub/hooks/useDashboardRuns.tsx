@@ -36,8 +36,21 @@ function readCache(key: string): CachedRuns | undefined {
     }
 }
 
-function writeCache(key: string, value: CachedRuns) {
+// one summary per visited project page would otherwise pile up in storage for good
+export const PROJECT_CACHES_KEPT = 20;
+const PROJECT_CACHE_INDEX = 'brainlife:dashboard-runs:projects';
+
+function rememberProjectCache(key: string) {
+    const raw = localStorage.getItem(PROJECT_CACHE_INDEX);
+    const previousKeys = (raw ? (JSON.parse(raw) as string[]) : []).filter((previousKey) => previousKey !== key);
+    const keptKeys = [key, ...previousKeys].slice(0, PROJECT_CACHES_KEPT);
+    previousKeys.slice(PROJECT_CACHES_KEPT - 1).forEach((evictedKey) => localStorage.removeItem(evictedKey));
+    localStorage.setItem(PROJECT_CACHE_INDEX, JSON.stringify(keptKeys));
+}
+
+function writeCache(key: string, value: CachedRuns, projectScoped: boolean) {
     try {
+        if (projectScoped) rememberProjectCache(key);
         localStorage.setItem(key, JSON.stringify(value));
     } catch {
         // storage full or unavailable: the dashboard still works, just without the instant first paint
@@ -47,7 +60,8 @@ function writeCache(key: string, value: CachedRuns) {
 /**
  * The user's runs across their projects. `recent` loads 60 days (last 30 vs the 30 before, and last week's
  * failures) and is quick. `year` adds the monthly chart: amaretti's weekly counts (GET /task/monthly) plus the
- * 60 days of runs for what ended since, or 12 months of runs where the weekly counts aren't available.
+ * 60 days of runs for what ended since, or 12 months of runs where the weekly counts aren't available. With a
+ * project scope, the same for that one project, cached apart from the Hub's summary.
  */
 function useDashboardRuns(span: 'recent' | 'year', scope?: DashboardScope) {
     const { sub, projects, isLoading: projectsLoading } = useDashboardProjects(scope);
@@ -107,8 +121,8 @@ function useDashboardRuns(span: 'recent' | 'year', scope?: DashboardScope) {
     // with no projects there is nothing to fetch: the empty summary is the fresh one, not an older cached one
     const fresh = !projectsLoading && !isLoading && !isError;
     useEffect(() => {
-        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest, resourceRuns });
-    }, [fresh, sub, cacheKey, months, last30, failures, latest, resourceRuns]);
+        if (fresh && sub) writeCache(cacheKey, { months, last30, failures, latest, resourceRuns }, projectScoped);
+    }, [fresh, sub, cacheKey, months, last30, failures, latest, resourceRuns, projectScoped]);
 
     const useCached = !fresh && !!cached;
     return {
