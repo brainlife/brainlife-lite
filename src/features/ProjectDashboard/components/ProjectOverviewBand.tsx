@@ -12,6 +12,7 @@ import type { IProject } from '@/models/Project.model';
 import { Box, Stack } from '@mui/material';
 import { useMemo } from 'react';
 import ProjectStatTiles from './ProjectStatTiles';
+import { canSeeProjectRuns } from './ProjectStatTiles.helpers';
 
 const wideAndNarrow = { xs: '1fr', md: 'minmax(0, 1.55fr) minmax(0, 1fr)' };
 const halves = { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' };
@@ -21,19 +22,28 @@ export default function ProjectOverviewBand({
     project,
     summary,
     summaryLoading,
+    summaryUnavailable,
 }: {
     project: IProject;
     summary: IDashboardSummary | null;
     summaryLoading: boolean;
+    summaryUnavailable: boolean;
 }) {
     const { auth } = useAuth();
-    const signedIn = !!auth?.payload?.sub;
+    // the cards below are built from this project's runs, which amaretti returns only to its admins and members
+    const runsVisible = canSeeProjectRuns(project, auth?.payload?.sub?.toString());
     const scope = useMemo<DashboardScope>(() => ({ project }), [project]);
 
     return (
         <Stack spacing={1}>
-            <ProjectStatTiles scope={scope} summary={summary} summaryLoading={summaryLoading} />
-            {signedIn && (
+            <ProjectStatTiles
+                scope={scope}
+                summary={summary}
+                summaryLoading={summaryLoading}
+                summaryUnavailable={summaryUnavailable}
+                runsVisible={runsVisible}
+            />
+            {runsVisible && (
                 <>
                     <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
                         <CardRunsChart scope={scope} subtitle="This project" />

@@ -6,7 +6,7 @@ const resourceList = vi.hoisted(() => ({
     resources: [] as unknown[],
 }));
 const runsState = vi.hoisted(() => ({
-    value: { resourceRuns: [] as unknown[], isReady: true },
+    value: { resourceRuns: [] as unknown[], isReady: true, isLoading: false },
 }));
 
 vi.mock('./useDashboardProjects', () => ({ default: () => ({ sub: 'viewer' }) }));
@@ -33,6 +33,7 @@ describe('useDashboardManagedResources', () => {
         runsState.value = {
             resourceRuns: [{ resourceId: 'public', weekly: [0, 2], running: 1 }],
             isReady: true,
+            isLoading: false,
         };
         const { result } = renderHook(() => useDashboardManagedResources({ project }));
         expect(
@@ -51,9 +52,15 @@ describe('useDashboardManagedResources', () => {
     });
 
     it('on a project, is not ready until the runs are', () => {
-        runsState.value = { resourceRuns: [], isReady: false };
+        runsState.value = { resourceRuns: [], isReady: false, isLoading: false };
         const { result } = renderHook(() => useDashboardManagedResources({ project }));
         expect(result.current.isReady).toBe(false);
+    });
+
+    it('on a project, is loading while the runs are, so running counts never show 0 before they arrive', () => {
+        runsState.value = { resourceRuns: [], isReady: false, isLoading: true };
+        const { result } = renderHook(() => useDashboardManagedResources({ project }));
+        expect(result.current.isLoading).toBe(true);
     });
 
     it("on the Hub, lists the viewer's own resources with the totals and recent job counts the resource record holds", () => {
@@ -72,7 +79,7 @@ describe('useDashboardManagedResources', () => {
             },
             { _id: 'other', name: 'Other', user_id: 'other' },
         ];
-        runsState.value = { resourceRuns: [], isReady: false };
+        runsState.value = { resourceRuns: [], isReady: false, isLoading: true };
         const { result } = renderHook(() => useDashboardManagedResources());
         expect(
             result.current.resources.map(({ resource, role, jobs, running, trend }) => [
@@ -84,5 +91,6 @@ describe('useDashboardManagedResources', () => {
             ])
         ).toEqual([['owned', 'owner', 4, 2, [4, 6]]]);
         expect(result.current.isReady).toBe(true);
+        expect(result.current.isLoading).toBe(false);
     });
 });
