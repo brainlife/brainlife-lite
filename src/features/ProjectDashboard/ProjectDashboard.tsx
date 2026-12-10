@@ -9,7 +9,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const { data: project } = useQuery(projectQueries.detail(projectId));
 
     return (
-        <Stack spacing={1} sx={{ mb: 1 }}>
+        <Stack spacing={1}>
             {project && (
                 <ProjectOverviewBand
                     project={project}

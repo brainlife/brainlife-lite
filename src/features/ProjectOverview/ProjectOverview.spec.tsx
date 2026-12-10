@@ -28,13 +28,12 @@ const project = {
 
 function mockApi(summaryResponse: 'null' | 'error') {
     get.mockImplementation(async (url: string) => {
-        const u = String(url);
-        if (u.includes('/summary')) {
+        const requestUrl = String(url);
+        if (requestUrl.includes('/summary')) {
             if (summaryResponse === 'error')
                 throw new AxiosError('403', '403', undefined, undefined, { status: 403 } as never);
             throw new AxiosError('404', '404', undefined, undefined, { status: 404 } as never);
         }
-        if (u.includes('participant/')) throw new Error('401');
         return { data: project };
     });
 }
@@ -59,7 +58,7 @@ describe('ProjectOverview', () => {
         authState.value = { auth: { payload: {} } };
     });
 
-    it('shows no cards when the summary is null, with subjects from the project record', async () => {
+    it("shows stat tiles with 'not built yet' when the summary is null, with subjects from the project record", async () => {
         mockApi('null');
         renderOverview();
         expect(await screen.findByText('0 datasets · 7 subjects')).toBeInTheDocument();
