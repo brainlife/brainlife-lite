@@ -1,9 +1,11 @@
 import axiosInstance from '@/axios.config';
+import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import type { IProject } from '@/models/Project.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ProjectOverviewBand from './ProjectOverviewBand';
+import ProjectResourceCards from './ProjectResourceCards';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 const authState = vi.hoisted(() => ({ sub: 7 as number | undefined }));
@@ -70,26 +72,19 @@ afterEach(() => {
     authState.sub = 7;
 });
 
-const cardTitles = [
-    'Runs per month',
-    'Needs attention',
-    'Latest runs',
-    'Apps used in this project',
-    'Data by datatype',
-    'Compute by resource',
-    'Resources this project can use',
-];
+const cardTitles = ['Data by datatype', 'Apps used in this project', 'Compute by resource'];
 
-function renderBand() {
+function renderBandAndCards(summary: IDashboardSummary | null = null) {
     return render(
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
             <MemoryRouter>
                 <ProjectOverviewBand
                     project={project}
-                    summary={null}
+                    summary={summary}
                     summaryLoading={false}
                     summaryUnavailable={false}
                 />
+                <ProjectResourceCards project={project} />
             </MemoryRouter>
         </QueryClientProvider>
     );
@@ -97,7 +92,9 @@ function renderBand() {
 
 describe('ProjectOverviewBand', () => {
     it("asks only for this project's data (by group id or project id), apart from catalog lookups", async () => {
-        renderBand();
+        renderBandAndCards();
+        expect(await screen.findByText('Data in this project')).toBeInTheDocument();
+        for (const title of cardTitles) expect(await screen.findByText(title)).toBeInTheDocument();
         expect(await screen.findByText('App A')).toBeInTheDocument();
         await waitFor(() => expect(mockGet.mock.calls.some(([url]) => url.endsWith('app?'))).toBe(true));
 
@@ -110,23 +107,38 @@ describe('ProjectOverviewBand', () => {
             const find = typeof params.find === 'string' ? JSON.parse(params.find) : params.find;
             const scoped =
                 JSON.stringify(find?._group_id) === '{"$in":[42]}' ||
+                find?._group_id === 42 ||
                 params.group_ids === '42' ||
                 JSON.stringify(params).includes(project._id as string);
             return !scoped && !isCatalogLookup(url, params);
         });
         expect(unscoped).toEqual([]);
         expect(requests.filter(({ url }) => url.endsWith('task')).length).toBeGreaterThan(0);
-        expect(requests.some(({ url }) => url.endsWith('task/monthly'))).toBe(true);
     });
 
-    it('shows the seven Hub cards to a project member', () => {
-        renderBand();
-        for (const title of cardTitles) expect(screen.getByText(title)).toBeInTheDocument();
+    it('shows the Derivatives tile from the summary', async () => {
+        const summary = {
+            updated: new Date().toISOString(),
+            hasSessions: false,
+            sessions: [],
+            datatypes: [{ datatype_id: 'dt1', name: 'tract measures', card: null, subjects: 2 }],
+        } as unknown as IDashboardSummary;
+        renderBandAndCards(summary);
+        expect(await screen.findByText('Derivatives')).toBeInTheDocument();
+        expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
+        expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
     });
 
-    it("shows a signed-in non-member no run cards and a dash for runs, since amaretti won't return them", () => {
+    it("shows a signed-in non-member no Hub cards and a dash for runs, since amaretti won't return them", () => {
         authState.sub = 99;
-        renderBand();
+        renderBandAndCards();
+        for (const title of cardTitles) expect(screen.queryByText(title)).not.toBeInTheDocument();
+        expect(screen.getAllByText('runs are not available to you')).toHaveLength(2);
+    });
+
+    it('shows a signed-out visitor no Hub cards and a dash for runs', () => {
+        authState.sub = undefined;
+        renderBandAndCards();
         for (const title of cardTitles) expect(screen.queryByText(title)).not.toBeInTheDocument();
         expect(screen.getAllByText('runs are not available to you')).toHaveLength(2);
     });

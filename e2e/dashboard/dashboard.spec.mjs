@@ -43,7 +43,7 @@ const setups = [
 ];
 
 async function expectLandingSections(page) {
-    for (const name of ['About', 'Citations', 'Related Articles (0)', 'Resources', 'Data Agreements']) {
+    for (const name of ['About', 'Citations', 'Resources', 'Data Agreements']) {
         const heading = page.getByText(name, { exact: true }).first();
         await heading.scrollIntoViewIfNeeded();
         await expect(heading).toBeVisible();
@@ -107,25 +107,17 @@ for (const setup of setups) {
             'Runs, last 30 days',
             'Compute used, last 30 days',
             'Derivatives',
-            'Runs per month',
-            'Needs attention',
-            'Latest runs',
             'Data by datatype',
-            'Compute by resource',
             'Apps used in this project',
-            'Resources this project can use',
+            'Compute by resource',
         ])
             await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
-        await expect(page.getByText('Data agreement not accepted')).toBeVisible();
-        const attention = card(page, 'Needs attention');
-        await attention.getByRole('button', { name: /^Show all \(\d+\)$/ }).click();
-        await expect(attention.getByText('Resource GPU nodes is failed')).toBeVisible();
-        await attention.getByRole('button', { name: 'Show fewer', exact: true }).click();
         await expect(card(page, 'Apps used in this project').getByText('TractSeg')).toBeVisible();
-        const band = page.getByText('Apps used in this project', { exact: true }).first();
-        await band.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-        await settle(page, 600);
-        await shot('01-overview-band-lower', page);
+        const processing = card(page, 'Processing');
+        for (const label of ['Running', 'Failed', 'Needs action'])
+            await expect(processing.getByText(label, { exact: true })).toBeVisible();
+        for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Related Articles (0)'])
+            await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
 
         await fullPage(page, `${setup.name}-99-full-page`);
 
@@ -154,6 +146,10 @@ test('dashboard signed out, makes no participants request', async ({ browser }) 
     await expect(page.getByText('Data in this project', { exact: true })).toBeVisible();
     // ProjectPage only fetches participants for admins and members, so a signed-out visitor never asks
     expect(participantRequests).toBe(0);
+    // the Hub cards and run tiles need the project's runs, which amaretti returns only to admins and members
+    for (const title of ['Data by datatype', 'Apps used in this project', 'Compute by resource'])
+        await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+    await expect(page.getByText('runs are not available to you', { exact: true })).toHaveCount(2);
     expect(errors, errors.join('\n')).toEqual([]);
     await context.close();
 });

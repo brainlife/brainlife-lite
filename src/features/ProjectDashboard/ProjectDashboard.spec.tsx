@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/axios.config';
@@ -10,6 +10,7 @@ const authState = vi.hoisted(() => ({ value: { auth: { payload: {} as { sub?: nu
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState.value }));
+vi.mock('./components/ProjectResourceCards', () => ({ default: () => <div>resource cards</div> }));
 
 const mockGet = vi.mocked(axiosInstance.get);
 const project = {
@@ -20,16 +21,6 @@ const project = {
     relatedPapers: [],
 };
 
-const summary = {
-    version: 1,
-    updated: new Date().toISOString(),
-    hasSessions: false,
-    sessions: [],
-    datatypes: [{ datatype_id: 'dt1', name: 'tract measures', card: null, subjects: 2 }],
-    combos: {},
-    coverage: { subjects: ['01', '02'], datatype_ids: ['dt1'], cells: [[1], [2]] },
-};
-
 function mockApi(summaryResponse: 'ok' | 'null' | 'error') {
     mockGet.mockImplementation(async (url: string) => {
         const requestUrl = String(url);
@@ -38,13 +29,11 @@ function mockApi(summaryResponse: 'ok' | 'null' | 'error') {
                 throw new AxiosError('500', '500', undefined, undefined, { status: 500 } as never);
             if (summaryResponse === 'null')
                 throw new AxiosError('404', '404', undefined, undefined, { status: 404 } as never);
-            return { data: summary };
+            return { data: { version: 1 } };
         }
         return { data: project };
     });
 }
-
-const derivativesTile = () => within(screen.getByText('Derivatives').parentElement as HTMLElement);
 
 function renderPage() {
     // the summary query sets its own retry for a 500, so only the delay between retries can be turned off
@@ -67,30 +56,24 @@ describe('ProjectDashboard', () => {
         authState.value = { auth: { payload: {} } };
     });
 
-    it('shows the stat tiles with the derivative count from the summary', async () => {
+    it('renders the resource cards and no alert when the summary loads', async () => {
         mockApi('ok');
         renderPage();
-        expect(await screen.findByText('Derivatives')).toBeInTheDocument();
-        expect(await screen.findByText(/^types · updated/)).toBeInTheDocument();
-        expect(derivativesTile().getByText('1')).toBeInTheDocument();
-        expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
-        expect(screen.getByText('Data in this project')).toBeInTheDocument();
-        expect(screen.queryByText('Runs per month')).not.toBeInTheDocument();
+        expect(await screen.findByText('resource cards')).toBeInTheDocument();
+        expect(screen.queryByText('Dashboard unavailable')).not.toBeInTheDocument();
     });
 
-    it('shows an info alert when the summary fails', async () => {
+    it('keeps the resource cards and shows an info alert when the summary fails', async () => {
         mockApi('error');
         renderPage();
         expect(await screen.findByText('Dashboard unavailable')).toBeInTheDocument();
-        expect(derivativesTile().getByText('—')).toBeInTheDocument();
-        expect(derivativesTile().getByText('dashboard unavailable')).toBeInTheDocument();
-        expect(screen.queryByText('dashboard not built yet')).not.toBeInTheDocument();
+        expect(screen.getByText('resource cards')).toBeInTheDocument();
     });
 
-    it('shows the tiles without an alert when the summary resolves to null', async () => {
+    it('renders the resource cards without an alert when the summary resolves to null', async () => {
         mockApi('null');
         renderPage();
-        expect(await screen.findByText('dashboard not built yet')).toBeInTheDocument();
+        expect(await screen.findByText('resource cards')).toBeInTheDocument();
         expect(screen.queryByText('Dashboard unavailable')).not.toBeInTheDocument();
     });
 });
