@@ -91,7 +91,7 @@ function usePublicationEdit(
         setIsDirty(false);
         setSlugError(null);
         // Reset only when the saved publication changes, not on every refetch of the same version.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- depending on `publication` itself would discard the user's unsaved draft on every refetch
     }, [publication?._id, publication?.__v]);
 
     useEffect(() => {

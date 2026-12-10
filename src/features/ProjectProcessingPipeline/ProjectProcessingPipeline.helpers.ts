@@ -198,8 +198,7 @@ export function buildRuleConfigFromAppAndTaskConfig(app: IApp, config: ITask['co
     return newConfig;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function removeUndefinedOrNullProperties(obj: any) {
+export function removeUndefinedOrNullProperties<T extends Record<string, unknown>>(obj: T | undefined) {
     for (const key in obj) {
         if (obj[key] === undefined || obj[key] === null) delete obj[key];
     }
