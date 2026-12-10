@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import useDashboardRuns from './useDashboardRuns';
+import useDashboardRuns, { PROJECT_CACHES_KEPT } from './useDashboardRuns';
 
 const projectsState = vi.hoisted(() => ({
     value: { sub: 'u1', projects: [] as { group_id?: number }[], isLoading: false },
@@ -101,5 +101,19 @@ describe('useDashboardRuns with a project scope', () => {
         const enabled = useQuery.mock.calls.map(([options]) => (options as { enabled?: boolean }).enabled);
         expect(enabled.length).toBeGreaterThan(0);
         expect(enabled.every((flag) => flag === false)).toBe(true);
+    });
+
+    it('keeps only the most recently visited projects in storage', () => {
+        projectsState.value = { sub: 'u1', projects: [], isLoading: false };
+        queryResult.value = { data: [], isLoading: false, isError: false };
+        for (let index = 0; index <= PROJECT_CACHES_KEPT; index++) {
+            const scope = { project: { _id: `p${index}`, group_id: index } } as never;
+            renderHook(() => useDashboardRuns('recent', scope));
+        }
+        expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent:project:p0')).toBeNull();
+        expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent:project:p1')).not.toBeNull();
+        expect(
+            localStorage.getItem(`brainlife:dashboard-runs:u1:recent:project:p${PROJECT_CACHES_KEPT}`)
+        ).not.toBeNull();
     });
 });

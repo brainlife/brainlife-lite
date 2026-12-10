@@ -22,6 +22,10 @@ function twelveMonthsAgo(now: Date) {
     return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1)).toISOString();
 }
 
+/**
+ * Apps the user maintains, and runs per month over the last year (all users) for the first few. With a project
+ * scope: the apps that ran in that project, with its runs per month, run count and success rate.
+ */
 function useDashboardApps(scope?: DashboardScope) {
     const { sub } = useDashboardProjects(scope);
     const { data, isLoading } = useQuery({ ...appQueries.byUserId(sub), enabled: !scope && !!sub });
@@ -79,7 +83,8 @@ function useDashboardApps(scope?: DashboardScope) {
         apps,
         usageMonths,
         rows,
-        isLoading: scopedProject ? groupIds.length > 0 && projectTasks.isLoading : isLoading,
+        // scoped rows wait for the app records too, or they would show the repo name before the app's own
+        isLoading: scopedProject ? projectTasks.isLoading || projectAppRecords.isLoading : isLoading,
         isReady: scopedProject
             ? !projectTasks.isLoading && !projectAppRecords.isLoading
             : !isLoading && usage.every((query) => !query.isLoading),
