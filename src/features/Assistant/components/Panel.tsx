@@ -108,7 +108,7 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
             cancelAnimationFrame(raf);
             clearTimeout(scrollTimer);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only effect: it must run once, and panel.type must not restart the expand animation or scroll timer
     }, []);
 
     useEffect(() => {

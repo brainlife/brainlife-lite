@@ -72,7 +72,7 @@ function ProcessEditorFlowchart({
             fitView({ duration: 500 });
         }, 100);
         return () => window.clearTimeout(timeoutId);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `nodes` and `processEditorNodeId` are deliberately omitted so only a change in the set of node ids (topologySignature) refits the view
     }, [fitView, topologySignature]);
 
     useEffect(() => {
