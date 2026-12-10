@@ -1,10 +1,17 @@
 import { Buffer } from 'node:buffer';
 import { test, expect } from '@playwright/test';
+
+// set by the test page below
+interface ViewerWindow extends Window {
+    showViewer: (name: string) => void;
+    hideViewer: () => void;
+}
+
 for (const isCsd of [false, true])
     test(`NiiVue ${isCsd ? 'CSD overlay' : 'volume'} renders and survives StrictMode, file changes, and unmount`, async ({
         page,
     }) => {
-        const errors = [];
+        const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
         const bytes = Buffer.alloc(352 + 8 ** 3 * (isCsd ? 6 : 1));
         bytes.writeInt32LE(348, 0);
@@ -45,16 +52,18 @@ for (const isCsd of [false, true])
         await page.goto('/niivue-test');
         await expect(page.locator('canvas')).toBeVisible();
         if (isCsd) await expect(page.locator('#csd-status')).toHaveText(/\d+ glyphs/);
-        await expect.poll(() => page.locator('canvas').evaluate((c) => c.width)).toBeGreaterThan(0);
+        await expect.poll(() => page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(0);
         await expect(page.getByRole('combobox', { name: 'View' })).toHaveValue('3d');
         for (const mode of ['combined', 'slices', '3d']) {
             await page.getByRole('combobox', { name: 'View' }).selectOption(mode);
             await expect(page.locator('canvas')).toBeVisible();
         }
-        await page.evaluate(() => window.showViewer('second.nii'));
+        await page.evaluate(() => (window as unknown as ViewerWindow).showViewer('second.nii'));
         await expect(page.locator('canvas')).toBeVisible();
         await expect(page.locator('[role="alert"]')).toHaveCount(0);
-        expect(await page.locator('canvas').evaluate((c) => c.getContext('webgl2')?.isContextLost())).toBe(false);
+        expect(
+            await page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')?.isContextLost())
+        ).toBe(false);
         if (isCsd) {
             await expect(page.locator('#csd-status')).toHaveText(/\d+ glyphs/);
             await page.getByLabel('CSD glyphs').uncheck();
@@ -62,14 +71,14 @@ for (const isCsd of [false, true])
             await expect(page.locator('#csd-status')).toHaveText(/\d+ glyphs/);
         }
         await page.screenshot({ path: `test-results/niivue-react${isCsd ? '-csd' : ''}.png` });
-        await page.evaluate(() => window.hideViewer());
+        await page.evaluate(() => (window as unknown as ViewerWindow).hideViewer());
         await expect(page.locator('canvas')).toHaveCount(0);
         expect(errors).toEqual([]);
     });
 
 // Importing the viewer is part of the app route graph, including discovery pages.
 test('universal dataset search boots with the upgraded viewer installed', async ({ page }) => {
-    const errors = [];
+    const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/public-datasets');
     await expect(page.getByRole('heading', { name: 'Public datasets', exact: true })).toBeVisible();

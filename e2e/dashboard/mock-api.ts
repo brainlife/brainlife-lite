@@ -1,14 +1,16 @@
+import type { BrowserContext, Route } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const PROJECT = '5f1e0a1b2c3d4e5f60718293';
-const FIX = path.join(import.meta.dirname, 'fixtures', PROJECT);
+const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', PROJECT);
 
-const json = (route, body, status = 200) =>
+const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-const read = (rel) => readFileSync(path.join(FIX, rel));
+const read = (rel: string) => readFileSync(path.join(FIX, rel));
 
-const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
 export const FAKE_JWT = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
     exp: 4102444800,
     sub: 1,
@@ -18,19 +20,21 @@ export const FAKE_JWT = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
 })}.sig`;
 
 const GROUP_ID = 4242;
-const DATATYPES = [
+const DATATYPES: [string, string, number, number][] = [
     ['599f305ad1f46fec1759f363', 'neuro/tractmeasures', 2e8, 80],
     ['5edd3b77c5972b8c47b3a2c3', 'neuro/parc-stats', 9e7, 80],
     ['5d34d9f744947d8aea0e0d2f', 'neuro/conmat', 3e8, 80],
     ['5e56dc330f7fa604cc3cc291', 'report/html', 5e7, 70],
     ['5c4f6a8ee470ad0045d1e4d8', 'neuro/dwi', 4.2e10, 60],
 ];
-const APPS = [
-    ['app-tractseg', 'TractSeg', 'brainlife/app-tractseg', 240],
-    ['app-parcstats', 'Parcellation stats', 'brainlife/app-parc-stats', 160],
-    ['app-conmat', 'Connectivity matrix (MRtrix3)', 'brainlife/app-networkneuro', 160],
-    ['app-report', 'QC report', 'brainlife/app-report', 70],
-].map(([_id, name, github, count]) => ({
+const APPS = (
+    [
+        ['app-tractseg', 'TractSeg', 'brainlife/app-tractseg', 240],
+        ['app-parcstats', 'Parcellation stats', 'brainlife/app-parc-stats', 160],
+        ['app-conmat', 'Connectivity matrix (MRtrix3)', 'brainlife/app-networkneuro', 160],
+        ['app-report', 'QC report', 'brainlife/app-report', 70],
+    ] as [string, string, string, number][]
+).map(([_id, name, github, count]) => ({
     count,
     app: { _id, name, github, stats: { users: 12, success_rate: 91 } },
 }));
@@ -87,11 +91,22 @@ const RESOURCES = [
     },
 ];
 
+interface MockTask {
+    _id: string;
+    status: string;
+    service: string;
+    resource_id: string;
+    _group_id: number;
+    start_date: string;
+    finish_date?: string;
+    fail_date?: string;
+}
+
 function makeTasks() {
     let seed = 7;
     const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     const now = Date.now();
-    const tasks = [];
+    const tasks: MockTask[] = [];
     for (let day = 360; day >= 0; day--) {
         const runs = Math.floor(random() * (day < 60 ? 6 : 3));
         for (let k = 0; k < runs; k++) {
@@ -130,7 +145,7 @@ const projectRecord = {
     access: 'public',
     group_id: GROUP_ID,
     user_id: '2',
-    admins: process.env.DASHBOARD_ADMIN ? ['1'] : [],
+    admins: process.env.DASHBOARD_ADMIN === '1' ? ['1'] : [],
     members: ['1'],
     agreements: [{ _id: 'agreement-1', agreement: 'Do not try to identify participants.' }],
     guests: [],
@@ -159,13 +174,23 @@ const projectRecord = {
     group_analysis: false,
 };
 
-export async function mockApi(context) {
+const DEV_SERVER_HOSTS = ['localhost', '127.0.0.1'];
+
+export async function mockApi(context: BrowserContext) {
+    // Registered first so every route below takes precedence: anything not mocked and not from the dev server is
+    // refused, so the check never reaches the network.
+    await context.route(
+        (url) => !DEV_SERVER_HOSTS.includes(url.hostname),
+        (route) => route.abort('blockedbyclient')
+    );
     await context.route(/\/api\/warehouse\//, async (route) => {
         const url = new URL(route.request().url());
-        const p = url.pathname.replace(/^.*\/api\/warehouse\//, '');
-        if (p === 'project') return json(route, { count: 1, projects: [projectRecord] });
-        if (p === 'rule') return json(route, { count: 0, rules: [] });
-        if (p === 'app') {
+        const warehousePath = url.pathname.replace(/^.*\/api\/warehouse\//, '');
+        if (warehousePath === 'project') return json(route, { count: 1, projects: [projectRecord] });
+        if (warehousePath === `participant/${PROJECT}`)
+            return json(route, { project: PROJECT, columns: {}, subjects: [] });
+        if (warehousePath === 'rule') return json(route, { count: 0, rules: [] });
+        if (warehousePath === 'app') {
             const find = JSON.parse(url.searchParams.get('find') ?? '{}');
             const services = find.github?.$in;
             return json(route, {
@@ -173,12 +198,12 @@ export async function mockApi(context) {
                 apps: services ? APPS.map((a) => a.app).filter((a) => services.includes(a.github)) : [],
             });
         }
-        if (p === 'datatype')
+        if (warehousePath === 'datatype')
             return json(route, {
                 count: DATATYPES.length,
                 datatypes: DATATYPES.map(([_id, name]) => ({ _id, name, datatype_tags: [] })),
             });
-        const dash = p.match(new RegExp(`^dashboard/${PROJECT}/(.*)$`));
+        const dash = warehousePath.match(new RegExp(`^dashboard/${PROJECT}/(.*)$`));
         if (!dash) return json(route, {}, 404);
         const rest = dash[1];
         if (rest === 'summary') return route.fulfill({ contentType: 'application/json', body: read('summary.json') });
@@ -190,19 +215,22 @@ export async function mockApi(context) {
             profiles: [{ sub: '1', username: 'e2e', fullname: 'E2E User', email: 'e2e@example.org' }],
         })
     );
+    // amaretti needs a signed-in user, as the real API does
     await context.route(/\/api\/amaretti\//, (route) => {
+        if (!route.request().headers().authorization) return json(route, { message: 'unauthorized' }, 401);
         const url = new URL(route.request().url());
-        const p = url.pathname.replace(/^.*\/api\/amaretti\//, '');
-        if (p === 'resource') return json(route, { count: RESOURCES.length, resources: RESOURCES });
-        if (p === 'task/monthly') return json(route, {}, 404);
-        if (p === 'task') {
+        const amarettiPath = url.pathname.replace(/^.*\/api\/amaretti\//, '');
+        if (amarettiPath === 'resource') return json(route, { count: RESOURCES.length, resources: RESOURCES });
+        if (amarettiPath === 'task/monthly') return json(route, {}, 404);
+        if (amarettiPath === 'task') {
             const find = JSON.parse(url.searchParams.get('find') ?? '{}');
             if (!find._group_id) return json(route, { tasks: [] });
             const since = find.$or?.[0]?.finish_date?.$gte ?? '1970';
             const groups = typeof find._group_id === 'number' ? [find._group_id] : find._group_id.$in ?? [];
             const tasks = TASKS.filter(
                 (t) =>
-                    groups.includes(t._group_id) && (t.status === 'running' || (t.finish_date ?? t.fail_date) >= since)
+                    groups.includes(t._group_id) &&
+                    (t.status === 'running' || (t.finish_date ?? t.fail_date ?? '') >= since)
             );
             return json(route, { tasks });
         }

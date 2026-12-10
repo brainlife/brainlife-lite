@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 var stdin_default = defineConfig({
     testDir: './e2e',
-    testMatch: 'niivue.spec.mjs',
+    testMatch: 'niivue.spec.ts',
     workers: 1,
     use: {
         baseURL: 'http://127.0.0.1:5179',
