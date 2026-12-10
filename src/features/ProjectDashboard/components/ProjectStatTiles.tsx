@@ -1,70 +1,58 @@
-import { useAuth } from '@/contexts/AuthContext';
-import { computeTileDetail, runsTileDetail } from '@/features/Hub/components/CardStatTiles.helpers';
 import StatTile from '@/components/StatTile';
-import { datatypeShares, timeAgo } from '@/features/Hub/Hub.helpers';
+import { datatypeShares } from '@/features/Hub/Hub.helpers';
 import useDashboardDatatypes from '@/features/Hub/hooks/useDashboardDatatypes';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import useDashboardRuns from '@/features/Hub/hooks/useDashboardRuns';
 import type { IDashboardSummary } from '@/hooks/dashboardQueries';
 import { statusColors } from '@/themeMui';
 import { Box, Skeleton } from '@mui/material';
-import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
+import { computeTile, dataTile, derivativesTile, runsTile } from './ProjectStatTiles.helpers';
 
 export default function ProjectStatTiles({
     scope,
     summary,
     summaryLoading = false,
+    summaryUnavailable = false,
+    runsVisible,
 }: {
     scope: DashboardScope;
     summary: IDashboardSummary | null;
     summaryLoading?: boolean;
+    summaryUnavailable?: boolean;
+    runsVisible: boolean;
 }) {
-    const datasets = scope.project.stats?.datasets;
     const { last30, isLoading: runsLoading, isError: runsError } = useDashboardRuns('recent', scope);
     const datatypes = useDashboardDatatypes(scope);
     const shares = useMemo(
         () => datatypeShares(datatypes.totals, datatypes.nameOf),
         [datatypes.totals, datatypes.nameOf]
     );
-    const runs = last30.finished + last30.failed;
-    const { auth } = useAuth();
-    const signedOut = !auth?.payload?.sub;
-    const runsUnavailable =
-        runsError || signedOut ? { value: '—', detail: 'runs are not available to you', trend: undefined } : null;
+    const runsAccess = { runsVisible, runsError };
 
     const tiles = [
         {
             label: 'Data in this project',
-            value: prettyBytes(datasets?.size ?? 0),
-            detail: `${(datasets?.count ?? 0).toLocaleString()} datasets · ${(datasets?.subject_count ?? 0).toLocaleString()} subjects`,
+            ...dataTile(scope.project.stats?.datasets),
             breakdown: shares,
             color: statusColors.running,
             loading: false,
         },
         {
             label: 'Runs, last 30 days',
-            value: runs.toLocaleString(),
-            detail: runs === 0 ? 'no runs in this project' : runsTileDetail(last30),
-            trend: last30.dailyRuns,
+            ...runsTile(last30, runsAccess),
             color: statusColors.success,
-            loading: runsLoading,
-            ...runsUnavailable,
+            loading: runsVisible && runsLoading,
         },
         {
             label: 'Compute used, last 30 days',
-            value: `${Math.round(last30.computeHours).toLocaleString()} h`,
-            detail: computeTileDetail(last30),
-            trend: last30.dailyHours,
+            ...computeTile(last30, runsAccess),
             color: statusColors.running,
-            loading: runsLoading,
-            ...runsUnavailable,
+            loading: runsVisible && runsLoading,
         },
         {
             label: 'Derivatives',
-            value: summary ? summary.datatypes.length.toLocaleString() : '—',
-            detail: summary ? `types · updated ${timeAgo(summary.updated)}` : 'dashboard not built yet',
-            extra: summary?.hasSessions ? `${summary.sessions.length.toLocaleString()} sessions` : undefined,
+            ...derivativesTile(summary, summaryUnavailable),
             color: statusColors.running,
             loading: summaryLoading,
         },

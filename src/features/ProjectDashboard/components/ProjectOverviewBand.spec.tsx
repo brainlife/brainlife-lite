@@ -8,7 +8,8 @@ import ProjectOverviewBand from './ProjectOverviewBand';
 import ProjectResourceCards from './ProjectResourceCards';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 7 } } }) }));
+const authState = vi.hoisted(() => ({ sub: 7 as number | undefined }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: authState.sub } } }) }));
 
 const mockGet = vi.mocked(axiosInstance.get);
 
@@ -17,7 +18,7 @@ const project = {
     name: 'Scoped',
     group_id: 42,
     admins: [],
-    members: [],
+    members: ['7'],
     guests: [],
     stats: {
         datasets: { size: 10, count: 1, subject_count: 1, datatypes_detail: [] },
@@ -64,22 +65,34 @@ beforeEach(() => {
         return { data: { profiles: [] } };
     });
 });
-afterEach(() => mockGet.mockReset());
+afterEach(() => {
+    mockGet.mockReset();
+    authState.sub = 7;
+});
+
+const cardTitles = ['Data by datatype', 'Apps used in this project', 'Compute by resource'];
+
+function renderBandAndCards(summary: IDashboardSummary | null = null) {
+    return render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+            <MemoryRouter>
+                <ProjectOverviewBand
+                    project={project}
+                    summary={summary}
+                    summaryLoading={false}
+                    summaryUnavailable={false}
+                />
+                <ProjectResourceCards project={project} />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+}
 
 describe('ProjectOverviewBand', () => {
     it("asks only for this project's data (by group id or project id), apart from catalog lookups", async () => {
-        render(
-            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-                <MemoryRouter>
-                    <ProjectOverviewBand project={project} summary={null} summaryLoading={false} />
-                    <ProjectResourceCards project={project} />
-                </MemoryRouter>
-            </QueryClientProvider>
-        );
+        renderBandAndCards();
         expect(await screen.findByText('Data in this project')).toBeInTheDocument();
-        expect(await screen.findByText('Data by datatype')).toBeInTheDocument();
-        expect(screen.getByText('Apps used in this project')).toBeInTheDocument();
-        expect(screen.getByText('Compute by resource')).toBeInTheDocument();
+        for (const title of cardTitles) expect(await screen.findByText(title)).toBeInTheDocument();
         expect(await screen.findByText('App A')).toBeInTheDocument();
         await waitFor(() => expect(mockGet.mock.calls.some(([url]) => url.endsWith('app?'))).toBe(true));
 
@@ -108,15 +121,23 @@ describe('ProjectOverviewBand', () => {
             sessions: [],
             datatypes: [{ datatype_id: 'dt1', name: 'tract measures', card: null, subjects: 2 }],
         } as unknown as IDashboardSummary;
-        render(
-            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-                <MemoryRouter>
-                    <ProjectOverviewBand project={project} summary={summary} summaryLoading={false} />
-                </MemoryRouter>
-            </QueryClientProvider>
-        );
+        renderBandAndCards(summary);
         expect(await screen.findByText('Derivatives')).toBeInTheDocument();
         expect(screen.getByText(/^types · updated/)).toBeInTheDocument();
         expect(screen.queryByText(/sessions$/)).not.toBeInTheDocument();
+    });
+
+    it("shows a signed-in non-member no Hub cards and a dash for runs, since amaretti won't return them", () => {
+        authState.sub = 99;
+        renderBandAndCards();
+        for (const title of cardTitles) expect(screen.queryByText(title)).not.toBeInTheDocument();
+        expect(screen.getAllByText('runs are not available to you')).toHaveLength(2);
+    });
+
+    it('shows a signed-out visitor no Hub cards and a dash for runs', () => {
+        authState.sub = undefined;
+        renderBandAndCards();
+        for (const title of cardTitles) expect(screen.queryByText(title)).not.toBeInTheDocument();
+        expect(screen.getAllByText('runs are not available to you')).toHaveLength(2);
     });
 });

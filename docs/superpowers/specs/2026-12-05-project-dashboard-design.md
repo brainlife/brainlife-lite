@@ -1,8 +1,8 @@
 # Project dashboard: derivatives across subjects on the project landing page
 
 Date: 2026-12-05
-Status: design, awaiting approval
-Branch note: the six graph cards (Participants, Reports, Coverage, Tract profiles, ROI statistics, Connectivity) and their controls, hooks and queries were moved to branch `dashboard-cards-reference`. That branch is a reference and is not meant to merge. They need a future PR and more thought on placement. This branch keeps the overview band, stat tiles, resource cards and the Processing tab.
+Status: approved; being delivered as a stack of 8 pull requests
+Delivery note: the work lands in 8 stacked PRs (branches `dashboard-r1-data` to `dashboard-r8-e2e-hardening`). PR 1 adds only this doc, the summary query and the retry helper. Later PRs make the Hub hooks and cards take a project scope, add the overview band with stat tiles and resource cards, show the dashboard on the Overview tab, move processing status to the sidebar, and add browser tests. The six graph cards (Participants, Reports, Coverage, Tract profiles, ROI statistics, Connectivity) and their controls, hooks and queries are not in the stack. They live on branch `dashboard-cards-reference`, a reference that is not meant to merge, and need a future PR and more thought on placement.
 Repos: brainlife/brainlife-lite (page), brainlife/warehouse-next (combined tables)
 Scope note: the brainlife workspace CLAUDE.md puts new interface features out of scope; the user approved this dashboard as an exception (2026-12-05).
 

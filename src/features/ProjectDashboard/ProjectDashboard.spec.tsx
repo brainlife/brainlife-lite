@@ -12,7 +12,7 @@ vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState.value }));
 vi.mock('./components/ProjectResourceCards', () => ({ default: () => <div>resource cards</div> }));
 
-const get = vi.mocked(axiosInstance.get);
+const mockGet = vi.mocked(axiosInstance.get);
 const project = {
     _id: 'p',
     name: 'P',
@@ -21,11 +21,14 @@ const project = {
     relatedPapers: [],
 };
 
-function mockApi(summaryResponse: 'ok' | 'error') {
-    get.mockImplementation(async (url: string) => {
-        if (String(url).includes('/summary')) {
+function mockApi(summaryResponse: 'ok' | 'null' | 'error') {
+    mockGet.mockImplementation(async (url: string) => {
+        const requestUrl = String(url);
+        if (requestUrl.includes('/summary')) {
             if (summaryResponse === 'error')
-                throw new AxiosError('403', '403', undefined, undefined, { status: 403 } as never);
+                throw new AxiosError('500', '500', undefined, undefined, { status: 500 } as never);
+            if (summaryResponse === 'null')
+                throw new AxiosError('404', '404', undefined, undefined, { status: 404 } as never);
             return { data: { version: 1 } };
         }
         return { data: project };
@@ -33,7 +36,8 @@ function mockApi(summaryResponse: 'ok' | 'error') {
 }
 
 function renderPage() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // the summary query sets its own retry for a 500, so only the delay between retries can be turned off
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
     client.setQueryData(['projects', 'details', 'p'], project);
     return render(
         <QueryClientProvider client={client}>
@@ -48,7 +52,7 @@ function renderPage() {
 
 describe('ProjectDashboard', () => {
     beforeEach(() => {
-        get.mockReset();
+        mockGet.mockReset();
         authState.value = { auth: { payload: {} } };
     });
 
@@ -64,5 +68,12 @@ describe('ProjectDashboard', () => {
         renderPage();
         expect(await screen.findByText('Dashboard unavailable')).toBeInTheDocument();
         expect(screen.getByText('resource cards')).toBeInTheDocument();
+    });
+
+    it('renders the resource cards without an alert when the summary resolves to null', async () => {
+        mockApi('null');
+        renderPage();
+        expect(await screen.findByText('resource cards')).toBeInTheDocument();
+        expect(screen.queryByText('Dashboard unavailable')).not.toBeInTheDocument();
     });
 });

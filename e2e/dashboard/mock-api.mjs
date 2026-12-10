@@ -194,16 +194,6 @@ export async function mockApi(context) {
         const url = new URL(route.request().url());
         const p = url.pathname.replace(/^.*\/api\/amaretti\//, '');
         if (p === 'resource') return json(route, { count: RESOURCES.length, resources: RESOURCES });
-        if (p === 'service/usage') {
-            const now = new Date();
-            return json(
-                route,
-                Array.from({ length: 12 }, (_, i) => {
-                    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1));
-                    return { month: month.toISOString().slice(0, 7), runs: 40 + ((i * 37) % 60), users: 5 + (i % 4) };
-                })
-            );
-        }
         if (p === 'task/monthly') return json(route, {}, 404);
         if (p === 'task') {
             const find = JSON.parse(url.searchParams.get('find') ?? '{}');

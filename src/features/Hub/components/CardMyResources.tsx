@@ -9,6 +9,11 @@ import CompactRows from './CompactRows';
 
 const SHOWN = 6;
 
+/**
+ * Resources the user owns or administers: health, recent jobs, and jobs run on them by everyone.
+ * With `scope`, the resources that project can use instead. The default labels describe the Hub, so
+ * callers that pass `scope` must also pass `title`, `subtitle` and `emptyText`.
+ */
 function CardMyResources({
     scope,
     title = 'Resources you manage',

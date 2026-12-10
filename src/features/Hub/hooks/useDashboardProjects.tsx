@@ -9,6 +9,10 @@ export interface DashboardScope {
     project: IProject;
 }
 
+/**
+ * The signed-in user's projects (owner, admin, member or guest), each once, newest first; with a scope, just that
+ * project.
+ */
 function useDashboardProjects(scope?: DashboardScope) {
     const { auth } = useAuth();
     const sub = auth?.payload?.sub?.toString();

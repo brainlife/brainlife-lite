@@ -118,16 +118,16 @@ for (const setup of setups) {
             await expect(processing.getByText(label, { exact: true })).toBeVisible();
         for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Related Articles (0)'])
             await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
-        expect(allUsersRequests).toEqual([]);
 
         await fullPage(page, `${setup.name}-99-full-page`);
 
+        expect(allUsersRequests).toEqual([]);
         expect(errors, errors.join('\n')).toEqual([]);
         await context.close();
     });
 }
 
-test('dashboard signed out, participants refused', async ({ browser }) => {
+test('dashboard signed out, makes no participants request', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await mockApi(context);
     let participantRequests = 0;
@@ -144,7 +144,12 @@ test('dashboard signed out, participants refused', async ({ browser }) => {
     await expect(page.getByText('About', { exact: true }).first()).toBeVisible();
     await settle(page, 6000);
     await expect(page.getByText('Data in this project', { exact: true })).toBeVisible();
-    expect(participantRequests).toBeLessThanOrEqual(1);
+    // ProjectPage only fetches participants for admins and members, so a signed-out visitor never asks
+    expect(participantRequests).toBe(0);
+    // the Hub cards and run tiles need the project's runs, which amaretti returns only to admins and members
+    for (const title of ['Data by datatype', 'Apps used in this project', 'Compute by resource'])
+        await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+    await expect(page.getByText('runs are not available to you', { exact: true })).toHaveCount(2);
     expect(errors, errors.join('\n')).toEqual([]);
     await context.close();
 });

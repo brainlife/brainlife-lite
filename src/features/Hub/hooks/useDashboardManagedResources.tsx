@@ -6,6 +6,10 @@ import { ownedResources, projectResources, summarizeComputeByResource } from '..
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
+/**
+ * Resources the user owns or administers, busiest first, each with the user's role on it. With a project scope:
+ * the resources that project can use, with its jobs, running runs and weekly trend on each.
+ */
 function useDashboardManagedResources(scope?: DashboardScope) {
     const { sub } = useDashboardProjects(scope);
     const { data, isLoading } = useQuery(resourceQueries.list());
@@ -43,7 +47,12 @@ function useDashboardManagedResources(scope?: DashboardScope) {
             };
         });
     }, [data, sub, scopedProject, runs.resourceRuns]);
-    return { resources, isLoading, isReady: !isLoading && (!scope || runs.isReady) };
+    // scoped running counts and trends come from the runs, so they would read 0 until those load
+    return {
+        resources,
+        isLoading: isLoading || (!!scope && runs.isLoading),
+        isReady: !isLoading && (!scope || runs.isReady),
+    };
 }
 
 export default useDashboardManagedResources;
