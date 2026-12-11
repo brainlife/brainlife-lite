@@ -20,7 +20,7 @@ Reuse existing components before creating new ones. Shared layout lives in `src/
 
 -   `Page`, `ScopePage`, `CatalogLayout`, `OverviewLayout` for page shells
 -   `PageSection`, `PageSectionList`, `PageSectionListItem` for sections and lists
--   `EditFormContainer`, `EditFormSection`, `EditFormField`, `EditFormFooter`, `EditFormNavItem` for settings forms
+-   `EditFormContainer`, `EditFormSection`, `EditFormField`, `EditFormFooter` for settings forms
 -   `EntityHeader`, `BaseModal` for headers and dialogs
 
 New dialogs use `BaseModal`. Use a custom `Dialog` only when the modal needs more than a title, description, body, and actions, or when that layout does not fit.
