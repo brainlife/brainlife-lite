@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import AppRoutesStyles from '@/components/Layout/Page.styles';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { resolveBannerImageUrl } from './bannerImage.utils';

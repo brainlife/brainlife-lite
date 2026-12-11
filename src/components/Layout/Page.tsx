@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import AppRoutesStyles from './Page.styles';
 import { Box, Stack, Typography, type SxProps, type Theme } from '@mui/material';
 import { ReactNode } from 'react';
 

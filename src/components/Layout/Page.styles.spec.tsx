@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import AppRoutesStyles from './Page.styles';
 import { Box } from '@mui/material';
 import { render } from '@testing-library/react';
 

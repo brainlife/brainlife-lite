@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import AppRoutesStyles from '@/components/Layout/Page.styles';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import OverviewLayout from '@/components/Layout/OverviewLayout';
