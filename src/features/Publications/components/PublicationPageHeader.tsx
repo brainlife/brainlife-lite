@@ -10,7 +10,7 @@ import { Calendar, Link as LinkIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import '../PublicationPage.pub2.css';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 
 function PublicationPageHeader({
     publication,

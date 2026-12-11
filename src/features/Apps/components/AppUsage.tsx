@@ -5,7 +5,7 @@ import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { KeyboardEvent, useMemo, useState } from 'react';
-import { downloadFile } from '@/utils/helper';
+import { downloadFile } from '@/lib/helper';
 
 const WIDTH = 240;
 const GUTTER = 34; // year labels

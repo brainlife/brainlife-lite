@@ -3,7 +3,7 @@ import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { JSON_VIEWER_UI } from '@/utils/jsonViewer';
+import { JSON_VIEWER_UI } from '@/lib/jsonViewer';
 import { Alert, Box, Checkbox, CircularProgress, FormControlLabel, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Eye } from 'lucide-react';

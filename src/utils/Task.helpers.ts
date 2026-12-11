@@ -1,5 +1,5 @@
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
-import { isMongoId } from './common';
+import { isMongoId } from '@/lib/common';
 
 export const getTaskDependencyFailure = (task: ITask): 'removed' | 'failed' | undefined => {
     if (task.status !== ETaskStatus.FAILED) return;

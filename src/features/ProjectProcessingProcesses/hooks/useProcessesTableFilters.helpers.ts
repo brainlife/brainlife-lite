@@ -1,5 +1,5 @@
 import { ETaskStatus, IInstance } from '@/models/Instance.model';
-import { escapeRegExp } from '@/utils/common';
+import { escapeRegExp } from '@/lib/common';
 import { ProcessesTableAppPreview, ProcessesTableFiltersState, ProcessesTableRow } from '../processesTable.types';
 
 export function buildDistinctFilterOptions(values: string[], selected?: string): string[] {

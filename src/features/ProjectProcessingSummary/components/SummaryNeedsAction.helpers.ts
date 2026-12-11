@@ -3,7 +3,7 @@ import type {
     NeedsActionItem,
     NeedsActionMissingInput,
 } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 
 const KIND_ORDER: Record<NeedsActionItem['kind'], number> = { ambiguous: 0, waiting: 1 };

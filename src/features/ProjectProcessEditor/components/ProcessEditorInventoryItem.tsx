@@ -8,7 +8,7 @@ import useDownloadTaskFiles from '@/hooks/useDownloadTaskFiles';
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
 import { IApp } from '@/models/App.model';
 import { ETaskStatus } from '@/models/Instance.model';
-import { formatSubjectSession } from '@/utils/common';
+import { formatSubjectSession } from '@/lib/common';
 import {
     Box,
     IconButton,

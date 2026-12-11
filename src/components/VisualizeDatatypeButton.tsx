@@ -1,8 +1,8 @@
 import JsonDatatypeViewer from './JsonDatatypeViewer';
-import { JSON_VIEWER_UI, isJsonViewerFile, jsonTaskFiles, JsonViewerFile } from '@/utils/jsonViewer';
+import { JSON_VIEWER_UI, isJsonViewerFile, jsonTaskFiles, JsonViewerFile } from '@/lib/jsonViewer';
 import { signedTaskFile } from '@/utils/awsBatchOutput';
-import { stagedTractSource } from '@/utils/stagedTract.utils';
-import { stagedNiftiSource } from '@/utils/stagedNifti.utils';
+import { stagedTractSource } from '@/lib/stagedTract.utils';
+import { stagedNiftiSource } from '@/lib/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import useStageData from '@/hooks/useStageData';
 import axiosInstance from '@/axios.config';
@@ -34,9 +34,9 @@ import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { referenceDatasetView, referenceSourceProjectId } from '@/utils/referenceDataset';
-import { getId } from '@/utils/common';
-import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/utils/zarrVectors.utils';
-import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from '@/utils/externalNifti.utils';
+import { getId } from '@/lib/common';
+import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/lib/zarrVectors.utils';
+import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from '@/lib/externalNifti.utils';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
@@ -52,7 +52,7 @@ import {
     inspectOmeZarrDisplayMetadata,
     OmeZarrDisplayMetadata,
     OmeZarrDisplaySettings,
-} from '@/utils/neuroglancer.utils';
+} from '@/lib/neuroglancer.utils';
 import {
     areDatasetsViewerCompatible,
     getDatasetDatatypeKey,

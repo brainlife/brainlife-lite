@@ -5,7 +5,7 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 
 type UserProjectBuckets = { iOwn: IProject[]; adminOf: IProject[]; memberOf: IProject[]; guestOf: IProject[] };
 

@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { IApp } from '@/models/App.model';
 import { IDatatypeDetail, IProject } from '@/models/Project.model';
-import { escapeRegExp } from '@/utils/common';
+import { escapeRegExp } from '@/lib/common';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type IProjectLite = Pick<IProject, 'name' | 'group_id' | '_id' | 'access'>;

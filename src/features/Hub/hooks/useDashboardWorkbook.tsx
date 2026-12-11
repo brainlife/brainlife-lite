@@ -1,5 +1,5 @@
-import { downloadFile } from '@/utils/helper';
-import { toXlsx } from '@/utils/xlsx.helpers';
+import { downloadFile } from '@/lib/helper';
+import { toXlsx } from '@/lib/xlsx.helpers';
 import { useSnackbar } from 'notistack';
 import { useMemo } from 'react';
 import { summarizeProjects } from '../Hub.helpers';

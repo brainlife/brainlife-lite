@@ -44,7 +44,7 @@ const grandfatheredLongFiles = [
     'src/features/ValidationEngine/EvaluationHistory.tsx',
     'src/features/ValidationEngine/ScoreDistributions.tsx',
     'src/features/ValidationEngine/ValidationEnginePage.tsx',
-    'src/utils/neuroglancer.utils.ts',
+    'src/lib/neuroglancer.utils.ts',
 ];
 
 const grandfatheredCssImportFiles = [
@@ -141,7 +141,7 @@ module.exports = {
     settings: {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
-            { category: 'shared', pattern: 'src/{components,contexts,guards,hooks,models,utils}/*' },
+            { category: 'shared', pattern: 'src/{components,contexts,guards,hooks,lib,models,utils}/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
             { category: 'feature-root', pattern: 'src/features/*/*' },
             { category: 'feature-part', pattern: 'src/features/*/{components,hooks,contexts}/*' },

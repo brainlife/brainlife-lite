@@ -9,7 +9,7 @@ import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { IPublication } from '@models/Publication.model';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

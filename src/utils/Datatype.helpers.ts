@@ -1,6 +1,6 @@
 import { IDataType } from '@/models/App.model';
 import hash from 'object-hash';
-import { getId } from './common';
+import { getId } from '@/lib/common';
 
 export function normalizeDatatypeTagList(tags: (string | { datatype_tag?: string })[] | undefined): string[] {
     if (!tags?.length) return [];

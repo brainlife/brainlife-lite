@@ -5,7 +5,7 @@ import { Alert, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/mat
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
 import useGetOrCreateAnalysisInstance from '@/hooks/useGetOrCreateAnalysisInstance';
-import useWebSocket, { IWebSocketMessage } from '@hooks/useWebSocket';
+import useWebSocket, { IWebSocketMessage } from '@/lib/useWebSocket';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BrainCog, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';

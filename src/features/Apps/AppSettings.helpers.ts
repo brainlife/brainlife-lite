@@ -7,7 +7,7 @@ import {
     IAppEditOutput,
 } from '@/features/Apps/AppSettings.types';
 import { IApp, IAppConfig, IDataType } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { v4 as uuidv4 } from 'uuid';
 
 export function getNextPid(draft: IAppEditDraft): number {

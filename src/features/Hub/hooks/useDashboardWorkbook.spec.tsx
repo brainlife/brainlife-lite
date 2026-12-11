@@ -24,8 +24,8 @@ vi.mock('./useDashboardLatestRuns', () => ({ default: () => ({ latest: [], ...re
 vi.mock('./useDashboardManagedResources', () => ({ default: () => ({ resources: [], ...ready }) }));
 vi.mock('./useDashboardApps', () => ({ default: () => ({ apps: [], usageMonths: [], ...ready }) }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
-vi.mock('@/utils/helper', () => ({ downloadFile }));
-vi.mock('@/utils/xlsx.helpers', () => ({ toXlsx }));
+vi.mock('@/lib/helper', () => ({ downloadFile }));
+vi.mock('@/lib/xlsx.helpers', () => ({ toXlsx }));
 
 const emptyRuns = {
     months: [],

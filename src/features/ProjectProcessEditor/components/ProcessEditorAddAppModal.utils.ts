@@ -1,6 +1,6 @@
 import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
 import { IApp } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { datatypesAreCompatible } from '@/utils/Datatype.helpers';
 import type { ProcessGraphDataNode } from '../processEditor.types';
 

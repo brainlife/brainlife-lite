@@ -11,9 +11,9 @@ import {
     isNeuroimagingItem,
     isZarrSlice,
 } from '../s3.helpers';
-import { imageCache } from '@/utils/imageCache';
+import { imageCache } from '@/lib/imageCache';
 import UniversalThumbnail from './UniversalThumbnail';
-import useInView from '@/hooks/useInView';
+import useInView from '@/lib/useInView';
 import NeuroglancerViewer from './NeuroglancerViewer';
 import { IProject } from '@/models/Project.model';
 

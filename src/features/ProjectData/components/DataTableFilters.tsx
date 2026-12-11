@@ -5,7 +5,7 @@ import { datasetQueries } from '@/hooks/datasetQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { IDataType } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { Autocomplete, Box, Button, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { memo, useMemo } from 'react';

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { taskQueries } from './taskQueries';
 import { useEffect } from 'react';
-import { IQueryFilters } from '@/utils/common';
+import { IQueryFilters } from '@/lib/common';
 
 function useGetTasks(filters: IQueryFilters) {
     const queryClient = useQueryClient();

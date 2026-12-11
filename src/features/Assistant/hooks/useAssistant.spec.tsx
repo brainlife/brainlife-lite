@@ -31,7 +31,7 @@ vi.mock('@/contexts/AuthContext', () => ({
     useAuth: () => ({ auth: { jwt: 'test-jwt', payload: { id: 'user-1', sub: 'user-1' } } }),
 }));
 
-vi.mock('@/hooks/useWebSocket', () => ({
+vi.mock('@/lib/useWebSocket', () => ({
     default: (options: SocketOptions) => {
         socket = options;
         return { isConnected: true, sendMessage: mockSocketSend };

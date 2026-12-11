@@ -1,6 +1,6 @@
 import { IApp } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
-import { Sheet } from '@/utils/xlsx.helpers';
+import { Sheet } from '@/lib/xlsx.helpers';
 import { IResource } from '@/models/Resource.model';
 import {
     AttentionItem,

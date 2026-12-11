@@ -9,7 +9,7 @@ import { Alert, Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 
 function PublicationPage() {
     const { publicationId } = useParams<{ publicationId: string }>();

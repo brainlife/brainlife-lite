@@ -1,7 +1,7 @@
 import { IApp } from '@/models/App.model';
 import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem, IRule } from '@/models/Pipeline.model';
 import { isCanvasSafeGroupId } from '@/hooks/useUpdateProjectPipelines.helpers';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
 import { v4 as uuid } from 'uuid';
 import type {

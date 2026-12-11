@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import axios from 'axios';
-import { IQueryFilters, toAPIRequestParams } from '@/utils/common';
+import { IQueryFilters, toAPIRequestParams } from '@/lib/common';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { queryOptions } from '@tanstack/react-query';
 

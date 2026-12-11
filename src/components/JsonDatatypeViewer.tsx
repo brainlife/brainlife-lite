@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Box, MenuItem, TextField } from '@mui/material';
 import TextPreviewDialog from './TextPreviewDialog';
-import type { JsonViewerFile } from '@/utils/jsonViewer';
+import type { JsonViewerFile } from '@/lib/jsonViewer';
 
 export default function JsonDatatypeViewer({ files }: { files: JsonViewerFile[] }) {
     const [selectedName, setSelectedName] = useState('');
