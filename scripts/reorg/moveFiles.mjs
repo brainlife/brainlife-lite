@@ -93,6 +93,11 @@ export function moveFiles(filesByTargetDir) {
         git('mv', from, to);
     }
 
+    const rewrittenPaths = rewritten.map((file) => moves.get(file) ?? file);
+    execFileSync('npx', ['eslint', '--fix', ...rewrittenPaths], {
+        stdio: 'inherit',
+    });
+
     console.log(`Moved ${moves.size} files.`);
     console.log(`Rewrote imports in ${rewritten.length} files:`);
     for (const file of rewritten) console.log(`  ${file}`);

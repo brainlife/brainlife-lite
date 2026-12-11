@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ITaskFile, taskFileQueries } from './taskFileQueries';
-import { taskDiagnosticQueries } from './taskDiagnosticQueries';
-import { apiError, awsBatchRequestError, isTaskRunChangedError } from './useAwsBatchLogs';
-import { ITaskDiagnosticFiles } from '@models/TaskDiagnostics.model';
+import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
+import { apiError, awsBatchRequestError, isTaskRunChangedError } from '@/domains/awsBatch/useAwsBatchLogs';
+import { ITaskDiagnosticFiles } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 
 export interface TaskFileRunProps {
     taskId?: string;

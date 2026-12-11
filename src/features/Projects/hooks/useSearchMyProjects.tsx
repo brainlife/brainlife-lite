@@ -1,7 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
 import { appQueries } from '@/domains/app/appQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import {
     ProjectAccessFilter,
     ProjectSortBy,

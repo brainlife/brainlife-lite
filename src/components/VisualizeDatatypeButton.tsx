@@ -1,15 +1,15 @@
 import JsonDatatypeViewer from './JsonDatatypeViewer';
 import { JSON_VIEWER_UI, isJsonViewerFile, jsonTaskFiles, JsonViewerFile } from '@/lib/jsonViewer';
-import { signedTaskFile } from '@/utils/awsBatchOutput';
+import { signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
 import { stagedTractSource } from '@/lib/stagedTract.utils';
 import { stagedNiftiSource } from '@/lib/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import useStageData from '@/domains/dataset/useStageData';
 import axiosInstance from '@/axios.config';
 import useCreateInstance from '@/domains/instance/useCreateInstance';
-import useGetDataTypeById from '@/hooks/useGetDataTypeById';
+import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/domains/dataset/useGetStagedTaskByDatasetIdImperative';
-import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
+import useGetTaskFilesByTaskIdImperative from '@/domains/taskFile/useGetTaskFilesByTaskIdImperative';
 import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import neurosiftLogo from '@/assets/neurosift.png';

@@ -1,5 +1,5 @@
-import { ITaskFile } from '@/hooks/taskFileQueries';
-import { TaskFileRunProps, useTaskFileList } from '@/hooks/useTaskFileList';
+import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
+import { TaskFileRunProps, useTaskFileList } from '@/domains/taskFile/useTaskFileList';
 import { Box, Button, IconButton, Skeleton, TableCell, TableRow, Typography } from '@mui/material';
 import { Download, Folder, RefreshCcw } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';

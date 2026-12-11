@@ -6,7 +6,7 @@ import {
     toDatatypeUpdateBody,
     validateDatatypeEditDraft,
 } from '@/features/Datatypes/DatatypeSettings.helpers';
-import useUpdateDatatype from '@/hooks/useUpdateDatatype';
+import useUpdateDatatype from '@/domains/datatype/useUpdateDatatype';
 import { IDataType } from '@/domains/app/App.model';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';

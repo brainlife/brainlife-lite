@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/axios.config';
-import { ITaskDiagnosticFiles, ITaskDiagnosticPreview, ITaskDiagnostics } from '@models/TaskDiagnostics.model';
+import { ITaskDiagnosticFiles, ITaskDiagnosticPreview, ITaskDiagnostics } from './TaskDiagnostics.model';
 
 const endpoint = (taskId: string, operation: string) =>
     `${import.meta.env.VITE_AMARETTI_API_URL}task/${encodeURIComponent(taskId)}/${operation}`;

@@ -2,7 +2,7 @@ import jsonViewerLogo from '@/assets/json-viewer.svg';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { JSON_VIEWER_UI } from '@/lib/jsonViewer';
 import { Alert, Box, Checkbox, CircularProgress, FormControlLabel, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

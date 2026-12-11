@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
-import { ITaskFile, taskFileQueries } from '@/hooks/taskFileQueries';
+import { ITaskFile, taskFileQueries } from './taskFileQueries';
 
 function useGetTaskFilesByTaskIdImperative() {
     const queryClient = useQueryClient();

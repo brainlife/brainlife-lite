@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest';
-import type { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from '@/models/Pipeline.model';
+import type { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from './Pipeline.model';
 import { v4 as uuid } from 'uuid';
 import {
     addAutomationGroup,

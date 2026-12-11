@@ -1,5 +1,5 @@
 import type { NeedsActionItem } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
-import type { RuleWithApp } from '@/hooks/ruleQueries';
+import type { RuleWithApp } from '@/domains/rule/ruleQueries';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';

@@ -1,4 +1,4 @@
-import { taskFileQueries } from '@/hooks/taskFileQueries';
+import { taskFileQueries } from '@/domains/taskFile/taskFileQueries';
 import { Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';

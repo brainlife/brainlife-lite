@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { IApp, IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
-import { IRule, IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/models/Pipeline.model';
+import { IRule, IRuleWithPopulatedAppAndInputOutputDatatypes } from './Pipeline.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { PropsWithChildren } from 'react';

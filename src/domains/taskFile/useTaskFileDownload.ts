@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { taskDiagnosticQueries } from './taskDiagnosticQueries';
-import { awsBatchRequestError, isTaskRunChangedError } from './useAwsBatchLogs';
+import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
+import { awsBatchRequestError, isTaskRunChangedError } from '@/domains/awsBatch/useAwsBatchLogs';
 import { TaskFileRunProps } from './useTaskFileList';
 
 export function useTaskFileDownload({

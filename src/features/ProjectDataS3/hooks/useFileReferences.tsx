@@ -1,4 +1,4 @@
-import { fileQueries, IFileReferenceDataset, IFileReferencesResponse } from '@/hooks/fileQueries';
+import { fileQueries, IFileReferenceDataset, IFileReferencesResponse } from '@/domains/taskFile/fileQueries';
 import { useQueries } from '@tanstack/react-query';
 
 /** Merges per-path answers, counting a data object once even when several selected paths point to it. */

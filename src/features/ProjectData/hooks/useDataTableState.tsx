@@ -20,7 +20,7 @@ import DataTableHeader from '../components/DataTableHeader';
 import { DataTableSelectCell } from '../components/DataTableSelect';
 import { DataTableAnnotationsCell } from '../components/DataTableAnnotationsCell';
 import DataTableDatypeCell from '../components/DataTableDatatypeCell';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import DataTableStatusCell from '../components/DataTableStatusCell';
 import { getId } from '@/lib/common';
 import { DatasetPaginationApi } from './useDatasetPagination';

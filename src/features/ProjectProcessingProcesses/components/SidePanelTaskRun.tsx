@@ -2,7 +2,7 @@ import DisplayService from '@/components/DisplayService';
 import AwsBatchTask from '@/components/AwsBatchTask';
 import TaskStatus from '@/components/TaskStatus';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
-import { ITaskDiagnosticEvidence } from '@models/TaskDiagnostics.model';
+import { ITaskDiagnosticEvidence } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 import { Box, Stack } from '@mui/material';
 import { useCallback, useState } from 'react';
 import SidePanelRunConfigs from './SidePanelTaskRunConfigs';

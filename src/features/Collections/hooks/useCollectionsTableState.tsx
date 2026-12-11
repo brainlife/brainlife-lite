@@ -1,4 +1,4 @@
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useGetDataladCollections from '@/hooks/useGetDataladCollections';
 import { ICollection } from '@/models/Collection.model';
 import { useQuery } from '@tanstack/react-query';

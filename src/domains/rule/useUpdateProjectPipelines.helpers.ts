@@ -1,4 +1,4 @@
-import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from '@/models/Pipeline.model';
+import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from './Pipeline.model';
 import { v4 as uuid } from 'uuid';
 
 export type PipelineReorderDirection = 'up' | 'down';

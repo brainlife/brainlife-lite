@@ -16,10 +16,16 @@ import {
 } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
-import { ITaskDiagnosticEvidence } from '@models/TaskDiagnostics.model';
-import { awsBatchQueries } from '@/hooks/awsBatchQueries';
-import { useAwsTaskLogTarget } from '@/hooks/useAwsTaskLogTarget';
-import { apiError, awsBatchRequestError, isTaskActive, MAX_LOG_EVENTS, useAwsBatchLogs } from '@/hooks/useAwsBatchLogs';
+import { ITaskDiagnosticEvidence } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
+import { awsBatchQueries } from '@/domains/awsBatch/awsBatchQueries';
+import { useAwsTaskLogTarget } from '@/domains/awsBatch/useAwsTaskLogTarget';
+import {
+    apiError,
+    awsBatchRequestError,
+    isTaskActive,
+    MAX_LOG_EVENTS,
+    useAwsBatchLogs,
+} from '@/domains/awsBatch/useAwsBatchLogs';
 
 import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
 import AwsBatchLogOutput from './AwsBatchLogOutput';

@@ -1,5 +1,5 @@
 import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
