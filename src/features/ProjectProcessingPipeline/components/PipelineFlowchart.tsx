@@ -1,5 +1,4 @@
 import PipelineAppNode from '@/features/ProjectProcessingPipeline/components/PipelineAppNode';
-import '@components/Flowchart/Flowchart.styles.css';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
 import ReactFlow, {
@@ -14,6 +13,7 @@ import ReactFlow, {
     NodeChange,
     useReactFlow,
 } from 'reactflow';
+// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
