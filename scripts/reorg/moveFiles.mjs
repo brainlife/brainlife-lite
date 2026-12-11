@@ -5,7 +5,14 @@ import path from 'node:path';
 const SOURCE_DIRS = ['src/hooks', 'src/models', 'src/utils', 'src/features/Assistant/hooks'];
 const EXTENSIONS = ['.ts', '.tsx'];
 const SEARCH_ROOTS = ['src', 'tests', 'e2e'];
-const ALIASES = { '@/': 'src/', '@hooks/': 'src/hooks/', '@models/': 'src/models/', '@components/': 'src/components/' };
+const ALIASES = {
+    '@/': 'src/',
+    '@hooks/': 'src/hooks/',
+    '@models/': 'src/models/',
+    '@components/': 'src/components/',
+    '@features/': 'src/features/',
+    '@assets/': 'src/assets/',
+};
 const SPECIFIER_PATTERN =
     /((?:\bfrom\s+|\bimport\s+|\bimport\(\s*|\bvi\.(?:mock|doMock|unmock|importActual|importMock)(?:<[^>]*>)?\(\s*)(['"]))([^'"]+)\2/g;
 
