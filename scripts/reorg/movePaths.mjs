@@ -6,6 +6,8 @@ const CODE_EXTENSIONS = ['.ts', '.tsx', '.d.ts', '.js'];
 const SEARCH_ROOTS = ['src', 'tests', 'e2e'];
 const ALIASES = {
     '@/': 'src/',
+    '@hooks/': 'src/hooks/',
+    '@models/': 'src/models/',
     '@components/': 'src/components/',
     '@features/': 'src/features/',
     '@assets/': 'src/assets/',
