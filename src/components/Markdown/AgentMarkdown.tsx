@@ -1,28 +1,12 @@
 import { Box, Tooltip, Typography } from '@mui/material';
-import type { SxProps, Theme } from '@mui/material';
 import { Fragment, createContext, useContext, useEffect, useMemo, useState } from 'react';
-import type { ElementType } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { PluggableList } from 'unified';
 import type { IProvenanceContent, IProvenanceSource } from '@/features/Assistant/contexts/AssistantContext.types';
 import { buildRanges, remarkProvenance } from './provenance';
-import { agentCodeSx, agentMarkdownComponents } from './markdownComponents';
-
-const panelLinkSx: SxProps<Theme> = [
-    agentCodeSx,
-    {
-        fontSize: '0.7rem',
-        p: '1px 5px',
-        cursor: 'pointer',
-        userSelect: 'none',
-        bgcolor: 'primary.main',
-        color: 'primary.contrastText',
-        transition: 'background-color 150ms ease, color 150ms ease',
-        '&:hover': { bgcolor: 'primary.dark' },
-    },
-];
+import { agentMarkdownComponents, makeLinkRenderer } from './agentMarkdownComponents';
 
 const urlTransform = (url: string) => (url.startsWith('panel://') ? url : defaultUrlTransform(url));
 
@@ -235,35 +219,13 @@ function AgentMarkdown({ markdown = '', onLinkClick, provenance }: AgentMarkdown
         }
 
         if (onLinkClick) {
-            const AgentLink = agentMarkdownComponents.a as ElementType;
-            c.a = ({ href, children, ...rest }) => {
-                if (href && href.startsWith('panel://')) {
-                    return (
-                        <Box
-                            component="code"
-                            sx={panelLinkSx}
-                            onClick={(e: React.MouseEvent<HTMLElement>) => onLinkClick(href, e)}
-                        >
-                            {children}
-                        </Box>
-                    );
-                }
-                return (
-                    <AgentLink
-                        {...rest}
-                        href={href}
-                        onClick={(e: React.MouseEvent<HTMLElement>) => onLinkClick(href || '', e)}
-                    >
-                        {children}
-                    </AgentLink>
-                );
-            };
+            c.a = makeLinkRenderer(onLinkClick);
         }
         return c;
     }, [sourceById, onLinkClick]);
 
     const md = (
-        <Box sx={{ fontFamily: 'inherit', lineHeight: 1.5 }}>
+        <Box sx={{ lineHeight: 1.5 }}>
             <ReactMarkdown
                 children={markdown}
                 remarkPlugins={remarkPlugins}

@@ -19,10 +19,10 @@ describe('Markdown', () => {
         expect(container.querySelector('[node]')).toBeNull();
     });
 
-    it('renders a fenced block as pre > code and inline code outside a pre', () => {
+    it('styles code inside a fenced block as a block and inline code as a chip', () => {
         render(<Markdown markdown={'`inline`\n\n```\nblock\n```'} />);
-        expect(screen.getByText('block').parentElement?.tagName).toBe('PRE');
-        expect(screen.getByText('inline').parentElement?.tagName).toBe('P');
+        expect(screen.getByText('block')).toHaveStyle({ display: 'block', whiteSpace: 'pre' });
+        expect(screen.getByText('inline')).not.toHaveStyle({ display: 'block' });
     });
 });
 
@@ -44,9 +44,11 @@ describe('AgentMarkdown', () => {
         expect(onLinkClick).toHaveBeenCalledWith('https://example.com/docs', expect.anything());
     });
 
-    it('renders nested lists inside their parent item', () => {
+    it('tightens the spacing of a list nested inside another list', () => {
         render(<AgentMarkdown markdown={'- outer\n  - inner'} />);
+        const outer = screen.getByText('outer').closest('ul');
         const inner = screen.getByText('inner').closest('ul');
-        expect(inner?.parentElement?.tagName).toBe('LI');
+        expect(outer).toHaveStyle({ paddingLeft: '1.25rem' });
+        expect(inner).toHaveStyle({ paddingLeft: '1rem' });
     });
 });
