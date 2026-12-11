@@ -15,7 +15,7 @@ import ReactFlow, {
     useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
 import { PIPELINE_APP_NODE_TYPE, PIPELINE_EDGE_TYPE, PIPELINE_GROUP_NODE_TYPE } from '../hooks/usePipelineGraph.defs';
 import usePipelineGraphHover from '../hooks/usePipelineGraphHover';

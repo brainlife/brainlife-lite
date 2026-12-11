@@ -1,6 +1,6 @@
 import { Box, Button, Card, CardActions, CardContent, CardHeader, Icon, Typography } from '@mui/material';
 import { Bot, Cog } from 'lucide-react';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import NewCustomProcessButton from '../../ProjectProcessingPipeline/components/NewCustomProcessButton';
 
 function InitialPrompt() {

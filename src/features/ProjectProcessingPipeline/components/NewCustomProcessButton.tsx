@@ -1,5 +1,5 @@
 import useCreateProcess from '@/domains/instance/useCreateProcess';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { Button, ButtonProps } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { MouseEvent, useState } from 'react';

@@ -1,11 +1,11 @@
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { appQueries } from '@/domains/app/appQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { IProjectInstanceStat } from '@/domains/project/Project.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { EMPTY_PROCESSES_TABLE_FILTERS, ProcessesTableFilterOptions } from '../processesTable.types';
-import { ProcessesTableFiltersState } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
+import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { buildDistinctFilterOptions } from './useProcessesTableFilters.helpers';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 

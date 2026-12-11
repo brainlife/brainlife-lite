@@ -1,5 +1,5 @@
 import { ETaskStatus, IInstance } from '@/domains/instance/Instance.model';
-import { ProcessesTableFiltersState } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
+import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 
 export type ProcessesTableAppPreview = {
     name: string;

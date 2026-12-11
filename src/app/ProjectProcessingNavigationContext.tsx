@@ -19,7 +19,7 @@ import {
     PROCESSES_SIDE_PANEL_INSTANCE_PARAM,
     PROCESSES_SELECTED_TASK_IDS_PARAM,
     ProcessesTableFiltersState,
-} from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
+} from './ProjectProcessingNavigationContext.helpers';
 import { buildProcessEditorPath } from '@/domains/instance/instance.helpers';
 import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -29,7 +29,7 @@ export type {
     ProcessingPipelineModalView as PipelineModalView,
     ProcessingView,
     ProjectProcessingSearchOptions,
-} from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
+} from './ProjectProcessingNavigationContext.helpers';
 
 export interface ProjectProcessingNavigationContextValue {
     currentView: ProcessingView;

@@ -135,7 +135,7 @@ module.exports = {
     settings: {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
-            { category: 'shared', pattern: 'src/{components,contexts,guards,lib,ui}/*' },
+            { category: 'shared', pattern: 'src/{app,components,contexts,guards,lib,ui}/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
             { category: 'domain', pattern: 'src/domains/*/*' },
             { category: 'ui-group', pattern: 'src/ui/*/*' },
