@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
     buildPipelinePath,
-    buildProcessEditorPath,
     buildProcessesPath,
     PIPELINE_RULE_ID_PARAM,
     PIPELINE_VIEW_PARAM,
-    PROCESS_EDITOR_NODE_ID_PARAM,
     PROCESSES_SELECTED_TASK_IDS_PARAM,
     PROCESSES_SIDE_PANEL_INSTANCE_PARAM,
     pipelineModalSelectionToSearchParams,
@@ -91,14 +89,6 @@ describe('buildPipelinePath', () => {
     it('appends prefixed pipeline modal params', () => {
         expect(buildPipelinePath('project-1', { ruleId: 'rule-1', view: 'edit' })).toBe(
             `/projects/project-1/processing/pipeline?${PIPELINE_RULE_ID_PARAM}=rule-1&${PIPELINE_VIEW_PARAM}=edit`
-        );
-    });
-});
-
-describe('buildProcessEditorPath', () => {
-    it('appends the prefixed process editor node id', () => {
-        expect(buildProcessEditorPath('project-1', 'instance-1', { nodeId: 'node-1' })).toBe(
-            `/projects/project-1/processing/processes/instance-1/editor?${PROCESS_EDITOR_NODE_ID_PARAM}=node-1`
         );
     });
 });

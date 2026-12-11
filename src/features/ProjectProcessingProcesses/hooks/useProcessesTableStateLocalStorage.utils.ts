@@ -1,4 +1,4 @@
-import { ProcessesTableFiltersState } from '../processesTable.types';
+import { ProcessesTableFiltersState } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import { SortingState } from '@tanstack/react-table';
 
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';

@@ -4,11 +4,8 @@ import { projectQueries } from '@/domains/project/projectQueries';
 import { IProjectInstanceStat } from '@/domains/project/Project.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import {
-    EMPTY_PROCESSES_TABLE_FILTERS,
-    ProcessesTableFilterOptions,
-    ProcessesTableFiltersState,
-} from '../processesTable.types';
+import { EMPTY_PROCESSES_TABLE_FILTERS, ProcessesTableFilterOptions } from '../processesTable.types';
+import { ProcessesTableFiltersState } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import { buildDistinctFilterOptions } from './useProcessesTableFilters.helpers';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 
