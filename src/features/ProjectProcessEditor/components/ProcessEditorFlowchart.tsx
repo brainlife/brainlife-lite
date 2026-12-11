@@ -10,7 +10,6 @@ import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProc
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import usePipelineGraphHover from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraphHover';
 import type { IProcessEditorEdgeData } from '@/features/ProjectProcessEditor/processEditor.types';
-import '@components/Flowchart/Flowchart.styles.css';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -26,6 +25,7 @@ import ReactFlow, {
     NodeChange,
     useReactFlow,
 } from 'reactflow';
+// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 
 const nodeTypes = {
