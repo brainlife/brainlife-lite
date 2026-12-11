@@ -20,7 +20,7 @@ Reuse existing components before creating new ones. Shared layout lives in `src/
 
 -   `Page`, `ScopePage`, `CatalogLayout`, `OverviewLayout` for page shells
 -   `PageSection`, `PageSectionList`, `PageSectionListItem` for sections and lists
--   `EditFormContainer`, `EditFormSection`, `EditFormField`, `EditFormFooter`, `EditFormNavItem` for settings forms
+-   `EditFormContainer`, `EditFormSection`, `EditFormField`, `EditFormFooter` for settings forms
 -   `EntityHeader`, `BaseModal` for headers and dialogs
 
 New dialogs use `BaseModal`. Use a custom `Dialog` only when the modal needs more than a title, description, body, and actions, or when that layout does not fit.
@@ -58,6 +58,8 @@ src/features/<Feature>/contexts/<File>.tsx
 `<Group>` is a single optional folder under `src/components` (`Layout`, `Sidenav`, `Avatar`). Do not add another level under it.
 
 Feature top-level files (pages, pure helpers used by that feature) sit directly in `src/features/<Feature>/`. UI pieces go in `components/`. Stateful logic for that feature goes in `hooks/`. React context for that feature goes in `contexts/`.
+
+The Features section of `GLOSSARY.md` says what each `src/features/*` folder owns. Read it to find where a change goes. A pull request that adds a `src/features/*` folder also adds its entry there.
 
 Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `utils/` under those directories. Some older areas are deeper than this. Do not copy that as a pattern for new files.
 
