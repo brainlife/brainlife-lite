@@ -45,7 +45,6 @@ function DatasetProvenanceGraphNodeFrame({
                 textAlign="center"
                 borderRadius="50%"
                 sx={{ whiteSpace: 'wrap', ...(selected && { outline: '4px dashed', outlineColor: 'secondary.dark' }) }}
-                data-testid="provenance-node-circle"
             >
                 {children}
             </Box>
