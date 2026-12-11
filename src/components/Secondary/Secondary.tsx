@@ -33,11 +33,13 @@ function Secondary({
     validatorTask,
     outputId,
     product,
+    skipFollow = true,
 }: {
     datatypeId?: string;
     validatorTask?: ITask;
     outputId?: string;
     product?: IProduct;
+    skipFollow?: boolean;
     datatypeTags?: string[];
 }) {
     if (!datatypeId || !validatorTask || !outputId || !product) {
@@ -61,6 +63,13 @@ function Secondary({
         case ESecondaryDatatypeIds.PARCSTATS:
         case ESecondaryDatatypeIds.MICROPERIMETRY:
         default:
+            if (
+                product.product?.brainlife?.some(
+                    (item) =>
+                        (!skipFollow || !item._follow) && (item.type === 'plotly' || item.type.startsWith('image/'))
+                )
+            )
+                return null;
             return (
                 <Typography variant="body2" color="warning" sx={{ display: 'flex' }}>
                     <TrafficCone color="orange" style={{ marginRight: '8px' }} size={20} />
