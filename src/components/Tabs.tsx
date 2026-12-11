@@ -1,6 +1,5 @@
 import { Box, Button, Paper } from '@mui/material';
 import { ReactNode } from 'react';
-import '@/features/Hub/components/Card.styles.css';
 
 function Tabs<T extends string | number>({
     tabs,

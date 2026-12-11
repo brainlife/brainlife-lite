@@ -54,7 +54,6 @@ const grandfatheredCssImportFiles = [
     'src/components/Markdown/AgentMarkdown.tsx',
     'src/components/Markdown/Markdown.tsx',
     'src/components/Sidenav/Sidenav.tsx',
-    'src/components/Tabs.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',
     'src/features/Assistant/components/ReasoningGraph.tsx',
     'src/features/ProjectProcessEditor/components/ProcessEditorFlowchart.tsx',
