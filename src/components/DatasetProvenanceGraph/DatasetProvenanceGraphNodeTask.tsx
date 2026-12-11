@@ -1,12 +1,12 @@
 import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
 import { IApp } from '@/models/App.model';
-import { Box, Typography } from '@mui/material';
-import { Handle, NodeProps, Position } from 'reactflow';
+import { Typography } from '@mui/material';
+import { NodeProps } from 'reactflow';
 import { EProvenanceFlowchartSelected, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
-import { NODE_SIZE, toUserFriendlyServiceName } from './DatasetProvenanceGraph.utils';
-import './DatasetProvenanceGraphNode.styles.css';
+import { toUserFriendlyServiceName } from './DatasetProvenanceGraph.utils';
+import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
 
-function DatasetProvenanceGraphNodeTask({ data, id }: NodeProps<IProvenanceFlowchartNodeData>) {
+function DatasetProvenanceGraphNodeTask({ data, id, selected }: NodeProps<IProvenanceFlowchartNodeData>) {
     const nodeData = data.node as IProvTaskNode;
     const { data: selectedData, type: selectedType } = data.selected;
     let nodeLabel = '';
@@ -21,27 +21,20 @@ function DatasetProvenanceGraphNodeTask({ data, id }: NodeProps<IProvenanceFlowc
     }
 
     return (
-        <>
-            <Box className="node-title-container" sx={{ bottom: `${NODE_SIZE + 10}px` }}>
+        <DatasetProvenanceGraphNodeFrame
+            id={id}
+            selected={selected}
+            bgcolor="info.main"
+            title={
                 <Typography variant="body1" sx={{ wordBreak: 'break-word' }} className="line-clamp-4">
                     {nodeLabel || ''}
                 </Typography>
-            </Box>
-            <Handle type="target" id={`${id}-target`} position={Position.Left} />
-            <Box
-                className="node"
-                sx={{
-                    width: `${NODE_SIZE}px`,
-                    height: `${NODE_SIZE}px`,
-                    background: 'var(--mui-palette-info-main)',
-                }}
-            >
-                <Typography variant="caption" color="white">
-                    TASK
-                </Typography>
-            </Box>
-            <Handle type="source" id={`${id}-source`} position={Position.Right} />
-        </>
+            }
+        >
+            <Typography variant="caption" color="white">
+                TASK
+            </Typography>
+        </DatasetProvenanceGraphNodeFrame>
     );
 }
 

@@ -1,7 +1,7 @@
 import { IProv } from '@/hooks/useGetDatasetProvenance';
 import { BaseEdge, EdgeLabelRenderer, EdgeProps, getBezierPath, Node, useStore } from 'reactflow';
 import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
-import { Typography } from '@mui/material';
+import { Typography, useTheme } from '@mui/material';
 
 function DatasetProvenanceGraphEdgeSimple({
     source,
@@ -17,6 +17,7 @@ function DatasetProvenanceGraphEdgeSimple({
     selected,
     data,
 }: EdgeProps) {
+    const theme = useTheme();
     const [edgePath, labelX, labelY] = getBezierPath({
         sourceX,
         sourceY,
@@ -45,7 +46,12 @@ function DatasetProvenanceGraphEdgeSimple({
             <BaseEdge
                 path={edgePath}
                 markerEnd={markerEnd}
-                style={{ ...style, pointerEvents: allowSelect ? 'all' : 'none' }}
+                interactionWidth={0}
+                style={{
+                    ...style,
+                    pointerEvents: allowSelect ? 'all' : 'none',
+                    ...(selected && { stroke: theme.palette.grey[600] }),
+                }}
             />
             {allowSelect && (
                 <EdgeLabelRenderer>

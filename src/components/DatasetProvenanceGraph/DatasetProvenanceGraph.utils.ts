@@ -270,6 +270,10 @@ export const createProvenanceGraph = (
     edges.forEach((edge) => {
         const edgeWithMarkerEnd = {
             ...edge,
+            deletable: false,
+            focusable: false,
+            interactionWidth: 0,
+            style: { ...edge.style, pointerEvents: 'none' as const },
             markerEnd: {
                 type: MarkerType.ArrowClosed,
                 width: 15,
