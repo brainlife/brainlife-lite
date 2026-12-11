@@ -59,6 +59,8 @@ src/features/<Feature>/contexts/<File>.tsx
 
 Feature top-level files (pages, pure helpers used by that feature) sit directly in `src/features/<Feature>/`. UI pieces go in `components/`. Stateful logic for that feature goes in `hooks/`. React context for that feature goes in `contexts/`.
 
+The Features section of `GLOSSARY.md` says what each `src/features/*` folder owns. Read it to find where a change goes. A pull request that adds a `src/features/*` folder also adds its entry there.
+
 Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `utils/` under those directories. Some older areas are deeper than this. Do not copy that as a pattern for new files.
 
 `npm run lint` checks these shapes. Older files that break them are exempted in `.eslintrc.cjs`.
