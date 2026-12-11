@@ -1,12 +1,28 @@
 import { Box, Tooltip, Typography } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
 import { Fragment, createContext, useContext, useEffect, useMemo, useState } from 'react';
+import type { ElementType } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { PluggableList } from 'unified';
 import type { IProvenanceContent, IProvenanceSource } from '@/features/Assistant/contexts/AssistantContext.types';
 import { buildRanges, remarkProvenance } from './provenance';
-import styles from './AgentMarkdown.module.css';
+import { agentCodeSx, agentMarkdownComponents } from './markdownComponents';
+
+const panelLinkSx: SxProps<Theme> = [
+    agentCodeSx,
+    {
+        fontSize: '0.7rem',
+        p: '1px 5px',
+        cursor: 'pointer',
+        userSelect: 'none',
+        bgcolor: 'primary.main',
+        color: 'primary.contrastText',
+        transition: 'background-color 150ms ease, color 150ms ease',
+        '&:hover': { bgcolor: 'primary.dark' },
+    },
+];
 
 const urlTransform = (url: string) => (url.startsWith('panel://') ? url : defaultUrlTransform(url));
 
@@ -212,31 +228,34 @@ function AgentMarkdown({ markdown = '', onLinkClick, provenance }: AgentMarkdown
     // Memoized so renderer identities survive hover/pin re-renders: a new component type per render
     // makes React remount that subtree, replaying the open animation of any tooltip anchored inside.
     const components: Components = useMemo(() => {
-        const c: Components = {
-            table: ({ children, ...rest }) => (
-                <div className={`${styles.tableScroll} sleek-scrollbar`}>
-                    <table {...rest}>{children}</table>
-                </div>
-            ),
-        };
+        const c: Components = { ...agentMarkdownComponents };
 
         if (sourceById) {
             c.span = ProvSpan;
         }
 
         if (onLinkClick) {
+            const AgentLink = agentMarkdownComponents.a as ElementType;
             c.a = ({ href, children, ...rest }) => {
                 if (href && href.startsWith('panel://')) {
                     return (
-                        <code className={styles.panelLink} onClick={(e) => onLinkClick(href, e)}>
+                        <Box
+                            component="code"
+                            sx={panelLinkSx}
+                            onClick={(e: React.MouseEvent<HTMLElement>) => onLinkClick(href, e)}
+                        >
                             {children}
-                        </code>
+                        </Box>
                     );
                 }
                 return (
-                    <a {...rest} href={href} onClick={(e) => onLinkClick(href || '', e)}>
+                    <AgentLink
+                        {...rest}
+                        href={href}
+                        onClick={(e: React.MouseEvent<HTMLElement>) => onLinkClick(href || '', e)}
+                    >
                         {children}
-                    </a>
+                    </AgentLink>
                 );
             };
         }
@@ -244,13 +263,14 @@ function AgentMarkdown({ markdown = '', onLinkClick, provenance }: AgentMarkdown
     }, [sourceById, onLinkClick]);
 
     const md = (
-        <ReactMarkdown
-            children={markdown}
-            remarkPlugins={remarkPlugins}
-            urlTransform={urlTransform}
-            className={styles.markdown}
-            components={components}
-        />
+        <Box sx={{ fontFamily: 'inherit', lineHeight: 1.5 }}>
+            <ReactMarkdown
+                children={markdown}
+                remarkPlugins={remarkPlugins}
+                urlTransform={urlTransform}
+                components={components}
+            />
+        </Box>
     );
     if (!sourceById) return md;
     return (
