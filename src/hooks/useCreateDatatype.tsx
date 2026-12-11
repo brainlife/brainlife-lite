@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { DatatypeUpdateBody } from '@/features/Datatypes/DatatypeSettings.helpers';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { datatypeQueries } from './datatypeQueries';

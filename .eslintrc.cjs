@@ -137,6 +137,7 @@ module.exports = {
             { category: 'src-root', pattern: 'src/*' },
             { category: 'shared', pattern: 'src/{components,contexts,guards,hooks,lib,models,utils}/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
+            { category: 'domain', pattern: 'src/domains/*/*' },
             { category: 'feature-root', pattern: 'src/features/*/*' },
             { category: 'feature-part', pattern: 'src/features/*/{components,hooks,contexts}/*' },
             { category: 'asset', pattern: 'src/assets/**' },
@@ -183,7 +184,7 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
-            files: ['src/hooks/**', 'src/axios.config.ts'],
+            files: ['src/domains/**', 'src/hooks/**', 'src/axios.config.ts'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {

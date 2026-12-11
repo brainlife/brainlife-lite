@@ -1,6 +1,6 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { ICollection } from '@/models/Collection.model';
 import { Box, Chip, Paper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

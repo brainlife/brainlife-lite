@@ -1,4 +1,4 @@
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { ITaskConfig } from '@/models/Instance.model';
 import { Box, Button, Typography } from '@mui/material';
 import { MinusIcon, PlusIcon } from 'lucide-react';

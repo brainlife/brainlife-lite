@@ -1,7 +1,7 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Typography } from '@mui/material';

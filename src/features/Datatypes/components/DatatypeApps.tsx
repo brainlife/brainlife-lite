@@ -3,8 +3,8 @@ import { CHIP_STYLES } from '@/components/DatatypeNext';
 import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import InputDebounced from '@/components/InputDebounced';
 import { DatatypeAppRole, getDatatypeAppRole } from '@/features/Datatypes/DatatypePage.helpers';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import {
     Alert,

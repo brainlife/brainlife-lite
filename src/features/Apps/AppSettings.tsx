@@ -6,7 +6,7 @@ import Tabs from '@/components/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
 import useAppEdit from '@/features/Apps/hooks/useAppEdit';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';

@@ -3,7 +3,7 @@ import { getUserLabel } from '@/components/selectors/UsersSelector';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
 import { ProjectAccessFilter } from '@/hooks/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { getId } from '@/lib/common';

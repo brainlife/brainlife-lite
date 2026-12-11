@@ -8,7 +8,7 @@ import FilteredSubjectSessionByInputDisplayTable, {
 } from '@/components/FilteredSubjectSessionByInputDisplayTable';
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { IDatasetWithDatatypeAndUIs } from '@/hooks/datasetQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { Box, FormControl, Stack, TextField, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';

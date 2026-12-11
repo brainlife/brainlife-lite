@@ -1,5 +1,5 @@
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { IProjectInstanceStat } from '@/models/Project.model';
 import { useQuery } from '@tanstack/react-query';

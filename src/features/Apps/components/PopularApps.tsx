@@ -1,6 +1,6 @@
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp } from '@/models/App.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';

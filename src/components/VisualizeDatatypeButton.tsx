@@ -11,7 +11,7 @@ import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
 import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
 import useGetTasksImperative from '@/hooks/useGetTasksImperative';
-import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
+import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import neurosiftLogo from '@/assets/neurosift.png';
 import jsonViewerLogo from '@/assets/json-viewer.svg';
 import { IDataset } from '@/models/Dataset.model';

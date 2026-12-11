@@ -3,7 +3,7 @@ import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessin
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { ITaskConfig } from '@/models/Instance.model';
 import { IRule } from '@/models/Pipeline.model';
 import { composeOutputTag } from '@/utils/Rule.utils';

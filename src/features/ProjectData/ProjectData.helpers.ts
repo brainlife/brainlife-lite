@@ -1,5 +1,5 @@
 import { IDatasetLite } from '@/hooks/datasetQueries';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 
 /** Human-readable origin of a dataset: producing app, upload, copy source, or description. */

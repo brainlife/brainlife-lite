@@ -1,4 +1,4 @@
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { useMemo, useState } from 'react';
 

@@ -1,4 +1,4 @@
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { AMARETTI_UNBOUNDED_LIMIT, taskQueries } from '@/hooks/taskQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';

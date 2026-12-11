@@ -1,6 +1,6 @@
 import BrandAvatar from '@/components/BrandAvatar';
 import EntityHeader from '@/components/Layout/EntityHeader';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { Chip, Link, Stack, Typography } from '@mui/material';
 import { Cog, GitBranch, Github } from 'lucide-react';
 import AppStatsBar from './AppStatsBar';

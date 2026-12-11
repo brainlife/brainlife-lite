@@ -7,7 +7,7 @@ import OverflowItems from '@/components/OverflowItems';
 import { useAuth } from '@/contexts/AuthContext';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import { getId } from '@/lib/common';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';

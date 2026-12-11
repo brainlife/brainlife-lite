@@ -7,7 +7,7 @@ import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
 import useCreateProject from '@/hooks/useCreateProject';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/models/Project.model';
 import { Box, Button, Checkbox, CircularProgress, Popover, Typography } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';

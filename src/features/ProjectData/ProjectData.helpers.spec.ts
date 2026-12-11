@@ -1,5 +1,5 @@
 import { IDatasetLite } from '@/hooks/datasetQueries';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { describe, expect, it } from 'vitest';
 import { getDatasetSourceLabel } from './ProjectData.helpers';
 

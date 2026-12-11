@@ -1,6 +1,6 @@
 import AppsPicker from '@/features/Apps/components/AppsPicker';
-import useGetAppByIdImperative from '@/hooks/useGetAppByIdImperative';
-import { IApp } from '@/models/App.model';
+import useGetAppByIdImperative from '@/domains/app/useGetAppByIdImperative';
+import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';

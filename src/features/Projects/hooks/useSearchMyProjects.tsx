@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import {
     ProjectAccessFilter,
@@ -11,7 +11,7 @@ import {
 } from '@/hooks/projectQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { IResource } from '@/models/Resource.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';

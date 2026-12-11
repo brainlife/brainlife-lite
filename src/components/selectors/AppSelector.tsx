@@ -1,4 +1,4 @@
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 

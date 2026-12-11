@@ -7,7 +7,7 @@ import {
     EProvenanceFlowchartType,
     IProvenanceFlowchartNodeData,
 } from './DatasetProvenanceGraph.types';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { ITask } from '@/models/Instance.model';
 
 export const NODE_SIZE = 80;

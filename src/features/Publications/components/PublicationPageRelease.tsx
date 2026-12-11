@@ -2,7 +2,7 @@ import { Avatar, Box, Chip, Paper, Stack, Typography, Link as MuiLink } from '@m
 import { useMemo } from 'react';
 import Citation from '@components/Citation';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
-import { IApp } from '@models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { IPublicationDetailRelease } from '@models/Publication.model';
 import ExpandableText from '@/components/ExpandableText';
 import DatatypeNext from '@/components/DatatypeNext';

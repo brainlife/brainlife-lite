@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { useMutation } from '@tanstack/react-query';
 import type { S3Item } from '../s3.helpers';
 

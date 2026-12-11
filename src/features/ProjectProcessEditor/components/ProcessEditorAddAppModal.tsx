@@ -5,7 +5,7 @@ import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/con
 import { getAppNodeId } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import { projectQueries } from '@/hooks/projectQueries';
 import useCreateTask from '@/hooks/useCreateTask';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { IInstance, ITask } from '@/models/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import {

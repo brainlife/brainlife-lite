@@ -1,6 +1,6 @@
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { userQueries } from '@/hooks/userQueries';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';

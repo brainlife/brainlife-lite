@@ -1,4 +1,4 @@
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';

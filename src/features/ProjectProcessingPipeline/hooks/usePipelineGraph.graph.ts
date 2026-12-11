@@ -1,4 +1,4 @@
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem, IRule } from '@/models/Pipeline.model';
 import { isCanvasSafeGroupId } from '@/hooks/useUpdateProjectPipelines.helpers';
 import { getId } from '@/lib/common';
