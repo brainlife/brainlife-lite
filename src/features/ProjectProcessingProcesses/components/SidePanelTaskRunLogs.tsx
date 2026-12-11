@@ -1,7 +1,7 @@
 import LogFile from '@/components/TaskFiles/LogFile';
 import TaskFiles from '@/components/TaskFiles/TaskFiles';
 import { taskFileQueries } from '@/hooks/taskFileQueries';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import {
     Accordion,
     AccordionDetails,

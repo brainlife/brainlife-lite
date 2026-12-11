@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IDataType } from '@/domains/app/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { IProject, IProjectInstanceStat } from '@/domains/project/Project.model';

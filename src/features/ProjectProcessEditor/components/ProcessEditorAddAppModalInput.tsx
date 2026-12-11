@@ -2,7 +2,7 @@ import DatatypeNext from '@/components/DatatypeNext';
 import DataStatusIcon from '@/components/DataStatusIcon';
 import { EditFormField } from '@/components/Layout/EditFormField';
 import { IDataType } from '@/domains/app/App.model';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { Autocomplete, Box, Button, Card, CardContent, IconButton, TextField, Typography } from '@mui/material';
 import { XIcon } from 'lucide-react';

@@ -1,10 +1,10 @@
 import { projectQueries } from '@/domains/project/projectQueries';
 import { taskQueries } from '@/hooks/taskQueries';
-import { EBrainlifeServiceName, ETaskStatus } from '@/models/Instance.model';
+import { EBrainlifeServiceName, ETaskStatus } from '@/domains/instance/Instance.model';
 import { Alert, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
-import useGetOrCreateAnalysisInstance from '@/hooks/useGetOrCreateAnalysisInstance';
+import useGetOrCreateAnalysisInstance from '@/domains/instance/useGetOrCreateAnalysisInstance';
 import useWebSocket, { IWebSocketMessage } from '@/lib/useWebSocket';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BrainCog, Plus } from 'lucide-react';

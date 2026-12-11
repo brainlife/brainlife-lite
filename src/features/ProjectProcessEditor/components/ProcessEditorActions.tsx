@@ -3,9 +3,9 @@ import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModa
 import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import CreateProcessModal from '@/features/ProjectProcessingPipeline/components/CreateProcessModal';
-import useDeleteInstance from '@/hooks/useDeleteInstance';
-import useUpdateInstanceById from '@/hooks/useUpdateInstanceById';
-import { IInstance, ITask } from '@/models/Instance.model';
+import useDeleteInstance from '@/domains/instance/useDeleteInstance';
+import useUpdateInstanceById from '@/domains/instance/useUpdateInstanceById';
+import { IInstance, ITask } from '@/domains/instance/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { Box, Button, IconButton, Typography } from '@mui/material';
 import { Pencil, Plus, Trash } from 'lucide-react';

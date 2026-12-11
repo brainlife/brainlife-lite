@@ -1,7 +1,7 @@
 import { IProv } from '@/hooks/useGetDatasetProvenance';
 import { IApp } from '@/domains/app/App.model';
 import { IDataset } from '@/models/Dataset.model';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 
 export enum EProvenanceFlowchartType {
     DATASET = 'dataset',

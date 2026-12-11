@@ -1,8 +1,8 @@
 import axiosInstance from '@/axios.config';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { instanceQueries } from './instanceQueries';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { taskQueries } from './taskQueries';
 
 function useCreateTask() {

@@ -6,7 +6,7 @@ import { stagedNiftiSource } from '@/lib/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import useStageData from '@/hooks/useStageData';
 import axiosInstance from '@/axios.config';
-import useCreateInstance from '@/hooks/useCreateInstance';
+import useCreateInstance from '@/domains/instance/useCreateInstance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
 import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
@@ -15,7 +15,7 @@ import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import neurosiftLogo from '@/assets/neurosift.png';
 import jsonViewerLogo from '@/assets/json-viewer.svg';
 import { IDataset } from '@/models/Dataset.model';
-import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
+import { ETaskStatus, ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 import {
     Alert,
     Box,

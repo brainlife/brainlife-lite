@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IInstance } from '@/models/Instance.model';
+import { IInstance } from './Instance.model';
 import { useMutation } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 

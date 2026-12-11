@@ -1,4 +1,4 @@
-import { ETaskStatus, IInstance } from '@/models/Instance.model';
+import { ETaskStatus, IInstance } from '@/domains/instance/Instance.model';
 import { escapeRegExp } from '@/lib/common';
 import { ProcessesTableAppPreview, ProcessesTableFiltersState, ProcessesTableRow } from '../processesTable.types';
 

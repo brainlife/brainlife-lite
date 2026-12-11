@@ -29,7 +29,7 @@ vi.mock('@/hooks/useGetStagedTaskByDatasetIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.findStaged }),
 }));
 vi.mock('@/hooks/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
-vi.mock('@/hooks/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/domains/instance/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
 vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.getTaskFiles }),
 }));

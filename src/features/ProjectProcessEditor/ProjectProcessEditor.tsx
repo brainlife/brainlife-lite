@@ -4,7 +4,7 @@ import ProcessEditorInventory from '@/features/ProjectProcessEditor/components/P
 import ProcessEditorNodeModal from '@/features/ProjectProcessEditor/components/ProcessEditorNodeModal';
 import useProcessEditorGraph from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { instanceQueries } from '@/hooks/instanceQueries';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';

@@ -5,7 +5,7 @@ import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
 import { IApp } from '@/domains/app/App.model';
-import { ITaskConfig } from '@/models/Instance.model';
+import { ITaskConfig } from '@/domains/instance/Instance.model';
 import { IRule } from '@/models/Pipeline.model';
 import { composeOutputTag } from '@/utils/Rule.utils';
 import { Box, Button, Stack, Tab, Tabs, TextField } from '@mui/material';

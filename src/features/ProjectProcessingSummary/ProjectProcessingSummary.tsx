@@ -9,10 +9,10 @@ import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/con
 import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction';
 import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
 import useProcessingSummaryTaskStatuses from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryTaskStatuses';
-import { instanceQueries } from '@/hooks/instanceQueries';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Alert, Box, Chip, CircularProgress, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Bot } from 'lucide-react';

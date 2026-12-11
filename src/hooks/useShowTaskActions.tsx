@@ -1,4 +1,4 @@
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { useMemo } from 'react';
 
 function useShowTaskActions(taskStatus: ETaskStatus | undefined) {

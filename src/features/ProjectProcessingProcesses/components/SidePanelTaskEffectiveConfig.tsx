@@ -10,7 +10,7 @@ import {
     Typography,
 } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { effectiveConfigJson } from '@/utils/effectiveTaskConfig';
 import { downloadFile } from '@/lib/helper';
 

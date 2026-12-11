@@ -1,5 +1,5 @@
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { IProjectInstanceStat } from '@/domains/project/Project.model';
 import { Box, Tooltip } from '@mui/material';
 

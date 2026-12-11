@@ -1,4 +1,4 @@
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 
 export interface ILegacyWebSocketMessage {
     headers: unknown;

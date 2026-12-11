@@ -1,5 +1,5 @@
 import { IApp, IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
-import { ETaskStatus } from './Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 
 export interface IProjectPipelineGroupItem {
     type?: 'rule';

@@ -10,7 +10,7 @@ import {
     ProcessesTableFiltersState,
 } from '../processesTable.types';
 import { buildDistinctFilterOptions } from './useProcessesTableFilters.helpers';
-import { instanceQueries } from '@/hooks/instanceQueries';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
 
 export interface UseProcessesTableFiltersReturn {
     filters: ProcessesTableFiltersState;

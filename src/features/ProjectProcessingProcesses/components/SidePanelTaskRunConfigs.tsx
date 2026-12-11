@@ -1,6 +1,6 @@
 import DisplayTaskConfigs from '@/components/DisplayTaskConfigs';
 import { appQueries } from '@/domains/app/appQueries';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
