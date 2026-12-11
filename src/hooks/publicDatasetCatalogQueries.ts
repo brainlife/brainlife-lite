@@ -1,3 +1,4 @@
+import axiosInstance from '@/axios.config';
 import { IDandiset } from '@/models/Dandi.model';
 import { queryOptions } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
@@ -107,7 +108,7 @@ export const publicDatasetCatalogQueries = {
             ...cacheOptions,
             queryKey: ['public-datasets', 'datatype-names'],
             queryFn: async () => {
-                const response = await axios.get<{ datatypes: { _id: string; name: string }[] }>(
+                const response = await axiosInstance.get<{ datatypes: { _id: string; name: string }[] }>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`,
                     { params: { find: {}, select: 'name', limit: 1000 }, timeout: 30_000 }
                 );

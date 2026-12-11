@@ -1,12 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { AxiosError } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ICollection } from '@/models/Collection.model';
 import { openNeuroSizesQuery } from '@/hooks/openNeuroQueries';
 import CollectionPageStatsBar from './CollectionPageStatsBar';
 
 const post = vi.hoisted(() => vi.fn());
-vi.mock('axios', () => ({ default: { post } }));
+vi.mock('axios', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('axios')>();
+    return { ...actual, default: { ...actual.default, post } };
+});
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -39,6 +43,15 @@ describe('OpenNeuro detail size', () => {
             expect.any(Object)
         );
         expect(client.getQueryData(openNeuroSizesQuery([]).queryKey)).toBeUndefined();
+        client.clear();
+    });
+    it('still shows the other chips when the size request fails', async () => {
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        post.mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK'));
+        show(client);
+        expect(await screen.findByText('Version 00002')).toBeInTheDocument();
+        await waitFor(() => expect(post).toHaveBeenCalled());
+        expect(screen.queryByText(/^Size:/)).not.toBeInTheDocument();
         client.clear();
     });
     it('does not request OpenNeuro metadata for other library datasets', () => {

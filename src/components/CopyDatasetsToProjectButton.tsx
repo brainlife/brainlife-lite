@@ -1,9 +1,9 @@
 import CopyToProjectForm from '@/components/CopyToProjectForm';
+import { getCopyErrorMessage } from '@/utils/helper';
 import useCopyDatasetsToProject from '@/hooks/useCopyDatasetsToProject';
 import useCreateProject from '@/hooks/useCreateProject';
 import { IProject } from '@/models/Project.model';
 import { Button, ButtonOwnProps, IconButton, Popover, Tooltip } from '@mui/material';
-import { isAxiosError } from 'axios';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
@@ -36,15 +36,6 @@ function CopyDatasetsToProjectButton({
         setAnchorEl(null);
     };
 
-    const showCopyError = (error: unknown) => {
-        const response = isAxiosError<{ message?: string; errors?: string[] }>(error)
-            ? error.response?.data
-            : undefined;
-        enqueueSnackbar(response?.message || response?.errors?.join(', ') || 'There was an error adding data', {
-            variant: 'error',
-        });
-    };
-
     const completeCopy = async (projectToCopyTo: string, createdProject: boolean) => {
         await copyDatasetsToProject({ datasetIds, projectToCopyTo });
         let successMessage = 'Dataset(s) copied';
@@ -66,7 +57,7 @@ function CopyDatasetsToProjectButton({
             if (!newProject._id) return;
             await completeCopy(newProject._id, true);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 
@@ -74,7 +65,7 @@ function CopyDatasetsToProjectButton({
         try {
             await completeCopy(project._id, false);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 

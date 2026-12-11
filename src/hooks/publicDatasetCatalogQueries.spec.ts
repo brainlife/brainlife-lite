@@ -1,9 +1,11 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import axios from 'axios';
+import axiosInstance from '@/axios.config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { publicDatasetCatalogQueries } from './publicDatasetCatalogQueries';
 
 vi.mock('axios', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
 const catalogRequest = vi.fn();
 const nwbRequest = vi.fn();
 beforeEach(() => {
@@ -18,6 +20,22 @@ beforeEach(() => {
 const records = Array.from({ length: 31 }, (_, index) => ({ identifier: String(index), name: `Dataset ${index}` }));
 afterEach(() => {
     vi.useRealTimers();
+});
+
+describe('datatype names', () => {
+    it('reads the warehouse datatype list through the shared client, not plain axios', async () => {
+        vi.mocked(axiosInstance.get).mockResolvedValue({ data: { datatypes: [{ _id: '1', name: 'neuro/nwb' }] } });
+        const client = new QueryClient();
+        expect(await client.fetchQuery(publicDatasetCatalogQueries.datatypeNames())).toEqual([
+            { _id: '1', name: 'neuro/nwb' },
+        ]);
+        expect(axiosInstance.get).toHaveBeenCalledWith(expect.stringMatching(/datatype$/), {
+            params: { find: {}, select: 'name', limit: 1000 },
+            timeout: 30_000,
+        });
+        expect(axios.get).not.toHaveBeenCalled();
+        client.clear();
+    });
 });
 
 describe('complete public catalogs', () => {
