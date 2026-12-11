@@ -31,9 +31,9 @@ function planMoves(filesByTargetDir) {
     for (const [targetDir, names] of Object.entries(filesByTargetDir)) {
         for (const name of names) {
             const source = findSource(name);
-            const ext = path.posix.extname(source);
-            const spec = source.slice(0, -ext.length) + '.spec' + ext;
-            for (const file of [source, spec]) {
+            const stem = source.slice(0, -path.posix.extname(source).length);
+            const specs = EXTENSIONS.map((ext) => `${stem}.spec${ext}`);
+            for (const file of [source, ...specs]) {
                 if (fs.existsSync(file)) moves.set(file, path.posix.join(targetDir, path.posix.basename(file)));
             }
         }
@@ -61,6 +61,7 @@ function newSpecifier(newImporter, newTarget, oldSpecifier) {
     if (path.posix.dirname(newImporter) === path.posix.dirname(newTarget)) {
         return `./${path.posix.basename(target)}`;
     }
+    if (!target.startsWith('src/')) return path.posix.relative(path.posix.dirname(newImporter), target);
     return `@/${target.slice('src/'.length)}`;
 }
 
