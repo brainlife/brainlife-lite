@@ -3,10 +3,8 @@
         "paths": {
             "@/*": ["./src/*"],
             "@components/*": ["./src/components/*"],
-            "@hooks/*": ["./src/hooks/*"],
             "@features/*": ["./src/features/*"],
-            "@assets/*": ["./src/assets/*"],
-            "@models/*": ["./src/models/*"]
+            "@assets/*": ["./src/assets/*"]
         },
         "types": ["vitest/globals", "node", "@testing-library/jest-dom/vitest"],
         "target": "ES2020",

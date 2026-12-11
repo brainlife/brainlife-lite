@@ -74,7 +74,7 @@ const grandfatheredCssImportFiles = [
 ];
 
 const defaultAxiosMessage =
-    'Use the shared client from @/axios.config inside src/hooks (AGENTS.md: Network requests). In tests, mock @/axios.config instead.';
+    'Use the shared client from @/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/axios.config instead.';
 const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
 
 const defaultAxiosImportRestriction = { name: 'axios', importNames: ['default'], message: defaultAxiosMessage };
@@ -106,7 +106,7 @@ const cssImportRestriction = {
 };
 
 // Options do not merge across overrides: each override sets the full rule, so the grandfather lists and
-// src/hooks/** must not overlap (a later override replaces the earlier one). `true` means restricted.
+// src/domains/** must not overlap (a later override replaces the earlier one). `true` means restricted.
 const restrictedImports = ({ axios, css }) => [
     'error',
     {
@@ -135,7 +135,7 @@ module.exports = {
     settings: {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
-            { category: 'shared', pattern: 'src/{components,contexts,guards,hooks,lib,models,utils}/*' },
+            { category: 'shared', pattern: 'src/{components,contexts,guards,lib}/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
             { category: 'domain', pattern: 'src/domains/*/*' },
             { category: 'feature-root', pattern: 'src/features/*/*' },
@@ -184,7 +184,7 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
-            files: ['src/domains/**', 'src/hooks/**', 'src/axios.config.ts'],
+            files: ['src/domains/**', 'src/axios.config.ts'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
