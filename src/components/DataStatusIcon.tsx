@@ -1,5 +1,5 @@
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
-import { EDatasetStatus } from '@/models/Dataset.model';
+import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
 import { Database, ShieldCheck, ShieldX } from 'lucide-react';

@@ -25,7 +25,7 @@ import {
 import { Check, ChevronDown, Layers } from 'lucide-react';
 import api from '@/axios.config';
 import { isAxiosError } from 'axios';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 import { launchCombo } from './launch';

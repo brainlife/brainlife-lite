@@ -1,5 +1,5 @@
-import { IProv, IProvDatasetNode, IProvOutputNode, IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
-import { IDataset } from '@/models/Dataset.model';
+import { IProv, IProvDatasetNode, IProvOutputNode, IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, MarkerType, Node, Position } from 'reactflow';
 import {

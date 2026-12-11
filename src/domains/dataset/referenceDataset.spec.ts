@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { IDataset } from '@/models/Dataset.model';
+import type { IDataset } from './Dataset.model';
 import { referenceDatasetView, referenceSourceProjectId } from './referenceDataset';
 
 describe('copied reference display', () => {

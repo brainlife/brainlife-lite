@@ -3,7 +3,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import api from '@/axios.config';
-import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
+import { EDatasetStatus, IDataset } from '@/domains/dataset/Dataset.model';
 import CompatibleViewerDialog from './CompatibleViewerDialog';
 import { ComboViewer, viewerName } from './scene';
 import { launchCombo } from './launch';

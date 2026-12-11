@@ -1,7 +1,7 @@
 import { choose, dataset, mocks } from './VisualizeDatatypeButton.testSetup';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IDataset } from '@/models/Dataset.model';
+import type { IDataset } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 

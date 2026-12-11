@@ -1,6 +1,6 @@
 import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { EBrainlifeServiceName, ITask, ITaskInput, ITaskOutput } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';
 import { isPrimaryService, isSecondaryService, isStagingTask, isValidatorService } from '@/utils/Task.helpers';

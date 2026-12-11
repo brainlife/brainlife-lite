@@ -1,5 +1,5 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { IProvDatasetNode } from '@/hooks/useGetDatasetProvenance';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { IProvDatasetNode } from '@/domains/dataset/useGetDatasetProvenance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { Box, Skeleton, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

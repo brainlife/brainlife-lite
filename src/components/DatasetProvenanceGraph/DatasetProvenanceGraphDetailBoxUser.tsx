@@ -1,4 +1,4 @@
-import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
+import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { userQueries } from '@/hooks/userQueries';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { UserX } from 'lucide-react';

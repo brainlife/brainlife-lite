@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { externalNiftiSource, externalNiftiNeuroglancerUrl } from './externalNifti.utils';
 
 const dataset = (url: string, slot = 'mask') =>

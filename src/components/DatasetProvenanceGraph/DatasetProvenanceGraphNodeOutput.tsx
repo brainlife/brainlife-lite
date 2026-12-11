@@ -1,5 +1,5 @@
-import { IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
-import { IDataset } from '@/models/Dataset.model';
+import { IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';
 import Datatype from '../Datatype';

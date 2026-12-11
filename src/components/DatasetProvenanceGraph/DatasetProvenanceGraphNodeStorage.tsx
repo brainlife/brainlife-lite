@@ -1,4 +1,4 @@
-import { IProvDatasetNode } from '@/hooks/useGetDatasetProvenance';
+import { IProvDatasetNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';

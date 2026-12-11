@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from './Dataset.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { datasetQueries } from './datasetQueries';

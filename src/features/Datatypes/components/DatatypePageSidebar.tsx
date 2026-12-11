@@ -7,7 +7,7 @@ import {
 } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeAtAGlance from '@/features/Datatypes/components/DatatypeAtAGlance';
 import DatatypeUploadHints from '@/features/Datatypes/components/DatatypeUploadHints';
-import { datasetQueries } from '@/hooks/datasetQueries';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

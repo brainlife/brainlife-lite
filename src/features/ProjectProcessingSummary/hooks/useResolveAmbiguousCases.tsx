@@ -5,7 +5,7 @@ import {
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { updateRuleWithInputs } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { appQueries } from '@/domains/app/appQueries';
-import { datasetQueries } from '@/hooks/datasetQueries';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';

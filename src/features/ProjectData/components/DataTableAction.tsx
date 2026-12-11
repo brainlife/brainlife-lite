@@ -1,6 +1,6 @@
 import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Play } from 'lucide-react';

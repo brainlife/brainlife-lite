@@ -1,4 +1,4 @@
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 
 export type LayerRole = 'base' | 'overlay' | 'tract' | 'segmentation' | 'odf';
 export type SceneLayer = { datasetId: string; path: string; label: string; role: LayerRole; size?: number };

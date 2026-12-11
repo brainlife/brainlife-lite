@@ -1,5 +1,5 @@
 import DatatypeNext from '@/components/DatatypeNext';
-import { ICollectionDataset } from '@/models/Dataset.model';
+import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { Box } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 

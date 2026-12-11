@@ -1,4 +1,4 @@
-import type { IDataset } from '@/models/Dataset.model';
+import type { IDataset } from './Dataset.model';
 import { getId } from '@/lib/common';
 
 /** Display compatibility for reference copies created before Warehouse preserved external storage. */

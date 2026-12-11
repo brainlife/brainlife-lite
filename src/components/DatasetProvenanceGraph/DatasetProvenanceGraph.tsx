@@ -1,5 +1,5 @@
-import useGetDatasetProvenance from '@/hooks/useGetDatasetProvenance';
-import { IDatasetDetail } from '@/hooks/datasetQueries';
+import useGetDatasetProvenance from '@/domains/dataset/useGetDatasetProvenance';
+import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { EProvenanceFlowchartSelected } from './DatasetProvenanceGraph.types';
 import ProvenanceGraphView from './ProvenanceGraphView';
 import { ReactFlowProvider } from 'reactflow';

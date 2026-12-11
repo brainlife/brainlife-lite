@@ -1,4 +1,4 @@
-import useGetAnnotationsInProject from '@/hooks/useGetAllDatasetTagsInProject';
+import useGetAnnotationsInProject from '@/domains/dataset/useGetAllDatasetTagsInProject';
 import {
     Autocomplete,
     AutocompleteProps,

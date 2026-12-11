@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { ITask } from '@/domains/instance/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { taskQueries } from './taskQueries';
+import { taskQueries } from '@/hooks/taskQueries';
 
 function useGetStagedTaskByDatasetIdImperative() {
     const queryClient = useQueryClient();

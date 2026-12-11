@@ -1,4 +1,4 @@
-import useArchiveDataset from '@/hooks/useArchiveDataset';
+import useArchiveDataset from '@/domains/dataset/useArchiveDataset';
 import { Button, ButtonOwnProps } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { forwardRef } from 'react';

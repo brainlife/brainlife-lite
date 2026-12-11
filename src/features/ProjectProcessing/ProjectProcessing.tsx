@@ -4,7 +4,7 @@ import {
     useProjectProcessingNavigation,
     type ProcessingView,
 } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { datasetQueries } from '@/hooks/datasetQueries';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { usesS3Storage } from '@/domains/project/Project.helpers';
 import { Box, CircularProgress, Link as MuiLink, Stack, Typography } from '@mui/material';
