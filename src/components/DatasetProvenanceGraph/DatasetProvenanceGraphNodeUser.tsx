@@ -1,12 +1,13 @@
 import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
 import { userQueries } from '@/hooks/userQueries';
-import { Box, Skeleton, Typography } from '@mui/material';
+import { Skeleton, Typography } from '@mui/material';
 import { Handle, NodeProps, Position } from 'reactflow';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import { NODE_SIZE } from './DatasetProvenanceGraph.utils';
 import { useQuery } from '@tanstack/react-query';
+import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
 
-function DatasetProvenanceGraphNodeUser({ data, id }: NodeProps<IProvenanceFlowchartNodeData>) {
+function DatasetProvenanceGraphNodeUser({ data, id, selected }: NodeProps<IProvenanceFlowchartNodeData>) {
     const nodeData = data.node as IProvTaskNode;
     const user = nodeData?.user; // this should exist as
 
@@ -24,39 +25,34 @@ function DatasetProvenanceGraphNodeUser({ data, id }: NodeProps<IProvenanceFlowc
 
     if (!user || !userData) {
         return (
-            <>
-                <Box className="node-title-container" sx={{ bottom: `${NODE_SIZE + 10}px` }}>
+            <DatasetProvenanceGraphNodeFrame
+                id={id}
+                selected={selected}
+                bgcolor="gray"
+                title={
                     <Typography color="error" variant="body2">
                         Could not find user
                     </Typography>
-                </Box>
-                <Handle type="target" id={`${id}-target`} position={Position.Left} />
-                <Box
-                    className="node"
-                    sx={{ width: `${NODE_SIZE}px`, height: `${NODE_SIZE}px`, backgroundColor: 'gray' }}
-                >
-                    <Typography variant="caption" color="white">
-                        USER
-                    </Typography>
-                </Box>
-                <Handle type="source" id={`${id}-source`} position={Position.Right} />
-            </>
+                }
+            >
+                <Typography variant="caption" color="white">
+                    USER
+                </Typography>
+            </DatasetProvenanceGraphNodeFrame>
         );
     }
 
     return (
-        <>
-            <Box className="node-title-container" sx={{ bottom: `${NODE_SIZE + 10}px` }}>
-                <Typography variant="body1">{user.fullname || ''}</Typography>
-            </Box>
-            <Handle type="target" id={`${id}-target`} position={Position.Left} />
-            <Box className="node" sx={{ width: `${NODE_SIZE}px`, height: `${NODE_SIZE}px`, backgroundColor: 'brown' }}>
-                <Typography variant="caption" color="white">
-                    USER
-                </Typography>
-            </Box>
-            <Handle type="source" id={`${id}-source`} position={Position.Right} />
-        </>
+        <DatasetProvenanceGraphNodeFrame
+            id={id}
+            selected={selected}
+            bgcolor="brown"
+            title={<Typography variant="body1">{user.fullname || ''}</Typography>}
+        >
+            <Typography variant="caption" color="white">
+                USER
+            </Typography>
+        </DatasetProvenanceGraphNodeFrame>
     );
 }
 
