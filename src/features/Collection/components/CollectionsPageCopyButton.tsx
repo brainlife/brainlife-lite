@@ -5,10 +5,10 @@ import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNaviga
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
-import useCreateProject from '@/hooks/useCreateProject';
+import useCreateProject from '@/domains/project/useCreateProject';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import { IDataType } from '@/domains/app/App.model';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Box, Button, Checkbox, CircularProgress, Popover, Typography } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';

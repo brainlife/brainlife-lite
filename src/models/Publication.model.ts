@@ -1,6 +1,6 @@
 import { ITask } from './Instance.model';
 import { IApp, IDataType } from '@/domains/app/App.model';
-import { IProject, IRelatedPaper } from './Project.model';
+import { IProject, IRelatedPaper } from '@/domains/project/Project.model';
 
 export interface IPublicationReleaseApp {
     app?: string | IApp;

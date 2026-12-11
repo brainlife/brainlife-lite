@@ -1,6 +1,6 @@
 import { DataTableFiltersState } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
-import { projectQueries } from '@/hooks/projectQueries';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { Box, Pagination, Paper, Stack, Table, TableContainer, TablePagination, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';

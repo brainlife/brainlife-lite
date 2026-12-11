@@ -1,5 +1,5 @@
 import { SortByOption } from '@/components/SortBy';
-import { ProjectSortBy, ProjectSortDirection } from '@/hooks/projectQueries';
+import { ProjectSortBy, ProjectSortDirection } from '@/domains/project/projectQueries';
 import { ArrowDown, ArrowDownAZ, ArrowDownZA, ArrowUp, Calendar, PersonStanding } from 'lucide-react';
 import { createElement } from 'react';
 

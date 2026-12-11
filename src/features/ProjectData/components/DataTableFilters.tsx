@@ -3,7 +3,7 @@ import DebouncedFreeSoloFilter from '@/components/DebouncedFreeSoloFilter';
 import { DataTableFiltersState } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { Autocomplete, Box, Button, TextField, Typography } from '@mui/material';

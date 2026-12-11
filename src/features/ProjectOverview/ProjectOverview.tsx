@@ -6,7 +6,7 @@ import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPag
 import ProjectDashboard from '@/features/ProjectDashboard/ProjectDashboard';
 import ProjectOverviewBand from '@/features/ProjectDashboard/components/ProjectOverviewBand';
 import { dashboardQueries } from '@/hooks/dashboardQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 

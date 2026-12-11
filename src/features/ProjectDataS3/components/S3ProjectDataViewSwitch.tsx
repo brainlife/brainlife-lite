@@ -1,5 +1,5 @@
-import { IProject } from '@/models/Project.model';
-import { usesS3Storage } from '@/utils/Project.helpers';
+import { IProject } from '@/domains/project/Project.model';
+import { usesS3Storage } from '@/domains/project/Project.helpers';
 import { Box, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { Database, FolderOpen } from 'lucide-react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';

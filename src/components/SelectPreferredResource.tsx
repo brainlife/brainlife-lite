@@ -1,4 +1,4 @@
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { FormControl, MenuItem, Select, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

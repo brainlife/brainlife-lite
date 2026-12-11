@@ -52,7 +52,7 @@ vi.mock('@/contexts/AuthContext', () => ({
     useAuth: () => ({ auth: { payload: { sub: USER_SUB } } }),
 }));
 
-vi.mock('@/hooks/projectQueries', () => ({
+vi.mock('@/domains/project/projectQueries', () => ({
     projectQueries: {
         list: {
             userProjects: (userSub: string | undefined) => userProjects(userSub),

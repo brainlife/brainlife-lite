@@ -1,4 +1,4 @@
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { taskQueries } from '@/hooks/taskQueries';
 import { EBrainlifeServiceName, ETaskStatus } from '@/models/Instance.model';
 import { Alert, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/material';

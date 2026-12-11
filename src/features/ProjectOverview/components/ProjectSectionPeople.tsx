@@ -1,6 +1,6 @@
 import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
 import PageSection from '@/components/Layout/PageSection';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Box, Stack, Typography } from '@mui/material';
 
 function PeopleGroup({ title, userIds, emptyLabel }: { title: string; userIds: string[]; emptyLabel: string }) {

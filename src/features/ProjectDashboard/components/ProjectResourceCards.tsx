@@ -3,7 +3,7 @@ import CardCompute from '@/features/Hub/components/CardCompute';
 import CardDatatypes from '@/features/Hub/components/CardDatatypes';
 import CardMyApps from '@/features/Hub/components/CardMyApps';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
-import type { IProject } from '@/models/Project.model';
+import type { IProject } from '@/domains/project/Project.model';
 import { Box, Stack } from '@mui/material';
 import { useMemo } from 'react';
 import { canSeeProjectRuns } from './ProjectStatTiles.helpers';

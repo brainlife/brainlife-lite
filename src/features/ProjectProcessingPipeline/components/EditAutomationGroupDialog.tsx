@@ -1,6 +1,6 @@
 import BaseModal from '@/components/Layout/BaseModal';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
 import { deleteAutomationGroup, updateAutomationGroup } from '@/hooks/useUpdateProjectPipelines.helpers';
 import { Box, Button, TextField, Typography } from '@mui/material';

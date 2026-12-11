@@ -1,8 +1,8 @@
 import axiosInstance from '@/axios.config';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { getProjectByIdHelper, projectQueries } from './projectQueries';
+import { getProjectByIdHelper, projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from './ruleQueries';
 import useRemoveJobsFromRule from './useRemoveJobsFromRule';
 import { removeRuleFromPipeline } from './useUpdateProjectPipelines.helpers';

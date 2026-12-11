@@ -41,7 +41,7 @@ export const isNeuroimagingItem = (fileName: string, itemType: 'file' | 'folder'
 };
 
 // Import IProject type for S3 prefix determination
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 
 // Determine S3 prefix based on project configuration
 export const getS3Prefix = (project: IProject | null | undefined): string => {

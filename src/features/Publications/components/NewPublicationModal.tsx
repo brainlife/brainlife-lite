@@ -1,11 +1,11 @@
 import BaseModal from '@/components/Layout/BaseModal';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { useAuth } from '@/contexts/AuthContext';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import useCreatePublication from '@/hooks/useCreatePublication';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Autocomplete, Box, Button, TextField } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';

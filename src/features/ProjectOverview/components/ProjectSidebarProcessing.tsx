@@ -8,7 +8,7 @@ import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary
 import useProcessingSummaryTaskStatuses from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryTaskStatuses';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { ETaskStatus } from '@/models/Instance.model';
-import type { IProject } from '@/models/Project.model';
+import type { IProject } from '@/domains/project/Project.model';
 import { Box, Button, Link, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';

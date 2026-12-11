@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { IProject } from '@/models/Project.model';
+import type { IProject } from '@/domains/project/Project.model';
 import type { IDataset } from '@/models/Dataset.model';
 import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype } from './zarrVectors.utils';
 

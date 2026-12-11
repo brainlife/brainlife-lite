@@ -1,4 +1,4 @@
-import { IProject } from '@/models/Project.model';
+import { IProject } from './Project.model';
 
 export const usesS3Storage = (project: IProject | undefined | null) => {
     if (!project) return false;

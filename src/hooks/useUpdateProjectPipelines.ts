@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from '@/models/Pipeline.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { projectQueries } from './projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 
 // the client hydrates the rule property. We do not want this saved
 // to the BE, so we remove it before saving

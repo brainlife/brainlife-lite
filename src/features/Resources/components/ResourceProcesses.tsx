@@ -1,7 +1,7 @@
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import PageSection from '@/components/Layout/PageSection';
 import RecentJobListItem from '@/components/RecentJobListItem';
-import { IProjectLite, projectQueries } from '@/hooks/projectQueries';
+import { IProjectLite, projectQueries } from '@/domains/project/projectQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { ETaskStatus } from '@/models/Instance.model';

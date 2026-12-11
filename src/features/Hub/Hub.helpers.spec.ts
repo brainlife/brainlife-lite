@@ -1,5 +1,5 @@
 import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/models/Resource.model';
 import type { TaskHistoryItem } from '@/hooks/taskQueries';
 import { describe, expect, it } from 'vitest';

@@ -1,5 +1,5 @@
 import type { IDataset } from '@/models/Dataset.model';
-import type { IProject } from '@/models/Project.model';
+import type { IProject } from '@/domains/project/Project.model';
 import { getId } from './common';
 
 export const ZARR_VECTORS_UI = 'neuroglancer-zarr-vectors';

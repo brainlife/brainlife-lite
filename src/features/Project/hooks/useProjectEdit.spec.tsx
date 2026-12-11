@@ -1,4 +1,4 @@
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useProjectEdit, { ProjectEditFormApi } from './useProjectEdit';
 
@@ -14,7 +14,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/useUpdateProjectById', () => ({
+vi.mock('@/domains/project/useUpdateProjectById', () => ({
     default: () => ({ mutate: mockUpdateProject, isPending: false }),
 }));
 

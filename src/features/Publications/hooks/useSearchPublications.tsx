@@ -1,6 +1,6 @@
 import { appQueries } from '@/domains/app/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { PublicationsQuery } from '@/hooks/publicationQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';

@@ -1,9 +1,9 @@
 import CopyToProjectForm from '@/components/CopyToProjectForm';
 import { getCopyErrorMessage } from '@/lib/helper';
-import useCreateProject from '@/hooks/useCreateProject';
+import useCreateProject from '@/domains/project/useCreateProject';
 import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
 import { IDandiAsset } from '@/models/Dandi.model';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import {
     Box,
     Button,

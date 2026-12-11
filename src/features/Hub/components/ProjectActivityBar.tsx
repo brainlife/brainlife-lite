@@ -1,6 +1,6 @@
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
-import { IProjectInstanceStat } from '@/models/Project.model';
+import { IProjectInstanceStat } from '@/domains/project/Project.model';
 import { Box, Tooltip } from '@mui/material';
 
 const INSTANCE_STATUS_ORDER: (keyof IProjectInstanceStat)[] = ['finished', 'running', 'requested', 'stopped', 'failed'];

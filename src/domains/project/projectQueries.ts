@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { IApp } from '@/domains/app/App.model';
-import { IDatatypeDetail, IProject } from '@/models/Project.model';
+import { IDatatypeDetail, IProject } from './Project.model';
 import { escapeRegExp } from '@/lib/common';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 

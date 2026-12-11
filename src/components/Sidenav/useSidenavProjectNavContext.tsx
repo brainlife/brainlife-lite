@@ -1,4 +1,4 @@
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { useMemo } from 'react';
 import { matchPath } from 'react-router-dom';
 

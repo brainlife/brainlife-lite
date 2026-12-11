@@ -1,8 +1,8 @@
 import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { projectQueries } from '@/hooks/projectQueries';
-import useDeleteProjectById from '@/hooks/useDeleteProjectById';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useDeleteProjectById from '@/domains/project/useDeleteProjectById';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { Box, Button, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { TrashIcon } from 'lucide-react';

@@ -31,7 +31,7 @@ import {
 } from '@mui/material';
 import { Image as ImageIcon, Monitor, Server, SlidersHorizontal } from 'lucide-react';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { referenceDatasetView, referenceSourceProjectId } from '@/utils/referenceDataset';
 import { getId } from '@/lib/common';

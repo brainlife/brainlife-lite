@@ -1,8 +1,8 @@
 import CopyToProjectForm from '@/components/CopyToProjectForm';
 import { getCopyErrorMessage } from '@/lib/helper';
 import useCopyDatasetsToProject from '@/hooks/useCopyDatasetsToProject';
-import useCreateProject from '@/hooks/useCreateProject';
-import { IProject } from '@/models/Project.model';
+import useCreateProject from '@/domains/project/useCreateProject';
+import { IProject } from '@/domains/project/Project.model';
 import { Button, ButtonOwnProps, IconButton, Popover, Tooltip } from '@mui/material';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';

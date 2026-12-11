@@ -1,6 +1,6 @@
 import ProjectAgreements from '@/components/ProjectAgreements';
 import { useAuth } from '@/contexts/AuthContext';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { userQueries } from '@/hooks/userQueries';
 import { CircularProgress } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
