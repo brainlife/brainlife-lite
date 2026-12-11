@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Eye, Play } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { DataTableCellContext } from '../hooks/useDataTableState';
-import DataTableActionAddToProcessDialog from './DataTableActionAddToProcessDialog';
+import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 
 export function DataTableAction({ row, table }: DataTableCellContext) {
     const { data: datatypeMap } = useQuery(datatypeQueries.datatypeMap());

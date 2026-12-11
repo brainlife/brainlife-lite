@@ -21,7 +21,7 @@ vi.mock('@/domains/project/useProjectPrivileges', () => ({
 }));
 vi.mock('@/components/ConfirmationDialog', () => ({ default: () => null }));
 vi.mock('@/components/CopyDatasetsToProjectButton', () => ({ default: () => null }));
-vi.mock('./DataTableActionAddToProcessDialog', () => ({ default: () => null }));
+vi.mock('@/domains/instance/DataTableActionAddToProcessDialog', () => ({ default: () => null }));
 vi.mock('@/features/CompatibleViewer/CompatibleViewerDialog', () => ({
     default: ({ viewer }: { viewer: string }) => <div>Selected viewer: {viewer}</div>,
 }));
