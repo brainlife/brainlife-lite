@@ -24,7 +24,7 @@ function DatasetProvenanceGraphNodeTask({ data, id, selected }: NodeProps<IProve
         <DatasetProvenanceGraphNodeFrame
             id={id}
             selected={selected}
-            background="var(--mui-palette-info-main)"
+            bgcolor="info.main"
             title={
                 <Typography variant="body1" sx={{ wordBreak: 'break-word' }} className="line-clamp-4">
                     {nodeLabel || ''}

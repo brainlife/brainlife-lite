@@ -6,7 +6,7 @@ import { NODE_SIZE } from './DatasetProvenanceGraph.utils';
 interface IDatasetProvenanceGraphNodeFrameProps {
     id: string;
     selected: boolean;
-    background: string;
+    bgcolor: string;
     title: ReactNode;
     children: ReactNode;
 }
@@ -14,44 +14,38 @@ interface IDatasetProvenanceGraphNodeFrameProps {
 function DatasetProvenanceGraphNodeFrame({
     id,
     selected,
-    background,
+    bgcolor,
     title,
     children,
 }: IDatasetProvenanceGraphNodeFrameProps) {
     return (
         <>
             <Box
-                sx={{
-                    position: 'absolute',
-                    bottom: `${NODE_SIZE + 10}px`,
-                    left: '-110px',
-                    width: '300px',
-                    maxWidth: '300px',
-                    whiteSpace: 'wrap',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    textAlign: 'center',
-                }}
+                position="absolute"
+                left="-110px"
+                width="300px"
+                display="flex"
+                flexDirection="column"
+                justifyContent="center"
+                alignItems="center"
+                textAlign="center"
+                sx={{ bottom: `${NODE_SIZE + 10}px`, maxWidth: '300px', whiteSpace: 'wrap' }}
             >
                 {title}
             </Box>
             <Handle type="target" id={`${id}-target`} position={Position.Left} />
             <Box
-                sx={{
-                    width: `${NODE_SIZE}px`,
-                    height: `${NODE_SIZE}px`,
-                    background,
-                    whiteSpace: 'wrap',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    textAlign: 'center',
-                    ...(selected && { outline: '4px dashed', outlineColor: 'secondary.dark' }),
-                }}
+                width={NODE_SIZE}
+                height={NODE_SIZE}
+                bgcolor={bgcolor}
+                display="flex"
+                flexDirection="column"
+                justifyContent="center"
+                alignItems="center"
+                textAlign="center"
+                borderRadius="50%"
+                sx={{ whiteSpace: 'wrap', ...(selected && { outline: '4px dashed', outlineColor: 'secondary.dark' }) }}
+                data-testid="provenance-node-circle"
             >
                 {children}
             </Box>

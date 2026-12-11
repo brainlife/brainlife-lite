@@ -28,7 +28,7 @@ function DatasetProvenanceGraphNodeUser({ data, id, selected }: NodeProps<IProve
             <DatasetProvenanceGraphNodeFrame
                 id={id}
                 selected={selected}
-                background="gray"
+                bgcolor="gray"
                 title={
                     <Typography color="error" variant="body2">
                         Could not find user
@@ -46,7 +46,7 @@ function DatasetProvenanceGraphNodeUser({ data, id, selected }: NodeProps<IProve
         <DatasetProvenanceGraphNodeFrame
             id={id}
             selected={selected}
-            background="brown"
+            bgcolor="brown"
             title={<Typography variant="body1">{user.fullname || ''}</Typography>}
         >
             <Typography variant="caption" color="white">

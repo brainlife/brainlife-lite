@@ -11,7 +11,7 @@ function DatasetProvenanceGraphNodeStorage({ data, id, selected }: NodeProps<IPr
         <DatasetProvenanceGraphNodeFrame
             id={id}
             selected={selected}
-            background="gray"
+            bgcolor="gray"
             title={
                 <>
                     <Typography variant="body1" sx={{ wordBreak: 'break-word' }} className="line-clamp-4">

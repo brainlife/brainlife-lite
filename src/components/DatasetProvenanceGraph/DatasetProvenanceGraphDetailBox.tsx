@@ -5,10 +5,10 @@ import { Edge, Node, useOnSelectionChange } from 'reactflow';
 import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphDetailBoxDataset from './DatasetProvenanceGraphDetailBoxDataset';
 import DatasetProvenanceGraphDetailBoxEdge from './DatasetProvenanceGraphDetailBoxEdge';
+import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 import DatasetProvenanceGraphDetailBoxOutput from './DatasetProvenanceGraphDetailBoxOutput';
 import DatasetProvenanceGraphDetailBoxTask from './DatasetProvenanceGraphDetailBoxTask';
 import DatasetProvenanceGraphDetailBoxUser from './DatasetProvenanceGraphDetailBoxUser';
-import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBox({ showFullGraph }: { showFullGraph: boolean }) {
     const [selected, setSelected] = useState<{
@@ -97,7 +97,7 @@ function DatasetProvenanceGraphDetailBox({ showFullGraph }: { showFullGraph: boo
 export default DatasetProvenanceGraphDetailBox;
 
 /**
- *         <Box className="detail-box">
+ *         <DatasetProvenanceGraphDetailBoxFrame>
             <Box display="flex">
                 <Typography variant="body2" sx={{ fontSize: '12px' }} color="gray">
                     Dataset

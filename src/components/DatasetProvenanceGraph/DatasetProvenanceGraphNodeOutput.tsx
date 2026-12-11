@@ -28,7 +28,7 @@ function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IPro
             <DatasetProvenanceGraphNodeFrame
                 id={id}
                 selected={selected}
-                background="gray"
+                bgcolor="gray"
                 title={
                     <Datatype
                         size="md"
@@ -51,7 +51,7 @@ function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IPro
         <DatasetProvenanceGraphNodeFrame
             id={id}
             selected={selected}
-            background="lightgray"
+            bgcolor="lightgray"
             title={
                 <Datatype
                     size="lg"
