@@ -1,5 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { isPublicResource, isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
+import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
+import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import useUpdateResource from '@/domains/resource/useUpdateResource';
 import { IResource } from '@/domains/resource/Resource.model';
