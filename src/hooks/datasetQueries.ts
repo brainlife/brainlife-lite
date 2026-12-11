@@ -1,5 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
+import { IProduct } from '@/models/Product.model';
 import { IDataset } from '@/models/Dataset.model';
 import { IProject } from '@/models/Project.model';
 import { escapeRegExp, toAPIRequestParams } from '@/utils/common';
@@ -211,6 +212,17 @@ export const datasetQueries = {
                 );
 
                 return datasetReq.data.datasets?.[0] ?? null;
+            },
+            enabled: !!datasetId,
+        }),
+    product: (datasetId: string | undefined) =>
+        queryOptions({
+            queryKey: [...datasetQueries.details(), datasetId, 'product'],
+            queryFn: async () => {
+                const { data } = await axiosInstance.get<{ product: NonNullable<IProduct['product']> | null }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/product/${datasetId}`
+                );
+                return data.product ? { product: data.product } : null;
             },
             enabled: !!datasetId,
         }),

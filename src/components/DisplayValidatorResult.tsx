@@ -1,6 +1,7 @@
 import Product from '@/components/Product';
 import Secondary from '@/components/Secondary/Secondary';
 import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
+import { IProduct } from '@/models/Product.model';
 import { ITask } from '@/models/Instance.model';
 import { Alert, Box, Skeleton, Typography } from '@mui/material';
 
@@ -8,18 +9,27 @@ function DisplayValidatorResult({
     validatorTask,
     outputId,
     outputDatatype,
+    savedProduct,
+    skipFollow = true,
 }: {
     validatorTask: ITask | undefined;
     outputId: string | undefined;
     outputDatatype: string | undefined;
+    savedProduct?: IProduct;
+    skipFollow?: boolean;
 }) {
-    const { data, isLoading } = useGetProductByTaskId(validatorTask?._id);
+    const taskProduct = useGetProductByTaskId(savedProduct ? undefined : validatorTask?._id);
+    const data = savedProduct ?? taskProduct.data;
 
     const warnings = data?.product?.warnings || [];
     const errors = data?.product?.errors || [];
 
-    if (isLoading) {
+    if (taskProduct.isLoading) {
         return <Skeleton width="100%" height="200px" sx={{ transform: 'none', transformOrigin: '0 0' }} />;
+    }
+
+    if (!data && taskProduct.isError) {
+        return <Typography color="error">Error loading validation result</Typography>;
     }
 
     return (
@@ -61,7 +71,7 @@ function DisplayValidatorResult({
                 </Alert>
             ))}
 
-            {data && <Product product={data} />}
+            {data && <Product product={data} skipFollow={skipFollow} />}
 
             {validatorTask && (
                 <Box sx={{ marginTop: '1rem' }}>
@@ -70,6 +80,7 @@ function DisplayValidatorResult({
                         validatorTask={validatorTask}
                         outputId={outputId}
                         product={data}
+                        skipFollow={skipFollow}
                     />
                 </Box>
             )}
