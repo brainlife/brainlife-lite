@@ -1,7 +1,7 @@
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Page from '@/components/Layout/Page';
 import Tabs from '@/components/Tabs';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { Settings } from '@mui/icons-material';
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

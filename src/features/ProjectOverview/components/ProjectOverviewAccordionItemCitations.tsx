@@ -3,7 +3,7 @@ import CopyButton from '@/components/CopyButton/CopyButton';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import ProjectOverviewAccordionItemCitationsList from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsList';
 import { projectQueries } from '@/domains/project/projectQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { IApp } from '@/domains/app/App.model';
 import { Avatar, Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

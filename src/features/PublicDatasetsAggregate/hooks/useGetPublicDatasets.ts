@@ -1,8 +1,8 @@
 import { openNeuroSizesQuery, openNeuroSnapshotKey } from '@/hooks/openNeuroQueries';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
-import useGetDataladCollections from '@/hooks/useGetDataladCollections';
+import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
 import { IBossDBProject } from '@/models/BossDB.model';
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { IDandiset } from '@/models/Dandi.model';
 import { useQuery } from '@tanstack/react-query';
 import prettyBytes from 'pretty-bytes';

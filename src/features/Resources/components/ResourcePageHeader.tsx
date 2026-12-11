@@ -1,5 +1,5 @@
 import EntityHeader from '@/components/Layout/EntityHeader';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Chip, Stack, Typography } from '@mui/material';
 import { Calendar, CheckCircle2, Clock, Cpu, Lock, Play, XCircle } from 'lucide-react';
 import { isPrivateResource, resolveResourceAvatar } from '../ResourcesPage.helpers';

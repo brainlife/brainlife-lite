@@ -3,7 +3,7 @@ import { getUserLabel } from '@/components/selectors/UsersSelector';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_MY_PROJECTS_FILTERS, IMyProjectsFilters } from './useSearchMyProjects';
 import {

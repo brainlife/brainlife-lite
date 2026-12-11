@@ -1,7 +1,7 @@
 import { getPublicationDetailsFieldErrors } from '@/features/Publications/publicationDetails.helpers';
 import { getPublicationReleaseNameError } from '@/features/Publications/publicationReleases.helpers';
-import useUpdatePublicationById from '@/hooks/useUpdatePublicationById';
-import { IPublication, IPublicationDetail } from '@/models/Publication.model';
+import useUpdatePublicationById from '@/domains/publication/useUpdatePublicationById';
+import { IPublication, IPublicationDetail } from '@/domains/publication/Publication.model';
 import { AxiosError } from 'axios';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';

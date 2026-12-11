@@ -1,4 +1,4 @@
-import { IPublicationDetail, IPublicationGroup } from '@models/Publication.model';
+import { IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';
 import { describe, expect, it } from 'vitest';
 import {
     emptyGroup,

@@ -1,5 +1,5 @@
 import TableHeaderSort from '@/components/Table/TableHeaderSort';
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Typography } from '@mui/material';
 import { HeaderContext } from '@tanstack/react-table';
 import CollectionsTableHeaderFilter from './CollectionsTableHeaderFilter';

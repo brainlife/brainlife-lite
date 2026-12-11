@@ -3,7 +3,7 @@ import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helper
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { IProject } from '@/domains/project/Project.model';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
 import { getId } from '@/lib/common';
 

@@ -4,9 +4,9 @@ import { useCollectionNavigation } from '@/features/Collections/contexts/Collect
 import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
-import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
+import useCopyCollectionToProject from '@/domains/collection/useCopyCollectionToProject';
 import useCreateProject from '@/domains/project/useCreateProject';
-import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
+import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
 import { IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { Box, Button, Checkbox, CircularProgress, Popover, Typography } from '@mui/material';

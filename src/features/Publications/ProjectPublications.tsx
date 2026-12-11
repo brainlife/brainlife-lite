@@ -1,6 +1,6 @@
 import { Alert, Box, Button } from '@mui/material';
 import { Plus } from 'lucide-react';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import NewPublicationModal from '@features/Publications/components/NewPublicationModal';
 import ProjectPublicationsListItem from '@features/Publications/components/ProjectPublicationsListItem';
 import ProjectPublicationsSkeleton from '@features/Publications/components/ProjectPublicationsSkeleton';

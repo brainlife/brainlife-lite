@@ -5,7 +5,7 @@ import { PropsWithChildren } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import themeMui from '@/themeMui';
-import { IPublication } from '@models/Publication.model';
+import { IPublication } from '@/domains/publication/Publication.model';
 import MyPublications from './MyPublications';
 
 const axiosGetMock = vi.hoisted(() => vi.fn());

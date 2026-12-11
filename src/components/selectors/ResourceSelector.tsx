@@ -8,7 +8,7 @@ import {
     isResourceAdmin,
     isResourceOwner,
 } from '@/features/Resources/ResourcesPage.helpers';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 import { useMemo } from 'react';
 

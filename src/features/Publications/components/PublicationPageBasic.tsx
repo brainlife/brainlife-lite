@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import PublicationPageHeader from '@/features/Publications/components/PublicationPageHeader';
 import PublicationPageSidebar from '@/features/Publications/components/PublicationPageSidebar';
 import PublicationPageRelease from '@/features/Publications/components/PublicationPageRelease';
-import { IPublicationDetail } from '@/models/Publication.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box, Stack, Typography } from '@mui/material';
 import Citation from '@components/Citation';
 

@@ -4,7 +4,7 @@ import Page from '@/components/Layout/Page';
 import useEditFormSection from '@/components/Layout/useEditFormSection';
 import Tabs from '@/components/Tabs';
 import usePublicationEdit, { PublicationEditorSection } from '@/features/Publications/hooks/usePublicationEdit';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import PublicationSettingsAppearance from '@features/Publications/components/PublicationSettingsAppearance';
 import PublicationSettingsDetails from '@features/Publications/components/PublicationSettingsDetails';

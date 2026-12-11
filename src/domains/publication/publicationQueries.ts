@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IPublication, IPublicationDetail } from '@models/Publication.model';
+import { IPublication, IPublicationDetail } from './Publication.model';
 import { QueryKey, UseQueryOptions, queryOptions } from '@tanstack/react-query';
 
 export interface IPublicationsResponse {

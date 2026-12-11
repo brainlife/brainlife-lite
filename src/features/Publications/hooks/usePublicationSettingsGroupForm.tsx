@@ -10,7 +10,7 @@ import {
     IPublicationGroupVideo,
     IPublicationGroupViewerLink,
     IPublicationGroupVisualization,
-} from '@models/Publication.model';
+} from '@/domains/publication/Publication.model';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import {

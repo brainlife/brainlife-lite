@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from './resourceQueries';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useSnackbar } from 'notistack';

@@ -5,7 +5,7 @@ import { ProjectAccessFilter } from '@/domains/project/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { getId } from '@/lib/common';
 import { IMyProjectsFilters } from './useSearchMyProjects';
 

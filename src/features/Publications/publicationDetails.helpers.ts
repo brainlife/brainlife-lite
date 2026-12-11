@@ -1,4 +1,4 @@
-import { IPublicationContact } from '@/models/Publication.model';
+import { IPublicationContact } from '@/domains/publication/Publication.model';
 
 export function getPublicationDetailsFieldErrors(publication: {
     name?: string;

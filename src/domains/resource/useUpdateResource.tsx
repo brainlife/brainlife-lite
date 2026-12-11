@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from './Resource.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { resourceQueries } from './resourceQueries';

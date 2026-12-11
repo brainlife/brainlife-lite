@@ -1,11 +1,11 @@
 import BaseModal from '@/components/Layout/BaseModal';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
 import useCreateTaskById from '@/domains/instance/useCreateAnalysisTaskById';
 import useGetOrCreateAnalysisInstance from '@/domains/instance/useGetOrCreateAnalysisInstance';
-import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
+import { IGAArchive, IPublication, IPublicationRelease } from '@/domains/publication/Publication.model';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';

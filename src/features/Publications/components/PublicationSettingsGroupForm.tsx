@@ -2,7 +2,7 @@ import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import { Box, FormHelperText, FormLabel, Stack, TextField } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { IPublicationDetail, IPublicationGroup } from '@models/Publication.model';
+import { IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';
 import { useCallback, useRef } from 'react';
 import usePublicationSettingsGroupForm from '../hooks/usePublicationSettingsGroupForm';
 import PublicationSettingsGroupData from './PublicationSettingsGroupData';

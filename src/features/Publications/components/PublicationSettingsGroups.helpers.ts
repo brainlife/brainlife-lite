@@ -6,7 +6,7 @@ import {
     IPublicationGroup,
     IPublicationGroupAuthor,
     IPublicationGroupSubject,
-} from '@models/Publication.model';
+} from '@/domains/publication/Publication.model';
 
 export type MediaDraftType = 'interactive' | 'viewer-link' | 'image' | 'video' | 'asset';
 

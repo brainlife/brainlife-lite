@@ -1,5 +1,5 @@
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { taskQueries } from '@/hooks/taskQueries';
 import { userQueries } from '@/hooks/userQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';

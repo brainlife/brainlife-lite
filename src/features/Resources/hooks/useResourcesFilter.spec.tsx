@@ -1,4 +1,4 @@
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { act, renderHook } from '@testing-library/react';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import useResourcesFilter, {

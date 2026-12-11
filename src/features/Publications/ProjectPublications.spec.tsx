@@ -18,7 +18,7 @@ const { queryState } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('@/hooks/publicationQueries', () => ({ publicationQueries: { byProjectId: vi.fn() } }));
+vi.mock('@/domains/publication/publicationQueries', () => ({ publicationQueries: { byProjectId: vi.fn() } }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => queryState }));
 vi.mock('./components/NewPublicationModal', () => ({ default: () => null }));
 

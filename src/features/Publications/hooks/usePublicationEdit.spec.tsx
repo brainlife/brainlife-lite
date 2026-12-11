@@ -1,4 +1,4 @@
-import { IPublicationDetail } from '@/models/Publication.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { AxiosError } from 'axios';
 import usePublicationEdit, { PublicationEditApi, PublicationEditorSection } from './usePublicationEdit';
@@ -15,7 +15,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/useUpdatePublicationById', () => ({
+vi.mock('@/domains/publication/useUpdatePublicationById', () => ({
     default: () => ({ mutate: mockUpdatePublication, isPending: false }),
 }));
 

@@ -1,5 +1,5 @@
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { useMemo, useState } from 'react';
 import { isResourceAdmin, isResourceOwner } from '../ResourcesPage.helpers';
 

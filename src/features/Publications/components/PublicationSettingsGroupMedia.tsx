@@ -18,7 +18,7 @@ import {
     IPublicationGroupVideo,
     IPublicationGroupViewerLink,
     IPublicationGroupVisualization,
-} from '@models/Publication.model';
+} from '@/domains/publication/Publication.model';
 import { Plus, Trash2 } from 'lucide-react';
 import { memo } from 'react';
 import usePublicationSettingsGroupForm from '../hooks/usePublicationSettingsGroupForm';

@@ -11,7 +11,7 @@ import Markdown from '@components/Markdown/Markdown';
 import PublicationPageRelease from '@features/Publications/components/PublicationPageRelease';
 import PublicationVisualizationViewer from '@features/Publications/components/PublicationVisualizationViewer';
 import { IProject } from '@/domains/project/Project.model';
-import { IPublicationDetail } from '@models/Publication.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import {
     Calendar,
     ChevronDown,

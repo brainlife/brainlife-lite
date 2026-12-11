@@ -10,7 +10,7 @@ import { IApp, IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { getId } from '@/lib/common';
-import { IPublication } from '@models/Publication.model';
+import { IPublication } from '@/domains/publication/Publication.model';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, ExternalLink } from 'lucide-react';

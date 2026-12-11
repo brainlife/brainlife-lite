@@ -1,4 +1,4 @@
-import { citationQueries } from '@/hooks/citationQueries';
+import { citationQueries } from '@/domains/citation/citationQueries';
 import { CircularProgress, IconButton, Tooltip } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckIcon, CopyIcon } from 'lucide-react';

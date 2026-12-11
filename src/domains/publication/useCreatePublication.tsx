@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import axiosInstance from '@/axios.config';
-import { IPublicationRequest } from '@models/Publication.model';
+import { IPublicationRequest } from './Publication.model';
 
 function useCreatePublication() {
     return useMutation<IPublicationRequest, AxiosError, Partial<IPublicationRequest>, [string]>({

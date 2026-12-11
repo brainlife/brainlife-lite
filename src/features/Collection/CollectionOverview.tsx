@@ -3,7 +3,7 @@ import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
-import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
+import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
 import { Box, Button, Grid, Link, Stack, Typography } from '@mui/material';
 import { ExternalLink } from 'lucide-react';
 import CollectionPageHeader from './components/CollectionPageHeader';

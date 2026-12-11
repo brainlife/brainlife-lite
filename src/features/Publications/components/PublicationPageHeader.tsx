@@ -3,7 +3,7 @@ import Breadcrumbs, { IBreadcrumbItem } from '@/components/Breadcrumbs';
 import { resolveBannerImageUrl } from '@/features/Publications/bannerImage.utils';
 import { getHeroOverlayGradient } from '@/features/Publications/heroGradient.utils';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
-import { IPublicationDetail } from '@/models/Publication.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Settings } from '@mui/icons-material';
 import { Box, Button } from '@mui/material';
 import { Calendar, Link as LinkIcon } from 'lucide-react';

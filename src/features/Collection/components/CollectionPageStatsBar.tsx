@@ -3,7 +3,7 @@ import { PublicCatalogCacheReadyContext } from '@/features/PublicDatasetsAggrega
 import { useQuery } from '@tanstack/react-query';
 import { useContext } from 'react';
 import prettyBytes from 'pretty-bytes';
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Chip, ChipProps } from '@mui/material';
 import { Database, Scale } from 'lucide-react';
 import { ReactElement } from 'react';
