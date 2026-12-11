@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/components/Layout/Page.styles';
+import pageStyles from '@/components/Layout/Page.styles';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { resolveBannerImageUrl } from './bannerImage.utils';
@@ -52,7 +52,7 @@ function PublicationPage() {
 
     if ((!!publicationProjectId && getProjectIsError) || getPublicationIsError) {
         return (
-            <Box margin={AppRoutesStyles.margin} padding={AppRoutesStyles.padding}>
+            <Box margin={pageStyles.margin} padding={pageStyles.padding}>
                 <Alert severity="error">There was an error loading the publication, please try again.</Alert>
             </Box>
         );

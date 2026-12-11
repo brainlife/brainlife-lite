@@ -1,10 +1,10 @@
-import AppRoutesStyles from './Page.styles';
+import pageStyles from './Page.styles';
 import { Box } from '@mui/material';
 import { render } from '@testing-library/react';
 
-describe('AppRoutesStyles.margin', () => {
+describe('pageStyles.margin', () => {
     it('compiles to @container queries, not viewport media queries', () => {
-        render(<Box margin={AppRoutesStyles.margin}>x</Box>);
+        render(<Box margin={pageStyles.margin}>x</Box>);
         const css = Array.from(document.querySelectorAll('style'))
             .map((s) => s.textContent)
             .join('\n');
