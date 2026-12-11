@@ -3,7 +3,7 @@ import { datatypeShares } from '@/features/Hub/Hub.helpers';
 import useDashboardDatatypes from '@/features/Hub/hooks/useDashboardDatatypes';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import useDashboardRuns from '@/features/Hub/hooks/useDashboardRuns';
-import type { IDashboardSummary } from '@/hooks/dashboardQueries';
+import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
 import { statusColors } from '@/themeMui';
 import { Box, Skeleton } from '@mui/material';
 import { useMemo } from 'react';

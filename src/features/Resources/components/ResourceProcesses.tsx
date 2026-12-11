@@ -3,7 +3,7 @@ import PageSection from '@/components/Layout/PageSection';
 import RecentJobListItem from '@/components/RecentJobListItem';
 import { IProjectLite, projectQueries } from '@/domains/project/projectQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Box, Divider, List, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

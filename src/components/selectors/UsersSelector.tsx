@@ -1,5 +1,5 @@
 import AvatarProfile from '@/components/Avatar/AvatarProfile';
-import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
 import { Autocomplete, Box, CircularProgress, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { HTMLAttributes, useEffect, useState } from 'react';

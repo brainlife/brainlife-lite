@@ -14,7 +14,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
+import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import { useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';

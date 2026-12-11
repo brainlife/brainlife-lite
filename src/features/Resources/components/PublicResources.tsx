@@ -2,7 +2,7 @@ import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { Link } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';

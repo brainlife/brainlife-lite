@@ -1,4 +1,4 @@
-import { IDandiset } from '@/models/Dandi.model';
+import { IDandiset } from '@/domains/dandi/Dandi.model';
 import prettyBytes from 'pretty-bytes';
 import { useState } from 'react';
 import BaseModal from '@/components/Layout/BaseModal';

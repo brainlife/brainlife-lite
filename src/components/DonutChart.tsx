@@ -1,4 +1,4 @@
-import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { getChartColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { ApexOptions } from 'apexcharts';
 import { useMemo } from 'react';

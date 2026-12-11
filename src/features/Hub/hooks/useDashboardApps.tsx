@@ -1,6 +1,6 @@
 import { fillMonthlyUsage } from '@/features/Apps/AppPage.helpers';
 import { appQueries } from '@/domains/app/appQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { appRunsByMonth } from '../Hub.helpers';

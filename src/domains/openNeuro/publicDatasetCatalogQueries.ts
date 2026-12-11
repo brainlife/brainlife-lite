@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IDandiset } from '@/models/Dandi.model';
+import { IDandiset } from '@/domains/dandi/Dandi.model';
 import { queryOptions } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 

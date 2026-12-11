@@ -35,7 +35,7 @@ vi.mock('@/domains/instance/useCreateInstance', () => ({ default: () => ({ mutat
 vi.mock('@/domains/taskFile/useGetTaskFilesByTaskIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.getTaskFiles }),
 }));
-vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
+vi.mock('@/domains/task/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
 vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
     default: ({
         fileUrl,

@@ -7,7 +7,7 @@ import {
     ProjectAnalysesModalNewNotebookListItemTemplate,
     ProjectAnalysesModalNewNotebookListItemTemplateApp,
 } from '@/features/ProjectAnalyses/components/ProjectAnalysesModalNew';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 
 /**
  * This will create a new task and launch it in amaretti

@@ -1,4 +1,4 @@
-import { IBrainlifeProductPlotly, IProduct, TBrainlifeProduct } from '@/models/Product.model';
+import { IBrainlifeProductPlotly, IProduct, TBrainlifeProduct } from '@/domains/task/Product.model';
 import { Alert, AlertColor, Box, Tab, Tabs, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import BrainlifePlotly from './Plotly';

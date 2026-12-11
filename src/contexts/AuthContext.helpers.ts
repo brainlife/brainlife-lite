@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { clearSwitchUserJwt, isSwitchUserActive, SU_JWT_STORAGE_KEY } from '@/features/Admin/switchUser.helpers';
-import { IProfile } from '@/hooks/userQueries';
+import { IProfile } from '@/domains/user/userQueries';
 import { jwtDecode } from 'jwt-decode';
 
 export interface IAuth {

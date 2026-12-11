@@ -1,6 +1,6 @@
 import emberLogo from '@/assets/ember.png';
 import EntityHeader from '@/components/Layout/EntityHeader';
-import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
+import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Box } from '@mui/material';
 import EMBERPageStatsBar from './EMBERPageStatsBar';
 

@@ -3,7 +3,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '
 import { ChevronDown } from 'lucide-react';
 import DisplayValidatorResult from '../DisplayValidatorResult';
 import { useQuery } from '@tanstack/react-query';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 
 function DatasetModalDetailsValidation({
     dataset,

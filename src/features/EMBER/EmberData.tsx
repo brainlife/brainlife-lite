@@ -1,6 +1,6 @@
 import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
-import { emberQueries } from '@/hooks/emberQueries';
+import { emberQueries } from '@/domains/ember/emberQueries';
 import {
     Box,
     FormControl,

@@ -1,4 +1,4 @@
-import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
+import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import useWebSocket, { IWebSocketController } from '@/lib/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';

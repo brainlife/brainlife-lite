@@ -1,5 +1,5 @@
 import { Avatar, Box, Chip, Paper, Typography } from '@mui/material';
-import { IDandiset } from '@/models/Dandi.model';
+import { IDandiset } from '@/domains/dandi/Dandi.model';
 import { Database, Calendar } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { memo, useMemo } from 'react';

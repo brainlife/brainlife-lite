@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IProduct } from '@/models/Product.model';
+import { IProduct } from './Product.model';
 import { useQuery } from '@tanstack/react-query';
 
 function useGetProductByTaskId(taskId: string | undefined) {

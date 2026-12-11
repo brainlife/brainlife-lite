@@ -1,5 +1,5 @@
 import PageSection from '@/components/Layout/PageSection';
-import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
+import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Grid, Link, Stack } from '@mui/material';
 
 import prettyBytes from 'pretty-bytes';

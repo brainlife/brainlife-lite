@@ -1,4 +1,4 @@
-import { IDandiVersion } from '@/models/Dandi.model';
+import { IDandiVersion } from '@/domains/dandi/Dandi.model';
 import { Box, Button, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { ExternalLink } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';

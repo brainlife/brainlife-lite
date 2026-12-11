@@ -1,6 +1,6 @@
 import { computeTileDetail, runsTileDetail } from '@/features/Hub/components/CardStatTiles.helpers';
 import { timeAgo, type WindowSummary } from '@/features/Hub/Hub.helpers';
-import type { IDashboardSummary } from '@/hooks/dashboardQueries';
+import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
 import type { IProject } from '@/domains/project/Project.model';
 import prettyBytes from 'pretty-bytes';
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, AlertTitle, Box, Button, Collapse, Stack, Typography } from '@mui/material';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
-import { canRequestAwsTaskData } from '@/utils/Task.helpers';
+import { canRequestAwsTaskData } from '@/domains/task/Task.helpers';
 import { useTaskDiagnostics } from '../hooks/useTaskDiagnostics';
 
 interface TaskDiagnosticsProps {

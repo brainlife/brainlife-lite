@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, Divider, Stack, Typography } from '@mui/material';
 import api from '@/axios.config';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { UserSearchField } from './UserSearchField';
 import { engineApi, engineError } from '@/features/ValidationEngine/validationEngine';
 

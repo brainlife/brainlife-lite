@@ -1,4 +1,4 @@
-import { IDandiNamedType } from '@/models/Dandi.model';
+import { IDandiNamedType } from '@/domains/dandi/Dandi.model';
 import { Box, Chip, Link, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 import { dandiIdentifierHref } from './DANDIVersionSection.helpers';

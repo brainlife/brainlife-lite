@@ -1,4 +1,4 @@
-import { emberQueries } from '@/hooks/emberQueries';
+import { emberQueries } from '@/domains/ember/emberQueries';
 import { Box, Button, Grid, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';

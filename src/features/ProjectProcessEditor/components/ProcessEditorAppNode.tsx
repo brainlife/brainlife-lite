@@ -3,7 +3,7 @@ import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/P
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import type { IProcessEditorAppNodeData } from '@/features/ProjectProcessEditor/processEditor.types';
 import { appQueries } from '@/domains/app/appQueries';
-import useTaskStatusColor from '@/hooks/useTaskStatusColor';
+import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
 import { Box, Icon, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';

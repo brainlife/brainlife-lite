@@ -1,6 +1,6 @@
-import useDeleteTaskById from '@/hooks/useDeleteTaskById';
+import useDeleteTaskById from '@/domains/task/useDeleteTaskById';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import { IconButtonOwnProps, Tooltip } from '@mui/material';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';

@@ -16,7 +16,7 @@ vi.mock('../contexts/EmberNavigationContext', () => ({
 vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({ data: { assets: state.assets, count: state.assets.length }, isPlaceholderData: false }),
 }));
-vi.mock('@/hooks/emberQueries', () => ({ emberQueries: { assets: vi.fn() } }));
+vi.mock('@/domains/ember/emberQueries', () => ({ emberQueries: { assets: vi.fn() } }));
 
 describe('EMBER subject/session grouping', () => {
     beforeEach(() => {

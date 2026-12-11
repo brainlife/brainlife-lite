@@ -27,7 +27,7 @@ import {
     useAwsBatchLogs,
 } from '@/domains/awsBatch/useAwsBatchLogs';
 
-import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
+import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 import AwsBatchLogOutput from './AwsBatchLogOutput';
 import { downloadFile } from '@/lib/helper';
 

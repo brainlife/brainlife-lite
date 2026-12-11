@@ -7,7 +7,7 @@ import {
     IBossDBMetadataResource,
     IBossDBProject,
     IBossDBResponse,
-} from '@/models/BossDB.model';
+} from './BossDB.model';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 

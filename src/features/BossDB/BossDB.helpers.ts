@@ -1,4 +1,4 @@
-import { IBossDBChannel, IBossDBProject } from '@/models/BossDB.model';
+import { IBossDBChannel, IBossDBProject } from '@/domains/bossDB/BossDB.model';
 import { BossDBOrdering } from './contexts/BossDBNavigationContext.defs';
 
 export function metadataLabel(value: unknown): string {

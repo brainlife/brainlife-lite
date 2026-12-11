@@ -1,4 +1,4 @@
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { useMemo, useState } from 'react';
 

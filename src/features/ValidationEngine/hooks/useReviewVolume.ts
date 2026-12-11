@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { makeLabelLut, NiiVue, nii2volume, SHOW_RENDER, SLICE_TYPE, type NVImage } from '@niivue/niivue';
-import type { ReviewOverlay } from '@models/ValidationImageReview.model';
+import type { ReviewOverlay } from '@/domains/validation/ValidationImageReview.model';
 import { agreementLabels, assertReviewGeometry, foreground } from '../components/ReviewVolume.helpers';
 const colors = {
     prediction: { R: [0, 41], G: [0, 198], B: [0, 224], A: [0, 255], I: [0, 1], labels: ['Background', 'Prediction'] },

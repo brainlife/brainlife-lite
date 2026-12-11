@@ -1,4 +1,4 @@
-import { IBossDBProject, IBossDBPublication } from '@/models/BossDB.model';
+import { IBossDBProject, IBossDBPublication } from '@/domains/bossDB/BossDB.model';
 import { describe, expect, it } from 'vitest';
 import {
     bossDBDatatypeTag,

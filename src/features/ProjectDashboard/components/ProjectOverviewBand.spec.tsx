@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import type { IDashboardSummary } from '@/hooks/dashboardQueries';
+import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
 import type { IProject } from '@/domains/project/Project.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';

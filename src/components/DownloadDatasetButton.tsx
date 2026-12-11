@@ -1,6 +1,6 @@
-// import { taskQueries } from '@/hooks/taskQueries';
+// import { taskQueries } from '@/domains/task/taskQueries';
 // import useGetTaskById from '@/hooks/useGetTaskById';
-// import { isValidatorService } from '@/utils/Task.helpers';
+// import { isValidatorService } from '@/domains/task/Task.helpers';
 // import { useQuery } from '@tanstack/react-query';
 // import { useSnackbar } from 'notistack';
 import { IDataset } from '@/domains/dataset/Dataset.model';

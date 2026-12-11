@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { IInstance } from './Instance.model';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { IQueryFilters, toAPIRequestParams } from '@/lib/common';
-import { AMARETTI_UNBOUNDED_LIMIT } from '@/hooks/taskQueries';
+import { AMARETTI_UNBOUNDED_LIMIT } from '@/domains/task/taskQueries';
 
 // Combined viewers used to be marked brainlife=true. Keep those older
 // instances out of analysis lists as well as the explicitly marked viewers.
