@@ -13,9 +13,9 @@ import ReactFlow, {
     useNodesState,
     useReactFlow,
 } from 'reactflow';
+// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 import { createProvenanceGraph, createSimpleProvenanceGraph } from './DatasetProvenanceGraph.utils';
-import './DatasetProvenanceGraph.styles.css';
 import { EProvenanceFlowchartSelected, EProvenanceFlowchartType } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphNodeDataset from './DatasetProvenanceGraphNodeDataset';
 import DatasetProvenanceGraphDetailBox from './DatasetProvenanceGraphDetailBox';

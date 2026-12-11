@@ -3,12 +3,12 @@ import { Box, Typography } from '@mui/material';
 import { useCallback, useState } from 'react';
 import { Edge, Node, useOnSelectionChange } from 'reactflow';
 import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
-import './DatasetProvenanceGraphDetailBox.styles.css';
 import DatasetProvenanceGraphDetailBoxDataset from './DatasetProvenanceGraphDetailBoxDataset';
 import DatasetProvenanceGraphDetailBoxEdge from './DatasetProvenanceGraphDetailBoxEdge';
 import DatasetProvenanceGraphDetailBoxOutput from './DatasetProvenanceGraphDetailBoxOutput';
 import DatasetProvenanceGraphDetailBoxTask from './DatasetProvenanceGraphDetailBoxTask';
 import DatasetProvenanceGraphDetailBoxUser from './DatasetProvenanceGraphDetailBoxUser';
+import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBox({ showFullGraph }: { showFullGraph: boolean }) {
     const [selected, setSelected] = useState<{
@@ -48,7 +48,7 @@ function DatasetProvenanceGraphDetailBox({ showFullGraph }: { showFullGraph: boo
         } else if (selectedNode.type === EProvenanceFlowchartType.STORAGE) {
             const typedNode = selectedNode.data.node as IProvDatasetNode;
             return (
-                <Box className="detail-box">
+                <DatasetProvenanceGraphDetailBoxFrame>
                     <Box display="flex" sx={{ marginBottom: '0.3rem' }}>
                         <Typography
                             variant="body2"
@@ -79,7 +79,7 @@ function DatasetProvenanceGraphDetailBox({ showFullGraph }: { showFullGraph: boo
                             <span style={{ color: 'gray', marginLeft: '8px' }}>{typedNode.storageLocation}</span>
                         )}
                     </Typography> */}
-                </Box>
+                </DatasetProvenanceGraphDetailBoxFrame>
             );
         } else if (selectedNode.type === EProvenanceFlowchartType.OUTPUT) {
             return <DatasetProvenanceGraphDetailBoxOutput node={selectedNode.data.node as IProvOutputNode} />;

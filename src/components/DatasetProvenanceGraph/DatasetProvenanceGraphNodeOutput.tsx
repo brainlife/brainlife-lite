@@ -1,13 +1,12 @@
 import { IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
 import { IDataset } from '@/models/Dataset.model';
-import { Box, Typography } from '@mui/material';
-import { Handle, NodeProps, Position } from 'reactflow';
+import { Typography } from '@mui/material';
+import { NodeProps } from 'reactflow';
 import Datatype from '../Datatype';
 import { EProvenanceFlowchartSelected, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
-import { NODE_SIZE } from './DatasetProvenanceGraph.utils';
-import './DatasetProvenanceGraphNode.styles.css';
+import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
 
-function DatasetProvenanceGraphNodeOutput({ data, id }: NodeProps<IProvenanceFlowchartNodeData>) {
+function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IProvenanceFlowchartNodeData>) {
     const nodeData = data.node as IProvOutputNode;
     const { data: selectedData, type: selectedType } = data.selected;
 
@@ -26,8 +25,11 @@ function DatasetProvenanceGraphNodeOutput({ data, id }: NodeProps<IProvenanceFlo
 
     if (currentDatasetIsThisOutput) {
         return (
-            <>
-                <Box className="node-title-container" sx={{ bottom: `${NODE_SIZE + 10}px` }}>
+            <DatasetProvenanceGraphNodeFrame
+                id={id}
+                selected={selected}
+                background="gray"
+                title={
                     <Datatype
                         size="md"
                         useShortName
@@ -36,24 +38,21 @@ function DatasetProvenanceGraphNodeOutput({ data, id }: NodeProps<IProvenanceFlo
                         displayMode="single-line-ellipses"
                         annotations={[]}
                     />
-                </Box>
-                <Handle type="target" id={`${id}-target`} position={Position.Left} />
-                <Box
-                    className="node"
-                    sx={{ width: `${NODE_SIZE}px`, height: `${NODE_SIZE}px`, backgroundColor: 'gray' }}
-                >
-                    <Typography variant="caption" color="white">
-                        THIS DATASET
-                    </Typography>
-                </Box>
-                <Handle type="source" id={`${id}-source`} position={Position.Right} />
-            </>
+                }
+            >
+                <Typography variant="caption" color="white">
+                    THIS DATASET
+                </Typography>
+            </DatasetProvenanceGraphNodeFrame>
         );
     }
 
     return (
-        <>
-            <Box className="node-title-container" sx={{ bottom: `${NODE_SIZE + 10}px` }}>
+        <DatasetProvenanceGraphNodeFrame
+            id={id}
+            selected={selected}
+            background="lightgray"
+            title={
                 <Datatype
                     size="lg"
                     useShortName
@@ -62,18 +61,12 @@ function DatasetProvenanceGraphNodeOutput({ data, id }: NodeProps<IProvenanceFlo
                     displayMode="single-line-all"
                     annotations={[]}
                 />
-            </Box>
-            <Handle type="target" id={`${id}-target`} position={Position.Left} />
-            <Box
-                className="node"
-                sx={{ width: `${NODE_SIZE}px`, height: `${NODE_SIZE}px`, backgroundColor: 'lightgray' }}
-            >
-                <Typography variant="caption" color="black">
-                    OUTPUT
-                </Typography>
-            </Box>
-            <Handle type="source" id={`${id}-source`} position={Position.Right} />
-        </>
+            }
+        >
+            <Typography variant="caption" color="black">
+                OUTPUT
+            </Typography>
+        </DatasetProvenanceGraphNodeFrame>
     );
 }
 
