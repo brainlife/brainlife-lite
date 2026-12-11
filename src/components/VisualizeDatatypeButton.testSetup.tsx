@@ -36,7 +36,7 @@ vi.mock('@/domains/taskFile/useGetTaskFilesByTaskIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.getTaskFiles }),
 }));
 vi.mock('@/domains/task/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
-vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
+vi.mock('@/ui/NiiVue/NiiVueViewer', () => ({
     default: ({
         fileUrl,
         fileName,
@@ -64,7 +64,7 @@ vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
         </div>
     ),
 }));
-vi.mock('@/features/ProjectDataS3/components/TiffImageViewer', () => ({ default: () => null }));
+vi.mock('@/ui/TiffImageViewer', () => ({ default: () => null }));
 vi.mock('./TextPreviewDialog', () => ({
     default: ({ sourceUrl, fileName, embedded }: { sourceUrl: string; fileName: string; embedded: boolean }) => (
         <div data-testid="json-preview" data-url={sourceUrl} data-embedded={String(embedded)}>

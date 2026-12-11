@@ -19,7 +19,7 @@ import {
     TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES,
     TIFF_PREVIEW_RANGE_STEPS,
     tryDecodeTiffToPngDataUrl,
-} from './TiffImageViewer.helpers';
+} from '@/ui/TiffImageViewer.helpers';
 import { IProject } from '@/domains/project/Project.model';
 
 interface S3PreviewModalProps {

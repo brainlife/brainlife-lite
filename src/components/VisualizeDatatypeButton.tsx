@@ -40,8 +40,8 @@ import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerU
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
-import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
-import TiffImageViewer from '@/features/ProjectDataS3/components/TiffImageViewer';
+import NiiVueViewer from '@/ui/NiiVue/NiiVueViewer';
+import TiffImageViewer from '@/ui/TiffImageViewer';
 import {
     buildPublicS3ObjectUrl,
     buildPublicS3StoreUrl,

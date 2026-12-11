@@ -18,7 +18,6 @@ const grandfatheredLongFiles = [
     'src/features/ProjectDataS3/ProjectDataS3.tsx',
     'src/features/ProjectDataS3/components/FilesTableS3.tsx',
     'src/features/ProjectDataS3/components/MapS3DataToDatatypeDialog.tsx',
-    'src/features/ProjectDataS3/components/NiiVueViewer.tsx',
     'src/features/ProjectDataS3/components/S3PreviewModal.tsx',
     'src/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
@@ -45,6 +44,7 @@ const grandfatheredLongFiles = [
     'src/features/ValidationEngine/ScoreDistributions.tsx',
     'src/features/ValidationEngine/ValidationEnginePage.tsx',
     'src/lib/neuroglancer.utils.ts',
+    'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 
 const grandfatheredCssImportFiles = [
@@ -135,9 +135,10 @@ module.exports = {
     settings: {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
-            { category: 'shared', pattern: 'src/{components,contexts,guards,lib}/*' },
+            { category: 'shared', pattern: 'src/{components,contexts,guards,lib,ui}/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
             { category: 'domain', pattern: 'src/domains/*/*' },
+            { category: 'ui-group', pattern: 'src/ui/*/*' },
             { category: 'feature-root', pattern: 'src/features/*/*' },
             { category: 'feature-part', pattern: 'src/features/*/{components,hooks,contexts}/*' },
             { category: 'asset', pattern: 'src/assets/**' },
