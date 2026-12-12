@@ -1,5 +1,5 @@
 import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
-import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
+import { IRuleInputControl } from '@/domains/rule/Pipeline.model';
 import { FormControl, Typography } from '@mui/material';
 import { useParams } from 'react-router-dom';
 

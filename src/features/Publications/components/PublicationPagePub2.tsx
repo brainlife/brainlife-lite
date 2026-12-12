@@ -3,7 +3,7 @@ import Breadcrumbs from '@/ui/Breadcrumbs';
 import DisplayLicenseInfo from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo';
 import { useAuth } from '@/app/AuthContext';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
-import { resolveBannerImageUrl } from '../bannerImage.utils';
+import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import { getHeroOverlayGradient } from '../heroGradient.utils';
 import { Settings } from '@mui/icons-material';
 import { Box, Button, Typography } from '@mui/material';

@@ -20,7 +20,8 @@ import { useQuery } from '@tanstack/react-query';
 import { FormikHelpers } from 'formik';
 import { ChevronDown } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import { IRuleInputControl, IRuleModalConfigureState } from './AddRuleModal.types';
+import { IRuleModalConfigureState } from './AddRuleModal.types';
+import { IRuleInputControl } from '@/domains/rule/Pipeline.model';
 
 function AddRuleModalConfigureInput({
     input,

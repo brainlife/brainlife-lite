@@ -1,6 +1,6 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
-import { resolveBannerImageUrl } from '@features/Publications/bannerImage.utils';
+import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box, FormHelperText, FormLabel, Stack, TextField } from '@mui/material';
 import { useId } from 'react';

@@ -1,7 +1,7 @@
 import pageStyles from '@/ui/Layout/Page.styles';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
-import { resolveBannerImageUrl } from './bannerImage.utils';
+import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import PublicationPageBasic from '@/features/Publications/components/PublicationPageBasic';
 import PublicationPagePub2 from '@features/Publications/components/PublicationPagePub2';
 import PublicationPageSkeleton from '@features/Publications/components/PublicationPageSkeleton';

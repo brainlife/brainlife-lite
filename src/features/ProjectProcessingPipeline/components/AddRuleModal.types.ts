@@ -1,17 +1,6 @@
 import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
-
-export interface IRuleInputControl {
-    filterByExtraDatatypeTags: string[]; // maps to extra_datatype_tags, filter by extra datatype tags
-    // maps to input_selection, elect to ignore input (only for optional values, though that's only enforced on the FE right now)
-    // This is really counterintuitive but basically the backend expects either: boolean = use the input, "ignore" = don't use the input
-    includeInput: boolean;
-    inputMultiCount: number | undefined;
-    inputProjectOverride: string | undefined; // source project override for this input
-    inputSubject: string | undefined; // constrain to using just one subject
-    inputSession: string | undefined; // constrain to using just one session
-    filterByTags: string[]; // maps to input_tags, filter by object tags
-}
+import type { IRuleInputControl } from '@/domains/rule/Pipeline.model';
 
 export interface IRuleOutputControl {
     includeOutput: boolean;
