@@ -1,5 +1,5 @@
 import OverviewLayout from '@/components/Layout/OverviewLayout';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import ResourcePageHeader from './ResourcePageHeader';

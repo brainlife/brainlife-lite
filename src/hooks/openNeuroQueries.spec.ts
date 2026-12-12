@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { describe, expect, it, vi } from 'vitest';
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { openNeuroSizesQuery, openNeuroSnapshotKey } from './openNeuroQueries';
 
 vi.mock('axios', () => ({ default: { post: vi.fn() } }));

@@ -1,5 +1,5 @@
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { matchPath } from 'react-router-dom';

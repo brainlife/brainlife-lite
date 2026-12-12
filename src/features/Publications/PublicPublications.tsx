@@ -1,7 +1,7 @@
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { Alert } from '@mui/material';
 import PublicationFilters from './components/PublicationFilters';
 import PublicationListItem from './components/PublicationListItem';

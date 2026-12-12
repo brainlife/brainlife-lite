@@ -1,4 +1,4 @@
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 

@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from './Collection.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 

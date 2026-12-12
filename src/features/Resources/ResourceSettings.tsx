@@ -3,7 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import EditFormContainer from '@/components/Layout/EditFormContainer';
 import useEditFormSection from '@/components/Layout/useEditFormSection';
 import Tabs from '@/components/Tabs';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';

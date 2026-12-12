@@ -1,4 +1,4 @@
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import useDashboardProjects from './useDashboardProjects';

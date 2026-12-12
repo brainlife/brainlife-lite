@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { ITask } from '@/domains/instance/Instance.model';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from './Resource.model';
 import { queryOptions } from '@tanstack/react-query';
 
 export interface IResourceBestResponse {

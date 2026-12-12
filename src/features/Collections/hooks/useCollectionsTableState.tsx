@@ -1,6 +1,6 @@
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
-import useGetDataladCollections from '@/hooks/useGetDataladCollections';
-import { ICollection } from '@/models/Collection.model';
+import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import CollectionsTableCell from '../components/CollectionsTableCell';

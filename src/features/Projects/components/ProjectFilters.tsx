@@ -7,7 +7,7 @@ import UsersSelector from '@/components/selectors/UsersSelector';
 import { ProjectAccessFilter, ProjectSortBy, ProjectSortDirection } from '@/domains/project/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Button, InputAdornment, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { Globe, Lock, Search, X } from 'lucide-react';
 import { ReactNode } from 'react';

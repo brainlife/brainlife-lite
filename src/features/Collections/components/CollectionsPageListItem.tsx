@@ -1,7 +1,7 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/app/App.model';
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Chip, Paper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, Database, Globe } from 'lucide-react';

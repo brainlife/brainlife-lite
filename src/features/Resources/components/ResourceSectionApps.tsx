@@ -1,6 +1,6 @@
 import InputDebounced from '@/components/InputDebounced';
 import PageSection from '@/components/Layout/PageSection';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import {
     Avatar,
     Box,

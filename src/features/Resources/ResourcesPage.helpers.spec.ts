@@ -1,4 +1,4 @@
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import maingearAvatar from '@/assets/resource-maingear-f131.png';
 import bridgesAvatar from '@/assets/resource-bridges.jpg';
 import ramAvatar from '@/assets/resource-ram.png';

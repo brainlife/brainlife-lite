@@ -2,7 +2,7 @@ import PageSection from '@/components/Layout/PageSection';
 import InputDebounced from '@/components/InputDebounced';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { IProject } from '@/domains/project/Project.model';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import {
     Alert,
     AlertTitle,

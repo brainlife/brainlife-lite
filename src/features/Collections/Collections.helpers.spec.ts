@@ -1,4 +1,4 @@
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { describe, expect, it } from 'vitest';
 import {
     collectionGroupKey,

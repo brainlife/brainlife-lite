@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import Citation from '@components/Citation';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import { IApp } from '@/domains/app/App.model';
-import { IPublicationDetailRelease } from '@models/Publication.model';
+import { IPublicationDetailRelease } from '@/domains/publication/Publication.model';
 import ExpandableText from '@/components/ExpandableText';
 import DatatypeNext from '@/components/DatatypeNext';
 import prettyBytes from 'pretty-bytes';

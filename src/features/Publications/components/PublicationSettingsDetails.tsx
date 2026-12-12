@@ -6,7 +6,7 @@ import { mergeOntologyTopics, ontologyTopicMatches } from '@/features/Publicatio
 import { FUNDING_SOURCES } from '@/features/Publications/publication.consts';
 import { getPublicationDetailsFieldErrors } from '@/features/Publications/publicationDetails.helpers';
 import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
-import { IFunding, IPublicationContact, IPublicationDetail } from '@/models/Publication.model';
+import { IFunding, IPublicationContact, IPublicationDetail } from '@/domains/publication/Publication.model';
 import {
     Autocomplete,
     Box,

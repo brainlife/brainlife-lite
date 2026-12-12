@@ -1,5 +1,5 @@
 import { appQueries } from '@/domains/app/appQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { describeLatestRuns } from '../Hub.helpers';

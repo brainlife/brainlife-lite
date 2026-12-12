@@ -1,6 +1,6 @@
 import { Box, Chip, Paper, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { IPublication } from '@models/Publication.model';
+import { IPublication } from '@/domains/publication/Publication.model';
 import PublicationPageReleaseListItem from '@features/Publications/components/PublicationPageReleaseListItem';
 
 function ProjectPublicationsListItem({ _id, name, desc = '', releases = [], removed, tags = [] }: IPublication) {

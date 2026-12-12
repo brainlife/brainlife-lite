@@ -5,7 +5,7 @@ import {
     useCollectionNavigation,
 } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
-import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
+import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { SyntheticEvent } from 'react';
 import { Outlet } from 'react-router-dom';

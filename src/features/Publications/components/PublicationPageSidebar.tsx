@@ -3,7 +3,7 @@ import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
 import ExpandableText from '@/components/ExpandableText';
 import PageSection from '@/components/Layout/PageSection';
 import { projectQueries } from '@/domains/project/projectQueries';
-import { IPublicationDetail } from '@/models/Publication.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';

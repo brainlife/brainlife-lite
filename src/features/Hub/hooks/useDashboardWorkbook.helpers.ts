@@ -1,7 +1,7 @@
 import { IApp } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { Sheet } from '@/lib/xlsx.helpers';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import {
     AttentionItem,
     DatatypeTotal,

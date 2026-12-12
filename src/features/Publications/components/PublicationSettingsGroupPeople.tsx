@@ -13,7 +13,7 @@ import {
     MenuItem,
     TextField,
 } from '@mui/material';
-import { IPublicationGroup, IPublicationGroupAuthor } from '@models/Publication.model';
+import { IPublicationGroup, IPublicationGroupAuthor } from '@/domains/publication/Publication.model';
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { memo } from 'react';
 import usePublicationSettingsGroupForm from '../hooks/usePublicationSettingsGroupForm';

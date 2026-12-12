@@ -1,7 +1,7 @@
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
-import { IPublicationRelease } from '@models/Publication.model';
+import { IPublicationRelease } from '@/domains/publication/Publication.model';
 import PublicationPageReleaseSetListItem from '@features/Publications/components/PublicationPageReleaseSetListItem';
 
 function PublicationPageReleaseListItem({

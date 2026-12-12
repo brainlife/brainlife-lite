@@ -9,10 +9,10 @@ import {
     UserProjectsListParams,
     projectQueries,
 } from '@/domains/project/projectQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {
