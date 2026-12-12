@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { IPanel } from '../contexts/AssistantContext.types';
+import { IPanel } from '@/domains/assistant/Assistant.model';
 import Panel from './Panel';
 
 // plotly can't load in jsdom, and AppRoutes drags in the whole app; the point here is malformed content

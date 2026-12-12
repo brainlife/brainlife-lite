@@ -22,7 +22,7 @@ import AppOverview from '@/features/Apps/components/AppOverview';
 import AppProcesses from '@/features/Apps/components/AppProcesses';
 import Assistant from '@/features/Assistant/Assistant';
 import SharedConversation from '@/features/Assistant/SharedConversation';
-import { AssistantProvider } from '@/features/Assistant/contexts/AssistantContext';
+import { AssistantProvider } from '@/domains/assistant/AssistantContext';
 import BossDBData from '@/features/BossDB/BossDBData';
 import BossDBOverview from '@/features/BossDB/BossDBOverview';
 import BossDBPage from '@/features/BossDB/BossDBPage';

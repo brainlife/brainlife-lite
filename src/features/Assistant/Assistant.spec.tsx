@@ -4,7 +4,7 @@ import { SnackbarProvider } from 'notistack';
 import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import Assistant from './Assistant';
-import { IAssistantContext, ReadOnlyAssistantProvider } from './contexts/AssistantContext';
+import { IAssistantContext, ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
 import {
     EInputType,
     EMessageType,
@@ -12,8 +12,8 @@ import {
     IMessage,
     ITaskStatus,
     SkaiLocationState,
-} from './contexts/AssistantContext.types';
-import { buildDandiTokenForm } from './hooks/useAssistant.helpers';
+} from '@/domains/assistant/Assistant.model';
+import { buildDandiTokenForm } from '@/domains/assistant/useAssistant.helpers';
 
 // plotly can't load in jsdom, and the navigator panel drags in the whole app; neither is the point here
 vi.mock('@/ui/Plotly', () => ({ default: () => null }));

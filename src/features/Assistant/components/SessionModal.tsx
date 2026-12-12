@@ -18,9 +18,9 @@ import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import { useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { ReadOnlyAssistantProvider } from '../contexts/AssistantContext';
-import { IChatSessionSummary } from '../contexts/AssistantContext.types';
-import ChatContent from './ChatContent';
+import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
+import { IChatSessionSummary } from '@/domains/assistant/Assistant.model';
+import ChatContent from '@/domains/assistant/ChatContent';
 
 function formatDate(dateStr?: string): string {
     if (!dateStr) return '';

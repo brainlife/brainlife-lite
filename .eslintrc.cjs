@@ -50,7 +50,6 @@ const grandfatheredLongFiles = [
 const grandfatheredCssImportFiles = [
     'src/app/App.tsx',
     'src/ui/BaseConfigTable/BaseConfigTable.tsx',
-    'src/features/Assistant/components/AgentMarkdown.tsx',
     'src/ui/Markdown/Markdown.tsx',
     'src/app/Sidenav/Sidenav.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',
@@ -192,8 +191,8 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: true }) },
         },
         {
-            // Grandfathered CSS import inside src/domains. It must come after the overrides above to replace them.
-            files: ['src/domains/user/AvatarProfile.tsx'],
+            // Grandfathered CSS imports inside src/domains. It must come after the overrides above to replace them.
+            files: ['src/domains/user/AvatarProfile.tsx', 'src/domains/assistant/AgentMarkdown.tsx'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {

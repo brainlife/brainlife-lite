@@ -2,7 +2,7 @@ import axiosInstance from '@/app/axios.config';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { EMessageType, EReactPhase } from './contexts/AssistantContext.types';
+import { EMessageType, EReactPhase } from '@/domains/assistant/Assistant.model';
 import SharedConversation from './SharedConversation';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
