@@ -1,17 +1,18 @@
 import { DataTableFiltersState } from '@/domains/dataset/Dataset.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
-import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { Box, Pagination, Paper, Stack, Table, TableContainer, TablePagination, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
-import useDataTableState, { type DataTableRow } from '../hooks/useDataTableState';
+import useDataTableState, {
+    type DataTableInstance,
+    type DataTableRow,
+    type DataTableRowInstance,
+} from '../hooks/useDataTableState';
 import useDatasetPagination from '../hooks/useDatasetPagination';
-import AddProjectDataButton from './AddProjectDataButton';
 import DataTableBody from './DataTableBody';
 import DataTableFilters from './DataTableFilters';
 import DataTableHead from './DataTableHead';
-import DataTableHeaderActions from './DataTableHeaderActions';
 import DataTableLoadingSkeleton from './DataTableLoadingSkeleton';
 
 export interface IDataTableNavigation {
@@ -25,7 +26,8 @@ function DataTable({
     clearFilters,
     onSelectItems,
     onRowClick,
-    showHeaderActions = false,
+    headerActions,
+    addDataAction,
     tableContainerProps = {},
 }: {
     filters: DataTableFiltersState;
@@ -33,11 +35,11 @@ function DataTable({
     clearFilters: () => void;
     onSelectItems?: (rows: DataTableRow[]) => void;
     onRowClick?: (row: DataTableRow) => void;
-    showHeaderActions?: boolean;
+    headerActions?: (selection: { selectedItems: DataTableRowInstance[]; table: DataTableInstance }) => ReactNode;
+    addDataAction?: ReactNode;
     tableContainerProps?: React.ComponentProps<typeof TableContainer>;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { canEdit } = useProjectPrivileges(projectId);
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const pagination = useDatasetPagination(projectId, { filters });
     const { count, pageCount, pageIndex, pageSize, setPage, setPageSize } = pagination;
@@ -57,14 +59,14 @@ function DataTable({
     }, [onSelectItems, selectedRows]);
 
     if (isLoading) {
-        return <DataTableLoadingSkeleton showAddProjectData={showHeaderActions && canEdit} />;
+        return <DataTableLoadingSkeleton showAddProjectData={!!addDataAction} />;
     }
 
     return (
         <Paper sx={{ borderRadius: 1.5 }} elevation={0}>
             <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 1.5, pb: 0.5, gap: 2 }}>
                 <DataTableFilters filters={filters} updateFilter={updateFilter} clearFilters={clearFilters} />
-                <Box>{showHeaderActions && canEdit && <AddProjectDataButton />}</Box>
+                <Box>{addDataAction}</Box>
             </Stack>
             <Box
                 sx={{
@@ -75,7 +77,7 @@ function DataTable({
                 }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-                    {showHeaderActions && <DataTableHeaderActions selectedItems={selectedRows} table={table} />}
+                    {headerActions?.({ selectedItems: selectedRows, table })}
                     <Pagination
                         size="small"
                         count={Math.max(pageCount, 1)}

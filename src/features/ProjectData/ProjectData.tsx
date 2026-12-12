@@ -4,12 +4,15 @@ import {
     useProjectDataNavigation,
 } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import S3ProjectDataViewSwitch from '@/features/ProjectDataS3/components/S3ProjectDataViewSwitch';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
+import AddProjectDataButton from './components/AddProjectDataButton';
 import DataTable from './components/DataTable';
+import DataTableHeaderActions from './components/DataTableHeaderActions';
 import { type DataTableRow } from './hooks/useDataTableState';
 
 const noopSelectItems = () => {};
@@ -19,6 +22,7 @@ function ProjectDataContent() {
     const { filters, updateFilter, clearFilters, selectedDatasetId, closeDataset, openDataset } =
         useProjectDataNavigation();
     const { data: project } = useQuery(projectQueries.detail(projectId));
+    const { canEdit } = useProjectPrivileges(projectId);
 
     const handleRowClick = useCallback(
         (row: DataTableRow) => {
@@ -40,7 +44,10 @@ function ProjectDataContent() {
                 updateFilter={updateFilter}
                 clearFilters={clearFilters}
                 onSelectItems={noopSelectItems}
-                showHeaderActions
+                headerActions={({ selectedItems, table }) => (
+                    <DataTableHeaderActions selectedItems={selectedItems} table={table} />
+                )}
+                addDataAction={canEdit ? <AddProjectDataButton /> : undefined}
                 onRowClick={handleRowClick}
             />
         </Box>
