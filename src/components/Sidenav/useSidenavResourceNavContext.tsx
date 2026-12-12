@@ -1,4 +1,4 @@
-import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
+import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
