@@ -16,7 +16,7 @@ import {
     runsByResource,
     windowSummary,
 } from '@/domains/task/TaskRuns.helpers';
-import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from '@/domains/project/useDashboardProjects';
 
 const MS_PER_DAY = 86_400_000;
 

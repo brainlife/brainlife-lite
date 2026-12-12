@@ -12,17 +12,21 @@ const downloadFile = vi.hoisted(() => vi.fn());
 const enqueueSnackbar = vi.hoisted(() => vi.fn());
 const toXlsx = vi.hoisted(() => vi.fn(async () => new Uint8Array([1])));
 
-vi.mock('./useDashboardProjects', () => ({ default: () => state.projects }));
-vi.mock('./useDashboardRuns', () => ({
+vi.mock('@/domains/project/useDashboardProjects', () => ({ default: () => state.projects }));
+vi.mock('@/domains/task/useDashboardRuns', () => ({
     default: (span: string) => (span === 'recent' ? state.recent : state.year),
 }));
 vi.mock('./useDashboardPublications', () => ({ default: () => ({ publications: [], ...ready }) }));
 vi.mock('./useDashboardAttention', () => ({ default: () => ({ items: [], ...ready }) }));
-vi.mock('./useDashboardDatatypes', () => ({ default: () => ({ totals: [], nameOf: (id: string) => id, ...ready }) }));
-vi.mock('./useDashboardResources', () => ({ default: () => ({ totals: [], resourcesById: new Map(), ...ready }) }));
-vi.mock('./useDashboardLatestRuns', () => ({ default: () => ({ latest: [], ...ready }) }));
-vi.mock('./useDashboardManagedResources', () => ({ default: () => ({ resources: [], ...ready }) }));
-vi.mock('./useDashboardApps', () => ({ default: () => ({ apps: [], usageMonths: [], ...ready }) }));
+vi.mock('@/domains/datatype/useDashboardDatatypes', () => ({
+    default: () => ({ totals: [], nameOf: (id: string) => id, ...ready }),
+}));
+vi.mock('@/domains/resource/useDashboardResources', () => ({
+    default: () => ({ totals: [], resourcesById: new Map(), ...ready }),
+}));
+vi.mock('@/domains/task/useDashboardLatestRuns', () => ({ default: () => ({ latest: [], ...ready }) }));
+vi.mock('@/domains/resource/useDashboardManagedResources', () => ({ default: () => ({ resources: [], ...ready }) }));
+vi.mock('@/domains/app/useDashboardApps', () => ({ default: () => ({ apps: [], usageMonths: [], ...ready }) }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
 vi.mock('@/lib/helper', () => ({ downloadFile }));
 vi.mock('@/lib/xlsx.helpers', () => ({ toXlsx }));

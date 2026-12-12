@@ -1,8 +1,8 @@
 import { useAuth } from '@/app/AuthContext';
-import CardCompute from '@/features/Hub/components/CardCompute';
-import CardDatatypes from '@/features/Hub/components/CardDatatypes';
-import CardMyApps from '@/features/Hub/components/CardMyApps';
-import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
+import CardCompute from '@/domains/resource/CardCompute';
+import CardDatatypes from '@/domains/datatype/CardDatatypes';
+import CardMyApps from '@/domains/app/CardMyApps';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
 import type { IProject } from '@/domains/project/Project.model';
 import { Box, Stack } from '@mui/material';
 import { useMemo } from 'react';

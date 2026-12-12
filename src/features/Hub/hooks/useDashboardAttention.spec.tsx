@@ -7,8 +7,8 @@ const projectState = vi.hoisted(() => ({
     value: { sub: 'u1', memberProjects: [] as unknown[], projects: [] as unknown[], isLoading: false },
 }));
 
-vi.mock('./useDashboardProjects', () => ({ default: () => projectState.value }));
-vi.mock('./useDashboardRuns', () => ({
+vi.mock('@/domains/project/useDashboardProjects', () => ({ default: () => projectState.value }));
+vi.mock('@/domains/task/useDashboardRuns', () => ({
     default: () => ({ failures: [failure], isLoading: false, isReady: true }),
 }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({

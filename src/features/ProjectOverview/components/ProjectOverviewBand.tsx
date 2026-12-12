@@ -1,5 +1,5 @@
 import { useAuth } from '@/app/AuthContext';
-import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
 import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
 import type { IProject } from '@/domains/project/Project.model';
 import { useMemo } from 'react';

@@ -1,9 +1,9 @@
 import PageSection from '@/ui/Layout/PageSection';
 import ProcessesListIcon from '@/ui/ProcessesListIcon';
-import CardLatestRuns from '@/features/Hub/components/CardLatestRuns';
-import CardMyResources from '@/features/Hub/components/CardMyResources';
-import CardRunsChart from '@/features/Hub/components/CardRunsChart';
-import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
+import CardLatestRuns from '@/domains/task/CardLatestRuns';
+import CardMyResources from '@/domains/resource/CardMyResources';
+import CardRunsChart from '@/domains/task/CardRunsChart';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
 import InitialPrompt from '@/features/ProjectProcessing/components/InitialPrompt';
 import { useAuth } from '@/app/AuthContext';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';

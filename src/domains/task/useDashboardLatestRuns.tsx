@@ -3,7 +3,7 @@ import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { describeLatestRuns } from '@/domains/task/TaskRuns.helpers';
-import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from '@/domains/project/useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 
 /**

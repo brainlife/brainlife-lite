@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import CardCompute from './CardCompute';
 
-vi.mock('../hooks/useDashboardResources', () => ({
+vi.mock('./useDashboardResources', () => ({
     default: () => ({ totals: [], resourcesById: new Map(), trends: new Map(), isLoading: false, isReady: true }),
 }));
 

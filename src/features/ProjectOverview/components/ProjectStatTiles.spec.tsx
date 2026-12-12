@@ -11,10 +11,10 @@ vi.mock('@/ui/StatTile', () => ({
         return null;
     },
 }));
-vi.mock('@/features/Hub/hooks/useDashboardDatatypes', () => ({
+vi.mock('@/domains/datatype/useDashboardDatatypes', () => ({
     default: () => ({ totals: [], nameOf: () => '' }),
 }));
-vi.mock('@/features/Hub/hooks/useDashboardRuns', () => ({
+vi.mock('@/domains/task/useDashboardRuns', () => ({
     default: () => ({
         isLoading: false,
         isError: false,

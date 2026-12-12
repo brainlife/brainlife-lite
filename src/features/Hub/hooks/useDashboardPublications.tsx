@@ -1,7 +1,7 @@
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardProjects from '@/domains/project/useDashboardProjects';
 
 /** The user's publications (authored, contributed or created), without removed ones. */
 function useDashboardPublications(userId: string | undefined) {

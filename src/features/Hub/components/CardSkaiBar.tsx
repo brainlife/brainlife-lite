@@ -8,7 +8,7 @@ import { Send } from 'lucide-react';
 import { KeyboardEvent, useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { skaiSuggestions } from '../Hub.helpers';
-import useDashboardRuns from '../hooks/useDashboardRuns';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 
 function formatWhen(date: string | undefined) {
     if (!date) return '';

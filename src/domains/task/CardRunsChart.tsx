@@ -2,8 +2,8 @@ import PageSection from '@/ui/Layout/PageSection';
 import { statusColors } from '@/domains/task/Task.consts';
 import { Skeleton, Stack, Typography } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
-import type { DashboardScope } from '../hooks/useDashboardProjects';
-import useDashboardRuns from '../hooks/useDashboardRuns';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
+import useDashboardRuns from './useDashboardRuns';
 
 function monthLabel(month: string) {
     const [year, monthIndex] = month.split('-').map(Number);

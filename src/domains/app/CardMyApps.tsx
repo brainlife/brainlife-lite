@@ -3,9 +3,9 @@ import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { Link as RouterLink } from 'react-router-dom';
-import useDashboardApps, { APPS_WITH_USAGE } from '../hooks/useDashboardApps';
-import type { DashboardScope } from '../hooks/useDashboardProjects';
-import CompactRows from './CompactRows';
+import useDashboardApps, { APPS_WITH_USAGE } from './useDashboardApps';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
+import CompactRows from '@/ui/CompactRows';
 
 const SHOWN = APPS_WITH_USAGE;
 

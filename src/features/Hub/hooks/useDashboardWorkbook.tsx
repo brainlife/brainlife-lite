@@ -3,15 +3,15 @@ import { toXlsx } from '@/lib/xlsx.helpers';
 import { useSnackbar } from 'notistack';
 import { useMemo } from 'react';
 import { summarizeProjects } from '../Hub.helpers';
-import useDashboardApps from './useDashboardApps';
+import useDashboardApps from '@/domains/app/useDashboardApps';
 import useDashboardAttention from './useDashboardAttention';
-import useDashboardDatatypes from './useDashboardDatatypes';
-import useDashboardLatestRuns from './useDashboardLatestRuns';
-import useDashboardManagedResources from './useDashboardManagedResources';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardDatatypes from '@/domains/datatype/useDashboardDatatypes';
+import useDashboardLatestRuns from '@/domains/task/useDashboardLatestRuns';
+import useDashboardManagedResources from '@/domains/resource/useDashboardManagedResources';
+import useDashboardProjects from '@/domains/project/useDashboardProjects';
 import useDashboardPublications from './useDashboardPublications';
-import useDashboardResources from './useDashboardResources';
-import useDashboardRuns from './useDashboardRuns';
+import useDashboardResources from '@/domains/resource/useDashboardResources';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 import { buildDashboardSheets } from './useDashboardWorkbook.helpers';
 
 /**

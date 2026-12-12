@@ -3,7 +3,7 @@ import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import useDashboardAttention from '../hooks/useDashboardAttention';
-import type { DashboardScope } from '../hooks/useDashboardProjects';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
 
 const SCOPED_ROW_LIMIT = 4;
 
