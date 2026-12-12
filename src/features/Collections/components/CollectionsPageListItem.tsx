@@ -6,11 +6,11 @@ import { Box, Chip, Paper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, Database, Globe } from 'lucide-react';
 import { memo, useMemo } from 'react';
-import { useCollectionNavigation } from '../contexts/CollectionNavigationContext';
+import { useCollectionsNavigation } from '../contexts/CollectionsNavigationContext';
 
 function CollectionsPageListItem(collection: ICollection) {
     const { _id, dataset_description, path, stats, create_date, version } = collection;
-    const { openCollection } = useCollectionNavigation();
+    const { openCollection } = useCollectionsNavigation();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
 
     const displayName = dataset_description?.Name || path || `Collection ${_id}`;

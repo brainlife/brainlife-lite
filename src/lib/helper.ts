@@ -38,3 +38,8 @@ export function percentChange(current: number, previous: number): number | null 
     if (!previous) return null;
     return Math.round(((current - previous) / previous) * 100);
 }
+
+export function paginateItems<T>(items: T[], pageIndex: number, pageSize: number): T[] {
+    const start = Math.max(0, pageIndex) * pageSize;
+    return items.slice(start, start + pageSize);
+}

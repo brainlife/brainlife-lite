@@ -3,7 +3,7 @@ import Page from '@/ui/Layout/Page';
 import {
     CollectionNavigationProvider,
     useCollectionNavigation,
-} from '@/features/Collections/contexts/CollectionNavigationContext';
+} from '@/features/Collection/contexts/CollectionNavigationContext';
 import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
