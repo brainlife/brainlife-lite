@@ -1,5 +1,4 @@
-import { computeTileDetail, runsTileDetail } from '@/domains/task/TaskRuns.helpers';
-import { type WindowSummary } from '@/domains/task/TaskRuns.helpers';
+import { computeTileDetail, runsTileDetail, type WindowSummary } from '@/domains/task/TaskRuns.helpers';
 import { timeAgo } from '@/lib/helper';
 import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
 import type { IProject } from '@/domains/project/Project.model';

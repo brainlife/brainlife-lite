@@ -13,10 +13,7 @@ export type DatatypeFileDraft = {
     name: string;
 };
 
-export type DatatypeTagDraft = {
-    datatype_tag: string;
-    desc: string;
-};
+export type DatatypeTagDraft = DatatypeUpdateBody['datatype_tags'][number];
 
 export type DatatypeEditDraft = {
     _id: string;
