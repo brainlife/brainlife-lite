@@ -1,8 +1,9 @@
+import VersionField from '@/ui/VersionField';
 import PageSection from '@/ui/Layout/PageSection';
 import { IDandiAssetsSummary } from '@/domains/dandi/Dandi.model';
 import { Grid, Stack } from '@mui/material';
 
-import { ChipField, NamedTypeChips, TermChip, VersionField } from './DANDIMetadataFields';
+import { ChipField, NamedTypeChips, TermChip } from './DANDIMetadataFields';
 
 function DANDIDatasetSummary({ assetsSummary }: { assetsSummary?: IDandiAssetsSummary }) {
     const hasScientificSummary = Boolean(

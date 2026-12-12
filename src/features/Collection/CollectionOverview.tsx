@@ -2,7 +2,7 @@ import { LICENSE_OPTIONS } from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo.type
 import PageSection from '@/ui/Layout/PageSection';
 import Markdown from '@/ui/Markdown/Markdown';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
-import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
+import VersionField from '@/ui/VersionField';
 import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
 import { Box, Button, Grid, Link, Stack, Typography } from '@mui/material';
 import { ExternalLink } from 'lucide-react';

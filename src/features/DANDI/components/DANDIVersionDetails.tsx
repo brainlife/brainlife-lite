@@ -1,9 +1,10 @@
+import VersionField from '@/ui/VersionField';
 import PageSection from '@/ui/Layout/PageSection';
 import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Grid, Link, Stack } from '@mui/material';
 
 import prettyBytes from 'pretty-bytes';
-import { ChipField, NamedTypeChips, TermChip, VersionField } from './DANDIMetadataFields';
+import { ChipField, NamedTypeChips, TermChip } from './DANDIMetadataFields';
 import { dandiLicenseLabel } from './DANDIVersionSection.helpers';
 
 function DANDIVersionDetails({

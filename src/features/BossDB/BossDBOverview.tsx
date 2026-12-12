@@ -1,6 +1,6 @@
 import PageSection from '@/ui/Layout/PageSection';
 import Markdown from '@/ui/Markdown/Markdown';
-import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
+import VersionField from '@/ui/VersionField';
 import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
 import { IBossDBPublication } from '@/domains/bossDB/BossDB.model';
 import { Box, Button, Grid, Link, Stack, Typography } from '@mui/material';
