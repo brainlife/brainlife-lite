@@ -104,7 +104,8 @@ const cssImportRestriction = {
 };
 
 // Options do not merge across overrides: each override sets the full rule, so the grandfather lists and
-// src/domains/** must not overlap (a later override replaces the earlier one). `true` means restricted.
+// src/domains/** must not overlap (a later override replaces the earlier one). A grandfathered file inside
+// src/domains needs its own override placed after the domains overrides. `true` means restricted.
 const restrictedImports = ({ axios, css }) => [
     'error',
     {
@@ -188,7 +189,8 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
-            // Components in src/domains render, so they keep the axios restriction (AGENTS.md: Network requests).
+            // Components in src/domains (PascalCase .tsx files) render, so they keep the axios restriction
+            // (AGENTS.md: Network requests).
             files: ['src/domains/**/[A-Z]*.tsx'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: true }) },
         },
