@@ -51,8 +51,6 @@ const grandfatheredCssImportFiles = [
     'src/App.tsx',
     'src/components/Avatar/AvatarProfile.tsx',
     'src/components/BaseConfigTable/BaseConfigTable.tsx',
-    'src/components/Markdown/AgentMarkdown.tsx',
-    'src/components/Markdown/Markdown.tsx',
     'src/components/Sidenav/Sidenav.tsx',
     'src/components/Tabs.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',
