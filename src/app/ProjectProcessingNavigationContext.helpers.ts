@@ -1,5 +1,13 @@
-import { ProcessesTableFiltersState } from '@/features/ProjectProcessingProcesses/processesTable.types';
+import { PROCESS_EDITOR_NODE_ID_PARAM } from '@/domains/instance/instance.helpers';
 import { matchPath } from 'react-router-dom';
+
+/** Filter UI state mapped to Amaretti instance/task find params. */
+export type ProcessesTableFiltersState = {
+    status?: string;
+    process?: string;
+    app?: string;
+    // resource?: string;
+};
 
 export type ProcessingView = 'summary' | 'pipeline' | 'processes';
 
@@ -28,7 +36,6 @@ const PROCESSES_FILTER_STATE_KEYS = Object.keys(PROCESSES_FILTER_PARAMS) as Arra
 // Processes side panel related params with "processtable_" prefix
 export const PROCESSES_SIDE_PANEL_INSTANCE_PARAM = 'processtable_sidePanelInstance';
 export const PROCESSES_SELECTED_TASK_IDS_PARAM = 'processtable_selectedTaskIds';
-export const PROCESS_EDITOR_NODE_ID_PARAM = 'processeditor_nodeId';
 
 export type ProjectProcessingSearchOptions = {
     pipelineModal?: PipelineModalSelection | null;
@@ -247,10 +254,4 @@ export function buildPipelinePath(
 
 export function buildSummaryPath(projectId: string): string {
     return buildProjectProcessingPath(projectId, 'summary');
-}
-
-export function buildProcessEditorPath(projectId: string, instanceId: string, options?: { nodeId?: string }): string {
-    const pathname = `/projects/${projectId}/processing/processes/${instanceId}/editor`;
-    const search = options?.nodeId ? `?${PROCESS_EDITOR_NODE_ID_PARAM}=${encodeURIComponent(options.nodeId)}` : '';
-    return `${pathname}${search}`;
 }

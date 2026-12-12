@@ -1,6 +1,6 @@
 import { buildProcessGraph } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.graph';
 import useProcessEditorSetup from '@/features/ProjectProcessEditor/hooks/useProcessEditorSetup';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import CreateProcessModal from '@/features/ProjectProcessingPipeline/components/CreateProcessModal';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 import useUpdateInstanceById from '@/domains/instance/useUpdateInstanceById';

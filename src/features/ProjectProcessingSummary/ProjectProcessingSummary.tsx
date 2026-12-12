@@ -5,7 +5,7 @@ import CardMyResources from '@/features/Hub/components/CardMyResources';
 import CardRunsChart from '@/features/Hub/components/CardRunsChart';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import InitialPrompt from '@/features/ProjectProcessing/components/InitialPrompt';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction';
 import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
 import useProcessingSummaryTaskStatuses from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryTaskStatuses';

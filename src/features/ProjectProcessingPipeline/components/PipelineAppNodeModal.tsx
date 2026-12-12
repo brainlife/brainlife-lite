@@ -1,10 +1,7 @@
 import DisplayTaskConfigs from '@/components/DisplayTaskConfigs';
 import ExpandableText from '@/components/ExpandableText';
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import {
-    useProjectProcessingNavigation,
-    type PipelineModalView,
-} from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation, type PipelineModalView } from '@/app/ProjectProcessingNavigationContext';
 import { PIPELINE_APP_NODE_TYPE } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/domains/app/appQueries';

@@ -1,9 +1,7 @@
 import DebouncedFreeSoloFilter from '@/components/DebouncedFreeSoloFilter';
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import {
-    ProcessesTableFilterOptions,
-    ProcessesTableFiltersState,
-} from '@/features/ProjectProcessingProcesses/processesTable.types';
+import { ProcessesTableFilterOptions } from '@/features/ProjectProcessingProcesses/processesTable.types';
+import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { IApp } from '@/domains/app/App.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';

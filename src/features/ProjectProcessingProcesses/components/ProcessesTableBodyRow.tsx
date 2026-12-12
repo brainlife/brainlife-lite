@@ -1,4 +1,4 @@
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { TableCell, TableRow } from '@mui/material';
 import { flexRender, Row, Table } from '@tanstack/react-table';
 import { isProcessesTableColumnVisible, ProcessesTableRow } from '../processesTable.types';

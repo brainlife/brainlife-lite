@@ -1,4 +1,4 @@
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';

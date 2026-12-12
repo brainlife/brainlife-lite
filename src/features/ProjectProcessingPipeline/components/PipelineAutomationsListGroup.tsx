@@ -3,7 +3,7 @@ import { canReorderPipelineItem } from '@/domains/rule/useUpdateProjectPipelines
 import { IProjectPipeline } from '@/domains/rule/Pipeline.model';
 import { Box, IconButton, ListSubheader, Tooltip, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, EyeOff, Pencil } from 'lucide-react';
-import type { PipelineModalSelection } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
+import type { PipelineModalSelection } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 import type { PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
 import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
