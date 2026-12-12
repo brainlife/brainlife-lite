@@ -78,7 +78,7 @@ Tracts load on demand as thin, three-sided tubes (rc.16 no longer uses the old z
 Focused checks:
 
 ```sh
-npm run unit-test:ci -- src/features/ProjectDataS3/components/NiiVueViewer.spec.tsx src/features/ProjectDataS3/components/niivueTracts.spec.ts
+npm run unit-test:ci -- src/ui/NiiVue/NiiVueViewer.spec.tsx src/ui/NiiVue/niivueTracts.spec.ts
 npx playwright test -c playwright.niivue.config.mjs
 ```
 

@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
+import NiiVueViewer from '@/ui/NiiVue/NiiVueViewer';
 import NeuroglancerViewer from '@/features/ProjectDataS3/components/NeuroglancerViewer';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
