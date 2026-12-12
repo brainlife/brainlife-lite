@@ -1,7 +1,7 @@
 import { IProvDatasetNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';
-import Datatype from '@/domains/datatype/Datatype';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
 
@@ -16,14 +16,7 @@ function DatasetProvenanceGraphNodeDataset({ data, id, selected }: NodeProps<IPr
             selected={selected}
             bgcolor="lightgray"
             title={
-                <Datatype
-                    size="md"
-                    useShortName
-                    name={nodeData.datatype?.name || ''}
-                    datatypeTags={datatypeTags}
-                    displayMode="single-line-ellipses"
-                    annotations={[]}
-                />
+                <DatatypeNext size="md" useShortName name={nodeData.datatype?.name || ''} datatypeTags={datatypeTags} />
             }
         >
             <Typography variant="caption" sx={{ color: 'black' }}>

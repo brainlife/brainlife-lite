@@ -1,5 +1,5 @@
 import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
-import Datatype from '@/domains/datatype/Datatype';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
@@ -141,12 +141,9 @@ function CollectionsPageCopyButton() {
                                     onChange={() => handleSelectDatatype(datatype)}
                                 />
                                 <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                                    <Datatype
+                                    <DatatypeNext
                                         name={datatype?.name || ''}
                                         supportsGroupAnalysis={!!datatype?.groupAnalysis}
-                                        datatypeTags={[]}
-                                        annotations={[]}
-                                        displayMode="single-line-all"
                                     />
                                 </Box>
                                 <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>

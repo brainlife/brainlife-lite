@@ -2,7 +2,7 @@ import { IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
 import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { AlertTriangle } from 'lucide-react';
-import Datatype from '@/domains/datatype/Datatype';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBoxOutput({ node }: { node: IProvOutputNode }) {
@@ -53,9 +53,8 @@ function DatasetProvenanceGraphDetailBoxOutput({ node }: { node: IProvOutputNode
                 </Typography>
             </Box>
 
-            <Datatype
+            <DatatypeNext
                 size="md"
-                displayMode="multi-line"
                 supportsGroupAnalysis={!!datatype?.groupAnalysis}
                 supportsValidation={!!datatype?.validator}
                 useShortName={false}

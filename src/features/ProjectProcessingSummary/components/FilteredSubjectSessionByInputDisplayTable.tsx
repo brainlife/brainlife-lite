@@ -22,7 +22,7 @@ import { AlertTriangle, CheckCircle } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
-import Datatype from '@/domains/datatype/Datatype';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DatatypeChip from '@/domains/datatype/DatatypeChips';
 import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
 
@@ -354,13 +354,10 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                     backgroundColor: included ? 'transparent' : 'white',
                                                 }}
                                             >
-                                                <Datatype
+                                                <DatatypeNext
                                                     size="sm"
                                                     name={dataset.datatype?.name || ''}
                                                     useShortName
-                                                    displayMode="single-line-all"
-                                                    datatypeTags={[]}
-                                                    annotations={[]}
                                                 />
                                             </TableCell>
                                             <TableCell

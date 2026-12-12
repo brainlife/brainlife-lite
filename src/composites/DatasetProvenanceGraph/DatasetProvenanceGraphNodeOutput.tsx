@@ -2,7 +2,7 @@ import { IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';
-import Datatype from '@/domains/datatype/Datatype';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { EProvenanceFlowchartSelected, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
 
@@ -29,16 +29,7 @@ function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IPro
                 id={id}
                 selected={selected}
                 bgcolor="gray"
-                title={
-                    <Datatype
-                        size="md"
-                        useShortName
-                        name={datatypeName || ''}
-                        datatypeTags={datatypeTags}
-                        displayMode="single-line-ellipses"
-                        annotations={[]}
-                    />
-                }
+                title={<DatatypeNext size="md" useShortName name={datatypeName || ''} datatypeTags={datatypeTags} />}
             >
                 <Typography variant="caption" color="white">
                     THIS DATASET
@@ -52,16 +43,7 @@ function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IPro
             id={id}
             selected={selected}
             bgcolor="lightgray"
-            title={
-                <Datatype
-                    size="lg"
-                    useShortName
-                    name={datatypeName || ''}
-                    datatypeTags={datatypeTags}
-                    displayMode="single-line-all"
-                    annotations={[]}
-                />
-            }
+            title={<DatatypeNext size="lg" useShortName name={datatypeName || ''} datatypeTags={datatypeTags} />}
         >
             <Typography variant="caption" color="black">
                 OUTPUT
