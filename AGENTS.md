@@ -27,7 +27,7 @@ New dialogs use `BaseModal`. Use a custom `Dialog` only when the modal needs mor
 
 Also look in `src/components` for inputs and display pieces (`FormInput`, `Datatype`, `Avatar`, selectors) before inventing a new one.
 
-Global MUI styles belong in `src/themeMui.ts` only. Do not create a second theme.
+Global MUI styles belong in `src/app/theme.ts` only. Do not create a second theme.
 
 ## File size
 
@@ -68,8 +68,7 @@ Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `util
 Other homes that already exist:
 
 -   `src/domains/<entity>/` for one backend resource's types (`*.model.ts`), queries, write hooks and helpers
--   `src/contexts/` for app-wide context (auth)
--   `src/guards/` for route guards that gate a page on auth, admin, or project state
+-   `src/app/` for the app shell: entry, routes, theme, the axios client, auth context and route guards that gate a page on auth, admin, or project state
 -   `src/lib/` for pure generic utilities and generic hooks (`src/lib/helper.ts` for pure helpers used across features)
 
 ## One job per file
@@ -121,7 +120,7 @@ When a helper or constant does not belong to one of those pages, put the file ne
 
 ## Network requests
 
-Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, using the shared axios client from `@/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
+Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, using the shared axios client from `@/app/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
 
 Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not call axios from a component. Do not add a second HTTP client.
 

@@ -81,7 +81,7 @@ Send the Brainlife JWT on every request:
 Authorization: Bearer <JWT>
 ```
 
-`src/axios.config` adds this header. The backend takes the user from the token's `id` claim, falling back to `sub`. A request with no token gets `403`. Error responses have the body `{ "error": "Unauthorized" }` for `401`/`403` and `{ "error": "Error" }` otherwise.
+`src/app/axios.config` adds this header. The backend takes the user from the token's `id` claim, falling back to `sub`. A request with no token gets `403`. Error responses have the body `{ "error": "Unauthorized" }` for `401`/`403` and `{ "error": "Error" }` otherwise.
 
 `GET /shared/{shareToken}` is the one conversation endpoint that needs no token. The `/reviews` endpoints also exist on the server but aren't part of this protocol.
 
