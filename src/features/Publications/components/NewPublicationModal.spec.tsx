@@ -25,7 +25,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: vi.fn() }),
 }));
 
-vi.mock('@/hooks/useCreatePublication', () => ({
+vi.mock('@/domains/publication/useCreatePublication', () => ({
     default: () => ({ mutate: createPublication, isPending: false }),
 }));
 

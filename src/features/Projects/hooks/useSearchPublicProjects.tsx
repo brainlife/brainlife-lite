@@ -1,9 +1,9 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { appQueries } from '@/hooks/appQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { ProjectSortBy, ProjectSortDirection, projectQueries } from '@/hooks/projectQueries';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { ProjectSortBy, ProjectSortDirection, projectQueries } from '@/domains/project/projectQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {

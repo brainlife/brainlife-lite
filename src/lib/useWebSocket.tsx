@@ -1,5 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface IWebSocketMessage {

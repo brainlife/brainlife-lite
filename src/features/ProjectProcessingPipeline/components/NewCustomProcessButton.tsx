@@ -1,4 +1,4 @@
-import useCreateProcess from '@/hooks/useCreateProcess';
+import useCreateProcess from '@/domains/instance/useCreateProcess';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { Button, ButtonProps } from '@mui/material';
 import { useSnackbar } from 'notistack';

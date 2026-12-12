@@ -1,4 +1,4 @@
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useResourceEdit, { ResourceEditApi } from './useResourceEdit';
 
@@ -14,7 +14,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/useUpdateResource', () => ({
+vi.mock('@/domains/resource/useUpdateResource', () => ({
     default: () => ({ mutate: mockUpdateResource, isPending: false }),
 }));
 

@@ -7,9 +7,9 @@ import BossDBPage from '@/features/BossDB/BossDBPage';
 import CollectionPage from '@/features/Collection/CollectionPage';
 import DANDIPage from '@/features/DANDI/DANDIPage';
 import EmberPage from '@/features/EMBER/EMBERPage';
-import { bossDBQueries } from '@/hooks/bossDBQueries';
-import { dandiQueries } from '@/hooks/dandiQueries';
-import { emberQueries } from '@/hooks/emberQueries';
+import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
+import { dandiQueries } from '@/domains/dandi/dandiQueries';
+import { emberQueries } from '@/domains/ember/emberQueries';
 import theme from '@/themeMui';
 import { rememberDatasetSearch } from './publicDatasetNavigation';
 

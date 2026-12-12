@@ -1,9 +1,9 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { getAppLabel } from '@/components/selectors/AppSelector';
 import { getUserLabel } from '@/components/selectors/UsersSelector';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
-import { IPublication } from '@models/Publication.model';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
+import { IApp, IDataType } from '@/domains/app/App.model';
+import { IPublication } from '@/domains/publication/Publication.model';
 import { getId } from '@/lib/common';
 import type { IPublicationFilters } from './useSearchPublications';
 

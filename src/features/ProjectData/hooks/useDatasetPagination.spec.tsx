@@ -1,4 +1,4 @@
-import { IDatasetLite } from '@/hooks/datasetQueries';
+import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';

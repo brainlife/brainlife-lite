@@ -4,7 +4,7 @@ import AddRuleModalSelectApp from './AddRuleModalSelectApp';
 
 const { enqueueSnackbar, mutateAsync } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn(), mutateAsync: vi.fn() }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
-vi.mock('@/hooks/useGetAppByIdImperative', () => ({ default: () => ({ mutateAsync, isPending: false }) }));
+vi.mock('@/domains/app/useGetAppByIdImperative', () => ({ default: () => ({ mutateAsync, isPending: false }) }));
 vi.mock('@/features/Apps/components/AppsPicker', () => ({
     default: ({ onSelectApp }: { onSelectApp: (app: unknown) => void }) => (
         <button onClick={() => onSelectApp({ _id: 'app-1', name: 'My app' })}>Pick app</button>

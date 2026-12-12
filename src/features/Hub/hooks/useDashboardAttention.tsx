@@ -1,6 +1,6 @@
-import { appQueries } from '@/hooks/appQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { userQueries } from '@/hooks/userQueries';
+import { appQueries } from '@/domains/app/appQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { attentionItems } from '../Hub.helpers';

@@ -1,5 +1,5 @@
 import UserProjectsSelector from '@/components/UserProjectsSelector';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import {
     Box,
     Button,

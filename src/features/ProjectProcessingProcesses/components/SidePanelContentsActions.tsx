@@ -3,8 +3,8 @@ import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModa
 import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
 import { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import useDeleteInstance from '@/hooks/useDeleteInstance';
-import { IInstance, ITask } from '@/models/Instance.model';
+import useDeleteInstance from '@/domains/instance/useDeleteInstance';
+import { IInstance, ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Stack } from '@mui/material';
 import { Database, EditIcon, LayoutGrid, PlusIcon, Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';

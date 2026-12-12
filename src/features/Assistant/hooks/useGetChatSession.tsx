@@ -1,4 +1,4 @@
-import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
+import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 // Imperative counterpart of assistantQueries.session, for loading a session into the chat on demand

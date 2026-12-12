@@ -1,7 +1,7 @@
-import { projectQueries } from '@/hooks/projectQueries';
-import { ruleQueries } from '@/hooks/ruleQueries';
-import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
-import { addAutomationGroup } from '@/hooks/useUpdateProjectPipelines.helpers';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
+import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';
+import { addAutomationGroup } from '@/domains/rule/useUpdateProjectPipelines.helpers';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';

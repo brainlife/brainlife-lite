@@ -1,10 +1,10 @@
-import { appQueries } from '@/hooks/appQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { PublicationsQuery } from '@/hooks/publicationQueries';
-import { userQueries } from '@/hooks/userQueries';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { PublicationsQuery } from '@/domains/publication/publicationQueries';
+import { userQueries } from '@/domains/user/userQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { QueryKey, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {

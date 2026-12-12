@@ -1,11 +1,11 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { getUserLabel } from '@/components/selectors/UsersSelector';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
-import { ProjectAccessFilter } from '@/hooks/projectQueries';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
-import { IProject } from '@/models/Project.model';
-import { IResource } from '@/models/Resource.model';
+import { ProjectAccessFilter } from '@/domains/project/projectQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
+import { IApp, IDataType } from '@/domains/app/App.model';
+import { IProject } from '@/domains/project/Project.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { getId } from '@/lib/common';
 import { IMyProjectsFilters } from './useSearchMyProjects';
 

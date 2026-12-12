@@ -1,7 +1,7 @@
-import { IProv } from '@/hooks/useGetDatasetProvenance';
-import { IApp } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
-import { ITask } from '@/models/Instance.model';
+import { IProv } from '@/domains/dataset/useGetDatasetProvenance';
+import { IApp } from '@/domains/app/App.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Box, FormControlLabel, FormGroup, Skeleton, Switch, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import ReactFlow, {

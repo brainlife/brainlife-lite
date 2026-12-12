@@ -1,4 +1,4 @@
-import { IProjectPipeline, IRule } from '@/models/Pipeline.model';
+import { IProjectPipeline, IRule } from '@/domains/rule/Pipeline.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Edge, Node } from 'reactflow';
 import type { IPipelineEdgeData, PipelineGraph } from '../pipeline.types';

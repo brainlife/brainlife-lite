@@ -1,6 +1,6 @@
 import Datatype from '@/components/Datatype';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataType } from '@/models/App.model';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IDataType } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

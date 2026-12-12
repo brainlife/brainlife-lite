@@ -1,8 +1,8 @@
-import { datasetQueries, IDatasetDetail } from '@/hooks/datasetQueries';
+import { datasetQueries, IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Skeleton, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import DisplayValidatorResult from '../DisplayValidatorResult';
-import { isValidatorService } from '@/utils/Task.helpers';
+import { isValidatorService } from '@/domains/task/Task.helpers';
 import { useQuery } from '@tanstack/react-query';
 
 function DatasetModalDetailsValidation({

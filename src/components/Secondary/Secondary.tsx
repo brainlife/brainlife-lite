@@ -1,5 +1,5 @@
-import { ITask } from '@/models/Instance.model';
-import { IProduct } from '@/models/Product.model';
+import { ITask } from '@/domains/instance/Instance.model';
+import { IProduct } from '@/domains/task/Product.model';
 import { Typography } from '@mui/material';
 import { TrafficCone } from 'lucide-react';
 import SecondaryAnat from './SecondaryAnat';

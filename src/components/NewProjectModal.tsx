@@ -1,4 +1,4 @@
-import useCreateProject from '@/hooks/useCreateProject';
+import useCreateProject from '@/domains/project/useCreateProject';
 import { Box, Button, TextField } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';

@@ -19,7 +19,7 @@ import { forwardRef, useCallback, useMemo, useState } from 'react';
 import type { S3Item } from '../s3.helpers';
 import { getFileExtension, getS3Url, VISUALIZABLE_EXTENSIONS, isNeuroimagingItem } from '../s3.helpers';
 import S3PreviewModal from './S3PreviewModal';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import TextPreviewDialog from '@/components/TextPreviewDialog';
 import { isTextPreviewableFile } from '@/components/TextPreviewDialog.helpers';
 

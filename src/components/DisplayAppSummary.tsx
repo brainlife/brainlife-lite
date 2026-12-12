@@ -1,5 +1,5 @@
 import AppIODiagram from '@/features/Apps/components/AppIODiagram';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';

@@ -1,4 +1,4 @@
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Step, StepLabel, Stepper, Typography } from '@mui/material';
 import { CircleDashed, Clock } from 'lucide-react';
 import { ESidePanelTaskView } from './SidePanelTask';

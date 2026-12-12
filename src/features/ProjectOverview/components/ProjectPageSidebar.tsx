@@ -2,7 +2,7 @@ import ProjectSectionDataAgreements from '@/features/ProjectOverview/components/
 import ProjectSectionPeople from '@/features/ProjectOverview/components/ProjectSectionPeople';
 import ProjectSectionResources from '@/features/ProjectOverview/components/ProjectSectionResources';
 import ProjectSidebarProcessing from '@/features/ProjectOverview/components/ProjectSidebarProcessing';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Stack } from '@mui/material';
 
 function ProjectPageSidebar({ project }: { project: IProject }) {

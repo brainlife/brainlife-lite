@@ -1,7 +1,7 @@
 import Page from '@/components/Layout/Page';
 import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import { dandiQueries } from '@/hooks/dandiQueries';
+import { dandiQueries } from '@/domains/dandi/dandiQueries';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { SyntheticEvent } from 'react';

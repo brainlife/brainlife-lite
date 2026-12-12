@@ -4,8 +4,8 @@ import PageSection from '@/components/Layout/PageSection';
 import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
-import useDeleteAppById from '@/hooks/useDeleteAppById';
-import { userQueries } from '@/hooks/userQueries';
+import useDeleteAppById from '@/domains/app/useDeleteAppById';
+import { userQueries } from '@/domains/user/userQueries';
 import { getId } from '@/lib/common';
 import {
     Alert,

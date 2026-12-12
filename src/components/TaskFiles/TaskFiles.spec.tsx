@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ReactNode } from 'react';
-import { TaskFileRunProps } from '@/hooks/useTaskFileList';
+import { TaskFileRunProps } from '@/domains/taskFile/useTaskFileList';
 import TaskFiles from './TaskFiles';
 import { getDownloadURLForFile } from './TaskFile.helpers';
 

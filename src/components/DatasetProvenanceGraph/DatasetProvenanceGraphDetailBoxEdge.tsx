@@ -1,4 +1,4 @@
-import { IProv, IProvDatasetNode, IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
+import { IProv, IProvDatasetNode, IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Box, Typography } from '@mui/material';
 import { Edge, Node, useStore } from 'reactflow';
 import Datatype from '../Datatype';

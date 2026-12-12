@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { AxiosError } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ICollection } from '@/models/Collection.model';
-import { openNeuroSizesQuery } from '@/hooks/openNeuroQueries';
+import { ICollection } from '@/domains/collection/Collection.model';
+import { openNeuroSizesQuery } from '@/domains/openNeuro/openNeuroQueries';
 import CollectionPageStatsBar from './CollectionPageStatsBar';
 
 const post = vi.hoisted(() => vi.fn());

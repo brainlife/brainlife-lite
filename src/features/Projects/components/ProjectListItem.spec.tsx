@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 
-vi.mock('@/hooks/datatypeQueries', () => ({
+vi.mock('@/domains/datatype/datatypeQueries', () => ({
     datatypeQueries: {
         datatypeMap: () => ({
             queryKey: ['datatypes', 'map'],

@@ -13,7 +13,7 @@ vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({ data: undefined }),
 }));
 
-vi.mock('@/hooks/projectQueries', () => ({
+vi.mock('@/domains/project/projectQueries', () => ({
     projectQueries: { detail: () => ({}) },
 }));
 

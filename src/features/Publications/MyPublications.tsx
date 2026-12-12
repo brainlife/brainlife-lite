@@ -6,7 +6,7 @@ import PublicationFilters from '@/features/Publications/components/PublicationFi
 import PublicationListItem from '@/features/Publications/components/PublicationListItem';
 import PublicationsSkeleton from '@/features/Publications/components/PublicationsSkeleton';
 import useSearchPublications from '@/features/Publications/hooks/useSearchPublications';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { Alert, Button } from '@mui/material';
 import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';

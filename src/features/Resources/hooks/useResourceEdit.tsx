@@ -1,5 +1,5 @@
-import useUpdateResource from '@/hooks/useUpdateResource';
-import { IResource } from '@/models/Resource.model';
+import useUpdateResource from '@/domains/resource/useUpdateResource';
+import { IResource } from '@/domains/resource/Resource.model';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

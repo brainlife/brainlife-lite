@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import AwsBatchTask from './AwsBatchTask';
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));

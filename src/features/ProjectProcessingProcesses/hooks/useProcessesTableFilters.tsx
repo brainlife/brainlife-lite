@@ -1,7 +1,7 @@
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { appQueries } from '@/hooks/appQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { IProjectInstanceStat } from '@/models/Project.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { IProjectInstanceStat } from '@/domains/project/Project.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
@@ -10,7 +10,7 @@ import {
     ProcessesTableFiltersState,
 } from '../processesTable.types';
 import { buildDistinctFilterOptions } from './useProcessesTableFilters.helpers';
-import { instanceQueries } from '@/hooks/instanceQueries';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
 
 export interface UseProcessesTableFiltersReturn {
     filters: ProcessesTableFiltersState;

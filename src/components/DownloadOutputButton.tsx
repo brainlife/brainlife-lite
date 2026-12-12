@@ -1,5 +1,5 @@
-import useDownloadTaskFiles from '@/hooks/useDownloadTaskFiles';
-import { ITaskOutput } from '@/models/Instance.model';
+import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
+import { ITaskOutput } from '@/domains/instance/Instance.model';
 import { Button, ButtonOwnProps } from '@mui/material';
 import { forwardRef } from 'react';
 

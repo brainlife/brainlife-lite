@@ -1,17 +1,17 @@
-import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import { CHIP_STYLES } from '@/components/DatatypeNext';
 import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import OverflowItems from '@/components/OverflowItems';
 import { useAuth } from '@/contexts/AuthContext';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { IDataType } from '@/models/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { getChartColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
+import { IDataType } from '@/domains/app/App.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { IProject, IProjectInstanceStat } from '@models/Project.model';
+import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
+import { IProject, IProjectInstanceStat } from '@/domains/project/Project.model';
 import { Avatar, Box, Chip, Stack, Tooltip, Typography, useMediaQuery } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import {

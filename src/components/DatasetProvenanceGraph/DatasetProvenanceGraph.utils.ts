@@ -1,5 +1,5 @@
-import { IProv, IProvDatasetNode, IProvOutputNode, IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
-import { IDataset } from '@/models/Dataset.model';
+import { IProv, IProvDatasetNode, IProvOutputNode, IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, MarkerType, Node, Position } from 'reactflow';
 import {
@@ -7,8 +7,8 @@ import {
     EProvenanceFlowchartType,
     IProvenanceFlowchartNodeData,
 } from './DatasetProvenanceGraph.types';
-import { IApp } from '@/models/App.model';
-import { ITask } from '@/models/Instance.model';
+import { IApp } from '@/domains/app/App.model';
+import { ITask } from '@/domains/instance/Instance.model';
 
 export const NODE_SIZE = 80;
 export const MAX_NUM_OF_LINES = 4;

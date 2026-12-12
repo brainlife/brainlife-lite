@@ -6,7 +6,7 @@ import {
     IAppEditInputFile,
     IAppEditOutput,
 } from '@/features/Apps/AppSettings.types';
-import { IApp, IAppConfig, IDataType } from '@/models/App.model';
+import { IApp, IAppConfig, IDataType } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { v4 as uuidv4 } from 'uuid';
 

@@ -4,7 +4,7 @@ import PageSection from '@/components/Layout/PageSection';
 import Tabs from '@/components/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import MuiPreviewPage from '@/features/MuiPreview/MuiPreviewPage';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Alert, Button, Divider, IconButton, InputAdornment, Stack, TextField } from '@mui/material';
 import { useSnackbar } from 'notistack';

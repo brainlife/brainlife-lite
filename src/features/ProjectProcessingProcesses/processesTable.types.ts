@@ -1,4 +1,4 @@
-import { ETaskStatus, IInstance } from '@/models/Instance.model';
+import { ETaskStatus, IInstance } from '@/domains/instance/Instance.model';
 
 export type ProcessesTableAppPreview = {
     name: string;

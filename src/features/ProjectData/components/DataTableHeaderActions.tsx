@@ -1,12 +1,12 @@
 import CompatibleViewerDialog from '@/features/CompatibleViewer/CompatibleViewerDialog';
 import { ComboViewer, isCompatibleSelection } from '@/features/CompatibleViewer/scene';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataset } from '@/models/Dataset.model';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
-import useDeleteDatasets from '@/hooks/useDeleteDatasets';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import useDeleteDatasets from '@/domains/dataset/useDeleteDatasets';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { Box, Button, Menu, MenuItem, Tooltip } from '@mui/material';
 import { ChevronDown, Layers, Play, Trash, X } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';

@@ -2,12 +2,12 @@ import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent
 import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
 import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
-import { ruleQueries } from '@/hooks/ruleQueries';
-import useUpdateRuleById from '@/hooks/useUpdateRuleById';
-import { IApp } from '@/models/App.model';
-import { ITaskConfig } from '@/models/Instance.model';
-import { IRule } from '@/models/Pipeline.model';
-import { composeOutputTag } from '@/utils/Rule.utils';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
+import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
+import { IApp } from '@/domains/app/App.model';
+import { ITaskConfig } from '@/domains/instance/Instance.model';
+import { IRule } from '@/domains/rule/Pipeline.model';
+import { composeOutputTag } from '@/domains/rule/Rule.utils';
 import { Box, Button, Stack, Tab, Tabs, TextField } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { Formik } from 'formik';

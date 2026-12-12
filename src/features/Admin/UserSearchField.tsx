@@ -1,5 +1,5 @@
 import { getUserLabel } from '@/components/selectors/UsersSelector';
-import { IBrainlifeLiteProfile, queryUsers } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile, queryUsers } from '@/domains/user/userQueries';
 import { Autocomplete, Box, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';

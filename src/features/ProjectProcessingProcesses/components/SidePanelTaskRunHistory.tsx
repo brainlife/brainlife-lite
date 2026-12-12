@@ -1,6 +1,6 @@
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import useGetTaskEvents from '@/hooks/useGetTaskEvents';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import useGetTaskEvents from '@/domains/task/useGetTaskEvents';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import {
     Accordion,
     AccordionDetails,

@@ -7,11 +7,11 @@ import {
 } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { PIPELINE_APP_NODE_TYPE } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
-import { appQueries } from '@/hooks/appQueries';
-import { ruleQueries } from '@/hooks/ruleQueries';
-import useUpdateRuleById from '@/hooks/useUpdateRuleById';
-import { IAppWithInputOutputDatatypes } from '@/models/App.model';
-import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/models/Pipeline.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
+import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
+import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
+import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Pipeline.model';
 import { getId } from '@/lib/common';
 import {
     Accordion,

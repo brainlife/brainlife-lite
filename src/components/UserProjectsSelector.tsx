@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { projectQueries } from '@/hooks/projectQueries';
-import { IProject } from '@/models/Project.model';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { IProject } from '@/domains/project/Project.model';
 import { Box, Button, TextField, CircularProgress, Paper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';

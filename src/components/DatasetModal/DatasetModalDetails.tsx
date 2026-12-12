@@ -1,10 +1,10 @@
-import { IDatasetDetail } from '@/hooks/datasetQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { taskQueries } from '@/hooks/taskQueries';
-import { userQueries } from '@/hooks/userQueries';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { EDatasetStatus } from '@/models/Dataset.model';
-import { getDatasetAppTaskId } from '@/utils/Dataset.helpers';
+import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
+import { userQueries } from '@/domains/user/userQueries';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
+import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
+import { getDatasetAppTaskId } from '@/domains/dataset/Dataset.helpers';
 import {
     Accordion,
     AccordionDetails,

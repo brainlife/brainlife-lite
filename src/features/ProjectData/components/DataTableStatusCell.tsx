@@ -1,5 +1,5 @@
-import { DatasetStatusToColor } from '@/models/Dataset.model';
-import { EDatasetStatus } from '@/models/Dataset.model';
+import { DatasetStatusToColor } from '@/domains/dataset/Dataset.model';
+import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import dandiLogo from '@/assets/dandi.png';
 import bossdbLogo from '@/assets/bossdb.png';
 import emberLogo from '@/assets/ember.png';

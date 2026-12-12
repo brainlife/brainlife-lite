@@ -1,5 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { matchPath } from 'react-router-dom';

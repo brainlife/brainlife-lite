@@ -1,4 +1,4 @@
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import {
     Box,
     CircularProgress,

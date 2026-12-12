@@ -2,9 +2,9 @@ import Page from '@/components/Layout/Page';
 import DatatypeNext from '@/components/DatatypeNext';
 import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import useGetDataladCollections from '@/hooks/useGetDataladCollections';
-import { IDataType } from '@/models/App.model';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
+import { IDataType } from '@/domains/app/App.model';
 import {
     Alert,
     Autocomplete,

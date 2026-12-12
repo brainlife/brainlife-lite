@@ -1,7 +1,7 @@
 import PageSection from '@/components/Layout/PageSection';
 import { useAuth } from '@/contexts/AuthContext';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { IProject } from '@/models/Project.model';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { IProject } from '@/domains/project/Project.model';
 import {
     Alert,
     Avatar,

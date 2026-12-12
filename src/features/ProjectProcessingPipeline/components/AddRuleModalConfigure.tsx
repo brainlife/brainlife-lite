@@ -1,6 +1,6 @@
 import DisplayAppSummary from '@/components/DisplayAppSummary';
 import PageSection from '@/components/Layout/PageSection';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent, Stack } from '@mui/material';
 import { FormikProps } from 'formik';
 import { useSnackbar } from 'notistack';

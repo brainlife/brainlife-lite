@@ -1,18 +1,18 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
-import { appQueries } from '@/hooks/appQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { appQueries } from '@/domains/app/appQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import {
     ProjectAccessFilter,
     ProjectSortBy,
     ProjectSortDirection,
     UserProjectsListParams,
     projectQueries,
-} from '@/hooks/projectQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
-import { IResource } from '@/models/Resource.model';
+} from '@/domains/project/projectQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
+import { IApp, IDataType } from '@/domains/app/App.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {

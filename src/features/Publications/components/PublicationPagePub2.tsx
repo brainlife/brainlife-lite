@@ -2,7 +2,7 @@ import awsLogo from '@/assets/aws.png';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import { useAuth } from '@/contexts/AuthContext';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { resolveBannerImageUrl } from '../bannerImage.utils';
 import { getHeroOverlayGradient } from '../heroGradient.utils';
 import { Settings } from '@mui/icons-material';
@@ -10,8 +10,8 @@ import { Box, Button, Typography } from '@mui/material';
 import Markdown from '@components/Markdown/Markdown';
 import PublicationPageRelease from '@features/Publications/components/PublicationPageRelease';
 import PublicationVisualizationViewer from '@features/Publications/components/PublicationVisualizationViewer';
-import { IProject } from '@models/Project.model';
-import { IPublicationDetail } from '@models/Publication.model';
+import { IProject } from '@/domains/project/Project.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import {
     Calendar,
     ChevronDown,

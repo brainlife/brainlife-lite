@@ -1,6 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import { projectQueries } from '@/hooks/projectQueries';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { resolveBannerImageUrl } from './bannerImage.utils';
 import PublicationPageBasic from '@/features/Publications/components/PublicationPageBasic';
 import PublicationPagePub2 from '@features/Publications/components/PublicationPagePub2';

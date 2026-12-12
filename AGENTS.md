@@ -67,11 +67,10 @@ Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `util
 
 Other homes that already exist:
 
--   `src/hooks/` for shared data hooks and network requests
+-   `src/domains/<entity>/` for one backend resource's types (`*.model.ts`), queries, write hooks and helpers
 -   `src/contexts/` for app-wide context (auth)
 -   `src/guards/` for route guards that gate a page on auth, admin, or project state
--   `src/models/` for shared API types (`*.model.ts`)
--   `src/utils/helper.ts` for pure helpers used across features
+-   `src/lib/` for pure generic utilities and generic hooks (`src/lib/helper.ts` for pure helpers used across features)
 
 ## One job per file
 
@@ -98,7 +97,7 @@ Name event handler functions `handle` plus the event and subject, so the name sa
 Match the naming and export shape of the file you are editing. Formatting (quotes, semicolons, indentation) comes from Prettier, not from copying an unformatted neighbor. Prefer the path aliases in `tsconfig.json`:
 
 -   `@/` → `src/`
--   `@components/`, `@hooks/`, `@features/`, `@assets/`, `@models/`
+-   `@components/`, `@features/`, `@assets/`
 
 Change only what the task needs. Do not refactor, rename, or restyle neighboring code in the same edit.
 
@@ -118,22 +117,22 @@ src/features/Projects/ProjectsPage.consts.ts
 
 Do not create those files for a page that has nothing to put in them.
 
-When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in `src/utils/helper.ts`.
+When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in `src/lib/helper.ts`.
 
 ## Network requests
 
-Reads go through TanStack Query `queryOptions` factories in `src/hooks/<domain>Queries.ts`, using the shared axios client from `@/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
+Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, using the shared axios client from `@/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
 
 Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not call axios from a component. Do not add a second HTTP client.
 
-Shared response types live in `src/models/` and are imported from `@models/`.
+Shared response types live in `src/domains/<entity>/` and are imported from `@/domains/<entity>/`.
 
 ## Types and interfaces
 
 A type or interface lives in, or next to, the file it comes from. Do not create a separate types file for it.
 
--   A `src/hooks/<domain>Queries.ts` file holds the types for the shape of its responses, and for its query options and parameters. Export them from there. Examples: `IPublicationsResponse` and `PublicationsQuery` in `publicationQueries.ts`, `IProjectLite` in `projectQueries.ts`.
--   Core entity types stay in `src/models/` and are imported from `@models/`. Examples: `IPublication`, `IProject`. A response type in a queries file may wrap or pick from them. It does not redefine them.
+-   A `src/domains/<entity>/<entity>Queries.ts` file holds the types for the shape of its responses, and for its query options and parameters. Export them from there. Examples: `IPublicationsResponse` and `PublicationsQuery` in `publicationQueries.ts`, `IProjectLite` in `projectQueries.ts`.
+-   Core entity types stay in `src/domains/<entity>/*.model.ts` and are imported from `@/domains/<entity>/`. Examples: `IPublication`, `IProject`. A response type in a queries file may wrap or pick from them. It does not redefine them.
 -   A type that describes what a shared hook takes or returns lives in that hook's file.
 -   A type may live in a component file only when the component is shared, or when the type is local and only that file uses it.
 -   Do not define a type in a consumer when its source file already owns the concept. Import it from the source.

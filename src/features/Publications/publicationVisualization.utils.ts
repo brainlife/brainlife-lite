@@ -1,4 +1,4 @@
-import { IPublicationGroupInteractiveVisualization } from '@/models/Publication.model';
+import { IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
 
 export interface IPublicationVisualizationFile {
     name?: string;

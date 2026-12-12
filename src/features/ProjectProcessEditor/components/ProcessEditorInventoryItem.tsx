@@ -4,10 +4,10 @@ import useModalState from '@/components/DatasetModal/usModalState';
 import DatatypeNext from '@/components/DatatypeNext';
 import DataStatusIcon from '@/components/DataStatusIcon';
 import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
-import useDownloadTaskFiles from '@/hooks/useDownloadTaskFiles';
-import useTaskStatusColor from '@/hooks/useTaskStatusColor';
-import { IApp } from '@/models/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
+import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
+import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
+import { IApp } from '@/domains/app/App.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { formatSubjectSession } from '@/lib/common';
 import {
     Box,

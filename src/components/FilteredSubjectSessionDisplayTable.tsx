@@ -1,6 +1,6 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { ETaskStatus } from '@/models/Instance.model';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { getPastelColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import {
     Box,
     CircularProgress,

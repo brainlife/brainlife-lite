@@ -5,8 +5,8 @@ import UsersSelector from '@/components/selectors/UsersSelector';
 import { mergeOntologyTopics, ontologyTopicMatches } from '@/features/Publications/ontologyTopics';
 import { FUNDING_SOURCES } from '@/features/Publications/publication.consts';
 import { getPublicationDetailsFieldErrors } from '@/features/Publications/publicationDetails.helpers';
-import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
-import { IFunding, IPublicationContact, IPublicationDetail } from '@/models/Publication.model';
+import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
+import { IFunding, IPublicationContact, IPublicationDetail } from '@/domains/publication/Publication.model';
 import {
     Autocomplete,
     Box,

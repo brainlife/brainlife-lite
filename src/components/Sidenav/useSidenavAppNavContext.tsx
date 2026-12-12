@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { isAppAdmin } from '@/features/Apps/AppsPage.helpers';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { matchPath } from 'react-router-dom';

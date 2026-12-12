@@ -4,8 +4,8 @@ import {
     buildRoundedOrthogonalPath,
     pointAlongPolyline,
 } from '@/features/ProjectProcessingPipeline/components/PipelineEdge.helpers';
-import { ETaskStatus } from '@/models/Instance.model';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { Chip } from '@mui/material';
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps, useStore } from 'reactflow';
 import type {

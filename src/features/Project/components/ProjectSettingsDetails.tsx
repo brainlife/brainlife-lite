@@ -2,7 +2,7 @@ import ConfirmationDialog from '@/components/ConfirmationDialog';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
-import useDeleteProjectById from '@/hooks/useDeleteProjectById';
+import useDeleteProjectById from '@/domains/project/useDeleteProjectById';
 import { Avatar, Box, Button, FormLabel, Stack, TextField } from '@mui/material';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';

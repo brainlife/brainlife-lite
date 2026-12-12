@@ -18,7 +18,6 @@ const grandfatheredLongFiles = [
     'src/features/ProjectDataS3/ProjectDataS3.tsx',
     'src/features/ProjectDataS3/components/FilesTableS3.tsx',
     'src/features/ProjectDataS3/components/MapS3DataToDatatypeDialog.tsx',
-    'src/features/ProjectDataS3/components/NiiVueViewer.tsx',
     'src/features/ProjectDataS3/components/S3PreviewModal.tsx',
     'src/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
@@ -45,6 +44,7 @@ const grandfatheredLongFiles = [
     'src/features/ValidationEngine/ScoreDistributions.tsx',
     'src/features/ValidationEngine/ValidationEnginePage.tsx',
     'src/lib/neuroglancer.utils.ts',
+    'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 
 const grandfatheredCssImportFiles = [
@@ -71,7 +71,7 @@ const grandfatheredCssImportFiles = [
 ];
 
 const defaultAxiosMessage =
-    'Use the shared client from @/axios.config inside src/hooks (AGENTS.md: Network requests). In tests, mock @/axios.config instead.';
+    'Use the shared client from @/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/axios.config instead.';
 const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
 
 const defaultAxiosImportRestriction = { name: 'axios', importNames: ['default'], message: defaultAxiosMessage };
@@ -103,7 +103,7 @@ const cssImportRestriction = {
 };
 
 // Options do not merge across overrides: each override sets the full rule, so the grandfather lists and
-// src/hooks/** must not overlap (a later override replaces the earlier one). `true` means restricted.
+// src/domains/** must not overlap (a later override replaces the earlier one). `true` means restricted.
 const restrictedImports = ({ axios, css }) => [
     'error',
     {
@@ -132,8 +132,10 @@ module.exports = {
     settings: {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
-            { category: 'shared', pattern: 'src/{components,contexts,guards,hooks,lib,models,utils}/*' },
+            { category: 'shared', pattern: 'src/{components,contexts,guards,lib,ui}/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
+            { category: 'domain', pattern: 'src/domains/*/*' },
+            { category: 'ui-group', pattern: 'src/ui/*/*' },
             { category: 'feature-root', pattern: 'src/features/*/*' },
             { category: 'feature-part', pattern: 'src/features/*/{components,hooks,contexts}/*' },
             { category: 'asset', pattern: 'src/assets/**' },
@@ -180,7 +182,7 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
-            files: ['src/hooks/**', 'src/axios.config.ts'],
+            files: ['src/domains/**', 'src/axios.config.ts'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {

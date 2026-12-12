@@ -1,4 +1,4 @@
-import { IDatasetLite } from '@/hooks/datasetQueries';
+import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { renderHook } from '@testing-library/react';
 import { DatasetPaginationApi } from './useDatasetPagination';
 import useDataTableState from './useDataTableState';

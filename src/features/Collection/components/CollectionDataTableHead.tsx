@@ -1,4 +1,4 @@
-import { ICollectionDataset } from '@/models/Dataset.model';
+import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { Box, TableCell, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table } from '@tanstack/react-table';
 

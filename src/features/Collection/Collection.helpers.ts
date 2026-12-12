@@ -1,5 +1,5 @@
-import { ICollection } from '@/models/Collection.model';
-import { ICollectionDataset } from '@/models/Dataset.model';
+import { ICollection } from '@/domains/collection/Collection.model';
+import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 
 export const SUBJECT_SESSION_COLUMN_ID = 'Subject / Session';
 

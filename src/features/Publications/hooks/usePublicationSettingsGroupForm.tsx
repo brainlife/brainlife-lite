@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { useAuth } from '@/contexts/AuthContext';
-import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
+import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import {
     IPublicationDetail,
     IPublicationGroup,
@@ -10,7 +10,7 @@ import {
     IPublicationGroupVideo,
     IPublicationGroupViewerLink,
     IPublicationGroupVisualization,
-} from '@models/Publication.model';
+} from '@/domains/publication/Publication.model';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import {

@@ -1,4 +1,4 @@
-import { IPublicationOntologyTopic } from '@/models/Publication.model';
+import { IPublicationOntologyTopic } from '@/domains/publication/Publication.model';
 
 const ONTOLOGY_TOPICS: IPublicationOntologyTopic[] = [
     {

@@ -5,9 +5,9 @@ import DisplayValidatorResult from '@/components/DisplayValidatorResult';
 import TaskStatus from '@/components/TaskStatus';
 import SidePanelTaskActions from '@/features/ProjectProcessingProcesses/components/SidePanelTaskActions';
 import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { formatSubjectSession } from '@/lib/common';
-import { isStagingTask } from '@/utils/Task.helpers';
+import { isStagingTask } from '@/domains/task/Task.helpers';
 import {
     Accordion,
     AccordionDetails,

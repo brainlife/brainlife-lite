@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios';
 import api from '@/axios.config';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { ImageSource, ReviewScene, REVIEW_VIEWER, validateRelativePath, validateSourceUrl } from './review';
 
 const amaretti = () => import.meta.env.VITE_AMARETTI_API_URL;

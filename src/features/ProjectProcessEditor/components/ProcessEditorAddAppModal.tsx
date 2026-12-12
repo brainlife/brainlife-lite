@@ -3,10 +3,10 @@ import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { getAppNodeId } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
-import { projectQueries } from '@/hooks/projectQueries';
-import useCreateTask from '@/hooks/useCreateTask';
-import { IApp } from '@/models/App.model';
-import { IInstance, ITask } from '@/models/Instance.model';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useCreateTask from '@/domains/task/useCreateTask';
+import { IApp } from '@/domains/app/App.model';
+import { IInstance, ITask } from '@/domains/instance/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import {
     Box,

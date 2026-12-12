@@ -2,9 +2,9 @@ import { ComponentProps, ReactNode } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ETaskStatus, ITask } from '@models/Instance.model';
-import { ITaskDiagnostics } from '@models/TaskDiagnostics.model';
-import { taskDiagnosticQueries } from '@hooks/taskDiagnosticQueries';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { ITaskDiagnostics } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
+import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
 import TaskDiagnostics from './TaskDiagnostics';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));

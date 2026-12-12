@@ -1,7 +1,7 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import { Alert, Box, Stack } from '@mui/material';
-import { IPublication, IPublicationDetail, IPublicationGroup } from '@models/Publication.model';
+import { IPublication, IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PublicationSettingsGroupForm from './PublicationSettingsGroupForm';
 import { emptyGroup, moveItem, normalizePublication } from './PublicationSettingsGroups.helpers';

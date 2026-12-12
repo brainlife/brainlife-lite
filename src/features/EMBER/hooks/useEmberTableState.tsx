@@ -1,5 +1,5 @@
-import { emberQueries } from '@/hooks/emberQueries';
-import { IDandiAsset } from '@/models/Dandi.model';
+import { emberQueries } from '@/domains/ember/emberQueries';
+import { IDandiAsset } from '@/domains/dandi/Dandi.model';
 import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,

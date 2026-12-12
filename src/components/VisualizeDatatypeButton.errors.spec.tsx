@@ -1,7 +1,7 @@
 import { choose, dataset } from './VisualizeDatatypeButton.testSetup';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { IDataset } from '@/models/Dataset.model';
+import type { IDataset } from '@/domains/dataset/Dataset.model';
 import VisualizeDatatypeButton from './VisualizeDatatypeButton';
 
 describe('visualizer menu errors', () => {

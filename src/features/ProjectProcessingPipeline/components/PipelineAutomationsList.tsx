@@ -1,9 +1,9 @@
-import { appQueries } from '@/hooks/appQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { ruleQueries } from '@/hooks/ruleQueries';
-import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
-import { reorderPipelineItem } from '@/hooks/useUpdateProjectPipelines.helpers';
-import { IProjectPipelineGroup } from '@/models/Pipeline.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
+import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';
+import { reorderPipelineItem } from '@/domains/rule/useUpdateProjectPipelines.helpers';
+import { IProjectPipelineGroup } from '@/domains/rule/Pipeline.model';
 import { Box, Divider, IconButton, InputAdornment, List, TextField, Tooltip, Typography } from '@mui/material';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';

@@ -4,8 +4,8 @@ import PipelineAppNodeHandles from '@/features/ProjectProcessingPipeline/compone
 import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
-import { appQueries } from '@/hooks/appQueries';
-import { ruleQueries } from '@/hooks/ruleQueries';
+import { appQueries } from '@/domains/app/appQueries';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
 import { Box, Chip, Icon, Skeleton, Stack, SxProps, Theme, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';

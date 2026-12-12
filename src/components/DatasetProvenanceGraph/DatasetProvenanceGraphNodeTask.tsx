@@ -1,5 +1,5 @@
-import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
-import { IApp } from '@/models/App.model';
+import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
+import { IApp } from '@/domains/app/App.model';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';
 import { EProvenanceFlowchartSelected, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';

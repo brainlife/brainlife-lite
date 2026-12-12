@@ -1,6 +1,6 @@
 import api from '@/axios.config';
 import { isAxiosError } from 'axios';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { waitForViewer } from '@/features/CompetitionReview/launchReview';
 import { ComboViewer, viewerName, MrViewScene, validateScene } from './scene';
 

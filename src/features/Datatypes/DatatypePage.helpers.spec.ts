@@ -1,5 +1,5 @@
-import { IApp } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
+import { IApp } from '@/domains/app/App.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { describe, expect, it } from 'vitest';
 import {
     identifiabilityColor,

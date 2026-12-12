@@ -2,8 +2,8 @@ import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import ExpandableText from '@/components/ExpandableText';
 import Product from '@/components/Product';
 import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
-import { appQueries } from '@/hooks/appQueries';
-import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
+import { appQueries } from '@/domains/app/appQueries';
+import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
 import {
     Box,
     Chip,

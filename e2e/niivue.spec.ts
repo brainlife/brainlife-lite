@@ -40,7 +40,7 @@ for (const isCsd of [false, true])
         window.__vite_plugin_react_preamble_installed__ = true;
         const React = (await import('/node_modules/.vite/deps/react.js')).default;
         const { createRoot } = (await import('/node_modules/.vite/deps/react-dom_client.js')).default;
-        const Viewer = (await import('/src/features/ProjectDataS3/components/NiiVueViewer.tsx')).default;
+        const Viewer = (await import('/src/ui/NiiVue/NiiVueViewer.tsx')).default;
         const root = createRoot(document.getElementById('root'));
         window.showViewer = name => root.render(React.createElement(React.StrictMode, null,
             React.createElement(Viewer, {fileUrl:'/fixture/'+name, fileName:name, isMask:true, isCsd:${isCsd}})));

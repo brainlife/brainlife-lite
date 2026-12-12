@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { IProject } from '@/models/Project.model';
+import type { IProject } from '@/domains/project/Project.model';
 import ProjectStatTiles from './ProjectStatTiles';
 
 const tiles = vi.hoisted(() => [] as { label: string; value: unknown; trend?: number[] }[]);

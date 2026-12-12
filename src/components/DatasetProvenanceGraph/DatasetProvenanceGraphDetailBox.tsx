@@ -1,4 +1,4 @@
-import { IProv, IProvDatasetNode, IProvOutputNode, IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
+import { IProv, IProvDatasetNode, IProvOutputNode, IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Box, Typography } from '@mui/material';
 import { useCallback, useState } from 'react';
 import { Edge, Node, useOnSelectionChange } from 'reactflow';

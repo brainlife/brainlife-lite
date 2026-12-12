@@ -1,7 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { userQueries } from '@/hooks/userQueries';
-import useUpdateUserProfile from '@/hooks/useUpdateUserProfile';
-import { IProject } from '@/models/Project.model';
+import { userQueries } from '@/domains/user/userQueries';
+import useUpdateUserProfile from '@/domains/user/useUpdateUserProfile';
+import { IProject } from '@/domains/project/Project.model';
 import {
     Alert,
     AlertTitle,

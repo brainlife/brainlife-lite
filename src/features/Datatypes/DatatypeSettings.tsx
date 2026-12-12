@@ -11,7 +11,7 @@ import DatatypeSettingsDevelopment from '@/features/Datatypes/components/Datatyp
 import DatatypeSettingsExport from '@/features/Datatypes/components/DatatypeSettingsExport';
 import DatatypeSettingsVisualizers from '@/features/Datatypes/components/DatatypeSettingsVisualizers';
 import useDatatypeEdit from '@/features/Datatypes/hooks/useDatatypeEdit';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';

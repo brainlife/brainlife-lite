@@ -1,7 +1,7 @@
-import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
-import { IProject } from '@/models/Project.model';
-import { IResource } from '@/models/Resource.model';
-import type { TaskHistoryItem } from '@/hooks/taskQueries';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { IProject } from '@/domains/project/Project.model';
+import { IResource } from '@/domains/resource/Resource.model';
+import type { TaskHistoryItem } from '@/domains/task/taskQueries';
 import { describe, expect, it } from 'vitest';
 import {
     attentionItems,

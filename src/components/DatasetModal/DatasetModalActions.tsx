@@ -3,9 +3,9 @@ import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButto
 import DownloadDatasetButton from '@/components/DownloadDatasetButton';
 import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
 import DataTableActionAddToProcessDialog from '@/features/ProjectData/components/DataTableActionAddToProcessDialog';
-import { IDatasetDetail } from '@/hooks/datasetQueries';
-import useDeleteDatasets from '@/hooks/useDeleteDatasets';
-import { IDataset } from '@/models/Dataset.model';
+import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
+import useDeleteDatasets from '@/domains/dataset/useDeleteDatasets';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import { Download, Eye, Play, Trash } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';

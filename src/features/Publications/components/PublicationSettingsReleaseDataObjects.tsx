@@ -1,5 +1,5 @@
 import DatatypeNext from '@/components/DatatypeNext';
-import { IPublicationRelease } from '@models/Publication.model';
+import { IPublicationRelease } from '@/domains/publication/Publication.model';
 import { Button, Stack } from '@mui/material';
 import { Plus } from 'lucide-react';
 

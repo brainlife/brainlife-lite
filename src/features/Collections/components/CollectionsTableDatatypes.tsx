@@ -1,7 +1,7 @@
 import Datatype from '@/components/Datatype';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataType } from '@/models/App.model';
-import { ICollection } from '@/models/Collection.model';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IDataType } from '@/domains/app/App.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { CellContext } from '@tanstack/react-table';

@@ -1,5 +1,5 @@
 import PageSection from '@/components/Layout/PageSection';
-import { IDandiAssetsSummary } from '@/models/Dandi.model';
+import { IDandiAssetsSummary } from '@/domains/dandi/Dandi.model';
 import { Grid, Stack } from '@mui/material';
 
 import { ChipField, NamedTypeChips, TermChip, VersionField } from './DANDIMetadataFields';
