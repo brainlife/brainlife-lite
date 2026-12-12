@@ -2,7 +2,7 @@ import { dashboardQueries } from '@/domains/dashboard/dashboardQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Alert, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import ProjectResourceCards from './components/ProjectResourceCards';
+import ProjectResourceCards from './ProjectResourceCards';
 
 export default function ProjectDashboard({ projectId }: { projectId: string }) {
     const summaryQuery = useQuery(dashboardQueries.summary(projectId));
