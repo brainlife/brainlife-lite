@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import type { ImageReview } from './ValidationImageReview.model';
 const endpoint = () =>
     import.meta.env.VALIDATION_ENGINE_DEV_PROXY

@@ -19,7 +19,7 @@ import {
 
 const axiosGetMock = vi.hoisted(() => vi.fn());
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: axiosGetMock,
         interceptors: {

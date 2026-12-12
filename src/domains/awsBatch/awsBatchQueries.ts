@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IAwsBatchJob } from './AwsBatch.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { isTaskActive } from './useAwsBatchLogs';

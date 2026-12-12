@@ -3,13 +3,13 @@ import { AxiosError } from 'axios';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import ProjectDashboard from './ProjectDashboard';
 
 const authState = vi.hoisted(() => ({ value: { auth: { payload: {} as { sub?: number } } } }));
 
-vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState.value }));
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/app/AuthContext', () => ({ useAuth: () => authState.value }));
 vi.mock('./components/ProjectResourceCards', () => ({ default: () => <div>resource cards</div> }));
 
 const mockGet = vi.mocked(axiosInstance.get);

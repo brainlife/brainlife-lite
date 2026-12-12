@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IApp } from '@/domains/app/App.model';
 import { IRule, IRuleWithPopulatedAppAndInputOutputDatatypes } from './Pipeline.model';
 import { queryOptions } from '@tanstack/react-query';

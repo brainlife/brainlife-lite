@@ -1,5 +1,5 @@
 import { ETaskStatus } from '@/domains/instance/Instance.model';
-import { statusColors } from '@/themeMui';
+import { statusColors } from '@/app/theme';
 import { useMemo } from 'react';
 
 export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | undefined) {

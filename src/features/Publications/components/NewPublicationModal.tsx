@@ -1,6 +1,6 @@
 import BaseModal from '@/components/Layout/BaseModal';
 import UsersSelector from '@/components/selectors/UsersSelector';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';

@@ -23,7 +23,7 @@ import {
     ToggleButtonGroup,
 } from '@mui/material';
 import { Check, ChevronDown, Layers } from 'lucide-react';
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import { isAxiosError } from 'axios';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { projectQueries } from '@/domains/project/projectQueries';

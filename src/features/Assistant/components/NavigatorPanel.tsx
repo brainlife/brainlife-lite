@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { useEffect, useRef } from 'react';
 import { MemoryRouter, UNSAFE_LocationContext, UNSAFE_RouteContext, useNavigate } from 'react-router-dom';
-import AppRoutes from '@/AppRoutes';
+import AppRoutes from '@/app/AppRoutes';
 
 // Follows agent-driven route changes. navigate() (not key-remount) preserves
 // in-panel history and scroll/tab state. Compares against the last APPLIED route

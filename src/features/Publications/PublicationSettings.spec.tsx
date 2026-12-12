@@ -1,4 +1,4 @@
-import themeMui from '@/themeMui';
+import themeMui from '@/app/theme';
 import { ThemeProvider } from '@mui/material';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SnackbarProvider } from 'notistack';

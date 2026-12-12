@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { useMutation } from '@tanstack/react-query';
 
 function useCancelChatJob() {

@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from './AuthContext';
 import { PropsWithChildren } from 'react';
 import { Navigate } from 'react-router-dom';
 

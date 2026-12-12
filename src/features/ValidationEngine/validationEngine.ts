@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios';
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import { putUploadPart } from '@/domains/validation/validationEngineUpload';
 
 export const ENGINE_PATH = '/validation-engine';

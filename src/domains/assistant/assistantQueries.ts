@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IChatSession, IChatSessionSummary } from '@/features/Assistant/contexts/AssistantContext.types';
 import { normalizeSession, normalizeSessionSummary } from '@/features/Assistant/normalize';
 import { queryOptions } from '@tanstack/react-query';

@@ -7,7 +7,7 @@ import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
 import TaskFile, { TaskFileSelection } from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
 
 function TaskDirectory({

@@ -1,7 +1,7 @@
 import { prepareTaskHtml, signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
 
 export type AwsBatchOutputSource = { taskId: string; subdir?: string; entry?: string; mode: 'html' | 'raw' };

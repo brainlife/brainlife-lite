@@ -19,7 +19,7 @@ const authState = {
     },
 };
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => authState,
 }));
 

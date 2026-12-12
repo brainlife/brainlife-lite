@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
 import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import { resourceQueries } from '@/domains/resource/resourceQueries';

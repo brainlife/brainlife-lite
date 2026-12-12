@@ -1,5 +1,5 @@
 import { userQueries } from '@/domains/user/userQueries';
-import { statusColors } from '@/themeMui';
+import { statusColors } from '@/app/theme';
 import { Box, Button, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';

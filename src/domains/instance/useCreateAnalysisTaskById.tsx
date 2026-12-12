@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { ITask } from './Instance.model';
 import { IGAArchive } from '@/domains/publication/Publication.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

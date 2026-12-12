@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import axios from 'axios';
 import { ITaskFilePreview } from './TaskFilePreview.model';
 
