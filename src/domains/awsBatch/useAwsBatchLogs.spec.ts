@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { apiError, awsBatchRequestError, isTaskRunChangedError, useAwsBatchLogs } from './useAwsBatchLogs';
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 const page = (message: string, nextToken: string) => ({
     data: { events: message ? [{ timestamp: 1, message }] : [], nextToken },
 });

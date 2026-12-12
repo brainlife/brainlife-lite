@@ -1,8 +1,8 @@
 import { afterEach, assert, expect, it, vi } from 'vitest';
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import { instanceQueries } from './instanceQueries';
 
-vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 afterEach(() => vi.resetAllMocks());
 
 it.each(['active', 'paginated', 'hasOne', 'descriptions'] as const)(

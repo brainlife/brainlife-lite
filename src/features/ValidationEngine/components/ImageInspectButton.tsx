@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Button, CircularProgress } from '@mui/material';
 import { ScanSearch } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import type { Batch, MetricGroup } from '../validationEngine';
 const ImageReviewDrawer = lazy(() => import('./ImageReviewDrawer'));
 export default function ImageInspectButton({

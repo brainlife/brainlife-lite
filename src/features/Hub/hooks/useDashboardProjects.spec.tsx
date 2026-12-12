@@ -5,7 +5,7 @@ import useDashboardProjects from './useDashboardProjects';
 const authState = vi.hoisted(() => ({ sub: undefined as string | undefined }));
 const useQuery = vi.hoisted(() => vi.fn(() => ({ data: undefined, isLoading: false, isError: false })));
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => ({ auth: authState.sub ? { payload: { sub: authState.sub } } : null }),
 }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({

@@ -26,7 +26,7 @@ import {
 import { ChevronDown, BookOpen, Upload, X, ArrowRight, Plus, Settings, Clock3 } from 'lucide-react';
 import BaseModal from '@/components/Layout/BaseModal';
 import Tabs from '@/components/Tabs';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { Batch, engineApi, engineError, filenameIssue, parseFilename, Source, Submission } from './validationEngine';
 
 import SubmissionGuide, { SubmissionInstructionsModal } from './SubmissionGuide';

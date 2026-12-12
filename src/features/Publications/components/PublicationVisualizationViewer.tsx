@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import NiiVueViewer from '@/ui/NiiVue/NiiVueViewer';
 import NeuroglancerViewer from '@/features/ProjectDataS3/components/NeuroglancerViewer';
 import { publicationQueries } from '@/domains/publication/publicationQueries';

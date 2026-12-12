@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
 import type { IProject } from '@/domains/project/Project.model';

@@ -1,5 +1,5 @@
 import { SkaiIcon } from '@/components/SkaiIcon';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { SkaiLocationState } from '@/features/Assistant/contexts/AssistantContext.types';
 import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import { flattenUserProjects } from '@/features/Hub/Hub.helpers';

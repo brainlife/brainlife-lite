@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AxiosError } from 'axios';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import theme from '@/themeMui';
+import theme from '@/app/theme';
 import EmberSearchPage from './EmberSearchPage';
 
 const get = vi.hoisted(() => vi.fn());

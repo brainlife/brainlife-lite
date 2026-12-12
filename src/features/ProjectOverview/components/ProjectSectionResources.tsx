@@ -1,5 +1,5 @@
 import PageSection from '@/components/Layout/PageSection';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { IProject } from '@/domains/project/Project.model';
 import {

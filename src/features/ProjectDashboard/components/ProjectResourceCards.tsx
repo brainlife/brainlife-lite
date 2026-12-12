@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import CardCompute from '@/features/Hub/components/CardCompute';
 import CardDatatypes from '@/features/Hub/components/CardDatatypes';
 import CardMyApps from '@/features/Hub/components/CardMyApps';

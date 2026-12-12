@@ -1,7 +1,7 @@
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Page from '@/components/Layout/Page';
 import Tabs from '@/components/Tabs';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
 import AppPageSkeleton from '@/features/Apps/components/AppPageSkeleton';
 import { appQueries } from '@/domains/app/appQueries';

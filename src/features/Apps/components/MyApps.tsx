@@ -1,6 +1,6 @@
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';

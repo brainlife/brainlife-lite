@@ -1,11 +1,11 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import axios from 'axios';
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { publicDatasetCatalogQueries } from './publicDatasetCatalogQueries';
 
 vi.mock('axios', () => ({ default: { get: vi.fn() } }));
-vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 const catalogRequest = vi.fn();
 const nwbRequest = vi.fn();
 beforeEach(() => {

@@ -3,7 +3,7 @@ import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import UsersSelector from '@/components/selectors/UsersSelector';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import useDeleteResource from '@/domains/resource/useDeleteResource';
 import { userQueries } from '@/domains/user/userQueries';
 import { IResource } from '@/domains/resource/Resource.model';

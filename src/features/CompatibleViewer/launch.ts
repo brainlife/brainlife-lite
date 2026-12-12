@@ -1,4 +1,4 @@
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import { isAxiosError } from 'axios';
 import { ITask } from '@/domains/instance/Instance.model';
 import { waitForViewer } from '@/features/CompetitionReview/launchReview';

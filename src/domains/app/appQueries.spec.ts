@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { appQueries } from './appQueries';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 beforeEach(() => {
     mocks.get.mockReset();
 });

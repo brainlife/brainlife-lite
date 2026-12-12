@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { IApp } from '@/domains/app/App.model';

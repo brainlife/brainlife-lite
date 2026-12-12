@@ -1,11 +1,11 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { EMessageType, EReactPhase } from './contexts/AssistantContext.types';
 import SharedConversation from './SharedConversation';
 
-vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 // plotly can't load in jsdom, and the navigator panel drags in the whole app; neither is the point here
 vi.mock('@/components/Plotly', () => ({ default: () => null }));
 vi.mock('./components/NavigatorPanel', () => ({ default: () => null }));

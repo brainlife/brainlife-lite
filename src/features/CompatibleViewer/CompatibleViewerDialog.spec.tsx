@@ -2,14 +2,14 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { createRoot, Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import { EDatasetStatus, IDataset } from '@/domains/dataset/Dataset.model';
 import CompatibleViewerDialog from './CompatibleViewerDialog';
 import { ComboViewer, viewerName } from './scene';
 import { launchCombo } from './launch';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 
-vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/domains/project/projectQueries', () => ({
     projectQueries: {
         detail: () => ({

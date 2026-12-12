@@ -5,16 +5,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { AxiosRequestConfig } from 'axios';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
-import themeMui from '@/themeMui';
+import themeMui from '@/app/theme';
 import PublicationSettingsGroups from './PublicationSettingsGroups';
 
 const mockAxiosGet = vi.hoisted(() => vi.fn());
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => ({ auth: { payload: { scopes: {} } } }),
 }));
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: { get: mockAxiosGet },
 }));
 

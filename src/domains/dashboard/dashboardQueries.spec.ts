@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dashboardQueries } from './dashboardQueries';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 beforeEach(() => {
     mocks.get.mockReset();
     vi.stubEnv('VITE_WAREHOUSE_API_URL', 'https://wh.test/');

@@ -1,6 +1,6 @@
 import aws from '@/assets/aws.png';
-import { redirectToBrainlifeLogin } from '@/contexts/AuthContext.helpers';
-import { useAuth } from '@/contexts/AuthContext';
+import { redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
+import { useAuth } from '@/app/AuthContext';
 import { clearSwitchUserJwt, exitSwitchUser, isSwitchUserActive } from '@/features/Admin/switchUser.helpers';
 import { userQueries } from '@/domains/user/userQueries';
 import { Avatar, Box, Skeleton, Typography } from '@mui/material';

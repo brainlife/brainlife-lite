@@ -3,7 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import EditFormContainer from '@/components/Layout/EditFormContainer';
 import useEditFormSection from '@/components/Layout/useEditFormSection';
 import Tabs from '@/components/Tabs';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
 import useAppEdit from '@/features/Apps/hooks/useAppEdit';
 import { appQueries } from '@/domains/app/appQueries';

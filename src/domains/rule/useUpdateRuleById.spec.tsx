@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IApp, IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import { IRule, IRuleWithPopulatedAppAndInputOutputDatatypes } from './Pipeline.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -8,7 +8,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { ruleQueries } from './ruleQueries';
 import useUpdateRuleById from './useUpdateRuleById';
 
-vi.mock('@/axios.config', () => ({ default: { put: vi.fn() } }));
+vi.mock('@/app/axios.config', () => ({ default: { put: vi.fn() } }));
 afterEach(() => vi.resetAllMocks());
 
 const app: IAppWithInputOutputDatatypes = {

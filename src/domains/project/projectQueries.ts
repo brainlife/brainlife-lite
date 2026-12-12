@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IApp } from '@/domains/app/App.model';
 import { IDatatypeDetail, IProject } from './Project.model';
 import { escapeRegExp } from '@/lib/common';

@@ -5,7 +5,7 @@ import { stagedTractSource } from '@/lib/stagedTract.utils';
 import { stagedNiftiSource } from '@/lib/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import useStageData from '@/domains/dataset/useStageData';
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import useCreateInstance from '@/domains/instance/useCreateInstance';
 import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/domains/dataset/useGetStagedTaskByDatasetIdImperative';

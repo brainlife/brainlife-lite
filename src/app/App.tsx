@@ -1,23 +1,23 @@
-import '@/App.css';
-import AppRoutes from '@/AppRoutes';
+import './App.css';
+import AppRoutes from './AppRoutes';
 import { Box, CssBaseline, IconButton, ThemeProvider, useMediaQuery } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
-import CommandPalette from './components/CommandPalette';
-import Sidenav from './components/Sidenav/Sidenav.tsx';
-import themeMui from './themeMui.ts';
+import { AuthProvider } from './AuthContext';
+import CommandPalette from '@/components/CommandPalette';
+import Sidenav from '@/components/Sidenav/Sidenav.tsx';
+import themeMui from './theme.ts';
 import { useEffect, useState } from 'react';
 import { XIcon } from 'lucide-react';
-import LoadingSnackbar from './components/LoadingSnackbar.tsx';
+import LoadingSnackbar from '@/components/LoadingSnackbar.tsx';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/components/Sidenav/Sidenav.types';
-import SwitchUserBadge from './features/Admin/SwitchUserBadge';
+import SwitchUserBadge from '@/features/Admin/SwitchUserBadge';
 
 import {
     PublicCatalogCacheReadyContext,
     startPublicCatalogCache,
-} from './features/PublicDatasetsAggregate/publicDatasetCache';
+} from '@/features/PublicDatasetsAggregate/publicDatasetCache';
 
 const queryClient = new QueryClient();
 const publicCatalogCache = startPublicCatalogCache(queryClient);
