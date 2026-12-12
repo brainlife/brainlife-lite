@@ -55,6 +55,10 @@ src/ui/<Group>/<File>.tsx
 src/composites/<File>.tsx
 src/composites/<Group>/<File>.tsx
 
+src/domains/<entity>/<File>.ts
+
+src/lib/<File>.ts
+
 src/features/<Feature>/<File>.tsx
 src/features/<Feature>/components/<File>.tsx
 src/features/<Feature>/hooks/<File>.tsx
