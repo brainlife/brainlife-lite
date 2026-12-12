@@ -1,4 +1,4 @@
-import type { IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
+import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { datatypesAreCompatible } from '@/domains/datatype/Datatype.helpers';

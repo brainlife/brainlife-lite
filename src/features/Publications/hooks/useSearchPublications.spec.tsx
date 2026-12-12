@@ -1,4 +1,4 @@
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { appQueries } from '@/domains/app/appQueries';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { projectQueries } from '@/domains/project/projectQueries';

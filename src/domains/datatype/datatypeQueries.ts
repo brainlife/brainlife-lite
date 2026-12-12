@@ -1,11 +1,12 @@
 import axiosInstance from '@/app/axios.config';
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { normalizeDatatypeTagList } from './Datatype.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDatatypeWithUIs } from '@/domains/dataset/datasetQueries';
 import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { queryOptions } from '@tanstack/react-query';
+
+export type IDatatypesMap = Map<string, { datatype: IDataType; datatypeTags: string[] }>;
 
 const datatypeListSelect = '-readme -bids -samples';
 

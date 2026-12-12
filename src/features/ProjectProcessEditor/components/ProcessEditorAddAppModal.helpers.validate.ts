@@ -1,4 +1,4 @@
-import type { IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
+import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { ProcessEditorAddAppFieldErrors, ProcessEditorAddAppInputConfig } from './ProcessEditorAddAppModal.types';
 
 export function validateConfigureSettings(appConfig: IConfigureAppConfig[]): ProcessEditorAddAppFieldErrors {

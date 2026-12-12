@@ -1,5 +1,6 @@
 import { convertAppToEditDraft, serializeEditDraft, validateEditDraft } from '@/features/Apps/AppSettings.helpers';
-import { IAppEditDraft, IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { IAppEditDraft } from '@/features/Apps/AppSettings.types';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 
 const t1Datatype: IDataType = { _id: 'datatype-t1', name: 't1' };

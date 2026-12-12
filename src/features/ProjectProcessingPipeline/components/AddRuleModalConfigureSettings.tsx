@@ -1,4 +1,4 @@
-import type { IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
+import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { FormikProps } from 'formik';

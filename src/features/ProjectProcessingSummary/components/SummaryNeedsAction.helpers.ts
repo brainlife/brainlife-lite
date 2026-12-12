@@ -1,4 +1,4 @@
-import type { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import type { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import type {
     NeedsActionItem,
     NeedsActionMissingInput,

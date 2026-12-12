@@ -1,4 +1,4 @@
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { getAppLabel } from '@/domains/app/AppSelector';
 import { getUserLabel } from '@/domains/user/UsersSelector';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';

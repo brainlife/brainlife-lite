@@ -3,11 +3,17 @@ import { ITask } from './Instance.model';
 import { IGAArchive } from '@/domains/publication/Publication.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import {
-    ProjectAnalysesModalNewNotebookListItemTemplate,
-    ProjectAnalysesModalNewNotebookListItemTemplateApp,
-} from '@/features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import { taskQueries } from '@/domains/task/taskQueries';
+
+export enum ProjectAnalysesModalNewNotebookListItemTemplateApp {
+    PYTHON_APP = 'brainlife/ga-python',
+    MATLAB_APP = 'brainlife/ga-octave',
+}
+
+export enum ProjectAnalysesModalNewNotebookListItemTemplate {
+    PYTHON = 'BLANK_TEMPLATE_PYTHON',
+    MATLAB = 'BLANK_TEMPLATE_MATLAB',
+}
 
 /**
  * This will create a new task and launch it in amaretti

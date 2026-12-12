@@ -1,6 +1,6 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import OverflowItems from '@/ui/OverflowItems';
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';

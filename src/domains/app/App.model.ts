@@ -217,3 +217,9 @@ export interface IApp {
     }[];
     deprecated_by?: string;
 }
+
+export interface IConfigureAppConfig {
+    configKey: string;
+    config: IAppConfig;
+    value: string | boolean | number | undefined | null;
+}
