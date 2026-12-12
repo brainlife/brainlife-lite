@@ -80,10 +80,10 @@ vi.mock('./AwsBatchOutputViewer', () => ({
     ),
 }));
 vi.mock('./DatasetViewerSidebar', () => ({ default: () => null }));
-vi.mock('@/components/DatasetModal/DatasetModal', () => ({ default: () => null }));
+vi.mock('@/composites/DatasetModal/DatasetModal', () => ({ default: () => null }));
 vi.mock('@/components/Avatar/AvatarBrainlife', () => ({ default: () => null }));
 vi.mock('@/domains/datatype/DatatypeNext', () => ({ default: () => null }));
-vi.mock('@/components/DataStatusIcon', () => ({ default: () => null }));
+vi.mock('@/composites/DataStatusIcon', () => ({ default: () => null }));
 vi.mock('@/domains/taskFile/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));
 
 export const dataset = { _id: 'dataset', datatype: mocks.datatype, project: 'project' } as IDataset;

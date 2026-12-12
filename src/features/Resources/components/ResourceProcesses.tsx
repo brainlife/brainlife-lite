@@ -1,6 +1,6 @@
 import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 import PageSection from '@/components/Layout/PageSection';
-import RecentJobListItem from '@/components/RecentJobListItem';
+import RecentJobListItem from '@/composites/RecentJobListItem';
 import { IProjectLite, projectQueries } from '@/domains/project/projectQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { userQueries } from '@/domains/user/userQueries';

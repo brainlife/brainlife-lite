@@ -1,6 +1,6 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
-import DownloadDatasetButton from '@/components/DownloadDatasetButton';
+import CopyDatasetsToProjectButton from '@/composites/CopyDatasetsToProjectButton';
+import DownloadDatasetButton from './DownloadDatasetButton';
 import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
 import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
