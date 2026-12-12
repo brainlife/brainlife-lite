@@ -5,7 +5,7 @@ import { IResource } from '@/domains/resource/Resource.model';
 import ResourceCapacityRows from './ResourceCapacityRows';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 const resource: IResource = {
     _id: 'heavy-cpu',
     name: 'Heavy CPU',

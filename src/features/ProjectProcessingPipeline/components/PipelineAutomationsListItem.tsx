@@ -38,7 +38,7 @@ import {
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import type { PipelineGraphNode } from '../pipeline.types';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 

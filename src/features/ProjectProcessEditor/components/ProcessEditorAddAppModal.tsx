@@ -1,7 +1,7 @@
 import DisplayAppSummary from '@/components/DisplayAppSummary';
 import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { getAppNodeId } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useCreateTask from '@/domains/task/useCreateTask';

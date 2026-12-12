@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import pageStyles from './Page.styles';
 import { Box, Stack, Typography, type SxProps, type Theme } from '@mui/material';
 import { ReactNode } from 'react';
 
@@ -21,8 +21,8 @@ function Page({
 
     return (
         <Box
-            margin={AppRoutesStyles.margin}
-            padding={AppRoutesStyles.padding}
+            margin={pageStyles.margin}
+            padding={pageStyles.padding}
             sx={[
                 fillViewport
                     ? { boxSizing: 'border-box', display: 'flex', flexDirection: 'column', minHeight: '100vh' }

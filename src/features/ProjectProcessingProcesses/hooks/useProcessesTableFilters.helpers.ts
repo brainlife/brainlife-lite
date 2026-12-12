@@ -1,6 +1,7 @@
 import { ETaskStatus, IInstance } from '@/domains/instance/Instance.model';
 import { escapeRegExp } from '@/lib/common';
-import { ProcessesTableAppPreview, ProcessesTableFiltersState, ProcessesTableRow } from '../processesTable.types';
+import { ProcessesTableAppPreview, ProcessesTableRow } from '../processesTable.types';
+import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 
 export function buildDistinctFilterOptions(values: string[], selected?: string): string[] {
     const options = [...new Set(values)].sort((left, right) =>

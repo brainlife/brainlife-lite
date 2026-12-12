@@ -17,10 +17,8 @@ import {
     ProcessesTableSelectCell,
     ProcessesTableSelectHeader,
 } from '@/features/ProjectProcessingProcesses/components/ProcessesTableSelect';
-import {
-    ProcessesTableFiltersState,
-    ProcessesTableRow,
-} from '@/features/ProjectProcessingProcesses/processesTable.types';
+import { ProcessesTableRow } from '@/features/ProjectProcessingProcesses/processesTable.types';
+import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 import {
     buildProcessesInstanceFind,
     buildProcessesTableRow,

@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IProv } from '@/domains/dataset/useGetDatasetProvenance';
 import { IApp, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from './App.model';
 import { getId } from '@/lib/common';

@@ -6,8 +6,8 @@ import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import SummaryNeedsAction from './SummaryNeedsAction';
 
-vi.mock('@/axios.config', () => ({ default: { get: vi.fn().mockResolvedValue({ data: [] }) } }));
-vi.mock('@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext', () => ({
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn().mockResolvedValue({ data: [] }) } }));
+vi.mock('@/app/ProjectProcessingNavigationContext', () => ({
     useProjectProcessingNavigation: () => ({ goToPipeline: vi.fn() }),
 }));
 vi.mock('@/features/ProjectProcessingSummary/components/ResolveAmbiguousCases', () => ({

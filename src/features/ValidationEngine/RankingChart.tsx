@@ -14,7 +14,7 @@ import { Pin, PinOff } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from './validationEngine';
 import { metricDirection, metricLabel, scoreValue } from './enginePresentation';
 import ScoringModeHelp from './ScoringModeHelp';
-import { chartColors } from '@/themeMui';
+import { chartColors } from '@/app/theme';
 
 export default function RankingChart({
     rows,

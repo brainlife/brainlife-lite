@@ -13,7 +13,7 @@ import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import type { DataTableInstance, DataTableRowInstance } from '../hooks/useDataTableState';
-import DataTableActionAddToProcessDialog from './DataTableActionAddToProcessDialog';
+import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 
 function DataTableHeaderActions({
     selectedItems,

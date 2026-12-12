@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios';
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import { ITask } from '@/domains/instance/Instance.model';
 import { ImageSource, ReviewScene, REVIEW_VIEWER, validateRelativePath, validateSourceUrl } from './review';
 

@@ -1,5 +1,5 @@
 import ProjectAgreements from '@/components/ProjectAgreements';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from './AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { userQueries } from '@/domains/user/userQueries';
 import { CircularProgress } from '@mui/material';

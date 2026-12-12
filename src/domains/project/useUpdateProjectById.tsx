@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IProject } from './Project.model';
 import { AxiosError } from 'axios';
 import { projectQueries } from './projectQueries';

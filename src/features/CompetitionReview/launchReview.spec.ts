@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import { buildScene } from './review';
 import { launchReview, waitForViewer } from './launchReview';
 
-vi.mock('@/axios.config', () => ({ default: { post: vi.fn(), get: vi.fn(), put: vi.fn() } }));
+vi.mock('@/app/axios.config', () => ({ default: { post: vi.fn(), get: vi.fn(), put: vi.fn() } }));
 afterEach(() => {
     vi.resetAllMocks();
     vi.useRealTimers();

@@ -1,10 +1,10 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import useGetDownloadMultipleTotal from './useGetDownloadMultipleTotal';
 
-vi.mock('@/axios.config', () => ({ default: { head: vi.fn() } }));
+vi.mock('@/app/axios.config', () => ({ default: { head: vi.fn() } }));
 
 describe('useGetDownloadMultipleTotal', () => {
     it.each([

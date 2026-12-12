@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { retryUnlessRefused } from '@/lib/helper';
 
 export type DashboardCard = 'tractmeasures' | 'parcstats' | 'conmat' | 'reports';

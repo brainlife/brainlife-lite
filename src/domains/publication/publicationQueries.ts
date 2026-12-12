@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IPublication, IPublicationDetail } from './Publication.model';
 import { QueryKey, UseQueryOptions, queryOptions } from '@tanstack/react-query';
 

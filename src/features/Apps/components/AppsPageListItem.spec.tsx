@@ -1,5 +1,5 @@
 import { IApp } from '@/domains/app/App.model';
-import theme from '@/themeMui';
+import theme from '@/app/theme';
 import { ThemeProvider } from '@mui/material/styles';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';

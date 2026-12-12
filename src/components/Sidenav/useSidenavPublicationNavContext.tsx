@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

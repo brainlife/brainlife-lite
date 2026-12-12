@@ -3,7 +3,7 @@ import {
     ProjectProcessingNavigationProvider,
     useProjectProcessingNavigation,
     type ProcessingView,
-} from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+} from '@/app/ProjectProcessingNavigationContext';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { usesS3Storage } from '@/domains/project/Project.helpers';

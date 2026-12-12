@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import axios from 'axios';
 import { IQueryFilters, toAPIRequestParams } from '@/lib/common';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/domains/instance/Instance.model';

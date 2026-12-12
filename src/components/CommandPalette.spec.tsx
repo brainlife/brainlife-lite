@@ -6,7 +6,7 @@ const navigate = vi.fn();
 const useQuery = vi.fn();
 let sub: string | undefined = 'user-1';
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => ({ auth: sub ? { payload: { sub } } : null }),
 }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));

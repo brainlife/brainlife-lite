@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 const api = (taskId: string, endpoint: string) => `${import.meta.env.VITE_AMARETTI_API_URL}task/${taskId}/${endpoint}`;
 export async function signedTaskFile(taskId: string, path: string, signal?: AbortSignal) {
     const { data } = await axiosInstance.get<{ url: string }>(api(taskId, 's3download'), {

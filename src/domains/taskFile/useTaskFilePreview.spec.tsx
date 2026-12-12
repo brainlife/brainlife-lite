@@ -8,7 +8,7 @@ import { TASK_FILE_PREVIEW_MAX_BYTES } from './taskFileQueries';
 import { useTaskFilePreview } from './useTaskFilePreview';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 beforeEach(() => {
     mocks.get.mockReset();
 });

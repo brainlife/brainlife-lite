@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Box, Button, LinearProgress, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { LineChart } from '@mui/x-charts/LineChart';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine';
 import { metricDirection, metricLabel } from './enginePresentation';
 import { bestScoreHistory } from './historySeries';
 import { historyTimeAxis } from './historyTimeAxis';
-import { appPrimary } from '@/themeMui';
+import { appPrimary } from '@/app/theme';
 
 export default function BenchmarkHistory({
     comparisonKey,

@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import { IRuleLog } from '@/domains/rule/useGetRuleLog';
 import { useQueries, useQuery } from '@tanstack/react-query';

@@ -6,8 +6,8 @@ import DatasetModalDetails from './DatasetModalDetails';
 import DatasetModalDetailsValidation from './DatasetModalDetailsValidation';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'test-token', payload: {} } }) }));
-vi.mock('@/axios.config', () => ({ default: { get } }));
+vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'test-token', payload: {} } }) }));
+vi.mock('@/app/axios.config', () => ({ default: { get } }));
 vi.mock('../Plotly', () => ({ default: () => <div role="img" aria-label="Rendered plot" /> }));
 
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg==';

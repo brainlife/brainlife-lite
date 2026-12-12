@@ -1,5 +1,5 @@
 import PageSection from '@/components/Layout/PageSection';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import useTestResource from '@/domains/resource/useTestResource';
 import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';

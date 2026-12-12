@@ -1,5 +1,5 @@
 const grandfatheredLongFiles = [
-    'src/AppRoutes.tsx',
+    'src/app/AppRoutes.tsx',
     'src/components/AwsBatchTask.tsx',
     'src/components/DatasetModal/DatasetModal.tsx',
     'src/components/DatasetViewerSidebar.tsx',
@@ -48,13 +48,12 @@ const grandfatheredLongFiles = [
 ];
 
 const grandfatheredCssImportFiles = [
-    'src/App.tsx',
+    'src/app/App.tsx',
     'src/components/Avatar/AvatarProfile.tsx',
     'src/components/BaseConfigTable/BaseConfigTable.tsx',
     'src/components/Markdown/AgentMarkdown.tsx',
     'src/components/Markdown/Markdown.tsx',
     'src/components/Sidenav/Sidenav.tsx',
-    'src/components/Tabs.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',
     'src/features/Publications/PublicationSettings.tsx',
     'src/features/Publications/components/PublicationPageHeader.tsx',
@@ -67,11 +66,11 @@ const grandfatheredCssImportFiles = [
     'src/features/Publications/components/PublicationSettingsGroupPeople.tsx',
     'src/features/Publications/components/PublicationSettingsGroups.tsx',
     'src/features/Publications/components/PublicationVisualizationViewer.tsx',
-    'src/main.tsx',
+    'src/app/main.tsx',
 ];
 
 const defaultAxiosMessage =
-    'Use the shared client from @/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/axios.config instead.';
+    'Use the shared client from @/app/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/app/axios.config instead.';
 const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
 
 const defaultAxiosImportRestriction = { name: 'axios', importNames: ['default'], message: defaultAxiosMessage };
@@ -132,7 +131,7 @@ module.exports = {
     settings: {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
-            { category: 'shared', pattern: 'src/{components,contexts,guards,lib,ui}/*' },
+            { category: 'shared', pattern: 'src/{app,components,lib,ui}/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
             { category: 'domain', pattern: 'src/domains/*/*' },
             { category: 'ui-group', pattern: 'src/ui/*/*' },
@@ -182,7 +181,7 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
-            files: ['src/domains/**', 'src/axios.config.ts'],
+            files: ['src/domains/**', 'src/app/axios.config.ts'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {

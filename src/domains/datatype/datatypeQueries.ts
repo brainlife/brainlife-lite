@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { normalizeDatatypeTagList } from './Datatype.helpers';
 import { appQueries } from '@/domains/app/appQueries';

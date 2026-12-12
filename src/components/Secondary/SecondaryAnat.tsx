@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { Box, Typography } from '@mui/material';
 import LoadingImage from '../LoadingImage';
 

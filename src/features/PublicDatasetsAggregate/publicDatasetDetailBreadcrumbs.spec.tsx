@@ -10,7 +10,7 @@ import EmberPage from '@/features/EMBER/EMBERPage';
 import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
 import { dandiQueries } from '@/domains/dandi/dandiQueries';
 import { emberQueries } from '@/domains/ember/emberQueries';
-import theme from '@/themeMui';
+import theme from '@/app/theme';
 import { rememberDatasetSearch } from './publicDatasetNavigation';
 
 const searchUrl = '/public-datasets?q=mouse&datatype=neuro%2Fnwb&page=2';

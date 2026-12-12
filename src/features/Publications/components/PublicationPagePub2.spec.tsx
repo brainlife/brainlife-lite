@@ -5,7 +5,7 @@ import PublicationPagePub2 from './PublicationPagePub2';
 
 const { enqueueSnackbar } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn() }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 'user-1' } } }) }));
+vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 'user-1' } } }) }));
 vi.mock('@/domains/project/useProjectPrivileges', () => ({ default: () => ({ canEdit: false }) }));
 vi.mock('@/components/Breadcrumbs', () => ({ default: () => null }));
 vi.mock('@components/Markdown/Markdown', () => ({ default: () => null }));

@@ -5,7 +5,7 @@ import NavigatorPanel from './NavigatorPanel';
 
 // The real AppRoutes drags the whole app (plotly etc.) into jsdom; the point here is
 // the router nesting, so probe with real <Routes> instead.
-vi.mock('@/AppRoutes', () => ({
+vi.mock('@/app/AppRoutes', () => ({
     default: () => (
         <Routes>
             <Route path="/probe" element={<div>probe-ok</div>} />

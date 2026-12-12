@@ -13,7 +13,7 @@ import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, steps, TWizardStep } from '../components/AddRuleModal.types';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 
 export const emptyRuleFormValues: IRuleModalConfigureState = {
     appConfigs: [],

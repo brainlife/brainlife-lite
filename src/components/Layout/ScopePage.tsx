@@ -1,4 +1,4 @@
-import AuthRouteGuard from '@/guards/AuthRouteGuard';
+import AuthRouteGuard from '@/app/AuthRouteGuard';
 import { ReactNode } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 

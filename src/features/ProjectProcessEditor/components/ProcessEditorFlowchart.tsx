@@ -7,7 +7,7 @@ import {
     PROCESS_EDITOR_EDGE_TYPE,
 } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.canvas';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import usePipelineGraphHover from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraphHover';
 import type { IProcessEditorEdgeData } from '@/features/ProjectProcessEditor/processEditor.types';
 import { Box } from '@mui/material';
