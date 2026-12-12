@@ -73,7 +73,7 @@ Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `util
 
 Other homes that already exist:
 
--   `src/domains/<entity>/` for one backend resource's types (`*.model.ts`), queries, write hooks and helpers
+-   `src/domains/<entity>/` for one backend resource's types (`*.model.ts`), queries, write hooks and helpers, and the components about that one entity that two or more features use (`TaskStatus`, `AvatarProfile`)
 -   `src/composites/` for UI about two or more entities at once that two or more features use (`DatasetModal`, `DatasetProvenanceGraph`)
 -   `src/app/` for the app shell: entry, routes, theme, the axios client, auth context, route guards that gate a page on auth, admin, or project state, `Sidenav`, `CommandPalette` and `ScopePage`
 -   `src/lib/` for pure generic utilities and generic hooks (`src/lib/helper.ts` for pure helpers used across features)
