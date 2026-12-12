@@ -10,7 +10,7 @@ import { launchCombo } from './launch';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 
 vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
-vi.mock('@/hooks/projectQueries', () => ({
+vi.mock('@/domains/project/projectQueries', () => ({
     projectQueries: {
         detail: () => ({
             queryKey: ['project-test'],

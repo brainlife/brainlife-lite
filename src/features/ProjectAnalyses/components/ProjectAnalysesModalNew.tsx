@@ -1,6 +1,6 @@
 import BaseModal from '@/components/Layout/BaseModal';
 import { publicationQueries } from '@/hooks/publicationQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
 import useCreateTaskById from '@hooks/useCreateAnalysisTaskById';

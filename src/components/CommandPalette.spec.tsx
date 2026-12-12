@@ -12,7 +12,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 vi.mock('uuid', () => ({ v4: () => 'new-session-id' }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: (options: unknown) => useQuery(options) }));
-vi.mock('@/hooks/projectQueries', () => ({
+vi.mock('@/domains/project/projectQueries', () => ({
     projectQueries: { list: { userProjects: (userSub: string) => ({ queryKey: ['projects', userSub] }) } },
 }));
 vi.mock('@/features/Assistant/hooks/assistantQueries', () => ({

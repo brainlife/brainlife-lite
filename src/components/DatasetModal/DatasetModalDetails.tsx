@@ -2,7 +2,7 @@ import { IDatasetDetail } from '@/hooks/datasetQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { taskQueries } from '@/hooks/taskQueries';
 import { userQueries } from '@/hooks/userQueries';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { EDatasetStatus } from '@/models/Dataset.model';
 import { getDatasetAppTaskId } from '@/utils/Dataset.helpers';
 import { isValidatorService } from '@/utils/Task.helpers';

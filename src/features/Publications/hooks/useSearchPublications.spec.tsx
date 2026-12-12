@@ -1,11 +1,11 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { appQueries } from '@/domains/app/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { PublicationsQuery, publicationQueries } from '@/hooks/publicationQueries';
 import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { IPublication } from '@models/Publication.model';
 import { QueryClient, QueryClientProvider, QueryKey } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';

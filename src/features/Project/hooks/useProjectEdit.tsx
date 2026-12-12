@@ -1,5 +1,5 @@
-import useUpdateProjectById from '@/hooks/useUpdateProjectById';
-import { IProject } from '@/models/Project.model';
+import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
+import { IProject } from '@/domains/project/Project.model';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

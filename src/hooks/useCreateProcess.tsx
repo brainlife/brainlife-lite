@@ -1,6 +1,6 @@
 import { IInstance } from '@/models/Instance.model';
 import { instanceQueries } from '@/hooks/instanceQueries';
-import { projectQueries } from './projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import useCreateInstance from './useCreateInstance';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';

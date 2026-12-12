@@ -1,9 +1,9 @@
 import axiosInstance from '@/axios.config';
 import { IRule } from '@/models/Pipeline.model';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { getProjectByIdHelper, projectQueries } from './projectQueries';
+import { getProjectByIdHelper, projectQueries } from '@/domains/project/projectQueries';
 import { addRuleToPipeline } from './useUpdateProjectPipelines.helpers';
 import useUpdateProjectPipelines from './useUpdateProjectPipelines';
 

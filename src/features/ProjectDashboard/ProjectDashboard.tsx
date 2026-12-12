@@ -1,5 +1,5 @@
 import { dashboardQueries } from '@/hooks/dashboardQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { Alert, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import ProjectResourceCards from './components/ProjectResourceCards';

@@ -1,5 +1,5 @@
-import { projectQueries } from '@/hooks/projectQueries';
-import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import {
     Box,
     Checkbox,

@@ -1,7 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { appQueries } from '@/domains/app/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { ProjectSortBy, ProjectSortDirection, projectQueries } from '@/hooks/projectQueries';
+import { ProjectSortBy, ProjectSortDirection, projectQueries } from '@/domains/project/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { useQuery } from '@tanstack/react-query';

@@ -3,7 +3,7 @@ import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkelet
 import { Alert, AlertTitle } from '@mui/material';
 import { PropsWithChildren } from 'react';
 import { useParams } from 'react-router-dom';
-import useProjectPrivileges from '../hooks/useProjectPrivileges';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 
 /**
  * all: allow all roles including authenticated users that are not part of the project

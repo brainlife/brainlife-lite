@@ -1,5 +1,5 @@
 import { appQueries } from '@/domains/app/appQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
 import { reorderPipelineItem } from '@/hooks/useUpdateProjectPipelines.helpers';

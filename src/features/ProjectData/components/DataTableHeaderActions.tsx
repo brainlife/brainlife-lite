@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { Box, Button, Menu, MenuItem, Tooltip } from '@mui/material';
 import { ChevronDown, Layers, Play, Trash, X } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';

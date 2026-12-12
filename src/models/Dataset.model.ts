@@ -1,6 +1,6 @@
 import { IDataType } from '@/domains/app/App.model';
 import { ITask } from './Instance.model';
-import { IProject } from './Project.model';
+import { IProject } from '@/domains/project/Project.model';
 
 export enum EDatasetStatus {
     ARCHIVED = 'stored', // used in the server

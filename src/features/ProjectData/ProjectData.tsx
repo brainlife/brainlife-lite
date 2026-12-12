@@ -4,7 +4,7 @@ import {
     useProjectDataNavigation,
 } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import S3ProjectDataViewSwitch from '@/features/ProjectDataS3/components/S3ProjectDataViewSwitch';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';

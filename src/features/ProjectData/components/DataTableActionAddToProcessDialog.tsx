@@ -1,6 +1,6 @@
 import { buildProcessEditorPath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import { instanceQueries } from '@/hooks/instanceQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import useCreateProcess from '@/hooks/useCreateProcess';
 import useStageData from '@/hooks/useStageData';
 import { IInstance } from '@/models/Instance.model';

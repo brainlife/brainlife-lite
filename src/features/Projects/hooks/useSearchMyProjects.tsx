@@ -8,7 +8,7 @@ import {
     ProjectSortDirection,
     UserProjectsListParams,
     projectQueries,
-} from '@/hooks/projectQueries';
+} from '@/domains/project/projectQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';

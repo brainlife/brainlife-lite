@@ -31,7 +31,7 @@ vi.mock('@/hooks/publicationQueries', () => ({
     publicationQueries: { detail: vi.fn() },
 }));
 
-vi.mock('@/hooks/useProjectPrivileges', () => ({
+vi.mock('@/domains/project/useProjectPrivileges', () => ({
     default: () => ({ canEdit: true, isLoading: false }),
 }));
 

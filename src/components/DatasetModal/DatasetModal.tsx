@@ -1,5 +1,5 @@
 import { datasetQueries } from '@/hooks/datasetQueries';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import useUpdateDatasetById from '@/hooks/useUpdateDatasetById';
 import { formatSubjectSession } from '@/lib/common';
 import {

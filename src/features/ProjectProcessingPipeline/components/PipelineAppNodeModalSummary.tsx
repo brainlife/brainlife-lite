@@ -2,7 +2,7 @@ import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/Flowchart.helpers';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useDeleteRuleById from '@/hooks/useDeleteRuleById';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';

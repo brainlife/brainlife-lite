@@ -1,6 +1,6 @@
 import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
 import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { IApp } from '@/domains/app/App.model';

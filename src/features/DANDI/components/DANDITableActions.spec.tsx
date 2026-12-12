@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReactNode } from 'react';
 import { IDandiAsset } from '@/models/Dandi.model';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import DANDITableActions from './DANDITableActions';
 
 const register = vi.hoisted(() => vi.fn());
@@ -11,7 +11,7 @@ vi.mock('@/hooks/useRegisterVirtualDatasets', () => ({
 }));
 vi.mock('./DANDIDownloadDialog', () => ({ default: () => null }));
 vi.mock('notistack', () => ({ enqueueSnackbar: vi.fn() }));
-vi.mock('@/hooks/useCreateProject', () => ({
+vi.mock('@/domains/project/useCreateProject', () => ({
     default: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('react-router-dom', async () => {

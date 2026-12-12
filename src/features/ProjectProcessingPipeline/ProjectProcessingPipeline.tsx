@@ -1,4 +1,4 @@
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
 import { addAutomationGroup } from '@/hooks/useUpdateProjectPipelines.helpers';

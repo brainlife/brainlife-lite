@@ -1,5 +1,5 @@
 import { IApp } from '@/domains/app/App.model';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { describe, expect, it } from 'vitest';
 import { WindowSummary } from '../Hub.helpers';

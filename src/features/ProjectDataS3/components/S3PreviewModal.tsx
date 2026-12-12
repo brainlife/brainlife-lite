@@ -15,7 +15,7 @@ import { imageCache } from '@/lib/imageCache';
 import UniversalThumbnail from './UniversalThumbnail';
 import useInView from '@/lib/useInView';
 import NeuroglancerViewer from './NeuroglancerViewer';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 
 interface S3PreviewModalProps {
     isOpen: boolean;

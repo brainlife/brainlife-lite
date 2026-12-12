@@ -10,7 +10,7 @@ import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/S
 import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
 import useProcessingSummaryTaskStatuses from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryTaskStatuses';
 import { instanceQueries } from '@/hooks/instanceQueries';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Alert, Box, Chip, CircularProgress, Stack, Typography } from '@mui/material';
