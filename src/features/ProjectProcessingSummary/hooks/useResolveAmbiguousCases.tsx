@@ -11,7 +11,7 @@ import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
 import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { useQuery } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';

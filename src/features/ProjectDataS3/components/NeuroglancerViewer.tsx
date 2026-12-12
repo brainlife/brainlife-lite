@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, CircularProgress, Alert, IconButton, Tooltip } from '@mui/material';
 import { OpenInNew, Info } from '@mui/icons-material';
-import { generateNeuroglancerUrl, NeuroglancerOptions } from '@/utils/neuroglancer.utils';
+import { generateNeuroglancerUrl, NeuroglancerOptions } from '@/lib/neuroglancer.utils';
 import { IProject } from '@/models/Project.model';
 
 interface NeuroglancerViewerProps {

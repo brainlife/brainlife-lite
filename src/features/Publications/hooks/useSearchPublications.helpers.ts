@@ -4,7 +4,7 @@ import { getUserLabel } from '@/components/selectors/UsersSelector';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IPublication } from '@models/Publication.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import type { IPublicationFilters } from './useSearchPublications';
 
 export function extractPublicationProjectIds(publications: IPublication[]): string[] {

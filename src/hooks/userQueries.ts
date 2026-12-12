@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { isMongoId } from '@/utils/common';
+import { isMongoId } from '@/lib/common';
 import { queryOptions } from '@tanstack/react-query';
 import md5 from 'md5';
 

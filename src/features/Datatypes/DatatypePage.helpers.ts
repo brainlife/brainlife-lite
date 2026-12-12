@@ -1,6 +1,6 @@
 import { IApp, IDataType, IDatatypeGovernance, IDatatypeStandard } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 
 export type DatatypeAppRole = 'input' | 'output' | 'both';
 

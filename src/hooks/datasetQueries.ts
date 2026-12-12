@@ -3,7 +3,7 @@ import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IProduct } from '@/models/Product.model';
 import { IDataset } from '@/models/Dataset.model';
 import { IProject } from '@/models/Project.model';
-import { escapeRegExp, toAPIRequestParams } from '@/utils/common';
+import { escapeRegExp, toAPIRequestParams } from '@/lib/common';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type ProjectDatasetsPageParams = {

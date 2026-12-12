@@ -4,7 +4,7 @@ import DataStatusIcon from '@/components/DataStatusIcon';
 import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import type { IProcessEditorDataNodeData } from '@/features/ProjectProcessEditor/processEditor.types';
 import { ETaskStatus } from '@/models/Instance.model';
-import { formatSubjectSession } from '@/utils/common';
+import { formatSubjectSession } from '@/lib/common';
 import { Box, Stack, Typography } from '@mui/material';
 import { useEffect } from 'react';
 import { NodeProps, useUpdateNodeInternals } from 'reactflow';

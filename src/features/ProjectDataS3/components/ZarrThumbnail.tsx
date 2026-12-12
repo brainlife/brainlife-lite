@@ -1,6 +1,6 @@
 import { useState, useEffect, memo } from 'react';
 import { Box, Typography, Skeleton } from '@mui/material';
-import { generateZarrNeuroglancerUrl } from '@/utils/neuroglancer.utils';
+import { generateZarrNeuroglancerUrl } from '@/lib/neuroglancer.utils';
 
 interface ZarrThumbnailProps {
     src: string;

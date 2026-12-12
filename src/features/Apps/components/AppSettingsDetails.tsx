@@ -6,7 +6,7 @@ import UsersSelector from '@/components/selectors/UsersSelector';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import useDeleteAppById from '@/hooks/useDeleteAppById';
 import { userQueries } from '@/hooks/userQueries';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import {
     Alert,
     Avatar,

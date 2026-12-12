@@ -1,7 +1,7 @@
 import { IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 
 export function getDatasetId(dataset: IDataset): string {
     if (typeof dataset._id === 'string' && dataset._id.length > 0) return dataset._id;

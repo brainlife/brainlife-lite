@@ -1,5 +1,5 @@
 import { IApp } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 
 export function getAppLabel(app: IApp): string {

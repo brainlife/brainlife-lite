@@ -1,4 +1,4 @@
-import { escapeRegExp } from '@/utils/common';
+import { escapeRegExp } from '@/lib/common';
 
 export const MAX_PREVIEW_BYTES = 1024 * 1024;
 

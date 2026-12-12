@@ -2,7 +2,7 @@ import DatatypeNext from '@/components/DatatypeNext';
 import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IApp } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Typography } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';

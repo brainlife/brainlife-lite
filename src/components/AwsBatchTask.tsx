@@ -23,7 +23,7 @@ import { apiError, awsBatchRequestError, isTaskActive, MAX_LOG_EVENTS, useAwsBat
 
 import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
 import AwsBatchLogOutput from './AwsBatchLogOutput';
-import { downloadFile } from '@/utils/helper';
+import { downloadFile } from '@/lib/helper';
 
 interface Props {
     task: ITask;

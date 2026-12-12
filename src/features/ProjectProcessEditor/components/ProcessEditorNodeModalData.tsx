@@ -6,7 +6,7 @@ import TaskStatus from '@/components/TaskStatus';
 import SidePanelTaskActions from '@/features/ProjectProcessingProcesses/components/SidePanelTaskActions';
 import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { formatSubjectSession } from '@/utils/common';
+import { formatSubjectSession } from '@/lib/common';
 import { isStagingTask } from '@/utils/Task.helpers';
 import {
     Accordion,

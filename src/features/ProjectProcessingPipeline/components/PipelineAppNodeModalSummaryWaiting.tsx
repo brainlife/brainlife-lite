@@ -3,7 +3,7 @@ import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IRuleLogGroup } from '@/hooks/useGetRuleLog';
 import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { Box, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 

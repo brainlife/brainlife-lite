@@ -4,7 +4,7 @@ import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { IDatatypeWithUIs } from '@/hooks/datasetQueries';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { queryOptions } from '@tanstack/react-query';
 
 const datatypeListSelect = '-readme -bids -samples';

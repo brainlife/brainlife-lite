@@ -12,7 +12,7 @@ import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
 import { IAppWithInputOutputDatatypes } from '@/models/App.model';
 import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/models/Pipeline.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import {
     Accordion,
     AccordionDetails,

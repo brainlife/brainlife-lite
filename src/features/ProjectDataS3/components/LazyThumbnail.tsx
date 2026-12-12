@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, memo } from 'react';
 import { Box, Typography, Skeleton } from '@mui/material';
-import { imageCache } from '@/utils/imageCache';
+import { imageCache } from '@/lib/imageCache';
 import { getFileExtension, IMAGE_EXTENSIONS } from '../s3.helpers';
 
 interface LazyThumbnailProps {

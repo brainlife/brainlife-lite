@@ -9,7 +9,7 @@ import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IDataType } from '@/models/App.model';
 import { ETaskStatus } from '@/models/Instance.model';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/common';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { IProject, IProjectInstanceStat } from '@models/Project.model';
 import { Avatar, Box, Chip, Stack, Tooltip, Typography, useMediaQuery } from '@mui/material';
