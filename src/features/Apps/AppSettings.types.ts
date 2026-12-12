@@ -1,4 +1,4 @@
-import { IApp, IAppConfig, IDataType } from '@/models/App.model';
+import { IApp, IAppConfig, IDataType } from '@/domains/app/App.model';
 
 export type IDatatypesMap = Map<string, { datatype: IDataType; datatypeTags: string[] }>;
 

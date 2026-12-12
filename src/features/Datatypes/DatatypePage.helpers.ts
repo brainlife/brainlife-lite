@@ -1,4 +1,4 @@
-import { IApp, IDataType, IDatatypeGovernance, IDatatypeStandard } from '@/models/App.model';
+import { IApp, IDataType, IDatatypeGovernance, IDatatypeStandard } from '@/domains/app/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { getId } from '@/lib/common';
 

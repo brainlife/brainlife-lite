@@ -5,7 +5,7 @@ import {
     identifiabilityColor,
     tierColor,
 } from '@/features/Datatypes/DatatypePage.helpers';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { Box, Chip, Link, Stack, Typography } from '@mui/material';
 import { AppWindow, ArrowRight, Blocks, Fingerprint, ShieldCheck, TableProperties } from 'lucide-react';
 import { ReactNode } from 'react';

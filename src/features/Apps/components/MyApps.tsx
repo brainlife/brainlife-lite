@@ -2,7 +2,7 @@ import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import { useAuth } from '@/contexts/AuthContext';
 import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Alert, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

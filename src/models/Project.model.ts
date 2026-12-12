@@ -1,5 +1,5 @@
 import { ITask } from './Instance.model';
-import { IApp } from './App.model';
+import { IApp } from '@/domains/app/App.model';
 import { IProjectPipeline } from './Pipeline.model';
 
 export interface IDatatypeDetail {

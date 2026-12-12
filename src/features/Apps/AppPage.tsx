@@ -4,7 +4,7 @@ import Tabs from '@/components/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
 import AppPageSkeleton from '@/features/Apps/components/AppPageSkeleton';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { Settings } from '@mui/icons-material';
 import { Alert, Box, Button, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

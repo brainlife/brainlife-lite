@@ -1,4 +1,4 @@
-import { IDataType } from './App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { ITask } from './Instance.model';
 import { IProject } from './Project.model';
 

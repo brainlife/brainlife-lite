@@ -4,12 +4,12 @@ import {
 } from '@/components/FilteredSubjectSessionByInputDisplayTable';
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { updateRuleWithInputs } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { IRule } from '@/models/Pipeline.model';
 import { getId } from '@/lib/common';
 import { useQuery } from '@tanstack/react-query';

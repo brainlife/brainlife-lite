@@ -1,5 +1,5 @@
 import DatatypeSettingsSamplesDialogListItem from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogListItem';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { IDatasetLite } from '@/hooks/datasetQueries';
 import { formatSubjectSession } from '@/lib/common';
 import { Box, List, ListSubheader } from '@mui/material';

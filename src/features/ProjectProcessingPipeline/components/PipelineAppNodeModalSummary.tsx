@@ -8,7 +8,7 @@ import useDeleteRuleById from '@/hooks/useDeleteRuleById';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
 import { moveRuleInPipeline, type MoveRuleTarget } from '@/hooks/useUpdateProjectPipelines.helpers';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { IProjectPipelineGroup } from '@/models/Pipeline.model';
 import { Alert, Box, Button, Menu, MenuItem, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

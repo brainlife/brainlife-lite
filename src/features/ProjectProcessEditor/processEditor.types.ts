@@ -1,4 +1,4 @@
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
 

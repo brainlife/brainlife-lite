@@ -1,7 +1,7 @@
 import AppsPicker from '@/features/Apps/components/AppsPicker';
 import useAllApps from '@/features/Apps/hooks/useAllApps';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp, IAppWithInputOutputDatatypes } from '@/models/App.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp, IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { Box, Button, DialogActions, DialogContent, Typography } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';

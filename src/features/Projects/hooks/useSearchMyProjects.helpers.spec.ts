@@ -1,7 +1,7 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { getUserLabel } from '@/components/selectors/UsersSelector';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { describe, expect, it } from 'vitest';

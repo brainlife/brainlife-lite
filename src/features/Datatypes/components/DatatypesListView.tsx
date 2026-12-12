@@ -3,7 +3,7 @@ import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
 import { userQueries } from '@/hooks/userQueries';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { Alert } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ReactNode, useMemo } from 'react';

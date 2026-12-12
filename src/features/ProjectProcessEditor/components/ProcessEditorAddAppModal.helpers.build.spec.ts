@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCreateAppTask } from './ProcessEditorAddAppModal.helpers.build';
-import type { IApp } from '@/models/App.model';
+import type { IApp } from '@/domains/app/App.model';
 import type { IInstance, ITaskOutput } from '@/models/Instance.model';
 import type { IProject } from '@/models/Project.model';
 import type { ProcessGraphDataNode } from '../processEditor.types';

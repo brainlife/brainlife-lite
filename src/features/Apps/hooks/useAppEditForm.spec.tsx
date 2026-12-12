@@ -1,6 +1,6 @@
 import { convertAppToEditDraft, createNewAppEditDraft } from '@/features/Apps/AppSettings.helpers';
 import useAppEdit, { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 const mockNavigate = vi.fn();
@@ -15,7 +15,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/useUpdateAppById', () => ({
+vi.mock('@/domains/app/useUpdateAppById', () => ({
     default: () => ({ mutate: mockUpdateApp, isPending: false }),
 }));
 

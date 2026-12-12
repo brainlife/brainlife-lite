@@ -1,4 +1,4 @@
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

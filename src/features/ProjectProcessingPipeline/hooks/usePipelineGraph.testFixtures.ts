@@ -1,4 +1,4 @@
-import type { IApp } from '@/models/App.model';
+import type { IApp } from '@/domains/app/App.model';
 import type {
     IProjectPipeline,
     IProjectPipelineGroup,

@@ -1,4 +1,4 @@
-import { IAppWithInputOutputDatatypes } from '@/models/App.model';
+import { IAppWithInputOutputDatatypes } from './App.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { appQueries, getAppByIdHelper } from './appQueries';

@@ -1,4 +1,4 @@
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { describe, expect, it } from 'vitest';
 import { collectRequiredIoDatatypes } from './PopularDatatypes.helpers';
 

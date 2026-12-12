@@ -1,4 +1,4 @@
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { ITask, ITaskConfig } from '@/models/Instance.model';
 import { IRule } from '@/models/Pipeline.model';
 

@@ -1,5 +1,5 @@
 import DatatypeNext from '@/components/DatatypeNext';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { Stack, Tooltip, Typography } from '@mui/material';
 
 const MAX_VISIBLE_IO = 6;

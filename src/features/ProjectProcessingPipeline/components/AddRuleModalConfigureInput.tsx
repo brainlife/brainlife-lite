@@ -4,7 +4,7 @@ import SelectUserProject from '@/components/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputDatatypeTagFilter';
 import { datasetQueries } from '@/hooks/datasetQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import {
     Accordion,
     AccordionDetails,

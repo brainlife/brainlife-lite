@@ -6,7 +6,7 @@ import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import { getAppLabel } from '@/components/selectors/AppSelector';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/models/Project.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { getId } from '@/lib/common';

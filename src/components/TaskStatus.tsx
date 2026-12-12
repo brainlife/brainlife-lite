@@ -1,7 +1,7 @@
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import useShowTaskActions from '@/hooks/useShowTaskActions';
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Alert, AlertProps, AlertTitle, Box, LinearProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

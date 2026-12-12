@@ -4,7 +4,7 @@ import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useGetDataladCollections from '@/hooks/useGetDataladCollections';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import {
     Alert,
     Autocomplete,

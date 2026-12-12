@@ -1,5 +1,5 @@
 import DisplayTaskConfigs from '@/components/DisplayTaskConfigs';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { ITask } from '@/models/Instance.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

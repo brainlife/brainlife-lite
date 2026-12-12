@@ -4,7 +4,7 @@ import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import ProjectOverviewAccordionItemCitationsList from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsList';
 import { projectQueries } from '@/hooks/projectQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { Avatar, Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Cloud } from 'lucide-react';

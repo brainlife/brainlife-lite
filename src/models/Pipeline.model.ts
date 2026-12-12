@@ -1,4 +1,4 @@
-import { IApp, IAppWithInputOutputDatatypes } from './App.model';
+import { IApp, IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import { ETaskStatus } from './Instance.model';
 
 export interface IProjectPipelineGroupItem {

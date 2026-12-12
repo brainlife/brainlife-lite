@@ -1,9 +1,9 @@
 import axiosInstance from '@/axios.config';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { IDatatypeWithUIs } from '@/hooks/datasetQueries';
-import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
+import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { queryOptions } from '@tanstack/react-query';
 

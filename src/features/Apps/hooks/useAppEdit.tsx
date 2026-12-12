@@ -12,8 +12,8 @@ import {
 } from '@/features/Apps/AppSettings.helpers';
 import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/features/Apps/AppSettings.types';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import useUpdateAppById from '@/hooks/useUpdateAppById';
-import { IApp, IDataType } from '@/models/App.model';
+import useUpdateAppById from '@/domains/app/useUpdateAppById';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';

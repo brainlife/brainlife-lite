@@ -1,4 +1,4 @@
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 
 export function isAppAdmin(app: IApp, userId: string | undefined): boolean {
     if (!userId) return false;

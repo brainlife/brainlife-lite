@@ -2,7 +2,7 @@ import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import type { IProcessEditorAppNodeData } from '@/features/ProjectProcessEditor/processEditor.types';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
 import { Box, Icon, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

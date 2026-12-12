@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IAppWithInputOutputDatatypes } from '@/models/App.model';
+import { IAppWithInputOutputDatatypes } from './App.model';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { PropsWithChildren } from 'react';

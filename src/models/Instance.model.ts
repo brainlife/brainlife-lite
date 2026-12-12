@@ -1,4 +1,4 @@
-import { IApp } from './App.model';
+import { IApp } from '@/domains/app/App.model';
 
 export interface ITaskInput {
     dataset_id?: string;

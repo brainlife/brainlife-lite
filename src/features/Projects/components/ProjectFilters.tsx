@@ -6,7 +6,7 @@ import ResourceSelector from '@/components/selectors/ResourceSelector';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { ProjectAccessFilter, ProjectSortBy, ProjectSortDirection } from '@/hooks/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { IResource } from '@/models/Resource.model';
 import { Box, Button, InputAdornment, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { Globe, Lock, Search, X } from 'lucide-react';

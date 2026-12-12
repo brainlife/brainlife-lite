@@ -1,4 +1,4 @@
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import hash from 'object-hash';
 import { getId } from '@/lib/common';
 

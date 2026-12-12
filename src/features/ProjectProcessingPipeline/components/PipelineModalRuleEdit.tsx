@@ -4,7 +4,7 @@ import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessin
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { ITaskConfig } from '@/models/Instance.model';
 import { IRule } from '@/models/Pipeline.model';
 import { composeOutputTag } from '@/utils/Rule.utils';

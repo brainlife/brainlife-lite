@@ -1,5 +1,5 @@
 import PageSection from '@/components/Layout/PageSection';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
 import { Box, Link, Stack, Typography } from '@mui/material';
 
