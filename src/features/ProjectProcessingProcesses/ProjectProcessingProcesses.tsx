@@ -30,7 +30,7 @@ function ProjectProcessingProcesses() {
         updateFilter,
         clearFilters
     );
-    const { closeProcessesSidePanel, processesSidePanelInstance } = useProjectProcessingNavigation();
+    const { closeProcessesSidePanel, goToProcessEditor, processesSidePanelInstance } = useProjectProcessingNavigation();
 
     const { pageIndex, pageSize } = table.getState().pagination;
     const isSidePanelOpen = !!processesSidePanelInstance;
@@ -94,7 +94,12 @@ function ProjectProcessingProcesses() {
                             onChange={(_, value) => table.setPageIndex(value - 1)}
                         />
                     </Box>
-                    <NewCustomProcessButton size="small" variant="contained" sx={{ flexShrink: 0 }}>
+                    <NewCustomProcessButton
+                        onCreated={goToProcessEditor}
+                        size="small"
+                        variant="contained"
+                        sx={{ flexShrink: 0 }}
+                    >
                         <WrenchIcon size={14} style={{ marginRight: '4px' }} />
                         New Custom Process
                     </NewCustomProcessButton>

@@ -23,7 +23,7 @@ function ProcessEditorActions({
 }) {
     const instanceId = instance._id;
     const { enqueueSnackbar } = useSnackbar();
-    const { goToProcesses } = useProjectProcessingNavigation();
+    const { goToProcesses, goToProcessEditor } = useProjectProcessingNavigation();
     const { mutate: deleteInstance, isPending: deleteInstanceIsPending } = useDeleteInstance();
     const { mutate: updateInstance, isPending: renameIsPending } = useUpdateInstanceById();
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
@@ -108,6 +108,7 @@ function ProcessEditorActions({
                     tasksById={tasksById}
                     isOpen={addAppModalIsOpen}
                     onClose={() => setAddAppModalIsOpen(false)}
+                    onAdded={goToProcessEditor}
                 />
                 <CreateProcessModal
                     open={renameOpen}

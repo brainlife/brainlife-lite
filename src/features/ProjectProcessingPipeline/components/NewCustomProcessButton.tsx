@@ -1,20 +1,19 @@
 import useCreateProcess from '@/domains/instance/useCreateProcess';
-import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { Button, ButtonProps } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { MouseEvent, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import CreateProcessModal from './CreateProcessModal';
 
-type NewCustomProcessButtonProps = Omit<ButtonProps, 'onClick'>;
+type NewCustomProcessButtonProps = Omit<ButtonProps, 'onClick'> & { onCreated: (instanceId: string) => void };
 
 function NewCustomProcessButton({
     children = 'New Custom Process',
     disabled,
+    onCreated,
     ...buttonProps
 }: NewCustomProcessButtonProps) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { goToProcessEditor } = useProjectProcessingNavigation();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: createProcess, isPending } = useCreateProcess(projectId);
     const [createProcessModalOpen, setCreateProcessModalOpen] = useState(false);
@@ -35,7 +34,7 @@ function NewCustomProcessButton({
                         message: 'Process created',
                     });
                     if (result.instance._id) {
-                        goToProcessEditor(result.instance._id);
+                        onCreated(result.instance._id);
                     }
                 },
                 onError: (err) => {

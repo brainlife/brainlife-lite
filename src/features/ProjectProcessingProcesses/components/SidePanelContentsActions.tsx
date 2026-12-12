@@ -138,6 +138,7 @@ function SidePanelContentsActions({
                     onClose={() => setAddAppOpen(false)}
                     dataNodes={dataNodes}
                     tasksById={tasksById}
+                    onAdded={goToProcessEditor}
                 />
             )}
             <AddDataModal instanceId={instanceId || ''} isOpen={addDataOpen} onClose={() => setAddDataOpen(false)} />
