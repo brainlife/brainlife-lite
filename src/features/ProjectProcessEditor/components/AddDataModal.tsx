@@ -3,6 +3,7 @@ import TableSkeleton from './TableSkeleton';
 import DataTable from '@/features/ProjectData/components/DataTable';
 import { DataTableFiltersState, EMPTY_DATA_TABLE_FILTERS } from '@/domains/dataset/Dataset.helpers';
 import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
+import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import useStageData from '@/domains/dataset/useStageData';
 import {
@@ -143,6 +144,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                                     sx: { height: `calc(100vh - 290px)` },
                                 }}
                                 onSelectItems={setSelectedRows}
+                                AddToProcessDialog={DataTableActionAddToProcessDialog}
                             />
                         </>
                     ) : (

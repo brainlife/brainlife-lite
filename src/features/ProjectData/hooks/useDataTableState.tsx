@@ -14,7 +14,7 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useMemo } from 'react';
-import { DataTableAction } from '../components/DataTableAction';
+import { DataTableAction, type AddToProcessDialogComponent } from '../components/DataTableAction';
 import DataTableCell from '../components/DataTableCell';
 import DataTableHeader from '../components/DataTableHeader';
 import { DataTableSelectCell } from '../components/DataTableSelect';
@@ -46,9 +46,11 @@ const columnHelper = createColumnHelper<DataTableRow>();
 function useDataTableState({
     pagination,
     onSelectItems,
+    AddToProcessDialog,
 }: {
     pagination: DatasetPaginationApi;
     onSelectItems?: (rows: DataTableRow[]) => void;
+    AddToProcessDialog?: AddToProcessDialogComponent;
 }) {
     const { isLoading: isLoadingDatatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const { data: apps, isLoading: isLoadingApps } = useQuery(appQueries.list());
@@ -119,12 +121,12 @@ function useDataTableState({
             columnHelper.display({
                 id: 'Actions',
                 header: () => <></>,
-                cell: DataTableAction,
+                cell: (context) => <DataTableAction {...context} AddToProcessDialog={AddToProcessDialog} />,
             })
         );
 
         return columns;
-    }, [enableSelection, appsMap]);
+    }, [enableSelection, appsMap, AddToProcessDialog]);
 
     const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
         const next =

@@ -6,6 +6,7 @@ import {
 import S3ProjectDataViewSwitch from '@/features/ProjectDataS3/components/S3ProjectDataViewSwitch';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { projectQueries } from '@/domains/project/projectQueries';
+import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
@@ -48,6 +49,7 @@ function ProjectDataContent() {
                     <DataTableHeaderActions selectedItems={selectedItems} table={table} />
                 )}
                 addDataAction={canEdit ? <AddProjectDataButton /> : undefined}
+                AddToProcessDialog={DataTableActionAddToProcessDialog}
                 onRowClick={handleRowClick}
             />
         </Box>

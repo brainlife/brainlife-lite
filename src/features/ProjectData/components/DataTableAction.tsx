@@ -4,11 +4,20 @@ import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Play } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ComponentType } from 'react';
 import type { DataTableCellContext } from '../hooks/useDataTableState';
-import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 
-export function DataTableAction({ row, table }: DataTableCellContext) {
+export type AddToProcessDialogComponent = ComponentType<{
+    open: boolean;
+    datasetIds: string[];
+    onClose: () => void;
+}>;
+
+export function DataTableAction({
+    row,
+    table,
+    AddToProcessDialog,
+}: DataTableCellContext & { AddToProcessDialog?: AddToProcessDialogComponent }) {
     const { data: datatypeMap } = useQuery(datatypeQueries.datatypeMap());
     const [vizMenuAnchor, setVizMenuAnchor] = useState<HTMLElement | null>(null);
     const [addToProcessIsOpen, setAddToProcessIsOpen] = useState(false);
@@ -53,23 +62,27 @@ export function DataTableAction({ row, table }: DataTableCellContext) {
                 availableDatasets={availableDatasets}
                 openInModal
             />
-            <Tooltip title="Add to process">
-                <IconButton
-                    size="small"
-                    aria-label="Add to process"
-                    disabled={!dataset._id}
-                    onClick={() => setAddToProcessIsOpen(true)}
-                    sx={{ p: 0.5 }}
-                >
-                    <Play size={16} />
-                </IconButton>
-            </Tooltip>
-            {addToProcessIsOpen && (
-                <DataTableActionAddToProcessDialog
-                    open={addToProcessIsOpen}
-                    datasetIds={dataset._id ? [dataset._id] : []}
-                    onClose={() => setAddToProcessIsOpen(false)}
-                />
+            {AddToProcessDialog && (
+                <>
+                    <Tooltip title="Add to process">
+                        <IconButton
+                            size="small"
+                            aria-label="Add to process"
+                            disabled={!dataset._id}
+                            onClick={() => setAddToProcessIsOpen(true)}
+                            sx={{ p: 0.5 }}
+                        >
+                            <Play size={16} />
+                        </IconButton>
+                    </Tooltip>
+                    {addToProcessIsOpen && (
+                        <AddToProcessDialog
+                            open={addToProcessIsOpen}
+                            datasetIds={dataset._id ? [dataset._id] : []}
+                            onClose={() => setAddToProcessIsOpen(false)}
+                        />
+                    )}
+                </>
             )}
         </Box>
     );

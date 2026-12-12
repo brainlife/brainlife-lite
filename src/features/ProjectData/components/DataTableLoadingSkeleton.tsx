@@ -32,7 +32,7 @@ const bodyCellSx = (isLastInGroup: boolean) => ({
     borderBottom: isLastInGroup ? undefined : 'none',
 });
 
-function DataTableLoadingSkeleton({ showAddProjectData = false }: { showAddProjectData?: boolean }) {
+function DataTableLoadingSkeleton({ showAddDataAction = false }: { showAddDataAction?: boolean }) {
     return (
         <Paper elevation={0} sx={{ borderRadius: 2 }}>
             <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 1, pb: 1, gap: 2 }}>
@@ -68,7 +68,7 @@ function DataTableLoadingSkeleton({ showAddProjectData = false }: { showAddProje
                     <Skeleton variant="rounded" sx={compactFilterSx} />
                     <Skeleton variant="rounded" sx={compactFilterSx} />
                 </Box>
-                {showAddProjectData && <Skeleton variant="rounded" width={132} height={32} sx={{ flexShrink: 0 }} />}
+                {showAddDataAction && <Skeleton variant="rounded" width={132} height={32} sx={{ flexShrink: 0 }} />}
             </Stack>
 
             <Box sx={{ display: 'flex', alignItems: 'center', px: 2 }}>

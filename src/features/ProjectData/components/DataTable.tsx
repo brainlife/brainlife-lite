@@ -14,6 +14,7 @@ import DataTableBody from './DataTableBody';
 import DataTableFilters from './DataTableFilters';
 import DataTableHead from './DataTableHead';
 import DataTableLoadingSkeleton from './DataTableLoadingSkeleton';
+import type { AddToProcessDialogComponent } from './DataTableAction';
 
 export interface IDataTableNavigation {
     rowsPerPage?: number;
@@ -28,6 +29,7 @@ function DataTable({
     onRowClick,
     headerActions,
     addDataAction,
+    AddToProcessDialog,
     tableContainerProps = {},
 }: {
     filters: DataTableFiltersState;
@@ -37,6 +39,7 @@ function DataTable({
     onRowClick?: (row: DataTableRow) => void;
     headerActions?: (selection: { selectedItems: DataTableRowInstance[]; table: DataTableInstance }) => ReactNode;
     addDataAction?: ReactNode;
+    AddToProcessDialog?: AddToProcessDialogComponent;
     tableContainerProps?: React.ComponentProps<typeof TableContainer>;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
@@ -49,6 +52,7 @@ function DataTable({
     const { table, isLoading, isFetching } = useDataTableState({
         pagination,
         onSelectItems,
+        AddToProcessDialog,
     });
 
     const selectedRows = table.getSelectedRowModel().flatRows;
@@ -59,7 +63,7 @@ function DataTable({
     }, [onSelectItems, selectedRows]);
 
     if (isLoading) {
-        return <DataTableLoadingSkeleton showAddProjectData={!!addDataAction} />;
+        return <DataTableLoadingSkeleton showAddDataAction={!!addDataAction} />;
     }
 
     return (
