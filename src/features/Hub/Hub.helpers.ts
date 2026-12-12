@@ -1,6 +1,6 @@
 import { appBranchKey } from '@/domains/app/appQueries';
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
-import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
+import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/domains/task/taskQueries';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/domains/resource/Resource.model';

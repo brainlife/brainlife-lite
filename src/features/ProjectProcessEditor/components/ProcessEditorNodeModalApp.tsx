@@ -3,7 +3,7 @@ import ExpandableText from '@/components/ExpandableText';
 import Product from '@/components/Product';
 import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
 import { appQueries } from '@/domains/app/appQueries';
-import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
+import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
 import {
     Box,
     Chip,

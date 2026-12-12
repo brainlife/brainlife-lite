@@ -8,12 +8,14 @@ import {
     IDandiset,
     IDandiVersionDetails,
     IDandiVersionListResponse,
-} from '@/models/Dandi.model';
+} from '@/domains/dandi/Dandi.model';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-export const dandiQueries = {
-    all: () => ['dandi'],
-    dandisets: () => [...dandiQueries.all(), 'dandisets'],
+const EMBER_API_BASE = 'https://api-dandi.emberarchive.org';
+
+export const emberQueries = {
+    all: () => ['ember'],
+    dandisets: () => [...emberQueries.all(), 'dandisets'],
     list: (params?: {
         draft?: boolean;
         empty?: boolean;
@@ -25,10 +27,10 @@ export const dandiQueries = {
         ordering?: string;
     }) =>
         queryOptions({
-            queryKey: [...dandiQueries.dandisets(), 'list', params],
+            queryKey: [...emberQueries.dandisets(), 'list', params],
             queryFn: async ({ signal }): Promise<IDandiResponse> => {
                 const searchParams = new URLSearchParams({
-                    draft: String(params?.draft ?? false),
+                    draft: String(params?.draft ?? true),
                     empty: String(params?.empty ?? false),
                     embargoed: String(params?.embargoed ?? false),
                     starred: String(params?.starred ?? false),
@@ -43,7 +45,7 @@ export const dandiQueries = {
                 }
 
                 const response = await axios.get<IDandiResponse>(
-                    `https://api.dandiarchive.org/api/dandisets/?${searchParams.toString()}`,
+                    `${EMBER_API_BASE}/api/dandisets/?${searchParams.toString()}`,
                     { signal }
                 );
 
@@ -56,7 +58,7 @@ export const dandiQueries = {
         }),
     detail: (identifier?: string, includeDraft: boolean = true) =>
         queryOptions({
-            queryKey: [...dandiQueries.dandisets(), 'detail', identifier, includeDraft],
+            queryKey: [...emberQueries.dandisets(), 'detail', identifier, includeDraft],
             queryFn: async (): Promise<IDandiset> => {
                 const searchParams = new URLSearchParams();
                 if (includeDraft) {
@@ -64,8 +66,8 @@ export const dandiQueries = {
                 }
 
                 const url = searchParams.toString()
-                    ? `https://api.dandiarchive.org/api/dandisets/${identifier}/?${searchParams.toString()}`
-                    : `https://api.dandiarchive.org/api/dandisets/${identifier}/`;
+                    ? `${EMBER_API_BASE}/api/dandisets/${identifier}/?${searchParams.toString()}`
+                    : `${EMBER_API_BASE}/api/dandisets/${identifier}/`;
 
                 const response = await axios.get<IDandiset>(url);
 
@@ -79,15 +81,15 @@ export const dandiQueries = {
         params?: { draft?: boolean; empty?: boolean; embargoed?: boolean; starred?: boolean; page?: number }
     ) =>
         queryOptions({
-            queryKey: [...dandiQueries.dandisets(), 'search', query, params],
+            queryKey: [...emberQueries.dandisets(), 'search', query, params],
             queryFn: async (): Promise<IDandiResponse> => {
                 const searchParams = new URLSearchParams({
                     search: query,
-                    draft: String(params?.draft ?? false),
+                    draft: String(params?.draft ?? true),
                     empty: String(params?.empty ?? false),
                     embargoed: String(params?.embargoed ?? false),
                     starred: String(params?.starred ?? false),
-                    page_size: '1000', // Increase page size to get more results
+                    page_size: '1000',
                 });
 
                 if (params?.page) {
@@ -95,7 +97,7 @@ export const dandiQueries = {
                 }
 
                 const response = await axios.get<IDandiResponse>(
-                    `https://api.dandiarchive.org/api/dandisets/?${searchParams.toString()}`
+                    `${EMBER_API_BASE}/api/dandisets/?${searchParams.toString()}`
                 );
 
                 return response.data;
@@ -104,10 +106,10 @@ export const dandiQueries = {
         }),
     versionDetails: (identifier: string, version: string) =>
         queryOptions({
-            queryKey: [...dandiQueries.dandisets(), 'versionDetails', identifier, version],
+            queryKey: [...emberQueries.dandisets(), 'versionDetails', identifier, version],
             queryFn: async (): Promise<IDandiVersionDetails> => {
                 const response = await axios.get<IDandiVersionDetails>(
-                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/`
+                    `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/${version}/`
                 );
                 return response.data;
             },
@@ -115,10 +117,10 @@ export const dandiQueries = {
         }),
     versions: (identifier: string) =>
         queryOptions({
-            queryKey: [...dandiQueries.dandisets(), 'versions', identifier],
+            queryKey: [...emberQueries.dandisets(), 'versions', identifier],
             queryFn: async (): Promise<IDandiVersionListResponse> => {
                 const response = await axios.get<IDandiVersionListResponse>(
-                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/?page_size=100`
+                    `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/?page_size=100`
                 );
                 return response.data;
             },
@@ -126,10 +128,10 @@ export const dandiQueries = {
         }),
     assets: (identifier: string, version: string, params: IDandiAssetsPageParams) =>
         queryOptions({
-            queryKey: [...dandiQueries.dandisets(), 'assets', identifier, version, params],
+            queryKey: [...emberQueries.dandisets(), 'assets', identifier, version, params],
             queryFn: async (): Promise<IDandiAssetsPage> => {
                 const response = await axios.get<IDandiAssetsResponse>(
-                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/assets/`,
+                    `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/${version}/assets/`,
                     {
                         params: {
                             page: params.page,

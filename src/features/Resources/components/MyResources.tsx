@@ -4,7 +4,7 @@ import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { Button, InputAdornment, Link, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Plus, Search } from 'lucide-react';

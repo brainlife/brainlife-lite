@@ -3,7 +3,7 @@ import { ITask } from '@/domains/instance/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 
 function useStageData() {
     const queryClient = useQueryClient();

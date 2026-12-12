@@ -1,7 +1,7 @@
-import { dandiQueries } from '@/hooks/dandiQueries';
-import { emberQueries } from '@/hooks/emberQueries';
+import { dandiQueries } from '@/domains/dandi/dandiQueries';
+import { emberQueries } from '@/domains/ember/emberQueries';
 import { useQueries } from '@tanstack/react-query';
-import { PUBLIC_CATALOG_STALE_TIME } from '@/hooks/publicDatasetCatalogQueries';
+import { PUBLIC_CATALOG_STALE_TIME } from '@/domains/openNeuro/publicDatasetCatalogQueries';
 import { PublicDataset } from './useGetPublicDatasets';
 
 function cleanTerms(terms: string[] | undefined) {

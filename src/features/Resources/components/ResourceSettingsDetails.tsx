@@ -5,7 +5,7 @@ import PageSection from '@/components/Layout/PageSection';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { useAuth } from '@/contexts/AuthContext';
 import useDeleteResource from '@/domains/resource/useDeleteResource';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { IResource } from '@/domains/resource/Resource.model';
 import {
     Box,

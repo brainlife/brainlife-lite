@@ -18,7 +18,7 @@ vi.mock('../contexts/DANDINavigationContext', () => ({
 vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({ data: { assets: state.assets, count: 40 }, isPlaceholderData: state.placeholder }),
 }));
-vi.mock('@/hooks/dandiQueries', () => ({ dandiQueries: { assets: vi.fn() } }));
+vi.mock('@/domains/dandi/dandiQueries', () => ({ dandiQueries: { assets: vi.fn() } }));
 
 describe('DANDI selection and mapping state', () => {
     beforeEach(() => {

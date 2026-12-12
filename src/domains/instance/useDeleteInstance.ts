@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { instanceQueries } from './instanceQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 

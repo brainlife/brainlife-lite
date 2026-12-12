@@ -1,5 +1,5 @@
 import { projectQueries } from '@/domains/project/projectQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import { EBrainlifeServiceName, ETaskStatus } from '@/domains/instance/Instance.model';
 import { Alert, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';

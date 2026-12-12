@@ -5,7 +5,7 @@ import ProjectOverviewAccordionItemCitations from '@/features/ProjectOverview/co
 import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPageSidebar';
 import ProjectDashboard from '@/features/ProjectDashboard/ProjectDashboard';
 import ProjectOverviewBand from '@/features/ProjectDashboard/components/ProjectOverviewBand';
-import { dashboardQueries } from '@/hooks/dashboardQueries';
+import { dashboardQueries } from '@/domains/dashboard/dashboardQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

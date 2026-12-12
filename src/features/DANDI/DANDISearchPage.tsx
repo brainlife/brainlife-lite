@@ -1,6 +1,6 @@
 import Page from '@/components/Layout/Page';
 import PaginationBar from '@/components/PaginationBar';
-import { dandiQueries } from '@/hooks/dandiQueries';
+import { dandiQueries } from '@/domains/dandi/dandiQueries';
 import {
     Alert,
     Box,

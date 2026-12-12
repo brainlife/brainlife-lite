@@ -1,5 +1,5 @@
 import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { Skeleton, Typography } from '@mui/material';
 import { Handle, NodeProps, Position } from 'reactflow';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';

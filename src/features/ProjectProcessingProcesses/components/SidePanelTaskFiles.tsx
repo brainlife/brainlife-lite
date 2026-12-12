@@ -3,7 +3,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Typography } from '@mui/
 import { ChevronDown } from 'lucide-react';
 import TaskFiles from '@components/TaskFiles/TaskFiles';
 import { ITask } from '@/domains/instance/Instance.model';
-import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
+import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 
 interface Props {
     task: ITask;

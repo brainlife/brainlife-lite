@@ -2,7 +2,7 @@ import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { Alert } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

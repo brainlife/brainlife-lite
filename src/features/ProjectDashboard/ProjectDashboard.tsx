@@ -1,4 +1,4 @@
-import { dashboardQueries } from '@/hooks/dashboardQueries';
+import { dashboardQueries } from '@/domains/dashboard/dashboardQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Alert, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

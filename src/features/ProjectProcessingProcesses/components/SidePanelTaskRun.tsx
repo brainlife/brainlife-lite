@@ -11,7 +11,7 @@ import SidePanelTaskRunLogs from './SidePanelTaskRunLogs';
 import SidePanelTaskEffectiveConfig from './SidePanelTaskEffectiveConfig';
 import TaskDiagnostics from './TaskDiagnostics';
 import SidePanelTaskFiles from './SidePanelTaskFiles';
-import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
+import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 
 function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
     return (

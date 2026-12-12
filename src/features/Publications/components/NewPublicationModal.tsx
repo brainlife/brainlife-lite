@@ -3,7 +3,7 @@ import UsersSelector from '@/components/selectors/UsersSelector';
 import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
-import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
 import useCreatePublication from '@/domains/publication/useCreatePublication';
 import { IProject } from '@/domains/project/Project.model';
 import { Autocomplete, Box, Button, TextField } from '@mui/material';

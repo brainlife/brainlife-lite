@@ -10,7 +10,7 @@ import {
     projectQueries,
 } from '@/domains/project/projectQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { IResource } from '@/domains/resource/Resource.model';
 import { useQuery } from '@tanstack/react-query';

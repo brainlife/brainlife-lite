@@ -1,11 +1,11 @@
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
-import { isValidatorService } from '@/utils/Task.helpers';
+import { isValidatorService } from '@/domains/task/Task.helpers';
 import TaskStatus from '../TaskStatus';
 
 function DatasetModalAlerts({ dataset }: { dataset: IDatasetDetail | undefined }) {

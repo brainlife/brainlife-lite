@@ -1,4 +1,4 @@
-import { openNeuroSizesQuery, openNeuroSnapshotKey } from '@/hooks/openNeuroQueries';
+import { openNeuroSizesQuery, openNeuroSnapshotKey } from '@/domains/openNeuro/openNeuroQueries';
 import { PublicCatalogCacheReadyContext } from '@/features/PublicDatasetsAggregate/publicDatasetCache';
 import { useQuery } from '@tanstack/react-query';
 import { useContext } from 'react';

@@ -1,4 +1,4 @@
-import useTaskStatusColor from '@/hooks/useTaskStatusColor';
+import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Box, CircularProgress, Tooltip } from '@mui/material';

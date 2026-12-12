@@ -1,6 +1,6 @@
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import { ITask } from '@/domains/instance/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

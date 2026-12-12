@@ -1,5 +1,5 @@
 import { taskFileQueries } from '@/domains/taskFile/taskFileQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import JupyterNotebookIframe from '@features/ProjectAnalyses/components/JupyterNotebookIframe';
 import {
     Box,

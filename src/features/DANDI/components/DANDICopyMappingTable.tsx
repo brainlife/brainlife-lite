@@ -1,5 +1,5 @@
 import DatatypeNext from '@/components/DatatypeNext';
-import { IDandiAsset } from '@/models/Dandi.model';
+import { IDandiAsset } from '@/domains/dandi/Dandi.model';
 import { Box, Button, Menu, MenuItem, Paper, Select, Table, TableContainer, Typography } from '@mui/material';
 import {
     createColumnHelper,

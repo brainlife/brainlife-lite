@@ -6,7 +6,7 @@ import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import OverflowItems from '@/components/OverflowItems';
 import { useAuth } from '@/contexts/AuthContext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
-import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { getChartColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
 import { IDataType } from '@/domains/app/App.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';

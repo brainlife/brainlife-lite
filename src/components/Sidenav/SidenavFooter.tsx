@@ -2,7 +2,7 @@ import aws from '@/assets/aws.png';
 import { redirectToBrainlifeLogin } from '@/contexts/AuthContext.helpers';
 import { useAuth } from '@/contexts/AuthContext';
 import { clearSwitchUserJwt, exitSwitchUser, isSwitchUserActive } from '@/features/Admin/switchUser.helpers';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { Avatar, Box, Skeleton, Typography } from '@mui/material';
 import { LogIn, LogOut, Undo2, X } from 'lucide-react';
 import ColorModeToggle from './ColorModeToggle';

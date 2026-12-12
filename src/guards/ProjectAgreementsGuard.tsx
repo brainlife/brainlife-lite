@@ -1,7 +1,7 @@
 import ProjectAgreements from '@/components/ProjectAgreements';
 import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { CircularProgress } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';

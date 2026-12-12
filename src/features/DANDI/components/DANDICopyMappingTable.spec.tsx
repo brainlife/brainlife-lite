@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { IDandiAsset } from '@/models/Dandi.model';
+import { IDandiAsset } from '@/domains/dandi/Dandi.model';
 import DANDICopyMappingTable from './DANDICopyMappingTable';
 
 const asset = (asset_id: string, path: string) => ({ asset_id, path }) as IDandiAsset;

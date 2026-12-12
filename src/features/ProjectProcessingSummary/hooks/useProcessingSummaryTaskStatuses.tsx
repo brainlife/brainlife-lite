@@ -1,4 +1,4 @@
-import { taskQueries } from '@/hooks/taskQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

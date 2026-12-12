@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
 import { awsBatchRequestError, isTaskRunChangedError } from '@/domains/awsBatch/useAwsBatchLogs';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
-import { canRequestAwsTaskData } from '@/utils/Task.helpers';
+import { canRequestAwsTaskData } from '@/domains/task/Task.helpers';
 
 function isTemporaryFailure(error: unknown) {
     if (!error) return false;

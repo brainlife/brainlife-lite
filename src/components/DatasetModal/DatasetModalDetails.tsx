@@ -1,11 +1,11 @@
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
-import { taskQueries } from '@/hooks/taskQueries';
-import { userQueries } from '@/hooks/userQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { getDatasetAppTaskId } from '@/domains/dataset/Dataset.helpers';
-import { isValidatorService } from '@/utils/Task.helpers';
+import { isValidatorService } from '@/domains/task/Task.helpers';
 import {
     Accordion,
     AccordionDetails,

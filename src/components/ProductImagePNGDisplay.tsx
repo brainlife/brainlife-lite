@@ -1,4 +1,4 @@
-import { TBrainlifeProduct } from '@/models/Product.model';
+import { TBrainlifeProduct } from '@/domains/task/Product.model';
 import { Box } from '@mui/material';
 import { useMemo } from 'react';
 

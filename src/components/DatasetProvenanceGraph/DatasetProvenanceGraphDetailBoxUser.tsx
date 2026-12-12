@@ -1,5 +1,5 @@
 import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { UserX } from 'lucide-react';
 import UserProfile from '../Avatar/UserProfile';

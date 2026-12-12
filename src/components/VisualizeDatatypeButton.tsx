@@ -10,7 +10,7 @@ import useCreateInstance from '@/domains/instance/useCreateInstance';
 import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/domains/dataset/useGetStagedTaskByDatasetIdImperative';
 import useGetTaskFilesByTaskIdImperative from '@/domains/taskFile/useGetTaskFilesByTaskIdImperative';
-import useGetTasksImperative from '@/hooks/useGetTasksImperative';
+import useGetTasksImperative from '@/domains/task/useGetTasksImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import neurosiftLogo from '@/assets/neurosift.png';
 import jsonViewerLogo from '@/assets/json-viewer.svg';

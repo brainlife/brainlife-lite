@@ -5,7 +5,7 @@ import DatatypeSelector from '@/components/selectors/DatatypeSelector';
 import ResourceSelector from '@/components/selectors/ResourceSelector';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { ProjectAccessFilter, ProjectSortBy, ProjectSortDirection } from '@/domains/project/projectQueries';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Button, InputAdornment, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
