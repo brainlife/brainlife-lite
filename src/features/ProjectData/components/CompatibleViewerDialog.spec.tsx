@@ -7,7 +7,7 @@ import { EDatasetStatus, IDataset } from '@/domains/dataset/Dataset.model';
 import CompatibleViewerDialog from './CompatibleViewerDialog';
 import { ComboViewer, viewerName } from '@/features/ProjectData/compatibleViewerScene';
 import { launchCombo } from '@/features/ProjectData/compatibleViewerLaunch';
-import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
+import { stopReviewTask } from '@/domains/task/viewerTask';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/domains/project/projectQueries', () => ({
@@ -19,7 +19,7 @@ vi.mock('@/domains/project/projectQueries', () => ({
     },
 }));
 vi.mock('@/features/ProjectData/compatibleViewerLaunch', () => ({ launchCombo: vi.fn() }));
-vi.mock('@/features/CompetitionReview/launchReview', () => ({ stopReviewTask: vi.fn() }));
+vi.mock('@/domains/task/viewerTask', () => ({ stopReviewTask: vi.fn() }));
 let root: Root;
 let host: HTMLDivElement;
 let client: QueryClient;
