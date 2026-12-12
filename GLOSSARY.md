@@ -25,7 +25,7 @@ _Avoid_: Research filters
 One entry per folder in `src/features`. Each entry names the screen or domain that the feature owns.
 
 **Admin**:
-The site admin page at `/admin`, with tabs to switch to another user, generate a JWT, manage validation engine teams and subject mappings, and preview MUI. Its engine tabs use ValidationEngine's API client.
+The site admin page at `/admin`, with tabs to switch to another user, generate a JWT, manage validation engine teams and subject mappings, and preview MUI. The MUI tab is a gallery of MUI components and theme colors for checking theme changes. Its engine tabs use ValidationEngine's API client.
 
 **Apps**:
 The app catalog at `/apps`, one app's page with its overview and processes tabs, and the app settings form.
@@ -67,9 +67,6 @@ The not-found page at `/notfound` and the not-allowed page at `/notallowed`.
 **Hub**:
 The signed-in user's home page at `/dashboard`, with stat tiles, cards for projects, apps, resources, datatypes and recent runs, and the Skai side panel. ProjectOverview and ProjectProcessingSummary also render its cards, so a card change shows up on those screens.
 _Avoid_: confusing with the stat tiles and cards on ProjectOverview, which show one project.
-
-**MuiPreview**:
-A gallery of MUI components and theme colors for checking theme changes. It has no route, and Admin shows it as a tab.
 
 **Project**:
 The page for one project at `/projects/:projectId`, with its header and tabs, and the project settings page at `/projects/:projectId/settings`. Each tab's content belongs to its own Project feature.
