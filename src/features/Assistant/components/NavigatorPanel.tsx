@@ -30,7 +30,7 @@ function NavigatorPanel({ route }: { route: string }) {
                 // calc(100vh - offsetTop)): keeps their offset small so they render tall
                 // and scroll here, instead of collapsing to zero height.
                 position: 'relative',
-                // query container: AppRoutesStyles' @container margins resolve against
+                // query container: pageStyles' @container margins resolve against
                 // the panel width here instead of the main content area
                 containerType: 'inline-size',
                 bgcolor: 'background.paper',

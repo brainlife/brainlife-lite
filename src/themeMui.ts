@@ -215,6 +215,15 @@ const Theme = createTheme({
                     fill: 'var(--mui-palette-surfaceMutedHover)',
                     fillOpacity: 0.6,
                 },
+                // Thin scrollbar on a transparent track, opted into with className="sleek-scrollbar".
+                '.sleek-scrollbar': {
+                    scrollbarWidth: 'thin',
+                    scrollbarColor: 'var(--mui-palette-divider) transparent',
+                    '&::-webkit-scrollbar': { width: '6px', height: '6px', backgroundColor: 'transparent' },
+                    '&::-webkit-scrollbar-track, &::-webkit-scrollbar-corner': { backgroundColor: 'transparent' },
+                    '&::-webkit-scrollbar-thumb': { borderRadius: '3px' },
+                    '&::-webkit-scrollbar-thumb:hover, &::-webkit-scrollbar-thumb:active': { cursor: 'pointer' },
+                },
             },
         },
         MuiPaper: {

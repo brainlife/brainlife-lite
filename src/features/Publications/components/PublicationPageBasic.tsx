@@ -1,4 +1,4 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import pageStyles from '@/components/Layout/Page.styles';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import OverviewLayout from '@/components/Layout/OverviewLayout';
@@ -68,7 +68,7 @@ function PublicationPageBasic({ publication, publicationId, resolvedProjectId }:
                 />
             </Page>
             <Box sx={{ bgcolor: 'background.paper', mt: 'auto' }}>
-                <Stack spacing={2} margin={AppRoutesStyles.margin} padding={AppRoutesStyles.padding}>
+                <Stack spacing={2} margin={pageStyles.margin} padding={pageStyles.padding}>
                     <Box>
                         <Typography variant="h6" color="primary" sx={{ mb: 1 }}>
                             Citations
