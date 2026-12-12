@@ -11,9 +11,9 @@ import useDashboardRuns from './useDashboardRuns';
  * What needs the user's attention (failed runs this week, data agreements to accept, resources that are down), across
  * their projects or in the one scoped project.
  */
-function useDashboardAttention(scope?: DashboardScope) {
-    const { sub, memberProjects, projects, isLoading: projectsLoading } = useDashboardProjects(scope);
-    const runs = useDashboardRuns('recent', scope);
+function useDashboardAttention(userId: string | undefined, scope?: DashboardScope) {
+    const { sub, memberProjects, projects, isLoading: projectsLoading } = useDashboardProjects(userId, scope);
+    const runs = useDashboardRuns('recent', userId, scope);
     const user = useQuery(userQueries.detail(sub));
     const resources = useQuery(resourceQueries.list());
     const services = useMemo(() => [...new Set(runs.failures.map((failure) => failure.service))], [runs.failures]);

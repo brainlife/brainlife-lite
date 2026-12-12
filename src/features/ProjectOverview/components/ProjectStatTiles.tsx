@@ -10,20 +10,27 @@ import { useMemo } from 'react';
 import { computeTile, dataTile, derivativesTile, runsTile } from './ProjectStatTiles.helpers';
 
 export default function ProjectStatTiles({
+    userId,
     scope,
     summary,
     summaryLoading = false,
     summaryUnavailable = false,
     runsVisible,
 }: {
+    userId: string | undefined;
     scope: DashboardScope;
     summary: IDashboardSummary | null;
     summaryLoading?: boolean;
     summaryUnavailable?: boolean;
     runsVisible: boolean;
 }) {
-    const { last30, bidsAppRuns, isLoading: runsLoading, isError: runsError } = useDashboardRuns('recent', scope);
-    const datatypes = useDashboardDatatypes(scope);
+    const {
+        last30,
+        bidsAppRuns,
+        isLoading: runsLoading,
+        isError: runsError,
+    } = useDashboardRuns('recent', userId, scope);
+    const datatypes = useDashboardDatatypes(userId, scope);
     const shares = useMemo(
         () => datatypeShares(datatypes.totals, datatypes.nameOf),
         [datatypes.totals, datatypes.nameOf]

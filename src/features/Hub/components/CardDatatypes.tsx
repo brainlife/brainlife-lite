@@ -13,19 +13,21 @@ const FILL_MIN_HEIGHT = 200;
  * (subjects in parentheses), largest first.
  */
 function CardDatatypes({
+    userId,
     scope,
     title = 'Your data by datatype',
     emptyText = 'No datasets in your projects yet.',
     fillHeight = false,
 }: {
+    userId: string | undefined;
     scope?: DashboardScope;
     title?: string;
     emptyText?: string;
     /** List every datatype and fill the height the parent gives the card, scrolling when it overflows. */
     fillHeight?: boolean;
 }) {
-    const { projects } = useDashboardProjects(scope);
-    const { totals, nameOf, isLoading } = useDashboardDatatypes(scope);
+    const { projects } = useDashboardProjects(userId, scope);
+    const { totals, nameOf, isLoading } = useDashboardDatatypes(userId, scope);
     const limit = fillHeight ? totals.length : SHOWN;
     const shown = totals.slice(0, limit);
     const rest = totals.slice(limit);

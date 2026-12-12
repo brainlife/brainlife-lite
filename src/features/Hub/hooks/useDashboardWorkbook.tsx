@@ -18,18 +18,18 @@ import { buildDashboardSheets } from './useDashboardWorkbook.helpers';
  * The dashboard download: the same data hooks the panels use (TanStack Query shares their requests), turned into one
  * spreadsheet by buildDashboardSheets. Ready once every panel's data has loaded, and runs are fresh rather than cached.
  */
-function useDashboardWorkbook() {
+function useDashboardWorkbook(userId: string | undefined) {
     const { enqueueSnackbar } = useSnackbar();
-    const { projects, isLoading: projectsLoading } = useDashboardProjects();
-    const recentRuns = useDashboardRuns('recent');
-    const yearRuns = useDashboardRuns('year');
-    const { publications, isReady: publicationsReady } = useDashboardPublications();
-    const attention = useDashboardAttention();
-    const datatypes = useDashboardDatatypes();
-    const resources = useDashboardResources();
-    const apps = useDashboardApps();
-    const latestRuns = useDashboardLatestRuns();
-    const managedResources = useDashboardManagedResources();
+    const { projects, isLoading: projectsLoading } = useDashboardProjects(userId);
+    const recentRuns = useDashboardRuns('recent', userId);
+    const yearRuns = useDashboardRuns('year', userId);
+    const { publications, isReady: publicationsReady } = useDashboardPublications(userId);
+    const attention = useDashboardAttention(userId);
+    const datatypes = useDashboardDatatypes(userId);
+    const resources = useDashboardResources(userId);
+    const apps = useDashboardApps(userId);
+    const latestRuns = useDashboardLatestRuns(userId);
+    const managedResources = useDashboardManagedResources(userId);
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
 
     const isReady =

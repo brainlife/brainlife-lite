@@ -66,8 +66,8 @@ function writeCache(key: string, value: CachedRuns, projectScoped: boolean) {
  * 60 days of runs for what ended since, or 12 months of runs where the weekly counts aren't available. With a
  * project scope, the same for that one project, cached apart from the Hub's summary.
  */
-function useDashboardRuns(span: 'recent' | 'year', scope?: DashboardScope) {
-    const { sub, projects, isLoading: projectsLoading } = useDashboardProjects(scope);
+function useDashboardRuns(span: 'recent' | 'year', userId: string | undefined, scope?: DashboardScope) {
+    const { sub, projects, isLoading: projectsLoading } = useDashboardProjects(userId, scope);
     const scopeKey = scope ? `:project:${scope.project._id}` : '';
     const cacheKey = `brainlife:dashboard-runs:${sub}:${span}${scopeKey}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per user / span

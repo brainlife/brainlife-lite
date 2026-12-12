@@ -9,10 +9,10 @@ import useDashboardRuns from './useDashboardRuns';
  * Compute hours per resource across the user's projects, each resource's record, and a trend (recent jobs, or the
  * scoped project's runs per week).
  */
-function useDashboardResources(scope?: DashboardScope) {
-    const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
+function useDashboardResources(userId: string | undefined, scope?: DashboardScope) {
+    const { projects, isLoading: projectsLoading } = useDashboardProjects(userId, scope);
     const resources = useQuery(resourceQueries.list());
-    const runs = useDashboardRuns('recent', scope);
+    const runs = useDashboardRuns('recent', userId, scope);
     const totals = useMemo(() => summarizeComputeByResource(projects), [projects]);
     const resourcesById = useMemo(
         () => new Map((resources.data?.resources ?? []).map((resource) => [resource._id, resource])),

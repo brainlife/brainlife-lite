@@ -4,8 +4,8 @@ import { useMemo } from 'react';
 import useDashboardProjects from './useDashboardProjects';
 
 /** The user's publications (authored, contributed or created), without removed ones. */
-function useDashboardPublications() {
-    const { sub } = useDashboardProjects();
+function useDashboardPublications(userId: string | undefined) {
+    const { sub } = useDashboardProjects(userId);
     const { data, isLoading } = useQuery(publicationQueries.byUserId(sub));
     const publications = useMemo(() => (data?.pubs ?? []).filter((publication) => !publication.removed), [data]);
     return { publications, isLoading: !data, isReady: !isLoading };

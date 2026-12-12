@@ -10,9 +10,9 @@ import useDashboardRuns from './useDashboardRuns';
  * The runs that most recently finished or failed across the user's projects (or in the scoped project), with app,
  * project and resource names.
  */
-function useDashboardLatestRuns(scope?: DashboardScope) {
-    const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
-    const runs = useDashboardRuns('recent', scope);
+function useDashboardLatestRuns(userId: string | undefined, scope?: DashboardScope) {
+    const { projects, isLoading: projectsLoading } = useDashboardProjects(userId, scope);
+    const runs = useDashboardRuns('recent', userId, scope);
     const resources = useQuery(resourceQueries.list());
     const services = useMemo(() => [...new Set(runs.latest.map((run) => run.service))], [runs.latest]);
     // disabled (and never loading) when no runs ended

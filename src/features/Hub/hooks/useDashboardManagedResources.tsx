@@ -10,10 +10,10 @@ import useDashboardRuns from './useDashboardRuns';
  * Resources the user owns or administers, busiest first, each with the user's role on it. With a project scope:
  * the resources that project can use, with its jobs, running runs and weekly trend on each.
  */
-function useDashboardManagedResources(scope?: DashboardScope) {
-    const { sub } = useDashboardProjects(scope);
+function useDashboardManagedResources(userId: string | undefined, scope?: DashboardScope) {
+    const { sub } = useDashboardProjects(userId, scope);
     const { data, isLoading } = useQuery(resourceQueries.list());
-    const runs = useDashboardRuns('recent', scope);
+    const runs = useDashboardRuns('recent', userId, scope);
     const scopedProject = scope?.project;
     const resources = useMemo(() => {
         const all = data?.resources ?? [];

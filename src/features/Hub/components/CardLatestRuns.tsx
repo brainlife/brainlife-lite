@@ -10,15 +10,17 @@ const SHOWN = 8;
 
 /** The runs that most recently finished or failed across the user's projects, or in one project with `scope`. */
 function CardLatestRuns({
+    userId,
     scope,
     subtitle = 'Runs that finished or failed most recently in your projects',
     emptyText = 'No runs ended in the last 60 days.',
 }: {
+    userId: string | undefined;
     scope?: DashboardScope;
     subtitle?: string;
     emptyText?: string;
 }) {
-    const { latest, isLoading } = useDashboardLatestRuns(scope);
+    const { latest, isLoading } = useDashboardLatestRuns(userId, scope);
 
     return (
         <PageSection title="Latest runs">

@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo } from 'react';
-import useAssistant from '../hooks/useAssistant';
+import useAssistant, { type AssistantAuth } from '../hooks/useAssistant';
 import { EMessageType, IChatSessionSummary, IMessage, IPanel, ITaskStatus } from './AssistantContext.types';
 
 export interface IAssistantContext {
@@ -28,7 +28,15 @@ export interface IAssistantContext {
 const AssistantContext = createContext<IAssistantContext | undefined>(undefined);
 
 /** `syncUrl={false}` embeds the chat in another page (the dashboard side panel) without touching its URL. */
-export function AssistantProvider({ children, syncUrl }: { children: React.ReactNode; syncUrl?: boolean }) {
+export function AssistantProvider({
+    auth,
+    children,
+    syncUrl,
+}: {
+    auth: AssistantAuth;
+    children: React.ReactNode;
+    syncUrl?: boolean;
+}) {
     const {
         isLoading,
         sessions,
@@ -50,7 +58,7 @@ export function AssistantProvider({ children, syncUrl }: { children: React.React
         loadSession,
         deleteSession,
         shareSession,
-    } = useAssistant({ syncUrl });
+    } = useAssistant({ auth, syncUrl });
 
     return (
         <AssistantContext.Provider

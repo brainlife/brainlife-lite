@@ -5,8 +5,8 @@ import { summarizeDatatypes } from '@/domains/datatype/Datatype.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 
 /** Size per datatype across the user's projects (or the one scoped project), largest first, with the datatype names. */
-function useDashboardDatatypes(scope?: DashboardScope) {
-    const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
+function useDashboardDatatypes(userId: string | undefined, scope?: DashboardScope) {
+    const { projects, isLoading: projectsLoading } = useDashboardProjects(userId, scope);
     const datatypes = useQuery(datatypeQueries.datatypeMap());
     const totals = useMemo(() => summarizeDatatypes(projects), [projects]);
     const nameOf = useCallback(

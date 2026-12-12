@@ -5,6 +5,7 @@ import CardMyResources from '@/features/Hub/components/CardMyResources';
 import CardRunsChart from '@/features/Hub/components/CardRunsChart';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import InitialPrompt from '@/features/ProjectProcessing/components/InitialPrompt';
+import { useAuth } from '@/app/AuthContext';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction';
 import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
@@ -24,6 +25,8 @@ const halves = { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' };
 function ProjectProcessingSummary() {
     const { projectId } = useParams<{ projectId: string }>();
     const { goToPipeline, goToProcesses } = useProjectProcessingNavigation();
+    const { auth } = useAuth();
+    const userId = auth?.payload?.sub?.toString();
     const { data: project, isLoading: projectLoading } = useQuery(projectQueries.detail(projectId));
     const { needsActionItems, isLoading: needsActionLoading } = useProcessingSummaryNeedsAction(projectId);
     const {
@@ -122,14 +125,16 @@ function ProjectProcessingSummary() {
             </PageSection>
             {project && scope && (
                 <>
-                    <CardRunsChart scope={scope} subtitle="This project" />
+                    <CardRunsChart userId={userId} scope={scope} subtitle="This project" />
                     <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: halves }}>
                         <CardLatestRuns
+                            userId={userId}
                             scope={scope}
                             subtitle="Runs that finished or failed most recently in this project"
                             emptyText="No runs in this project ended in the last 60 days."
                         />
                         <CardMyResources
+                            userId={userId}
                             scope={scope}
                             title="Resources this project can use"
                             subtitle="Enabled for this project or used by it · this project's jobs · trend = its runs per week"

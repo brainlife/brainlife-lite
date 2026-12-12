@@ -16,8 +16,8 @@ function formatDate(date: string | undefined) {
 }
 
 /** The user's most recently updated projects as compact rows. */
-function CardProjects() {
-    const { projects, isLoading } = useDashboardProjects();
+function CardProjects({ userId }: { userId: string | undefined }) {
+    const { projects, isLoading } = useDashboardProjects(userId);
 
     return (
         <PageSection

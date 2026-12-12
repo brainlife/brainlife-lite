@@ -178,7 +178,7 @@ function AppRoutes() {
                 element={
                     <AuthRouteGuard>
                         <ScrollLock />
-                        <AssistantProvider>
+                        <AssistantProvider auth={auth}>
                             <Assistant />
                         </AssistantProvider>
                     </AuthRouteGuard>
