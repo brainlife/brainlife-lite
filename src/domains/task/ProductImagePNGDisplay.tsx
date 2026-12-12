@@ -17,7 +17,11 @@ function ProductImagePNGDisplay({ brainlifeProduct }: { brainlifeProduct: TBrain
         <Box sx={{ width: '100%' }}>
             <a download={download} href={href}>
                 {brainlifeProduct.type.includes('image/') && (
-                    <img src={href} style={{ width: '100%', maxWidth: '500px' }} />
+                    <img
+                        src={href}
+                        alt={brainlifeProduct.name ?? 'Product image'}
+                        style={{ width: '100%', maxWidth: '500px' }}
+                    />
                 )}
             </a>
         </Box>
