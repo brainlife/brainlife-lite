@@ -46,10 +46,6 @@ _Avoid_: confusing with Collections, the library's search page.
 The dataset library search page at `/public-datasets/library`, which lists curated collections and filters them by name and datatype.
 _Avoid_: confusing with Collection, the page for one collection.
 
-**CompatibleViewer**:
-The "Visualize together" dialog on the ProjectData table. It opens MrView with one subject's T1w or DWI image plus compatible tensor maps and tracts.
-_Avoid_: confusing with CompetitionReview, which opens the same viewer to review competition submissions.
-
 **CompetitionReview**:
 The competition review tab of a project. Reviewers compare PSOCT and DMRI submissions against reference images in a viewer, optionally blind.
 
@@ -83,7 +79,7 @@ _Avoid_: confusing with Projects, the project list.
 The analysis tab of a project, which lists the project's Jupyter notebooks and creates, edits and opens them.
 
 **ProjectData**:
-The data tab of a project at `/projects/:projectId/data`, with the dataset table, its filters and navigation context, and the actions on selected datasets. ProjectProcessEditor's add-data modal reuses the table and context, and Datatypes, Collection, ProjectProcessingSummary and the public dataset features import its hooks and helpers.
+The data tab of a project at `/projects/:projectId/data`, with the dataset table, its filters and navigation context, and the actions on selected datasets. One action is the "Visualize together" dialog, which opens MrView with one subject's T1w or DWI image plus compatible tensor maps and tracts. CompetitionReview opens the same viewer for a different job: reviewing competition submissions. ProjectProcessEditor's add-data modal reuses the table and context, and Datatypes, Collection, ProjectProcessingSummary and the public dataset features import its hooks and helpers.
 _Avoid_: confusing with ProjectDataS3, the file browser for projects stored in S3.
 
 **ProjectDataS3**:
