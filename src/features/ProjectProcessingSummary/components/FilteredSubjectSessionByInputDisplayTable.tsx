@@ -22,8 +22,8 @@ import { AlertTriangle, CheckCircle } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import DatatypeChip from '@/domains/datatype/DatatypeChips';
+import DatatypeNext, { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
+import DatatypeChipNext from '@/domains/datatype/DatatypeChipNext';
 import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
 
 export type SubjectSessionInputStatus = 'ambiguous' | 'resolved';
@@ -367,17 +367,11 @@ function FilteredSubjectSessionByInputDisplayTable({
                                             >
                                                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                                     {dataset.datatype_tags?.map((datatypeTag) => (
-                                                        <DatatypeChip
+                                                        <DatatypeChipNext
                                                             key={datatypeTag}
-                                                            textContent={datatypeTag}
-                                                            displayMode="single-line-all"
-                                                            variant="filled"
-                                                            datatypeTagStyles={{
-                                                                fontSize: 10,
-                                                                height: 16,
-                                                                padding: 2,
-                                                                margin: 2,
-                                                            }}
+                                                            tag={datatypeTag}
+                                                            chipStyle={CHIP_STYLES.sm}
+                                                            ignored={false}
                                                         />
                                                     ))}
                                                 </Box>
