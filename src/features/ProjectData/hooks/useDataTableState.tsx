@@ -13,7 +13,7 @@ import {
     getGroupedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { DataTableAction, type AddToProcessDialogComponent } from '../components/DataTableAction';
 import DataTableCell from '../components/DataTableCell';
 import DataTableHeader from '../components/DataTableHeader';
@@ -58,6 +58,12 @@ function useDataTableState({
         return new Map((apps ?? []).map((app) => [app._id, app]));
     }, [apps]);
     const enableSelection = Boolean(onSelectItems);
+
+    // Kept apart from the columns so an apps refetch does not remount the action cells and close their menus.
+    const actionsCell = useCallback(
+        (context: DataTableCellContext) => <DataTableAction {...context} AddToProcessDialog={AddToProcessDialog} />,
+        [AddToProcessDialog]
+    );
 
     const columns = useMemo(() => {
         const columns = [];
@@ -121,12 +127,12 @@ function useDataTableState({
             columnHelper.display({
                 id: 'Actions',
                 header: () => <></>,
-                cell: (context) => <DataTableAction {...context} AddToProcessDialog={AddToProcessDialog} />,
+                cell: actionsCell,
             })
         );
 
         return columns;
-    }, [enableSelection, appsMap, AddToProcessDialog]);
+    }, [enableSelection, appsMap, actionsCell]);
 
     const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
         const next =
