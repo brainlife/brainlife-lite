@@ -10,7 +10,7 @@ Scope note: the brainlife workspace CLAUDE.md puts new interface features out of
 
 A project's landing page should show what the project's derivatives say **across subjects**, not one subject at a time: tract 1 across all subjects, ROI 1 across all subjects, edge i–j across all subjects, every subject's fMRIPrep report in one place. The page fills itself in: when a new derivative datatype is archived in the project, its card appears without anyone configuring anything.
 
-Today the only cross-subject view is the Group Analysis tab (Jupyter notebooks, members only). Per-subject secondary viewers exist (`warehouse-next/ui/src/secondary/*.vue`, `brainlife-lite/src/components/Secondary/*`) but nothing combines subjects.
+Today the only cross-subject view is the Group Analysis tab (Jupyter notebooks, members only). Per-subject secondary viewers exist (`warehouse-next/ui/src/secondary/*.vue`, `brainlife-lite/src/domains/task/Secondary*`) but nothing combines subjects.
 
 ## Goals
 
