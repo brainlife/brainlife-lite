@@ -1,5 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { ITaskOutput } from '@/models/Instance.model';
+import { ITaskOutput } from '@/domains/instance/Instance.model';
 import { useSnackbar } from 'notistack';
 import { useCallback } from 'react';
 

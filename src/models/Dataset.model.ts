@@ -1,5 +1,5 @@
 import { IDataType } from '@/domains/app/App.model';
-import { ITask } from './Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { IProject } from '@/domains/project/Project.model';
 
 export enum EDatasetStatus {

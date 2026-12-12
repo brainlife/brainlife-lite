@@ -1,5 +1,5 @@
 import useDeleteTaskById from '@/hooks/useDeleteTaskById';
-import { instanceQueries } from '@/hooks/instanceQueries';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { taskQueries } from '@/hooks/taskQueries';
 import { IconButtonOwnProps, Tooltip } from '@mui/material';
 import { Trash2 } from 'lucide-react';

@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/axios.config';
 import { IAwsBatchJob } from '@models/AwsBatch.model';
-import { ETaskStatus } from '@models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { isTaskActive } from './useAwsBatchLogs';
 import { isMongoId } from '@/lib/common';
 

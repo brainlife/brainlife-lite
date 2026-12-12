@@ -7,7 +7,7 @@ import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
 import useDownloadTaskFiles from '@/hooks/useDownloadTaskFiles';
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
 import { IApp } from '@/domains/app/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { formatSubjectSession } from '@/lib/common';
 import {
     Box,

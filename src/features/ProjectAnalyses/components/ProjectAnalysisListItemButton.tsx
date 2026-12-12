@@ -1,4 +1,4 @@
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import JupyterNotebookModal from '@features/ProjectAnalyses/components/JupyterNotebookModal';
 import useRerunTask from '@hooks/useRerunTask';
 import useStopTask from '@hooks/useStopTask';

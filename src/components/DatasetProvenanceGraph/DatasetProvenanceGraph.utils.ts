@@ -8,7 +8,7 @@ import {
     IProvenanceFlowchartNodeData,
 } from './DatasetProvenanceGraph.types';
 import { IApp } from '@/domains/app/App.model';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 
 export const NODE_SIZE = 80;
 export const MAX_NUM_OF_LINES = 4;

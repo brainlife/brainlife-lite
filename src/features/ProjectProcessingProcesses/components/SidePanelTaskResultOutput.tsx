@@ -4,7 +4,7 @@ import DataStatusIcon from '@/components/DataStatusIcon';
 import TaskStatus from '@/components/TaskStatus';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { EDatasetStatus } from '@/models/Dataset.model';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';

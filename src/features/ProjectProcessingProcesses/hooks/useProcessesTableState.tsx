@@ -1,5 +1,5 @@
-import { instanceQueries } from '@/hooks/instanceQueries';
-import { IInstance } from '@/models/Instance.model';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
+import { IInstance } from '@/domains/instance/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import {
     createColumnHelper,

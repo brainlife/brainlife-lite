@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, AlertTitle, Box, Button, Collapse, Stack, Typography } from '@mui/material';
-import { ETaskStatus, ITask } from '@models/Instance.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence } from '@models/TaskDiagnostics.model';
 import { canRequestAwsTaskData } from '@/utils/Task.helpers';
 import { useTaskDiagnostics } from '../hooks/useTaskDiagnostics';

@@ -1,6 +1,6 @@
 import AvatarProfile, { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Box, Link, ListItem, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 

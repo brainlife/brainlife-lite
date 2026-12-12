@@ -1,7 +1,7 @@
 import Product from '@/components/Product';
 import Secondary from '@/components/Secondary/Secondary';
 import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Alert, Box, Skeleton, Typography } from '@mui/material';
 
 function DisplayValidatorResult({

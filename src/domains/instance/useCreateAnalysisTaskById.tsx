@@ -1,13 +1,13 @@
 import axiosInstance from '@/axios.config';
-import { ITask } from '@models/Instance.model';
+import { ITask } from './Instance.model';
 import { IGAArchive } from '@models/Publication.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import {
     ProjectAnalysesModalNewNotebookListItemTemplate,
     ProjectAnalysesModalNewNotebookListItemTemplateApp,
-} from '../features/ProjectAnalyses/components/ProjectAnalysesModalNew';
-import { taskQueries } from './taskQueries';
+} from '@/features/ProjectAnalyses/components/ProjectAnalysesModalNew';
+import { taskQueries } from '@/hooks/taskQueries';
 
 /**
  * This will create a new task and launch it in amaretti

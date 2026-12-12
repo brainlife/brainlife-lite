@@ -1,7 +1,7 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { instanceQueries } from '@/hooks/instanceQueries';
-import useDeleteInstance from '@/hooks/useDeleteInstance';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
+import useDeleteInstance from '@/domains/instance/useDeleteInstance';
 import { Box, Button } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { Table } from '@tanstack/react-table';

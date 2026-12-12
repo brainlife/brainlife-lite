@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { apiError, awsBatchRequestError, isTaskRunChangedError, useAwsBatchLogs } from './useAwsBatchLogs';
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));

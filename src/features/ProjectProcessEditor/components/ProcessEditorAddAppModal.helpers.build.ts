@@ -1,6 +1,6 @@
 import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
 import { IApp, IDataType } from '@/domains/app/App.model';
-import { IInstance, ITask, ITaskConfig, ITaskOutput } from '@/models/Instance.model';
+import { IInstance, ITask, ITaskConfig, ITaskOutput } from '@/domains/instance/Instance.model';
 import { IProject } from '@/domains/project/Project.model';
 import type { ProcessGraphDataNode } from '../processEditor.types';
 import { ProcessEditorAddAppInputConfig, ProcessEditorAddAppOutputConfig } from './ProcessEditorAddAppModal.types';

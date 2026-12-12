@@ -24,7 +24,7 @@ import {
     layoutProcessElkGraph,
     outputPortId,
 } from './useProcessEditorGraph.elk';
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 
 function getNodeAbsolutePosition(
     nodeId: string,

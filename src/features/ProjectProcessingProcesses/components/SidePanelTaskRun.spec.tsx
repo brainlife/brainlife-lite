@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@mui/material';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ETaskStatus, ITask } from '@models/Instance.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence, ITaskDiagnostics } from '@models/TaskDiagnostics.model';
 import { taskDiagnosticQueries } from '@hooks/taskDiagnosticQueries';
 import Theme from '@/themeMui';

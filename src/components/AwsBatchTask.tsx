@@ -15,7 +15,7 @@ import {
     Typography,
 } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence } from '@models/TaskDiagnostics.model';
 import { awsBatchQueries } from '@/hooks/awsBatchQueries';
 import { useAwsTaskLogTarget } from '@/hooks/useAwsTaskLogTarget';

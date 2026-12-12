@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canRequestAwsTaskData, getTaskDependencyFailure, isPrimaryService, isStagingTask } from './Task.helpers';
 import { PRIMARY_SERVICES_ONLY_QUERY_FILTER } from '@/hooks/taskQueries';
-import { ETaskStatus, ITask } from '@models/Instance.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 
 const awsTask: ITask = {
     _id: 'task',

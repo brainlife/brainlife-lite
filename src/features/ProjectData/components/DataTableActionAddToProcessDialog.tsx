@@ -1,10 +1,10 @@
 import { buildProcessEditorPath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
-import { instanceQueries } from '@/hooks/instanceQueries';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
-import useCreateProcess from '@/hooks/useCreateProcess';
+import useCreateProcess from '@/domains/instance/useCreateProcess';
 import useStageData from '@/hooks/useStageData';
-import { IInstance } from '@/models/Instance.model';
-import { isAutomation } from '@/utils/instance.helpers';
+import { IInstance } from '@/domains/instance/Instance.model';
+import { isAutomation } from '@/domains/instance/instance.helpers';
 import BaseModal from '@/components/Layout/BaseModal';
 import {
     Autocomplete,

@@ -4,7 +4,7 @@ import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { IApp } from '@/domains/app/App.model';
-import { ITaskConfig } from '@/models/Instance.model';
+import { ITaskConfig } from '@/domains/instance/Instance.model';
 import { IRule } from '@/models/Pipeline.model';
 import { composeOutputTag } from '@/utils/Rule.utils';
 import { useQueryClient } from '@tanstack/react-query';
