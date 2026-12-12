@@ -188,9 +188,14 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
-            // Grandfathered CSS import inside src/domains. It must come after the domains override to replace it.
+            // Components in src/domains render, so they keep the axios restriction (AGENTS.md: Network requests).
+            files: ['src/domains/**/[A-Z]*.tsx'],
+            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: true }) },
+        },
+        {
+            // Grandfathered CSS import inside src/domains. It must come after the overrides above to replace them.
             files: ['src/domains/user/AvatarProfile.tsx'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: false }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
