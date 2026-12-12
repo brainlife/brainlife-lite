@@ -1,4 +1,4 @@
-import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
 import { getDatatypeMapEntry } from '@/features/Apps/AppSettings.helpers';
 import { IAppEditOutput, IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IDataType } from '@/domains/app/App.model';

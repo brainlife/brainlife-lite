@@ -1,4 +1,4 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
 import { getPublicationReleaseNameError } from '@/features/Publications/publicationReleases.helpers';
 import { IPublicationDetail, IPublicationDetailRelease } from '@/domains/publication/Publication.model';
 import { Box, Button } from '@mui/material';

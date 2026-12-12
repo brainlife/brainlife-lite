@@ -1,7 +1,7 @@
 import { Box, Button, IconButton, LinearProgress, Stack, Tooltip, Typography } from '@mui/material';
 import { RefreshCcw, X } from 'lucide-react';
-import TextPreviewDialog from '@components/TextPreviewDialog';
-import { isTextPreviewableFile } from '@components/TextPreviewDialog.helpers';
+import TextPreviewDialog from '@/ui/TextPreviewDialog';
+import { isTextPreviewableFile } from '@/ui/TextPreviewDialog.helpers';
 import { TaskFileRunProps } from '@/domains/taskFile/useTaskFileList';
 import { useTaskFilePreview } from '@/domains/taskFile/useTaskFilePreview';
 

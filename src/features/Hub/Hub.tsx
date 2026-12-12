@@ -1,4 +1,4 @@
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 import { AssistantProvider } from '@/features/Assistant/contexts/AssistantContext';
 import { Box, Drawer, Stack } from '@mui/material';
 import { useState } from 'react';

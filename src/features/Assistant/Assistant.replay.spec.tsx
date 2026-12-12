@@ -22,7 +22,7 @@ import tractographySessionJson from './demo/skai-session-tractography.json';
 
 // plotly can't render in jsdom (and crashes at import time); the point here is the
 // conversation flow, so stub the chart.
-vi.mock('@/components/Plotly', () => ({
+vi.mock('@/ui/Plotly', () => ({
     default: () => <div data-testid="plot" />,
 }));
 

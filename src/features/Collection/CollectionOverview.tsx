@@ -1,6 +1,6 @@
-import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
-import PageSection from '@/components/Layout/PageSection';
-import Markdown from '@/components/Markdown/Markdown';
+import { LICENSE_OPTIONS } from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo.types';
+import PageSection from '@/ui/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
 import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';

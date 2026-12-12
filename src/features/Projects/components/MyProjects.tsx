@@ -1,5 +1,5 @@
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
 import NewProjectModal from '@/components/NewProjectModal';
 import { Alert, Box, Button } from '@mui/material';
 import { useAuth } from '@/app/AuthContext';

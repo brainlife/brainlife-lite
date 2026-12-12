@@ -1,6 +1,6 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/composites/DataStatusIcon';
-import { EditFormField } from '@/components/Layout/EditFormField';
+import { EditFormField } from '@/ui/Layout/EditFormField';
 import { IDataType } from '@/domains/app/App.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';

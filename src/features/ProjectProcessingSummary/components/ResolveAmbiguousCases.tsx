@@ -1,5 +1,5 @@
 import ResolveAmbiguousCasesInput from './ResolveAmbiguousCasesInput';
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import useResolveAmbiguousCases from '@/features/ProjectProcessingSummary/hooks/useResolveAmbiguousCases';
 import {
     Box,

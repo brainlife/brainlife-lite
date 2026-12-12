@@ -19,7 +19,7 @@ vi.mock('@/domains/dataset/useDeleteDatasets', () => ({ default: () => ({ mutate
 vi.mock('@/domains/project/useProjectPrivileges', () => ({
     default: () => ({ canEdit: true, isLoading: false }),
 }));
-vi.mock('@/components/ConfirmationDialog', () => ({ default: () => null }));
+vi.mock('@/ui/ConfirmationDialog', () => ({ default: () => null }));
 vi.mock('@/composites/CopyDatasetsToProjectButton', () => ({ default: () => null }));
 vi.mock('@/domains/instance/DataTableActionAddToProcessDialog', () => ({ default: () => null }));
 vi.mock('@/features/CompatibleViewer/CompatibleViewerDialog', () => ({

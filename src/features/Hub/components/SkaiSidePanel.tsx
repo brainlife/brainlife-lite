@@ -1,4 +1,4 @@
-import { SkaiIcon } from '@/components/SkaiIcon';
+import { SkaiIcon } from '@/ui/SkaiIcon';
 import ChatContent from '@/features/Assistant/components/ChatContent';
 import FormPrompt from '@/features/Assistant/components/FormPrompt';
 import TaskStatusBar from '@/features/Assistant/components/TaskStatusBar';

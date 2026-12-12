@@ -1,6 +1,6 @@
 import { Button, ThemeProvider } from '@mui/material';
 import themeMui from '@/app/theme';
-import BaseModal from './Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 
 function ConfirmationDialog({
     title,

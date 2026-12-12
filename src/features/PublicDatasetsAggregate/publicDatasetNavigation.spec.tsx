@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import Breadcrumbs from '@/ui/Breadcrumbs';
 import { rememberDatasetSearch, usePublicDatasetBreadcrumb, useRestoreDatasetSearch } from './publicDatasetNavigation';
 
 const url = '/public-datasets?q=mouse&source=dandi&datatype=neuro%2Fnwb&sort=size-desc&page=3&limit=10';

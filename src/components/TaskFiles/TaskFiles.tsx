@@ -15,7 +15,7 @@ import {
 import { Download } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { Fragment, useCallback, useState } from 'react';
-import RefreshIconButton from '../RefreshIconButton';
+import RefreshIconButton from '@/ui/RefreshIconButton';
 import TaskDirectory from './TaskDirectory';
 import TaskFile from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';

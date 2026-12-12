@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { useAuth } from '@/app/AuthContext';
 import useTestResource from '@/domains/resource/useTestResource';
 import { IResource } from '@/domains/resource/Resource.model';

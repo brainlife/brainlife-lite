@@ -1,6 +1,6 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
 import UsersSelector from '@/domains/user/UsersSelector';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';

@@ -1,4 +1,4 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import { getLogStatusGroupsForRuleLog } from '@/domains/rule/Flowchart.helpers';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
@@ -13,7 +13,7 @@ import { IProjectPipelineGroup } from '@/domains/rule/Pipeline.model';
 import { Alert, Box, Button, Menu, MenuItem, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowLeftRight, Pencil, Trash } from 'lucide-react';
-import ProcessesListIcon from '@/components/ProcessesListIcon';
+import ProcessesListIcon from '@/ui/ProcessesListIcon';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';

@@ -1,4 +1,4 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableText from '@/ui/ExpandableText';
 import { Box, Paper, Stack, Typography, type SxProps, type Theme } from '@mui/material';
 import { ReactNode } from 'react';
 

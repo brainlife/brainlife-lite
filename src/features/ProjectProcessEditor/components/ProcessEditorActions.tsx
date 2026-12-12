@@ -1,4 +1,4 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
 import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';

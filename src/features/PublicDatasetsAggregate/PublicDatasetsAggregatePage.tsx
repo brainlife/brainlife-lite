@@ -1,5 +1,5 @@
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import PageSectionList from '@/components/Layout/PageSectionList';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import PageSectionList from '@/ui/Layout/PageSectionList';
 import {
     Alert,
     Box,

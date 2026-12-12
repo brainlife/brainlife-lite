@@ -1,5 +1,5 @@
-import PageSection from '@/components/Layout/PageSection';
-import Markdown from '@/components/Markdown/Markdown';
+import PageSection from '@/ui/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
 import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
 import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
 import { IBossDBPublication } from '@/domains/bossDB/BossDB.model';

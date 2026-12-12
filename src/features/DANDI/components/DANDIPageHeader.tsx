@@ -1,4 +1,4 @@
-import EntityHeader from '@/components/Layout/EntityHeader';
+import EntityHeader from '@/ui/Layout/EntityHeader';
 import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Box } from '@mui/material';
 import dandiLogo from '../img/dandi_logo.svg';

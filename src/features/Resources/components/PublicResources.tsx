@@ -1,6 +1,6 @@
 import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { userQueries } from '@/domains/user/userQueries';
 import { Link } from '@mui/material';

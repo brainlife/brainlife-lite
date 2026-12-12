@@ -1,6 +1,6 @@
-import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import UsersSelector from '@/domains/user/UsersSelector';
 import { ProjectEditFormApi, ProjectUserRole } from '@/features/Project/hooks/useProjectEdit';
 import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';

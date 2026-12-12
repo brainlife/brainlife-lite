@@ -1,5 +1,5 @@
-import CopyButton from '@/components/CopyButton/CopyButton';
-import PageSection from '@/components/Layout/PageSection';
+import CopyButton from '@/ui/CopyButton/CopyButton';
+import PageSection from '@/ui/Layout/PageSection';
 import { datatypeSchema } from '@/features/Datatypes/DatatypePage.helpers';
 import { IDataType } from '@/domains/app/App.model';
 import { Box, Link, Stack, Typography } from '@mui/material';

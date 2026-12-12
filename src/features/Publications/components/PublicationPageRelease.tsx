@@ -4,7 +4,7 @@ import Citation from '@components/Citation';
 import CopyButtonCitation from '@/domains/citation/CopyButtonCitation';
 import { IApp } from '@/domains/app/App.model';
 import { IPublicationDetailRelease } from '@/domains/publication/Publication.model';
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableText from '@/ui/ExpandableText';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import prettyBytes from 'pretty-bytes';
 

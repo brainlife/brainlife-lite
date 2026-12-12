@@ -3,7 +3,7 @@ import { ComboViewer, isCompatibleSelection } from '@/features/CompatibleViewer/
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import CopyDatasetsToProjectButton from '@/composites/CopyDatasetsToProjectButton';
 import useDeleteDatasets from '@/domains/dataset/useDeleteDatasets';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';

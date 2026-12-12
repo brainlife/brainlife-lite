@@ -1,7 +1,7 @@
 import axiosInstance from '@/app/axios.config';
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
-import Tabs from '@/components/Tabs';
+import Page from '@/ui/Layout/Page';
+import PageSection from '@/ui/Layout/PageSection';
+import Tabs from '@/ui/Tabs';
 import { useAuth } from '@/app/AuthContext';
 import MuiPreviewPage from '@/features/MuiPreview/MuiPreviewPage';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';

@@ -1,5 +1,5 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import DebouncedFreeSoloFilter from '@/components/DebouncedFreeSoloFilter';
+import DebouncedFreeSoloFilter from '@/ui/DebouncedFreeSoloFilter';
 import { DataTableFiltersState } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';

@@ -65,7 +65,7 @@ vi.mock('@/ui/NiiVue/NiiVueViewer', () => ({
     ),
 }));
 vi.mock('@/ui/TiffImageViewer', () => ({ default: () => null }));
-vi.mock('@/components/TextPreviewDialog', () => ({
+vi.mock('@/ui/TextPreviewDialog', () => ({
     default: ({ sourceUrl, fileName, embedded }: { sourceUrl: string; fileName: string; embedded: boolean }) => (
         <div data-testid="json-preview" data-url={sourceUrl} data-embedded={String(embedded)}>
             {fileName}
@@ -81,7 +81,7 @@ vi.mock('./AwsBatchOutputViewer', () => ({
 }));
 vi.mock('./DatasetViewerSidebar', () => ({ default: () => null }));
 vi.mock('@/composites/DatasetModal/DatasetModal', () => ({ default: () => null }));
-vi.mock('@/components/Avatar/AvatarBrainlife', () => ({ default: () => null }));
+vi.mock('@/ui/AvatarBrainlife', () => ({ default: () => null }));
 vi.mock('@/domains/datatype/DatatypeNext', () => ({ default: () => null }));
 vi.mock('@/composites/DataStatusIcon', () => ({ default: () => null }));
 vi.mock('@/domains/taskFile/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));

@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { useAuth } from '@/app/AuthContext';
 import { buildProcessesPath, buildSummaryPath } from '@/app/ProjectProcessingNavigationContext.helpers';
 import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';

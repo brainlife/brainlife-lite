@@ -2,7 +2,7 @@ import { taskFileQueries } from '@/domains/taskFile/taskFileQueries';
 import { Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
-import RefreshIconButton from '../RefreshIconButton';
+import RefreshIconButton from '@/ui/RefreshIconButton';
 import { getDownloadURLForFile } from './TaskFile.helpers';
 import { useAuth } from '@/app/AuthContext';
 

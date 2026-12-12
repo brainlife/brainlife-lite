@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/components/DatasetModal/usModalState';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';

@@ -3,8 +3,8 @@ import { IApp } from '@/domains/app/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import ExpandableText from '@/components/ExpandableText';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
+import ExpandableText from '@/ui/ExpandableText';
 
 function DisplayAppSummary({
     app,

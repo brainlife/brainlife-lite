@@ -1,4 +1,4 @@
-import DebouncedFreeSoloFilter from '@/components/DebouncedFreeSoloFilter';
+import DebouncedFreeSoloFilter from '@/ui/DebouncedFreeSoloFilter';
 import TaskStatusIcon from '@/domains/task/TaskStatusIcon';
 import { ProcessesTableFilterOptions } from '@/features/ProjectProcessingProcesses/processesTable.types';
 import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';

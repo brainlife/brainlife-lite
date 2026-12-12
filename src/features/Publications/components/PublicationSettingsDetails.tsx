@@ -1,6 +1,6 @@
-import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import { LICENSE_OPTIONS } from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo.types';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import UsersSelector from '@/domains/user/UsersSelector';
 import { mergeOntologyTopics, ontologyTopicMatches } from '@/features/Publications/ontologyTopics';
 import { FUNDING_SOURCES } from '@/features/Publications/publication.consts';

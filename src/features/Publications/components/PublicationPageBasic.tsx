@@ -1,10 +1,10 @@
-import pageStyles from '@/components/Layout/Page.styles';
+import pageStyles from '@/ui/Layout/Page.styles';
 import CopyButtonCitation from '@/domains/citation/CopyButtonCitation';
-import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
-import OverviewLayout from '@/components/Layout/OverviewLayout';
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
-import Markdown from '@/components/Markdown/Markdown';
+import DisplayLicenseInfo from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo';
+import OverviewLayout from '@/ui/Layout/OverviewLayout';
+import Page from '@/ui/Layout/Page';
+import PageSection from '@/ui/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
 import { useAuth } from '@/app/AuthContext';
 import PublicationPageHeader from '@/features/Publications/components/PublicationPageHeader';
 import PublicationPageSidebar from '@/features/Publications/components/PublicationPageSidebar';

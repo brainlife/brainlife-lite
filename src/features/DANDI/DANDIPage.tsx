@@ -1,6 +1,6 @@
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import Breadcrumbs from '@/ui/Breadcrumbs';
 import { dandiQueries } from '@/domains/dandi/dandiQueries';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

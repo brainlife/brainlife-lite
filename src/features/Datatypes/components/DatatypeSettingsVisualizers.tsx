@@ -1,6 +1,6 @@
 import jsonViewerLogo from '@/assets/json-viewer.svg';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { JSON_VIEWER_UI } from '@/lib/jsonViewer';

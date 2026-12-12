@@ -3,7 +3,7 @@ import { Props } from 'react-apexcharts';
 import DonutChart, { IDonutChartSegment } from './DonutChart';
 
 const mocks = vi.hoisted(() => ({ chart: vi.fn<(props: Props) => null>(() => null) }));
-vi.mock('@/components/ReactApexChart', () => ({ default: mocks.chart }));
+vi.mock('@/ui/ReactApexChart', () => ({ default: mocks.chart }));
 
 const segments: IDonutChartSegment[] = [
     { label: 'Finished', value: 4, color: '#28a745' },

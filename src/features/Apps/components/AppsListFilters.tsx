@@ -1,4 +1,4 @@
-import InputDebounced from '@/components/InputDebounced';
+import InputDebounced from '@/ui/InputDebounced';
 import DatatypeSelector from '@/domains/datatype/DatatypeSelector';
 import {
     Autocomplete,

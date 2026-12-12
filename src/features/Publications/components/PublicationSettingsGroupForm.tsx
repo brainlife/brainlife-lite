@@ -1,5 +1,5 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { Box, FormHelperText, FormLabel, Stack, TextField } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';

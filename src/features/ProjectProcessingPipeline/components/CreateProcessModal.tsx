@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import themeMui from '@/app/theme';
 import { Button, FormControl, FormHelperText, OutlinedInput, ThemeProvider, Typography } from '@mui/material';
 import { FormEvent, ReactNode, useEffect, useState } from 'react';

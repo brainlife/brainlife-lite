@@ -1,4 +1,4 @@
-import InputDebounced from '@/components/InputDebounced';
+import InputDebounced from '@/ui/InputDebounced';
 import { Column } from '@tanstack/react-table';
 
 function TableHeaderFilterText<T>({ column }: { column: Column<T, unknown> }) {

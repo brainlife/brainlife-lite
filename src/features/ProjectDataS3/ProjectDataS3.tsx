@@ -1,4 +1,4 @@
-import Breadcrumbs, { IBreadcrumbItem } from '@/components/Breadcrumbs';
+import Breadcrumbs, { IBreadcrumbItem } from '@/ui/Breadcrumbs';
 import useGetS3Files from '@/features/ProjectDataS3/hooks/useGetS3Files';
 import { projectQueries } from '@/domains/project/projectQueries';
 import {

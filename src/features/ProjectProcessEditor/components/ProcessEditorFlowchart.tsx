@@ -10,7 +10,7 @@ import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProc
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import usePipelineGraphHover from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraphHover';
 import type { IProcessEditorEdgeData } from '@/features/ProjectProcessEditor/processEditor.types';
-import '@components/Flowchart/Flowchart.styles.css';
+import '@/ui/Flowchart.styles.css';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';

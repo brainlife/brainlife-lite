@@ -1,6 +1,6 @@
-import OverviewLayout from '@/components/Layout/OverviewLayout';
-import PageSection from '@/components/Layout/PageSection';
-import Markdown from '@/components/Markdown/Markdown';
+import OverviewLayout from '@/ui/Layout/OverviewLayout';
+import PageSection from '@/ui/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
 import { appQueries } from '@/domains/app/appQueries';
 import { readmeToMarkdown } from '../AppReadme.helpers';
 import { Link, Skeleton, Typography } from '@mui/material';

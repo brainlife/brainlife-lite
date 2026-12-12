@@ -1,4 +1,4 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import { appQueries } from '@/domains/app/appQueries';
 import { IApp } from '@/domains/app/App.model';
 import { Box, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';

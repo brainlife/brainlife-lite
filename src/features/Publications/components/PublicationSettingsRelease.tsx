@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import PublicationSettingsReleaseDataObjects from '@features/Publications/components/PublicationSettingsReleaseDataObjects';
 import PublicationSettingsReleaseGroupAnalyses from '@features/Publications/components/PublicationSettingsReleaseGroupAnalyses';
 import { IPublicationDetailRelease } from '@/domains/publication/Publication.model';

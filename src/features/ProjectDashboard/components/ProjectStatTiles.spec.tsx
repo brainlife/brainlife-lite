@@ -5,7 +5,7 @@ import ProjectStatTiles from './ProjectStatTiles';
 
 const tiles = vi.hoisted(() => [] as { label: string; value: unknown; trend?: number[] }[]);
 
-vi.mock('@/components/StatTile', () => ({
+vi.mock('@/ui/StatTile', () => ({
     default: (props: { label: string; value: unknown; trend?: number[] }) => {
         tiles.push(props);
         return null;

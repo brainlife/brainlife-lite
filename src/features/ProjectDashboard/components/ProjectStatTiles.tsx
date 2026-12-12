@@ -1,4 +1,4 @@
-import StatTile from '@/components/StatTile';
+import StatTile from '@/ui/StatTile';
 import { datatypeShares } from '@/features/Hub/Hub.helpers';
 import useDashboardDatatypes from '@/features/Hub/hooks/useDashboardDatatypes';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';

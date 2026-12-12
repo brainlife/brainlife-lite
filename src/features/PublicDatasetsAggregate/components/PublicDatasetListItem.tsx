@@ -1,7 +1,7 @@
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
-import PageSectionListItem from '@/components/Layout/PageSectionListItem';
+import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { ReactNode, memo } from 'react';

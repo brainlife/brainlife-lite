@@ -1,7 +1,7 @@
 import { Avatar, Box, Stack, StackProps, Typography } from '@mui/material';
 import { Mail } from 'lucide-react';
-import CopyButton from '@/components/CopyButton/CopyButton';
-import ExpandableText from '@/components/ExpandableText';
+import CopyButton from '@/ui/CopyButton/CopyButton';
+import ExpandableText from '@/ui/ExpandableText';
 
 interface UserProfileProps {
     bio?: string;

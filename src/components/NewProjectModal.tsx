@@ -3,7 +3,7 @@ import { Box, Button, TextField } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import BaseModal from './Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 
 interface NewProjectModalProps {
     isOpen: boolean;

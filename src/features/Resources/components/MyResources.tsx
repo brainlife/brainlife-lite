@@ -1,7 +1,7 @@
 import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
-import InputDebounced from '@/components/InputDebounced';
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
+import InputDebounced from '@/ui/InputDebounced';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
 import { useAuth } from '@/app/AuthContext';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { userQueries } from '@/domains/user/userQueries';

@@ -1,8 +1,8 @@
-import TableHeaderFilter from '@/components/Table/TableHeaderFilter';
-import TableHeaderFilterAutocomplete from '@/components/Table/TableHeaderFilterAutocomplete';
+import TableHeaderFilter from '@/ui/Table/TableHeaderFilter';
+import TableHeaderFilterAutocomplete from '@/ui/Table/TableHeaderFilterAutocomplete';
 import DataTableHeaderFilterDatatypes from './DataTableHeaderFilterDatatypes';
-import TableHeaderFilterText from '@/components/Table/TableHeaderFilterText';
-import TableHeaderFilterDate from '@/components/Table/TableHeaderFilterDate';
+import TableHeaderFilterText from '@/ui/Table/TableHeaderFilterText';
+import TableHeaderFilterDate from '@/ui/Table/TableHeaderFilterDate';
 import DataTableHeaderFilterAnnotations from './DataTableHeaderFilterAnnotations';
 import type { DataTableInstance, DataTableColumn } from '../hooks/useDataTableState';
 

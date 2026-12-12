@@ -1,4 +1,4 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import CopyDatasetsToProjectButton from '@/composites/CopyDatasetsToProjectButton';
 import DownloadDatasetButton from './DownloadDatasetButton';
 import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';

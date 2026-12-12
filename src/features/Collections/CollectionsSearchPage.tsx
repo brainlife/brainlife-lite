@@ -1,7 +1,7 @@
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import InputDebounced from '@/components/InputDebounced';
-import PaginationBar from '@/components/PaginationBar';
+import InputDebounced from '@/ui/InputDebounced';
+import PaginationBar from '@/ui/PaginationBar';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
 import { IDataType } from '@/domains/app/App.model';

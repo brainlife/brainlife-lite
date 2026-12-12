@@ -2,8 +2,8 @@ import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helper
 import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
-import PageSectionListItem from '@/components/Layout/PageSectionListItem';
-import OverflowItems from '@/components/OverflowItems';
+import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
+import OverflowItems from '@/ui/OverflowItems';
 import { useAuth } from '@/app/AuthContext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { getChartColorForTaskStatus } from '@/domains/task/useTaskStatusColor';

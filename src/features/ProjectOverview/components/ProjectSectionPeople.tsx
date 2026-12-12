@@ -1,5 +1,5 @@
 import AvatarProfileList from '@/domains/user/AvatarProfileList';
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { IProject } from '@/domains/project/Project.model';
 import { Box, Stack, Typography } from '@mui/material';
 
