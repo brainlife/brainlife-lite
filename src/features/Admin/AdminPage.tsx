@@ -3,7 +3,7 @@ import Page from '@/ui/Layout/Page';
 import PageSection from '@/ui/Layout/PageSection';
 import Tabs from '@/ui/Tabs';
 import { useAuth } from '@/app/AuthContext';
-import MuiPreviewPage from '@/features/MuiPreview/MuiPreviewPage';
+import MuiPreviewPage from '@/features/Admin/components/MuiPreviewPage';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Alert, Button, Divider, IconButton, InputAdornment, Stack, TextField } from '@mui/material';
