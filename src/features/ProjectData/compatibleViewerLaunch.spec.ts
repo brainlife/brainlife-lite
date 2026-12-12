@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import api from '@/app/axios.config';
-import { launchCombo } from './launch';
-import { MrViewScene } from './scene';
+import { launchCombo } from './compatibleViewerLaunch';
+import { MrViewScene } from './compatibleViewerScene';
 import { buildProjectInstancesBaseFind } from '@/domains/instance/instanceQueries';
 vi.mock('@/app/axios.config', () => ({ default: { post: vi.fn(), get: vi.fn(), put: vi.fn() } }));
 afterEach(() => {

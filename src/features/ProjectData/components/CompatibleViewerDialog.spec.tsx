@@ -5,8 +5,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import api from '@/app/axios.config';
 import { EDatasetStatus, IDataset } from '@/domains/dataset/Dataset.model';
 import CompatibleViewerDialog from './CompatibleViewerDialog';
-import { ComboViewer, viewerName } from './scene';
-import { launchCombo } from './launch';
+import { ComboViewer, viewerName } from '@/features/ProjectData/compatibleViewerScene';
+import { launchCombo } from '@/features/ProjectData/compatibleViewerLaunch';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
@@ -18,7 +18,7 @@ vi.mock('@/domains/project/projectQueries', () => ({
         }),
     },
 }));
-vi.mock('./launch', () => ({ launchCombo: vi.fn() }));
+vi.mock('@/features/ProjectData/compatibleViewerLaunch', () => ({ launchCombo: vi.fn() }));
 vi.mock('@/features/CompetitionReview/launchReview', () => ({ stopReviewTask: vi.fn() }));
 let root: Root;
 let host: HTMLDivElement;

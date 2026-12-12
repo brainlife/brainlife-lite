@@ -1,5 +1,5 @@
-import CompatibleViewerDialog from '@/features/CompatibleViewer/CompatibleViewerDialog';
-import { ComboViewer, isCompatibleSelection } from '@/features/CompatibleViewer/scene';
+import CompatibleViewerDialog from './CompatibleViewerDialog';
+import { ComboViewer, isCompatibleSelection } from '@/features/ProjectData/compatibleViewerScene';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';

@@ -28,7 +28,7 @@ import { isAxiosError } from 'axios';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
-import { launchCombo } from './launch';
+import { launchCombo } from '@/features/ProjectData/compatibleViewerLaunch';
 import {
     COMBO_TYPES,
     isBaseCandidate,
@@ -47,7 +47,7 @@ import {
     sceneSize,
     formatBytes,
     WorkerPreflight,
-} from './scene';
+} from '@/features/ProjectData/compatibleViewerScene';
 
 export default function CompatibleViewerDialog({
     projectId,
