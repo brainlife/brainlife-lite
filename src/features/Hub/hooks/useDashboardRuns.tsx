@@ -15,7 +15,7 @@ import {
     latestRuns,
     runsByResource,
     windowSummary,
-} from '../Hub.helpers';
+} from '@/domains/task/TaskRuns.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 
 const MS_PER_DAY = 86_400_000;

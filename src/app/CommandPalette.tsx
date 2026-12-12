@@ -2,7 +2,7 @@ import { SkaiIcon } from '@/ui/SkaiIcon';
 import { useAuth } from '@/app/AuthContext';
 import { SkaiLocationState } from '@/features/Assistant/contexts/AssistantContext.types';
 import { assistantQueries } from '@/domains/assistant/assistantQueries';
-import { flattenUserProjects } from '@/features/Hub/Hub.helpers';
+import { flattenUserProjects } from '@/domains/project/Project.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
 import {
     Box,

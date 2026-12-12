@@ -2,7 +2,7 @@ import { isResourceAdmin, isResourceOwner } from '@/domains/resource/Resource.he
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { ownedResources, projectResources, summarizeComputeByResource } from '../Hub.helpers';
+import { ownedResources, projectResources, summarizeComputeByResource } from '@/domains/resource/Resource.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 

@@ -22,3 +22,19 @@ export function getCopyErrorMessage(error: unknown): string {
     const response = isAxiosError<{ message?: string; errors?: string[] }>(error) ? error.response?.data : undefined;
     return response?.message || response?.errors?.join(', ') || 'There was an error adding data';
 }
+
+export const MS_PER_HOUR = 3_600_000;
+
+/** "just now", "5 h ago", "3 days ago" */
+export function timeAgo(date: string, now = Date.now()): string {
+    const hours = Math.round((now - new Date(date).valueOf()) / MS_PER_HOUR);
+    if (hours < 1) return 'just now';
+    if (hours < 24) return `${hours} h ago`;
+    const days = Math.round(hours / 24);
+    return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+export function percentChange(current: number, previous: number): number | null {
+    if (!previous) return null;
+    return Math.round(((current - previous) / previous) * 100);
+}

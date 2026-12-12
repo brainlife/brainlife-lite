@@ -3,7 +3,7 @@ import { appQueries } from '@/domains/app/appQueries';
 import { taskQueries } from '@/domains/task/taskQueries';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { appRunsByMonth } from '../Hub.helpers';
+import { appRunsByMonth } from '@/domains/task/TaskRuns.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 
 // usage (runs per month) is loaded for the apps the card lists

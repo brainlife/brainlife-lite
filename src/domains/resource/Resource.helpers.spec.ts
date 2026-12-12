@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { IProject } from '@/domains/project/Project.model';
 import { IResource } from './Resource.model';
 import {
     getAdministratedResources,
@@ -8,6 +9,9 @@ import {
     isPublicResource,
     isResourceAdmin,
     isResourceOwner,
+    ownedResources,
+    projectResources,
+    summarizeComputeByResource,
 } from './Resource.helpers';
 
 const resource = (overrides: Partial<IResource> & Pick<IResource, '_id' | 'name'>): IResource => ({
@@ -25,6 +29,79 @@ describe('isPublicResource', () => {
     it('returns false when gid 1 is absent', () => {
         expect(isPublicResource(resource({ _id: '3', name: 'Private', gids: [] }))).toBe(false);
         expect(isPublicResource(resource({ _id: '4', name: 'Project', gids: [42] }))).toBe(false);
+    });
+});
+
+const projectWithResources = (overrides: Partial<IProject> & { _id: string }): IProject =>
+    ({ stats: { datasets: {}, apps: [] }, ...overrides }) as IProject;
+
+const hcp = projectWithResources({
+    _id: 'hcp',
+    stats: {
+        apps: [],
+        datasets: {},
+        resources: [
+            { resource_id: 'quartz', name: 'quartz', total_walltime: 7_200_000, count: 3 },
+            { resource_id: 'aws', name: 'AWS', total_walltime: 3_600_000, count: 1 },
+        ],
+    },
+});
+const ping = projectWithResources({
+    _id: 'ping',
+    stats: {
+        apps: [],
+        datasets: {},
+        resources: [{ resource_id: 'quartz', name: 'quartz', total_walltime: 3_600_000, count: 2 }],
+    },
+});
+
+describe('summarizeComputeByResource', () => {
+    it('sums hours and runs per resource, most used first', () => {
+        expect(summarizeComputeByResource([hcp, ping])).toEqual([
+            { resourceId: 'quartz', name: 'quartz', hours: 3, runs: 5 },
+            { resourceId: 'aws', name: 'AWS', hours: 1, runs: 1 },
+        ]);
+    });
+});
+
+describe('ownedResources', () => {
+    const resource = (_id: string, fields: Partial<IResource>) =>
+        ({ _id, name: _id, avatar: '', ...fields }) as IResource;
+    it('keeps resources the user owns or administers, busiest first', () => {
+        const resources = [
+            resource('mine-quiet', { user_id: '1', stats: { total: { finished: 2, failed: 1 } } }),
+            resource('admin-busy', { user_id: '2', admins: ['1'], stats: { total: { finished: 90, failed: 10 } } }),
+            resource('shared', { user_id: '2', gids: [1] }),
+        ];
+        expect(ownedResources(resources, '1').map((r) => r._id)).toEqual(['admin-busy', 'mine-quiet']);
+        expect(ownedResources(resources, undefined)).toEqual([]);
+    });
+});
+
+describe('projectResources', () => {
+    const scoped = projectWithResources({
+        _id: 'p',
+        user_id: 'owner',
+        admins: ['admin'],
+        members: ['member'],
+        guests: ['guest'],
+        group_id: 42,
+    } as Partial<IProject> & { _id: string });
+
+    it("projectResources lists resources enabled for the group or run on by the project, the project's busiest first", () => {
+        const withRuns = {
+            ...scoped,
+            stats: {
+                ...scoped.stats,
+                resources: [{ resource_id: 'public', name: 'Public', total_walltime: 1, count: 3 }],
+            },
+        } as IProject;
+        const resources = [
+            { _id: 'enabled', name: 'Enabled', gids: [42], stats: { total: { finished: 99 } } },
+            { _id: 'public', name: 'Public', gids: [], stats: { total: { finished: 1 } } },
+            { _id: 'other', name: 'Other', gids: [7] },
+        ] as IResource[];
+        expect(projectResources(resources, withRuns).map((r) => r._id)).toEqual(['public', 'enabled']);
     });
 });
 

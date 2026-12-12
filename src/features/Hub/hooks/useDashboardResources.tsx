@@ -1,7 +1,7 @@
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { summarizeComputeByResource } from '../Hub.helpers';
+import { summarizeComputeByResource } from '@/domains/resource/Resource.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 

@@ -1,5 +1,5 @@
 import StatTile from '@/ui/StatTile';
-import { datatypeShares } from '@/features/Hub/Hub.helpers';
+import { datatypeShares } from '@/domains/datatype/Datatype.helpers';
 import useDashboardDatatypes from '@/features/Hub/hooks/useDashboardDatatypes';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import useDashboardRuns from '@/features/Hub/hooks/useDashboardRuns';
