@@ -13,7 +13,7 @@ import PublicationPage from '@features/Publications/PublicationPage';
 import PublicationSettings from '@features/Publications/PublicationSettings';
 import { PublicationVisualizationRoute } from '@features/Publications/components/PublicationVisualizationViewer';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import ScrollLock from '@/components/ScrollLock';
+import ScrollLock from './ScrollLock';
 import AdminPage from '@/features/Admin/AdminPage';
 import AppPage from '@/features/Apps/AppPage';
 import AppSettings from '@/features/Apps/AppSettings';

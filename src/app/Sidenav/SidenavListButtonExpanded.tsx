@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
 import { ISidenavNavLink } from './Sidenav.types';
-import ButtonThatAcceptsReactRouterDomLink from '../ButtonThatAcceptsReactRouterDomLink';
+import ButtonThatAcceptsReactRouterDomLink from '@/components/ButtonThatAcceptsReactRouterDomLink';
 
 const NAV_ICON_SLOT_WIDTH = 16;
 

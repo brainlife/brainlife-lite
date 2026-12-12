@@ -53,7 +53,7 @@ const grandfatheredCssImportFiles = [
     'src/components/BaseConfigTable/BaseConfigTable.tsx',
     'src/components/Markdown/AgentMarkdown.tsx',
     'src/components/Markdown/Markdown.tsx',
-    'src/components/Sidenav/Sidenav.tsx',
+    'src/app/Sidenav/Sidenav.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',
     'src/features/Publications/PublicationSettings.tsx',
     'src/features/Publications/components/PublicationPageHeader.tsx',
@@ -132,6 +132,7 @@ module.exports = {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
             { category: 'shared', pattern: 'src/{app,components,lib,ui}/*' },
+            { category: 'app-group', pattern: 'src/app/*/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
             { category: 'domain', pattern: 'src/domains/*/*' },
             { category: 'ui-group', pattern: 'src/ui/*/*' },

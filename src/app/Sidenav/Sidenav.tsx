@@ -1,9 +1,9 @@
 import useBrainlifeLogo from './useBrainlifeLogo';
-import '@/components/Sidenav/Sidenav.styles.css';
-import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from '@/components/Sidenav/Sidenav.types';
-import SidenavDocsLink from '@/components/Sidenav/SidenavDocsLink';
-import SidenavFooter from '@/components/Sidenav/SidenavFooter';
-import SidenavMain from '@/components/Sidenav/SidenavMain';
+import './Sidenav.styles.css';
+import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from './Sidenav.types';
+import SidenavDocsLink from './SidenavDocsLink';
+import SidenavFooter from './SidenavFooter';
+import SidenavMain from './SidenavMain';
 import { Box, IconButton, Stack, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
 
