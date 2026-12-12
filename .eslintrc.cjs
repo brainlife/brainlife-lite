@@ -1,7 +1,7 @@
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
     'src/components/AwsBatchTask.tsx',
-    'src/components/DatasetModal/DatasetModal.tsx',
+    'src/composites/DatasetModal/DatasetModal.tsx',
     'src/domains/dataset/DatasetViewerSidebar.tsx',
     'src/domains/datatype/DatatypeNext.tsx',
     'src/components/FilteredSubjectSessionByInputDisplayTable.tsx',
@@ -133,9 +133,10 @@ module.exports = {
     settings: {
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/*' },
-            { category: 'shared', pattern: 'src/{app,components,lib,ui}/*' },
+            { category: 'shared', pattern: 'src/{app,components,composites,lib,ui}/*' },
             { category: 'app-group', pattern: 'src/app/*/*' },
             { category: 'component-group', pattern: 'src/components/*/*' },
+            { category: 'composite-group', pattern: 'src/composites/*/*' },
             { category: 'domain', pattern: 'src/domains/*/*' },
             { category: 'ui-group', pattern: 'src/ui/*/*' },
             { category: 'feature-root', pattern: 'src/features/*/*' },

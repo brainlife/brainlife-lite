@@ -52,13 +52,16 @@ src/app/<Group>/<File>.tsx
 src/components/<File>.tsx
 src/components/<Group>/<File>.tsx
 
+src/composites/<File>.tsx
+src/composites/<Group>/<File>.tsx
+
 src/features/<Feature>/<File>.tsx
 src/features/<Feature>/components/<File>.tsx
 src/features/<Feature>/hooks/<File>.tsx
 src/features/<Feature>/contexts/<File>.tsx
 ```
 
-`<Group>` is a single optional folder under `src/app` (`Sidenav`) or `src/components` (`Layout`, `Avatar`). Do not add another level under it.
+`<Group>` is a single optional folder under `src/app` (`Sidenav`), `src/composites` (`DatasetModal`) or `src/components` (`Layout`, `Avatar`). Do not add another level under it.
 
 Feature top-level files (pages, pure helpers used by that feature) sit directly in `src/features/<Feature>/`. UI pieces go in `components/`. Stateful logic for that feature goes in `hooks/`. React context for that feature goes in `contexts/`.
 
@@ -71,6 +74,7 @@ Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `util
 Other homes that already exist:
 
 -   `src/domains/<entity>/` for one backend resource's types (`*.model.ts`), queries, write hooks and helpers
+-   `src/composites/` for UI about two or more entities at once that two or more features use (`DatasetModal`, `DatasetProvenanceGraph`)
 -   `src/app/` for the app shell: entry, routes, theme, the axios client, auth context, route guards that gate a page on auth, admin, or project state, `Sidenav`, `CommandPalette` and `ScopePage`
 -   `src/lib/` for pure generic utilities and generic hooks (`src/lib/helper.ts` for pure helpers used across features)
 
