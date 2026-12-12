@@ -2,11 +2,55 @@ import { choose, dataset, mocks } from './VisualizeDatatypeButton.testSetup';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IDataset } from '@/domains/dataset/Dataset.model';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
-import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
-
-import { ProcessEditorInventoryDataItem } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';
+import type { ITaskOutput } from '@/domains/instance/Instance.model';
+import { Menu, MenuItem } from '@mui/material';
+import { useState } from 'react';
 import VisualizeDatatypeButton from './VisualizeDatatypeButton';
+
+type InventoryNodeFixture = {
+    producerTaskId: string;
+    output: ITaskOutput;
+    dataset: IDataset;
+};
+
+// Mirrors how a process editor inventory row opens the viewer: an Actions menu whose Visualize item drives a hidden-trigger
+// VisualizeDatatypeButton.
+function InventoryItemFixture({ node }: { node: InventoryNodeFixture }) {
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+    const [vizMenuAnchor, setVizMenuAnchor] = useState<HTMLElement | null>(null);
+    const [viewerInitialized, setViewerInitialized] = useState(false);
+
+    return (
+        <>
+            <button type="button" aria-label="Actions" onClick={(event) => setMenuAnchor(event.currentTarget)} />
+            {menuAnchor && (
+                <Menu anchorEl={menuAnchor} open onClose={() => setMenuAnchor(null)}>
+                    <MenuItem
+                        onClick={(event) => {
+                            setViewerInitialized(true);
+                            setVizMenuAnchor(event.currentTarget);
+                        }}
+                    >
+                        Visualize
+                    </MenuItem>
+                </Menu>
+            )}
+            {viewerInitialized && (
+                <VisualizeDatatypeButton
+                    openInModal
+                    hideTrigger
+                    menuAnchorEl={vizMenuAnchor}
+                    onMenuClose={() => {
+                        setVizMenuAnchor(null);
+                        setMenuAnchor(null);
+                    }}
+                    runConfigs={{ task: { _id: node.producerTaskId }, output: node.output }}
+                    dataset={node.dataset}
+                />
+            )}
+        </>
+    );
+}
 
 describe('S3 T1 viewer selection', () => {
     beforeEach(() => vi.stubEnv('VITE_WAREHOUSE_API_URL', 'https://warehouse.example/api/'));
@@ -279,13 +323,10 @@ describe('HTML viewer modal', () => {
         async (name) => {
             const node = {
                 producerTaskId: 'task',
-                producerStatus: ETaskStatus.FINISHED,
                 dataset,
-                datatypeTags: [],
-                annotations: [],
                 output: { id: 'report', subdir: 'report', datatype: 'html-type' },
-            } as unknown as ProcessGraphDataNode;
-            render(<ProcessEditorInventoryDataItem node={node} selected={false} onFocus={vi.fn()} />);
+            } as unknown as InventoryNodeFixture;
+            render(<InventoryItemFixture node={node} />);
             fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
             fireEvent.click(await screen.findByRole('menuitem', { name: 'Visualize' }));
             fireEvent.click(await screen.findByRole('menuitem', { name }));
