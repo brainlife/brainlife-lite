@@ -1,15 +1,10 @@
-import { IBrainlifeProductPlotly, IProduct, TBrainlifeProduct } from '@/domains/task/Product.model';
+import { IBrainlifeProductPlotly, IProduct } from '@/domains/task/Product.model';
 import { Alert, AlertColor, Box, Tab, Tabs, Typography } from '@mui/material';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import BrainlifePlotly from '@/ui/Plotly';
 import ProductImagePNGDisplay from './ProductImagePNGDisplay';
 
 const alertTypes = ['error', 'info', 'danger', 'warning', 'success'];
-
-const filterFollow = (brainlifeProducts: TBrainlifeProduct[], skipFollow: boolean) => {
-    if (!skipFollow) return brainlifeProducts;
-    return brainlifeProducts.filter((brainlifeProduct) => !brainlifeProduct._follow);
-};
 
 /**
  * Product is data that is produced from the app or validator task. It is usually
@@ -19,30 +14,16 @@ const filterFollow = (brainlifeProducts: TBrainlifeProduct[], skipFollow: boolea
 function Product({ product, skipFollow = true }: { product: IProduct | undefined; skipFollow?: boolean }) {
     const [selectedTab, setSelectedTab] = useState(0);
 
-    const alerts = useMemo(() => {
-        if (!product?.product?.brainlife) return [];
-        let items = product.product.brainlife.filter((brainlifeProduct) => alertTypes.includes(brainlifeProduct.type));
-
-        if (skipFollow) items = filterFollow(items, skipFollow);
-        return items;
-    }, [product?.product?.brainlife, skipFollow]);
-
-    const plots = useMemo(() => {
-        if (!product?.product?.brainlife) return [];
-        let items = product.product.brainlife.filter((product) => product.type === 'plotly');
-        if (skipFollow) items = filterFollow(items, skipFollow);
-        return items;
-    }, [product?.product?.brainlife, skipFollow]);
-
-    const images = useMemo(() => {
-        if (!product?.product?.brainlife) return [];
-        let items = product.product.brainlife.filter((product) => product.type.startsWith('image/'));
-        if (skipFollow) items = filterFollow(items, skipFollow);
-        return items;
-    }, [product?.product?.brainlife, skipFollow]);
-
-    const selectedProduct = selectedTab < plots.length ? plots[selectedTab] : images[selectedTab - plots.length];
-    const shouldShowTabs = plots.length + images.length > 0;
+    const items = (product?.product?.brainlife ?? []).filter((item) => !skipFollow || !item._follow);
+    const alerts = items.filter((item) => alertTypes.includes(item.type));
+    const tabs = [
+        ...items.filter((item) => item.type === 'plotly'),
+        ...items.filter((item) => item.type.startsWith('image/')),
+    ];
+    // Show the validator's own results before the products inherited from its app.
+    tabs.sort((first, second) => Number(!!first._follow) - Number(!!second._follow));
+    const activeTab = selectedTab < tabs.length ? selectedTab : 0;
+    const selectedProduct = tabs[activeTab];
 
     return (
         <Box>
@@ -64,31 +45,18 @@ function Product({ product, skipFollow = true }: { product: IProduct | undefined
                     </Typography>
                 </Alert>
             ))}
-            {shouldShowTabs && (
+            {tabs.length > 0 && (
                 <Tabs
-                    value={selectedTab}
+                    value={activeTab}
                     sx={{ minHeight: '20px' }}
                     onChange={(_, value) => setSelectedTab(value)}
                     variant="scrollable"
                 >
-                    {plots.map((plot, index) => (
+                    {tabs.map((item, index) => (
                         <Tab
                             key={index}
                             value={index}
-                            label={plot.name}
-                            sx={{
-                                fontSize: '10px',
-                                color: 'primary.main',
-                                padding: '6px 8px',
-                                minHeight: '0px',
-                            }}
-                        />
-                    ))}
-                    {images.map((image, index) => (
-                        <Tab
-                            key={index}
-                            value={plots.length + index}
-                            label={image.name}
+                            label={item.name}
                             sx={{
                                 fontSize: '10px',
                                 color: 'primary.main',
@@ -101,6 +69,7 @@ function Product({ product, skipFollow = true }: { product: IProduct | undefined
             )}
             {selectedProduct && (
                 <Box sx={{ height: '100%', width: '100%', padding: '1rem 0' }}>
+                    {selectedProduct.desc && <Typography variant="body2">{selectedProduct.desc}</Typography>}
                     {selectedProduct.type === 'plotly' ? (
                         <BrainlifePlotly
                             plotlyData={(selectedProduct as IBrainlifeProductPlotly).data as Plotly.Data[]}
