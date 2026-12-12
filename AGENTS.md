@@ -16,7 +16,7 @@ When a MUI prop is not enough, override with a small `sx` object: spacing, displ
 
 Icons already in a screen should stay consistent with that screen. Do not add icon-specific CSS.
 
-Reuse existing components before creating new ones. Shared layout lives in `src/components/Layout`:
+Reuse existing components before creating new ones. Shared layout lives in `src/ui/Layout`:
 
 -   `Page`, `CatalogLayout`, `OverviewLayout` for page shells (`ScopePage` is in `src/app/`)
 -   `PageSection`, `PageSectionList`, `PageSectionListItem` for sections and lists
@@ -25,7 +25,7 @@ Reuse existing components before creating new ones. Shared layout lives in `src/
 
 New dialogs use `BaseModal`. Use a custom `Dialog` only when the modal needs more than a title, description, body, and actions, or when that layout does not fit.
 
-Also look in `src/components` for inputs and display pieces (`FormInput`, `Datatype`, `Avatar`, selectors) before inventing a new one.
+Also look in `src/ui` for inputs and generic display pieces (`FormInput`, `Tabs`, `ConfirmationDialog`), and in `src/domains/<entity>/` for entity display pieces (`Datatype`, `AvatarProfile`, selectors), before inventing a new one.
 
 Global MUI styles belong in `src/app/theme.ts` only. Do not create a second theme.
 
@@ -49,8 +49,8 @@ Do not nest deeper than the shapes below. The exception is mock or test fixtures
 src/app/<File>.tsx
 src/app/<Group>/<File>.tsx
 
-src/components/<File>.tsx
-src/components/<Group>/<File>.tsx
+src/ui/<File>.tsx
+src/ui/<Group>/<File>.tsx
 
 src/composites/<File>.tsx
 src/composites/<Group>/<File>.tsx
@@ -61,7 +61,7 @@ src/features/<Feature>/hooks/<File>.tsx
 src/features/<Feature>/contexts/<File>.tsx
 ```
 
-`<Group>` is a single optional folder under `src/app` (`Sidenav`), `src/composites` (`DatasetModal`) or `src/components` (`Layout`, `Avatar`). Do not add another level under it.
+`<Group>` is a single optional folder under `src/app` (`Sidenav`), `src/composites` (`DatasetModal`) or `src/ui` (`Layout`, `Table`). Do not add another level under it.
 
 Feature top-level files (pages, pure helpers used by that feature) sit directly in `src/features/<Feature>/`. UI pieces go in `components/`. Stateful logic for that feature goes in `hooks/`. React context for that feature goes in `contexts/`.
 
@@ -75,6 +75,7 @@ Other homes that already exist:
 
 -   `src/domains/<entity>/` for one backend resource's types (`*.model.ts`), queries, write hooks and helpers, and the components about that one entity that two or more features use (`TaskStatus`, `AvatarProfile`)
 -   `src/composites/` for UI about two or more entities at once that two or more features use (`DatasetModal`, `DatasetProvenanceGraph`)
+-   `src/ui/` for entity-agnostic UI, whatever its number of users (`Layout`, `Tabs`, `FormInput`)
 -   `src/app/` for the app shell: entry, routes, theme, the axios client, auth context, route guards that gate a page on auth, admin, or project state, `Sidenav`, `CommandPalette` and `ScopePage`
 -   `src/lib/` for pure generic utilities and generic hooks (`src/lib/helper.ts` for pure helpers used across features)
 
@@ -103,7 +104,7 @@ Name event handler functions `handle` plus the event and subject, so the name sa
 Match the naming and export shape of the file you are editing. Formatting (quotes, semicolons, indentation) comes from Prettier, not from copying an unformatted neighbor. Prefer the path aliases in `tsconfig.json`:
 
 -   `@/` → `src/`
--   `@components/`, `@features/`, `@assets/`
+-   `@features/`, `@assets/`
 
 Change only what the task needs. Do not refactor, rename, or restyle neighboring code in the same edit.
 
