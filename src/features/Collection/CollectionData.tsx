@@ -1,7 +1,7 @@
 import InputDebounced from '@/ui/InputDebounced';
 import PaginationBar from '@/ui/PaginationBar';
 import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
-import { COLLECTION_PAGE_SIZE_OPTIONS } from '@/domains/collection/Collection.helpers';
+import { COLLECTION_PAGE_SIZE_OPTIONS } from './contexts/CollectionNavigationContext.defs';
 import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
 import useGetDataladCollectionVersions from '@/domains/collection/useGetDataladCollectionVersions';
 import {

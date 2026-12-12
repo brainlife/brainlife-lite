@@ -7,8 +7,6 @@ import {
     searchParamsToCollectionSearchRequest,
 } from './CollectionsNavigationContext.helpers';
 
-export type { CollectionOrdering, CollectionSearchRequest } from './CollectionsNavigationContext.defs';
-
 export interface CollectionsNavigationContextValue {
     searchRequest: CollectionSearchRequest;
     updateSearchRequest: (updates: Partial<CollectionSearchRequest>, options?: { replace?: boolean }) => void;

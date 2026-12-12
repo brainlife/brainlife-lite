@@ -24,13 +24,10 @@ import { useEffect, useMemo } from 'react';
 import { paginateItems } from '@/lib/helper';
 import { filterAndSortCollections, latestCollectionsGroupedByKey } from './Collections.helpers';
 import CollectionsPageListItem from './components/CollectionsPageListItem';
-import {
-    CollectionOrdering,
-    CollectionsNavigationProvider,
-    useCollectionsNavigation,
-} from './contexts/CollectionsNavigationContext';
+import { CollectionsNavigationProvider, useCollectionsNavigation } from './contexts/CollectionsNavigationContext';
 import {
     COLLECTION_SEARCH_PAGE_SIZE_OPTIONS,
+    CollectionOrdering,
     COLLECTION_SORT_OPTIONS,
 } from './contexts/CollectionsNavigationContext.defs';
 
