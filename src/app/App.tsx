@@ -5,13 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
-import CommandPalette from '@/components/CommandPalette';
-import Sidenav from '@/components/Sidenav/Sidenav.tsx';
+import CommandPalette from './CommandPalette';
+import Sidenav from '@/app/Sidenav/Sidenav.tsx';
 import themeMui from './theme.ts';
 import { useEffect, useState } from 'react';
 import { XIcon } from 'lucide-react';
-import LoadingSnackbar from '@/components/LoadingSnackbar.tsx';
-import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/components/Sidenav/Sidenav.types';
+import LoadingSnackbar from './LoadingSnackbar.tsx';
+import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/app/Sidenav/Sidenav.types';
 import SwitchUserBadge from '@/features/Admin/SwitchUserBadge';
 
 import {
