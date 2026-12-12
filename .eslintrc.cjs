@@ -2,11 +2,11 @@ const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
     'src/components/AwsBatchTask.tsx',
     'src/components/DatasetModal/DatasetModal.tsx',
-    'src/components/DatasetViewerSidebar.tsx',
-    'src/components/DatatypeNext.tsx',
+    'src/domains/dataset/DatasetViewerSidebar.tsx',
+    'src/domains/datatype/DatatypeNext.tsx',
     'src/components/FilteredSubjectSessionByInputDisplayTable.tsx',
     'src/components/TextPreviewDialog.tsx',
-    'src/components/VisualizeDatatypeButton.tsx',
+    'src/domains/dataset/VisualizeDatatypeButton.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
     'src/features/Assistant/Assistant.tsx',
     'src/features/BossDB/BossDBS3Browser.tsx',
@@ -49,7 +49,6 @@ const grandfatheredLongFiles = [
 
 const grandfatheredCssImportFiles = [
     'src/app/App.tsx',
-    'src/components/Avatar/AvatarProfile.tsx',
     'src/components/BaseConfigTable/BaseConfigTable.tsx',
     'src/components/Markdown/AgentMarkdown.tsx',
     'src/components/Markdown/Markdown.tsx',
@@ -187,6 +186,11 @@ module.exports = {
         {
             files: ['src/domains/**', 'src/app/axios.config.ts'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
+        },
+        {
+            // Grandfathered CSS import inside src/domains. It must come after the domains override to replace it.
+            files: ['src/domains/user/AvatarProfile.tsx'],
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: false }) },
         },
         {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
