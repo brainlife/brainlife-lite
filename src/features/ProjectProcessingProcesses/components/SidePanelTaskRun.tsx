@@ -1,8 +1,8 @@
 import DisplayService from '@/components/DisplayService';
 import AwsBatchTask from '@/components/AwsBatchTask';
 import TaskStatus from '@/components/TaskStatus';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { ITaskDiagnosticEvidence } from '@models/TaskDiagnostics.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { ITaskDiagnosticEvidence } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 import { Box, Stack } from '@mui/material';
 import { useCallback, useState } from 'react';
 import SidePanelRunConfigs from './SidePanelTaskRunConfigs';
@@ -11,7 +11,7 @@ import SidePanelTaskRunLogs from './SidePanelTaskRunLogs';
 import SidePanelTaskEffectiveConfig from './SidePanelTaskEffectiveConfig';
 import TaskDiagnostics from './TaskDiagnostics';
 import SidePanelTaskFiles from './SidePanelTaskFiles';
-import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/utils/Task.helpers';
+import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 
 function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
     return (

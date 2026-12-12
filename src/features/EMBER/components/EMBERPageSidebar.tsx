@@ -1,6 +1,6 @@
 import PageSection from '@/components/Layout/PageSection';
-import { emberQueries } from '@/hooks/emberQueries';
-import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
+import { emberQueries } from '@/domains/ember/emberQueries';
+import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 

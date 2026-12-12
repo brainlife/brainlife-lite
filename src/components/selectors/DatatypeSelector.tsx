@@ -1,7 +1,7 @@
-import { IDataType } from '@/models/App.model';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { IDataType } from '@/domains/app/App.model';
+import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { Autocomplete, Box, TextField } from '@mui/material';
-import { legacyBrainlifeStringToColor } from '../DatatypeChakra';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import DatatypeNext, { CHIP_STYLES } from '../DatatypeNext';
 import DatatypeOutlineChip from '../DatatypeOutlineChip';
 

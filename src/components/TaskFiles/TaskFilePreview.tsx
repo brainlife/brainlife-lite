@@ -2,8 +2,8 @@ import { Box, Button, IconButton, LinearProgress, Stack, Tooltip, Typography } f
 import { RefreshCcw, X } from 'lucide-react';
 import TextPreviewDialog from '@components/TextPreviewDialog';
 import { isTextPreviewableFile } from '@components/TextPreviewDialog.helpers';
-import { TaskFileRunProps } from '@hooks/useTaskFileList';
-import { useTaskFilePreview } from '@hooks/useTaskFilePreview';
+import { TaskFileRunProps } from '@/domains/taskFile/useTaskFileList';
+import { useTaskFilePreview } from '@/domains/taskFile/useTaskFilePreview';
 
 interface Props extends TaskFileRunProps {
     path: string;

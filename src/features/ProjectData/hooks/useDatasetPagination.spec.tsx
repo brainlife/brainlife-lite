@@ -1,4 +1,4 @@
-import { IDatasetLite } from '@/hooks/datasetQueries';
+import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
@@ -6,7 +6,7 @@ import useDatasetPagination from './useDatasetPagination';
 
 const axiosGetMock = vi.hoisted(() => vi.fn());
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: axiosGetMock,
         interceptors: {

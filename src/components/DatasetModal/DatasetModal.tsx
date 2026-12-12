@@ -1,7 +1,7 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import useUpdateDatasetById from '@/hooks/useUpdateDatasetById';
-import { formatSubjectSession } from '@/utils/common';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
+import useUpdateDatasetById from '@/domains/dataset/useUpdateDatasetById';
+import { formatSubjectSession } from '@/lib/common';
 import {
     Alert,
     AlertTitle,
@@ -225,7 +225,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                     },
                 }
             );
-        } catch (e) {
+        } catch {
             enqueueSnackbar('There was an error', { variant: 'error' });
             return;
         }

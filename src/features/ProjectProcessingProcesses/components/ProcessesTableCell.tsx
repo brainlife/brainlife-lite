@@ -1,9 +1,9 @@
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { getChartColorForTaskStatus, getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { ETaskStatus } from '@/models/Instance.model';
-import { isAutomation } from '@/utils/instance.helpers';
-import { isPrimaryService } from '@/utils/Task.helpers';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
+import { getChartColorForTaskStatus, getMuiPaletteColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { isAutomation } from '@/domains/instance/instance.helpers';
+import { isPrimaryService } from '@/domains/task/Task.helpers';
 import { alpha, Box, Chip, Tooltip, useTheme } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 import { Bot } from 'lucide-react';

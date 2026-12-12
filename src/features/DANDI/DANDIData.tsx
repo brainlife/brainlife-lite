@@ -1,6 +1,6 @@
 import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
-import { dandiQueries } from '@/hooks/dandiQueries';
+import { dandiQueries } from '@/domains/dandi/dandiQueries';
 import {
     Box,
     FormControl,

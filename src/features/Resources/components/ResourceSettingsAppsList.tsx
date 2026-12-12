@@ -1,5 +1,5 @@
 import InputDebounced from '@/components/InputDebounced';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import {
     IconButton,
     InputAdornment,

@@ -1,7 +1,7 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import { getDatasetSourceLabel } from '@/features/ProjectData/ProjectData.helpers';
-import { IDatasetLite } from '@/hooks/datasetQueries';
-import { IApp } from '@/models/App.model';
+import { IDatasetLite } from '@/domains/dataset/datasetQueries';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Checkbox, Chip, ListItem, ListItemButton, ListItemIcon, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 

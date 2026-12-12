@@ -3,7 +3,7 @@ import OverviewLayout from '@/components/Layout/OverviewLayout';
 import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeApps from '@/features/Datatypes/components/DatatypeApps';
 import DatatypeFiles from '@/features/Datatypes/components/DatatypeFiles';
@@ -11,7 +11,7 @@ import DatatypeOfficialTags from '@/features/Datatypes/components/DatatypeOffici
 import DatatypePageHeader from '@/features/Datatypes/components/DatatypePageHeader';
 import DatatypePageSidebar from '@/features/Datatypes/components/DatatypePageSidebar';
 import DatatypeSchema from '@/features/Datatypes/components/DatatypeSchema';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Settings } from '@mui/icons-material';
 import { Alert, Box, Button, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

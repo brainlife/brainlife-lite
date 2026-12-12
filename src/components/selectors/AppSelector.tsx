@@ -1,5 +1,5 @@
-import { IApp } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { IApp } from '@/domains/app/App.model';
+import { getId } from '@/lib/common';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 
 export function getAppLabel(app: IApp): string {
@@ -49,7 +49,7 @@ function AppSelector({
                 ))
             }
             renderOption={(props, app) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the MUI-provided `key` is pulled out so it is not spread into the JSX; `appId` is used as the key instead
                 const { key, ...optionProps } = props;
                 const appId = getId(app);
                 return (

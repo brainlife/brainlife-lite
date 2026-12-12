@@ -19,7 +19,7 @@ const authState = {
     },
 };
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => authState,
 }));
 
@@ -28,7 +28,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/datatypeQueries', () => ({
+vi.mock('@/domains/datatype/datatypeQueries', () => ({
     datatypeQueries: {
         mine: () => ({
             queryKey: ['datatypes', 'mine'],
@@ -41,7 +41,7 @@ vi.mock('@/hooks/datatypeQueries', () => ({
     },
 }));
 
-vi.mock('@/hooks/useCreateDatatype', () => ({
+vi.mock('@/domains/datatype/useCreateDatatype', () => ({
     default: () => ({ mutate: mockCreateDatatype, isPending: false }),
 }));
 

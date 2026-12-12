@@ -9,8 +9,8 @@ import ProjectSettingsDetails from '@/features/Project/components/ProjectSetting
 import ProjectSettingsParticipantsInfo from '@/features/Project/components/ProjectSettingsParticipantsInfo';
 import ProjectSettingsResources from '@/features/Project/components/ProjectSettingsResources';
 import useProjectEdit from '@/features/Project/hooks/useProjectEdit';
-import { projectQueries } from '@/hooks/projectQueries';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';

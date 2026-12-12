@@ -1,21 +1,21 @@
 import JsonDatatypeViewer from './JsonDatatypeViewer';
-import { JSON_VIEWER_UI, isJsonViewerFile, jsonTaskFiles, JsonViewerFile } from '@/utils/jsonViewer';
-import { signedTaskFile } from '@/utils/awsBatchOutput';
-import { stagedTractSource } from '@/utils/stagedTract.utils';
-import { stagedNiftiSource } from '@/utils/stagedNifti.utils';
+import { JSON_VIEWER_UI, isJsonViewerFile, jsonTaskFiles, JsonViewerFile } from '@/lib/jsonViewer';
+import { signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
+import { stagedTractSource } from '@/lib/stagedTract.utils';
+import { stagedNiftiSource } from '@/lib/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
-import useStageData from '@/hooks/useStageData';
-import axiosInstance from '@/axios.config';
-import useCreateInstance from '@/hooks/useCreateInstance';
-import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
-import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
-import useGetTasksImperative from '@/hooks/useGetTasksImperative';
-import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
+import useStageData from '@/domains/dataset/useStageData';
+import axiosInstance from '@/app/axios.config';
+import useCreateInstance from '@/domains/instance/useCreateInstance';
+import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
+import useGetStagedTaskByDatasetIdImperative from '@/domains/dataset/useGetStagedTaskByDatasetIdImperative';
+import useGetTaskFilesByTaskIdImperative from '@/domains/taskFile/useGetTaskFilesByTaskIdImperative';
+import useGetTasksImperative from '@/domains/task/useGetTasksImperative';
+import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import neurosiftLogo from '@/assets/neurosift.png';
 import jsonViewerLogo from '@/assets/json-viewer.svg';
-import { IDataset } from '@/models/Dataset.model';
-import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
+import { ETaskStatus, ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 import {
     Alert,
     Box,
@@ -31,17 +31,17 @@ import {
 } from '@mui/material';
 import { Image as ImageIcon, Monitor, Server, SlidersHorizontal } from 'lucide-react';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { referenceDatasetView, referenceSourceProjectId } from '@/utils/referenceDataset';
-import { getId } from '@/utils/common';
-import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/utils/zarrVectors.utils';
-import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from '@/utils/externalNifti.utils';
-import { datasetQueries } from '@/hooks/datasetQueries';
+import { referenceDatasetView, referenceSourceProjectId } from '@/domains/dataset/referenceDataset';
+import { getId } from '@/lib/common';
+import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/lib/zarrVectors.utils';
+import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from '@/lib/externalNifti.utils';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
-import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
-import TiffImageViewer from '@/features/ProjectDataS3/components/TiffImageViewer';
+import NiiVueViewer from '@/ui/NiiVue/NiiVueViewer';
+import TiffImageViewer from '@/ui/TiffImageViewer';
 import {
     buildPublicS3ObjectUrl,
     buildPublicS3StoreUrl,
@@ -52,7 +52,7 @@ import {
     inspectOmeZarrDisplayMetadata,
     OmeZarrDisplayMetadata,
     OmeZarrDisplaySettings,
-} from '@/utils/neuroglancer.utils';
+} from '@/lib/neuroglancer.utils';
 import {
     areDatasetsViewerCompatible,
     getDatasetDatatypeKey,
@@ -732,7 +732,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         try {
             await getTaskFiles(taskId);
             return true;
-        } catch (e) {
+        } catch {
             return false;
         }
     };
@@ -1018,6 +1018,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const closeVisualizerMenu = () => {
         setAnchorEl(null);
         onMenuClose?.();
+    };
+
+    const handleVisualizerOpenError = (error: unknown, option: IDatatypeVisualizerOption) => {
+        setViewerModal({ isOpen: true, path: '', title: option.name ?? option.ui ?? 'Viewer' });
+        setViewerIsLoading(false);
+        setViewerError(error instanceof Error ? error.message : 'Unable to open the viewer');
     };
 
     /**
@@ -1322,7 +1328,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                 <DatasetViewerSidebar
                                     datasets={compatibleDatasets}
                                     selectedDatasetIds={selectedDatasetIds}
-                                    onToggleDataset={handleToggleDatasetFromSidebar}
+                                    onToggleDataset={(targetDataset) =>
+                                        void handleToggleDatasetFromSidebar(targetDataset)
+                                    }
                                     activeViewerOption={selectedOption}
                                     maxSelected={MAX_COMPARE_DATASETS}
                                     compact={isDenseCompareView}
@@ -1756,7 +1764,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     visualizerOptions.map((option) => (
                         <MenuItem
                             key={option.ui}
-                            onClick={() => handleSelectVisualizer(option)}
+                            onClick={() => {
+                                handleSelectVisualizer(option).catch((error: unknown) =>
+                                    handleVisualizerOpenError(error, option)
+                                );
+                            }}
                             sx={{ whiteSpace: 'wrap', width: '300px', padding: '0.8rem 0.6rem' }}
                         >
                             {option.avatar ? (

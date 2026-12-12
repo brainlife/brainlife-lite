@@ -119,7 +119,7 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
     }, [bucketName, currentPath]);
 
     useEffect(() => {
-        loadObjects();
+        void loadObjects();
     }, [loadObjects]);
 
     const filteredItems = useMemo(

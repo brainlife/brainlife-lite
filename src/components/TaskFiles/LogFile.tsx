@@ -1,10 +1,10 @@
-import { taskFileQueries } from '@/hooks/taskFileQueries';
+import { taskFileQueries } from '@/domains/taskFile/taskFileQueries';
 import { Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import RefreshIconButton from '../RefreshIconButton';
 import { getDownloadURLForFile } from './TaskFile.helpers';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 
 function LogFile({ taskId, fileName }: { taskId?: string; fileName?: string }) {
     const { data, isLoading, isError, refetch, isRefetching } = useQuery(taskFileQueries.download(taskId, fileName));
@@ -24,7 +24,7 @@ function LogFile({ taskId, fileName }: { taskId?: string; fileName?: string }) {
         e.stopPropagation();
         e.preventDefault();
 
-        refetch();
+        void refetch();
     };
 
     if (isLoading) {

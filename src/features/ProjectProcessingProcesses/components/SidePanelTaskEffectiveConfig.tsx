@@ -10,9 +10,9 @@ import {
     Typography,
 } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import { ITask } from '@/models/Instance.model';
-import { effectiveConfigJson } from '@/utils/effectiveTaskConfig';
-import { downloadFile } from '@/utils/helper';
+import { ITask } from '@/domains/instance/Instance.model';
+import { effectiveConfigJson } from '@/domains/task/effectiveTaskConfig';
+import { downloadFile } from '@/lib/helper';
 
 function SidePanelTaskEffectiveConfig({ task }: { task: ITask }) {
     const [query, setQuery] = useState('');
@@ -60,7 +60,7 @@ function SidePanelTaskEffectiveConfig({ task }: { task: ITask }) {
                         </Typography>
                     )}
                     <Stack direction="row" spacing={1}>
-                        <Button size="small" onClick={copy}>
+                        <Button size="small" onClick={() => void copy()}>
                             Copy JSON
                         </Button>
                         <Button

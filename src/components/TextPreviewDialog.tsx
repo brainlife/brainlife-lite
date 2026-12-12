@@ -152,7 +152,7 @@ function TextPreviewDialog({
             }
         };
 
-        load();
+        void load();
 
         return () => {
             cancelled = true;
@@ -270,7 +270,7 @@ function TextPreviewDialog({
                 onNextMatch={handleNextMatch}
                 onToggleJson={() => setShowJsonTree((prev) => !prev)}
                 onToggleMarkdown={() => setShowMarkdownSource((prev) => !prev)}
-                onCopy={handleCopy}
+                onCopy={() => void handleCopy()}
                 onDownload={onDownload}
                 onClose={onClose}
             />

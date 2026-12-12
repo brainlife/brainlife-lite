@@ -1,4 +1,4 @@
-import ScopePage from '@/components/Layout/ScopePage';
+import ScopePage from '@/app/ScopePage';
 import MyPublications from '@/features/Publications/MyPublications';
 import PublicPublications from './PublicPublications';
 

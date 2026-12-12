@@ -1,6 +1,6 @@
 import DatatypeFetcher from '@/components/DatatypeFetcher';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { getId } from '@/utils/common';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { getId } from '@/lib/common';
 import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { useEffect, useState } from 'react';
 import SidePanelTaskActions from './SidePanelTaskActions';

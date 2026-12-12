@@ -1,7 +1,7 @@
 import PageSection from '@/components/Layout/PageSection';
-import { useAuth } from '@/contexts/AuthContext';
-import useTestResource from '@/hooks/useTestResource';
-import { IResource } from '@/models/Resource.model';
+import { useAuth } from '@/app/AuthContext';
+import useTestResource from '@/domains/resource/useTestResource';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { AlertTriangle, CheckCircle2, Radar } from 'lucide-react';
 import { formatResourceLastChecked, isResourceAdmin, isResourceOwner } from '../ResourcesPage.helpers';

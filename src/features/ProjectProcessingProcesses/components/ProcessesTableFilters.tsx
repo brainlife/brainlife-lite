@@ -1,12 +1,10 @@
 import DebouncedFreeSoloFilter from '@/components/DebouncedFreeSoloFilter';
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import {
-    ProcessesTableFilterOptions,
-    ProcessesTableFiltersState,
-} from '@/features/ProjectProcessingProcesses/processesTable.types';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp } from '@/models/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ProcessesTableFilterOptions } from '@/features/ProjectProcessingProcesses/processesTable.types';
+import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp } from '@/domains/app/App.model';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Autocomplete, Box, Button, TextField, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef } from 'react';

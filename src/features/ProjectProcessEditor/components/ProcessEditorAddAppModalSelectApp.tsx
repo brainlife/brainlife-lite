@@ -1,10 +1,11 @@
 import AppsPicker from '@/features/Apps/components/AppsPicker';
 import useAllApps from '@/features/Apps/hooks/useAllApps';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp, IAppWithInputOutputDatatypes } from '@/models/App.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp, IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { Box, Button, DialogActions, DialogContent, Typography } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { getIncompatibleAppIds } from './ProcessEditorAddAppModal.utils';
 
@@ -20,6 +21,7 @@ function ProcessEditorAddAppModalSelectApp({
     const [selectedApp, setSelectedApp] = useState<IApp>();
     const [isPending, setIsPending] = useState(false);
     const queryClient = useQueryClient();
+    const { enqueueSnackbar } = useSnackbar();
     const { apps } = useAllApps();
 
     const disabledAppIds = useMemo(() => getIncompatibleAppIds(apps, dataNodes), [apps, dataNodes]);
@@ -27,12 +29,21 @@ function ProcessEditorAddAppModalSelectApp({
     const handleSelectApp = async () => {
         if (!selectedApp?._id) return;
         setIsPending(true);
+        let app;
         try {
-            const app = await queryClient.fetchQuery(appQueries.detail(selectedApp._id));
-            if (!app) return;
-            onNext(app);
+            app = await queryClient.fetchQuery(appQueries.detail(selectedApp._id));
+        } catch (error) {
+            console.error(error);
+            enqueueSnackbar('Unable to load the selected app', { variant: 'error' });
         } finally {
             setIsPending(false);
+        }
+        if (!app) return;
+        try {
+            onNext(app);
+        } catch (error) {
+            console.error(error);
+            enqueueSnackbar('Unable to continue with the selected app', { variant: 'error' });
         }
     };
 
@@ -74,7 +85,7 @@ function ProcessEditorAddAppModalSelectApp({
                 <Button
                     variant="contained"
                     color="primary"
-                    onClick={handleSelectApp}
+                    onClick={() => void handleSelectApp()}
                     disabled={!selectedApp}
                     loading={isPending}
                     sx={{ width: '400px' }}

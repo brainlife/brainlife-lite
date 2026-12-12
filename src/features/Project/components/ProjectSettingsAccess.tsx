@@ -3,7 +3,7 @@ import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import UsersSelector from '@/components/selectors/UsersSelector';
 import { ProjectEditFormApi, ProjectUserRole } from '@/features/Project/hooks/useProjectEdit';
-import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
 import {
     Box,
     FormControlLabel,

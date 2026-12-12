@@ -1,5 +1,5 @@
 import PageSection from '@/components/Layout/PageSection';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';

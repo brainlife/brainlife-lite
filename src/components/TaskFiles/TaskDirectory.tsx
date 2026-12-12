@@ -1,5 +1,5 @@
-import { ITaskFile } from '@/hooks/taskFileQueries';
-import { TaskFileRunProps, useTaskFileList } from '@/hooks/useTaskFileList';
+import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
+import { TaskFileRunProps, useTaskFileList } from '@/domains/taskFile/useTaskFileList';
 import { Box, Button, IconButton, Skeleton, TableCell, TableRow, Typography } from '@mui/material';
 import { Download, Folder, RefreshCcw } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
@@ -7,7 +7,7 @@ import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
 import TaskFile, { TaskFileSelection } from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
 
 function TaskDirectory({

@@ -1,12 +1,12 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { appQueries } from '@/hooks/appQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { PublicationsQuery, publicationQueries } from '@/hooks/publicationQueries';
-import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
-import { IProject } from '@/models/Project.model';
-import { IPublication } from '@models/Publication.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { PublicationsQuery, publicationQueries } from '@/domains/publication/publicationQueries';
+import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
+import { IApp, IDataType } from '@/domains/app/App.model';
+import { IProject } from '@/domains/project/Project.model';
+import { IPublication } from '@/domains/publication/Publication.model';
 import { QueryClient, QueryClientProvider, QueryKey } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
@@ -19,7 +19,7 @@ import {
 
 const axiosGetMock = vi.hoisted(() => vi.fn());
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: axiosGetMock,
         interceptors: {

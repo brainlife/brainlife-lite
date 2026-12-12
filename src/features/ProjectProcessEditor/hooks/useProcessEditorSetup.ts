@@ -1,7 +1,7 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { taskQueries } from '@/hooks/taskQueries';
-import { ITask } from '@/models/Instance.model';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
+import { ITask } from '@/domains/instance/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { collectDatasetIdsFromTasks } from './useProcessEditorGraph.graph';

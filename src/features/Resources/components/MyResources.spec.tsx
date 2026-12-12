@@ -18,7 +18,7 @@ const authState = {
     },
 };
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => authState,
 }));
 
@@ -27,7 +27,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/resourceQueries', () => ({
+vi.mock('@/domains/resource/resourceQueries', () => ({
     resourceQueries: {
         all: () => ['resources'],
         list: () => ({

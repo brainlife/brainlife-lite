@@ -1,9 +1,9 @@
-import { RuleWithApp } from '@/hooks/ruleQueries';
-import { canReorderPipelineItem } from '@/hooks/useUpdateProjectPipelines.helpers';
-import { IProjectPipeline } from '@/models/Pipeline.model';
+import { RuleWithApp } from '@/domains/rule/ruleQueries';
+import { canReorderPipelineItem } from '@/domains/rule/useUpdateProjectPipelines.helpers';
+import { IProjectPipeline } from '@/domains/rule/Pipeline.model';
 import { Box, IconButton, ListSubheader, Tooltip, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, EyeOff, Pencil } from 'lucide-react';
-import type { PipelineModalSelection } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
+import type { PipelineModalSelection } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 import type { PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
 import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';

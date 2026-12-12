@@ -1,15 +1,18 @@
-import { openNeuroSizesQuery, openNeuroSnapshotKey } from '../openNeuroSizes.queries';
-import { bossDBQueries } from '@/hooks/bossDBQueries';
-import useGetDataladCollections from '@/hooks/useGetDataladCollections';
-import { IBossDBProject } from '@/models/BossDB.model';
-import { ICollection } from '@/models/Collection.model';
-import { IDandiset } from '@/models/Dandi.model';
+import { openNeuroSizesQuery, openNeuroSnapshotKey } from '@/domains/openNeuro/openNeuroQueries';
+import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
+import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
+import { IBossDBProject } from '@/domains/bossDB/BossDB.model';
+import { ICollection } from '@/domains/collection/Collection.model';
+import { IDandiset } from '@/domains/dandi/Dandi.model';
 import { useQuery } from '@tanstack/react-query';
 import prettyBytes from 'pretty-bytes';
 import { useContext, useMemo } from 'react';
 import { PublicCatalogCacheReadyContext } from '../publicDatasetCache';
 
-import { publicDatasetCatalogQueries, PUBLIC_CATALOG_STALE_TIME } from '../publicDatasetCatalog.queries';
+import {
+    publicDatasetCatalogQueries,
+    PUBLIC_CATALOG_STALE_TIME,
+} from '@/domains/openNeuro/publicDatasetCatalogQueries';
 
 export type PublicDatasetSource = 'dandi' | 'ember' | 'bossdb' | 'openneuro' | 'collections';
 

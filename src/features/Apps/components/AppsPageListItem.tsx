@@ -3,7 +3,7 @@ import BrandAvatar from '@/components/BrandAvatar';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
 import { Cog, GitBranch, Github } from 'lucide-react';
 import { ReactNode } from 'react';

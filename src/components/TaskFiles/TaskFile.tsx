@@ -1,7 +1,7 @@
-import { useAuth } from '@/contexts/AuthContext';
-import { ITaskFile } from '@/hooks/taskFileQueries';
-import { TaskFileRunProps } from '@/hooks/useTaskFileList';
-import { useTaskFileDownload } from '@/hooks/useTaskFileDownload';
+import { useAuth } from '@/app/AuthContext';
+import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
+import { TaskFileRunProps } from '@/domains/taskFile/useTaskFileList';
+import { useTaskFileDownload } from '@/domains/taskFile/useTaskFileDownload';
 import { Box, Button, IconButton, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 import { Download } from 'lucide-react';
 import { useSnackbar } from 'notistack';

@@ -1,6 +1,6 @@
 import FormInput from '@/components/FormInput';
-import { projectQueries } from '@/hooks/projectQueries';
-import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import { Badge, Box, IconButton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { XIcon } from 'lucide-react';

@@ -1,8 +1,8 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import ProjectAnalysisListItemButton from '@features/ProjectAnalyses/components/ProjectAnalysisListItemButton';
 import ProjectAnalysisListItemModalEdit from '@features/ProjectAnalyses/components/ProjectAnalysisListItemModalEdit';
-import useDeleteTaskById from '@hooks/useDeleteTaskById';
+import useDeleteTaskById from '@/domains/task/useDeleteTaskById';
 import { Box, Chip, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { Calendar, Pencil, Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';

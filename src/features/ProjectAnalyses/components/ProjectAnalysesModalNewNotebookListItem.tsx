@@ -1,6 +1,6 @@
 import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
 import Datatype from '@/components/Datatype';
-import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
+import { IGAArchive, IPublication, IPublicationRelease } from '@/domains/publication/Publication.model';
 import { Box, Radio, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';

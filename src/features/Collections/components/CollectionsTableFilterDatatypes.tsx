@@ -1,8 +1,8 @@
 import Datatype from '@/components/Datatype';
-import useGetDataladCollections from '@/hooks/useGetDataladCollections';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataType } from '@/models/App.model';
-import { ICollection } from '@/models/Collection.model';
+import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IDataType } from '@/domains/app/App.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Column } from '@tanstack/react-table';
@@ -25,10 +25,7 @@ function CollectionsTableFilterDatatypes({ column }: { column: Column<ICollectio
                 distinctDatatypes.set(datatype._id, datatype);
             });
         }
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        return Array.from(distinctDatatypes).map(([_, dataset]) => {
-            return dataset;
-        });
+        return Array.from(distinctDatatypes.values());
     }, [collections, datatypesMap, getCollectionsIsLoading, isLoading]);
 
     const selectedValue = datatypesMap?.get(column.getFilterValue() as string)?.datatype;

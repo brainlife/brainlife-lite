@@ -1,4 +1,4 @@
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Chip, Link, Typography } from '@mui/material';
 import { Activity, Calendar, Clock, ExternalLink, Users } from 'lucide-react';
 import { ReactElement } from 'react';

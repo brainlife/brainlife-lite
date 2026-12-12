@@ -1,15 +1,15 @@
-import { appQueries } from '@/hooks/appQueries';
-import useShowTaskActions from '@/hooks/useShowTaskActions';
-import useTaskStatusColor from '@/hooks/useTaskStatusColor';
-import { IApp } from '@/models/App.model';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { appQueries } from '@/domains/app/appQueries';
+import useShowTaskActions from '@/domains/task/useShowTaskActions';
+import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
+import { IApp } from '@/domains/app/App.model';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { Alert, AlertProps, AlertTitle, Box, LinearProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import ButtonDeleteTask from './ButtonDeleteTask';
 import ButtonRerunTask from './ButtonRerunTask';
 import ButtonStopTask from './ButtonStopTask';
 import TaskStatusIcon from './TaskStatusIcon';
-import { getTaskDependencyFailure } from '@/utils/Task.helpers';
+import { getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 
 const calculateRemain = (task?: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;

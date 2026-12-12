@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { ThemeProvider } from '@mui/material';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import theme from '@/themeMui';
+import theme from '@/app/theme';
 import PublicDatasetsAggregatePage from './PublicDatasetsAggregatePage';
 import useGetPublicDatasets, { PublicDataset } from './hooks/useGetPublicDatasets';
 

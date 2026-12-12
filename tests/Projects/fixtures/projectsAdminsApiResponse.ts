@@ -1,4 +1,4 @@
-import { IProject } from '../../../src/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 
 const ProjectsAdminssApiResponse: { projects: IProject[]; count: number } = {
     projects: [

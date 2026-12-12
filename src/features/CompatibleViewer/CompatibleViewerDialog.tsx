@@ -23,10 +23,10 @@ import {
     ToggleButtonGroup,
 } from '@mui/material';
 import { Check, ChevronDown, Layers } from 'lucide-react';
-import api from '@/axios.config';
-import axios from 'axios';
-import { IDataset } from '@/models/Dataset.model';
-import { projectQueries } from '@/hooks/projectQueries';
+import api from '@/app/axios.config';
+import { isAxiosError } from 'axios';
+import { IDataset } from '@/domains/dataset/Dataset.model';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 import { launchCombo } from './launch';
 import {
@@ -194,7 +194,7 @@ export default function CompatibleViewerDialog({
                 ).data;
             } catch (reason) {
                 if (
-                    axios.isAxiosError(reason) &&
+                    isAxiosError(reason) &&
                     ([404, 409, 503].includes(reason.response?.status || 0) ||
                         (reason.response?.status === 500 &&
                             /ENOENT|no such file/i.test(JSON.stringify(reason.response.data))))
@@ -785,14 +785,19 @@ export default function CompatibleViewerDialog({
                             </Stack>
                         )}
                         {related.isError && (
-                            <Alert severity="error" action={<Button onClick={() => related.refetch()}>Retry</Button>}>
+                            <Alert
+                                severity="error"
+                                action={<Button onClick={() => void related.refetch()}>Retry</Button>}
+                            >
                                 Could not load related project datasets.
                             </Alert>
                         )}
                         {files.isError && (
-                            <Alert severity="error" action={<Button onClick={() => files.refetch()}>Retry</Button>}>
-                                {axios.isAxiosError(files.error) &&
-                                typeof files.error.response?.data?.message === 'string'
+                            <Alert
+                                severity="error"
+                                action={<Button onClick={() => void files.refetch()}>Retry</Button>}
+                            >
+                                {isAxiosError(files.error) && typeof files.error.response?.data?.message === 'string'
                                     ? files.error.response.data.message
                                     : 'Could not read the selected dataset files.'}
                             </Alert>
@@ -806,7 +811,7 @@ export default function CompatibleViewerDialog({
                                 severity="warning"
                                 action={
                                     problem.startsWith('No supported image files') ? (
-                                        <Button disabled={files.isFetching} onClick={() => files.refetch()}>
+                                        <Button disabled={files.isFetching} onClick={() => void files.refetch()}>
                                             Refresh files
                                         </Button>
                                     ) : undefined
@@ -899,7 +904,7 @@ export default function CompatibleViewerDialog({
                     Sessions last up to one hour.
                 </Typography>
                 {taskId && (
-                    <Button onClick={stop} disabled={stopping}>
+                    <Button onClick={() => void stop()} disabled={stopping}>
                         {stopping ? 'Stopping…' : 'Stop session'}
                     </Button>
                 )}
@@ -910,7 +915,7 @@ export default function CompatibleViewerDialog({
                     <Button
                         variant="contained"
                         startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <Layers size={16} />}
-                        onClick={launch}
+                        onClick={() => void launch()}
                         disabled={
                             locked || !!problem || !project || files.isPending || files.isFetching || files.isError
                         }

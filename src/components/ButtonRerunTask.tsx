@@ -1,4 +1,4 @@
-import useRerunTask from '@/hooks/useRerunTask';
+import useRerunTask from '@/domains/task/useRerunTask';
 import { IconButton, IconButtonOwnProps, Tooltip } from '@mui/material';
 import { RefreshCcw } from 'lucide-react';
 import { useSnackbar } from 'notistack';

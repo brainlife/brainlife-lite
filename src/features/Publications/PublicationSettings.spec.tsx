@@ -1,4 +1,4 @@
-import themeMui from '@/themeMui';
+import themeMui from '@/app/theme';
 import { ThemeProvider } from '@mui/material';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SnackbarProvider } from 'notistack';
@@ -27,15 +27,15 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
     };
 });
 
-vi.mock('@/hooks/publicationQueries', () => ({
+vi.mock('@/domains/publication/publicationQueries', () => ({
     publicationQueries: { detail: vi.fn() },
 }));
 
-vi.mock('@/hooks/useProjectPrivileges', () => ({
+vi.mock('@/domains/project/useProjectPrivileges', () => ({
     default: () => ({ canEdit: true, isLoading: false }),
 }));
 
-vi.mock('@hooks/useUpdatePublicationById', () => ({
+vi.mock('@/domains/publication/useUpdatePublicationById', () => ({
     default: () => ({ mutate: mockMutate, isPending: false }),
 }));
 

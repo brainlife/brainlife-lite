@@ -1,5 +1,5 @@
-import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
-import useWebSocket, { IWebSocketController } from '@/hooks/useWebSocket';
+import { assistantQueries } from '@/domains/assistant/assistantQueries';
+import useWebSocket, { IWebSocketController } from '@/lib/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -11,7 +11,7 @@ import {
     IToolCall,
 } from '../contexts/AssistantContext.types';
 import { normalizeMessage } from '../normalize';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { CLIENT_TOOLS, DANDI_TOKEN_TOOL, DANDI_TOKEN_TOOLS } from './useAssistant.consts';
 import {
     aggregateReasoningHistory,
@@ -145,7 +145,7 @@ function useAssistant({ syncUrl = true }: { syncUrl?: boolean } = {}) {
     useEffect(() => {
         // re-fire mid-load and reload the previous session
         if (syncUrl && urlSessionId && urlSessionId !== sessionIdRef.current) {
-            loadSessionRef.current(urlSessionId);
+            void loadSessionRef.current(urlSessionId);
         }
     }, [urlSessionId, syncUrl]);
 
@@ -323,7 +323,7 @@ function useAssistant({ syncUrl = true }: { syncUrl?: boolean } = {}) {
 
             if (!sessionId) {
                 pendingMessages.current.push(message);
-                openSession();
+                void openSession();
                 return;
             }
 

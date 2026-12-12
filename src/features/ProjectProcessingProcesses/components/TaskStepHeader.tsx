@@ -1,6 +1,6 @@
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import useTaskStatusColor from '@/hooks/useTaskStatusColor';
-import { ETaskStatus } from '@/models/Instance.model';
+import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
+import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Box, IconButton, Typography } from '@mui/material';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 

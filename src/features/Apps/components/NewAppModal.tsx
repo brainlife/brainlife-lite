@@ -1,8 +1,8 @@
 import BaseModal from '@/components/Layout/BaseModal';
 import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { createNewAppEditDraft, serializeEditDraft } from '@/features/Apps/AppSettings.helpers';
-import useCreateApp from '@/hooks/useCreateApp';
+import useCreateApp from '@/domains/app/useCreateApp';
 import { Alert, Box, Button, Link, Stack, TextField, Typography } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';

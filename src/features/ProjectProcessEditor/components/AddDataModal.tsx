@@ -6,8 +6,8 @@ import {
     EMPTY_DATA_TABLE_FILTERS,
 } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
-import { datasetQueries } from '@/hooks/datasetQueries';
-import useStageData from '@/hooks/useStageData';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import useStageData from '@/domains/dataset/useStageData';
 import {
     Box,
     Button,

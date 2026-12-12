@@ -1,6 +1,6 @@
-import { IDatasetLite } from '@/hooks/datasetQueries';
-import { IApp } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { IDatasetLite } from '@/domains/dataset/datasetQueries';
+import { IApp } from '@/domains/app/App.model';
+import { getId } from '@/lib/common';
 
 /** Human-readable origin of a dataset: producing app, upload, copy source, or description. */
 export function getDatasetSourceLabel(dataset: IDatasetLite, appsMap: Map<string | undefined, IApp>): string {

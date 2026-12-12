@@ -1,8 +1,8 @@
 import BaseModal from '@/components/Layout/BaseModal';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import { getFileViewerId } from '@/features/Datatypes/DatatypePage.helpers';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import useCreateDatatype from '@/hooks/useCreateDatatype';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import useCreateDatatype from '@/domains/datatype/useCreateDatatype';
 import { Button, Stack, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';

@@ -1,4 +1,4 @@
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import DatatypeOfficialTags from './DatatypeOfficialTags';

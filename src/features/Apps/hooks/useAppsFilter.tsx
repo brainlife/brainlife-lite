@@ -1,5 +1,5 @@
-import { IApp, IDataType } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { IApp, IDataType } from '@/domains/app/App.model';
+import { getId } from '@/lib/common';
 import { useMemo, useState } from 'react';
 
 export interface IMyAppsFilters {

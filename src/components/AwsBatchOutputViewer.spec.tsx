@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import AwsBatchOutputViewer from './AwsBatchOutputViewer';
-import { prepareTaskHtml } from '@/utils/awsBatchOutput';
+import { prepareTaskHtml } from '@/domains/awsBatch/awsBatchOutput';
 const mocks = vi.hoisted(() => ({ get: vi.fn(), fetch: vi.fn() }));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 beforeEach(() => {
     mocks.get.mockReset();
     mocks.fetch.mockReset();

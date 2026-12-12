@@ -1,5 +1,5 @@
 import bossdbLogo from '@/assets/bossdb.png';
-import { IBossDBProject } from '@/models/BossDB.model';
+import { IBossDBProject } from '@/domains/bossDB/BossDB.model';
 import { Avatar, Box, Chip, Paper, Typography } from '@mui/material';
 import { Calendar, Database, FileText } from 'lucide-react';
 import { memo, useMemo } from 'react';

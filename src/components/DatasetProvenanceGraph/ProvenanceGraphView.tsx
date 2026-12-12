@@ -1,7 +1,7 @@
-import { IProv } from '@/hooks/useGetDatasetProvenance';
-import { IApp } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
-import { ITask } from '@/models/Instance.model';
+import { IProv } from '@/domains/dataset/useGetDatasetProvenance';
+import { IApp } from '@/domains/app/App.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Box, FormControlLabel, FormGroup, Skeleton, Switch, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import ReactFlow, {
@@ -13,9 +13,9 @@ import ReactFlow, {
     useNodesState,
     useReactFlow,
 } from 'reactflow';
+// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 import { createProvenanceGraph, createSimpleProvenanceGraph } from './DatasetProvenanceGraph.utils';
-import './DatasetProvenanceGraph.styles.css';
 import { EProvenanceFlowchartSelected, EProvenanceFlowchartType } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphNodeDataset from './DatasetProvenanceGraphNodeDataset';
 import DatasetProvenanceGraphDetailBox from './DatasetProvenanceGraphDetailBox';

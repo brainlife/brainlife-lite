@@ -1,5 +1,5 @@
-import { dandiQueries } from '@/hooks/dandiQueries';
-import { IDandiAsset } from '@/models/Dandi.model';
+import { dandiQueries } from '@/domains/dandi/dandiQueries';
+import { IDandiAsset } from '@/domains/dandi/Dandi.model';
 import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,

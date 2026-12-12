@@ -1,4 +1,4 @@
-import { citationQueries } from '@/hooks/citationQueries';
+import { citationQueries } from '@/domains/citation/citationQueries';
 import SafeRenderHTML from './SafeRenderHTML';
 import { Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

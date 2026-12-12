@@ -1,4 +1,4 @@
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { CollectionOrdering } from './contexts/CollectionNavigationContext.defs';
 
 // We need to remove the version number from the path and group by a common prefix key

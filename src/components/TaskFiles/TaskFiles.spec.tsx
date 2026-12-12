@@ -2,13 +2,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ReactNode } from 'react';
-import { TaskFileRunProps } from '@/hooks/useTaskFileList';
+import { TaskFileRunProps } from '@/domains/taskFile/useTaskFileList';
 import TaskFiles from './TaskFiles';
 import { getDownloadURLForFile } from './TaskFile.helpers';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), enqueueSnackbar: vi.fn() }));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'test-jwt' } }) }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'test-jwt' } }) }));
 vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mocks.enqueueSnackbar }),
     enqueueSnackbar: mocks.enqueueSnackbar,

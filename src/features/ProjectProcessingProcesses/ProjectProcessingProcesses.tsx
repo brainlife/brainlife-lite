@@ -1,5 +1,5 @@
 import { SidePanelProvider } from '@/components/SidePanelProvider';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { Box, Pagination, Paper, Stack, TablePagination } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -9,7 +9,7 @@ import ProcessesTableDelete from './components/ProcessesTableActions';
 import ProcessesTableFilters from './components/ProcessesTableFilters';
 import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
 import SidePanelContents from './components/SidePanelContents';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import NewCustomProcessButton from '@/features/ProjectProcessingPipeline/components/NewCustomProcessButton';
 import useProcessesTableState from './hooks/useProcessesTableState';
 import { useProcessesTableFilters } from './hooks/useProcessesTableFilters';

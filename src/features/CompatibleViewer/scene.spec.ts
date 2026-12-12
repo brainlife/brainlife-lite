@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
+import { EDatasetStatus, IDataset } from '@/domains/dataset/Dataset.model';
 import {
     layerFiles,
     selectionError,

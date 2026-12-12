@@ -2,10 +2,10 @@ import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import CopyButton from '@/components/CopyButton/CopyButton';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import ProjectOverviewAccordionItemCitationsList from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsList';
-import { projectQueries } from '@/hooks/projectQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { IApp } from '@/models/App.model';
-import { Avatar, Stack } from '@mui/material';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { IApp } from '@/domains/app/App.model';
+import { Avatar, Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Cloud } from 'lucide-react';
 import { useParams } from 'react-router-dom';
@@ -29,7 +29,7 @@ function CitationsApps() {
                     <AvatarBrainlife
                         {...app}
                         avatarProps={{
-                            sx: { width: 36, height: 36 },
+                            sx: { width: 24, height: 24 },
                             variant: 'rounded',
                         }}
                     />
@@ -65,15 +65,15 @@ function CitationsResources() {
                         src={resource.avatar || undefined}
                         sx={[
                             {
-                                width: 36,
-                                height: 36,
+                                width: 24,
+                                height: 24,
                                 bgcolor: 'secondary.light',
                                 color: 'primary.main',
                             },
                             (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
                         ]}
                     >
-                        <Cloud size={16} />
+                        <Cloud size={12} />
                     </Avatar>
                 ),
                 desc: resource.citation,
@@ -85,10 +85,10 @@ function CitationsResources() {
 
 function ProjectOverviewAccordionItemCitations() {
     return (
-        <Stack spacing={2}>
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
             <CitationsApps />
             <CitationsResources />
-        </Stack>
+        </Box>
     );
 }
 

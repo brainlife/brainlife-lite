@@ -1,4 +1,4 @@
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { useEffect, useMemo, useState } from 'react';
 import { Edge, Node } from 'reactflow';
 import type { IProcessEditorEdgeData, ProcessGraph } from '../processEditor.types';

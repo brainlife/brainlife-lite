@@ -12,7 +12,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import { IPublicationGroup } from '@models/Publication.model';
+import { IPublicationGroup } from '@/domains/publication/Publication.model';
 import { memo } from 'react';
 import usePublicationSettingsGroupForm from '../hooks/usePublicationSettingsGroupForm';
 import { publicationGroupSectionPropsAreEqual } from './PublicationSettingsGroups.helpers';

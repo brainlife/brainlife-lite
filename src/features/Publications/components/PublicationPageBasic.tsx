@@ -1,15 +1,15 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
+import pageStyles from '@/components/Layout/Page.styles';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import OverviewLayout from '@/components/Layout/OverviewLayout';
 import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import PublicationPageHeader from '@/features/Publications/components/PublicationPageHeader';
 import PublicationPageSidebar from '@/features/Publications/components/PublicationPageSidebar';
 import PublicationPageRelease from '@/features/Publications/components/PublicationPageRelease';
-import { IPublicationDetail } from '@/models/Publication.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box, Stack, Typography } from '@mui/material';
 import Citation from '@components/Citation';
 
@@ -68,7 +68,7 @@ function PublicationPageBasic({ publication, publicationId, resolvedProjectId }:
                 />
             </Page>
             <Box sx={{ bgcolor: 'background.paper', mt: 'auto' }}>
-                <Stack spacing={2} margin={AppRoutesStyles.margin} padding={AppRoutesStyles.padding}>
+                <Stack spacing={2} margin={pageStyles.margin} padding={pageStyles.padding}>
                     <Box>
                         <Typography variant="h6" color="primary" sx={{ mb: 1 }}>
                             Citations

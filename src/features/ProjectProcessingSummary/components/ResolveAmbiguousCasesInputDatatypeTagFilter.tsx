@@ -1,5 +1,5 @@
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
-import { IDatasetWithDatatypeAndUIs } from '@/hooks/datasetQueries';
+import { IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import { Autocomplete, FormControl, TextField, Typography, createFilterOptions } from '@mui/material';
 import { useMemo, useState } from 'react';
 

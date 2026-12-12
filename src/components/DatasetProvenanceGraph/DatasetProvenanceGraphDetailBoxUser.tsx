@@ -1,32 +1,32 @@
-import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
-import { userQueries } from '@/hooks/userQueries';
+import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
+import { userQueries } from '@/domains/user/userQueries';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { UserX } from 'lucide-react';
 import UserProfile from '../Avatar/UserProfile';
 import { useQuery } from '@tanstack/react-query';
+import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) {
     const { data: user, isLoading } = useQuery(userQueries.detail(node.userId));
 
     if (isLoading) {
         return (
-            <Box className="detail-box">
+            <DatasetProvenanceGraphDetailBoxFrame>
                 <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />
-            </Box>
+            </DatasetProvenanceGraphDetailBoxFrame>
         );
     }
 
     if (!user) {
         return (
-            <Box
-                className="detail-box"
+            <DatasetProvenanceGraphDetailBoxFrame
                 sx={{ borderColor: 'error.main', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
             >
                 <Typography variant="body2" sx={{ color: 'error.main', display: 'flex', alignItems: 'center' }}>
                     <UserX style={{ marginRight: '8px' }} />
                     Could not find user!
                 </Typography>
-            </Box>
+            </DatasetProvenanceGraphDetailBoxFrame>
         );
     }
 
@@ -34,7 +34,7 @@ function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) 
     const bio = user.profile?.public?.bio;
 
     return (
-        <Box className="detail-box">
+        <DatasetProvenanceGraphDetailBoxFrame>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography
                     variant="body2"
@@ -60,7 +60,7 @@ function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) 
                     email={user.email}
                 />
             </Box>
-        </Box>
+        </DatasetProvenanceGraphDetailBoxFrame>
     );
 }
 

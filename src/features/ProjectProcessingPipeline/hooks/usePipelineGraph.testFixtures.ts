@@ -1,10 +1,10 @@
-import type { IApp } from '@/models/App.model';
+import type { IApp } from '@/domains/app/App.model';
 import type {
     IProjectPipeline,
     IProjectPipelineGroup,
     IProjectPipelineGroupItem,
     IRule,
-} from '@/models/Pipeline.model';
+} from '@/domains/rule/Pipeline.model';
 import type {
     PipelineCanvasGraph,
     PipelineGraph,

@@ -2,10 +2,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@mui/material';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ETaskStatus, ITask } from '@models/Instance.model';
-import { ITaskDiagnosticEvidence, ITaskDiagnostics } from '@models/TaskDiagnostics.model';
-import { taskDiagnosticQueries } from '@hooks/taskDiagnosticQueries';
-import Theme from '@/themeMui';
+import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { ITaskDiagnosticEvidence, ITaskDiagnostics } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
+import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
+import Theme from '@/app/theme';
 import SidePanelTaskRun from './SidePanelTaskRun';
 
 interface AwsViewerProps {
@@ -23,7 +23,7 @@ interface TaskFilesProps {
 }
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), awsViewer: vi.fn(), taskFiles: vi.fn(), realTaskStatus: false }));
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 vi.mock('@/components/DisplayService', () => ({ default: () => null }));
 vi.mock('@/components/TaskStatus', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@/components/TaskStatus')>();

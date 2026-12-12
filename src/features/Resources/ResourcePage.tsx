@@ -1,12 +1,12 @@
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Page from '@/components/Layout/Page';
 import Tabs from '@/components/Tabs';
-import { resourceQueries } from '@/hooks/resourceQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { Settings } from '@mui/icons-material';
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { isPublicResource } from './ResourcesPage.helpers';
+import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import ResourcePageSkeleton from './components/ResourcePageSkeleton';
 
 type ResourcePageTab = 'overview' | 'processes';

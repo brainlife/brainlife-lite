@@ -1,9 +1,9 @@
-import { openNeuroSizesQuery, openNeuroSnapshotKey } from '@/features/PublicDatasetsAggregate/openNeuroSizes.queries';
+import { openNeuroSizesQuery, openNeuroSnapshotKey } from '@/domains/openNeuro/openNeuroQueries';
 import { PublicCatalogCacheReadyContext } from '@/features/PublicDatasetsAggregate/publicDatasetCache';
 import { useQuery } from '@tanstack/react-query';
 import { useContext } from 'react';
 import prettyBytes from 'pretty-bytes';
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Chip, ChipProps } from '@mui/material';
 import { Database, Scale } from 'lucide-react';
 import { ReactElement } from 'react';

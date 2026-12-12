@@ -1,11 +1,11 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import useFileReferences, { combineFileReferences, MAX_REFERENCE_LOOKUPS } from './useFileReferences';
 
-vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 afterEach(() => vi.resetAllMocks());
 
 const t1 = { _id: 'd1', datatype: 'anat', desc: 'T1w' };

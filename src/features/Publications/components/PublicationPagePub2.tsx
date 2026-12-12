@@ -1,8 +1,8 @@
 import awsLogo from '@/assets/aws.png';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
-import { useAuth } from '@/contexts/AuthContext';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import { useAuth } from '@/app/AuthContext';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { resolveBannerImageUrl } from '../bannerImage.utils';
 import { getHeroOverlayGradient } from '../heroGradient.utils';
 import { Settings } from '@mui/icons-material';
@@ -10,8 +10,8 @@ import { Box, Button, Typography } from '@mui/material';
 import Markdown from '@components/Markdown/Markdown';
 import PublicationPageRelease from '@features/Publications/components/PublicationPageRelease';
 import PublicationVisualizationViewer from '@features/Publications/components/PublicationVisualizationViewer';
-import { IProject } from '@models/Project.model';
-import { IPublicationDetail } from '@models/Publication.model';
+import { IProject } from '@/domains/project/Project.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import {
     Calendar,
     ChevronDown,
@@ -24,6 +24,7 @@ import {
     Globe,
     Link as LinkIcon,
 } from 'lucide-react';
+import { useSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import PublicationPathTree from './PublicationPathTree';
@@ -45,6 +46,7 @@ interface PublicationPagePub2Props {
 
 function PublicationPagePub2({ publication, project, publicationId, resolvedProjectId }: PublicationPagePub2Props) {
     const navigate = useNavigate();
+    const { enqueueSnackbar } = useSnackbar();
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString();
     const isOwner =
@@ -173,7 +175,7 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
         try {
             await navigator.clipboard.writeText(apaCitation);
         } catch {
-            /* no-op */
+            enqueueSnackbar('Unable to copy citation to clipboard', { variant: 'error' });
         }
     };
 
@@ -812,7 +814,9 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                 className="project-card"
                                 role="button"
                                 tabIndex={0}
-                                onClick={() => navigate(`/projects/${project._id}`)}
+                                onClick={() => {
+                                    navigate(`/projects/${project._id}`);
+                                }}
                                 onKeyDown={(event) => {
                                     if (event.key === 'Enter' || event.key === ' ') {
                                         event.preventDefault();
@@ -849,7 +853,7 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                             size="small"
                                             variant="outlined"
                                             startIcon={<Copy size={14} />}
-                                            onClick={handleCopyCitation}
+                                            onClick={() => void handleCopyCitation()}
                                         >
                                             Copy
                                         </Button>

@@ -1,12 +1,12 @@
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
 import PageSectionList from '@/components/Layout/PageSectionList';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import PublicationFilters from '@/features/Publications/components/PublicationFilters';
 import PublicationListItem from '@/features/Publications/components/PublicationListItem';
 import PublicationsSkeleton from '@/features/Publications/components/PublicationsSkeleton';
 import useSearchPublications from '@/features/Publications/hooks/useSearchPublications';
-import { publicationQueries } from '@/hooks/publicationQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { Alert, Button } from '@mui/material';
 import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';

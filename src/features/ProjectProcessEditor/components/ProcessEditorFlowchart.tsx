@@ -7,10 +7,9 @@ import {
     PROCESS_EDITOR_EDGE_TYPE,
 } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.canvas';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import usePipelineGraphHover from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraphHover';
 import type { IProcessEditorEdgeData } from '@/features/ProjectProcessEditor/processEditor.types';
-import '@components/Flowchart/Flowchart.styles.css';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -26,6 +25,7 @@ import ReactFlow, {
     NodeChange,
     useReactFlow,
 } from 'reactflow';
+// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 
 const nodeTypes = {
@@ -72,7 +72,7 @@ function ProcessEditorFlowchart({
             fitView({ duration: 500 });
         }, 100);
         return () => window.clearTimeout(timeoutId);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `nodes` and `processEditorNodeId` are deliberately omitted so only a change in the set of node ids (topologySignature) refits the view
     }, [fitView, topologySignature]);
 
     useEffect(() => {

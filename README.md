@@ -23,7 +23,7 @@
 | | |
 |---|---|
 | 🧭 **What** | Single-page web app for brainlife.io: projects, datasets, Apps, processing pipelines, publications, public datasets (DANDI, BossDB, OpenNeuro) and in-browser viewers (NiiVue, Zarr) |
-| 🧱 **Stack** | React 18 · TypeScript · Vite · Material UI (older screens: Chakra UI) · Vitest · Playwright |
+| 🧱 **Stack** | React 18 · TypeScript · Vite · Material UI · Vitest · Playwright |
 | 🔌 **Talks to** | [warehouse-next](https://github.com/brainlife/warehouse-next) · [amaretti-next](https://github.com/brainlife/amaretti-next) · [auth-next](https://github.com/brainlife/auth-next) · [event](https://github.com/brainlife/event) · [brainlife-assistant](https://github.com/brainlife/brainlife-assistant) |
 | 🌐 **Production** | API endpoints in [`.env.production`](.env.production) point at `brainlife.io/api/*` |
 | 📐 **Conventions** | [AGENTS.md](AGENTS.md) (read before changing code) · [GLOSSARY.md](GLOSSARY.md) |
@@ -57,16 +57,16 @@ All settings are Vite environment variables; copy [`.env.example`](.env.example)
 ```bash
 npm run lint
 npm run unit-test:ci        # Vitest (also runs in CI)
-npm run e2e-dev             # Playwright end-to-end tests
+npm run verify:e2e         # Playwright end-to-end tests
 ```
 
-CI runs codespell, the unit tests and Playwright on every pull request.
+CI runs `npm run verify`, codespell and Playwright on every pull request.
 
 Run `npm run verify` before calling work done or opening a pull request. It is the single check: type checking, lint (zero warnings allowed), unit tests and a production build. `npm run verify:e2e` runs the Playwright tests separately.
 
 ## 🗂️ Layout
 
-`src/features/<Feature>` holds one folder per screen (Projects, ProjectData, Apps, Publications, PublicDatasets, ValidationEngine, …); shared layout and inputs live in `src/components`; the MUI theme is `src/themeMui.ts`. Design notes are in [`docs/`](docs).
+`src/features/<Feature>` holds one folder per screen (Projects, ProjectData, Apps, Publications, PublicDatasets, ValidationEngine, …); shared layout and inputs live in `src/components`; the MUI theme is `src/app/theme.ts`. Design notes are in [`docs/`](docs).
 
 <details>
 <summary><b>🔬 NiiVue viewer notes</b></summary>
@@ -78,7 +78,7 @@ Tracts load on demand as thin, three-sided tubes (rc.16 no longer uses the old z
 Focused checks:
 
 ```sh
-npm run unit-test:ci -- src/features/ProjectDataS3/components/NiiVueViewer.spec.tsx src/features/ProjectDataS3/components/niivueTracts.spec.ts
+npm run unit-test:ci -- src/ui/NiiVue/NiiVueViewer.spec.tsx src/ui/NiiVue/niivueTracts.spec.ts
 npx playwright test -c playwright.niivue.config.mjs
 ```
 

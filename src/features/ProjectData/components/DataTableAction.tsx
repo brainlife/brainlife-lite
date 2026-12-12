@@ -1,12 +1,12 @@
 import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataset } from '@/models/Dataset.model';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Play } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { DataTableCellContext } from '../hooks/useDataTableState';
-import DataTableActionAddToProcessDialog from './DataTableActionAddToProcessDialog';
+import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 
 export function DataTableAction({ row, table }: DataTableCellContext) {
     const { data: datatypeMap } = useQuery(datatypeQueries.datatypeMap());

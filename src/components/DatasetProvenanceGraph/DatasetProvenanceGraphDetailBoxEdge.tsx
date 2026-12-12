@@ -1,9 +1,9 @@
-import { IProv, IProvDatasetNode, IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
-import { Box } from '@chakra-ui/react';
-import { Typography } from '@mui/material';
+import { IProv, IProvDatasetNode, IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
+import { Box, Typography } from '@mui/material';
 import { Edge, Node, useStore } from 'reactflow';
 import Datatype from '../Datatype';
 import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
+import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 /**
  * This component will only be accessible for simplified graphs. For complex graphs, the custom edges and
@@ -66,7 +66,7 @@ function DatasetProvenanceGraphDetailBoxEdge({ edge }: { edge: IProv['edges'][0]
     });
 
     return (
-        <Box className="detail-box">
+        <DatasetProvenanceGraphDetailBoxFrame>
             <Box display="flex" sx={{ marginBottom: '1rem' }}>
                 <Typography
                     variant="body2"
@@ -101,7 +101,7 @@ function DatasetProvenanceGraphDetailBoxEdge({ edge }: { edge: IProv['edges'][0]
                     />
                 </Box>
             ))}
-        </Box>
+        </DatasetProvenanceGraphDetailBoxFrame>
     );
 }
 

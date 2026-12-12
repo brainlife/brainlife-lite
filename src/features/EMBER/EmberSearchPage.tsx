@@ -1,6 +1,6 @@
 import Page from '@/components/Layout/Page';
 import PaginationBar from '@/components/PaginationBar';
-import { emberQueries } from '@/hooks/emberQueries';
+import { emberQueries } from '@/domains/ember/emberQueries';
 import {
     Alert,
     Box,

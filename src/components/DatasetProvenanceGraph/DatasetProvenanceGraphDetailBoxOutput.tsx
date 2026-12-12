@@ -1,24 +1,24 @@
-import { IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
-import useGetDataTypeById from '@/hooks/useGetDataTypeById';
+import { IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
+import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { AlertTriangle } from 'lucide-react';
 import Datatype from '../Datatype';
+import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBoxOutput({ node }: { node: IProvOutputNode }) {
     const { data: datatype, isLoading } = useGetDataTypeById(node.datatype?.id);
 
     if (isLoading) {
         return (
-            <Box className="detail-box">
+            <DatasetProvenanceGraphDetailBoxFrame>
                 <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />
-            </Box>
+            </DatasetProvenanceGraphDetailBoxFrame>
         );
     }
 
     if (!datatype) {
         return (
-            <Box
-                className="detail-box"
+            <DatasetProvenanceGraphDetailBoxFrame
                 sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
                 borderColor="error"
             >
@@ -26,12 +26,12 @@ function DatasetProvenanceGraphDetailBoxOutput({ node }: { node: IProvOutputNode
                     <AlertTriangle style={{ marginRight: '8px' }} />
                     Could not find datatype!
                 </Typography>
-            </Box>
+            </DatasetProvenanceGraphDetailBoxFrame>
         );
     }
 
     return (
-        <Box className="detail-box">
+        <DatasetProvenanceGraphDetailBoxFrame>
             <Box
                 sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}
             >
@@ -66,7 +66,7 @@ function DatasetProvenanceGraphDetailBoxOutput({ node }: { node: IProvOutputNode
             <Typography variant="body2" color="gray" sx={{ marginTop: '0.5rem', fontSize: '12px' }}>
                 {datatype?.desc || ''}
             </Typography>
-        </Box>
+        </DatasetProvenanceGraphDetailBoxFrame>
     );
 }
 

@@ -1,11 +1,10 @@
-import { IDatasetDetail } from '@/hooks/datasetQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { taskQueries } from '@/hooks/taskQueries';
-import { userQueries } from '@/hooks/userQueries';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { EDatasetStatus } from '@/models/Dataset.model';
-import { getDatasetAppTaskId } from '@/utils/Dataset.helpers';
-import { isValidatorService } from '@/utils/Task.helpers';
+import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
+import { userQueries } from '@/domains/user/userQueries';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
+import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
+import { getDatasetAppTaskId } from '@/domains/dataset/Dataset.helpers';
 import {
     Accordion,
     AccordionDetails,
@@ -51,10 +50,6 @@ function DatasetModalDetails({
     onChangeDescription: (description: string) => void;
     onChangeAnnotations: (update: string[]) => void;
 }) {
-    const hasValidationTask = useMemo(() => {
-        return isValidatorService(dataset?.prov?.task?.service || '');
-    }, [dataset?.prov?.task?.service]);
-
     const producedByTaskId = useMemo(() => {
         return getDatasetAppTaskId(dataset);
     }, [dataset]);
@@ -180,11 +175,7 @@ function DatasetModalDetails({
                     </Box>
                 )}
             </Paper>
-            {hasValidationTask && dataset && (
-                <Box sx={{ mb: 2 }}>
-                    <DatasetModalDetailsValidation dataset={dataset} unmountOnExit={false} variant="outlined" />
-                </Box>
-            )}
+            {dataset && <DatasetModalDetailsValidation dataset={dataset} unmountOnExit={false} variant="outlined" />}
             <Box>
                 <TableContainer
                     component={Paper}

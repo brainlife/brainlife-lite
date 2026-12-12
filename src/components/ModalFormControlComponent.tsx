@@ -1,7 +1,7 @@
 import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import SelectGithubBranch from '@/components/SelectGithubBranch';
 import SelectPreferredResource from '@/components/SelectPreferredResource';
-import { IApp, IAppConfig } from '@/models/App.model';
+import { IApp, IAppConfig } from '@/domains/app/App.model';
 import { FormHelperText, MenuItem, TextField } from '@mui/material';
 import { ChangeEvent } from 'react';
 

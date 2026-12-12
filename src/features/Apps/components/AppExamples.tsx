@@ -1,8 +1,8 @@
 import ProvenanceGraphView from '@/components/DatasetProvenanceGraph/ProvenanceGraphView';
 import { EProvenanceFlowchartSelected } from '@/components/DatasetProvenanceGraph/DatasetProvenanceGraph.types';
-import { useAuth } from '@/contexts/AuthContext';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp } from '@/models/App.model';
+import { useAuth } from '@/app/AuthContext';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp } from '@/domains/app/App.model';
 import { Alert, Box, Skeleton, Tab, Tabs, ToggleButton } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';

@@ -1,7 +1,8 @@
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import maingearAvatar from '@/assets/resource-maingear-f131.png';
 import bridgesAvatar from '@/assets/resource-bridges.jpg';
 import ramAvatar from '@/assets/resource-ram.png';
+import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import { describe, expect, it } from 'vitest';
 import {
     canCreateResource,
@@ -11,7 +12,6 @@ import {
     getPublicResources,
     getSharedResources,
     isPrivateResource,
-    isPublicResource,
     isResourceAdmin,
     isResourceOwner,
     resolveResourceAvatar,
@@ -44,18 +44,6 @@ describe('resolveResourceAvatar', () => {
         undefined,
     ])('preserves any other custom avatar or missing value: %s', (avatar) => {
         expect(resolveResourceAvatar(avatar)).toBe(avatar);
-    });
-});
-
-describe('isPublicResource', () => {
-    it('returns true when gid 1 is present', () => {
-        expect(isPublicResource(resource({ _id: '1', name: 'Public', gids: [1] }))).toBe(true);
-        expect(isPublicResource(resource({ _id: '2', name: 'Public mixed', gids: [42, 1] }))).toBe(true);
-    });
-
-    it('returns false when gid 1 is absent', () => {
-        expect(isPublicResource(resource({ _id: '3', name: 'Private', gids: [] }))).toBe(false);
-        expect(isPublicResource(resource({ _id: '4', name: 'Project', gids: [42] }))).toBe(false);
     });
 });
 

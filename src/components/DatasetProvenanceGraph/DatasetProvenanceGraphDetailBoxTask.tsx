@@ -1,8 +1,9 @@
-import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
+import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 import BaseConfigTable, { IConfigRow } from '../BaseConfigTable/BaseConfigTable';
+import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBoxTask({ node }: { node: IProvTaskNode }) {
     const userFullName = node?.user?.fullname;
@@ -21,7 +22,7 @@ function DatasetProvenanceGraphDetailBoxTask({ node }: { node: IProvTaskNode }) 
     }, [node._config]);
 
     return (
-        <Box className="detail-box">
+        <DatasetProvenanceGraphDetailBoxFrame>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography
                     variant="body2"
@@ -79,7 +80,7 @@ function DatasetProvenanceGraphDetailBoxTask({ node }: { node: IProvTaskNode }) 
                     </Typography>
                 )}
             </Box>
-        </Box>
+        </DatasetProvenanceGraphDetailBoxFrame>
     );
 }
 

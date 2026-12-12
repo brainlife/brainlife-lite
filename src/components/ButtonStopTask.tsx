@@ -1,4 +1,4 @@
-import useStopTask from '@/hooks/useStopTask';
+import useStopTask from '@/domains/task/useStopTask';
 import { IconButton, IconButtonOwnProps, Tooltip } from '@mui/material';
 import { PauseCircle } from 'lucide-react';
 import { useSnackbar } from 'notistack';

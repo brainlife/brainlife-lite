@@ -1,4 +1,4 @@
-import { citationQueries } from '@/hooks/citationQueries';
+import { citationQueries } from '@/domains/citation/citationQueries';
 import { CircularProgress, IconButton, Tooltip } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckIcon, CopyIcon } from 'lucide-react';
@@ -47,7 +47,7 @@ function CopyButtonCitation({ doi }: { doi: string | undefined }) {
     if (isError) {
         return (
             <Tooltip title="Could not load bibtex citation. Click to retry." placement="top">
-                <IconButton onClick={handleCopy} aria-label="Retry copy bibtex citation">
+                <IconButton onClick={() => void handleCopy()} aria-label="Retry copy bibtex citation">
                     <AlertCircle color="orange" size={16} />
                 </IconButton>
             </Tooltip>
@@ -56,7 +56,11 @@ function CopyButtonCitation({ doi }: { doi: string | undefined }) {
 
     return (
         <Tooltip title="Copy bibtext citation" placement="top">
-            <IconButton onClick={handleCopy} aria-label="Copy bibtext citation" disabled={!doi || isFetching}>
+            <IconButton
+                onClick={() => void handleCopy()}
+                aria-label="Copy bibtext citation"
+                disabled={!doi || isFetching}
+            >
                 {isFetching ? (
                     <CircularProgress color="primary" size={16} />
                 ) : showIsCopied ? (

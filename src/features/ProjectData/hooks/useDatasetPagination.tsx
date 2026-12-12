@@ -1,4 +1,4 @@
-import { datasetQueries, IDatasetLite, ProjectDatasetsListFilters } from '@/hooks/datasetQueries';
+import { datasetQueries, IDatasetLite, ProjectDatasetsListFilters } from '@/domains/dataset/datasetQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 

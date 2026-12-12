@@ -1,7 +1,7 @@
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
 import { resolveBannerImageUrl } from '@features/Publications/bannerImage.utils';
-import { IPublicationDetail } from '@models/Publication.model';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box, FormHelperText, FormLabel, Stack, TextField } from '@mui/material';
 import { useId } from 'react';
 import './PublicationSettingsAppearance.css';

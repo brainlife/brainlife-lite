@@ -1,7 +1,7 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import SelectProjectAnnotationsAutocomplete from '@/components/SelectProjectAnnotationsAutocomplete';
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import { Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
 import { FormikHelpers } from 'formik';
 import { useParams } from 'react-router-dom';
@@ -24,7 +24,7 @@ function AddRuleModalConfigureOutput({
 
     const updateValue = (nextValue: IRuleOutputControl) => {
         if (!output.id) return;
-        setFieldValue(`ruleOutputSettings.${index}.value`, nextValue);
+        void setFieldValue(`ruleOutputSettings.${index}.value`, nextValue);
     };
 
     return (

@@ -1,7 +1,7 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosProgressEvent } from 'axios';
-import type { S3Item } from '../helpers/s3.helpers';
+import type { S3Item } from '../s3.helpers';
 
 function useDownloadMultipleFiles() {
     return useMutation({

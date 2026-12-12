@@ -1,6 +1,6 @@
 import Markdown from '@/components/Markdown/Markdown';
 import PageSection from '@/components/Layout/PageSection';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Box, FormControl, MenuItem, Select, Typography } from '@mui/material';
 
 import { useMemo, useState } from 'react';

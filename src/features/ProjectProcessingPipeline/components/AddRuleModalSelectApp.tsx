@@ -1,17 +1,30 @@
 import AppsPicker from '@/features/Apps/components/AppsPicker';
-import useGetAppByIdImperative from '@/hooks/useGetAppByIdImperative';
-import { IApp } from '@/models/App.model';
+import useGetAppByIdImperative from '@/domains/app/useGetAppByIdImperative';
+import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent } from '@mui/material';
+import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 
 function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
     const { mutateAsync, isPending } = useGetAppByIdImperative();
+    const { enqueueSnackbar } = useSnackbar();
     const [selectedApp, setSelectedApp] = useState<IApp>();
 
     const handleSelectApp = async () => {
-        const app = await mutateAsync(selectedApp?._id);
+        let app;
+        try {
+            app = await mutateAsync(selectedApp?._id);
+        } catch (error) {
+            console.error(error);
+            enqueueSnackbar('Unable to load the selected app', { variant: 'error' });
+        }
         if (!app) return;
-        onNext(app);
+        try {
+            onNext(app);
+        } catch (error) {
+            console.error(error);
+            enqueueSnackbar('Unable to continue with the selected app', { variant: 'error' });
+        }
     };
 
     return (
@@ -41,7 +54,7 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
                 <Button
                     variant="contained"
                     color="primary"
-                    onClick={handleSelectApp}
+                    onClick={() => void handleSelectApp()}
                     disabled={!selectedApp}
                     loading={isPending}
                     sx={{ maxWidth: '400px' }}

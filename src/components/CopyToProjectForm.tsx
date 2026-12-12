@@ -1,5 +1,5 @@
 import UserProjectsSelector from '@/components/UserProjectsSelector';
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import {
     Box,
     Button,
@@ -11,6 +11,7 @@ import {
     ToggleButtonGroup,
     Typography,
 } from '@mui/material';
+import { useSnackbar } from 'notistack';
 import { FormEvent, ReactNode, useState } from 'react';
 
 function CopyToProjectForm({
@@ -34,10 +35,11 @@ function CopyToProjectForm({
     defaultDescription?: string;
     title?: ReactNode;
     onCancel: () => void;
-    onCopyToNewProject: (project: { name: string; desc: string }) => void;
-    onCopyToExistingProject: (project: IProject) => void;
+    onCopyToNewProject: (project: { name: string; desc: string }) => void | Promise<void>;
+    onCopyToExistingProject: (project: IProject) => void | Promise<void>;
     sx?: SxProps<Theme>;
 }) {
+    const { enqueueSnackbar } = useSnackbar();
     const [selectedProject, setSelectedProject] = useState<IProject>();
     const [mode, setMode] = useState<'existing' | 'new'>(defaultMode);
     const [newProjectName, setNewProjectName] = useState(defaultName);
@@ -62,9 +64,12 @@ function CopyToProjectForm({
         }
     };
 
-    const handleSubmit = async (event: FormEvent) => {
+    const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
-        await submit();
+        submit().catch((error: unknown) => {
+            console.error(error);
+            enqueueSnackbar('Unable to copy to project', { variant: 'error' });
+        });
     };
 
     return (

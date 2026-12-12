@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import api from '@/axios.config';
+import api from '@/app/axios.config';
 import { launchCombo } from './launch';
 import { MrViewScene } from './scene';
-import { buildProjectInstancesBaseFind } from '@/hooks/instanceQueries';
-vi.mock('@/axios.config', () => ({ default: { post: vi.fn(), get: vi.fn(), put: vi.fn() } }));
+import { buildProjectInstancesBaseFind } from '@/domains/instance/instanceQueries';
+vi.mock('@/app/axios.config', () => ({ default: { post: vi.fn(), get: vi.fn(), put: vi.fn() } }));
 afterEach(() => {
     vi.resetAllMocks();
 });

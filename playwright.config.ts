@@ -12,8 +12,10 @@ dotenv.config({
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const signedOutStorageState = { cookies: [], origins: [] };
+
 export default defineConfig({
-    testDir: './tests',
+    testDir: './e2e',
     /* Run tests in files in parallel */
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -28,7 +30,7 @@ export default defineConfig({
     use: {
         /* Base URL to use in actions like `await page.goto('/')`. */
         baseURL: `http://localhost:5173`,
-        storageState: './tests/setup/storageState.json',
+        storageState: './e2e/setup/storageState.json',
         /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
         trace: 'on-first-retry',
     },
@@ -37,17 +39,21 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
-            use: { ...devices['Desktop Chrome'], storageState: './tests/setup/storageState.json' },
+            testIgnore: '**/dashboard/**',
+            use: { ...devices['Desktop Chrome'], storageState: './e2e/setup/storageState.json' },
         },
-
         {
-            name: 'firefox',
-            use: { ...devices['Desktop Firefox'], storageState: './tests/setup/storageState.json' },
-        },
-
-        {
-            name: 'webkit',
-            use: { ...devices['Desktop Safari'], storageState: './tests/setup/storageState.json' },
+            name: 'dashboard',
+            testDir: './e2e/dashboard',
+            fullyParallel: false,
+            timeout: 240000,
+            expect: { timeout: 15000 },
+            use: {
+                ...devices['Desktop Chrome'],
+                storageState: signedOutStorageState,
+                actionTimeout: 15000,
+                launchOptions: process.env.PW_BROWSER_PATH ? { executablePath: process.env.PW_BROWSER_PATH } : {},
+            },
         },
 
         /* Test against mobile viewports. */

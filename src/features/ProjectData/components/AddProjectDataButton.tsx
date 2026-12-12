@@ -2,7 +2,7 @@ import { Button, ListItemText, Menu, MenuItem } from '@mui/material';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ezbidsApiUrl } from '@/hooks/ezbidsQueries';
+import { ezbidsApiUrl } from '@/domains/ezbids/ezbidsQueries';
 import EzbidsImportDialog from './EzbidsImportDialog';
 
 const menuItems = [

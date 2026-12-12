@@ -1,4 +1,4 @@
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 
 export type DatatypeFileKind = 'file' | 'directory';
 

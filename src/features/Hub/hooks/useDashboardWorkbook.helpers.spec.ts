@@ -1,6 +1,6 @@
-import { IApp } from '@/models/App.model';
-import { IProject } from '@/models/Project.model';
-import { IResource } from '@/models/Resource.model';
+import { IApp } from '@/domains/app/App.model';
+import { IProject } from '@/domains/project/Project.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { describe, expect, it } from 'vitest';
 import { WindowSummary } from '../Hub.helpers';
 import { DashboardWorkbookData, buildDashboardSheets } from './useDashboardWorkbook.helpers';

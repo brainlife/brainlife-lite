@@ -1,7 +1,7 @@
 import { SkaiIcon } from '@/components/SkaiIcon';
 import { useAssistantContext } from '@/features/Assistant/contexts/AssistantContext';
 import { EMessageType } from '@/features/Assistant/contexts/AssistantContext.types';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { Box, Chip, IconButton, InputAdornment, Link, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
@@ -47,7 +47,7 @@ function CardSkaiBar({ panelOpen, onOpenPanel }: { panelOpen: boolean; onOpenPan
 
     const continueLatest = () => {
         if (!latest) return;
-        loadSession(latest.id);
+        void loadSession(latest.id);
         onOpenPanel();
     };
 

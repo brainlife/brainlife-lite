@@ -1,11 +1,11 @@
 import { fillMonthlyUsage, getViolinPath, toMonthlyUsageCsv } from '@/features/Apps/AppPage.helpers';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp } from '@/models/App.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { KeyboardEvent, useMemo, useState } from 'react';
-import { downloadFile } from '@/utils/helper';
+import { downloadFile } from '@/lib/helper';
 
 const WIDTH = 240;
 const GUTTER = 34; // year labels

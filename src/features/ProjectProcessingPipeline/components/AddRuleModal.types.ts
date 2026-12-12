@@ -1,5 +1,5 @@
 import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 
 export interface IRuleInputControl {
     filterByExtraDatatypeTags: string[]; // maps to extra_datatype_tags, filter by extra datatype tags

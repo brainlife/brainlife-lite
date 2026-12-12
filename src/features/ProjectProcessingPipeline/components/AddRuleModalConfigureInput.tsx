@@ -3,8 +3,8 @@ import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFo
 import SelectUserProject from '@/components/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputDatatypeTagFilter';
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { IApp, IDataType } from '@/models/App.model';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { IApp, IDataType } from '@/domains/app/App.model';
 import {
     Accordion,
     AccordionDetails,
@@ -63,7 +63,7 @@ function AddRuleModalConfigureInput({
 
     const updateValue = (nextValue: IRuleInputControl) => {
         if (!input.id) return;
-        setFieldValue(`ruleInputSettings.${index}.value`, nextValue);
+        void setFieldValue(`ruleInputSettings.${index}.value`, nextValue);
     };
 
     return (

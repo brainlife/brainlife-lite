@@ -1,5 +1,4 @@
 import PipelineAppNode from '@/features/ProjectProcessingPipeline/components/PipelineAppNode';
-import '@components/Flowchart/Flowchart.styles.css';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
 import ReactFlow, {
@@ -14,8 +13,9 @@ import ReactFlow, {
     NodeChange,
     useReactFlow,
 } from 'reactflow';
+// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
 import { PIPELINE_APP_NODE_TYPE, PIPELINE_EDGE_TYPE, PIPELINE_GROUP_NODE_TYPE } from '../hooks/usePipelineGraph.defs';
 import usePipelineGraphHover from '../hooks/usePipelineGraphHover';
@@ -55,7 +55,7 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
             fitView({ duration: 500 });
         }, 100);
         return () => window.clearTimeout(timeoutId);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `nodes` and `pipelineModal` are deliberately omitted; the comment above explains why selection must not retrigger fitView
     }, [fitView, topologySignature]);
 
     const focusedCanvasNodeId = useMemo(() => {

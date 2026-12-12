@@ -1,7 +1,7 @@
 import { ThemeProvider } from '@mui/material';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import theme from '@/themeMui';
+import theme from '@/app/theme';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
 
 const { USER_SUB, userProjects, queryState, ownedProject, adminProject, memberProject, guestProject } = vi.hoisted(
@@ -48,11 +48,11 @@ const { USER_SUB, userProjects, queryState, ownedProject, adminProject, memberPr
     }
 );
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => ({ auth: { payload: { sub: USER_SUB } } }),
 }));
 
-vi.mock('@/hooks/projectQueries', () => ({
+vi.mock('@/domains/project/projectQueries', () => ({
     projectQueries: {
         list: {
             userProjects: (userSub: string | undefined) => userProjects(userSub),

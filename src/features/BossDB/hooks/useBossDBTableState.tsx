@@ -1,4 +1,4 @@
-import { bossDBQueries } from '@/hooks/bossDBQueries';
+import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
 import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,

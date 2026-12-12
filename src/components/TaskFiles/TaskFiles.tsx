@@ -19,8 +19,8 @@ import RefreshIconButton from '../RefreshIconButton';
 import TaskDirectory from './TaskDirectory';
 import TaskFile from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';
-import { useAuth } from '@/contexts/AuthContext';
-import { TaskFileRunProps, useTaskFileList } from '@/hooks/useTaskFileList';
+import { useAuth } from '@/app/AuthContext';
+import { TaskFileRunProps, useTaskFileList } from '@/domains/taskFile/useTaskFileList';
 
 function TaskFiles(props: TaskFileRunProps) {
     return <TaskFilesRun key={`${props.taskId}:${props.awsRunId || ''}`} {...props} />;

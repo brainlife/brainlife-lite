@@ -1,4 +1,4 @@
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Avatar, AvatarProps } from '@mui/material';
 import { Library } from 'lucide-react';
 

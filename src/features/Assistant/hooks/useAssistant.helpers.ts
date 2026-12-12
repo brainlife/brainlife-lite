@@ -1,4 +1,4 @@
-import { isMongoId } from '@/utils/common';
+import { isMongoId } from '@/lib/common';
 import { v4 as uuidv4 } from 'uuid';
 import {
     EInputType,

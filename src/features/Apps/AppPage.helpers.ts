@@ -1,4 +1,4 @@
-import { IAppMonthlyUsage } from '@/hooks/appQueries';
+import { IAppMonthlyUsage } from '@/domains/app/appQueries';
 
 function toMonthKey(date: Date): string {
     return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;

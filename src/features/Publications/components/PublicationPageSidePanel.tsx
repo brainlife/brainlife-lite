@@ -1,5 +1,5 @@
 import { Box, Tab, Tabs, Typography } from '@mui/material';
-import { IPublicationRelease } from '@models/Publication.model';
+import { IPublicationRelease } from '@/domains/publication/Publication.model';
 import React, { useMemo } from 'react';
 
 export enum EPublicationTab {

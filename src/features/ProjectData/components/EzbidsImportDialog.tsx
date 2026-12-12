@@ -1,8 +1,8 @@
 import BaseModal from '@/components/Layout/BaseModal';
-import { ezbidsQueries } from '@/hooks/ezbidsQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { taskQueries } from '@/hooks/taskQueries';
-import useStartEzbidsImport from '@/hooks/useStartEzbidsImport';
+import { ezbidsQueries } from '@/domains/ezbids/ezbidsQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
+import useStartEzbidsImport from '@/domains/ezbids/useStartEzbidsImport';
 import { Alert, Button, FormControlLabel, Link, Radio, RadioGroup, Stack, Typography } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';

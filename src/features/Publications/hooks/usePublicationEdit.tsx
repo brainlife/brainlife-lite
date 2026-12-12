@@ -1,7 +1,7 @@
 import { getPublicationDetailsFieldErrors } from '@/features/Publications/publicationDetails.helpers';
 import { getPublicationReleaseNameError } from '@/features/Publications/publicationReleases.helpers';
-import useUpdatePublicationById from '@/hooks/useUpdatePublicationById';
-import { IPublication, IPublicationDetail } from '@/models/Publication.model';
+import useUpdatePublicationById from '@/domains/publication/useUpdatePublicationById';
+import { IPublication, IPublicationDetail } from '@/domains/publication/Publication.model';
 import { AxiosError } from 'axios';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';
@@ -91,7 +91,7 @@ function usePublicationEdit(
         setIsDirty(false);
         setSlugError(null);
         // Reset only when the saved publication changes, not on every refetch of the same version.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- depending on `publication` itself would discard the user's unsaved draft on every refetch
     }, [publication?._id, publication?.__v]);
 
     useEffect(() => {

@@ -1,16 +1,16 @@
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { RuleWithApp } from '@/hooks/ruleQueries';
-import useDeleteRuleById from '@/hooks/useDeleteRuleById';
-import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
+import { RuleWithApp } from '@/domains/rule/ruleQueries';
+import useDeleteRuleById from '@/domains/rule/useDeleteRuleById';
+import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';
 import {
     canReorderPipelineItem,
     moveRuleInPipeline,
     reorderPipelineItem,
     type MoveRuleTarget,
     type PipelineReorderTarget,
-} from '@/hooks/useUpdateProjectPipelines.helpers';
-import { IProjectPipeline } from '@/models/Pipeline.model';
+} from '@/domains/rule/useUpdateProjectPipelines.helpers';
+import { IProjectPipeline } from '@/domains/rule/Pipeline.model';
 import {
     Box,
     Chip,
@@ -38,7 +38,7 @@ import {
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import type { PipelineGraphNode } from '../pipeline.types';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 

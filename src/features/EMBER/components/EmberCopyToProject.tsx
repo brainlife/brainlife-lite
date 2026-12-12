@@ -1,9 +1,9 @@
 import CopyToProjectForm from '@/components/CopyToProjectForm';
-import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
-import useCreateProject from '@/hooks/useCreateProject';
-import { IProject } from '@/models/Project.model';
+import { getCopyErrorMessage } from '@/lib/helper';
+import { useRegisterVirtualDatasets } from '@/domains/dataset/useRegisterVirtualDatasets';
+import useCreateProject from '@/domains/project/useCreateProject';
+import { IProject } from '@/domains/project/Project.model';
 import { Button, Popover, Tooltip } from '@mui/material';
-import axios from 'axios';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
@@ -33,15 +33,6 @@ function EmberCopyToProject({
         setAnchorEl(null);
     };
 
-    const showCopyError = (error: unknown) => {
-        const response = axios.isAxiosError<{ message?: string; errors?: string[] }>(error)
-            ? error.response?.data
-            : undefined;
-        enqueueSnackbar(response?.message || response?.errors?.join(', ') || 'There was an error adding data', {
-            variant: 'error',
-        });
-    };
-
     const registerAssets = async (projectToCopyTo: string, createdProject: boolean) => {
         const result = await registerVirtualDatasets.mutateAsync({
             provider: 'ember',
@@ -69,7 +60,7 @@ function EmberCopyToProject({
             if (!newProject._id) return;
             await registerAssets(newProject._id, true);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 
@@ -77,7 +68,7 @@ function EmberCopyToProject({
         try {
             await registerAssets(project._id, false);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 

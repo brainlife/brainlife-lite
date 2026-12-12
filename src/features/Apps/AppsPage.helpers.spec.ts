@@ -1,4 +1,4 @@
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { describe, expect, it } from 'vitest';
 import { getAppsListPath, isAppAdmin, sortAppsByName } from './AppsPage.helpers';
 

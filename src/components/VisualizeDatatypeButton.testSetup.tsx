@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import type { IDataset } from '@/models/Dataset.model';
+import type { IDataset } from '@/domains/dataset/Dataset.model';
 
 const mocks = vi.hoisted(() => ({
     get: vi.fn(),
@@ -18,23 +18,25 @@ const mocks = vi.hoisted(() => ({
     },
 }));
 export { mocks };
-vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@tanstack/react-query')>()),
     useQuery: () => ({ data: undefined }),
     useQueryClient: () => ({ fetchQuery: mocks.fetchQuery }),
 }));
-vi.mock('@/hooks/useGetDataTypeById', () => ({ default: () => ({ data: mocks.datatype, isLoading: false }) }));
-vi.mock('@/hooks/useGetStagedTaskByDatasetIdImperative', () => ({
+vi.mock('@/domains/datatype/useGetDataTypeById', () => ({
+    default: () => ({ data: mocks.datatype, isLoading: false }),
+}));
+vi.mock('@/domains/dataset/useGetStagedTaskByDatasetIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.findStaged }),
 }));
-vi.mock('@/hooks/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
-vi.mock('@/hooks/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
-vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
+vi.mock('@/domains/dataset/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/domains/instance/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/domains/taskFile/useGetTaskFilesByTaskIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.getTaskFiles }),
 }));
-vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
-vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
+vi.mock('@/domains/task/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
+vi.mock('@/ui/NiiVue/NiiVueViewer', () => ({
     default: ({
         fileUrl,
         fileName,
@@ -62,7 +64,7 @@ vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
         </div>
     ),
 }));
-vi.mock('@/features/ProjectDataS3/components/TiffImageViewer', () => ({ default: () => null }));
+vi.mock('@/ui/TiffImageViewer', () => ({ default: () => null }));
 vi.mock('./TextPreviewDialog', () => ({
     default: ({ sourceUrl, fileName, embedded }: { sourceUrl: string; fileName: string; embedded: boolean }) => (
         <div data-testid="json-preview" data-url={sourceUrl} data-embedded={String(embedded)}>
@@ -82,7 +84,7 @@ vi.mock('@/components/DatasetModal/DatasetModal', () => ({ default: () => null }
 vi.mock('@/components/Avatar/AvatarBrainlife', () => ({ default: () => null }));
 vi.mock('@/components/DatatypeNext', () => ({ default: () => null }));
 vi.mock('@/components/DataStatusIcon', () => ({ default: () => null }));
-vi.mock('@/hooks/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));
+vi.mock('@/domains/taskFile/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));
 
 export const dataset = { _id: 'dataset', datatype: mocks.datatype, project: 'project' } as IDataset;
 beforeEach(() => {

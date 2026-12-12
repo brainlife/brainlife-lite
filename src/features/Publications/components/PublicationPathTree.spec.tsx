@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicationPathTree from './PublicationPathTree';
@@ -12,7 +12,7 @@ vi.mock('./publicationDownloads', async (importOriginal) => ({
     downloadCollection: vi.fn(),
 }));
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: vi.fn(),
         post: vi.fn(),

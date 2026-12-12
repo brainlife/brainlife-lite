@@ -1,5 +1,5 @@
 import SelectDatatype from '@/features/Apps/components/SelectDatatype';
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/app/App.model';
 import {
     Alert,
     Box,
@@ -21,7 +21,7 @@ import {
 import { Database, DatabaseZap, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { S3Item } from '../helpers/s3.helpers';
+import type { S3Item } from '../s3.helpers';
 import useInspectS3Selection, { S3InspectionItem } from '../hooks/useInspectS3Selection';
 import useRegisterS3VirtualDatasets, { S3VirtualDatasetInput } from '../hooks/useRegisterS3VirtualDatasets';
 
@@ -380,7 +380,9 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                     <Button
                         variant="contained"
                         startIcon={<Database size={16} />}
-                        onClick={() => navigate(`/projects/${projectId}/data`)}
+                        onClick={() => {
+                            navigate(`/projects/${projectId}/data`);
+                        }}
                     >
                         View Project Data
                     </Button>
@@ -391,7 +393,7 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                             isPending ? <CircularProgress size={16} color="inherit" /> : <DatabaseZap size={16} />
                         }
                         disabled={!datatype?._id || datatypeFiles.length === 0 || items.length === 0 || isPending}
-                        onClick={handleRegister}
+                        onClick={() => void handleRegister()}
                     >
                         Add to project data
                     </Button>

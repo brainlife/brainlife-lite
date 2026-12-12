@@ -1,6 +1,6 @@
 import Breadcrumbs, { IBreadcrumbItem } from '@/components/Breadcrumbs';
 import useGetS3Files from '@/features/ProjectDataS3/hooks/useGetS3Files';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import {
     Box,
     Button,
@@ -23,13 +23,7 @@ import FilesTableS3 from './components/FilesTableS3';
 import MapS3DataToDatatypeDialog from './components/MapS3DataToDatatypeDialog';
 import S3ProjectDataViewSwitch from './components/S3ProjectDataViewSwitch';
 import S3SelectionReferences from './components/S3SelectionReferences';
-import {
-    getFileExtension,
-    getFilenameFromContentDisposition,
-    getS3Url,
-    saveBlob,
-    type S3Item,
-} from './helpers/s3.helpers';
+import { getFileExtension, getFilenameFromContentDisposition, getS3Url, saveBlob, type S3Item } from './s3.helpers';
 import useDownloadMultipleFiles from './hooks/useDownloadMultipleFiles';
 import useDownloadSingleFile from './hooks/useDownloadSingleFile';
 
@@ -103,47 +97,56 @@ function ProjectDataS3() {
 
     const fetchFiles = useCallback(
         async (projectId: string, prefix: string, continuationToken: string | null) => {
-            const res = await getS3Files({
-                projectId: projectId,
-                prefix: prefix,
-                continuationToken: continuationToken,
-            });
-            const newItems: S3Item[] = [
-                ...res.folders.map((folder) => ({
-                    name: folder.Name,
-                    path: folder.Prefix,
-                    type: 'folder' as const,
-                    size: undefined,
-                    selected: false,
-                    modified: undefined,
-                })),
-                ...res.objects.map((obj) => ({
-                    name: obj.Name,
-                    path: obj.Key,
-                    type: 'file' as const,
-                    size: obj.Size,
-                    selected: false,
-                    modified: obj.LastModified,
-                })),
-            ];
-            setS3Items((prev) => {
-                if (continuationToken) {
-                    return [...prev, ...newItems];
-                } else {
-                    return newItems;
-                }
-            });
-            setContinuationToken(res.nextContinuationToken || null);
-            updateBreadcrumbs(prefix);
+            try {
+                const res = await getS3Files({
+                    projectId: projectId,
+                    prefix: prefix,
+                    continuationToken: continuationToken,
+                });
+                const newItems: S3Item[] = [
+                    ...res.folders.map((folder) => ({
+                        name: folder.Name,
+                        path: folder.Prefix,
+                        type: 'folder' as const,
+                        size: undefined,
+                        selected: false,
+                        modified: undefined,
+                    })),
+                    ...res.objects.map((obj) => ({
+                        name: obj.Name,
+                        path: obj.Key,
+                        type: 'file' as const,
+                        size: obj.Size,
+                        selected: false,
+                        modified: obj.LastModified,
+                    })),
+                ];
+                setS3Items((prev) => {
+                    if (continuationToken) {
+                        return [...prev, ...newItems];
+                    } else {
+                        return newItems;
+                    }
+                });
+                setContinuationToken(res.nextContinuationToken || null);
+                updateBreadcrumbs(prefix);
+            } catch (error) {
+                console.error('Error loading files:', error);
+                enqueueSnackbar('Error loading files', {
+                    variant: 'error',
+                    key: 'load-files-error',
+                    preventDuplicate: true,
+                });
+            }
         },
-        [getS3Files, updateBreadcrumbs]
+        [enqueueSnackbar, getS3Files, updateBreadcrumbs]
     );
 
     // initial fetch
     useEffect(() => {
         if (!projectId) return;
         const path = searchParams.get('path');
-        fetchFiles(projectId, path ?? '', null);
+        void fetchFiles(projectId, path ?? '', null);
     }, [fetchFiles, projectId, searchParams, updateBreadcrumbs]);
 
     // apply filters
@@ -212,7 +215,7 @@ function ProjectDataS3() {
             searchParams.set('path', item.path);
             setSearchParams(searchParams);
         } else {
-            handleDownloadSingleFile(item);
+            void handleDownloadSingleFile(item);
         }
     };
 
@@ -321,9 +324,9 @@ function ProjectDataS3() {
 
     const handleClickDownload = (item: S3Item) => {
         if (item.type === 'file') {
-            handleDownloadSingleFile(item);
+            void handleDownloadSingleFile(item);
         } else {
-            downloadMultipleItems([item]);
+            void downloadMultipleItems([item]);
         }
     };
 
@@ -493,7 +496,7 @@ function ProjectDataS3() {
                         <XCircle size={16} style={{ marginRight: '4px' }} />
                         Unselect all
                     </Button>
-                    <Button size="small" variant="contained" color="primary" onClick={() => downloadSelected()}>
+                    <Button size="small" variant="contained" color="primary" onClick={() => void downloadSelected()}>
                         <DownloadIcon style={{ marginRight: '4px' }} size={16} />
                         Download{' '}
                         {selectedItems.length > 1
@@ -502,7 +505,13 @@ function ProjectDataS3() {
                               ? `${selectedItems[0].name}`
                               : `${selectedItems[0].name} folder`}
                     </Button>
-                    <Button size="small" variant="contained" color="primary" onClick={copySelectedPaths} sx={{ ml: 1 }}>
+                    <Button
+                        size="small"
+                        variant="contained"
+                        color="primary"
+                        onClick={() => void copySelectedPaths()}
+                        sx={{ ml: 1 }}
+                    >
                         Copy Path
                     </Button>
                     <Button
@@ -564,7 +573,7 @@ function ProjectDataS3() {
                     handleClick={handleClick}
                     onScrollToEnd={() => {
                         if (!projectId || !continuationToken) return;
-                        fetchFiles(projectId, searchParams.get('path') ?? '', continuationToken);
+                        void fetchFiles(projectId, searchParams.get('path') ?? '', continuationToken);
                     }}
                     tableContainerProps={{
                         sx: { maxHeight: `calc(100vh - ${offsetTopPage}px)`, overflow: 'auto' },

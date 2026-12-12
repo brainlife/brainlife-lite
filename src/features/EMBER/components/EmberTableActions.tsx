@@ -1,4 +1,4 @@
-import { IDandiset } from '@/models/Dandi.model';
+import { IDandiset } from '@/domains/dandi/Dandi.model';
 import { Box, Button } from '@mui/material';
 import { Download, X } from 'lucide-react';
 import { useState } from 'react';

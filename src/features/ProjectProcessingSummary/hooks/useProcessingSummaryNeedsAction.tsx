@@ -1,7 +1,7 @@
-import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
+import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/Flowchart.helpers';
 import useGetActiveRuleLogsForProject from '@/features/ProjectProcessingProcesses/hooks/useGetActiveRuleLogsForProject';
-import { RuleWithApp } from '@/hooks/ruleQueries';
-import { IDataType } from '@/models/App.model';
+import { RuleWithApp } from '@/domains/rule/ruleQueries';
+import { IDataType } from '@/domains/app/App.model';
 import { useMemo } from 'react';
 
 export type NeedsActionKind = 'ambiguous' | 'waiting';
@@ -28,7 +28,7 @@ export type NeedsActionItem = {
 
 // Extract ambiguous and waiting action items from the rule logs across all active rules in the project
 function useProcessingSummaryNeedsAction(projectId: string | undefined) {
-    const { data: ruleLogs, rules, isLoading } = useGetActiveRuleLogsForProject(projectId);
+    const { data: ruleLogs, rules, isLoading, isError } = useGetActiveRuleLogsForProject(projectId);
 
     const ruleLogPairs = useMemo(() => {
         return (rules ?? []).map((rule, index) => ({
@@ -99,6 +99,7 @@ function useProcessingSummaryNeedsAction(projectId: string | undefined) {
     return {
         needsActionItems,
         isLoading,
+        isError,
     };
 }
 

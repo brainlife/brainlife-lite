@@ -1,8 +1,8 @@
-import axiosInstance from '@/axios.config';
-import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
+import axiosInstance from '@/app/axios.config';
+import NiiVueViewer from '@/ui/NiiVue/NiiVueViewer';
 import NeuroglancerViewer from '@/features/ProjectDataS3/components/NeuroglancerViewer';
-import { publicationQueries } from '@/hooks/publicationQueries';
-import { IPublicationGroupInteractiveVisualization } from '@/models/Publication.model';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
+import { IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
 import { Alert, Box, CircularProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

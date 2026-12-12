@@ -375,6 +375,23 @@ describe('starting a new chat', () => {
     });
 });
 
+describe('deleting a conversation', () => {
+    it('reports a failure', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+        setup({
+            sessions: [{ id: 's1', name: 'Earlier chat', user: 'user-1' }],
+            deleteSession: () => Promise.reject(new Error('500')),
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+        fireEvent.mouseEnter(screen.getByText('Earlier chat').closest<HTMLElement>('[role="button"]')!);
+        fireEvent.click(screen.getByRole('button', { name: /^Delete \(Shift/ }), { shiftKey: true });
+
+        expect(await screen.findByText('Could not delete conversation')).toBeInTheDocument();
+        consoleError.mockRestore();
+    });
+});
+
 describe('page states', () => {
     it('shows only a spinner while the first load is running', () => {
         setup({ isLoading: true });

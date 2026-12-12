@@ -1,7 +1,7 @@
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IApp } from '@/models/App.model';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IApp } from '@/domains/app/App.model';
 import { Alert, Box, Checkbox, FormControlLabel, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';

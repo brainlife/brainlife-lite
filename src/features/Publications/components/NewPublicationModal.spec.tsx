@@ -1,4 +1,4 @@
-import themeMui from '@/themeMui';
+import themeMui from '@/app/theme';
 import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -11,7 +11,7 @@ const { createPublication } = vi.hoisted(() => ({
     createPublication: vi.fn(),
 }));
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => ({
         auth: {
             jwt: 'token',
@@ -25,11 +25,11 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: vi.fn() }),
 }));
 
-vi.mock('@/hooks/useCreatePublication', () => ({
+vi.mock('@/domains/publication/useCreatePublication', () => ({
     default: () => ({ mutate: createPublication, isPending: false }),
 }));
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: vi.fn(async (url: string) => {
             if (String(url).includes('profile')) {

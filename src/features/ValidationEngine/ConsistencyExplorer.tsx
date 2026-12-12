@@ -23,7 +23,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from './validationEngine';
 import { engineFilterSx, metricDirection, metricLabel } from './enginePresentation';
 import { consistencyPoints, teamMeanBins } from './consistencyData';
-import { chartColors } from '@/themeMui';
+import { chartColors } from '@/app/theme';
 
 const colors = chartColors;
 const PAGE_SIZE = 10;

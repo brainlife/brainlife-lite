@@ -1,12 +1,12 @@
-import { IDataType } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataType } from '@/domains/app/App.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import {
     IPublicationDetail,
     IPublicationDetailGroup,
     IPublicationGroup,
     IPublicationGroupAuthor,
     IPublicationGroupSubject,
-} from '@models/Publication.model';
+} from '@/domains/publication/Publication.model';
 
 export type MediaDraftType = 'interactive' | 'viewer-link' | 'image' | 'video' | 'asset';
 

@@ -1,6 +1,6 @@
-import { IApp } from '@/models/App.model';
-import { ITask, ITaskConfig } from '@/models/Instance.model';
-import { IRule } from '@/models/Pipeline.model';
+import { IApp } from '@/domains/app/App.model';
+import { ITask, ITaskConfig } from '@/domains/instance/Instance.model';
+import { IRule } from '@/domains/rule/Pipeline.model';
 
 export function initEmptyRule(): IRule {
     return {
@@ -198,8 +198,7 @@ export function buildRuleConfigFromAppAndTaskConfig(app: IApp, config: ITask['co
     return newConfig;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function removeUndefinedOrNullProperties(obj: any) {
+export function removeUndefinedOrNullProperties<T extends Record<string, unknown>>(obj: T | undefined) {
     for (const key in obj) {
         if (obj[key] === undefined || obj[key] === null) delete obj[key];
     }

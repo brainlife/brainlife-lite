@@ -1,7 +1,7 @@
-import { IApp } from '@/models/App.model';
-import { IProject } from '@/models/Project.model';
-import { Sheet } from '@/utils/xlsx.helpers';
-import { IResource } from '@/models/Resource.model';
+import { IApp } from '@/domains/app/App.model';
+import { IProject } from '@/domains/project/Project.model';
+import { Sheet } from '@/lib/xlsx.helpers';
+import { IResource } from '@/domains/resource/Resource.model';
 import {
     AttentionItem,
     DatatypeTotal,
@@ -26,7 +26,7 @@ export interface DashboardWorkbookData {
     appUsageMonths: { runs: number }[][]; // for the first apps only; the others have no usage loaded
     projects: IProject[];
     latestRuns: LatestRunRow[];
-    managedResources: { resource: IResource; role: 'owner' | 'admin' }[];
+    managedResources: { resource: IResource; role: 'owner' | 'admin' | 'user' }[];
 }
 
 const tenths = (value: number) => Math.round(value * 10) / 10;

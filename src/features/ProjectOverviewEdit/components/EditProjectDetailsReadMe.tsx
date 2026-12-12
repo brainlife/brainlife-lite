@@ -1,6 +1,6 @@
 import EditMarkdown from '@/components/Markdown/EditMarkdown';
-import { projectQueries } from '@/hooks/projectQueries';
-import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';

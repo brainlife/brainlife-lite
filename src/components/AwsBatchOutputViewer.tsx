@@ -1,8 +1,8 @@
-import { prepareTaskHtml, signedTaskFile } from '@/utils/awsBatchOutput';
+import { prepareTaskHtml, signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
-import axiosInstance from '@/axios.config';
-import { ITaskFile } from '@/hooks/taskFileQueries';
+import axiosInstance from '@/app/axios.config';
+import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
 
 export type AwsBatchOutputSource = { taskId: string; subdir?: string; entry?: string; mode: 'html' | 'raw' };
 const api = (taskId: string, endpoint: string) => `${import.meta.env.VITE_AMARETTI_API_URL}task/${taskId}/${endpoint}`;
@@ -48,7 +48,7 @@ export default function AwsBatchOutputViewer({ source }: { source: AwsBatchOutpu
                     });
                     if (!cancelled) setFiles(data.files || []);
                 }
-            } catch (err) {
+            } catch {
                 if (!cancelled)
                     setError(
                         timedOut
@@ -90,7 +90,7 @@ export default function AwsBatchOutputViewer({ source }: { source: AwsBatchOutpu
                     <Button
                         size="small"
                         onClick={() =>
-                            download([source.subdir, source.entry || 'index.html'].filter(Boolean).join('/'))
+                            void download([source.subdir, source.entry || 'index.html'].filter(Boolean).join('/'))
                         }
                     >
                         Open original HTML

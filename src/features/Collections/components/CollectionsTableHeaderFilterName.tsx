@@ -1,4 +1,4 @@
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { Column } from '@tanstack/react-table';
 import { useCallback } from 'react';

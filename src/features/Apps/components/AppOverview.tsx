@@ -1,13 +1,13 @@
 import OverviewLayout from '@/components/Layout/OverviewLayout';
 import PageSection from '@/components/Layout/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries } from '@/domains/app/appQueries';
 import { readmeToMarkdown } from '../AppReadme.helpers';
 import { Link, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import AppExamples from './AppExamples';
-import AppIODiagram from './AppIODiagram';
+import AppIODiagram from '@/domains/app/AppIODiagram';
 import AppPageHeader from './AppPageHeader';
 import AppSidebar from './AppSidebar';
 

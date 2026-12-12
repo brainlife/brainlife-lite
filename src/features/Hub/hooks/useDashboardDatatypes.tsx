@@ -1,12 +1,12 @@
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { summarizeDatatypes } from '../Hub.helpers';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 
-/** Size per datatype across the user's projects, largest first, with the datatype names. */
-function useDashboardDatatypes() {
-    const { projects, isLoading: projectsLoading } = useDashboardProjects();
+/** Size per datatype across the user's projects (or the one scoped project), largest first, with the datatype names. */
+function useDashboardDatatypes(scope?: DashboardScope) {
+    const { projects, isLoading: projectsLoading } = useDashboardProjects(scope);
     const datatypes = useQuery(datatypeQueries.datatypeMap());
     const totals = useMemo(() => summarizeDatatypes(projects), [projects]);
     const nameOf = useCallback(

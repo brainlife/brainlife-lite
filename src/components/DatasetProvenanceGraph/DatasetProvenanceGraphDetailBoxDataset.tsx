@@ -1,11 +1,12 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { IProvDatasetNode } from '@/hooks/useGetDatasetProvenance';
-import useGetDataTypeById from '@/hooks/useGetDataTypeById';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { IProvDatasetNode } from '@/domains/dataset/useGetDatasetProvenance';
+import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import { Box, Skeleton, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import Datatype from '../Datatype';
+import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNode }) {
     const { data: dataset, isLoading: datasetIsLoading } = useQuery(datasetQueries.detail(node.datasetId));
@@ -13,34 +14,32 @@ function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNo
 
     if (datasetIsLoading || datatypeIsLoading) {
         return (
-            <Box
-                className="detail-box"
+            <DatasetProvenanceGraphDetailBoxFrame
                 borderColor="gray.500"
                 display="flex"
                 justifyContent="center"
                 alignItems="center"
             >
                 <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />
-            </Box>
+            </DatasetProvenanceGraphDetailBoxFrame>
         );
     }
 
     if (!dataset || !datatype) {
         return (
-            <Box
-                className="detail-box"
+            <DatasetProvenanceGraphDetailBoxFrame
                 sx={{ borderColor: 'error.main', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
             >
                 <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }} color="error">
                     <AlertTriangle style={{ marginRight: '8px' }} />
                     Could not find dataset!
                 </Typography>
-            </Box>
+            </DatasetProvenanceGraphDetailBoxFrame>
         );
     }
 
     return (
-        <Box className="detail-box">
+        <DatasetProvenanceGraphDetailBoxFrame>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography
                     variant="body2"
@@ -107,7 +106,7 @@ function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNo
                     </TableBody>
                 </Table>
             </TableContainer>
-        </Box>
+        </DatasetProvenanceGraphDetailBoxFrame>
     );
 }
 

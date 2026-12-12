@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { useEffect, useRef } from 'react';
 import { MemoryRouter, UNSAFE_LocationContext, UNSAFE_RouteContext, useNavigate } from 'react-router-dom';
-import AppRoutes from '@/AppRoutes';
+import AppRoutes from '@/app/AppRoutes';
 
 // Follows agent-driven route changes. navigate() (not key-remount) preserves
 // in-panel history and scroll/tab state. Compares against the last APPLIED route
@@ -30,7 +30,7 @@ function NavigatorPanel({ route }: { route: string }) {
                 // calc(100vh - offsetTop)): keeps their offset small so they render tall
                 // and scroll here, instead of collapsing to zero height.
                 position: 'relative',
-                // query container: AppRoutesStyles' @container margins resolve against
+                // query container: pageStyles' @container margins resolve against
                 // the panel width here instead of the main content area
                 containerType: 'inline-size',
                 bgcolor: 'background.paper',

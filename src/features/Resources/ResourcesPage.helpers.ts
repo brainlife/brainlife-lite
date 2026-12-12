@@ -1,4 +1,5 @@
-import { IResource } from '@/models/Resource.model';
+import { isPublicResource } from '@/domains/resource/Resource.helpers';
+import { IResource } from '@/domains/resource/Resource.model';
 import maingearAvatar from '@/assets/resource-maingear-f131.png';
 import bridgesAvatar from '@/assets/resource-bridges.jpg';
 import ramAvatar from '@/assets/resource-ram.png';
@@ -29,10 +30,6 @@ function sortResourcesByActiveThenName(resources: IResource[]): IResource[] {
         return (left.name ?? '').localeCompare(right.name ?? '', undefined, { sensitivity: 'base' });
     });
 }
-export function isPublicResource(resource: IResource): boolean {
-    return resource.gids?.includes(1) ?? false;
-}
-
 export function isPrivateResource(resource: IResource): boolean {
     return (resource.gids?.length ?? 0) === 0;
 }

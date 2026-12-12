@@ -1,14 +1,14 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/AuthContext';
 import {
     getAdministratedResources,
     getMyResources,
     getPublicResources,
     getSharedResources,
-    isPublicResource,
     isResourceAdmin,
     isResourceOwner,
 } from '@/features/Resources/ResourcesPage.helpers';
-import { IResource } from '@/models/Resource.model';
+import { isPublicResource } from '@/domains/resource/Resource.helpers';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 import { useMemo } from 'react';
 
@@ -54,8 +54,6 @@ function ResourceSelector({
         });
         return Array.from(resourcesById.values());
     }, [options, userId]);
-
-    console;
 
     return (
         <Autocomplete

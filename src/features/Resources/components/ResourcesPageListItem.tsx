@@ -1,8 +1,8 @@
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
 import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { IResource } from '@/models/Resource.model';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Chip, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, AlertTriangle, CheckCircle2, Cpu, PauseCircle, Radar } from 'lucide-react';
