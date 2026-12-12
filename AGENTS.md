@@ -18,7 +18,7 @@ Icons already in a screen should stay consistent with that screen. Do not add ic
 
 Reuse existing components before creating new ones. Shared layout lives in `src/components/Layout`:
 
--   `Page`, `ScopePage`, `CatalogLayout`, `OverviewLayout` for page shells
+-   `Page`, `CatalogLayout`, `OverviewLayout` for page shells (`ScopePage` is in `src/app/`)
 -   `PageSection`, `PageSectionList`, `PageSectionListItem` for sections and lists
 -   `EditFormContainer`, `EditFormSection`, `EditFormField`, `EditFormFooter` for settings forms
 -   `EntityHeader`, `BaseModal` for headers and dialogs
@@ -55,7 +55,7 @@ src/features/<Feature>/hooks/<File>.tsx
 src/features/<Feature>/contexts/<File>.tsx
 ```
 
-`<Group>` is a single optional folder under `src/components` (`Layout`, `Sidenav`, `Avatar`). Do not add another level under it.
+`<Group>` is a single optional folder under `src/components` (`Layout`, `Avatar`). Do not add another level under it.
 
 Feature top-level files (pages, pure helpers used by that feature) sit directly in `src/features/<Feature>/`. UI pieces go in `components/`. Stateful logic for that feature goes in `hooks/`. React context for that feature goes in `contexts/`.
 
