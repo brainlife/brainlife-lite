@@ -13,10 +13,9 @@ export interface DashboardScope {
  * project.
  */
 function useDashboardProjects(userId: string | undefined, scope?: DashboardScope) {
-    const sub = userId;
     const { data, isLoading, isError } = useQuery({
-        ...projectQueries.list.userProjects(sub),
-        enabled: !scope && !!sub,
+        ...projectQueries.list.userProjects(userId),
+        enabled: !scope && !!userId,
     });
     const scopedProject = scope?.project;
     const projects = useMemo(
@@ -26,12 +25,12 @@ function useDashboardProjects(userId: string | undefined, scope?: DashboardScope
     const memberProjects = useMemo(
         () =>
             scopedProject
-                ? memberOrGuestProjects([scopedProject], sub)
+                ? memberOrGuestProjects([scopedProject], userId)
                 : [...(data?.memberOf ?? []), ...(data?.guestOf ?? [])],
-        [scopedProject, data, sub]
+        [scopedProject, data, userId]
     );
     return {
-        sub,
+        sub: userId,
         projects,
         memberProjects,
         isLoading: scopedProject ? false : isLoading,
