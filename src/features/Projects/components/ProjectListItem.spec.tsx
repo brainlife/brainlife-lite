@@ -21,7 +21,7 @@ vi.mock('@/app/AuthContext', () => ({
 }));
 
 // ApexCharts needs ResizeObserver / DOM APIs that jsdom lacks
-vi.mock('@/components/DonutChart', () => ({
+vi.mock('./DonutChart', () => ({
     __esModule: true,
     default: () => null,
     buildStatusSegments: () => [],

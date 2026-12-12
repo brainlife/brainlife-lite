@@ -1,4 +1,4 @@
-import AgentMarkdown from '@/components/Markdown/AgentMarkdown';
+import AgentMarkdown from './AgentMarkdown';
 import { Box, Typography } from '@mui/material';
 import { IMessage } from '../contexts/AssistantContext.types';
 import { useAssistantContext } from '../contexts/AssistantContext';

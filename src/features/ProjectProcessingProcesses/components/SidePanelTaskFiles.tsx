@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Accordion, AccordionDetails, AccordionSummary, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import TaskFiles from '@components/TaskFiles/TaskFiles';
+import TaskFiles from './TaskFiles';
 import { ITask } from '@/domains/instance/Instance.model';
 import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 

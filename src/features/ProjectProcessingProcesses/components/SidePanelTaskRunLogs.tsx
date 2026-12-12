@@ -1,5 +1,5 @@
-import LogFile from '@/components/TaskFiles/LogFile';
-import TaskFiles from '@/components/TaskFiles/TaskFiles';
+import LogFile from './LogFile';
+import TaskFiles from './TaskFiles';
 import { taskFileQueries } from '@/domains/taskFile/taskFileQueries';
 import { ITask } from '@/domains/instance/Instance.model';
 import {

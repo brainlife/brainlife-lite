@@ -1,6 +1,6 @@
 import CatalogLayout from '@/ui/Layout/CatalogLayout';
 import { formatResultCount } from '@/ui/Layout/formatResultCount';
-import NewProjectModal from '@/components/NewProjectModal';
+import NewProjectModal from './NewProjectModal';
 import { Alert, Box, Button } from '@mui/material';
 import { useAuth } from '@/app/AuthContext';
 import { Plus } from 'lucide-react';

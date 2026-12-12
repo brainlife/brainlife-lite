@@ -1,10 +1,10 @@
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
-    'src/components/AwsBatchTask.tsx',
+    'src/features/ProjectProcessingProcesses/components/AwsBatchTask.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
     'src/domains/dataset/DatasetViewerSidebar.tsx',
     'src/domains/datatype/DatatypeNext.tsx',
-    'src/components/FilteredSubjectSessionByInputDisplayTable.tsx',
+    'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
     'src/ui/TextPreviewDialog.tsx',
     'src/domains/dataset/VisualizeDatatypeButton.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
@@ -50,7 +50,7 @@ const grandfatheredLongFiles = [
 const grandfatheredCssImportFiles = [
     'src/app/App.tsx',
     'src/ui/BaseConfigTable/BaseConfigTable.tsx',
-    'src/components/Markdown/AgentMarkdown.tsx',
+    'src/features/Assistant/components/AgentMarkdown.tsx',
     'src/ui/Markdown/Markdown.tsx',
     'src/app/Sidenav/Sidenav.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',

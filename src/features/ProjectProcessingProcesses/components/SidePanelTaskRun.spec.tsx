@@ -24,7 +24,7 @@ interface TaskFilesProps {
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), awsViewer: vi.fn(), taskFiles: vi.fn(), realTaskStatus: false }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
-vi.mock('@/components/DisplayService', () => ({ default: () => null }));
+vi.mock('./DisplayService', () => ({ default: () => null }));
 vi.mock('@/domains/task/TaskStatus', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@/domains/task/TaskStatus')>();
     return {
@@ -36,7 +36,7 @@ vi.mock('./SidePanelTaskRunConfigs', () => ({ default: () => <div>Task configura
 vi.mock('./SidePanelTaskRunHistory', () => ({ default: () => <div>Task history</div> }));
 vi.mock('./SidePanelTaskEffectiveConfig', () => ({ default: () => <div>Effective AWS configuration</div> }));
 vi.mock('./SidePanelTaskRunLogs', () => ({ default: () => <div>Existing task files and logs</div> }));
-vi.mock('@/components/TaskFiles/TaskFiles', () => ({
+vi.mock('./TaskFiles', () => ({
     default: (props: TaskFilesProps) => {
         mocks.taskFiles(props);
         return (
@@ -47,7 +47,7 @@ vi.mock('@/components/TaskFiles/TaskFiles', () => ({
         );
     },
 }));
-vi.mock('@/components/AwsBatchTask', () => ({
+vi.mock('./AwsBatchTask', () => ({
     default: (props: AwsViewerProps) => {
         mocks.awsViewer(props);
         return (

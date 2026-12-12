@@ -21,7 +21,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
-import useModalState from './DatasetModal/usModalState';
+import useModalState from '@/lib/useModalState';
 import Datatype from '@/domains/datatype/Datatype';
 import DatatypeChip from '@/domains/datatype/DatatypeChips';
 import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
