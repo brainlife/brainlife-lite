@@ -1,4 +1,4 @@
-import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
+import { appConfigsAsList } from '@/domains/app/App.helpers';
 import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';

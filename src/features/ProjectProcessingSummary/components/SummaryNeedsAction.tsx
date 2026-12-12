@@ -1,5 +1,5 @@
 import ResolveAmbiguousCases from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCases';
-import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
+import { buildDataPath } from '@/domains/dataset/Dataset.helpers';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import {
     describeItem,

@@ -6,7 +6,7 @@ import {
     getSharedResources,
     isResourceAdmin,
     isResourceOwner,
-} from '@/features/Resources/ResourcesPage.helpers';
+} from '@/domains/resource/Resource.helpers';
 import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import { IResource } from '@/domains/resource/Resource.model';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';

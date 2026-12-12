@@ -4,7 +4,7 @@ import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/domains/task/taskQueries
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/domains/resource/Resource.model';
-import { isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
+import { isResourceAdmin, isResourceOwner } from '@/domains/resource/Resource.helpers';
 import { getId } from '@/lib/common';
 
 type UserProjectBuckets = { iOwn: IProject[]; adminOf: IProject[]; memberOf: IProject[]; guestOf: IProject[] };

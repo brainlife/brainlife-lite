@@ -1,42 +1,7 @@
-import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { datatypesAreCompatible } from '@/domains/datatype/Datatype.helpers';
 import type { ProcessGraphDataNode } from '../processEditor.types';
-
-export function appConfigsAsList(app: IApp): IConfigureAppConfig[] {
-    const configsAsList = Object.entries(app.config || {});
-    configsAsList.push(
-        [
-            'preferredResource',
-            {
-                type: 'preferred-resource',
-                default: '',
-                optional: true,
-                _order: configsAsList.length + 1,
-                advanced: true,
-            },
-        ],
-        [
-            'githubBranch',
-            {
-                type: 'github-branch',
-                default: app.github_branch || '',
-                optional: true,
-                _order: configsAsList.length + 2,
-                advanced: true,
-            },
-        ]
-    );
-
-    return configsAsList
-        .map(([key, value]) => ({
-            configKey: key,
-            config: value,
-            value: value.default,
-        }))
-        .sort((a, b) => ((a.config._order || 0) > (b.config._order || 0) ? 1 : -1));
-}
 
 export function dataNodeMatchesAppInput(input: IApp['inputs'][0], node: ProcessGraphDataNode): boolean {
     const inputDatatypeId = getId(input.datatype);

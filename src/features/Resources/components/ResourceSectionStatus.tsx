@@ -4,7 +4,8 @@ import useTestResource from '@/domains/resource/useTestResource';
 import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { AlertTriangle, CheckCircle2, Radar } from 'lucide-react';
-import { formatResourceLastChecked, isResourceAdmin, isResourceOwner } from '../ResourcesPage.helpers';
+import { formatResourceLastChecked } from '../ResourcesPage.helpers';
+import { isResourceAdmin, isResourceOwner } from '@/domains/resource/Resource.helpers';
 
 function ResourceSectionStatus({ resource }: { resource: IResource }) {
     const { auth } = useAuth();

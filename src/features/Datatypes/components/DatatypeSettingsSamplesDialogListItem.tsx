@@ -1,5 +1,5 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import { getDatasetSourceLabel } from '@/features/ProjectData/ProjectData.helpers';
+import { getDatasetSourceLabel } from '@/domains/dataset/Dataset.helpers';
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { IApp } from '@/domains/app/App.model';
 import { Box, Checkbox, Chip, ListItem, ListItemButton, ListItemIcon, Stack, Typography } from '@mui/material';

@@ -1,5 +1,5 @@
 import type { IConfigureAppConfig } from '@/domains/app/App.model';
-import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
+import { appConfigsAsList } from '@/domains/app/App.helpers';
 import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
 import { ruleQueries } from '@/domains/rule/ruleQueries';

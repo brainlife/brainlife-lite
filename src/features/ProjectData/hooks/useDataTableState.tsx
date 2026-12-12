@@ -25,7 +25,7 @@ import DataTableStatusCell from '../components/DataTableStatusCell';
 import { getId } from '@/lib/common';
 import { DatasetPaginationApi } from './useDatasetPagination';
 import { appQueries } from '@/domains/app/appQueries';
-import { getDatasetSourceLabel } from '@/features/ProjectData/ProjectData.helpers';
+import { getDatasetSourceLabel } from '@/domains/dataset/Dataset.helpers';
 
 /**
  * Data table row — derived from pagination so table UI follows the paginated
