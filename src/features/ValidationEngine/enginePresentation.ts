@@ -1,5 +1,5 @@
 import { Batch, MetricGroup, MetricSummary } from './validationEngine';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 
 // Shared presentation rules: never assign a direction to a diagnostic count.
 export const metricNames: Record<string, string> = {

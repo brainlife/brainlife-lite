@@ -1,5 +1,5 @@
 import { userQueries } from '@/domains/user/userQueries';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Button, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';

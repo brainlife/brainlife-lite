@@ -4,7 +4,7 @@ import useDashboardDatatypes from '@/features/Hub/hooks/useDashboardDatatypes';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import useDashboardRuns from '@/features/Hub/hooks/useDashboardRuns';
 import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Skeleton } from '@mui/material';
 import { useMemo } from 'react';
 import { computeTile, dataTile, derivativesTile, runsTile } from './ProjectStatTiles.helpers';
