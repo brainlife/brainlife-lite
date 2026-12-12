@@ -1,5 +1,4 @@
 import Page from '@/ui/Layout/Page';
-import { reviewConfigs } from '@/features/CompetitionReview/review';
 import Breadcrumbs from '@/ui/Breadcrumbs';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
 import { buildProcessesPath } from '@/app/ProjectProcessingNavigationContext.helpers';
@@ -14,14 +13,14 @@ import { useMemo } from 'react';
 import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Tabs from '@/ui/Tabs';
 
-function ProjectPage() {
+function ProjectPage({ hasCompetitionReview: projectHasCompetitionReview }: { hasCompetitionReview: boolean }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading: projectIsLoading, isError } = useQuery(projectQueries.detail(projectId)); // preload project data for all child pages
     const { pathname } = useLocation();
 
     const navigate = useNavigate();
     const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember, isGuest } = useProjectPrivileges(projectId);
-    const hasCompetitionReview = !!reviewConfigs[projectId || ''] && (isAdmin || isMember || isGuest);
+    const hasCompetitionReview = projectHasCompetitionReview && (isAdmin || isMember || isGuest);
     const canAccess = !projectIsLoading && (isAdmin || isMember);
     // preload this so that when we access the project page, we can detect if the accordion should be default open or not
     // if canAccess = false, then isLoading will be false

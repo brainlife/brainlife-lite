@@ -4,7 +4,7 @@ import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectProcessingPipeline from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
-import ProjectPage from '@features/Project/ProjectPage';
+import ProjectPageRoute from './ProjectPageRoute';
 import ProjectSettings from '@features/Project/ProjectSettings';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
@@ -208,7 +208,7 @@ function AppRoutes() {
                         listedProjectAccess="all"
                         privateProjectAccess={['admin', 'member', 'guest']}
                     >
-                        <ProjectPage />
+                        <ProjectPageRoute />
                     </ProjectRouteGuard>
                 }
                 children={[
