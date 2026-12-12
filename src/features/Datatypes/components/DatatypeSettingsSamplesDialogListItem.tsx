@@ -1,4 +1,4 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { getDatasetSourceLabel } from '@/features/ProjectData/ProjectData.helpers';
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { IApp } from '@/domains/app/App.model';

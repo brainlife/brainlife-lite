@@ -1,5 +1,5 @@
-import Product from '@/components/Product';
-import Secondary from '@/components/Secondary/Secondary';
+import Product from './Product';
+import Secondary from './Secondary';
 import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
 import { ITask } from '@/domains/instance/Instance.model';
 import { Alert, Box, Skeleton, Typography } from '@mui/material';

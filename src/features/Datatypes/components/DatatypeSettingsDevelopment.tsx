@@ -1,7 +1,7 @@
 import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
-import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
+import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
 import { DatatypeFileDraft, DatatypeFileKind, DatatypeTagDraft } from '@/features/Datatypes/DatatypeSettings.helpers';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import {

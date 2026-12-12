@@ -1,7 +1,7 @@
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import DisplayValidatorResult from '../DisplayValidatorResult';
+import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
 import { useQuery } from '@tanstack/react-query';
 import { taskQueries } from '@/domains/task/taskQueries';
 

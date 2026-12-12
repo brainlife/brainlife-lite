@@ -9,7 +9,7 @@ import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppsByType } from '../hooks/useAppsFilter';
 import AppsPageListItem from './AppsPageListItem';
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 
 const APP_ROW_HEIGHT = 116;
 const NARROW_APP_ROW_HEIGHT = 160;

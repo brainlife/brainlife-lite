@@ -5,7 +5,7 @@ import { Box, Skeleton, Table, TableBody, TableCell, TableContainer, TableRow, T
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
-import Datatype from '../Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNode }) {

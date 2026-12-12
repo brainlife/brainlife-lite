@@ -1,6 +1,6 @@
 import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import { CircularProgress, Typography } from '@mui/material';
-import Datatype, { IDisplayDatatype } from './Datatype';
+import Datatype, { IDisplayDatatype } from '@/domains/datatype/Datatype';
 
 function DatatypeFetcher({
     datatypeId,

@@ -1,7 +1,7 @@
 import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
-import UsersSelector from '@/components/selectors/UsersSelector';
+import UsersSelector from '@/domains/user/UsersSelector';
 import { mergeOntologyTopics, ontologyTopicMatches } from '@/features/Publications/ontologyTopics';
 import { FUNDING_SOURCES } from '@/features/Publications/publication.consts';
 import { getPublicationDetailsFieldErrors } from '@/features/Publications/publicationDetails.helpers';

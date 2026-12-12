@@ -1,8 +1,8 @@
 import InputDebounced from '@/components/InputDebounced';
 import SortBy, { SortByOption } from '@/components/SortBy';
-import AppSelector from '@/components/selectors/AppSelector';
-import DatatypeSelector from '@/components/selectors/DatatypeSelector';
-import UsersSelector from '@/components/selectors/UsersSelector';
+import AppSelector from '@/domains/app/AppSelector';
+import DatatypeSelector from '@/domains/datatype/DatatypeSelector';
+import UsersSelector from '@/domains/user/UsersSelector';
 import { IPublicationFilters, PublicationSortBy } from '@/features/Publications/hooks/useSearchPublications';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { Autocomplete, Box, Button, InputAdornment, Stack, TextField } from '@mui/material';

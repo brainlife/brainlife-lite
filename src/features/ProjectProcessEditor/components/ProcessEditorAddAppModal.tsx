@@ -1,4 +1,4 @@
-import DisplayAppSummary from '@/components/DisplayAppSummary';
+import DisplayAppSummary from '@/domains/app/DisplayAppSummary';
 import Page from '@/components/Layout/Page';
 import PageSection from '@/components/Layout/PageSection';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';

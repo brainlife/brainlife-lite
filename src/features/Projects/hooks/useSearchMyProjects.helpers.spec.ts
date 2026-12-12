@@ -1,5 +1,5 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { getUserLabel } from '@/components/selectors/UsersSelector';
+import { getUserLabel } from '@/domains/user/UsersSelector';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';

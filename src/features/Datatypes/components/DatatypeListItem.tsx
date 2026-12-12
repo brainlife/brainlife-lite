@@ -1,6 +1,6 @@
-import AvatarGroup from '@/components/Avatar/AvatarGroup';
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import DatatypeNext from '@/components/DatatypeNext';
+import AvatarGroup from '@/domains/user/AvatarGroup';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import { IDataType } from '@/domains/app/App.model';
 import { Stack, Typography } from '@mui/material';

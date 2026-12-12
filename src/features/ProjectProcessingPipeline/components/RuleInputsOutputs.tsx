@@ -1,4 +1,4 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { IAppWithInputOutputDatatypes, IDataType } from '@/domains/app/App.model';
 import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Pipeline.model';
 import { Box, Typography } from '@mui/material';

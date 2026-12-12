@@ -1,4 +1,4 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import { IAvatarProfileUser } from './AvatarProfile';
 import { Avatar, AvatarGroup as MuiAvatarGroup, AvatarProps, Tooltip } from '@mui/material';
 import { forwardRef } from 'react';
 

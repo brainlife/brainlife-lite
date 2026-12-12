@@ -1,6 +1,6 @@
-import AvatarGroup from '@/components/Avatar/AvatarGroup';
+import AvatarGroup from '@/domains/user/AvatarGroup';
 import BrandAvatar from '@/components/BrandAvatar';
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IApp } from '@/domains/app/App.model';

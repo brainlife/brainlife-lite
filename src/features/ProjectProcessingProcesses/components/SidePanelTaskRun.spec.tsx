@@ -25,8 +25,8 @@ interface TaskFilesProps {
 const mocks = vi.hoisted(() => ({ get: vi.fn(), awsViewer: vi.fn(), taskFiles: vi.fn(), realTaskStatus: false }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 vi.mock('@/components/DisplayService', () => ({ default: () => null }));
-vi.mock('@/components/TaskStatus', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@/components/TaskStatus')>();
+vi.mock('@/domains/task/TaskStatus', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@/domains/task/TaskStatus')>();
     return {
         ...actual,
         default: (props: { task: ITask }) => (mocks.realTaskStatus ? <actual.default {...props} /> : null),

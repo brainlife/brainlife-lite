@@ -1,9 +1,9 @@
 import InputDebounced from '@/components/InputDebounced';
 import SortBy from '@/components/SortBy';
-import AppSelector from '@/components/selectors/AppSelector';
-import DatatypeSelector from '@/components/selectors/DatatypeSelector';
+import AppSelector from '@/domains/app/AppSelector';
+import DatatypeSelector from '@/domains/datatype/DatatypeSelector';
 import ResourceSelector from '@/components/selectors/ResourceSelector';
-import UsersSelector from '@/components/selectors/UsersSelector';
+import UsersSelector from '@/domains/user/UsersSelector';
 import { ProjectAccessFilter, ProjectSortBy, ProjectSortDirection } from '@/domains/project/projectQueries';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';

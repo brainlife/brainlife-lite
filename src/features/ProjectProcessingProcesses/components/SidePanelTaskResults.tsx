@@ -1,4 +1,4 @@
-import Product from '@/components/Product';
+import Product from '@/domains/task/Product';
 import type { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
 import { ITask } from '@/domains/instance/Instance.model';

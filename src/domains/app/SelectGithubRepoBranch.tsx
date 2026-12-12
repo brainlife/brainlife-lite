@@ -1,4 +1,4 @@
-import SelectGithubBranch from '@/components/SelectGithubBranch';
+import SelectGithubBranch from './SelectGithubBranch';
 import { Box, InputAdornment, TextField, Typography } from '@mui/material';
 
 function SelectGithubRepoBranch({

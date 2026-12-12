@@ -27,7 +27,7 @@ import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import BaseConfigTable, { IConfigRow } from '../BaseConfigTable/BaseConfigTable';
 import FormInput from '../FormInput';
-import SelectProjectAnnotationsAutocomplete from '../SelectProjectAnnotationsAutocomplete';
+import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
 import DatasetModalDetailsValidation from './DatasetModalDetailsValidation';
 
 function DatasetModalDetails({

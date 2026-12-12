@@ -2,7 +2,7 @@ import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { userQueries } from '@/domains/user/userQueries';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { UserX } from 'lucide-react';
-import UserProfile from '../Avatar/UserProfile';
+import UserProfile from '@/domains/user/UserProfile';
 import { useQuery } from '@tanstack/react-query';
 import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 

@@ -1,4 +1,4 @@
-import CopyToProjectForm from '@/components/CopyToProjectForm';
+import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
 import { getCopyErrorMessage } from '@/lib/helper';
 import useCopyDatasetsToProject from '@/domains/dataset/useCopyDatasetsToProject';
 import useCreateProject from '@/domains/project/useCreateProject';

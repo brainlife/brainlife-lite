@@ -4,7 +4,7 @@ import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
 import { Database, ShieldCheck, ShieldX } from 'lucide-react';
 import { useMemo } from 'react';
-import TaskStatusIcon from './TaskStatusIcon';
+import TaskStatusIcon from '@/domains/task/TaskStatusIcon';
 
 function DataStatusIcon({
     datasetStatus,

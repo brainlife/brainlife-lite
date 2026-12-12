@@ -1,8 +1,8 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
-import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
-import UsersSelector from '@/components/selectors/UsersSelector';
+import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
+import UsersSelector from '@/domains/user/UsersSelector';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import useDeleteAppById from '@/domains/app/useDeleteAppById';
 import { userQueries } from '@/domains/user/userQueries';

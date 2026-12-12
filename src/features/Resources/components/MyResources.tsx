@@ -1,4 +1,4 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 import InputDebounced from '@/components/InputDebounced';
 import CatalogLayout from '@/components/Layout/CatalogLayout';
 import { formatResultCount } from '@/components/Layout/formatResultCount';

@@ -1,4 +1,4 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { Stack, Tooltip, Typography } from '@mui/material';
 

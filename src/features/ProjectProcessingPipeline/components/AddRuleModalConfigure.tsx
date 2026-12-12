@@ -1,4 +1,4 @@
-import DisplayAppSummary from '@/components/DisplayAppSummary';
+import DisplayAppSummary from '@/domains/app/DisplayAppSummary';
 import PageSection from '@/components/Layout/PageSection';
 import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent, Stack } from '@mui/material';

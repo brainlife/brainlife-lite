@@ -1,7 +1,7 @@
 import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/components/DataStatusIcon';
-import TaskStatus from '@/components/TaskStatus';
+import TaskStatus from '@/domains/task/TaskStatus';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
@@ -9,7 +9,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, T
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import DisplayValidatorResult from '../../../components/DisplayValidatorResult';
+import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
 import SidePanelTaskActions from './SidePanelTaskActions';
 
 function SidePanelTaskResultOutput({

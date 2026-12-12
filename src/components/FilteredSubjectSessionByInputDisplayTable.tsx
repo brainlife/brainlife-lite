@@ -22,8 +22,8 @@ import { AlertTriangle, CheckCircle } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import DatasetModal from './DatasetModal/DatasetModal';
 import useModalState from './DatasetModal/usModalState';
-import Datatype from './Datatype';
-import DatatypeChip from './DatatypeChips';
+import Datatype from '@/domains/datatype/Datatype';
+import DatatypeChip from '@/domains/datatype/DatatypeChips';
 import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
 
 export type SubjectSessionInputStatus = 'ambiguous' | 'resolved';

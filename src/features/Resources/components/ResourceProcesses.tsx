@@ -1,4 +1,4 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 import PageSection from '@/components/Layout/PageSection';
 import RecentJobListItem from '@/components/RecentJobListItem';
 import { IProjectLite, projectQueries } from '@/domains/project/projectQueries';

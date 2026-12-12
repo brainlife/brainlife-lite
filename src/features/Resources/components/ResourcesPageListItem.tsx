@@ -1,5 +1,5 @@
-import AvatarGroup from '@/components/Avatar/AvatarGroup';
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import AvatarGroup from '@/domains/user/AvatarGroup';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { IResource } from '@/domains/resource/Resource.model';

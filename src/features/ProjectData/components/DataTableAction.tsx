@@ -1,4 +1,4 @@
-import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
+import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Box, IconButton, Tooltip } from '@mui/material';

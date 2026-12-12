@@ -1,5 +1,5 @@
 import pageStyles from '@/components/Layout/Page.styles';
-import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
+import CopyButtonCitation from '@/domains/citation/CopyButtonCitation';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import OverviewLayout from '@/components/Layout/OverviewLayout';
 import Page from '@/components/Layout/Page';

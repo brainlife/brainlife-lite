@@ -1,4 +1,4 @@
-import TaskStatusIcon from '@/components/TaskStatusIcon';
+import TaskStatusIcon from '@/domains/task/TaskStatusIcon';
 import useGetTaskEvents from '@/domains/task/useGetTaskEvents';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import {
