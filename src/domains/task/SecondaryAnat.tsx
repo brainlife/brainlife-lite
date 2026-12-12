@@ -19,11 +19,11 @@ function SecondaryAnat({
         );
     }
 
-    const baseURL = `${import.meta.env.VITE_WAREHOUSE_API_URL}/secondary/${validatorTaskId}/${outputId}/secondary/`;
+    const baseURL = `${import.meta.env.VITE_WAREHOUSE_API_URL}secondary/${validatorTaskId}/${outputId}/secondary/`;
 
     const sagittalURL = `${baseURL}x.png?at=${auth.jwt}`;
-    const coronalURL = `${baseURL}/y.png?at=${auth.jwt}`;
-    const axialURL = `${baseURL}/z.png?at=${auth.jwt}`;
+    const coronalURL = `${baseURL}y.png?at=${auth.jwt}`;
+    const axialURL = `${baseURL}z.png?at=${auth.jwt}`;
 
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>

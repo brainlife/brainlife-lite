@@ -1,37 +1,29 @@
-import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
-import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
+import { datasetQueries, IDatasetDetail } from '@/domains/dataset/datasetQueries';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Skeleton, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
+import { isValidatorService } from '@/domains/task/Task.helpers';
 import { useQuery } from '@tanstack/react-query';
-import { taskQueries } from '@/domains/task/taskQueries';
 
 function DatasetModalDetailsValidation({
     dataset,
     unmountOnExit = true,
     variant = 'outlined',
 }: {
-    dataset: IDatasetDetail;
+    dataset: Pick<IDatasetDetail, '_id' | 'datatype' | 'prov'>;
     unmountOnExit?: boolean;
     variant?: 'outlined' | 'elevation';
 }) {
-    // we know this is the validation task because we check for that in the parent component
-    const { data: validationTask, isError } = useQuery(taskQueries.detail(dataset?.prov?.task?._id));
-
-    // Purposefully do not show loading state...it just doesn't look/feel as good
-    // if (isLoading) {
-    //     return <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />;
-    // }
-
-    if (isError) {
-        return (
-            <Typography color="error" variant="body2">
-                Error loading validation result
-            </Typography>
-        );
+    const savedProduct = useQuery(datasetQueries.product(dataset._id));
+    const task = dataset.prov?.task;
+    const validatorTask = isValidatorService(task?.service ?? '') ? task : undefined;
+    const result = savedProduct.data?.product;
+    if (!validatorTask && !result?.brainlife?.length && !result?.warnings?.length && !result?.errors?.length) {
+        return null;
     }
 
     return (
-        <Box>
+        <Box sx={{ mb: 2 }}>
             <Accordion
                 slotProps={{ transition: { unmountOnExit: unmountOnExit } }}
                 disableGutters
@@ -47,14 +39,21 @@ function DatasetModalDetailsValidation({
                 variant={variant}
             >
                 <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
-                    <Typography variant="body2">Validation Result</Typography>
+                    <Typography variant="body2">{validatorTask ? 'Validation Result' : 'Product'}</Typography>
                 </AccordionSummary>
                 <AccordionDetails>
-                    <DisplayValidatorResult
-                        validatorTask={validationTask}
-                        outputId={dataset.prov?.output_id}
-                        outputDatatype={dataset.datatype?._id}
-                    />
+                    {savedProduct.isLoading ? (
+                        <Skeleton height={120} />
+                    ) : (
+                        <DisplayValidatorResult
+                            key={dataset._id}
+                            validatorTask={validatorTask}
+                            outputId={dataset.prov?.output_id}
+                            outputDatatype={dataset.datatype?._id}
+                            savedProduct={savedProduct.data ?? undefined}
+                            skipFollow={false}
+                        />
+                    )}
                 </AccordionDetails>
             </Accordion>
         </Box>
