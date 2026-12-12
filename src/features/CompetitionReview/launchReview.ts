@@ -1,6 +1,6 @@
 import api from '@/app/axios.config';
 import { ITask } from '@/domains/instance/Instance.model';
-import { amaretti, pause, terminal, waitForViewer } from '@/domains/task/viewerTask';
+import { amaretti, pause, terminalTaskStatuses, waitForViewer } from '@/domains/task/viewerTask';
 import { ImageSource, ReviewScene, REVIEW_VIEWER, validateRelativePath, validateSourceUrl } from './review';
 
 export function stagedPath(task: ITask, source: ImageSource): string {
@@ -64,7 +64,8 @@ export async function launchReview(options: {
         onTask(stageId);
         const deadline = Date.now() + 15 * 60 * 1000;
         while (stage.status !== 'finished') {
-            if (terminal.has(stage.status || '')) throw new Error(stage.status_msg || `Image staging ${stage.status}.`);
+            if (terminalTaskStatuses.has(stage.status || ''))
+                throw new Error(stage.status_msg || `Image staging ${stage.status}.`);
             if (Date.now() > deadline)
                 throw new Error('Staging is taking longer than expected. Stop this session before retrying.');
             await pause(signal);

@@ -3,7 +3,14 @@ import { ITask } from '@/domains/instance/Instance.model';
 import { isAxiosError } from 'axios';
 
 export const amaretti = () => import.meta.env.VITE_AMARETTI_API_URL;
-export const terminal = new Set(['failed', 'stopped', 'removed', 'stop_requested', 'remove_requested', 'finished']);
+export const terminalTaskStatuses = new Set([
+    'failed',
+    'stopped',
+    'removed',
+    'stop_requested',
+    'remove_requested',
+    'finished',
+]);
 
 export function pause(signal: AbortSignal) {
     return new Promise<void>((resolve, reject) => {
@@ -22,7 +29,7 @@ export function pause(signal: AbortSignal) {
 
 export async function stopReviewTask(taskId: string) {
     const { data: task } = await api.get<ITask>(`${amaretti()}task/${encodeURIComponent(taskId)}`);
-    if (terminal.has(task.status || '')) return;
+    if (terminalTaskStatuses.has(task.status || '')) return;
     await api.put(`${amaretti()}task/stop/${encodeURIComponent(taskId)}`);
 }
 
@@ -43,7 +50,7 @@ export async function waitForViewer(taskId: string, signal: AbortSignal, onProgr
     while (Date.now() < deadline) {
         signal.throwIfAborted();
         const { data: task } = await api.get<ITask>(`${amaretti()}task/${encodeURIComponent(taskId)}`, { signal });
-        if (terminal.has(task.status || '')) throw new Error(task.status_msg || `Viewer ${task.status}.`);
+        if (terminalTaskStatuses.has(task.status || '')) throw new Error(task.status_msg || `Viewer ${task.status}.`);
         onProgress(task.status === 'running' ? 'Waiting for the viewer desktop…' : 'Waiting for a viewer worker…');
         if (task.status === 'running') {
             try {
