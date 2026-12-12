@@ -4,19 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import RefreshIconButton from '@/ui/RefreshIconButton';
 import { getDownloadURLForFile } from './TaskFile.helpers';
-import { useAuth } from '@/app/AuthContext';
 
-function LogFile({ taskId, fileName }: { taskId?: string; fileName?: string }) {
+function LogFile({ taskId, fileName, token }: { taskId?: string; fileName?: string; token: string | undefined }) {
     const { data, isLoading, isError, refetch, isRefetching } = useQuery(taskFileQueries.download(taskId, fileName));
-    const { auth } = useAuth();
 
     const handleDownload = (e: React.MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
 
-        if (!taskId || !auth.jwt) return;
+        if (!taskId || !token) return;
 
-        const url = getDownloadURLForFile(taskId, fileName, auth.jwt);
+        const url = getDownloadURLForFile(taskId, fileName, token);
         document.location = url;
     };
 

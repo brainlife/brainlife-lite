@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import AppsPicker from '@/features/Apps/components/AppsPicker';
 import useGetAppByIdImperative from '@/domains/app/useGetAppByIdImperative';
 import { IApp } from '@/domains/app/App.model';
@@ -6,6 +7,7 @@ import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 
 function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
+    const { auth } = useAuth();
     const { mutateAsync, isPending } = useGetAppByIdImperative();
     const { enqueueSnackbar } = useSnackbar();
     const [selectedApp, setSelectedApp] = useState<IApp>();
@@ -38,7 +40,11 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
                     padding: 0,
                 }}
             >
-                <AppsPicker selectedAppId={selectedApp?._id} onSelectApp={setSelectedApp} />
+                <AppsPicker
+                    userId={auth.payload.sub?.toString()}
+                    selectedAppId={selectedApp?._id}
+                    onSelectApp={setSelectedApp}
+                />
             </DialogContent>
             <DialogActions
                 sx={{

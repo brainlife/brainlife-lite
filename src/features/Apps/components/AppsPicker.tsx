@@ -13,10 +13,12 @@ import AppsPageSkeleton from './AppsPageSkeleton';
 import PopularApps from './PopularApps';
 
 function AppsPicker({
+    userId,
     selectedAppId,
     disabledAppIds,
     onSelectApp,
 }: {
+    userId: string | undefined;
     selectedAppId?: string;
     disabledAppIds?: Set<string>;
     onSelectApp: (app: IApp) => void;
@@ -24,7 +26,7 @@ function AppsPicker({
     const [scrollElement, setScrollElement] = useState<HTMLElement | null>(null);
     const [onlyMyApps, setOnlyMyApps] = useState(false);
     const [onlyCompatibleApps, setOnlyCompatibleApps] = useState(true);
-    const { apps, myAppIds, isLoading, isError } = useAllApps();
+    const { apps, myAppIds, isLoading, isError } = useAllApps(userId);
     const { data: datatypes, isLoading: isLoadingDatatypes } = useQuery(datatypeQueries.list());
 
     const visibleApps = useMemo(

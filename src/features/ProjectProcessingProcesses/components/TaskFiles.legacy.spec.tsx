@@ -6,7 +6,6 @@ import TaskFiles from './TaskFiles';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), enqueueSnackbar: vi.fn() }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
-vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'test-jwt' } }) }));
 vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mocks.enqueueSnackbar }),
     enqueueSnackbar: mocks.enqueueSnackbar,
@@ -41,7 +40,10 @@ function setup(onRunInvalidated = vi.fn()) {
     );
     return {
         onRunInvalidated,
-        ...render(<TaskFiles taskId="old-task" awsRunId="old-run" onRunInvalidated={onRunInvalidated} />, { wrapper }),
+        ...render(
+            <TaskFiles token="test-jwt" taskId="old-task" awsRunId="old-run" onRunInvalidated={onRunInvalidated} />,
+            { wrapper }
+        ),
     };
 }
 

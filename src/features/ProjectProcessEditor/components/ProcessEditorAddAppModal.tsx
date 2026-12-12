@@ -61,6 +61,7 @@ function ProcessEditorAddAppModal({
     instance,
     dataNodes,
     tasksById,
+    userId,
     onAdded,
 }: {
     isOpen: boolean;
@@ -68,6 +69,7 @@ function ProcessEditorAddAppModal({
     instance: IInstance;
     dataNodes: ProcessGraphDataNode[];
     tasksById: Map<string, ITask>;
+    userId: string | undefined;
     onAdded: (instanceId: string, node: { id: string }) => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
@@ -246,6 +248,7 @@ function ProcessEditorAddAppModal({
                 </DialogTitle>
                 {currentStep === ProcessEditorAddAppStep.SELECT_APP || !selectedApp ? (
                     <ProcessEditorAddAppModalSelectApp
+                        userId={userId}
                         dataNodes={dataNodes}
                         onClose={handleClose}
                         onNext={handleAppSelected}

@@ -7,7 +7,6 @@ import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
 import TaskFile, { TaskFileSelection } from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';
-import { useAuth } from '@/app/AuthContext';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
 
 function TaskDirectory({
@@ -20,8 +19,10 @@ function TaskDirectory({
     onRunInvalidated,
     selectedPath,
     onSelectFile,
+    token,
 }: TaskFileRunProps &
     TaskFileSelection & {
+        token: string | undefined;
         taskId: string;
         path: string;
         file: ITaskFile;
@@ -31,7 +32,6 @@ function TaskDirectory({
     const run = { taskId, awsRunId, runInvalidated, onRunInvalidated };
     const files = useTaskFileList({ ...run, path, enabled: loadDirectory });
     const prettySize = prettyBytes(file.attrs.size || 0);
-    const { auth } = useAuth();
 
     const handleSelect = () => {
         if (loadDirectory && selectedPath?.startsWith(`${path}/`)) onSelectFile();
@@ -41,8 +41,8 @@ function TaskDirectory({
     const handleDownload = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!auth.jwt) return;
-        const url = getDownloadURLForFile(taskId, path, auth.jwt);
+        if (!token) return;
+        const url = getDownloadURLForFile(taskId, path, token);
         enqueueSnackbar({
             message: 'Downloading directory',
             variant: 'info',
@@ -143,6 +143,7 @@ function TaskDirectory({
                                     {file.directory ? (
                                         <TaskDirectory
                                             {...run}
+                                            token={token}
                                             selectedPath={selectedPath}
                                             onSelectFile={onSelectFile}
                                             depth={depth + 1}
@@ -153,6 +154,7 @@ function TaskDirectory({
                                     ) : (
                                         <TaskFile
                                             {...run}
+                                            token={token}
                                             selectedPath={selectedPath}
                                             onSelectFile={onSelectFile}
                                             taskId={taskId || ''}

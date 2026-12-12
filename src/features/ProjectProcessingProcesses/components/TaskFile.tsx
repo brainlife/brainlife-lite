@@ -1,4 +1,3 @@
-import { useAuth } from '@/app/AuthContext';
 import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
 import { TaskFileRunProps } from '@/domains/taskFile/useTaskFileList';
 import { useTaskFileDownload } from '@/domains/taskFile/useTaskFileDownload';
@@ -25,11 +24,12 @@ function TaskFile({
     onRunInvalidated,
     selectedPath,
     onSelectFile,
-}: TaskFileRunProps & TaskFileSelection & { file: ITaskFile; path: string; taskId: string; depth: number }) {
+    token,
+}: TaskFileRunProps &
+    TaskFileSelection & { file: ITaskFile; path: string; taskId: string; depth: number; token: string | undefined }) {
     const savedFile = useTaskFileDownload({ taskId, awsRunId, runInvalidated, onRunInvalidated, path });
     const prettySize = prettyBytes(file.attrs.size || 0);
     const { enqueueSnackbar } = useSnackbar();
-    const { auth } = useAuth();
     const selected = selectedPath === path;
 
     const handleSelectFile = () => {
@@ -45,8 +45,8 @@ function TaskFile({
             void savedFile.download();
             return;
         }
-        if (!auth.jwt) return;
-        const downloadPath = getDownloadURLForFile(taskId, path, auth.jwt); // path includes the filename
+        if (!token) return;
+        const downloadPath = getDownloadURLForFile(taskId, path, token); // path includes the filename
         enqueueSnackbar({
             message: 'Downloading file',
             variant: 'info',

@@ -9,9 +9,10 @@ interface Props {
     task: ITask;
     runInvalidated: boolean;
     onRunInvalidated: () => void;
+    token: string | undefined;
 }
 
-export default function SidePanelTaskFiles({ task, runInvalidated, onRunInvalidated }: Props) {
+export default function SidePanelTaskFiles({ task, runInvalidated, onRunInvalidated, token }: Props) {
     const [expanded, setExpanded] = useState(false);
     if (!task._id || !task.aws_job_id) return null;
 
@@ -24,6 +25,7 @@ export default function SidePanelTaskFiles({ task, runInvalidated, onRunInvalida
                 {expanded &&
                     (canRequestAwsTaskData(task) ? (
                         <TaskFiles
+                            token={token}
                             key={`${task._id}:${task.aws_job_id}`}
                             taskId={task._id}
                             awsRunId={task.aws_job_id}

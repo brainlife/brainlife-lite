@@ -19,14 +19,19 @@ import RefreshIconButton from '@/ui/RefreshIconButton';
 import TaskDirectory from './TaskDirectory';
 import TaskFile from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';
-import { useAuth } from '@/app/AuthContext';
 import { TaskFileRunProps, useTaskFileList } from '@/domains/taskFile/useTaskFileList';
 
-function TaskFiles(props: TaskFileRunProps) {
+function TaskFiles(props: TaskFileRunProps & { token: string | undefined }) {
     return <TaskFilesRun key={`${props.taskId}:${props.awsRunId || ''}`} {...props} />;
 }
 
-function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: TaskFileRunProps) {
+function TaskFilesRun({
+    taskId,
+    awsRunId,
+    runInvalidated,
+    onRunInvalidated,
+    token,
+}: TaskFileRunProps & { token: string | undefined }) {
     const [invalid, setInvalid] = useState(false);
     const [selectedPath, setSelectedPath] = useState<string>();
     const onSelectFile = (path?: string) => setSelectedPath((selected) => (selected === path ? undefined : path));
@@ -37,11 +42,10 @@ function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: Ta
     const run = { taskId, awsRunId, runInvalidated: runInvalidated || invalid, onRunInvalidated: invalidateRun };
     const files = useTaskFileList({ ...run, path: '' });
     const { enqueueSnackbar } = useSnackbar();
-    const { auth } = useAuth();
 
     const handleDownload = () => {
-        if (!taskId || !auth.jwt) return;
-        const url = getDownloadURLForFile(taskId, undefined, auth.jwt);
+        if (!taskId || !token) return;
+        const url = getDownloadURLForFile(taskId, undefined, token);
         enqueueSnackbar({ message: 'Downloading directory', variant: 'info' });
         document.location = url;
     };
@@ -108,6 +112,7 @@ function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: Ta
                             {file.directory ? (
                                 <TaskDirectory
                                     {...run}
+                                    token={token}
                                     selectedPath={selectedPath}
                                     onSelectFile={onSelectFile}
                                     taskId={taskId || ''}
@@ -118,6 +123,7 @@ function TaskFilesRun({ taskId, awsRunId, runInvalidated, onRunInvalidated }: Ta
                             ) : (
                                 <TaskFile
                                     {...run}
+                                    token={token}
                                     selectedPath={selectedPath}
                                     onSelectFile={onSelectFile}
                                     taskId={taskId || ''}
