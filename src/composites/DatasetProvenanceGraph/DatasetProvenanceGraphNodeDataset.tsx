@@ -16,7 +16,13 @@ function DatasetProvenanceGraphNodeDataset({ data, id, selected }: NodeProps<IPr
             selected={selected}
             bgcolor="lightgray"
             title={
-                <DatatypeNext size="md" useShortName name={nodeData.datatype?.name || ''} datatypeTags={datatypeTags} />
+                <DatatypeNext
+                    fullWidth={false}
+                    size="md"
+                    useShortName
+                    name={nodeData.datatype?.name || ''}
+                    datatypeTags={datatypeTags}
+                />
             }
         >
             <Typography variant="caption" sx={{ color: 'black' }}>

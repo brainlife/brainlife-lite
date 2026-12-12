@@ -29,7 +29,15 @@ function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IPro
                 id={id}
                 selected={selected}
                 bgcolor="gray"
-                title={<DatatypeNext size="md" useShortName name={datatypeName || ''} datatypeTags={datatypeTags} />}
+                title={
+                    <DatatypeNext
+                        fullWidth={false}
+                        size="md"
+                        useShortName
+                        name={datatypeName || ''}
+                        datatypeTags={datatypeTags}
+                    />
+                }
             >
                 <Typography variant="caption" color="white">
                     THIS DATASET
@@ -43,7 +51,15 @@ function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IPro
             id={id}
             selected={selected}
             bgcolor="lightgray"
-            title={<DatatypeNext size="lg" useShortName name={datatypeName || ''} datatypeTags={datatypeTags} />}
+            title={
+                <DatatypeNext
+                    fullWidth={false}
+                    size="lg"
+                    useShortName
+                    name={datatypeName || ''}
+                    datatypeTags={datatypeTags}
+                />
+            }
         >
             <Typography variant="caption" color="black">
                 OUTPUT
