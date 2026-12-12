@@ -1,5 +1,5 @@
-import { IProv } from '@/hooks/useGetDatasetProvenance';
-import { IDataset } from '@/models/Dataset.model';
+import { IProv } from '@/domains/dataset/useGetDatasetProvenance';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { describe, expect, it } from 'vitest';
 import { EProvenanceFlowchartSelected } from './DatasetProvenanceGraph.types';
 import { createProvenanceGraph, createSimpleProvenanceGraph } from './DatasetProvenanceGraph.utils';

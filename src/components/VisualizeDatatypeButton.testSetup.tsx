@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import type { IDataset } from '@/models/Dataset.model';
+import type { IDataset } from '@/domains/dataset/Dataset.model';
 
 const mocks = vi.hoisted(() => ({
     get: vi.fn(),
@@ -25,10 +25,10 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
     useQueryClient: () => ({ fetchQuery: mocks.fetchQuery }),
 }));
 vi.mock('@/hooks/useGetDataTypeById', () => ({ default: () => ({ data: mocks.datatype, isLoading: false }) }));
-vi.mock('@/hooks/useGetStagedTaskByDatasetIdImperative', () => ({
+vi.mock('@/domains/dataset/useGetStagedTaskByDatasetIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.findStaged }),
 }));
-vi.mock('@/hooks/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/domains/dataset/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
 vi.mock('@/domains/instance/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
 vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.getTaskFiles }),

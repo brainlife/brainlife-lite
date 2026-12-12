@@ -15,7 +15,7 @@ vi.mock('@tanstack/react-query', () => ({
     }),
 }));
 vi.mock('react-router-dom', () => ({ useParams: () => ({ projectId: 'project' }) }));
-vi.mock('@/hooks/useDeleteDatasets', () => ({ default: () => ({ mutate: vi.fn(), isPending: false }) }));
+vi.mock('@/domains/dataset/useDeleteDatasets', () => ({ default: () => ({ mutate: vi.fn(), isPending: false }) }));
 vi.mock('@/domains/project/useProjectPrivileges', () => ({
     default: () => ({ canEdit: true, isLoading: false }),
 }));

@@ -1,4 +1,4 @@
-import { IProv } from '@/hooks/useGetDatasetProvenance';
+import { IProv } from '@/domains/dataset/useGetDatasetProvenance';
 import { BaseEdge, EdgeLabelRenderer, EdgeProps, getBezierPath, Node, useStore } from 'reactflow';
 import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import { Typography, useTheme } from '@mui/material';

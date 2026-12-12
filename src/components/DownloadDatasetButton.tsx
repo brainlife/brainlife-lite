@@ -3,7 +3,7 @@
 // import { isValidatorService } from '@/utils/Task.helpers';
 // import { useQuery } from '@tanstack/react-query';
 // import { useSnackbar } from 'notistack';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Button, ButtonOwnProps, Divider, ListSubheader, Menu, MenuItem } from '@mui/material';
 import { DownloadIcon } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';

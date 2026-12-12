@@ -6,7 +6,7 @@ import { IProject } from '@/domains/project/Project.model';
 import DANDITableActions from './DANDITableActions';
 
 const register = vi.hoisted(() => vi.fn());
-vi.mock('@/hooks/useRegisterVirtualDatasets', () => ({
+vi.mock('@/domains/dataset/useRegisterVirtualDatasets', () => ({
     useRegisterVirtualDatasets: () => ({ mutateAsync: register, isPending: false }),
 }));
 vi.mock('./DANDIDownloadDialog', () => ({ default: () => null }));

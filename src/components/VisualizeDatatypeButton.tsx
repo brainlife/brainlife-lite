@@ -4,17 +4,17 @@ import { signedTaskFile } from '@/utils/awsBatchOutput';
 import { stagedTractSource } from '@/lib/stagedTract.utils';
 import { stagedNiftiSource } from '@/lib/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
-import useStageData from '@/hooks/useStageData';
+import useStageData from '@/domains/dataset/useStageData';
 import axiosInstance from '@/axios.config';
 import useCreateInstance from '@/domains/instance/useCreateInstance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
+import useGetStagedTaskByDatasetIdImperative from '@/domains/dataset/useGetStagedTaskByDatasetIdImperative';
 import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
 import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import neurosiftLogo from '@/assets/neurosift.png';
 import jsonViewerLogo from '@/assets/json-viewer.svg';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus, ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 import {
     Alert,
@@ -33,11 +33,11 @@ import { Image as ImageIcon, Monitor, Server, SlidersHorizontal } from 'lucide-r
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { referenceDatasetView, referenceSourceProjectId } from '@/utils/referenceDataset';
+import { referenceDatasetView, referenceSourceProjectId } from '@/domains/dataset/referenceDataset';
 import { getId } from '@/lib/common';
 import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/lib/zarrVectors.utils';
 import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from '@/lib/externalNifti.utils';
-import { datasetQueries } from '@/hooks/datasetQueries';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
 import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';

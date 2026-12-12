@@ -1,6 +1,6 @@
 import CopyToProjectForm from '@/components/CopyToProjectForm';
 import { getCopyErrorMessage } from '@/lib/helper';
-import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
+import { useRegisterVirtualDatasets } from '@/domains/dataset/useRegisterVirtualDatasets';
 import useCreateProject from '@/domains/project/useCreateProject';
 import { IProject } from '@/domains/project/Project.model';
 import { Button, Popover, Tooltip } from '@mui/material';

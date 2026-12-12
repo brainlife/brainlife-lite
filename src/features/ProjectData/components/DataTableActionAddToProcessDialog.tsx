@@ -2,7 +2,7 @@ import { buildProcessEditorPath } from '@/features/ProjectProcessing/contexts/Pr
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useCreateProcess from '@/domains/instance/useCreateProcess';
-import useStageData from '@/hooks/useStageData';
+import useStageData from '@/domains/dataset/useStageData';
 import { IInstance } from '@/domains/instance/Instance.model';
 import { isAutomation } from '@/domains/instance/instance.helpers';
 import BaseModal from '@/components/Layout/BaseModal';

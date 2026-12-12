@@ -1,5 +1,5 @@
-import { IDataset } from '@/models/Dataset.model';
-import { isValidatorService } from './Task.helpers';
+import { IDataset } from './Dataset.model';
+import { isValidatorService } from '@/utils/Task.helpers';
 
 export const getDatasetValidatorTaskId = (dataset: IDataset) => {
     if (isValidatorService(dataset.prov?.task?.service || '')) {

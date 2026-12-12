@@ -1,4 +1,4 @@
-import { IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
+import { IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { AlertTriangle } from 'lucide-react';

@@ -1,4 +1,4 @@
-import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
+import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { IApp } from '@/domains/app/App.model';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';

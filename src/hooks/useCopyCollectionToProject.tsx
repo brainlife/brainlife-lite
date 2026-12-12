@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { datasetQueries } from './datasetQueries';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
 
 function useCopyCollectionToProject() {
     const queryClient = useQueryClient();

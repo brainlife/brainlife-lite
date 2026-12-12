@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IProv } from '@/hooks/useGetDatasetProvenance';
+import { IProv } from '@/domains/dataset/useGetDatasetProvenance';
 import { IApp, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from './App.model';
 import { getId } from '@/lib/common';
 import { queryOptions } from '@tanstack/react-query';

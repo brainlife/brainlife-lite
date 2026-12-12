@@ -1,4 +1,4 @@
-import { IDatasetDetail } from '@/hooks/datasetQueries';
+import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import DisplayValidatorResult from '../DisplayValidatorResult';

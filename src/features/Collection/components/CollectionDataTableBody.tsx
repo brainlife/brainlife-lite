@@ -1,5 +1,5 @@
 import { SUBJECT_SESSION_COLUMN_ID } from '@/features/Collection/Collection.helpers';
-import { ICollectionDataset } from '@/models/Dataset.model';
+import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { Box, TableBody, TableCell, TableRow } from '@mui/material';
 import { flexRender, Row, Table } from '@tanstack/react-table';
 

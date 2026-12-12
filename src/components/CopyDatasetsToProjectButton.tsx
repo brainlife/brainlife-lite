@@ -1,6 +1,6 @@
 import CopyToProjectForm from '@/components/CopyToProjectForm';
 import { getCopyErrorMessage } from '@/lib/helper';
-import useCopyDatasetsToProject from '@/hooks/useCopyDatasetsToProject';
+import useCopyDatasetsToProject from '@/domains/dataset/useCopyDatasetsToProject';
 import useCreateProject from '@/domains/project/useCreateProject';
 import { IProject } from '@/domains/project/Project.model';
 import { Button, ButtonOwnProps, IconButton, Popover, Tooltip } from '@mui/material';

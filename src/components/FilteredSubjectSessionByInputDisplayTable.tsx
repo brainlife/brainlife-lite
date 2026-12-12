@@ -1,4 +1,4 @@
-import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/hooks/datasetQueries';
+import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';

@@ -1,4 +1,4 @@
-import { ICollectionDataset } from '@/models/Dataset.model';
+import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { describe, expect, it } from 'vitest';
 import {
     collectionVersionOptions,

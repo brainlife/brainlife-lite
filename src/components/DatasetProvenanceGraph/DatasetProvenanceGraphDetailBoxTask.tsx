@@ -1,4 +1,4 @@
-import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
+import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';

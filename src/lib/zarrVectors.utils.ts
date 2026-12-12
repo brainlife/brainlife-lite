@@ -1,4 +1,4 @@
-import type { IDataset } from '@/models/Dataset.model';
+import type { IDataset } from '@/domains/dataset/Dataset.model';
 import type { IProject } from '@/domains/project/Project.model';
 import { getId } from './common';
 

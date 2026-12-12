@@ -1,7 +1,7 @@
 import DatatypeSettingsSamplesDialog from '@/features/Datatypes/components/DatatypeSettingsSamplesDialog';
 import { getSampleDatasetLabel } from '@/features/Datatypes/DatatypePage.helpers';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
-import { datasetQueries } from '@/hooks/datasetQueries';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';

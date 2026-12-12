@@ -1,4 +1,4 @@
-import type { IDataset } from '@/models/Dataset.model';
+import type { IDataset } from '@/domains/dataset/Dataset.model';
 
 export function externalNiftiSource(dataset: IDataset) {
     const datatype = typeof dataset.datatype === 'string' ? undefined : dataset.datatype?.name;

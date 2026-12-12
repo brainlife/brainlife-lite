@@ -1,5 +1,5 @@
 import { IDatatypeVisualizerOption } from '@/domains/app/App.model';
-import { IDataset } from '@/models/Dataset.model';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
 import {
     Box,
