@@ -14,6 +14,7 @@ import {
     TableContainer,
     TableHead,
     TableRow,
+    Tooltip,
     Typography,
     useTheme,
 } from '@mui/material';
@@ -367,12 +368,15 @@ function FilteredSubjectSessionByInputDisplayTable({
                                             >
                                                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                                     {dataset.datatype_tags?.map((datatypeTag) => (
-                                                        <DatatypeChipNext
-                                                            key={datatypeTag}
-                                                            tag={datatypeTag}
-                                                            chipStyle={CHIP_STYLES.sm}
-                                                            ignored={false}
-                                                        />
+                                                        <Tooltip key={datatypeTag} title={datatypeTag} placement="top">
+                                                            <Box sx={{ display: 'inline-flex' }}>
+                                                                <DatatypeChipNext
+                                                                    tag={datatypeTag}
+                                                                    chipStyle={CHIP_STYLES.sm}
+                                                                    ignored={false}
+                                                                />
+                                                            </Box>
+                                                        </Tooltip>
                                                     ))}
                                                 </Box>
                                             </TableCell>
