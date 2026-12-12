@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider, focusManager, useQuery } from '@tanstack/react-query';
 import { createElement, ReactNode } from 'react';
-import { ITaskDiagnosticPreview } from '@models/TaskDiagnostics.model';
+import { ITaskDiagnosticPreview } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 import { diagnosticLogLines, useAwsTaskLogTarget } from './useAwsTaskLogTarget';
-import { taskDiagnosticQueries } from './taskDiagnosticQueries';
+import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));

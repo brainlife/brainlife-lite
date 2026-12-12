@@ -1,8 +1,8 @@
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { Box, Tooltip, Typography, TypographyOwnProps } from '@mui/material';
 import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
 import { useMemo } from 'react';
-import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import DatatypeChip from './DatatypeChips';
 
 export interface IDisplayDatatype {

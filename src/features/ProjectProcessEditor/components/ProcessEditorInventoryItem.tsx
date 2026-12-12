@@ -4,7 +4,7 @@ import useModalState from '@/components/DatasetModal/usModalState';
 import DatatypeNext from '@/components/DatatypeNext';
 import DataStatusIcon from '@/components/DataStatusIcon';
 import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
-import useDownloadTaskFiles from '@/hooks/useDownloadTaskFiles';
+import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
 import { IApp } from '@/domains/app/App.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';

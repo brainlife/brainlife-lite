@@ -1,4 +1,4 @@
-import { IRuleLogGroup } from '@/hooks/useGetRuleLog';
+import { IRuleLogGroup } from '@/domains/rule/useGetRuleLog';
 import { Box, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 
 function PipelineAppNodeModalSummaryFinished({

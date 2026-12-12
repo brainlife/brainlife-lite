@@ -1,5 +1,5 @@
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useGetDatasetsForCollection from '@/hooks/useGetDatasetsForCollection';
 import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';

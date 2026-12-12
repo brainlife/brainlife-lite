@@ -1,7 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { canCreateDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import NewDatatypeModal from '@/features/Datatypes/components/NewDatatypeModal';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';

@@ -8,7 +8,7 @@ vi.mock('@tanstack/react-query', () => ({
     queryOptions: (options: unknown) => options,
     QueryClient: class {},
 }));
-vi.mock('@/hooks/datatypeQueries', () => ({ datatypeQueries: { visualizers: () => ({}) } }));
+vi.mock('@/domains/datatype/datatypeQueries', () => ({ datatypeQueries: { visualizers: () => ({}) } }));
 afterEach(cleanup);
 it('offers a registered JSON viewer and selects its database ID', () => {
     const setVisualizerSelected = vi.fn();

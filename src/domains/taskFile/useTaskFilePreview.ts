@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ITaskFilePreview } from '@models/TaskFilePreview.model';
+import { ITaskFilePreview } from './TaskFilePreview.model';
 import { TaskFileRunProps } from './useTaskFileList';
-import { taskDiagnosticQueries } from './taskDiagnosticQueries';
+import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
 import { TASK_FILE_PREVIEW_MAX_BYTES, TaskFilePreviewTooLargeError, taskFileQueries } from './taskFileQueries';
-import { awsBatchRequestError, isTaskRunChangedError } from './useAwsBatchLogs';
+import { awsBatchRequestError, isTaskRunChangedError } from '@/domains/awsBatch/useAwsBatchLogs';
 
 const AWS_PREVIEW_BYTES = 64 * 1024;
 

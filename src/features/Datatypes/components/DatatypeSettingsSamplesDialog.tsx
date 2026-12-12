@@ -3,7 +3,7 @@ import SelectUserProject from '@/components/SelectUserProject';
 import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogList';
 import useDatasetPagination from '@/features/ProjectData/hooks/useDatasetPagination';
 import { IProject } from '@/domains/project/Project.model';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import BaseModal from '@/components/Layout/BaseModal';
 import { Box, Button, CircularProgress, InputAdornment, Stack, TablePagination, Typography } from '@mui/material';
 import { Search } from 'lucide-react';

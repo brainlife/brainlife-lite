@@ -1,4 +1,4 @@
-import { taskFileQueries } from '@/hooks/taskFileQueries';
+import { taskFileQueries } from '@/domains/taskFile/taskFileQueries';
 import { taskQueries } from '@/hooks/taskQueries';
 import JupyterNotebookIframe from '@features/ProjectAnalyses/components/JupyterNotebookIframe';
 import {

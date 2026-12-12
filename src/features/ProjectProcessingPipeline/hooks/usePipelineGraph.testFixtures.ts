@@ -4,7 +4,7 @@ import type {
     IProjectPipelineGroup,
     IProjectPipelineGroupItem,
     IRule,
-} from '@/models/Pipeline.model';
+} from '@/domains/rule/Pipeline.model';
 import type {
     PipelineCanvasGraph,
     PipelineGraph,

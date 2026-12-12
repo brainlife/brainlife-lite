@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { appQueries } from '@/domains/app/appQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { ProjectSortBy, ProjectSortDirection, projectQueries } from '@/domains/project/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';

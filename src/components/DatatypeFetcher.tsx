@@ -1,4 +1,4 @@
-import useGetDataTypeById from '@/hooks/useGetDataTypeById';
+import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import { CircularProgress, Typography } from '@mui/material';
 import Datatype, { IDisplayDatatype } from './Datatype';
 

@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from '@/models/Pipeline.model';
+import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from './Pipeline.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { projectQueries } from '@/domains/project/projectQueries';

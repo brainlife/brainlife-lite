@@ -1,6 +1,6 @@
 import { ITask } from '@/domains/instance/Instance.model';
 import { IApp } from '@/domains/app/App.model';
-import { IProjectPipeline } from '@/models/Pipeline.model';
+import { IProjectPipeline } from '@/domains/rule/Pipeline.model';
 
 export interface IDatatypeDetail {
     _id: string;

@@ -3,7 +3,7 @@ import OverflowItems from '@/components/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { Box, Typography } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { ReactNode } from 'react';

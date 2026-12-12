@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ITaskDiagnosticEvidence, ITaskDiagnosticPreview } from '@models/TaskDiagnostics.model';
-import { taskDiagnosticQueries } from './taskDiagnosticQueries';
+import { ITaskDiagnosticEvidence, ITaskDiagnosticPreview } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
+import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
 import { awsBatchRequestError, isTaskRunChangedError } from './useAwsBatchLogs';
 
 export function diagnosticLogLines(preview: ITaskDiagnosticPreview, target: ITaskDiagnosticEvidence) {

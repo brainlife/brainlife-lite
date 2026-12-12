@@ -1,9 +1,9 @@
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
 import { projectQueries } from '@/domains/project/projectQueries';
-import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
-import { moveRuleInPipeline, type MoveRuleTarget } from '@/hooks/useUpdateProjectPipelines.helpers';
-import { IProjectPipelineGroup } from '@/models/Pipeline.model';
+import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';
+import { moveRuleInPipeline, type MoveRuleTarget } from '@/domains/rule/useUpdateProjectPipelines.helpers';
+import { IProjectPipelineGroup } from '@/domains/rule/Pipeline.model';
 import { IconButton, Menu, MenuItem, Stack, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Info, Pencil } from 'lucide-react';

@@ -24,13 +24,15 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
     useQuery: () => ({ data: undefined }),
     useQueryClient: () => ({ fetchQuery: mocks.fetchQuery }),
 }));
-vi.mock('@/hooks/useGetDataTypeById', () => ({ default: () => ({ data: mocks.datatype, isLoading: false }) }));
+vi.mock('@/domains/datatype/useGetDataTypeById', () => ({
+    default: () => ({ data: mocks.datatype, isLoading: false }),
+}));
 vi.mock('@/domains/dataset/useGetStagedTaskByDatasetIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.findStaged }),
 }));
 vi.mock('@/domains/dataset/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
 vi.mock('@/domains/instance/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
-vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
+vi.mock('@/domains/taskFile/useGetTaskFilesByTaskIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.getTaskFiles }),
 }));
 vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
@@ -82,7 +84,7 @@ vi.mock('@/components/DatasetModal/DatasetModal', () => ({ default: () => null }
 vi.mock('@/components/Avatar/AvatarBrainlife', () => ({ default: () => null }));
 vi.mock('@/components/DatatypeNext', () => ({ default: () => null }));
 vi.mock('@/components/DataStatusIcon', () => ({ default: () => null }));
-vi.mock('@/hooks/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));
+vi.mock('@/domains/taskFile/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));
 
 export const dataset = { _id: 'dataset', datatype: mocks.datatype, project: 'project' } as IDataset;
 beforeEach(() => {

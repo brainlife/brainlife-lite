@@ -1,5 +1,5 @@
 import { appQueries } from '@/domains/app/appQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { PublicationsQuery } from '@/hooks/publicationQueries';
 import { userQueries } from '@/hooks/userQueries';

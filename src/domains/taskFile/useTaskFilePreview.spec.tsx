@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ReactNode, useState } from 'react';
 import { AxiosRequestConfig } from 'axios';
-import { ITaskDiagnosticPreview } from '@models/TaskDiagnostics.model';
+import { ITaskDiagnosticPreview } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 import { TASK_FILE_PREVIEW_MAX_BYTES } from './taskFileQueries';
 import { useTaskFilePreview } from './useTaskFilePreview';
 

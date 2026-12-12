@@ -11,7 +11,7 @@ import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary
 import useProcessingSummaryTaskStatuses from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryTaskStatuses';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
-import { ruleQueries } from '@/hooks/ruleQueries';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { Alert, Box, Chip, CircularProgress, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

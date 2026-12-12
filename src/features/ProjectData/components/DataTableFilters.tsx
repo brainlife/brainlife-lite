@@ -2,7 +2,7 @@ import DatatypeNext from '@/components/DatatypeNext';
 import DebouncedFreeSoloFilter from '@/components/DebouncedFreeSoloFilter';
 import { DataTableFiltersState } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';

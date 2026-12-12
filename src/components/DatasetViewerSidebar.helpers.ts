@@ -1,6 +1,6 @@
 import { IDatatypeVisualizerOption } from '@/domains/app/App.model';
 import { IDataset } from '@/domains/dataset/Dataset.model';
-import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
+import { normalizeDatatypeTagList } from '@/domains/datatype/Datatype.helpers';
 import { getId } from '@/lib/common';
 
 export function getDatasetId(dataset: IDataset): string {

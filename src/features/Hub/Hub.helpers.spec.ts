@@ -1,4 +1,4 @@
-import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/models/Resource.model';
 import type { TaskHistoryItem } from '@/hooks/taskQueries';

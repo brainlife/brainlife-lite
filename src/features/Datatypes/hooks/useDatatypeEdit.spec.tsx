@@ -14,7 +14,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/useUpdateDatatype', () => ({
+vi.mock('@/domains/datatype/useUpdateDatatype', () => ({
     default: () => ({ mutate: mockUpdateDatatype, isPending: false }),
 }));
 

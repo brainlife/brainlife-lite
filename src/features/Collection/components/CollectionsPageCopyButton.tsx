@@ -3,7 +3,7 @@ import Datatype from '@/components/Datatype';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
 import useCreateProject from '@/domains/project/useCreateProject';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';

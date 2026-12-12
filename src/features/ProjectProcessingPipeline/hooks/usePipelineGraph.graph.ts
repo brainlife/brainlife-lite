@@ -1,8 +1,13 @@
 import { IApp } from '@/domains/app/App.model';
-import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem, IRule } from '@/models/Pipeline.model';
-import { isCanvasSafeGroupId } from '@/hooks/useUpdateProjectPipelines.helpers';
+import {
+    IProjectPipeline,
+    IProjectPipelineGroup,
+    IProjectPipelineGroupItem,
+    IRule,
+} from '@/domains/rule/Pipeline.model';
+import { isCanvasSafeGroupId } from '@/domains/rule/useUpdateProjectPipelines.helpers';
 import { getId } from '@/lib/common';
-import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
+import { datatypesAreCompatible, tagsMatch } from '@/domains/datatype/Datatype.helpers';
 import { v4 as uuid } from 'uuid';
 import type {
     PipelineGraph,

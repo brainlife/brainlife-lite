@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
-import { ruleQueries } from '@/hooks/ruleQueries';
-import { IRuleLog } from '@/hooks/useGetRuleLog';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
+import { IRuleLog } from '@/domains/rule/useGetRuleLog';
 import { useQueries, useQuery } from '@tanstack/react-query';
 
 function useGetActiveRuleLogsForProject(projectId: string | undefined) {

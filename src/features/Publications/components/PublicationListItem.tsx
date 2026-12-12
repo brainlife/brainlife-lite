@@ -1,14 +1,14 @@
 import AvatarGroup from '@/components/Avatar/AvatarGroup';
-import { legacyBrainlifeStringToColor } from '@/utils/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import { CHIP_STYLES } from '@/components/DatatypeNext';
 import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
 import PageSectionListItem from '@/components/Layout/PageSectionListItem';
 import { getAppLabel } from '@/components/selectors/AppSelector';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { getId } from '@/lib/common';
 import { IPublication } from '@models/Publication.model';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';

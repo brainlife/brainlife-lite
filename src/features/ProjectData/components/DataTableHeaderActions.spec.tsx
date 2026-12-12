@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import DataTableHeaderActions from './DataTableHeaderActions';
 import type { DataTableInstance, DataTableRowInstance } from '../hooks/useDataTableState';
 
-vi.mock('@/hooks/datatypeQueries', () => ({ datatypeQueries: { datatypeMap: () => ({}) } }));
+vi.mock('@/domains/datatype/datatypeQueries', () => ({ datatypeQueries: { datatypeMap: () => ({}) } }));
 vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({
         data: new Map(

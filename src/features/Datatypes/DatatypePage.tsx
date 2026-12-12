@@ -11,7 +11,7 @@ import DatatypeOfficialTags from '@/features/Datatypes/components/DatatypeOffici
 import DatatypePageHeader from '@/features/Datatypes/components/DatatypePageHeader';
 import DatatypePageSidebar from '@/features/Datatypes/components/DatatypePageSidebar';
 import DatatypeSchema from '@/features/Datatypes/components/DatatypeSchema';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Settings } from '@mui/icons-material';
 import { Alert, Box, Button, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

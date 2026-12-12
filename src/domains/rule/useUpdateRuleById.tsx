@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IRule } from '@/models/Pipeline.model';
+import { IRule } from './Pipeline.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { ruleQueries } from './ruleQueries';

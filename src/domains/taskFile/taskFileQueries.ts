@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/axios.config';
 import axios from 'axios';
-import { ITaskFilePreview } from '@models/TaskFilePreview.model';
+import { ITaskFilePreview } from './TaskFilePreview.model';
 
 export const TASK_FILE_PREVIEW_MAX_BYTES = 1024 * 1024;
 

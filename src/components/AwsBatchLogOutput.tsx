@@ -1,7 +1,7 @@
 import { RefObject } from 'react';
 import { Box } from '@mui/material';
-import { AwsLogEvent } from '@/hooks/useAwsBatchLogs';
-import { diagnosticLogLines } from '@/hooks/useAwsTaskLogTarget';
+import { AwsLogEvent } from '@/domains/awsBatch/useAwsBatchLogs';
+import { diagnosticLogLines } from '@/domains/awsBatch/useAwsTaskLogTarget';
 
 interface Props {
     viewport: RefObject<HTMLDivElement>;
