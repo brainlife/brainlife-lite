@@ -52,6 +52,14 @@ function renderPage() {
 }
 
 describe('ProjectDashboard', () => {
+    it('hides the protocol and compliance card from non-members of a public project', async () => {
+        mockApi('ok');
+        authState.value = { auth: { payload: { sub: 9 } } };
+        renderPage();
+        expect(await screen.findByText('resource cards')).toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Protocol and compliance' })).not.toBeInTheDocument();
+    });
+
     beforeEach(() => {
         mockGet.mockReset();
         authState.value = { auth: { payload: {} } };

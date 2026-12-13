@@ -1,0 +1,94 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import axiosInstance from '@/app/axios.config';
+import CardProtocolCompliance from './CardProtocolCompliance';
+
+const authState = vi.hoisted(() => ({ value: { auth: { payload: { sub: 1 } } } }));
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn(), put: vi.fn() } }));
+vi.mock('@/app/AuthContext', () => ({ useAuth: () => authState.value }));
+vi.mock('@/components/DicompareEmbed', () => ({ DicompareEmbed: () => <div>report view</div> }));
+
+const mockGet = vi.mocked(axiosInstance.get);
+const row = (id: string, over = {}) => ({
+    _id: id,
+    project: 'p',
+    label: 'Baseline',
+    protocol: 'a',
+    version: 2,
+    session: { subject: '01', session: 'x' },
+    source: 'cli',
+    summary: { acquisitions: 3, passed: 1, failed: 1, warnings: 1 },
+    status: 'flagged',
+    posted_status: 'flagged',
+    user_id: 'u',
+    create_date: '2026-01-01',
+    ...over,
+});
+
+function setup(project: object, reports = [row('r1')]) {
+    const full = { _id: 'p', name: 'P', admins: [], members: [], guests: [], ...project };
+    mockGet.mockImplementation(async (url: string) => {
+        if (url.endsWith('project/p')) return { data: full };
+        if (url.endsWith('project/p/compliance')) return { data: { count: reports.length, reports } };
+        if (url.endsWith('compliance/r1')) return { data: { ...reports[0], report: { complianceResults: [] } } };
+        if (url.endsWith('protocol/a')) return { data: { name: 'Prisma', version: { version: 2, schema: {} } } };
+        throw Object.assign(new Error('x'), { isAxiosError: true, response: { status: 404 } });
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['projects', 'details', 'p'], full);
+    return render(
+        <QueryClientProvider client={client}>
+            <MemoryRouter>
+                <CardProtocolCompliance project={full as never} />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+}
+
+const entries = [
+    { label: 'Baseline', protocol: 'a', version: 2 },
+    { label: 'Follow-up', protocol: 'gone', version: 1 },
+];
+
+describe('CardProtocolCompliance', () => {
+    beforeEach(() => {
+        mockGet.mockReset();
+        authState.value = { auth: { payload: { sub: 1 } } };
+    });
+
+    it('asks admins to choose a protocol when none is set', async () => {
+        setup({ admins: ['1'] });
+        expect(await screen.findByText(/has no protocol yet/)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Change' })).toHaveAttribute(
+            'href',
+            '/projects/p/settings?section=protocols'
+        );
+    });
+
+    it('lists one header row per visit type, a removed protocol as (removed protocol)', async () => {
+        setup({ admins: ['1'], protocols: entries });
+        expect(await screen.findByText('Prisma v2')).toBeInTheDocument();
+        expect(await screen.findByText('(removed protocol) v1')).toBeInTheDocument();
+    });
+
+    it('shows the visit type on each session row', async () => {
+        setup({ members: ['1'], protocols: entries });
+        expect(await screen.findByRole('button', { name: 'sub-01 / ses-x' })).toBeInTheDocument();
+        expect(screen.getAllByText('Baseline').length).toBeGreaterThanOrEqual(2);
+        expect(screen.getByText('3 acquisitions · 1 failed · 1 with warnings')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Change' })).not.toBeInTheDocument();
+    });
+
+    it('lets a member but not a guest decide a flagged report', async () => {
+        const { unmount } = setup({ members: ['1'], protocols: entries });
+        fireEvent.click(await screen.findByRole('button', { name: 'sub-01 / ses-x' }));
+        expect(await screen.findByRole('button', { name: 'Accept' })).toBeDisabled();
+        unmount();
+        setup({ guests: ['1'], protocols: entries });
+        fireEvent.click(await screen.findByRole('button', { name: 'sub-01 / ses-x' }));
+        expect(await screen.findByText('report view')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();
+    });
+});
