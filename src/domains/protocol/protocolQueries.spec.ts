@@ -40,3 +40,14 @@ it('keys every protocol query under protocol', () => {
     expect(protocolQueries.byProject('p').queryKey[0]).toBe('protocol');
     expect(protocolQueries.detail('p').queryKey[0]).toBe('protocol');
 });
+it.each([401, 403])('reads a refused (%i) protocol as null without retrying', async (status) => {
+    mocks.get.mockRejectedValue({ isAxiosError: true, response: { status } });
+    expect(await new QueryClient().fetchQuery(protocolQueries.detail('p1'))).toBeNull();
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+});
+it('throws other protocol errors', async () => {
+    mocks.get.mockRejectedValue({ isAxiosError: true, response: { status: 500 } });
+    await expect(
+        new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } }).fetchQuery(protocolQueries.detail('p1'))
+    ).rejects.toBeTruthy();
+});

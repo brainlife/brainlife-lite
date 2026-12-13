@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import axios from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { retryUnlessRefused } from '@/lib/helper';
 import { IProjectProtocolEntry } from '@/domains/project/Project.model';
@@ -93,15 +94,19 @@ export const protocolQueries = {
     detail: (protocolId: string, version?: number) =>
         queryOptions({
             queryKey: ['protocol', 'detail', protocolId, version ?? 'current'],
-            queryFn: async ({ signal }) => {
-                const res = await axiosInstance.get<IProtocolDetail>(
-                    url(`protocol/${encodeURIComponent(protocolId)}`),
-                    {
-                        params: version === undefined ? undefined : { version },
-                        signal,
-                    }
-                );
-                return res.data;
+            queryFn: async ({ signal }): Promise<IProtocolDetail | null> => {
+                try {
+                    const res = await axiosInstance.get<IProtocolDetail>(
+                        url(`protocol/${encodeURIComponent(protocolId)}`),
+                        { params: version === undefined ? undefined : { version }, signal }
+                    );
+                    return res.data;
+                } catch (err) {
+                    // The warehouse answers 401 for a protocol the viewer may not see: read it as "not visible".
+                    const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+                    if (status === 401 || status === 403) return null;
+                    throw err;
+                }
             },
             enabled: !!protocolId,
             retry: retryUnlessRefused,

@@ -71,9 +71,9 @@ export const complianceQueries = {
             retry: retryUnlessRefused,
         });
     },
-    detail: (reportId: string) =>
+    detail: (projectId: string, reportId: string) =>
         queryOptions({
-            queryKey: ['compliance', 'report', reportId],
+            queryKey: ['compliance', projectId, 'report', reportId],
             queryFn: ({ signal }) =>
                 nullWhenRefused(async () => {
                     const res = await axiosInstance.get<IComplianceReport>(

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { complianceQueries } from './complianceQueries';
 import useDecideComplianceReport from './useDecideComplianceReport';
 
 const mocks = vi.hoisted(() => ({ put: vi.fn() }));
@@ -22,4 +23,9 @@ it('puts status and note and invalidates the project list', async () => {
     await act(() => result.current.mutateAsync({ reportId: 'r1', status: 'accepted', note: 'ok' }));
     expect(mocks.put).toHaveBeenCalledWith('https://wh.test/compliance/r1', { status: 'accepted', note: 'ok' });
     expect(spy).toHaveBeenCalledWith({ queryKey: ['compliance', 'p1'] });
+    const detailKey = complianceQueries.detail('p1', 'r1').queryKey;
+    expect(detailKey.slice(0, 2)).toEqual(['compliance', 'p1']);
+    client.setQueryData(detailKey, { _id: 'r1' });
+    await client.invalidateQueries({ queryKey: ['compliance', 'p1'] });
+    expect(client.getQueryState(detailKey)?.isInvalidated).toBe(true);
 });
