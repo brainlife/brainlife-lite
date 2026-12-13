@@ -1,6 +1,6 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { Typography } from '@mui/material';
-import { DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '../dandiDatatypeMapping';
+import { DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '@/domains/dandi/dandiDatatypeMapping';
 import { useDANDINavigation } from '../contexts/DANDINavigationContext';
 import type { DANDITableCellContext } from '../hooks/useDANDITableState';
 

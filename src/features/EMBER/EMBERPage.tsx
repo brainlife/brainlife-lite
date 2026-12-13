@@ -1,5 +1,5 @@
 import Page from '@/ui/Layout/Page';
-import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
+import { usePublicDatasetBreadcrumb } from '@/app/publicDatasetNavigation';
 import Breadcrumbs from '@/ui/Breadcrumbs';
 import { emberQueries } from '@/domains/ember/emberQueries';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';

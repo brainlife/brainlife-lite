@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import type { DataTableInstance, DataTableRowInstance } from './useDataTableState';
+import type { DataTableInstance, DataTableRowInstance } from '@/features/ProjectData/hooks/useDataTableState';
 import useShiftClickSelection from './useShiftClickSelection';
 
 function createFakeTable(options: { ids: string[] } | { groups: string[][] }) {

@@ -4,7 +4,7 @@ import {
     CollectionNavigationProvider,
     useCollectionNavigation,
 } from '@/features/Collection/contexts/CollectionNavigationContext';
-import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
+import { usePublicDatasetBreadcrumb } from '@/app/publicDatasetNavigation';
 import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { SyntheticEvent } from 'react';

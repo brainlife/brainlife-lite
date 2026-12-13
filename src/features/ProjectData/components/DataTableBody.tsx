@@ -1,6 +1,6 @@
 import { TableBody } from '@mui/material';
 import { type DataTableInstance, type DataTableRow } from '../hooks/useDataTableState';
-import useShiftClickSelection from '../hooks/useShiftClickSelection';
+import useShiftClickSelection from '@/lib/useShiftClickSelection';
 import DataTableBodyRow from './DataTableBodyRow';
 
 function DataTableBody({ table, onRowClick }: { table: DataTableInstance; onRowClick?: (row: DataTableRow) => void }) {

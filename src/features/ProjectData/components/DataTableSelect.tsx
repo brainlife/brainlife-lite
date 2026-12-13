@@ -1,6 +1,6 @@
 import { Box, Checkbox } from '@mui/material';
 import type { DataTableCellContext } from '../hooks/useDataTableState';
-import useShiftClickSelection from '../hooks/useShiftClickSelection';
+import useShiftClickSelection from '@/lib/useShiftClickSelection';
 
 export function DataTableSelectCell({ row, table }: DataTableCellContext) {
     const { handleSelectClick } = useShiftClickSelection(table);

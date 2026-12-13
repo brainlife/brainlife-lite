@@ -16,8 +16,8 @@ import {
     DANDI_NIFTI_DATATYPES,
     isDandiNiftiDatatype,
     suggestedDandiDatatype,
-} from '../dandiDatatypeMapping';
-import { SUBJECT_SESSION_COLUMN_ID, subjectSessionLabel } from '../hooks/useDANDITableState.helpers';
+} from '@/domains/dandi/dandiDatatypeMapping';
+import { SUBJECT_SESSION_COLUMN_ID, subjectSessionLabel } from '@/domains/dandi/useDANDITableState.helpers';
 import DANDITableBody from './DANDITableBody';
 import DANDITableCell from './DANDITableCell';
 import DANDITableHead from './DANDITableHead';
