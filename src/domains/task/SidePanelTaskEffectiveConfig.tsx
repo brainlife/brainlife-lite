@@ -12,7 +12,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { ITask } from '@/domains/instance/Instance.model';
 import { effectiveConfigJson } from '@/domains/task/effectiveTaskConfig';
-import { downloadFile } from '@/lib/helper';
+import { downloadFile } from '@/lib/downloadFile';
 
 function SidePanelTaskEffectiveConfig({ task }: { task: ITask }) {
     const [query, setQuery] = useState('');

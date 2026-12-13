@@ -2,7 +2,7 @@ import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import OverflowItems from '@/ui/OverflowItems';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IApp } from '@/domains/app/App.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { Box, Typography } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';

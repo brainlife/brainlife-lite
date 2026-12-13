@@ -5,7 +5,7 @@ import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
 import { IPublication } from '@/domains/publication/Publication.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import type { IPublicationFilters } from './useSearchPublications';
 
 export function extractPublicationProjectIds(publications: IPublication[]): string[] {

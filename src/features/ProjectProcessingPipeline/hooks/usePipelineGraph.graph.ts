@@ -2,7 +2,7 @@ import { IApp } from '@/domains/app/App.model';
 import { IRule } from '@/domains/rule/Rule.model';
 import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from '@/domains/rule/Pipeline.model';
 import { isCanvasSafeGroupId } from '@/domains/rule/useUpdateProjectPipelines.helpers';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { datatypesAreCompatible, tagsMatch } from '@/domains/datatype/Datatype.helpers';
 import { v4 as uuid } from 'uuid';
 import type {

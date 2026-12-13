@@ -10,7 +10,7 @@ import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { IPublication } from '@/domains/publication/Publication.model';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

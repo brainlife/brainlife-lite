@@ -11,7 +11,7 @@ import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useGetRuleLogByRuleId from '@/domains/rule/useGetRuleLog';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
 import { IApp } from '@/domains/app/App.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { useQuery } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';

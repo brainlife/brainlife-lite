@@ -1,4 +1,4 @@
-import { downloadFile } from '@/lib/helper';
+import { downloadFile } from '@/lib/downloadFile';
 import { toXlsx } from '@/lib/xlsx.helpers';
 import { useSnackbar } from 'notistack';
 import { useMemo } from 'react';

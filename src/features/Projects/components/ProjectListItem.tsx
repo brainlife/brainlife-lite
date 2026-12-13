@@ -9,7 +9,7 @@ import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { getChartColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { ETaskStatus } from '@/domains/task/Task.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { IProject, IProjectInstanceStat } from '@/domains/project/Project.model';
 import { Avatar, Box, Chip, Stack, Tooltip, Typography, useMediaQuery } from '@mui/material';

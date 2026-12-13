@@ -1,6 +1,6 @@
 import type { IDataset } from '@/domains/dataset/Dataset.model';
 import type { IProject } from '@/domains/project/Project.model';
-import { getId } from './common';
+import { getId } from './mongoId';
 
 export const ZARR_VECTORS_UI = 'neuroglancer-zarr-vectors';
 

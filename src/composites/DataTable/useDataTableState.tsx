@@ -22,7 +22,7 @@ import { DataTableAnnotationsCell } from './DataTableAnnotationsCell';
 import DataTableDatypeCell from './DataTableDatatypeCell';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import DataTableStatusCell from './DataTableStatusCell';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { DatasetPaginationApi } from '@/domains/dataset/useDatasetPagination';
 import { appQueries } from '@/domains/app/appQueries';
 import { getDatasetSourceLabel } from '@/domains/dataset/Dataset.helpers';

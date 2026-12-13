@@ -1,7 +1,7 @@
 import { IDataType } from './Datatype.model';
 import hash from 'object-hash';
 import { IProject } from '@/domains/project/Project.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 
 export function normalizeDatatypeTagList(tags: (string | { datatype_tag?: string })[] | undefined): string[] {
     if (!tags?.length) return [];

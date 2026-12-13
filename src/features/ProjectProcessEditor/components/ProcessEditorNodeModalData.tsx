@@ -8,7 +8,7 @@ import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTas
 import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { ITask } from '@/domains/instance/Instance.model';
-import { formatSubjectSession } from '@/lib/common';
+import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';
 import { isStagingTask } from '@/domains/task/Task.helpers';
 import {
     Accordion,

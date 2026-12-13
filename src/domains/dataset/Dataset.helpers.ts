@@ -1,7 +1,8 @@
+import { isAxiosError } from 'axios';
 import { IDataset } from './Dataset.model';
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { IApp } from '@/domains/app/App.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { isValidatorService } from '@/domains/task/Task.helpers';
 
 export const getDatasetValidatorTaskId = (dataset: IDataset) => {
@@ -90,4 +91,13 @@ export function getDatasetSourceLabel(dataset: IDatasetLite, appsMap: Map<string
         return `${dataset.storage_config?.project?.name}`;
     }
     return dataset.desc ?? '';
+}
+
+export function formatSubjectSession(subject?: string, session?: string): string {
+    return [subject, session].filter(Boolean).join(' / ');
+}
+
+export function getCopyErrorMessage(error: unknown): string {
+    const response = isAxiosError<{ message?: string; errors?: string[] }>(error) ? error.response?.data : undefined;
+    return response?.message || response?.errors?.join(', ') || 'There was an error adding data';
 }

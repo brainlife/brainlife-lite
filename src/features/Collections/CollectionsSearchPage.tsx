@@ -21,7 +21,7 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
-import { paginateItems } from '@/lib/helper';
+import { paginateItems } from '@/lib/paginateItems';
 import { filterAndSortCollections, latestCollectionsGroupedByKey } from './Collections.helpers';
 import CollectionsPageListItem from './components/CollectionsPageListItem';
 import { CollectionsNavigationProvider, useCollectionsNavigation } from './contexts/CollectionsNavigationContext';

@@ -2,7 +2,8 @@ import { appBranchKey } from '@/domains/app/appQueries';
 import { ETaskStatus } from './Task.model';
 import { IProject } from '@/domains/project/Project.model';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/domains/task/taskQueries';
-import { MS_PER_HOUR, percentChange } from '@/lib/helper';
+import { MS_PER_HOUR } from '@/lib/timeAgo';
+import { percentChange } from '@/lib/percentChange';
 
 const MS_PER_DAY = 86_400_000;
 
