@@ -50,7 +50,7 @@ _Avoid_: confusing with Collection, the page for one collection.
 The competition review tab of a project. Reviewers compare PSOCT and DMRI submissions against reference images in a viewer, optionally blind.
 
 **DANDI**:
-Browsing DANDI Archive datasets: the search page at `/public-datasets/dandi` and one dandiset's overview and data tabs. EMBER, BossDB and Collection import its components, and EMBER also imports its datatype mapping and table-state helpers.
+Browsing DANDI Archive datasets: the search page at `/public-datasets/dandi` and one dandiset's overview and data tabs.
 _Avoid_: confusing with BossDB and EMBER, which own the same screens for their archives.
 
 **Datatypes**:
@@ -118,7 +118,7 @@ A landing page that links to each public dataset source: the library, DANDI, EMB
 _Avoid_: confusing with PublicDatasetsAggregate, which owns `/public-datasets`.
 
 **PublicDatasetsAggregate**:
-The public datasets page at `/public-datasets`, which searches the library, DANDI, EMBER and BossDB in one list. The source features import its navigation helpers.
+The public datasets page at `/public-datasets`, which searches the library, DANDI, EMBER and BossDB in one list.
 _Avoid_: confusing with PublicDatasets, which is not used.
 
 **Publications**:
