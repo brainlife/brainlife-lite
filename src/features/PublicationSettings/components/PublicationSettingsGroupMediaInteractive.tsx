@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { IPublicationGroup, IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
 import { Plus, Trash2 } from 'lucide-react';
-import usePublicationSettingsGroupForm from '../hooks/usePublicationSettingsGroupForm';
+import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
 import {
     interactiveDatasetDatatypeId,
     interactiveDatasetLabel,

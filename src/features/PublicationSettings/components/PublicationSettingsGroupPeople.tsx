@@ -16,7 +16,7 @@ import {
 import { IPublicationGroup, IPublicationGroupAuthor } from '@/domains/publication/Publication.model';
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { memo } from 'react';
-import usePublicationSettingsGroupForm from '../hooks/usePublicationSettingsGroupForm';
+import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
 import { moveItem, publicationGroupSectionPropsAreEqual, updateAt } from './PublicationSettingsGroups.helpers';
 import './PublicationSettingsGroups.css';
 

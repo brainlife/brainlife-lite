@@ -1,4 +1,4 @@
-import { getPublicationReleaseNameError } from '@/features/Publications/publicationReleases.helpers';
+import { getPublicationReleaseNameError } from './publicationReleases.helpers';
 
 describe('getPublicationReleaseNameError', () => {
     it('requires a name', () => {

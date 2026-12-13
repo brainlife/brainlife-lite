@@ -2,9 +2,9 @@ import { LICENSE_OPTIONS } from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo.type
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import UsersSelector from '@/domains/user/UsersSelector';
-import { mergeOntologyTopics, ontologyTopicMatches } from '@/features/Publications/ontologyTopics';
-import { FUNDING_SOURCES } from '@/features/Publications/publication.consts';
-import { getPublicationDetailsFieldErrors } from '@/features/Publications/publicationDetails.helpers';
+import { mergeOntologyTopics, ontologyTopicMatches } from '@/features/PublicationSettings/ontologyTopics';
+import { FUNDING_SOURCES } from '@/features/PublicationSettings/publication.consts';
+import { getPublicationDetailsFieldErrors } from '@/features/PublicationSettings/publicationDetails.helpers';
 import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
 import { IFunding, IPublicationContact, IPublicationDetail } from '@/domains/publication/Publication.model';
 import {

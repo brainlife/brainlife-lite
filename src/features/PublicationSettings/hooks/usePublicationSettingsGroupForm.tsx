@@ -20,7 +20,7 @@ import {
     interactiveDatasetLabel,
     type InteractiveDataset,
     type MediaDraftType,
-} from '../components/PublicationSettingsGroups.helpers';
+} from '@/features/PublicationSettings/components/PublicationSettingsGroups.helpers';
 
 interface CohortSummary {
     counts: Record<string, number>;

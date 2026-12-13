@@ -4,7 +4,7 @@ import { Box, FormHelperText, FormLabel, Stack, TextField } from '@mui/material'
 import { alpha } from '@mui/material/styles';
 import { IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';
 import { useCallback, useRef } from 'react';
-import usePublicationSettingsGroupForm from '../hooks/usePublicationSettingsGroupForm';
+import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
 import PublicationSettingsGroupData from './PublicationSettingsGroupData';
 import PublicationSettingsGroupMedia from './PublicationSettingsGroupMedia';
 import PublicationSettingsGroupPeople from './PublicationSettingsGroupPeople';
