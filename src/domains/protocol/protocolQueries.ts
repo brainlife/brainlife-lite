@@ -1,0 +1,109 @@
+import { queryOptions } from '@tanstack/react-query';
+import axiosInstance from '@/app/axios.config';
+import { retryUnlessRefused } from '@/lib/helper';
+import { IProjectProtocolEntry } from '@/domains/project/Project.model';
+
+export type ProtocolScope = 'center' | 'lab' | 'project';
+
+export interface IProtocolBasedOn {
+    protocol: string;
+    version: number;
+    /** null when the viewer cannot see the source */
+    name: string | null;
+    newer: boolean | null;
+}
+
+/** A protocol the viewer cannot otherwise see arrives reduced to the first five fields. */
+export interface IProtocolRow {
+    _id: string;
+    name: string;
+    scope: ProtocolScope;
+    owner: { kind: 'organization' | 'project'; id?: string };
+    current_version: number;
+    desc?: string;
+    update_date?: string;
+    based_on?: IProtocolBasedOn | null;
+    /** only the projects the viewer can see; omitted with usable=true */
+    projects?: { _id: string; name: string; labels: string[] }[];
+}
+
+export interface IProjectProtocolEntryRow extends IProjectProtocolEntry {
+    /** null for a removed protocol */
+    name: string | null;
+    current_version: number | null;
+    usable: boolean;
+}
+
+export interface IOrganizationProtocols {
+    organization: { id: string; name: string; kind: 'lab' | 'center'; parent: string | null };
+    can_edit: boolean;
+    protocols: IProtocolRow[];
+}
+
+export interface IProjectProtocols {
+    project: { _id: string; name: string };
+    can_edit: boolean;
+    protocols: IProtocolRow[];
+    /** with usable=true: one per visit type, in stored order */
+    entries?: IProjectProtocolEntryRow[];
+}
+
+export interface IProtocolDetail {
+    _id: string;
+    name: string;
+    desc: string;
+    owner: { kind: 'organization' | 'project'; id: string };
+    scope: ProtocolScope;
+    current_version: number;
+    based_on: IProtocolBasedOn | null;
+    can_edit: boolean;
+    version: { version: number; schema: unknown; note?: string; user_id?: string; create_date?: string };
+    versions: { version: number; note?: string; create_date?: string }[];
+}
+
+const url = (path: string) => `${import.meta.env.VITE_WAREHOUSE_API_URL}${path}`;
+
+export const protocolQueries = {
+    all: () => ['protocol'],
+    byOrganization: (orgId: string) =>
+        queryOptions({
+            queryKey: ['protocol', 'organization', orgId],
+            queryFn: async ({ signal }) => {
+                const res = await axiosInstance.get<IOrganizationProtocols>(url('protocol'), {
+                    params: { organization: orgId },
+                    signal,
+                });
+                return res.data;
+            },
+            enabled: !!orgId,
+            retry: retryUnlessRefused,
+        }),
+    byProject: (projectId: string, opts: { usable?: boolean } = {}) =>
+        queryOptions({
+            queryKey: ['protocol', 'project', projectId, { usable: !!opts.usable }],
+            queryFn: async ({ signal }) => {
+                const params: Record<string, string> = { project: projectId };
+                if (opts.usable) params.usable = 'true';
+                const res = await axiosInstance.get<IProjectProtocols>(url('protocol'), { params, signal });
+                return res.data;
+            },
+            enabled: !!projectId,
+            retry: retryUnlessRefused,
+        }),
+    detail: (protocolId: string, version?: number) =>
+        queryOptions({
+            queryKey: ['protocol', 'detail', protocolId, version ?? 'current'],
+            queryFn: async ({ signal }) => {
+                const res = await axiosInstance.get<IProtocolDetail>(
+                    url(`protocol/${encodeURIComponent(protocolId)}`),
+                    {
+                        params: version === undefined ? undefined : { version },
+                        signal,
+                    }
+                );
+                return res.data;
+            },
+            enabled: !!protocolId,
+            retry: retryUnlessRefused,
+        }),
+};
