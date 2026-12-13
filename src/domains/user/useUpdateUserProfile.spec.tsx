@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import useUpdateUserProfile from './useUpdateUserProfile';
 
 vi.mock('@/app/axios.config', () => ({ default: { patch: vi.fn() } }));
-vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 7 } } }) }));
 
 const mockPatch = vi.mocked(axiosInstance.patch);
 const profile = { private: { agreements: { a1: true } } };
@@ -29,7 +28,7 @@ describe('useUpdateUserProfile', () => {
         const error = new Error('boom');
         mockPatch.mockRejectedValue(error);
         const onError = vi.fn();
-        const { result } = renderUseUpdateUserProfile({ onError });
+        const { result } = renderUseUpdateUserProfile({ userId: '7', onError });
 
         act(() => result.current.mutate({ profile }));
 
@@ -40,7 +39,7 @@ describe('useUpdateUserProfile', () => {
         let rejectPatch: (error: Error) => void = () => undefined;
         mockPatch.mockReturnValue(new Promise((_resolve, reject) => (rejectPatch = reject)));
         const onError = vi.fn();
-        const { result, unmount } = renderUseUpdateUserProfile({ onError });
+        const { result, unmount } = renderUseUpdateUserProfile({ userId: '7', onError });
 
         act(() => result.current.mutate({ profile }));
         unmount();

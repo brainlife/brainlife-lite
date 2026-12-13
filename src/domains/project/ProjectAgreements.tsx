@@ -1,5 +1,4 @@
 import { useSnackbar } from 'notistack';
-import { useAuth } from '@/app/AuthContext';
 import { userQueries } from '@/domains/user/userQueries';
 import useUpdateUserProfile from '@/domains/user/useUpdateUserProfile';
 import { IProject } from '@/domains/project/Project.model';
@@ -26,15 +25,15 @@ function ProjectAgreements({
     agreements = [],
     userAgreements = {},
     onCancel,
+    userId,
 }: {
     onCancel: () => void;
     agreements: IProject['agreements'];
     userAgreements: { [key: string]: boolean };
+    userId: string;
 }) {
-    const { auth } = useAuth();
     const { projectId } = useParams<{ projectId: string }>();
     const queryClient = useQueryClient();
-    const userId = auth.payload.sub?.toString() || '';
 
     const [selectedAgreementId, setSelectedAgreementId] = useState<string | undefined>(() => {
         for (const agreement of agreements) {
@@ -48,6 +47,7 @@ function ProjectAgreements({
 
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: updateUserProfile, isPending } = useUpdateUserProfile({
+        userId,
         onError: () => enqueueSnackbar('There was an error updating your profile', { variant: 'error' }),
     });
 

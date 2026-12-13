@@ -34,6 +34,7 @@ function Secondary({
     outputId,
     product,
     skipFollow = true,
+    token,
 }: {
     datatypeId?: string;
     validatorTask?: ITask;
@@ -41,6 +42,7 @@ function Secondary({
     product?: IProduct;
     skipFollow?: boolean;
     datatypeTags?: string[];
+    token: string | undefined;
 }) {
     if (!datatypeId || !validatorTask || !outputId || !product) {
         return null;
@@ -50,7 +52,7 @@ function Secondary({
         case ESecondaryDatatypeIds.ANATT1W:
         case ESecondaryDatatypeIds.ANATT2W:
         case ESecondaryDatatypeIds.ANATFLAIR:
-            return <SecondaryAnat validatorTaskId={validatorTask?._id} outputId={outputId} />;
+            return <SecondaryAnat validatorTaskId={validatorTask?._id} outputId={outputId} token={token} />;
         case ESecondaryDatatypeIds.DWI:
         case ESecondaryDatatypeIds.FUNC:
         case ESecondaryDatatypeIds.TRACKTCK:

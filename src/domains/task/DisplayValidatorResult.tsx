@@ -11,12 +11,14 @@ function DisplayValidatorResult({
     outputDatatype,
     savedProduct,
     skipFollow = true,
+    token,
 }: {
     validatorTask: ITask | undefined;
     outputId: string | undefined;
     outputDatatype: string | undefined;
     savedProduct?: IProduct;
     skipFollow?: boolean;
+    token: string | undefined;
 }) {
     const taskProduct = useGetProductByTaskId(savedProduct ? undefined : validatorTask?._id);
     const data = savedProduct ?? taskProduct.data;
@@ -81,6 +83,7 @@ function DisplayValidatorResult({
                         outputId={outputId}
                         product={data}
                         skipFollow={skipFollow}
+                        token={token}
                     />
                 </Box>
             )}

@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/composites/DataStatusIcon';
@@ -22,6 +23,7 @@ function SidePanelTaskResultOutput({
     appTask: ITask;
     tasksById: Map<string, ITask>;
 }) {
+    const { auth } = useAuth();
     const { projectId } = useParams<{ projectId: string }>();
     const validatorTask = dataNode.validatorTaskId ? tasksById.get(dataNode.validatorTaskId) : undefined;
     const archiveTask = dataNode.archiveTaskId ? tasksById.get(dataNode.archiveTaskId) : undefined;
@@ -152,6 +154,7 @@ function SidePanelTaskResultOutput({
                                 </AccordionSummary>
                                 <AccordionDetails>
                                     <DisplayValidatorResult
+                                        token={auth.jwt}
                                         outputId={dataNode.output.id}
                                         outputDatatype={dataNode.output.datatype}
                                         validatorTask={validatorTask}

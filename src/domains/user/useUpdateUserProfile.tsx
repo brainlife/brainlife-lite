@@ -1,5 +1,4 @@
 import axiosInstance from '@/app/axios.config';
-import { useAuth } from '@/app/AuthContext';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { IProfile, userQueries } from './userQueries';
@@ -12,10 +11,8 @@ interface UpdateUserProfileParams {
     };
 }
 
-function useUpdateUserProfile({ onError }: { onError?: (error: AxiosError) => void } = {}) {
+function useUpdateUserProfile({ userId, onError }: { userId: string; onError?: (error: AxiosError) => void }) {
     const queryClient = useQueryClient();
-    const { auth } = useAuth();
-    const userId = auth.payload.sub?.toString() || '';
 
     return useMutation<IProfile, AxiosError, UpdateUserProfileParams>({
         mutationFn: async ({ profile }) => {

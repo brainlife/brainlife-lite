@@ -1,4 +1,3 @@
-import { useAuth } from '@/app/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { IProject } from '@/domains/project/Project.model';
 import { Autocomplete, TextField, TextFieldProps } from '@mui/material';
@@ -19,6 +18,7 @@ function SelectUserProject({
     size = 'medium',
     disabled = false,
     fullWidth = true,
+    userId,
 }: {
     value: string | undefined;
     onChange: (projectId: string | undefined, project: IProject | undefined) => void;
@@ -31,9 +31,9 @@ function SelectUserProject({
     size?: TextFieldProps['size'];
     disabled?: boolean;
     fullWidth?: boolean;
+    userId: string | undefined;
 }) {
-    const { auth } = useAuth();
-    const { data, isLoading } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
+    const { data, isLoading } = useQuery(projectQueries.list.userProjects(userId));
 
     const options = useMemo(() => {
         if (!data) return [];

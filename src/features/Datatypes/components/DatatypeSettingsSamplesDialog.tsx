@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import InputDebounced from '@/ui/InputDebounced';
 import SelectUserProject from '@/domains/project/SelectUserProject';
 import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogList';
@@ -24,6 +25,7 @@ function DatatypeSettingsSamplesDialog({
     onClose: () => void;
     onAdd: (datasetIds: string[]) => void;
 }) {
+    const { auth } = useAuth();
     const [project, setProject] = useState<IProject | null>(null);
     const [search, setSearch] = useState('');
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -79,6 +81,7 @@ function DatatypeSettingsSamplesDialog({
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <SelectUserProject
+                                userId={auth.payload.sub?.toString()}
                                 size="small"
                                 memberships={['owner', 'admin', 'member', 'guest']}
                                 value={project?._id}

@@ -26,6 +26,7 @@ function CopyToProjectForm({
     onCopyToNewProject,
     onCopyToExistingProject,
     sx,
+    userId,
 }: {
     omitProjectId?: string;
     pending?: boolean;
@@ -38,6 +39,7 @@ function CopyToProjectForm({
     onCopyToNewProject: (project: { name: string; desc: string }) => void | Promise<void>;
     onCopyToExistingProject: (project: IProject) => void | Promise<void>;
     sx?: SxProps<Theme>;
+    userId: string | undefined;
 }) {
     const { enqueueSnackbar } = useSnackbar();
     const [selectedProject, setSelectedProject] = useState<IProject>();
@@ -138,6 +140,7 @@ function CopyToProjectForm({
                     omitProjectFromOptions={omitProjectId}
                     onSelectProject={setSelectedProject}
                     selectedProject={selectedProject}
+                    userId={userId}
                 />
             )}
 

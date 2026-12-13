@@ -186,6 +186,7 @@ function ProcessEditorNodeModalData({
                             {validatorTask && (
                                 <SecondaryTaskAccordion title="Validation" task={validatorTask} defaultExpanded={true}>
                                     <DisplayValidatorResult
+                                        token={auth.jwt}
                                         outputId={data.output.id}
                                         outputDatatype={data.output.datatype}
                                         validatorTask={validatorTask}
