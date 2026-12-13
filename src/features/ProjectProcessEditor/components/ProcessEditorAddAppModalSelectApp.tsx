@@ -1,5 +1,5 @@
-import AppsPicker from '@/features/Apps/components/AppsPicker';
-import useAllApps from '@/features/Apps/hooks/useAllApps';
+import AppsPicker from '@/composites/AppsPicker/AppsPicker';
+import useAllApps from '@/domains/app/useAllApps';
 import { appQueries } from '@/domains/app/appQueries';
 import { IApp, IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';

@@ -6,11 +6,11 @@ import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Alert } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import useAppsFilter from '../hooks/useAppsFilter';
-import AppsListFilters from './AppsListFilters';
-import AppsPageListView from './AppsPageListView';
-import AppsPageSkeleton from './AppsPageSkeleton';
-import PopularApps from './PopularApps';
+import useAppsFilter from '@/domains/app/useAppsFilter';
+import AppsListFilters from '@/composites/AppsPicker/AppsListFilters';
+import AppsPageListView from '@/composites/AppsPicker/AppsPageListView';
+import AppsPageSkeleton from '@/domains/app/AppsPageSkeleton';
+import PopularApps from '@/domains/app/PopularApps';
 
 function PublicApps() {
     const { data, isLoading, isError } = useQuery(appQueries.list());

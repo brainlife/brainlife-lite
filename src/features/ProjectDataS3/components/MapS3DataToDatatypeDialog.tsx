@@ -1,4 +1,4 @@
-import SelectDatatype from '@/features/Apps/components/SelectDatatype';
+import SelectDatatype from '@/domains/datatype/SelectDatatype';
 import { IDataType } from '@/domains/app/App.model';
 import {
     Alert,

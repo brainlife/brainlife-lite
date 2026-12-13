@@ -7,7 +7,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import { useQuery } from '@tanstack/react-query';
 import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppsByType } from '../hooks/useAppsFilter';
+import { AppsByType } from '@/domains/app/useAppsFilter';
 import AppsPageListItem from './AppsPageListItem';
 import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 

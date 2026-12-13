@@ -6,7 +6,7 @@ const { enqueueSnackbar, mutateAsync } = vi.hoisted(() => ({ enqueueSnackbar: vi
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
 vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 7 } } }) }));
 vi.mock('@/domains/app/useGetAppByIdImperative', () => ({ default: () => ({ mutateAsync, isPending: false }) }));
-vi.mock('@/features/Apps/components/AppsPicker', () => ({
+vi.mock('@/composites/AppsPicker/AppsPicker', () => ({
     default: ({ onSelectApp }: { onSelectApp: (app: unknown) => void }) => (
         <button onClick={() => onSelectApp({ _id: 'app-1', name: 'My app' })}>Pick app</button>
     ),
