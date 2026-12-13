@@ -25,7 +25,7 @@ Reuse existing components before creating new ones. Shared layout lives in `src/
 
 New dialogs use `BaseModal`. Use a custom `Dialog` only when the modal needs more than a title, description, body, and actions, or when that layout does not fit.
 
-Also look in `src/ui` for inputs and generic display pieces (`FormInput`, `Tabs`, `ConfirmationDialog`), and in `src/domains/<entity>/` for entity display pieces (`Datatype`, `AvatarProfile`, selectors), before inventing a new one.
+Also look in `src/ui` for inputs and generic display pieces (`FormInput`, `Tabs`, `ConfirmationDialog`), in `src/composites` for pieces that span entities, and in `src/domains/<entity>/` for entity display pieces (`Datatype`, `AvatarProfile`, selectors), before inventing a new one.
 
 Global MUI styles belong in `src/app/theme.ts` only. Do not create a second theme.
 
@@ -43,45 +43,60 @@ A one-off child that only the parent renders may live in the parent file. Anythi
 
 ## Folder structure
 
-Do not nest deeper than the shapes below. The exception is mock or test fixtures that need a deeper path.
+`src/` holds six layers plus assets (ADR 0011):
 
 ```text
-src/app/<File>.tsx
-src/app/<Group>/<File>.tsx
-
-src/ui/<File>.tsx
-src/ui/<Group>/<File>.tsx
-
-src/composites/<File>.tsx
-src/composites/<Group>/<File>.tsx
-
-src/domains/<entity>/<File>.ts
-
-src/lib/<File>.ts
-
-src/features/<Feature>/<File>.tsx
-src/features/<Feature>/components/<File>.tsx
-src/features/<Feature>/hooks/<File>.tsx
-src/features/<Feature>/contexts/<File>.tsx
+src/app/<File>                  the shell: entry, routes, theme, axios client, auth, guards, ScopePage, Sidenav, CommandPalette
+src/app/<Group>/<File>
+src/features/<Feature>/<File>   a page area: its pages and the helpers they use
+src/features/<Feature>/components/<File>
+src/features/<Feature>/hooks/<File>
+src/features/<Feature>/contexts/<File>
+src/composites/<File>           UI about two or more entities at once, used by two or more features
+src/composites/<Group>/<File>
+src/domains/<entity>/<File>     one flat camelCase folder per backend resource
+src/ui/<File>                   entity-agnostic UI
+src/ui/<Group>/<File>
+src/lib/<File>                  pure generic utilities and generic hooks
+src/assets/
 ```
 
-`<Group>` is a single optional folder under `src/app` (`Sidenav`), `src/composites` (`DatasetModal`) or `src/ui` (`Layout`, `Table`). Do not add another level under it.
+A `<Group>` is one optional folder for a multi-file component (`Sidenav`, `DatasetModal`, `Layout`, `Table`). Files sit directly in it. Mock and test fixtures (`__mocks__`, `__fixtures__`) may nest deeper.
 
-Feature top-level files (pages, pure helpers used by that feature) sit directly in `src/features/<Feature>/`. UI pieces go in `components/`. Stateful logic for that feature goes in `hooks/`. React context for that feature goes in `contexts/`.
+A domain folder holds that resource's types (`Project.model.ts`), its `queryOptions` (`projectQueries.ts`), its write hooks (`useUpdateProjectById.tsx`), its helpers, and the entity UI that two or more features share (PascalCase `.tsx`).
 
 The Features section of `GLOSSARY.md` says what each `src/features/*` folder owns. Read it to find where a change goes. A pull request that adds a `src/features/*` folder also adds its entry there.
 
-Do not add grouping folders such as `settings/`, `sections/`, `forms/`, or `utils/` under those directories. Some older areas are deeper than this. Do not copy that as a pattern for new files.
+### Where a new file goes
 
-`npm run lint` checks these shapes. Older files that break them are exempted in `.eslintrc.cjs`.
+Take the first rule that fits:
 
-Other homes that already exist:
+1. Used by one feature, directly or through other files: that feature.
+2. Knows about no entity: `ui/` (components) or `lib/` (functions and hooks).
+3. About one entity, shared by two or more features: that entity's domain, even when it uses other domains' code.
+4. About two or more entities at once (moves or links one into another, or shows one through another), shared by two or more features: `composites/`. A component that renders another domain's component is in this group.
+5. A hook that makes sense without the screen: a domain. A hook that shapes one screen's flow: its feature.
 
--   `src/domains/<entity>/` for one backend resource's types (`*.model.ts`), queries, write hooks and helpers, and the components about that one entity that two or more features use (`TaskStatus`, `AvatarProfile`)
--   `src/composites/` for UI about two or more entities at once that two or more features use (`DatasetModal`, `DatasetProvenanceGraph`)
--   `src/ui/` for entity-agnostic UI, whatever its number of users (`Layout`, `Tabs`, `FormInput`)
--   `src/app/` for the app shell: entry, routes, theme, the axios client, auth context, route guards that gate a page on auth, admin, or project state, `Sidenav`, `CommandPalette` and `ScopePage`
--   `src/lib/` for pure generic utilities and generic hooks used across features, one file per job, named for what it does
+Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer. When one grows past that, split it sideways into a sibling feature or domain, at the same depth. `ui/` has no cap.
+
+Placement is a review item. These rules may be loosened or tightened as the layout settles.
+
+### Import rules
+
+| From         | May import                                                                  |
+| ------------ | --------------------------------------------------------------------------- |
+| `app`        | everything                                                                  |
+| a feature    | itself, `app` except `main` and `App`, `composites`, `domains`, `ui`, `lib` |
+| `composites` | `composites`, `domains`, `ui`, `lib`                                        |
+| a domain     | itself, other domains' non-UI files, `ui`, `lib`, the axios client          |
+| `ui`         | `ui`, `lib`, the theme                                                      |
+| `lib`        | `lib`                                                                       |
+
+Every layer except `lib` may import `assets/`. A spec may also import the theme. A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
+
+All backend calls live in `domains/`. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
+
+`npm run lint` enforces the folder shapes and the import rules (`boundaries/*` in `.eslintrc.cjs`), and its error message names the fix. Files that still break a rule are listed in `.eslintrc.cjs` with the reason; do not add to those lists.
 
 ## One job per file
 
@@ -95,7 +110,7 @@ feature page or parent
         └── presentational children              ← swap these freely
 ```
 
-Put feature-specific hooks in `src/features/<Feature>/hooks/`. When a hook only formats, filters, or derives data, that logic can be a plain function so tests do not need to render React. Where that function lives is covered under Helpers and constants.
+Put feature-specific hooks in `src/features/<Feature>/hooks/` and entity hooks in `src/domains/<entity>/`. When a hook only formats, filters, or derives data, that logic can be a plain function so tests do not need to render React. Where that function lives is covered under Helpers and constants.
 
 Do not extract a one-line property read, a field rename, or a wrapper with no branching. Inline it.
 
@@ -128,19 +143,19 @@ src/features/Projects/ProjectsPage.consts.ts
 
 Do not create those files for a page that has nothing to put in them.
 
-When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in a file in `src/lib/` named for what it does.
+When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in a file in `src/lib/` named for what it does if it knows about no entity, or in that entity's domain (`src/domains/<entity>/<entity>.helpers.ts`) if it does.
 
 ## Network requests
 
 Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, using the shared axios client from `@/app/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
 
-Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not call axios from a component. Do not add a second HTTP client.
+Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not add a second HTTP client.
 
-Shared response types live in `src/domains/<entity>/` and are imported from `@/domains/<entity>/`.
+Shared response types live in `src/domains/<entity>/` and are imported from `@/domains/<entity>/`. Only files in `src/domains/` call the shared client.
 
 ## Types and interfaces
 
-A type or interface lives in, or next to, the file it comes from. Do not create a separate types file for it.
+A type or interface lives in, or next to, the file it comes from. Do not create a separate types file for it. A type shared by two layers lives in the lower one.
 
 -   A `src/domains/<entity>/<entity>Queries.ts` file holds the types for the shape of its responses, and for its query options and parameters. Export them from there. Examples: `IPublicationsResponse` and `PublicationsQuery` in `publicationQueries.ts`, `IProjectLite` in `projectQueries.ts`.
 -   Core entity types stay in `src/domains/<entity>/*.model.ts` and are imported from `@/domains/<entity>/`. Examples: `IPublication`, `IProject`. A response type in a queries file may wrap or pick from them. It does not redefine them.
