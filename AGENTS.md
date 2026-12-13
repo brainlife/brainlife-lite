@@ -114,7 +114,7 @@ feature page or parent
 
 Put feature-specific hooks in `src/features/<Feature>/hooks/` and entity hooks in `src/domains/<entity>/`. When a hook only formats, filters, or derives data, that logic can be a plain function so tests do not need to render React. Where that function lives is covered under Helpers and constants.
 
-A hook returns state and callbacks. JSX it needs, such as table cells, lives in a component file that the hook imports. `npm run lint` checks hooks in `features/*/hooks/`, `domains/`, `composites/`, `ui/`, `app/` and `lib/`.
+A hook returns state and callbacks. JSX it needs, such as table cells, lives in a component file that the hook imports. `npm run lint` checks every `use*` file in `features/`, `domains/`, `composites/`, `ui/`, `app/` and `lib/`, and everything in `features/*/hooks/`.
 
 Do not extract a one-line property read, a field rename, or a wrapper with no branching. Inline it.
 

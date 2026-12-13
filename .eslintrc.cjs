@@ -163,6 +163,20 @@ const grandfatheredDomainLogicFiles = [
     'src/domains/assistant/useChatComposer.ts',
 ];
 
+// Dotted files a helper may import by value. A component imported with its extension (./Foo.tsx) stays banned.
+const plainDataFileSuffixes = [
+    'helpers',
+    'consts',
+    'model',
+    'types',
+    'defs',
+    'utils',
+    'config',
+    'canvas',
+    'elk',
+    'graph',
+];
+
 const noJsx = (message) => ['error', { selector: 'JSXElement', message }, { selector: 'JSXFragment', message }];
 
 const boundaryMessages = {
@@ -487,7 +501,12 @@ module.exports = {
                                     './[A-Z]*',
                                     '../[A-Z]*',
                                     '../**/[A-Z]*',
-                                    '!**/*.*',
+                                    '@/features/*/[A-Z]*',
+                                    '@/app/**/[A-Z]*',
+                                    ...plainDataFileSuffixes.flatMap((suffix) => [
+                                        `!**/*.${suffix}`,
+                                        `!**/*.${suffix}.ts`,
+                                    ]),
                                 ],
                                 caseSensitive: true,
                                 allowTypeImports: true,
