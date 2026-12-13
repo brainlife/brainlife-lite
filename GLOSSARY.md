@@ -75,6 +75,10 @@ _Avoid_: confusing with ProjectDashboard, which shows one project.
 **MuiPreview**:
 A gallery of MUI components and theme colors for checking theme changes. It has no route, and Admin shows it as a tab.
 
+**Organization**:
+The page for one center or lab at `/organizations/:organizationId`, with its header (name, kind, parent) and a Protocols tab that lists the organization's imaging protocols and opens them in the protocol viewer.
+_Avoid_: confusing with Project, which belongs to a lab.
+
 **Project**:
 The page for one project at `/projects/:projectId`, with its header and tabs, and the project settings page at `/projects/:projectId/settings`. Each tab's content belongs to its own Project feature.
 _Avoid_: confusing with Projects, the project list.
