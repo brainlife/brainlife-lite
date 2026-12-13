@@ -77,22 +77,24 @@ Take the first rule that fits:
 4. About two or more entities at once (moves or links one into another, or shows one through another), shared by two or more features: `composites/`. A component that renders another domain's component is in this group.
 5. A hook that makes sense without the screen: a domain. A hook that shapes one screen's flow: its feature.
 
-Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer. When one grows past that, split it sideways into a sibling feature or domain, at the same depth. `ui/` has no cap.
+Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. `ui/` has no cap. Lint does not check this; review does.
+
+Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps` and `features/Datatypes`. `features/Publications` is at 30. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
 
 Placement is a review item. These rules may be loosened or tightened as the layout settles.
 
 ### Import rules
 
-| From         | May import                                                                  |
-| ------------ | --------------------------------------------------------------------------- |
-| `app`        | everything                                                                  |
+| From         | May import                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `app`        | everything                                                                               |
 | a feature    | itself, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
-| `composites` | `composites`, `domains`, `ui`, `lib`                                        |
-| a domain     | itself, other domains' non-UI files, `ui`, `lib`, the axios client          |
-| `ui`         | `ui`, `lib`, the theme                                                      |
-| `lib`        | `lib`                                                                       |
+| `composites` | `composites`, `domains`, `ui`, `lib`                                                     |
+| a domain     | itself, other domains' non-UI files, `ui`, `lib`, the axios client                       |
+| `ui`         | `ui`, `lib`, the theme                                                                   |
+| `lib`        | `lib`                                                                                    |
 
-Every layer except `lib` may import `assets/`. A spec may also import the theme. A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
+Every layer except `lib` may import `assets/`, and `app`, features, composites and domains may import mock fixtures (`src/mocks`, `__mocks__`, `__fixtures__`). A spec may also import the theme. A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
 
 All backend calls live in `domains/`. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
 
