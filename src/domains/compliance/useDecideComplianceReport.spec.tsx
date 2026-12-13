@@ -25,7 +25,7 @@ it('puts status and note and invalidates the project list', async () => {
     expect(spy).toHaveBeenCalledWith({ queryKey: ['compliance', 'p1'] });
     const detailKey = complianceQueries.detail('p1', 'r1').queryKey;
     expect(detailKey.slice(0, 2)).toEqual(['compliance', 'p1']);
-    client.setQueryData(detailKey, { _id: 'r1' });
+    client.setQueryData(detailKey, null);
     await client.invalidateQueries({ queryKey: ['compliance', 'p1'] });
     expect(client.getQueryState(detailKey)?.isInvalidated).toBe(true);
 });
