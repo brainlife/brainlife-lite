@@ -60,3 +60,9 @@ export function canDecide(
 ): boolean {
     return (roles.isAdmin || roles.isMember) && report.posted_status === 'flagged';
 }
+
+/** A protocol that is gone answers 404 for good: do not retry it, so the header does not stay on "loading". */
+export function retryUnlessGone(count: number, error: unknown): boolean {
+    const status = (error as { response?: { status?: number } } | null)?.response?.status;
+    return status !== 401 && status !== 403 && status !== 404 && count < 3;
+}

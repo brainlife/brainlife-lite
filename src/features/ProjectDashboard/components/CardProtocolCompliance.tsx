@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert, Box, Button, Chip, Skeleton, Stack, Typography } from '@mui/material';
+import { isAxiosError } from 'axios';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
 import PageSection from '@/components/Layout/PageSection';
@@ -8,7 +9,14 @@ import { complianceQueries, IComplianceReportRow } from '@/domains/compliance/co
 import { IProject } from '@/domains/project/Project.model';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
-import { cardMode, statusChip, summaryText, visitTypeRows } from './CardProtocolCompliance.helpers';
+import {
+    cardMode,
+    retryUnlessGone,
+    REMOVED_PROTOCOL,
+    statusChip,
+    summaryText,
+    visitTypeRows,
+} from './CardProtocolCompliance.helpers';
 import ComplianceReportModal, { sessionName } from './ComplianceReportModal';
 
 const PAGE_SIZE = 20;
@@ -23,7 +31,11 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
     const [opened, setOpened] = useState<IComplianceReportRow | null>(null);
 
     const names = useQueries({
-        queries: entries.map((e) => ({ ...protocolQueries.detail(e.protocol, e.version), enabled: mode === 'full' })),
+        queries: entries.map((entry) => ({
+            ...protocolQueries.detail(entry.protocol, entry.version),
+            enabled: mode === 'full',
+            retry: retryUnlessGone,
+        })),
     });
     const list = useQuery({
         ...complianceQueries.list(projectId, { latest: true, limit: PAGE_SIZE, skip: page * PAGE_SIZE }),
@@ -32,12 +44,19 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
 
     if (mode === 'hidden') return null;
 
-    const nameById: Record<string, string | null> = {};
-    entries.forEach((e, i) => {
-        nameById[e.protocol] = names[i]?.data?.name ?? null;
+    // one lookup per visit type, by position: the same protocol can sit under two labels with different versions
+    const rows = entries.map((entry, index) => {
+        const lookup = names[index];
+        const name = lookup?.data?.name;
+        const row = visitTypeRows([entry], { [entry.protocol]: name ?? null })[0];
+        if (name || !lookup) return { ...row, text: `${row.name} v${row.version}` };
+        if (lookup.isError && isAxiosError(lookup.error) && lookup.error.response?.status === 404) {
+            return { ...row, text: `${REMOVED_PROTOCOL} v${row.version}` };
+        }
+        if (lookup.isError || lookup.data === null) return { ...row, text: 'Protocol unavailable' };
+        return { ...row, text: null };
     });
-    const rows = visitTypeRows(entries, nameById);
-    const viewed = viewing === null ? null : rows.find((r) => r.label === viewing);
+    const viewed = viewing === null ? null : rows.find((row) => row.label === viewing);
     const count = list.data?.count ?? 0;
     const reports = list.data?.reports ?? [];
 
@@ -57,7 +76,11 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                     {rows.map((row) => (
                         <Stack key={row.label} direction="row" spacing={1} alignItems="center">
                             <Chip size="small" variant="outlined" label={row.label} />
-                            <Typography variant="body2">{`${row.name} v${row.version}`}</Typography>
+                            {row.text === null ? (
+                                <Skeleton width={120} />
+                            ) : (
+                                <Typography variant="body2">{row.text}</Typography>
+                            )}
                             <Button size="small" onClick={() => setViewing(row.label)}>
                                 View
                             </Button>
@@ -74,11 +97,11 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                     </Typography>
                 ) : (
                     <Stack spacing={0.5} component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-                        {reports.map((r) => {
-                            const chip = statusChip(r.status);
+                        {reports.map((report) => {
+                            const chip = statusChip(report.status);
                             return (
                                 <Stack
-                                    key={r._id}
+                                    key={report._id}
                                     component="li"
                                     direction="row"
                                     spacing={1}
@@ -86,13 +109,13 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                                     flexWrap="wrap"
                                     useFlexGap
                                 >
-                                    <Button size="small" onClick={() => setOpened(r)}>
-                                        {sessionName(r.session)}
+                                    <Button size="small" onClick={() => setOpened(report)}>
+                                        {sessionName(report.session)}
                                     </Button>
-                                    <Chip size="small" variant="outlined" label={r.label} />
+                                    <Chip size="small" variant="outlined" label={report.label} />
                                     <Chip size="small" color={chip.color} label={chip.label} />
                                     <Typography variant="body2" color="text.secondary">
-                                        {summaryText(r.summary)}
+                                        {summaryText(report.summary)}
                                     </Typography>
                                 </Stack>
                             );

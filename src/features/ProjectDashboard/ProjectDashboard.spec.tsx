@@ -36,10 +36,10 @@ function mockApi(summaryResponse: 'ok' | 'null' | 'error') {
     });
 }
 
-function renderPage() {
+function renderPage(projectData: object = project) {
     // the summary query sets its own retry for a 500, so only the delay between retries can be turned off
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
-    client.setQueryData(['projects', 'details', 'p'], project);
+    client.setQueryData(['projects', 'details', 'p'], projectData);
     return render(
         <QueryClientProvider client={client}>
             <MemoryRouter initialEntries={['/projects/p']}>
@@ -55,8 +55,16 @@ describe('ProjectDashboard', () => {
     it('hides the protocol and compliance card from non-members of a public project', async () => {
         mockApi('ok');
         authState.value = { auth: { payload: { sub: 9 } } };
-        renderPage();
+        renderPage({
+            ...project,
+            access: 'public',
+            admins: ['1'],
+            members: [],
+            guests: [],
+            protocols: [{ label: 'A', protocol: 'a', version: 1 }],
+        });
         expect(await screen.findByText('resource cards')).toBeInTheDocument();
+        expect(mockGet.mock.calls.some(([url]) => String(url).includes('compliance'))).toBe(false);
         expect(screen.queryByRole('region', { name: 'Protocol and compliance' })).not.toBeInTheDocument();
     });
 

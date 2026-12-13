@@ -6,7 +6,7 @@ import { DicompareEmbed, DicompareView } from '@/components/DicompareEmbed';
 import { complianceQueries, IComplianceReportRow } from '@/domains/compliance/complianceQueries';
 import useDecideComplianceReport from '@/domains/compliance/useDecideComplianceReport';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
-import { canDecide, statusChip, summaryText } from './CardProtocolCompliance.helpers';
+import { canDecide, retryUnlessGone, statusChip, summaryText } from './CardProtocolCompliance.helpers';
 
 interface Props {
     projectId: string;
@@ -20,9 +20,9 @@ export const sessionName = (s: IComplianceReportRow['session']) =>
 
 function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
     const report = useQuery(complianceQueries.detail(projectId, row._id));
-    const protocol = useQuery(protocolQueries.detail(row.protocol, row.version));
+    const protocol = useQuery({ ...protocolQueries.detail(row.protocol, row.version), retry: retryUnlessGone });
     const decide = useDecideComplianceReport(projectId);
-    const [note, setNote] = useState('');
+    const [note, setNote] = useState(row.note ?? '');
     const chip = statusChip(row.status);
     const mayDecide = canDecide(roles, row);
     const schema = protocol.data?.version.schema;
@@ -39,7 +39,8 @@ function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
         decide.mutate({ reportId: row._id, status, note: note.trim() }, { onSuccess: onClose });
 
     const loading = report.isLoading || protocol.isLoading;
-    const failed = report.isError || protocol.isError;
+    const protocolGone = !protocol.isLoading && (protocol.isError || protocol.data === null);
+    const decided = row.status === 'accepted' || row.status === 'rejected';
 
     return (
         <BaseModal
@@ -62,7 +63,11 @@ function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
                     )}
                     {loading ? (
                         <CircularProgress size={24} />
-                    ) : failed ? (
+                    ) : protocolGone ? (
+                        <Alert severity="info">
+                            The protocol for this visit type is no longer available, so the report can't be drawn.
+                        </Alert>
+                    ) : report.isError ? (
                         <Alert severity="error">There was an error loading this report.</Alert>
                     ) : !view ? (
                         <Alert severity="info">You don't have access to this report.</Alert>
@@ -77,7 +82,7 @@ function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
                             minRows={2}
                             required
                             value={note}
-                            onChange={(e) => setNote(e.target.value)}
+                            onChange={(event) => setNote(event.target.value)}
                             inputProps={{ maxLength: 2000 }}
                             helperText="Say why this session is accepted or rejected."
                         />
@@ -94,14 +99,14 @@ function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
                                 disabled={!note.trim() || decide.isPending}
                                 onClick={() => submit('rejected')}
                             >
-                                Reject
+                                {decided ? 'Change to rejected' : 'Reject'}
                             </Button>
                             <Button
                                 variant="contained"
                                 disabled={!note.trim() || decide.isPending}
                                 onClick={() => submit('accepted')}
                             >
-                                Accept
+                                {decided ? 'Change to accepted' : 'Accept'}
                             </Button>
                         </>
                     )}

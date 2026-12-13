@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/app/axios.config';
@@ -27,7 +27,7 @@ const row = (id: string, over = {}) => ({
     ...over,
 });
 
-function setup(project: object, reports = [row('r1')]) {
+function setup(project: object, reports: ReturnType<typeof row>[] = [row('r1')]) {
     const full = { _id: 'p', name: 'P', admins: [], members: [], guests: [], ...project };
     mockGet.mockImplementation(async (url: string) => {
         if (url.endsWith('project/p')) return { data: full };
@@ -90,5 +90,50 @@ describe('CardProtocolCompliance', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'sub-01 / ses-x' }));
         expect(await screen.findByText('report view')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();
+    });
+});
+
+describe('CardProtocolCompliance decisions and names', () => {
+    beforeEach(() => {
+        mockGet.mockReset();
+        vi.mocked(axiosInstance.put).mockReset();
+        authState.value = { auth: { payload: { sub: 1 } } };
+    });
+
+    it('sends the typed note with Accept', async () => {
+        vi.mocked(axiosInstance.put).mockResolvedValue({ data: row('r1') });
+        setup({ members: ['1'], protocols: entries });
+        fireEvent.click(await screen.findByRole('button', { name: 'sub-01 / ses-x' }));
+        fireEvent.change(await screen.findByLabelText(/Note/), { target: { value: 'motion is fine' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+        await waitFor(() =>
+            expect(axiosInstance.put).toHaveBeenCalledWith(expect.stringMatching(/compliance\/r1$/), {
+                status: 'accepted',
+                note: 'motion is fine',
+            })
+        );
+    });
+
+    it('shows Accepted for a flagged report that was accepted, with its note and change buttons', async () => {
+        setup({ members: ['1'], protocols: entries }, [row('r1', { status: 'accepted', note: 'ok by PI' })]);
+        expect(await screen.findByText('Accepted')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'sub-01 / ses-x' }));
+        expect(await screen.findByDisplayValue('ok by PI')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Change to rejected' })).toBeEnabled();
+    });
+
+    it('says the protocol is unavailable in the report when the protocol cannot be read', async () => {
+        setup({ members: ['1'], protocols: [{ label: 'Baseline', protocol: 'gone', version: 1 }] }, [
+            row('r1', { protocol: 'gone', version: 1 }),
+        ]);
+        fireEvent.click(await screen.findByRole('button', { name: 'sub-01 / ses-x' }));
+        expect(await screen.findByText(/no longer available, so the report can't be drawn/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Reject' })).toBeInTheDocument();
+    });
+
+    it('shows a placeholder, not (removed protocol), while names load', async () => {
+        setup({ members: ['1'], protocols: entries });
+        expect(screen.queryByText(/removed protocol/)).not.toBeInTheDocument();
+        expect(await screen.findByText('Prisma v2')).toBeInTheDocument();
     });
 });
