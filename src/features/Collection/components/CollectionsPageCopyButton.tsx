@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
@@ -22,7 +23,11 @@ function CollectionsPageCopyButton() {
     const { data: currentVersion } = useGetDataladCollectionById(collectionId);
     const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
     const { mutateAsync: copyCollection, isPending: copyIsPending } = useCopyCollectionToProject();
-    const { mutateAsync: createProject, isPending: createIsPending } = useCreateProject();
+    const { auth, refreshJwt } = useAuth();
+    const { mutateAsync: createProject, isPending: createIsPending } = useCreateProject({
+        userId: auth.payload.sub?.toString(),
+        refreshJwt,
+    });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
@@ -155,6 +160,7 @@ function CollectionsPageCopyButton() {
                         {selectedDatatypes.length > 0 && (
                             <Box sx={{ mt: 2 }}>
                                 <CopyToProjectForm
+                                    userId={auth.payload.sub?.toString()}
                                     pending={isPending}
                                     defaultMode="new"
                                     defaultDescription={`Imported from ${currentVersion?.path}`}

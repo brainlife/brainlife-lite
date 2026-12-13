@@ -54,7 +54,7 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
         publicationListsUser(publication?.contributors, userId) ||
         publication?.user_id === userId;
     const publicationsListPath = isOwner ? '/publications?scope=mine' : '/publications?scope=public';
-    const { canEdit } = useProjectPrivileges(resolvedProjectId);
+    const { canEdit } = useProjectPrivileges(resolvedProjectId, auth.payload.sub?.toString());
     const [activeGroupTab, setActiveGroupTab] = useState(0);
     const [readmeExpanded, setReadmeExpanded] = useState(false);
     const [activeSubjectView, setActiveSubjectView] = useState(0);

@@ -1,12 +1,10 @@
 import axiosInstance from '@/app/axios.config';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { projectQueries } from './projectQueries';
-import { useAuth } from '@/app/AuthContext';
 import axios from 'axios';
 
-function useDeleteProjectById() {
+function useDeleteProjectById(userId: string | undefined) {
     const queryClient = useQueryClient();
-    const { auth } = useAuth();
 
     return useMutation({
         mutationFn: async (projectId: string) => {
@@ -18,14 +16,13 @@ function useDeleteProjectById() {
             }
         },
         onSuccess: (_, projectId) => {
-            const userSub = auth.payload.sub?.toString();
-            const cached = queryClient.getQueryData(projectQueries.list.userProjects(userSub).queryKey);
+            const cached = queryClient.getQueryData(projectQueries.list.userProjects(userId).queryKey);
             if (cached) {
                 const projectsUpdate = [...cached].filter((x) => x._id !== projectId);
-                queryClient.setQueryData(projectQueries.list.userProjects(userSub).queryKey, projectsUpdate);
+                queryClient.setQueryData(projectQueries.list.userProjects(userId).queryKey, projectsUpdate);
             }
             queryClient.invalidateQueries({
-                queryKey: [...projectQueries.list.root(), 'myprojects-paginated', userSub ?? ''],
+                queryKey: [...projectQueries.list.root(), 'myprojects-paginated', userId ?? ''],
             });
         },
         onError: (error) => {

@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import Page from '@/ui/Layout/Page';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
 import { Alert, AlertTitle } from '@mui/material';
@@ -22,7 +23,11 @@ function ProjectRouteGuard({
     privateProjectAccess: 'all' | ('admin' | 'member' | 'guest')[];
 }>) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { isAdmin, isMember, isGuest, projectAccess, isLoading } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { isAdmin, isMember, isGuest, projectAccess, isLoading } = useProjectPrivileges(
+        projectId,
+        auth.payload.sub?.toString()
+    );
 
     if (isLoading) {
         return (

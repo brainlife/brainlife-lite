@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import CompatibleViewerDialog from './CompatibleViewerDialog';
 import { ComboViewer, isCompatibleSelection } from '@/features/ProjectData/compatibleViewerScene';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
@@ -24,7 +25,8 @@ function DataTableHeaderActions({
 }) {
     const { mutate, isPending } = useDeleteDatasets();
     const { projectId } = useParams<{ projectId: string }>();
-    const { canEdit } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { canEdit } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [addToProcessIsOpen, setAddToProcessIsOpen] = useState(false);
 

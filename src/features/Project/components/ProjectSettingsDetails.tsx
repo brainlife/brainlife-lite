@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
@@ -14,7 +15,8 @@ function ProjectSettingsDetails({ editForm }: { editForm: ProjectEditFormApi }) 
     const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false);
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { mutate: deleteProject, isPending: isDeletingProject } = useDeleteProjectById();
+    const { auth } = useAuth();
+    const { mutate: deleteProject, isPending: isDeletingProject } = useDeleteProjectById(auth.payload.sub?.toString());
     const nameId = useId();
     const descriptionId = useId();
     const avatarId = useId();

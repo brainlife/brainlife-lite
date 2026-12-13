@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import Breadcrumbs from '@/ui/Breadcrumbs';
 import EditFormContainer from '@/ui/Layout/EditFormContainer';
 import Page from '@/ui/Layout/Page';
@@ -24,7 +25,8 @@ function PublicationSettings() {
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
     const editForm = usePublicationEdit(publication, activeSection);
     const projectId = typeof publication?.project === 'string' ? publication.project : publication?.project?._id;
-    const { canEdit, isLoading: privilegesAreLoading } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { canEdit, isLoading: privilegesAreLoading } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
 
     if (isError) {
         return (

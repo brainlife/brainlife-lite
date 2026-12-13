@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import {
     ProjectDataNavigationProvider,
@@ -23,7 +24,8 @@ function ProjectDataContent() {
     const { filters, updateFilter, clearFilters, selectedDatasetId, closeDataset, openDataset } =
         useProjectDataNavigation();
     const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { canEdit } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { canEdit } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
 
     const handleRowClick = useCallback(
         (row: DataTableRow) => {

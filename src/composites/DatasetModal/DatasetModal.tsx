@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import useUpdateDatasetById from '@/domains/dataset/useUpdateDatasetById';
@@ -123,7 +124,12 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
     const [isValidJSON, setIsValidJSON] = useState(true);
     const [isDirty, setIsDirty] = useState(false);
     const { mutate, isPending: updateDatsetIsPending } = useUpdateDatasetById();
-    const { isAdmin, isMember, isLoading: projectPrivilegesIsLoading } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const {
+        isAdmin,
+        isMember,
+        isLoading: projectPrivilegesIsLoading,
+    } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const userCanEdit = (isAdmin || isMember) && !projectPrivilegesIsLoading;
 
     const handleClose = () => {
