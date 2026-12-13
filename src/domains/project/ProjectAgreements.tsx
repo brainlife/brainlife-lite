@@ -46,8 +46,10 @@ function ProjectAgreements({
         return agreements[0]._id;
     });
 
-    const { mutate: updateUserProfile, isPending } = useUpdateUserProfile();
     const { enqueueSnackbar } = useSnackbar();
+    const { mutate: updateUserProfile, isPending } = useUpdateUserProfile({
+        onError: () => enqueueSnackbar('There was an error updating your profile', { variant: 'error' }),
+    });
 
     const handleChange = (_event: React.SyntheticEvent, newValue: string) => {
         setSelectedAgreementId(newValue);
@@ -74,7 +76,6 @@ function ProjectAgreements({
                         moveToNextAgreement();
                     }
                 },
-                onError: () => enqueueSnackbar('There was an error updating your profile', { variant: 'error' }),
             }
         );
     };
