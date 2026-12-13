@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { taskQueries } from '@/domains/task/taskQueries';
 import { ETaskStatus } from '@/domains/task/Task.model';
@@ -14,6 +15,7 @@ import { useParams } from 'react-router-dom';
 
 function ProjectAnalyses() {
     const queryClient = useQueryClient();
+    const { auth } = useAuth();
     const { projectId } = useParams<{ projectId: string }>();
     const {
         data: project,
@@ -76,6 +78,7 @@ function ProjectAnalyses() {
     }, []);
 
     useWebSocket<IWebSocketMessage>({
+        jwt: auth.jwt,
         bindEx: `wf.task`,
         bindKey: instance?._id ? `${instance?._id}.#` : undefined,
         onMessage: handleMessage,

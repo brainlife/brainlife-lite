@@ -286,6 +286,7 @@ function useAssistant({ auth, syncUrl = true }: { auth: AssistantAuth; syncUrl?:
     const enabled = !!sessionId && !!auth.payload.sub && !!auth.jwt;
 
     const { isConnected, sendMessage: sendWebsocketMessage } = useWebSocket<{ message: IMessage }>({
+        jwt: auth.jwt,
         enabled: enabled && !!wsURL,
         url: wsURL,
         onMessage: handleOnMessage,
