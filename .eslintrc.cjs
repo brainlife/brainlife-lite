@@ -484,9 +484,12 @@ module.exports = {
                                     '**/components/**',
                                     '@/ui/**',
                                     '@/composites/**',
-                                    '!**/*.helpers',
-                                    '!**/*.consts',
+                                    './[A-Z]*',
+                                    '../[A-Z]*',
+                                    '../**/[A-Z]*',
+                                    '!**/*.*',
                                 ],
+                                caseSensitive: true,
                                 allowTypeImports: true,
                                 message:
                                     'Helpers and constants do not import components; move the shared function into a sibling .helpers.ts and import that.',
@@ -507,6 +510,7 @@ module.exports = {
         {
             files: [
                 'src/features/*/hooks/**',
+                'src/features/**/use*.{ts,tsx}',
                 'src/domains/**/use*.{ts,tsx}',
                 'src/{composites,ui,app,lib}/**/use*.{ts,tsx}',
             ],
@@ -525,6 +529,12 @@ module.exports = {
                                 name: 'react',
                                 allowTypeImports: true,
                                 message: 'Queries files hold queryOptions factories and their types only.',
+                            },
+                            {
+                                name: '@tanstack/react-query',
+                                importNames: ['useQuery', 'useMutation', 'useQueryClient', 'useSuspenseQuery'],
+                                message:
+                                    'Queries files hold queryOptions factories only; call query hooks from a use*.tsx hook.',
                             },
                         ],
                     },

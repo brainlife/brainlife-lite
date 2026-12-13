@@ -147,7 +147,7 @@ src/features/Projects/ProjectsPage.consts.ts
 
 Do not create those files for a page that has nothing to put in them.
 
-A `.helpers` or `.consts` file takes and returns plain data. It imports no React, MUI or component, except for types. `npm run lint` checks this.
+A `.helpers` or `.consts` file takes and returns plain data. It has no JSX and imports no React, MUI or app component, except for types. Icon references such as `lucide-react` components are fine as plain data. `npm run lint` checks this.
 
 When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in a file in `src/lib/` named for what it does if it knows about no entity, or in that entity's domain (`src/domains/<entity>/<entity>.helpers.ts`) if it does.
 

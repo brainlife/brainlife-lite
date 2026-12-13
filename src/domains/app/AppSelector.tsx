@@ -1,5 +1,5 @@
 import { IApp } from '@/domains/app/App.model';
-import { getAppLabel } from './AppSelector.helpers';
+import { getAppLabel } from '@/domains/app/AppSelector.helpers';
 import { getId } from '@/lib/mongoId';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 

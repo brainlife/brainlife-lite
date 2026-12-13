@@ -15,7 +15,7 @@ import {
 } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { type AddToProcessDialogComponent } from './DataTableAction';
-import { createDataTableActionsCell } from './DataTableColumns';
+import { createDataTableActionsCell } from './DataTableActionsCell';
 import DataTableCell from './DataTableCell';
 import DataTableHeader from './DataTableHeader';
 import { DataTableSelectCell } from './DataTableSelect';

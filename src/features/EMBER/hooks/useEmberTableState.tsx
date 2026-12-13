@@ -15,7 +15,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { canRegisterDandiAsset, suggestedDandiDatatype } from '@/domains/dandi/dandiDatatypeMapping';
 import EmberTableCell from '../components/EmberTableCell';
-import { createEmberDatatypeCell } from '../components/EmberTableColumns';
+import { createEmberDatatypeCell } from '../components/EmberDatatypeCell';
 import EmberTableHeader from '../components/EmberTableHeader';
 import { EmberTableSelectCell } from '../components/EmberTableSelect';
 import { useEmberNavigation } from '../contexts/EmberNavigationContext';
