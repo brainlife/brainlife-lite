@@ -1,8 +1,8 @@
 import DatatypeNext, { NAME_STYLES } from '@/domains/datatype/DatatypeNext';
 import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
 import SelectUserProject from '@/domains/project/SelectUserProject';
-import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';
-import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputDatatypeTagFilter';
+import ResolveAmbiguousCasesInputAnnotationFilter from '@/domains/dataset/ResolveAmbiguousCasesInputAnnotationFilter';
+import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/domains/dataset/ResolveAmbiguousCasesInputDatatypeTagFilter';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import {

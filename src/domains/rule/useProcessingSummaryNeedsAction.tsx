@@ -1,5 +1,5 @@
 import { getLogStatusGroupsForRuleLog } from '@/domains/rule/Flowchart.helpers';
-import useGetActiveRuleLogsForProject from '@/features/ProjectProcessingProcesses/hooks/useGetActiveRuleLogsForProject';
+import useGetActiveRuleLogsForProject from './useGetActiveRuleLogsForProject';
 import { RuleWithApp } from '@/domains/rule/ruleQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { useMemo } from 'react';
