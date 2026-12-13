@@ -1,5 +1,5 @@
 import { IProject } from '@/domains/project/Project.model';
-import { MS_PER_HOUR } from '@/lib/timeAgo';
+import { MS_PER_HOUR } from '@/lib/durations';
 import { IResource } from './Resource.model';
 
 export function isPublicResource(resource: IResource): boolean {

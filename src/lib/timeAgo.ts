@@ -1,4 +1,4 @@
-export const MS_PER_HOUR = 3_600_000;
+import { MS_PER_HOUR } from './durations';
 
 /** "just now", "5 h ago", "3 days ago" */
 export function timeAgo(date: string, now = Date.now()): string {

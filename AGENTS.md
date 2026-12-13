@@ -81,7 +81,7 @@ Other homes that already exist:
 -   `src/composites/` for UI about two or more entities at once that two or more features use (`DatasetModal`, `DatasetProvenanceGraph`)
 -   `src/ui/` for entity-agnostic UI, whatever its number of users (`Layout`, `Tabs`, `FormInput`)
 -   `src/app/` for the app shell: entry, routes, theme, the axios client, auth context, route guards that gate a page on auth, admin, or project state, `Sidenav`, `CommandPalette` and `ScopePage`
--   `src/lib/` for pure generic utilities and generic hooks (a file named for what it does, for pure helpers used across features)
+-   `src/lib/` for pure generic utilities and generic hooks used across features, one file per job, named for what it does
 
 ## One job per file
 
