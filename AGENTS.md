@@ -90,13 +90,13 @@ Placement is a review item. These rules may be loosened or tightened as the layo
 | `app`        | everything                                                                               |
 | a feature    | itself, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
 | `composites` | `composites`, `domains`, `ui`, `lib`                                                     |
-| a domain     | itself, other domains' non-UI files, `ui`, `lib`, the axios client                       |
+| a domain     | itself, other domains' non-UI files, `ui`, `lib`; its non-UI files also the axios client |
 | `ui`         | `ui`, `lib`, the theme                                                                   |
 | `lib`        | `lib`                                                                                    |
 
-Every layer except `lib` may import `assets/`, and `app`, features, composites and domains may import mock fixtures (`src/mocks`, `__mocks__`, `__fixtures__`). A spec may also import the theme. A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
+Every layer except `lib` may import `assets/`, and `app`, features, composites and domains may import mock fixtures (`src/mocks`, `__mocks__`, `__fixtures__`). A spec may also import the theme and the axios client (to mock it). A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
 
-All backend calls live in `domains/`. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
+All backend calls live in `domains/`, in query factories and write hooks. Only a domain's non-UI files import the axios client; features, composites, `ui` and a domain's own components import the hook or query instead. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
 
 `npm run lint` enforces the folder shapes and the import rules (`boundaries/*` in `.eslintrc.cjs`), and its error message names the fix. Files that still break a rule are listed in `.eslintrc.cjs` with the reason; do not add to those lists.
 
@@ -153,7 +153,7 @@ Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity
 
 Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not add a second HTTP client.
 
-Shared response types live in `src/domains/<entity>/` and are imported from `@/domains/<entity>/`. Only files in `src/domains/` call the shared client.
+Shared response types live in `src/domains/<entity>/` and are imported from `@/domains/<entity>/`. Only a domain's non-UI files import the shared client.
 
 ## Types and interfaces
 
