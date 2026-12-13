@@ -16,21 +16,17 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString();
     const canTestResource = isResourceOwner(resource, userId) || isResourceAdmin(resource, userId);
-    const { mutate: testResource, isPending: isTesting } = useTestResource(resource._id);
     const { enqueueSnackbar } = useSnackbar();
-
-    const handleTestClick = () => {
-        testResource(undefined, {
-            onSuccess: (result) => {
-                const { message, variant } = getResourceTestResultToast(result);
-                enqueueSnackbar(message, { variant });
-            },
-            onError: (error) => {
-                const { message, variant } = getResourceTestErrorToast(error);
-                enqueueSnackbar(message, { variant });
-            },
-        });
-    };
+    const { mutate: testResource, isPending: isTesting } = useTestResource(resource._id, {
+        onSuccess: (result) => {
+            const { message, variant } = getResourceTestResultToast(result);
+            enqueueSnackbar(message, { variant });
+        },
+        onError: (error) => {
+            const { message, variant } = getResourceTestErrorToast(error.response?.data?.message);
+            enqueueSnackbar(message, { variant });
+        },
+    });
 
     const statusChip = (() => {
         if (!resource.active) {
@@ -61,7 +57,7 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
                         loading={isTesting}
                         disabled={isTesting}
                         startIcon={<Radar size={16} />}
-                        onClick={handleTestClick}
+                        onClick={() => testResource()}
                         title="Test resource connectivity"
                     >
                         Test Resource

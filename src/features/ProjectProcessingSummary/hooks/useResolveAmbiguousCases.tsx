@@ -2,8 +2,7 @@ import {
     getSubjectSessionInclusionStatus,
     selectSubjectSessionCases,
 } from '@/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable';
-import { IRuleInputControl } from '@/domains/rule/Rule.model';
-import { IRule } from '@/domains/rule/Rule.model';
+import { IRule, IRuleInputControl } from '@/domains/rule/Rule.model';
 import { updateRuleWithInputs } from '@/domains/rule/Rule.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';

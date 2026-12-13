@@ -1,3 +1,4 @@
+import type { IResourceTestResponse } from '@/domains/resource/useTestResource';
 import { IResource } from '@/domains/resource/Resource.model';
 import maingearAvatar from '@/assets/resource-maingear-f131.png';
 import bridgesAvatar from '@/assets/resource-bridges.jpg';
@@ -39,11 +40,11 @@ export interface IResourceTestToast {
     variant: 'success' | 'warning' | 'error';
 }
 
-export function getResourceTestResultToast(result: { status?: string; status_msg?: string }): IResourceTestToast {
+export function getResourceTestResultToast(result: IResourceTestResponse): IResourceTestToast {
     if (result.status === 'ok') return { message: 'Resource test passed', variant: 'success' };
     return { message: result.status_msg ?? 'Resource test failed', variant: 'warning' };
 }
 
-export function getResourceTestErrorToast(error: { response?: { data?: { message?: string } } }): IResourceTestToast {
-    return { message: error.response?.data?.message ?? 'Resource test failed', variant: 'error' };
+export function getResourceTestErrorToast(serverMessage: string | undefined): IResourceTestToast {
+    return { message: serverMessage ?? 'Resource test failed', variant: 'error' };
 }

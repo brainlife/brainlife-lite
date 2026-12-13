@@ -36,7 +36,7 @@ export function moveExports(moves) {
         const original = fs.readFileSync(importer, 'utf8');
         const source = ts.createSourceFile(importer, original, ts.ScriptTarget.Latest, true);
         const edits = [];
-        const added = [];
+        const added = new Map();
 
         for (const statement of source.statements) {
             if (!ts.isImportDeclaration(statement)) continue;
@@ -66,7 +66,10 @@ export function moveExports(moves) {
                 replacement = `import ${typeOnly ? 'type ' : ''}${parts.filter(Boolean).join(', ')} from '${specifier}';`;
             }
             for (const [to, names] of movedByTarget) {
-                added.push(importText(names, newSpecifier(importer, to, specifier), typeOnly));
+                const key = `${typeOnly ? 'type ' : ''}${newSpecifier(importer, to, specifier)}`;
+                if (!added.has(key))
+                    added.set(key, { names: [], specifier: newSpecifier(importer, to, specifier), typeOnly });
+                added.get(key).names.push(...names);
             }
             const end = statement.getEnd() + (replacement === '' && original[statement.getEnd()] === '\n' ? 1 : 0);
             edits.push({ start: statement.getStart(source), end, text: replacement });
@@ -84,7 +87,10 @@ export function moveExports(moves) {
         }
         const firstEdit = edits[0];
         const insertAt = firstEdit.start;
-        updated = updated.slice(0, insertAt) + added.map((line) => `${line}\n`).join('') + updated.slice(insertAt);
+        const addedLines = [...added.values()].map(
+            ({ names, specifier, typeOnly }) => `${importText(names, specifier, typeOnly)}\n`
+        );
+        updated = updated.slice(0, insertAt) + addedLines.join('') + updated.slice(insertAt);
 
         fs.writeFileSync(importer, updated);
         rewritten.push(importer);

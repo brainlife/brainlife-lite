@@ -113,13 +113,13 @@ describe('getResourceTestResultToast', () => {
 
 describe('getResourceTestErrorToast', () => {
     it('uses the server message', () => {
-        expect(getResourceTestErrorToast({ response: { data: { message: 'denied' } } })).toEqual({
+        expect(getResourceTestErrorToast('denied')).toEqual({
             message: 'denied',
             variant: 'error',
         });
     });
 
     it('falls back to a default message', () => {
-        expect(getResourceTestErrorToast({})).toEqual({ message: 'Resource test failed', variant: 'error' });
+        expect(getResourceTestErrorToast(undefined)).toEqual({ message: 'Resource test failed', variant: 'error' });
     });
 });

@@ -12,7 +12,7 @@ interface UpdateUserProfileParams {
     };
 }
 
-function useUpdateUserProfile() {
+function useUpdateUserProfile({ onError }: { onError?: (error: AxiosError) => void } = {}) {
     const queryClient = useQueryClient();
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString() || '';
@@ -35,6 +35,7 @@ function useUpdateUserProfile() {
         },
         onError: (error) => {
             console.error(error);
+            onError?.(error);
         },
     });
 }
