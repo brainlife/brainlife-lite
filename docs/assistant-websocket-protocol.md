@@ -52,15 +52,15 @@ The WebSocket handler does not run the agent. It publishes inbound messages to t
 
 ### Where the code lives
 
-| Concern                     | This repository                                                                      | `brainlife-assistant/api/assistant_api`          |
-| --------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| Wire types                  | `src/features/Assistant/contexts/AssistantContext.types.ts`                          | no shared schema; plain dicts                    |
-| Socket and message handling | `src/features/Assistant/hooks/useAssistant.ts`, `src/lib/useWebSocket.tsx`           | `api/websocket.py`                               |
-| State transitions           | `src/features/Assistant/hooks/useAssistant.helpers.ts`                               | `agents/agent.py` (`ingest`)                     |
-| Advertised client tools     | `src/features/Assistant/hooks/useAssistant.consts.ts`                                | `agents/react/llm_integration.py`                |
-| HTTP calls and handlers     | `src/domains/assistant/assistantQueries.ts`, `src/features/Assistant/hooks/use*.tsx` | `api/session.py`, `api/ticket.py`, `api/auth.py` |
-| Jobs                        | `src/features/Assistant/components/TaskStatusBar.tsx`                                | `jobs/poller.py`, `jobs/types.py`                |
-| Timestamp normalization     | `src/features/Assistant/normalize.ts`                                                | `utils.py` (`now`)                               |
+| Concern                     | This repository                                                               | `brainlife-assistant/api/assistant_api`          |
+| --------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
+| Wire types                  | `src/domains/assistant/Assistant.model.ts`                                    | no shared schema; plain dicts                    |
+| Socket and message handling | `src/domains/assistant/useAssistant.ts`, `src/lib/useWebSocket.tsx`           | `api/websocket.py`                               |
+| State transitions           | `src/domains/assistant/useAssistant.helpers.ts`                               | `agents/agent.py` (`ingest`)                     |
+| Advertised client tools     | `src/domains/assistant/useAssistant.consts.ts`                                | `agents/react/llm_integration.py`                |
+| HTTP calls and handlers     | `src/domains/assistant/assistantQueries.ts`, `src/domains/assistant/use*.tsx` | `api/session.py`, `api/ticket.py`, `api/auth.py` |
+| Jobs                        | `src/domains/assistant/TaskStatusBar.tsx`                                     | `jobs/poller.py`, `jobs/types.py`                |
+| Timestamp normalization     | `src/domains/assistant/normalize.ts`                                          | `utils.py` (`now`)                               |
 
 ## 2. Configuration
 
@@ -965,7 +965,7 @@ Places where the behavior is incomplete or the two sides disagree. These are cur
 
 ### Adding a message type
 
-1. Add it to `EMessageType` and add its content type in `AssistantContext.types.ts`.
+1. Add it to `EMessageType` and add its content type in `Assistant.model.ts`.
 2. Handle it in `handleOnMessage` in `useAssistant.ts`, with the state change as a plain function in `useAssistant.helpers.ts`.
 3. If it can be stored, handle it in `aggregateReasoningHistory` and render it in `BaseMessage`. Any non-reasoning message ends a reasoning group, so decide whether yours should.
 4. On the backend, decide whether it's stored. `Agent.ingest` stores everything except `CONTEXT` and `CLIENT_TOOL`, so an ephemeral type needs an explicit exception or a separate publish path, as `TASK_STATUS` has.
