@@ -1,5 +1,5 @@
 import { Button, ThemeProvider } from '@mui/material';
-import themeMui from '@/app/theme';
+import theme from '@/app/theme';
 import BaseModal from '@/ui/Layout/BaseModal';
 
 function ConfirmationDialog({
@@ -23,7 +23,7 @@ function ConfirmationDialog({
     const body = typeof modalContent === 'string' || modalContent == null ? undefined : modalContent;
 
     return (
-        <ThemeProvider theme={themeMui}>
+        <ThemeProvider theme={theme}>
             <BaseModal
                 open={isOpen}
                 onClose={() => {

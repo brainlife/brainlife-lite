@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { AxiosRequestConfig } from 'axios';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
-import themeMui from '@/app/theme';
+import theme from '@/app/theme';
 import PublicationSettingsGroups from './PublicationSettingsGroups';
 
 const mockAxiosGet = vi.hoisted(() => vi.fn());
@@ -56,7 +56,7 @@ function renderEditor(onPublicationChange = vi.fn(), publicationValue = publicat
 
     render(
         <QueryClientProvider client={queryClient}>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <PublicationSettingsGroups publication={publicationValue} onPublicationChange={onPublicationChange} />
             </ThemeProvider>
         </QueryClientProvider>
@@ -80,7 +80,7 @@ function renderExternallyNavigatedEditor({
 
     render(
         <QueryClientProvider client={queryClient}>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <PublicationSettingsGroups
                     publication={publicationValue}
                     onPublicationChange={onPublicationChange}
@@ -105,7 +105,7 @@ function renderControlledEditor(publicationValue: IPublicationDetail) {
 
     render(
         <QueryClientProvider client={queryClient}>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <ControlledEditor />
             </ThemeProvider>
         </QueryClientProvider>
@@ -454,7 +454,7 @@ describe('PublicationSettingsGroups interactive viewers', () => {
         });
         render(
             <QueryClientProvider client={queryClient}>
-                <ThemeProvider theme={themeMui}>
+                <ThemeProvider theme={theme}>
                     <Harness />
                 </ThemeProvider>
             </QueryClientProvider>

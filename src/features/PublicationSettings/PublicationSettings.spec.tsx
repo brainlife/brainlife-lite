@@ -1,4 +1,4 @@
-import themeMui from '@/app/theme';
+import theme from '@/app/theme';
 import { ThemeProvider } from '@mui/material';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SnackbarProvider } from 'notistack';
@@ -71,7 +71,7 @@ vi.mock('@/features/PublicationSettings/components/PublicationSettingsReleases',
 function renderPage(initialEntry = '/edit?section=appearance') {
     render(
         <MemoryRouter initialEntries={[initialEntry]}>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <SnackbarProvider>
                     <Routes>
                         <Route path="/edit" element={<PublicationSettings />} />
