@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import NavigatorPanel from './NavigatorPanel';
 
-// The real AppRoutes drags the whole app (plotly etc.) into jsdom; the point here is
+// The real AppRouteList drags the whole app (plotly etc.) into jsdom; the point here is
 // the router nesting, so probe with real <Routes> instead.
-vi.mock('@/app/AppRoutes', () => ({
+vi.mock('@/app/AppRouteList', () => ({
     default: () => (
         <Routes>
             <Route path="/probe" element={<div>probe-ok</div>} />

@@ -7,7 +7,7 @@ import { Link, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import AppExamples from './AppExamples';
-import AppIODiagram from '@/domains/app/AppIODiagram';
+import AppIODiagram from '@/composites/AppIODiagram';
 import AppPageHeader from './AppPageHeader';
 import AppSidebar from './AppSidebar';
 

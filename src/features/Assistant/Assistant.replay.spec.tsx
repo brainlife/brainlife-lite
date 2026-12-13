@@ -26,9 +26,9 @@ vi.mock('@/ui/Plotly', () => ({
     default: () => <div data-testid="plot" />,
 }));
 
-// ROUTE panels mount @/app/AppRoutes inside the panel; the real one drags the whole app
+// ROUTE panels mount @/app/AppRouteList inside the panel; the real one drags the whole app
 // into jsdom (see NavigatorPanel.spec) — probe with a stub route instead.
-vi.mock('@/app/AppRoutes', () => ({
+vi.mock('@/app/AppRouteList', () => ({
     default: () => (
         <Routes>
             <Route path="/projects/:projectId/overview" element={<div>project-page-ok</div>} />

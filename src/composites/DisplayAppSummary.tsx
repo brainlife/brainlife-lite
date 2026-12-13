@@ -1,4 +1,4 @@
-import AppIODiagram from '@/domains/app/AppIODiagram';
+import AppIODiagram from './AppIODiagram';
 import { IApp } from '@/domains/app/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
