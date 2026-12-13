@@ -5,7 +5,7 @@ import type { Edge, Node } from 'reactflow';
  * Neighborhood highlighting on hover: fade nodes/edges not connected to the
  * hovered node (including expanded-group children and their internal edges).
  */
-export default function usePipelineGraphHover<T>(
+export default function useGraphHover<T>(
     nodes: Node[],
     edges: Edge<T>[]
 ): {
