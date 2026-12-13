@@ -1,7 +1,8 @@
 import { IProject } from '@/domains/project/Project.model';
 import { summarizeComputeByResource } from '@/domains/resource/Resource.helpers';
 import type { FailureGroup } from '@/domains/task/TaskRuns.helpers';
-import { MS_PER_HOUR, timeAgo } from '@/lib/timeAgo';
+import { MS_PER_HOUR } from '@/lib/durations';
+import { timeAgo } from '@/lib/timeAgo';
 
 export interface ProjectTotals {
     projects: number;
