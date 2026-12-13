@@ -1,5 +1,5 @@
 const grandfatheredLongFiles = [
-    'src/app/AppRouteList.tsx',
+    'src/app/AppRoutes.tsx',
     'src/domains/task/AwsBatchTask.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
     'src/domains/dataset/DatasetViewerSidebar.tsx',

@@ -1,5 +1,5 @@
 import './App.css';
-import AppRouteList from './AppRouteList';
+import AppRoutes from './AppRoutes';
 import { Box, CssBaseline, IconButton, ThemeProvider, useMediaQuery } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
@@ -83,7 +83,7 @@ function AppLayout() {
                     containerType: 'inline-size',
                 }}
             >
-                <AppRouteList />
+                <AppRoutes />
             </Box>
             <SwitchUserBadge />
             {!isPublicationViewer && <CommandPalette />}

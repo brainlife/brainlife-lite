@@ -63,7 +63,7 @@ import ProjectAgreementsGuard from './ProjectAgreementsGuard';
 import ProjectRouteGuard from './ProjectRouteGuard';
 import PublicDatasetsAggregatePage from '@/features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
 
-function AppRouteList() {
+function AppRoutes() {
     const { auth } = useAuth();
     const [searchParams] = useSearchParams();
     const homeSearch = new URLSearchParams(searchParams);
@@ -351,4 +351,4 @@ function AppRouteList() {
     );
 }
 
-export default AppRouteList;
+export default AppRoutes;
