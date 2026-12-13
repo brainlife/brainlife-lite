@@ -114,6 +114,8 @@ feature page or parent
 
 Put feature-specific hooks in `src/features/<Feature>/hooks/` and entity hooks in `src/domains/<entity>/`. When a hook only formats, filters, or derives data, that logic can be a plain function so tests do not need to render React. Where that function lives is covered under Helpers and constants.
 
+A hook returns state and callbacks. JSX it needs, such as table cells, lives in a component file that the hook imports. `npm run lint` checks hooks in `features/*/hooks/`, `domains/`, `composites/`, `ui/`, `app/` and `lib/`.
+
 Do not extract a one-line property read, a field rename, or a wrapper with no branching. Inline it.
 
 Prefer a direct `if` at the call site over layers of pass-through helpers. Do not add identity mappers, remappers that return the same id, or duplicate old/new snapshots when nothing changed.
@@ -145,13 +147,15 @@ src/features/Projects/ProjectsPage.consts.ts
 
 Do not create those files for a page that has nothing to put in them.
 
+A `.helpers` or `.consts` file takes and returns plain data. It imports no React, MUI or component, except for types. `npm run lint` checks this.
+
 When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in a file in `src/lib/` named for what it does if it knows about no entity, or in that entity's domain (`src/domains/<entity>/<entity>.helpers.ts`) if it does.
 
 ## Network requests
 
-Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, using the shared axios client from `@/app/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
+Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, which hold those factories and their types only, using the shared axios client from `@/app/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
 
-Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not add a second HTTP client.
+Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not add a second HTTP client. A `*Queries.ts` file does not call `useQuery` or `useMutation`, and imports nothing from `react` except types. `npm run lint` checks this.
 
 Shared response types live in `src/domains/<entity>/` and are imported from `@/domains/<entity>/`. Only a domain's non-UI files import the shared client.
 
