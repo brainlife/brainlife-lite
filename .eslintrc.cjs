@@ -1,3 +1,5 @@
+const path = require('path');
+
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
     'src/domains/task/AwsBatchTask.tsx',
@@ -140,12 +142,15 @@ const grandfatheredDomainLogicFiles = [
 const boundaryMessages = {
     feature:
         'Features may not import other features; move shared code to domains/, composites/, ui/ or lib/ (AGENTS.md: Folder structure).',
-    appEntry: 'Features may not import main, App or AppRoutes; move the piece you need into its own file in app/ and import that.',
+    appEntry:
+        'Features may not import main, App or AppRoutes; move the piece you need into its own file in app/ and import that.',
     domainUi:
         "A domain may not import another domain's UI ({{ to.element.captured.domain }}); import its non-UI files, or move the shared component to composites/.",
     composite:
         'Only features, app and composites may import composites/; move the shared piece down to domains/, ui/ or lib/.',
     ui: 'ui/ may import only ui/, lib/ and the theme; pass entity data in as props, or move the component to a domain.',
+    compositeFeature:
+        'composites/ may not import features; move the shared piece down to domains/, ui/ or lib/, or pass it in as props.',
     lib: 'lib/ may import only lib/; move code that knows about an entity or the UI to that domain or to ui/.',
     domainApp:
         'A domain may import only its own files, other domains, ui/, lib/ and the axios client; move app logic out, or pass it in.',
@@ -154,7 +159,7 @@ const boundaryMessages = {
 const domainLogicMessage =
     "A domain's hooks, queries, helpers and models never render; move UI, routing and snackbars to the component that calls them (AGENTS.md: Folder structure).";
 const domainLogicRestriction = {
-    group: ['@mui/*', 'react-router-dom', 'notistack', 'lucide-react'],
+    group: ['@mui/*', 'react-router', 'react-router-dom', 'notistack', 'lucide-react', 'reactflow'],
     message: domainLogicMessage,
 };
 
@@ -172,7 +177,8 @@ module.exports = {
     parserOptions: { project: ['./tsconfig.eslint.json', './tsconfig.eslint.node.json'], tsconfigRootDir: __dirname },
     plugins: ['react', 'react-refresh', '@typescript-eslint', 'prettier', '@eslint-community/eslint-comments'],
     settings: {
-        'import/resolver': { typescript: { project: './tsconfig.json' } },
+        'import/resolver': { typescript: { project: path.join(__dirname, 'tsconfig.json') } },
+        'boundaries/root-path': __dirname,
         'boundaries/legacy-templates': false,
         'boundaries/elements': [
             { type: 'app', pattern: 'src/app', partialMatch: false },
@@ -274,12 +280,7 @@ module.exports = {
                             },
                             {
                                 from: { element: { type: 'domain' } },
-                                allow: {
-                                    to: [
-                                        { element: { types: ['domain', 'ui', 'lib', 'asset', 'mock'] } },
-                                        { file: { categories: 'axios-client' } },
-                                    ],
-                                },
+                                allow: { to: { element: { types: ['domain', 'ui', 'lib', 'asset', 'mock'] } } },
                             },
                             {
                                 from: { element: { type: 'ui' } },
@@ -348,6 +349,11 @@ module.exports = {
                                 message: boundaryMessages.lib,
                             },
                             {
+                                from: { element: { type: 'composite' } },
+                                disallow: { to: { element: { type: 'feature' } } },
+                                message: boundaryMessages.compositeFeature,
+                            },
+                            {
                                 from: { element: { types: ['domain', 'ui', 'lib'] } },
                                 disallow: { to: { element: { type: 'composite' } } },
                                 message: boundaryMessages.composite,
@@ -382,8 +388,8 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
-            // Components in src/domains (PascalCase .tsx files) render, so they keep the axios restriction
-            // (AGENTS.md: Network requests).
+            // Components in src/domains (PascalCase .tsx files) render, so they may not import the axios package;
+            // they call a query or hook from their domain (AGENTS.md: Network requests).
             files: ['src/domains/**/[A-Z]*.tsx'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: true }) },
         },
