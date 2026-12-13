@@ -140,7 +140,7 @@ const grandfatheredDomainLogicFiles = [
 const boundaryMessages = {
     feature:
         'Features may not import other features; move shared code to domains/, composites/, ui/ or lib/ (AGENTS.md: Folder structure).',
-    appEntry: 'Features may not import main or App; move the piece you need into its own file in app/ and import that.',
+    appEntry: 'Features may not import main, App or AppRoutes; move the piece you need into its own file in app/ and import that.',
     domainUi:
         "A domain may not import another domain's UI ({{ to.element.captured.domain }}); import its non-UI files, or move the shared component to composites/.",
     composite:
@@ -186,7 +186,7 @@ module.exports = {
         ],
         'boundaries/files': [
             { category: 'src-root', pattern: 'src/vite-env.d.ts' },
-            { category: 'app-entry', pattern: 'src/app/{main,App}.tsx' },
+            { category: 'app-entry', pattern: 'src/app/{main,App,AppRoutes}.tsx' },
             { category: 'theme', pattern: 'src/app/theme.ts' },
             { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
             { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },

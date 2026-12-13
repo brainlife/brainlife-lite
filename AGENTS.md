@@ -86,7 +86,7 @@ Placement is a review item. These rules may be loosened or tightened as the layo
 | From         | May import                                                                  |
 | ------------ | --------------------------------------------------------------------------- |
 | `app`        | everything                                                                  |
-| a feature    | itself, `app` except `main` and `App`, `composites`, `domains`, `ui`, `lib` |
+| a feature    | itself, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
 | `composites` | `composites`, `domains`, `ui`, `lib`                                        |
 | a domain     | itself, other domains' non-UI files, `ui`, `lib`, the axios client          |
 | `ui`         | `ui`, `lib`, the theme                                                      |

@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import { SnackbarProvider } from 'notistack';
 import { useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AppRoutesContext } from '@/app/AppRoutesContext';
 import Assistant from './Assistant';
 import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
 import {
@@ -26,16 +27,14 @@ vi.mock('@/ui/Plotly', () => ({
     default: () => <div data-testid="plot" />,
 }));
 
-// ROUTE panels mount @/app/AppRoutes inside the panel; the real one drags the whole app
-// into jsdom (see NavigatorPanel.spec) — probe with a stub route instead.
-vi.mock('@/app/AppRoutes', () => ({
-    default: () => (
-        <Routes>
-            <Route path="/projects/:projectId/overview" element={<div>project-page-ok</div>} />
-            <Route path="*" element={<div>route-fallback</div>} />
-        </Routes>
-    ),
-}));
+// ROUTE panels render the routes App provides; the real ones drag the whole app into jsdom (see
+// NavigatorPanel.spec), so provide a stub instead.
+const stubRoutes = (
+    <Routes>
+        <Route path="/projects/:projectId/overview" element={<div>project-page-ok</div>} />
+        <Route path="*" element={<div>route-fallback</div>} />
+    </Routes>
+);
 
 const session = demoSessionJson as unknown as { history: IMessage[]; panels?: IPanel[] };
 const history = session.history;
@@ -88,9 +87,11 @@ function Harness() {
         <QueryClientProvider client={queryClient}>
             <SnackbarProvider>
                 <MemoryRouter>
-                    <ReadOnlyAssistantProvider overrides={{ messages, panels, taskStatuses }}>
-                        <Assistant />
-                    </ReadOnlyAssistantProvider>
+                    <AppRoutesContext.Provider value={stubRoutes}>
+                        <ReadOnlyAssistantProvider overrides={{ messages, panels, taskStatuses }}>
+                            <Assistant />
+                        </ReadOnlyAssistantProvider>
+                    </AppRoutesContext.Provider>
                 </MemoryRouter>
             </SnackbarProvider>
         </QueryClientProvider>
