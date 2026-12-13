@@ -7,6 +7,7 @@ export type DicompareView =
     | { kind: 'report'; schema: unknown; complianceResults: unknown[] };
 
 interface DicompareEmbedProps {
+    /** Pass a memoised value (useMemo): the effect re-renders whenever its identity changes. */
     view: DicompareView;
 }
 
@@ -40,8 +41,10 @@ export function DicompareEmbed({ view }: DicompareEmbedProps) {
             .catch(() => {
                 if (!cancelled) setFailed(true);
             });
+        const el = containerRef.current;
         return () => {
             cancelled = true;
+            el?.replaceChildren();
         };
     }, [base, view]);
 

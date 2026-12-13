@@ -52,3 +52,14 @@ it('rejects with DicompareKitError when the module lacks the export', async () =
 it('makes one empty stub per compliance result', () => {
     expect(reportAcquisitionStubs([1, 2, 3])).toEqual([{}, {}, {}]);
 });
+
+it('encodes the protocol and project ids', () => {
+    const url = dicompareEditUrl({
+        base: '/d/',
+        warehouseUrl: 'https://b.io/w',
+        protocolId: 'a&b',
+        projectId: 'c d',
+    });
+    expect(url).toContain('&protocol=a%26b');
+    expect(url).toContain('&project=c%20d');
+});

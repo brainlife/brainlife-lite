@@ -34,9 +34,9 @@ export function dicompareEditUrl({
     version?: number;
 }): string {
     const absolute = new URL(warehouseUrl, window.location.origin).toString();
-    let url = `${base}workspace?brainlife=${encodeURIComponent(absolute)}&protocol=${protocolId}`;
+    let url = `${base}workspace?brainlife=${encodeURIComponent(absolute)}&protocol=${encodeURIComponent(protocolId)}`;
     if (projectId) {
-        url += `&project=${projectId}`;
+        url += `&project=${encodeURIComponent(projectId)}`;
         if (label !== undefined) url += `&label=${encodeURIComponent(label)}`;
         if (version !== undefined) url += `&version=${version}`;
     }
