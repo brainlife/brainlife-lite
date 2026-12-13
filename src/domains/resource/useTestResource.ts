@@ -2,7 +2,6 @@ import axiosInstance from '@/app/axios.config';
 import { resourceQueries } from './resourceQueries';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { useSnackbar } from 'notistack';
 
 interface IResourceTestResponse {
     status?: string;
@@ -11,7 +10,6 @@ interface IResourceTestResponse {
 
 function useTestResource(resourceId: string | undefined) {
     const queryClient = useQueryClient();
-    const { enqueueSnackbar } = useSnackbar();
 
     return useMutation<IResourceTestResponse, AxiosError<{ message?: string }>, void>({
         mutationFn: async () => {
@@ -20,16 +18,8 @@ function useTestResource(resourceId: string | undefined) {
             );
             return res.data;
         },
-        onSuccess: (data) => {
+        onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: resourceQueries.resource.byId(resourceId).queryKey });
-            if (data.status === 'ok') {
-                enqueueSnackbar('Resource test passed', { variant: 'success' });
-            } else {
-                enqueueSnackbar(data.status_msg ?? 'Resource test failed', { variant: 'warning' });
-            }
-        },
-        onError: (error) => {
-            enqueueSnackbar(error.response?.data?.message ?? 'Resource test failed', { variant: 'error' });
         },
     });
 }

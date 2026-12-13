@@ -4,7 +4,12 @@ import useTestResource from '@/domains/resource/useTestResource';
 import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { AlertTriangle, CheckCircle2, Radar } from 'lucide-react';
-import { formatResourceLastChecked } from '../ResourcesPage.helpers';
+import { useSnackbar } from 'notistack';
+import {
+    formatResourceLastChecked,
+    getResourceTestErrorToast,
+    getResourceTestResultToast,
+} from '../ResourcesPage.helpers';
 import { isResourceAdmin, isResourceOwner } from '@/domains/resource/Resource.helpers';
 
 function ResourceSectionStatus({ resource }: { resource: IResource }) {
@@ -12,6 +17,20 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
     const userId = auth.payload.sub?.toString();
     const canTestResource = isResourceOwner(resource, userId) || isResourceAdmin(resource, userId);
     const { mutate: testResource, isPending: isTesting } = useTestResource(resource._id);
+    const { enqueueSnackbar } = useSnackbar();
+
+    const handleTestClick = () => {
+        testResource(undefined, {
+            onSuccess: (result) => {
+                const { message, variant } = getResourceTestResultToast(result);
+                enqueueSnackbar(message, { variant });
+            },
+            onError: (error) => {
+                const { message, variant } = getResourceTestErrorToast(error);
+                enqueueSnackbar(message, { variant });
+            },
+        });
+    };
 
     const statusChip = (() => {
         if (!resource.active) {
@@ -42,7 +61,7 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
                         loading={isTesting}
                         disabled={isTesting}
                         startIcon={<Radar size={16} />}
-                        onClick={() => testResource()}
+                        onClick={handleTestClick}
                         title="Test resource connectivity"
                     >
                         Test Resource

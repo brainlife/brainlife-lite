@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import {
     canCreateResource,
     formatResourceLastChecked,
+    getResourceTestErrorToast,
+    getResourceTestResultToast,
     isPrivateResource,
     resolveResourceAvatar,
 } from './ResourcesPage.helpers';
@@ -86,5 +88,38 @@ describe('formatResourceLastChecked', () => {
         const formatted = formatResourceLastChecked('2024-06-15T12:00:00.000Z');
         expect(formatted).not.toBe('Never');
         expect(formatted).toContain('2024');
+    });
+});
+
+describe('getResourceTestResultToast', () => {
+    it('reports success when the status is ok', () => {
+        expect(getResourceTestResultToast({ status: 'ok' })).toEqual({
+            message: 'Resource test passed',
+            variant: 'success',
+        });
+    });
+
+    it('warns with the status message when the status is not ok', () => {
+        expect(getResourceTestResultToast({ status: 'failed', status_msg: 'no route' })).toEqual({
+            message: 'no route',
+            variant: 'warning',
+        });
+    });
+
+    it('warns with a default message when there is no status message', () => {
+        expect(getResourceTestResultToast({})).toEqual({ message: 'Resource test failed', variant: 'warning' });
+    });
+});
+
+describe('getResourceTestErrorToast', () => {
+    it('uses the server message', () => {
+        expect(getResourceTestErrorToast({ response: { data: { message: 'denied' } } })).toEqual({
+            message: 'denied',
+            variant: 'error',
+        });
+    });
+
+    it('falls back to a default message', () => {
+        expect(getResourceTestErrorToast({})).toEqual({ message: 'Resource test failed', variant: 'error' });
     });
 });

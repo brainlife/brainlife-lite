@@ -33,3 +33,17 @@ export function formatResourceLastChecked(lastokDate: string | undefined): strin
     if (!lastokDate) return 'Never';
     return new Date(lastokDate).toLocaleString();
 }
+
+export interface IResourceTestToast {
+    message: string;
+    variant: 'success' | 'warning' | 'error';
+}
+
+export function getResourceTestResultToast(result: { status?: string; status_msg?: string }): IResourceTestToast {
+    if (result.status === 'ok') return { message: 'Resource test passed', variant: 'success' };
+    return { message: result.status_msg ?? 'Resource test failed', variant: 'warning' };
+}
+
+export function getResourceTestErrorToast(error: { response?: { data?: { message?: string } } }): IResourceTestToast {
+    return { message: error.response?.data?.message ?? 'Resource test failed', variant: 'error' };
+}
