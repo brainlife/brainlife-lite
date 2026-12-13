@@ -1,4 +1,4 @@
-import { Batch, MetricGroup } from './validationEngine';
+import { Batch, MetricGroup } from '@/domains/validation/validationEngine';
 import { scoreValue } from './enginePresentation';
 
 export type ConsistencyPoint = { row: Batch; mean: number; sd?: number; n: number };

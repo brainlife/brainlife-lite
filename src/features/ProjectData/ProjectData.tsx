@@ -3,7 +3,7 @@ import {
     ProjectDataNavigationProvider,
     useProjectDataNavigation,
 } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
-import S3ProjectDataViewSwitch from '@/features/ProjectDataS3/components/S3ProjectDataViewSwitch';
+import S3ProjectDataViewSwitch from '@/domains/project/S3ProjectDataViewSwitch';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { projectQueries } from '@/domains/project/projectQueries';
 import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';

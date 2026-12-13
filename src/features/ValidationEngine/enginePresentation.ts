@@ -1,4 +1,4 @@
-import { Batch, MetricGroup, MetricSummary } from './validationEngine';
+import { Batch, MetricGroup, MetricSummary } from '@/domains/validation/validationEngine';
 import { statusColors } from '@/domains/task/Task.consts';
 
 // Shared presentation rules: never assign a direction to a diagnostic count.
