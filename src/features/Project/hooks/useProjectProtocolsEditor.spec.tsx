@@ -106,3 +106,17 @@ it('shows the server message on 403', async () => {
     await act(() => result.current.save());
     expect(result.current.error).toMatch(/its lab's/);
 });
+it('is not dirty after a successful save', async () => {
+    const { result } = await setup();
+    act(() => result.current.remove(1));
+    expect(result.current.dirty).toBe(true);
+    await act(() => result.current.save());
+    expect(mocks.put).toHaveBeenCalledTimes(1);
+    expect(result.current.dirty).toBe(false);
+});
+it('does not add beyond 20 visit types', async () => {
+    const { result } = await setup();
+    for (let i = 0; i < 25; i++) act(() => result.current.add());
+    expect(result.current.rows).toHaveLength(20);
+    expect(result.current.canAdd).toBe(false);
+});

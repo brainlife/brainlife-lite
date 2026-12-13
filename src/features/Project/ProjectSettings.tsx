@@ -12,7 +12,7 @@ import ProjectSettingsResources from '@/features/Project/components/ProjectSetti
 import useProjectEdit from '@/features/Project/hooks/useProjectEdit';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
-import { Button, Skeleton, Typography } from '@mui/material';
+import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 
@@ -103,6 +103,7 @@ function ProjectSettings() {
                         onChange={handleSectionChange}
                     />
                 }
+                hideFooter={activeSection === 'protocols'}
                 onCancel={editForm.handleCancel}
                 onSubmit={editForm.handleSubmit}
                 isSubmitting={editForm.isSubmitting}
@@ -114,7 +115,10 @@ function ProjectSettings() {
                 {activeSection === 'agreements' && <ProjectSettingsAgreements editForm={editForm} />}
                 {activeSection === 'participants' && <ProjectSettingsParticipantsInfo editForm={editForm} />}
                 {activeSection === 'resources' && <ProjectSettingsResources editForm={editForm} />}
-                {activeSection === 'protocols' && <ProjectSettingsProtocols project={project} />}
+                {/* kept mounted so unsaved visit types survive a tab switch */}
+                <Box sx={{ display: activeSection === 'protocols' ? 'block' : 'none' }}>
+                    <ProjectSettingsProtocols project={project} />
+                </Box>
             </EditFormContainer>
         </Page>
     );

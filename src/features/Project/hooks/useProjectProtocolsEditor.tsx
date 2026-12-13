@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { IProject, IProjectProtocolEntry } from '@/domains/project/Project.model';
@@ -14,7 +14,11 @@ export interface IProtocolOption {
     current_version: number;
 }
 
+export const MAX_VISIT_TYPES = 20;
+
 export interface IVisitTypeRow {
+    /** stable React key, not sent to the server */
+    key: string;
     label: string;
     protocol: string;
     version: number;
@@ -29,6 +33,7 @@ function useProjectProtocolsEditor(project: IProject) {
     const { data } = useQuery(protocolQueries.byProject(project._id, { usable: true }));
     const save = useSetProjectProtocols(project._id);
     const [draft, setDraft] = useState<IVisitTypeRow[] | null>(null);
+    const nextKey = useRef(0);
     const [error, setError] = useState<string | null>(null);
 
     const options = useMemo<IProtocolOption[]>(
@@ -43,7 +48,8 @@ function useProjectProtocolsEditor(project: IProject) {
     );
     const base = useMemo<IVisitTypeRow[]>(
         () =>
-            (data?.entries ?? []).map((e) => ({
+            (data?.entries ?? []).map((e, i) => ({
+                key: `saved-${i}`,
                 label: e.label,
                 protocol: e.protocol,
                 version: e.version,
@@ -79,7 +85,22 @@ function useProjectProtocolsEditor(project: IProject) {
     return {
         options,
         rows,
-        add: () => change((r) => [...r, { label: '', protocol: '', version: 1, name: '', usable: true, versions: [] }]),
+        canAdd: rows.length < MAX_VISIT_TYPES,
+        add: () => {
+            if (rows.length >= MAX_VISIT_TYPES) return;
+            change((r) => [
+                ...r,
+                {
+                    key: `new-${nextKey.current++}`,
+                    label: '',
+                    protocol: '',
+                    version: 1,
+                    name: '',
+                    usable: true,
+                    versions: [],
+                },
+            ]);
+        },
         rename: (i: number, label: string) => patch(i, { label }),
         selectProtocol: (i: number, id: string) => {
             const o = options.find((x) => x.id === id);

@@ -3,7 +3,7 @@ import { Button, Alert, ListSubheader, MenuItem, Paper, Select, Stack, TextField
 import EditFormSection from '@/components/Layout/EditFormSection';
 import ProtocolViewModal from '@/components/ProtocolViewModal';
 import { IProject } from '@/domains/project/Project.model';
-import useProjectProtocolsEditor from '@/features/Project/hooks/useProjectProtocolsEditor';
+import useProjectProtocolsEditor, { MAX_VISIT_TYPES } from '@/features/Project/hooks/useProjectProtocolsEditor';
 
 const GROUPS = [
     { scope: 'project', title: 'This project' },
@@ -29,7 +29,7 @@ function ProjectSettingsProtocols({ project }: { project: IProject }) {
                 </Typography>
             )}
             {ed.rows.map((row, i) => (
-                <Paper key={i} elevation={0} sx={{ p: 2 }}>
+                <Paper key={row.key} elevation={0} sx={{ p: 2 }}>
                     <Stack direction="row" spacing={1} alignItems="flex-start" flexWrap="wrap" useFlexGap>
                         <TextField
                             label="Visit type"
@@ -89,11 +89,16 @@ function ProjectSettingsProtocols({ project }: { project: IProject }) {
                             Remove
                         </Button>
                     </Stack>
+                    {!row.usable && (
+                        <Typography variant="caption" color="warning.main">
+                            No longer available — keep it, or pick another protocol
+                        </Typography>
+                    )}
                 </Paper>
             ))}
             {ed.error && <Alert severity="error">{ed.error}</Alert>}
             <Stack direction="row" spacing={1}>
-                <Button size="small" variant="outlined" onClick={ed.add}>
+                <Button size="small" variant="outlined" disabled={!ed.canAdd} onClick={ed.add}>
                     Add visit type
                 </Button>
                 <Button
@@ -104,6 +109,16 @@ function ProjectSettingsProtocols({ project }: { project: IProject }) {
                 >
                     Save visit types
                 </Button>
+                {ed.dirty && (
+                    <Typography variant="caption" color="warning.main" sx={{ alignSelf: 'center' }}>
+                        Unsaved visit types
+                    </Typography>
+                )}
+                {!ed.canAdd && (
+                    <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>
+                        {`At most ${MAX_VISIT_TYPES} visit types per project`}
+                    </Typography>
+                )}
             </Stack>
             {viewRow && (
                 <ProtocolViewModal
