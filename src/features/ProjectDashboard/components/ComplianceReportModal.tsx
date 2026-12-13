@@ -25,21 +25,21 @@ function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
     const [note, setNote] = useState(row.note ?? '');
     const chip = statusChip(row.status);
     const mayDecide = canDecide(roles, row);
-    const schema = protocol.data?.version.schema;
+    const protocolGone = !protocol.isLoading && (protocol.isError || !protocol.data);
+    // Without a readable protocol the stored results still draw, against an empty schema.
+    const loadedSchema = protocol.data?.version.schema;
 
-    const view = useMemo<DicompareView | null>(
-        () =>
-            report.data && schema !== undefined
-                ? { kind: 'report', schema, complianceResults: report.data.report.complianceResults }
-                : null,
-        [report.data, schema]
-    );
+    const view = useMemo<DicompareView | null>(() => {
+        const schema = loadedSchema ?? (protocolGone ? {} : undefined);
+        return report.data && schema !== undefined
+            ? { kind: 'report', schema, complianceResults: report.data.report.complianceResults }
+            : null;
+    }, [report.data, loadedSchema, protocolGone]);
 
     const submit = (status: 'accepted' | 'rejected') =>
         decide.mutate({ reportId: row._id, status, note: note.trim() }, { onSuccess: onClose });
 
     const loading = report.isLoading || protocol.isLoading;
-    const protocolGone = !protocol.isLoading && (protocol.isError || protocol.data === null);
     const decided = row.status === 'accepted' || row.status === 'rejected';
 
     return (
@@ -63,16 +63,19 @@ function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
                     )}
                     {loading ? (
                         <CircularProgress size={24} />
-                    ) : protocolGone ? (
-                        <Alert severity="info">
-                            The protocol for this visit type is no longer available, so the report can't be drawn.
-                        </Alert>
                     ) : report.isError ? (
                         <Alert severity="error">There was an error loading this report.</Alert>
                     ) : !view ? (
                         <Alert severity="info">You don't have access to this report.</Alert>
                     ) : (
-                        <DicompareEmbed view={view} />
+                        <>
+                            {protocolGone && (
+                                <Alert severity="info">
+                                    The protocol for this visit type is no longer available; showing the stored results.
+                                </Alert>
+                            )}
+                            <DicompareEmbed view={view} />
+                        </>
                     )}
                     {mayDecide && (
                         <TextField

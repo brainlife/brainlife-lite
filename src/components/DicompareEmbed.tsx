@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Box, Link } from '@mui/material';
-import { dicompareBaseUrl, loadDicompareRenderer, reportAcquisitionStubs } from './DicompareEmbed.helpers';
+import {
+    dicompareBaseUrl,
+    loadDicompareRenderer,
+    reportAcquisitionStubs,
+    reportResultsForDisplay,
+} from './DicompareEmbed.helpers';
 
 export type DicompareView =
     | { kind: 'schema'; schema: unknown; name: string; version: number; basedOn?: unknown }
@@ -33,7 +38,7 @@ export function DicompareEmbed({ view }: DicompareEmbedProps) {
                 } else {
                     renderer.render(containerRef.current, {
                         acquisitions: reportAcquisitionStubs(view.complianceResults),
-                        complianceResults: view.complianceResults,
+                        complianceResults: reportResultsForDisplay(view.complianceResults),
                         schema: view.schema,
                     });
                 }

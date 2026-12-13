@@ -122,12 +122,17 @@ describe('CardProtocolCompliance decisions and names', () => {
         expect(screen.getByRole('button', { name: 'Change to rejected' })).toBeEnabled();
     });
 
-    it('says the protocol is unavailable in the report when the protocol cannot be read', async () => {
+    it('still shows the stored report, with a note, when the protocol cannot be read', async () => {
         setup({ members: ['1'], protocols: [{ label: 'Baseline', protocol: 'gone', version: 1 }] }, [
             row('r1', { protocol: 'gone', version: 1 }),
         ]);
         fireEvent.click(await screen.findByRole('button', { name: 'sub-01 / ses-x' }));
-        expect(await screen.findByText(/no longer available, so the report can't be drawn/)).toBeInTheDocument();
+        expect(
+            await screen.findByText(
+                'The protocol for this visit type is no longer available; showing the stored results.'
+            )
+        ).toBeInTheDocument();
+        expect(screen.getByText('report view')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Reject' })).toBeInTheDocument();
     });
 
