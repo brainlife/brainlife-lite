@@ -25,7 +25,7 @@ import { enqueueSnackbar } from 'notistack';
 import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DatasetProvenanceGraph from '@/composites/DatasetProvenanceGraph/DatasetProvenanceGraph';
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import JSONEditor from '@/ui/JSONEditor';
 import DatasetModalActions from './DatasetModalActions';
 import DatasetModalAlerts from './DatasetModalAlerts';
@@ -331,7 +331,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
             datasetId={datasetId}
             title={
                 <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1, gap: 0.5, minWidth: 0 }}>
-                    <DatatypeNext
+                    <Datatype
                         name={data?.datatype?.name || ''}
                         datatypeTags={data?.datatype_tags || []}
                         useShortName

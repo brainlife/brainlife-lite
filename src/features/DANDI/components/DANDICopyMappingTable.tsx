@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { IDandiAsset } from '@/domains/dandi/Dandi.model';
 import { Box, Button, Menu, MenuItem, Paper, Select, Table, TableContainer, Typography } from '@mui/material';
 import {
@@ -64,7 +64,7 @@ function MappingDatatypeCell({
                     );
                 }
                 const datatype = DANDI_NIFTI_DATATYPES.find((item) => item.id === value);
-                return datatype ? <DatatypeNext name={datatype.name} useShortName /> : '';
+                return datatype ? <Datatype name={datatype.name} useShortName /> : '';
             }}
             sx={{
                 fontSize: '12px',
@@ -84,7 +84,7 @@ function MappingDatatypeCell({
             </MenuItem>
             {DANDI_NIFTI_DATATYPES.map((datatype) => (
                 <MenuItem key={datatype.id} value={datatype.id} dense sx={{ fontSize: '12px', minHeight: 28 }}>
-                    <DatatypeNext name={datatype.name} useShortName />
+                    <Datatype name={datatype.name} useShortName />
                 </MenuItem>
             ))}
         </Select>
@@ -217,7 +217,7 @@ function DANDICopyMappingTable({
                 <Menu anchorEl={assignAnchor} open={Boolean(assignAnchor)} onClose={() => setAssignAnchor(null)}>
                     {DANDI_NIFTI_DATATYPES.map((datatype) => (
                         <MenuItem key={datatype.id} onClick={() => assignDatatype(datatype.id)}>
-                            <DatatypeNext name={datatype.name} useShortName />
+                            <Datatype name={datatype.name} useShortName />
                         </MenuItem>
                     ))}
                 </Menu>

@@ -1,11 +1,11 @@
 import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import { CircularProgress, Typography } from '@mui/material';
-import DatatypeNext, { IDatatypeNext } from '@/domains/datatype/Datatype';
+import Datatype, { DatatypeProps } from '@/domains/datatype/Datatype';
 
 function DatatypeFetcher({
     datatypeId,
     ...datatypeDisplayProps
-}: { datatypeId: string | undefined } & Partial<IDatatypeNext>) {
+}: { datatypeId: string | undefined } & Partial<DatatypeProps>) {
     const { data, isLoading, isError } = useGetDataTypeById(datatypeId);
 
     if (isLoading) {
@@ -21,7 +21,7 @@ function DatatypeFetcher({
     }
 
     return (
-        <DatatypeNext
+        <Datatype
             name={data?.name || ''}
             useShortName={true}
             datatypeTags={data?.datatype_tags?.map((t) => (typeof t === 'string' ? t : t.datatype_tag)) || []}

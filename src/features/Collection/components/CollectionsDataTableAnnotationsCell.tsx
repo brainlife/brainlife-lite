@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { Box } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
@@ -8,7 +8,7 @@ function CollectionsDataTableAnnotationsCell({ getValue }: CellContext<ICollecti
     if (!annotations || annotations.length === 0) return null;
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, alignItems: 'center' }}>
-            <DatatypeNext annotations={annotations} name="" />
+            <Datatype annotations={annotations} name="" />
         </Box>
     );
 }

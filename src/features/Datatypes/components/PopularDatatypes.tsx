@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
@@ -26,7 +26,7 @@ function PopularDatatypeCard({ datatype }: { datatype: IDataType }) {
             }}
         >
             <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-                <DatatypeNext
+                <Datatype
                     name={datatype.name || ''}
                     useShortName
                     datatypeTags={[]}

@@ -1,5 +1,5 @@
 import AvatarProfileList from '@/domains/user/AvatarProfileList';
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { IGAArchive, IPublication, IPublicationRelease } from '@/domains/publication/Publication.model';
 import { Box, Radio, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
@@ -103,7 +103,7 @@ function ProjectAnalysesModalNewNotebookListItem({
                                 >
                                     {prettyBytes(size || 0)}
                                 </Typography>
-                                <DatatypeNext
+                                <Datatype
                                     name={datatype?.name || ''}
                                     datatypeTags={datatype_tags || []}
                                     supportsGroupAnalysis={datatype?.groupAnalysis || false}

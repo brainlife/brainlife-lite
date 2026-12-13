@@ -2,9 +2,9 @@ import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from './datat
 import { Box, Divider, Tooltip, Typography } from '@mui/material';
 import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import DatatypeChipNext from './DatatypeChip';
+import DatatypeChip from './DatatypeChip';
 
-export interface IDatatypeNext {
+export interface DatatypeProps {
     name: string;
     datatypeTags?: string[];
     annotations?: string[];
@@ -49,7 +49,7 @@ function countFullyFittingItems(itemWidths: number[], availableWidth: number, ov
     return itemWidths.length;
 }
 
-function DatatypeNext({
+function Datatype({
     name,
     datatypeTags: initialDatatypeTags = [],
     annotations = [],
@@ -63,7 +63,7 @@ function DatatypeNext({
     fullWidth = true,
     onDeleteDatatypeTag,
     onDeleteAnnotation,
-}: IDatatypeNext) {
+}: DatatypeProps) {
     const nameStyle = NAME_STYLES[size];
     const chipStyle = CHIP_STYLES[size];
     const displayName = useShortName ? formatDatatypeToShortName(name) : name;
@@ -235,11 +235,11 @@ function DatatypeNext({
             >
                 {datatypeTags.map((tag) => (
                     <Box key={tag} data-measure-tag sx={{ display: 'inline-flex' }}>
-                        <DatatypeChipNext tag={tag} chipStyle={chipStyle} ignored={ignored} />
+                        <DatatypeChip tag={tag} chipStyle={chipStyle} ignored={ignored} />
                     </Box>
                 ))}
                 <Box data-measure-tag-overflow sx={{ display: 'inline-flex' }}>
-                    <DatatypeChipNext
+                    <DatatypeChip
                         tag={`+${Math.max(datatypeTags.length, 1)}`}
                         chipStyle={chipStyle}
                         ignored={ignored}
@@ -299,7 +299,7 @@ function DatatypeNext({
 
             {hasDatatypeTags &&
                 visibleDatatypeTags.map((tag) => (
-                    <DatatypeChipNext
+                    <DatatypeChip
                         onDelete={onDeleteDatatypeTag ? () => onDeleteDatatypeTag(tag) : undefined}
                         key={tag}
                         tag={tag}
@@ -310,7 +310,7 @@ function DatatypeNext({
             {hiddenDatatypeTags.length > 0 && (
                 <Tooltip title={hiddenDatatypeTags.join(', ')} placement="top" sx={{ zIndex: 1000 }}>
                     <Box sx={{ display: 'inline-flex' }}>
-                        <DatatypeChipNext
+                        <DatatypeChip
                             typographyProps={{ sx: { whiteSpace: 'nowrap' } }}
                             tag={`+${hiddenDatatypeTags.length}`}
                             chipStyle={chipStyle}
@@ -390,4 +390,4 @@ function DatatypeNext({
     );
 }
 
-export default DatatypeNext;
+export default Datatype;

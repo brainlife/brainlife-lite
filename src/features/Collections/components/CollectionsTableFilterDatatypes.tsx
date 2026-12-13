@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
@@ -43,7 +43,7 @@ function CollectionsTableFilterDatatypes({ column }: { column: Column<ICollectio
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>
-                            <DatatypeNext name={option?.name || ''} useShortName />
+                            <Datatype name={option?.name || ''} useShortName />
                         </Box>
                     );
                 }}

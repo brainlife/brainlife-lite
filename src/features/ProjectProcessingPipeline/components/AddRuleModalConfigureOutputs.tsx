@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
 import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
 import { IDataType } from '@/domains/datatype/Datatype.model';
@@ -45,7 +45,7 @@ function AddRuleModalConfigureOutput({
                         {output.id || 'No id specified'}
                     </Typography>
                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <DatatypeNext
+                        <Datatype
                             name={datatype.name || ''}
                             useShortName
                             size="lg"

@@ -1,5 +1,5 @@
 import { useAuth } from '@/app/AuthContext';
-import DatatypeNext, { NAME_STYLES } from '@/domains/datatype/Datatype';
+import Datatype, { NAME_STYLES } from '@/domains/datatype/Datatype';
 import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
 import SelectUserProject from '@/domains/project/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/domains/dataset/ResolveAmbiguousCasesInputAnnotationFilter';
@@ -87,7 +87,7 @@ function AddRuleModalConfigureInput({
                         {input.id || 'No id specified'}
                     </Typography>
                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <DatatypeNext
+                        <Datatype
                             name={datatype.name || ''}
                             useShortName
                             size="lg"

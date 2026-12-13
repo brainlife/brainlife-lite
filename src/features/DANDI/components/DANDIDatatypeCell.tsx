@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { Typography } from '@mui/material';
 import { DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '@/domains/dandi/dandiDatatypeMapping';
 import { useDANDINavigation } from '../contexts/DANDINavigationContext';
@@ -10,14 +10,14 @@ function DANDIDatatypeCell(context: DANDITableCellContext) {
     const rowPath = path.toLowerCase();
 
     if (rowPath.endsWith('.nwb')) {
-        return <DatatypeNext name={context.getValue<string>()} />;
+        return <Datatype name={context.getValue<string>()} />;
     }
 
     if (rowPath.endsWith('.nii.gz')) {
         const suggestedId = suggestedDandiDatatype(identifier || '', path);
         const selected = DANDI_NIFTI_DATATYPES.find((datatype) => datatype.id === suggestedId);
         if (selected) {
-            return <DatatypeNext name={selected.name} useShortName />;
+            return <Datatype name={selected.name} useShortName />;
         }
         return (
             <Typography variant="body2" sx={{ fontSize: '12px' }} noWrap>

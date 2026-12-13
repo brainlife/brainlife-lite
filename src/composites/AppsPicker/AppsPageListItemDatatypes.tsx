@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import OverflowItems from '@/ui/OverflowItems';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IApp } from '@/domains/app/App.model';
@@ -111,7 +111,7 @@ function AppsPageListItemDatatypes({
                     hiddenDatatypes.map((datatype) => formatDatatypeToShortName(datatype.name)).join(', ')
                 }
                 renderItem={(datatype) => (
-                    <DatatypeNext
+                    <Datatype
                         name={datatype.name}
                         datatypeTags={datatype.tags}
                         optional={datatype.optional}

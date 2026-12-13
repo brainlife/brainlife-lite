@@ -1,6 +1,6 @@
 import { useAuth } from '@/app/AuthContext';
 import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import TaskStatus from '@/domains/task/TaskStatus';
 import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
@@ -70,7 +70,7 @@ function SidePanelTaskResultOutput({
                 component="div"
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, justifyContent: 'space-between' }}>
-                    <DatatypeNext
+                    <Datatype
                         name={dataNode.datatype?.name || ''}
                         datatypeTags={dataNode.datatypeTags}
                         annotations={dataNode.annotations}

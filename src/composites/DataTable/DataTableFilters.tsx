@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import DebouncedFreeSoloFilter from '@/ui/DebouncedFreeSoloFilter';
 import { DataTableFiltersState } from '@/domains/dataset/Dataset.helpers';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
@@ -133,7 +133,7 @@ function DataTableFilters({
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" {...optionProps}>
-                            <DatatypeNext
+                            <Datatype
                                 supportsGroupAnalysis={option.groupAnalysis}
                                 supportsValidation={!!option.validator}
                                 name={option.name || ''}

@@ -2,7 +2,7 @@ import { IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { EProvenanceFlowchartSelected, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
 
@@ -30,7 +30,7 @@ function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IPro
                 selected={selected}
                 bgcolor="gray"
                 title={
-                    <DatatypeNext
+                    <Datatype
                         fullWidth={false}
                         size="md"
                         useShortName
@@ -52,7 +52,7 @@ function DatasetProvenanceGraphNodeOutput({ data, id, selected }: NodeProps<IPro
             selected={selected}
             bgcolor="lightgray"
             title={
-                <DatatypeNext
+                <Datatype
                     fullWidth={false}
                     size="lg"
                     useShortName

@@ -1,7 +1,7 @@
 import { Box, BoxProps, IconButton, Typography, TypographyProps } from '@mui/material';
 import { XIcon } from 'lucide-react';
 
-function DatatypeChipNext({
+function DatatypeChip({
     tag,
     chipStyle,
     ignored,
@@ -58,4 +58,4 @@ function DatatypeChipNext({
     );
 }
 
-export default DatatypeChipNext;
+export default DatatypeChip;

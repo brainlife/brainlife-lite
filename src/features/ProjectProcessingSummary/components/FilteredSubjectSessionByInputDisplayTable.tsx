@@ -23,8 +23,8 @@ import { AlertTriangle, CheckCircle } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
-import DatatypeNext, { CHIP_STYLES } from '@/domains/datatype/Datatype';
-import DatatypeChipNext from '@/domains/datatype/DatatypeChip';
+import Datatype, { CHIP_STYLES } from '@/domains/datatype/Datatype';
+import DatatypeChip from '@/domains/datatype/DatatypeChip';
 import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
 
 export type SubjectSessionInputStatus = 'ambiguous' | 'resolved';
@@ -355,11 +355,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                     backgroundColor: included ? 'transparent' : 'white',
                                                 }}
                                             >
-                                                <DatatypeNext
-                                                    size="sm"
-                                                    name={dataset.datatype?.name || ''}
-                                                    useShortName
-                                                />
+                                                <Datatype size="sm" name={dataset.datatype?.name || ''} useShortName />
                                             </TableCell>
                                             <TableCell
                                                 sx={{
@@ -370,7 +366,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                     {dataset.datatype_tags?.map((datatypeTag) => (
                                                         <Tooltip key={datatypeTag} title={datatypeTag} placement="top">
                                                             <Box sx={{ display: 'inline-flex' }}>
-                                                                <DatatypeChipNext
+                                                                <DatatypeChip
                                                                     tag={datatypeTag}
                                                                     chipStyle={CHIP_STYLES.sm}
                                                                     ignored={false}

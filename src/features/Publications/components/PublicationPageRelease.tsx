@@ -5,7 +5,7 @@ import CopyButtonCitation from '@/domains/citation/CopyButtonCitation';
 import { IApp } from '@/domains/app/App.model';
 import { IPublicationDetailRelease } from '@/domains/publication/Publication.model';
 import ExpandableText from '@/ui/ExpandableText';
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import prettyBytes from 'pretty-bytes';
 
 function PublicationPageRelease({
@@ -58,7 +58,7 @@ function PublicationPageRelease({
                         {sets.map(({ _id, datatype, datatype_tags, count, size }, setIdx) => (
                             <Paper key={_id || setIdx} elevation={0} sx={{ px: 2, py: 1, bgcolor: 'background.paper' }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <DatatypeNext
+                                    <Datatype
                                         supportsGroupAnalysis={datatype?.groupAnalysis || false}
                                         datatypeTags={datatype_tags || []}
                                         name={datatype?.name || ''}

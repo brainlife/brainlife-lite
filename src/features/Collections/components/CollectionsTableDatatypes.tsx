@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { ICollection } from '@/domains/collection/Collection.model';
@@ -26,7 +26,7 @@ export function CollectionsTableDatatypes({ getValue }: CellContext<ICollection,
 
                 return (
                     <Box key={datatypeId}>
-                        <DatatypeNext
+                        <Datatype
                             name={datatype.name || ''}
                             useShortName
                             supportsGroupAnalysis={datatype.groupAnalysis || false}

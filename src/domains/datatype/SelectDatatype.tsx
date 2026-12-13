@@ -1,4 +1,4 @@
-import DatatypeNext from './Datatype';
+import Datatype from './Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from './Datatype.model';
 import { getId } from '@/lib/mongoId';
@@ -50,7 +50,7 @@ function SelectDatatype({
                 const { key, ...optionProps } = props;
                 return (
                     <Box key={key} component="li" {...optionProps}>
-                        <DatatypeNext name={option?.name || ''} useShortName />
+                        <Datatype name={option?.name || ''} useShortName />
                     </Box>
                 );
             }}

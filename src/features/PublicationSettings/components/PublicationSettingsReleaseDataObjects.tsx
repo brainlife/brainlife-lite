@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { IPublicationRelease } from '@/domains/publication/Publication.model';
 import { Button, Stack } from '@mui/material';
 import { Plus } from 'lucide-react';
@@ -22,7 +22,7 @@ function PublicationSettingsReleaseDataObjects({
                 Data Object
             </Button>
             {(dataObjects || []).map((dataObject) => (
-                <DatatypeNext
+                <Datatype
                     key={dataObject._id}
                     supportsGroupAnalysis={dataObject?.datatype?.groupAnalysis || false}
                     name={dataObject?.datatype?.name || ''}

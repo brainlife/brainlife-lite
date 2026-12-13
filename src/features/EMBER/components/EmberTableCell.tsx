@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { SUBJECT_SESSION_COLUMN_ID, directoryFromPath } from '../hooks/useEmberTableState.helpers';
 import type { EmberTableCellContext } from '../hooks/useEmberTableState';
@@ -16,7 +16,7 @@ function EmberTableCell({ getValue, column, row }: EmberTableCellContext) {
                 </Typography>
             );
         }
-        return <DatatypeNext name={getValue<string>()} />;
+        return <Datatype name={getValue<string>()} />;
     }
 
     if (column.id === SUBJECT_SESSION_COLUMN_ID) {
