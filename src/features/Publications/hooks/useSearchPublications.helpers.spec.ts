@@ -2,7 +2,8 @@ import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { getAppLabel } from '@/domains/app/AppSelector';
 import { getUserLabel } from '@/domains/user/UsersSelector';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { IPublication } from '@/domains/publication/Publication.model';
 import {
     buildPublicationAppFilterOptions,

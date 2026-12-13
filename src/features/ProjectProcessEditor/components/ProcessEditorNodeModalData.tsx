@@ -6,7 +6,8 @@ import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
 import TaskStatus from '@/domains/task/TaskStatus';
 import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
 import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
-import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { formatSubjectSession } from '@/lib/common';
 import { isStagingTask } from '@/domains/task/Task.helpers';
 import {

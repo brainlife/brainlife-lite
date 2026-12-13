@@ -2,7 +2,7 @@ import AvatarGroup from '@/domains/user/AvatarGroup';
 import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Stack, Typography } from '@mui/material';
 
 function DatatypeListItem({

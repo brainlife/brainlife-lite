@@ -1,6 +1,6 @@
 import axiosInstance from '@/app/axios.config';
 import { IApp } from '@/domains/app/App.model';
-import { IRule, IRuleWithPopulatedAppAndInputOutputDatatypes } from './Pipeline.model';
+import { IRule, IRuleWithPopulatedAppAndInputOutputDatatypes } from './Rule.model';
 import { queryOptions } from '@tanstack/react-query';
 
 export type RuleWithApp = Omit<IRule, 'app'> & { app?: IApp };

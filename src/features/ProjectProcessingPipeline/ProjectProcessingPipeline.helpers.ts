@@ -1,6 +1,6 @@
 import { IApp } from '@/domains/app/App.model';
 import { ITask, ITaskConfig } from '@/domains/instance/Instance.model';
-import { IRule } from '@/domains/rule/Pipeline.model';
+import { IRule } from '@/domains/rule/Rule.model';
 import { updateRuleWithInputs } from '@/domains/rule/Rule.helpers';
 
 export function initEmptyRule(): IRule {

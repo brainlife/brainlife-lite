@@ -13,7 +13,8 @@ import {
 import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/features/Apps/AppSettings.types';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useUpdateAppById from '@/domains/app/useUpdateAppById';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';

@@ -2,7 +2,7 @@ import axiosInstance from '@/app/axios.config';
 import { normalizeDatatypeTagList } from './Datatype.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDatatypeWithUIs } from '@/domains/dataset/datasetQueries';
-import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
+import { IDataType, IDatatypeVisualizerOption } from './Datatype.model';
 import { getId } from '@/lib/common';
 import { queryOptions } from '@tanstack/react-query';
 

@@ -2,7 +2,7 @@ import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
 import { getDatatypeMapEntry, isRawDatatype } from '@/features/Apps/AppSettings.helpers';
 import { IAppEditInput } from '@/features/Apps/AppSettings.types';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import {
     Alert,
     Box,

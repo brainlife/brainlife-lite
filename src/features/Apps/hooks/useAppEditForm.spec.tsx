@@ -1,6 +1,7 @@
 import { convertAppToEditDraft, createNewAppEditDraft } from '@/features/Apps/AppSettings.helpers';
 import useAppEdit, { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 const mockNavigate = vi.fn();

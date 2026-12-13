@@ -1,7 +1,7 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import { EditFormField } from '@/ui/Layout/EditFormField';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { Autocomplete, Box, Button, Card, CardContent, IconButton, TextField, Typography } from '@mui/material';

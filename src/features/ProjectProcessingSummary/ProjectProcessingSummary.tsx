@@ -13,7 +13,7 @@ import useProcessingSummaryTaskStatuses from '@/domains/task/useProcessingSummar
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { Alert, Box, Chip, CircularProgress, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Bot } from 'lucide-react';

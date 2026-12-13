@@ -1,4 +1,4 @@
-import type { IDataType } from '@/domains/app/App.model';
+import type { IDataType } from '@/domains/datatype/Datatype.model';
 
 export const JSON_VIEWER_UI = 'json';
 export type JsonViewerFile = { name: string; url: string };

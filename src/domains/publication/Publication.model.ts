@@ -1,5 +1,6 @@
 import { ITask } from '@/domains/instance/Instance.model';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { IProject, IRelatedPaper } from '@/domains/project/Project.model';
 
 export interface IPublicationReleaseApp {

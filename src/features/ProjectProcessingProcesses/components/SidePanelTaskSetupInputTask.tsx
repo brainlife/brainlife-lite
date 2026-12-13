@@ -1,6 +1,7 @@
 import { useAuth } from '@/app/AuthContext';
 import DatatypeFetcher from './DatatypeFetcher';
-import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';
 import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { useEffect, useState } from 'react';

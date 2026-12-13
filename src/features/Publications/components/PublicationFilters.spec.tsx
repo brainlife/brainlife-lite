@@ -1,6 +1,7 @@
 import { EMPTY_PUBLICATION_FILTERS, IPublicationFilters } from '@/features/Publications/hooks/useSearchPublications';
 import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import themeMui from '@/app/theme';
 import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

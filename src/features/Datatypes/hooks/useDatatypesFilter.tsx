@@ -1,5 +1,5 @@
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useMemo, useState } from 'react';
 
 function useDatatypesFilter(datatypes: IDataType[]) {

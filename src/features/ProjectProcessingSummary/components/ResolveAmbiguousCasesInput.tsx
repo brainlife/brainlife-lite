@@ -6,9 +6,10 @@ import FilteredSubjectSessionByInputDisplayTable, {
     selectSubjectSessionCases,
     SubjectSessionInputStatus,
 } from './FilteredSubjectSessionByInputDisplayTable';
-import { IRuleInputControl } from '@/domains/rule/Pipeline.model';
+import { IRuleInputControl } from '@/domains/rule/Rule.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { Box, FormControl, Stack, TextField, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/domains/dataset/ResolveAmbiguousCasesInputAnnotationFilter';

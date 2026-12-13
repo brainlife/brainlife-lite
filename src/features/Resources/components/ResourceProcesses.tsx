@@ -4,7 +4,7 @@ import RecentJobListItem from '@/composites/RecentJobListItem';
 import { IProjectLite, projectQueries } from '@/domains/project/projectQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { userQueries } from '@/domains/user/userQueries';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { Box, Divider, List, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

@@ -2,7 +2,7 @@ import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IRuleLogGroup } from '@/domains/rule/useGetRuleLog';
 import { IApp } from '@/domains/app/App.model';
-import { IRule } from '@/domains/rule/Pipeline.model';
+import { IRule } from '@/domains/rule/Rule.model';
 import { getId } from '@/lib/common';
 import { Box, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

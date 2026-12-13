@@ -3,7 +3,8 @@ import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
 import DownloadOutputButton from './DownloadOutputButton';
 import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
-import { ETaskStatus, ITask, ITaskOutput } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 import { Button, Stack } from '@mui/material';
 import { ChevronDown, Download, Eye } from 'lucide-react';
 

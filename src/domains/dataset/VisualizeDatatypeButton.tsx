@@ -11,11 +11,12 @@ import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/domains/dataset/useGetStagedTaskByDatasetIdImperative';
 import useGetTaskFilesByTaskIdImperative from '@/domains/taskFile/useGetTaskFilesByTaskIdImperative';
 import useGetTasksImperative from '@/domains/task/useGetTasksImperative';
-import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
+import { IDataType, IDatatypeVisualizerOption } from '@/domains/datatype/Datatype.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import neurosiftLogo from '@/assets/neurosift.png';
 import jsonViewerLogo from '@/assets/json-viewer.svg';
 import { IDataset } from '@/domains/dataset/Dataset.model';
-import { ETaskStatus, ITask, ITaskOutput } from '@/domains/instance/Instance.model';
+import { ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 import {
     Alert,
     Box,

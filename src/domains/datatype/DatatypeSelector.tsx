@@ -1,4 +1,4 @@
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from './Datatype.model';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';

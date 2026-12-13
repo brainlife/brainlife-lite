@@ -1,5 +1,5 @@
 import { IRuleLog, IRuleLogGroup } from '@/domains/rule/useGetRuleLog';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 
 export const getLogStatusGroupsForRuleLog = (ruleLog: IRuleLog | null | undefined) => {
     const waitingGroups: IRuleLogGroup[] = [];

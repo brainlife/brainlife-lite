@@ -1,5 +1,5 @@
 import { IApp } from '@/domains/app/App.model';
-import { IRule } from '@/domains/rule/Pipeline.model';
+import { IRule } from './Rule.model';
 
 // modifies the original rule object
 export function updateRuleWithInputs(

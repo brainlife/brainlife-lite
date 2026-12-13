@@ -4,7 +4,8 @@ import AppSelector from '@/domains/app/AppSelector';
 import DatatypeSelector from '@/domains/datatype/DatatypeSelector';
 import UsersSelector from '@/domains/user/UsersSelector';
 import { IPublicationFilters, PublicationSortBy } from '@/features/Publications/hooks/useSearchPublications';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { Autocomplete, Box, Button, InputAdornment, Stack, TextField } from '@mui/material';
 import { ArrowDownAZ, Calendar, Search, X } from 'lucide-react';
 

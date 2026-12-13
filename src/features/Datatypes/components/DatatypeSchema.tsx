@@ -1,7 +1,7 @@
 import CopyButton from '@/ui/CopyButton/CopyButton';
 import PageSection from '@/ui/Layout/PageSection';
 import { datatypeSchema } from '@/features/Datatypes/DatatypePage.helpers';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Link, Stack, Typography } from '@mui/material';
 
 /** The datatype's machine-readable record, as JSON, with a copy button and the API address that returns it. */
