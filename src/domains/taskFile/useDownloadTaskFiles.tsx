@@ -1,21 +1,18 @@
-import { useAuth } from '@/app/AuthContext';
 import { ITaskOutput } from '@/domains/instance/Instance.model';
 import { useCallback } from 'react';
 
-function useDownloadTaskFiles() {
-    const { auth } = useAuth();
-
+function useDownloadTaskFiles(jwt: string | undefined) {
     return useCallback(
         (taskId: string | undefined, output: Pick<ITaskOutput, 'subdir'>) => {
-            if (!taskId || !auth.jwt) return false;
+            if (!taskId || !jwt) return false;
 
             let downloadURL = `${import.meta.env.VITE_AMARETTI_API_URL}/task/download/${taskId}/`;
             if (output.subdir) downloadURL += `${output.subdir}/`;
-            downloadURL += `?at=${auth.jwt}`;
+            downloadURL += `?at=${jwt}`;
             document.location = downloadURL;
             return true;
         },
-        [auth.jwt]
+        [jwt]
     );
 }
 

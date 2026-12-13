@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import { ITaskOutput } from '@/domains/instance/Instance.model';
 import { Button, ButtonOwnProps } from '@mui/material';
@@ -8,7 +9,8 @@ const DownloadOutputButton = forwardRef(function DownloadOutputButton(
     { taskId, output, children, ...buttonProps }: { taskId?: string; output: ITaskOutput } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
-    const downloadTaskFiles = useDownloadTaskFiles();
+    const { auth } = useAuth();
+    const downloadTaskFiles = useDownloadTaskFiles(auth.jwt);
     const { enqueueSnackbar } = useSnackbar();
 
     const handleClick = (event: React.MouseEvent) => {
