@@ -117,10 +117,34 @@ const restrictedImports = ({ axios, css, domainLogic = false }) => [
     },
 ];
 
-// Files that may break the import rules until their own issue lands. Each entry needs a reason.
-const grandfatheredBoundaryFiles = [
-    // composites/ may not import app/, but these call useAuth. Each should take the user or token as a prop or
-    // argument instead.
+// Files that may break one import rule until their own issue lands. Each list relaxes only that rule, through a
+// `boundaries/files` category and a narrow allow policy; every other boundary rule still applies to the files.
+
+// Features and domain components that call the backend through the axios client. Backend calls belong in
+// src/domains/<entity>/ query factories or write hooks. See #566.
+const grandfatheredAxiosClientFiles = [
+    'src/features/Admin/AdminPage.tsx',
+    'src/features/Admin/EngineTeams.tsx',
+    'src/features/CompetitionReview/launchReview.ts',
+    'src/features/ProjectData/compatibleViewerLaunch.ts',
+    'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
+    'src/features/ProjectDataS3/hooks/useDownloadMultipleFiles.tsx',
+    'src/features/ProjectDataS3/hooks/useDownloadSingleFile.tsx',
+    'src/features/ProjectDataS3/hooks/useGetDownloadMultipleTotal.tsx',
+    'src/features/ProjectDataS3/hooks/useGetS3Files.tsx',
+    'src/features/ProjectDataS3/hooks/useInspectS3Selection.ts',
+    'src/features/ProjectDataS3/hooks/useRegisterS3VirtualDatasets.ts',
+    'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
+    'src/features/Publications/components/PublicationPathTree.tsx',
+    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
+    'src/features/Resources/components/ResourceCapacityRows.tsx',
+    'src/domains/dataset/AwsBatchOutputViewer.tsx',
+    'src/domains/dataset/VisualizeDatatypeButton.tsx',
+];
+
+// composites/ may not import app/, but these call useAuth. Each should take the user id or token as a prop from
+// the feature that renders it. See #567.
+const grandfatheredCompositeAppFiles = [
     'src/composites/CopyDatasetsToProjectButton.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
     'src/composites/DatasetModal/DatasetModalDetails.tsx',
@@ -129,7 +153,7 @@ const grandfatheredBoundaryFiles = [
 ];
 
 // Domain files that still import a UI library or the router, so the domain-logic restriction is off for them.
-// Each needs that import moved to the component or feature that calls it.
+// Each needs that import moved to the component or feature that calls it. See #568.
 const grandfatheredDomainLogicFiles = [
     // Phase icons (lucide-react) live in the constants and helpers that the Assistant components share.
     'src/domains/assistant/ReasoningPanel.consts.ts',
@@ -149,6 +173,10 @@ const boundaryMessages = {
     composite:
         'Only features, app and composites may import composites/; move the shared piece down to domains/, ui/ or lib/.',
     ui: 'ui/ may import only ui/, lib/ and the theme; pass entity data in as props, or move the component to a domain.',
+    compositeApp:
+        'composites/ may not import from app/; take the user id, token or other app state as props from the feature that renders it.',
+    axiosClient:
+        'Backend calls live in src/domains/<entity>/ query factories or write hooks; import those instead of the axios client.',
     compositeFeature:
         'composites/ may not import features; move the shared piece down to domains/, ui/ or lib/, or pass it in as props.',
     lib: 'lib/ may import only lib/; move code that knows about an entity or the UI to that domain or to ui/.',
@@ -197,6 +225,8 @@ module.exports = {
             { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
             { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
             { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
+            { category: 'grandfathered-axios-client', pattern: grandfatheredAxiosClientFiles },
+            { category: 'grandfathered-composite-app', pattern: grandfatheredCompositeAppFiles },
         ],
     },
     rules: {
@@ -354,23 +384,45 @@ module.exports = {
                                 message: boundaryMessages.compositeFeature,
                             },
                             {
+                                from: { element: { type: 'composite' } },
+                                disallow: { to: { element: { type: 'app' } } },
+                                message: boundaryMessages.compositeApp,
+                            },
+                            // Only a domain's non-UI files call the backend through the axios client.
+                            {
+                                from: { element: { types: ['feature', 'composite', 'ui'] } },
+                                disallow: { to: { file: { categories: 'axios-client' } } },
+                                message: boundaryMessages.axiosClient,
+                            },
+                            {
+                                from: { element: { type: 'domain' }, file: { categories: 'domain-ui' } },
+                                disallow: { to: { file: { categories: 'axios-client' } } },
+                                message: boundaryMessages.axiosClient,
+                            },
+                            {
                                 from: { element: { types: ['domain', 'ui', 'lib'] } },
                                 disallow: { to: { element: { type: 'composite' } } },
                                 message: boundaryMessages.composite,
                             },
-                            // Specs wrap what they render in the app theme.
+                            // Grandfathered files relax only the import named on their list.
+                            {
+                                from: { file: { categories: 'grandfathered-axios-client' } },
+                                allow: { to: { file: { categories: 'axios-client' } } },
+                            },
+                            {
+                                from: { file: { categories: 'grandfathered-composite-app' } },
+                                allow: { to: { element: { type: 'app' } } },
+                            },
+                            // Specs wrap what they render in the app theme and mock or spy on the axios client.
                             {
                                 from: { file: { categories: 'spec' } },
-                                allow: { to: { file: { categories: 'theme' } } },
+                                allow: { to: { file: { categories: ['theme', 'axios-client'] } } },
                             },
                         ],
                     },
                 ],
             },
         },
-        ...(grandfatheredBoundaryFiles.length
-            ? [{ files: grandfatheredBoundaryFiles, rules: { 'boundaries/dependencies': 'off' } }]
-            : []),
         {
             files: ['**/*.tsx'],
             rules: { 'max-lines': ['error', { max: 300 }] },
