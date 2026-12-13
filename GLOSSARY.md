@@ -76,7 +76,7 @@ _Avoid_: confusing with Projects, the project list.
 The analysis tab of a project, which lists the project's Jupyter notebooks and creates, edits and opens them.
 
 **ProjectData**:
-The data tab of a project at `/projects/:projectId/data`, with the dataset table, its filters and navigation context, and the actions on selected datasets. One action is the "Visualize together" dialog, which opens MrView with one subject's T1w or DWI image plus compatible tensor maps and tracts. CompetitionReview opens the same viewer for a different job: reviewing competition submissions. ProjectProcessEditor's add-data modal reuses the table and context, and Datatypes, Collection, ProjectProcessingSummary and the public dataset features import its hooks and helpers.
+The data tab of a project at `/projects/:projectId/data`, with the dataset table, its filters and navigation context, and the actions on selected datasets. One action is the "Visualize together" dialog, which opens MrView with one subject's T1w or DWI image plus compatible tensor maps and tracts. CompetitionReview opens the same viewer for a different job: reviewing competition submissions.
 _Avoid_: confusing with ProjectDataS3, the file browser for projects stored in S3.
 
 **ProjectDataS3**:
