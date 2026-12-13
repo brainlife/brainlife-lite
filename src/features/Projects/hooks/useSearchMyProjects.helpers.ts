@@ -1,5 +1,5 @@
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
-import { getUserLabel } from '@/domains/user/UsersSelector';
+import { getUserLabel } from '@/domains/user/UsersSelector.helpers';
 import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import { ProjectAccessFilter } from '@/domains/project/projectQueries';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';

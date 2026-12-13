@@ -1,6 +1,6 @@
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
-import { getAppLabel } from '@/domains/app/AppSelector';
-import { getUserLabel } from '@/domains/user/UsersSelector';
+import { getAppLabel } from '@/domains/app/AppSelector.helpers';
+import { getUserLabel } from '@/domains/user/UsersSelector.helpers';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';

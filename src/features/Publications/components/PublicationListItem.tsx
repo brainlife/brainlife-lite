@@ -3,7 +3,7 @@ import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from '@/domai
 import { CHIP_STYLES } from '@/domains/datatype/Datatype';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
-import { getAppLabel } from '@/domains/app/AppSelector';
+import { getAppLabel } from '@/domains/app/AppSelector.helpers';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';

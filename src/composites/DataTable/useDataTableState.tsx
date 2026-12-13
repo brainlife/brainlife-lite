@@ -13,8 +13,9 @@ import {
     getGroupedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { useCallback, useMemo } from 'react';
-import { DataTableAction, type AddToProcessDialogComponent } from './DataTableAction';
+import { useMemo } from 'react';
+import { type AddToProcessDialogComponent } from './DataTableAction';
+import { createDataTableActionsCell } from './DataTableColumns';
 import DataTableCell from './DataTableCell';
 import DataTableHeader from './DataTableHeader';
 import { DataTableSelectCell } from './DataTableSelect';
@@ -60,10 +61,7 @@ function useDataTableState({
     const enableSelection = Boolean(onSelectItems);
 
     // Kept apart from the columns so an apps refetch does not remount the action cells and close their menus.
-    const actionsCell = useCallback(
-        (context: DataTableCellContext) => <DataTableAction {...context} AddToProcessDialog={AddToProcessDialog} />,
-        [AddToProcessDialog]
-    );
+    const actionsCell = useMemo(() => createDataTableActionsCell(AddToProcessDialog), [AddToProcessDialog]);
 
     const columns = useMemo(() => {
         const columns = [];
@@ -87,7 +85,7 @@ function useDataTableState({
             columns.push(
                 columnHelper.display({
                     id: 'select',
-                    header: () => <></>,
+                    header: () => null,
                     cell: DataTableSelectCell,
                 })
             );
@@ -96,7 +94,7 @@ function useDataTableState({
         columns.push(
             columnHelper.accessor((val) => val.status, {
                 id: 'Status',
-                header: () => <></>,
+                header: () => null,
                 cell: DataTableStatusCell,
             }),
             columnHelper.accessor((row) => getId(row.datatype), {
@@ -126,7 +124,7 @@ function useDataTableState({
             }),
             columnHelper.display({
                 id: 'Actions',
-                header: () => <></>,
+                header: () => null,
                 cell: actionsCell,
             })
         );
