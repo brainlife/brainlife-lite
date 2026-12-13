@@ -2,7 +2,7 @@ import { useAuth } from '@/app/AuthContext';
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import ExpandableText from '@/ui/ExpandableText';
 import Product from '@/domains/task/Product';
-import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
+import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 import { appQueries } from '@/domains/app/appQueries';
 import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
 import {

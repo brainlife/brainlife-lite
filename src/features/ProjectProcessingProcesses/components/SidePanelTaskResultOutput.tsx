@@ -10,7 +10,7 @@ import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
-import SidePanelTaskActions from './SidePanelTaskActions';
+import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
 
 function SidePanelTaskResultOutput({
     dataNode,
