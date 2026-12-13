@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
@@ -49,8 +50,9 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
     const removedId = useId();
     const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false);
     const navigate = useNavigate();
+    const { auth } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
-    const { mutate: deleteApp, isPending: isDeletingApp } = useDeleteAppById();
+    const { mutate: deleteApp, isPending: isDeletingApp } = useDeleteAppById(auth.payload.sub?.toString());
 
     const handleDeleteApp = (confirmed: boolean) => {
         if (!confirmed) {
