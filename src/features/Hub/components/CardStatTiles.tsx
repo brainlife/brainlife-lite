@@ -6,7 +6,7 @@ import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, useMemo } from 'react';
 import { summarizeProjects } from '../Hub.helpers';
-import { datatypeShares } from '@/domains/datatype/Datatype.helpers';
+import { datatypeShares } from '@/domains/datatype/datatypeSummary';
 import useDashboardDatatypes from '@/domains/datatype/useDashboardDatatypes';
 import useDashboardProjects from '@/domains/project/useDashboardProjects';
 import useDashboardPublications from '../hooks/useDashboardPublications';

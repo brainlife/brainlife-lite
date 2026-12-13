@@ -2,7 +2,7 @@ import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/domains/dataset/da
 import { getMuiPaletteColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { getId } from '@/lib/mongoId';
-import { datatypesAreCompatible, tagsMatch } from '@/domains/datatype/Datatype.helpers';
+import { datatypesAreCompatible, tagsMatch } from '@/domains/datatype/datatypeCompatibility';
 import {
     alpha,
     Box,

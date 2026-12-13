@@ -1,7 +1,7 @@
 import type { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import type { NeedsActionItem, NeedsActionMissingInput } from '@/domains/rule/useProcessingSummaryNeedsAction';
 import { getId } from '@/lib/mongoId';
-import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
+import { formatDatatypeToShortName } from '@/domains/datatype/datatypeDisplay';
 
 const KIND_ORDER: Record<NeedsActionItem['kind'], number> = { ambiguous: 0, waiting: 1 };
 

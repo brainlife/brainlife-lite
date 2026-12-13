@@ -1,4 +1,5 @@
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
+import { formatDatatypeToShortName } from '@/domains/datatype/datatypeDisplay';
 import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import InputDebounced from '@/ui/InputDebounced';
@@ -6,7 +7,6 @@ import { DatatypeAppRole, getDatatypeAppRole } from '@/features/Datatypes/Dataty
 import { appQueries } from '@/domains/app/appQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
-import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import {
     Alert,
     Box,

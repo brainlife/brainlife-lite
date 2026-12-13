@@ -1,5 +1,5 @@
 import axiosInstance from '@/app/axios.config';
-import { normalizeDatatypeTagList } from './Datatype.helpers';
+import { normalizeDatatypeTagList } from './datatypeCompatibility';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDatatypeWithUIs } from '@/domains/dataset/datasetQueries';
 import { IDataType, IDatatypeVisualizerOption } from './Datatype.model';

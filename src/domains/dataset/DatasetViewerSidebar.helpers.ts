@@ -1,6 +1,6 @@
 import { IDatatypeVisualizerOption } from '@/domains/datatype/Datatype.model';
 import { IDataset } from '@/domains/dataset/Dataset.model';
-import { normalizeDatatypeTagList } from '@/domains/datatype/Datatype.helpers';
+import { normalizeDatatypeTagList } from '@/domains/datatype/datatypeCompatibility';
 import { getId } from '@/lib/mongoId';
 
 export function getDatasetId(dataset: IDataset): string {

@@ -1,4 +1,4 @@
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { EBrainlifeServiceName, ITask, ITaskInput, ITaskOutput } from '@/domains/instance/Instance.model';

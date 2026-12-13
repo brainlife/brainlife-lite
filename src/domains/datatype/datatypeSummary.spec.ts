@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { IProject } from '@/domains/project/Project.model';
-import { datatypeShares, legacyBrainlifeStringToColor, summarizeDatatypes } from './Datatype.helpers';
+import { datatypeShares, summarizeDatatypes } from './datatypeSummary';
+import { legacyBrainlifeStringToColor } from './datatypeDisplay';
 
 const project = (overrides: Partial<IProject> & { _id: string }): IProject =>
     ({ stats: { datasets: {}, apps: [] }, ...overrides }) as IProject;

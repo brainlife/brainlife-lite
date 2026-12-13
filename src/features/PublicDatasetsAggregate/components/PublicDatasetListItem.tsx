@@ -1,8 +1,8 @@
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
+import { formatDatatypeToShortName } from '@/domains/datatype/datatypeDisplay';
 import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
-import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { ReactNode, memo } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
