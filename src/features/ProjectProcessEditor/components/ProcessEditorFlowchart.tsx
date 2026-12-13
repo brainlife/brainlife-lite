@@ -5,11 +5,11 @@ import {
     PROCESS_EDITOR_APP_NODE_TYPE,
     PROCESS_EDITOR_DATA_NODE_TYPE,
     PROCESS_EDITOR_EDGE_TYPE,
-} from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
+} from '@/domains/instance/useProcessEditorGraph.defs';
 import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.canvas';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import usePipelineGraphHover from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraphHover';
-import type { IProcessEditorEdgeData } from '@/features/ProjectProcessEditor/processEditor.types';
+import usePipelineGraphHover from '@/lib/usePipelineGraphHover';
+import type { IProcessEditorEdgeData } from '@/domains/instance/ProcessGraph.model';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';

@@ -1,5 +1,5 @@
 import { useAuth } from '@/app/AuthContext';
-import type { ProcessGraph } from '@/features/ProjectProcessEditor/processEditor.types';
+import type { ProcessGraph } from '@/domains/instance/ProcessGraph.model';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Step, StepContent, StepProps } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';

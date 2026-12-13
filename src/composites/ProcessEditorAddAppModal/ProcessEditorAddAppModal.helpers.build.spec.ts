@@ -3,7 +3,7 @@ import { buildCreateAppTask } from './ProcessEditorAddAppModal.helpers.build';
 import type { IApp } from '@/domains/app/App.model';
 import type { IInstance, ITaskOutput } from '@/domains/instance/Instance.model';
 import type { IProject } from '@/domains/project/Project.model';
-import type { ProcessGraphDataNode } from '../processEditor.types';
+import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 
 function build(outputs: ITaskOutput[], multi = false) {
     const input = {

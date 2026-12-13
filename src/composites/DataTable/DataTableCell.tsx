@@ -1,6 +1,6 @@
 import { Tooltip, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
-import { SUBJECT_SESSION_COLUMN_ID, type DataTableCellContext } from '../hooks/useDataTableState';
+import { SUBJECT_SESSION_COLUMN_ID, type DataTableCellContext } from './useDataTableState';
 
 function DataTableCell({ getValue, column, row }: DataTableCellContext) {
     const cellValue = getValue();

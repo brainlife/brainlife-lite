@@ -18,7 +18,7 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { IProcessEditorAppNodeData } from '../processEditor.types';
+import type { IProcessEditorAppNodeData } from '@/domains/instance/ProcessGraph.model';
 
 type AppNodeModalView = 'result' | 'run';
 

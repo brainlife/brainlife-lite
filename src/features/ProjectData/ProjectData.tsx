@@ -12,9 +12,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import AddProjectDataButton from './components/AddProjectDataButton';
-import DataTable from './components/DataTable';
+import DataTable from '@/composites/DataTable/DataTable';
 import DataTableHeaderActions from './components/DataTableHeaderActions';
-import { type DataTableRow } from './hooks/useDataTableState';
+import { type DataTableRow } from '@/composites/DataTable/useDataTableState';
 
 const noopSelectItems = () => {};
 

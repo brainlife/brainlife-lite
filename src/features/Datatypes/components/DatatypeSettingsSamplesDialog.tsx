@@ -1,7 +1,7 @@
 import InputDebounced from '@/ui/InputDebounced';
 import SelectUserProject from '@/domains/project/SelectUserProject';
 import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogList';
-import useDatasetPagination from '@/features/ProjectData/hooks/useDatasetPagination';
+import useDatasetPagination from '@/domains/dataset/useDatasetPagination';
 import { IProject } from '@/domains/project/Project.model';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import BaseModal from '@/ui/Layout/BaseModal';

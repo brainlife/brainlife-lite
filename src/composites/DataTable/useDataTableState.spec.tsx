@@ -1,6 +1,6 @@
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { renderHook } from '@testing-library/react';
-import { DatasetPaginationApi } from './useDatasetPagination';
+import { DatasetPaginationApi } from '@/domains/dataset/useDatasetPagination';
 import useDataTableState from './useDataTableState';
 
 const queryResult = vi.hoisted(() => ({ data: [] as unknown[], isLoading: false }));

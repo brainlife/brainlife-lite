@@ -1,6 +1,6 @@
 import { Box, Typography, IconButton, Link, Tooltip } from '@mui/material';
 import { ArrowDownAZ, ArrowDownZA, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
-import type { DataTableCellContext, DataTableHeaderContext } from '../hooks/useDataTableState';
+import type { DataTableCellContext, DataTableHeaderContext } from './useDataTableState';
 
 export function DataTableSubjectCell({ row, getValue, column }: DataTableCellContext) {
     const value = getValue<string>();

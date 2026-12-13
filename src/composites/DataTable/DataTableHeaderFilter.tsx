@@ -4,7 +4,7 @@ import DataTableHeaderFilterDatatypes from './DataTableHeaderFilterDatatypes';
 import TableHeaderFilterText from '@/ui/Table/TableHeaderFilterText';
 import TableHeaderFilterDate from '@/ui/Table/TableHeaderFilterDate';
 import DataTableHeaderFilterAnnotations from './DataTableHeaderFilterAnnotations';
-import type { DataTableInstance, DataTableColumn } from '../hooks/useDataTableState';
+import type { DataTableInstance, DataTableColumn } from './useDataTableState';
 
 function DataTableHeaderFilter({ table, column }: { table: DataTableInstance; column: DataTableColumn }) {
     return (

@@ -1,7 +1,7 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { useQuery } from '@tanstack/react-query';
-import { DataTableCellContext } from '../hooks/useDataTableState';
+import { DataTableCellContext } from './useDataTableState';
 
 /** Reused by Collection table; row type differs between tables. */
 function DataTableDatypeCell({ row, getValue }: DataTableCellContext) {

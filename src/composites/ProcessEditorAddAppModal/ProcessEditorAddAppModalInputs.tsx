@@ -1,7 +1,7 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import { ITask } from '@/domains/instance/Instance.model';
-import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { Alert, Typography } from '@mui/material';
 import { ProcessEditorAddAppFieldErrors, ProcessEditorAddAppInputConfig } from './ProcessEditorAddAppModal.types';
 import ProcessEditorAddAppModalInput from './ProcessEditorAddAppModalInput';

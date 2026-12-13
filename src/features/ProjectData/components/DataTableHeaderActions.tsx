@@ -12,7 +12,7 @@ import { ChevronDown, Layers, Play, Trash, X } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import type { DataTableInstance, DataTableRowInstance } from '../hooks/useDataTableState';
+import type { DataTableInstance, DataTableRowInstance } from '@/composites/DataTable/useDataTableState';
 import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 
 function DataTableHeaderActions({

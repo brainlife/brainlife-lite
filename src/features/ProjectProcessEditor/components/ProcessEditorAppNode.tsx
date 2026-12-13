@@ -1,7 +1,7 @@
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
-import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
-import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
-import type { IProcessEditorAppNodeData } from '@/features/ProjectProcessEditor/processEditor.types';
+import PipelineAppNodeIO from '@/composites/PipelineAppNodeIO';
+import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/domains/instance/useProcessEditorGraph.defs';
+import type { IProcessEditorAppNodeData } from '@/domains/instance/ProcessGraph.model';
 import { appQueries } from '@/domains/app/appQueries';
 import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
 import { Box, Icon, Skeleton, Stack, Typography } from '@mui/material';

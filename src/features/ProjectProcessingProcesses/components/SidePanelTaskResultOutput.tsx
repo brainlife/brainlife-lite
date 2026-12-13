@@ -2,7 +2,7 @@ import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTabl
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import TaskStatus from '@/domains/task/TaskStatus';
-import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';

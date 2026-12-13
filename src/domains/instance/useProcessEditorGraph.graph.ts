@@ -4,7 +4,7 @@ import { IDataset } from '@/domains/dataset/Dataset.model';
 import { EBrainlifeServiceName, ITask, ITaskInput, ITaskOutput } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';
 import { isPrimaryService, isSecondaryService, isStagingTask, isValidatorService } from '@/domains/task/Task.helpers';
-import type { ProcessGraph, ProcessGraphAppNode, ProcessGraphDataNode, ProcessGraphEdge } from '../processEditor.types';
+import type { ProcessGraph, ProcessGraphAppNode, ProcessGraphDataNode, ProcessGraphEdge } from './ProcessGraph.model';
 import { getAppNodeId, getDataNodeId } from './useProcessEditorGraph.defs';
 
 const FALLBACK_EDGE_COLOR = '#90caf9';

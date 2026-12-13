@@ -8,8 +8,8 @@ import useDataTableState, {
     type DataTableInstance,
     type DataTableRow,
     type DataTableRowInstance,
-} from '../hooks/useDataTableState';
-import useDatasetPagination from '../hooks/useDatasetPagination';
+} from './useDataTableState';
+import useDatasetPagination from '@/domains/dataset/useDatasetPagination';
 import DataTableBody from './DataTableBody';
 import DataTableFilters from './DataTableFilters';
 import DataTableHead from './DataTableHead';

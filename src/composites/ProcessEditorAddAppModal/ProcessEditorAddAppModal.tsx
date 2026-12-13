@@ -1,12 +1,12 @@
 import DisplayAppSummary from '@/domains/app/DisplayAppSummary';
 import Page from '@/ui/Layout/Page';
 import PageSection from '@/ui/Layout/PageSection';
-import { getAppNodeId } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
+import { getAppNodeId } from '@/domains/instance/useProcessEditorGraph.defs';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useCreateTask from '@/domains/task/useCreateTask';
 import { IApp } from '@/domains/app/App.model';
 import { IInstance, ITask } from '@/domains/instance/Instance.model';
-import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import {
     Box,
     Button,

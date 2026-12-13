@@ -1,7 +1,7 @@
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
-import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
-import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
-import { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import AddDataModal from '@/composites/AddDataModal';
+import ProcessEditorAddAppModal from '@/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal';
+import { ProcessGraph, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { useAuth } from '@/app/AuthContext';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import useDeleteInstance from '@/domains/instance/useDeleteInstance';

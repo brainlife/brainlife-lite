@@ -5,7 +5,7 @@ import { Autocomplete, Box, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import type { DataTableColumn } from '../hooks/useDataTableState';
+import type { DataTableColumn } from './useDataTableState';
 
 function DataTableHeaderFilterDatatypes({ column }: { column: DataTableColumn }) {
     const { projectId } = useParams<{ projectId: string }>();
