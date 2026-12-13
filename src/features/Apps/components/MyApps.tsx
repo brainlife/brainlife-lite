@@ -1,7 +1,7 @@
 import CatalogLayout from '@/ui/Layout/CatalogLayout';
 import { formatResultCount } from '@/ui/Layout/formatResultCount';
 import { useAuth } from '@/app/AuthContext';
-import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
+import { sortAppsByName } from '@/domains/app/App.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Alert, Button } from '@mui/material';

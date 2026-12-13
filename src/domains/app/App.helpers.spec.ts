@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fillMonthlyUsage } from './App.helpers';
+import { IApp } from '@/domains/app/App.model';
+import { fillMonthlyUsage, sortAppsByName } from './App.helpers';
 
 describe('fillMonthlyUsage', () => {
     const now = new Date('2024-04-15T12:00:00Z');
@@ -27,5 +28,29 @@ describe('fillMonthlyUsage', () => {
         expect(fillMonthlyUsage([], undefined, now)).toEqual([]);
         expect(fillMonthlyUsage([], 'not a date', now)).toEqual([]);
         expect(fillMonthlyUsage([], '2025-01-01T00:00:00Z', now)).toEqual([]);
+    });
+});
+
+function buildApp(overrides: Partial<IApp> = {}): IApp {
+    return {
+        _id: 'app-1',
+        name: 'Alpha App',
+        desc: 'An app',
+        inputs: [],
+        outputs: [],
+        ...overrides,
+    };
+}
+
+describe('sortAppsByName', () => {
+    it('sorts active apps before removed and deprecated apps, then by name', () => {
+        const apps = [
+            buildApp({ _id: '3', name: 'Zeta', removed: true }),
+            buildApp({ _id: '2', name: 'Beta', deprecated_by: 'app-9' }),
+            buildApp({ _id: '1', name: 'alpha' }),
+            buildApp({ _id: '4', name: 'Gamma' }),
+        ];
+
+        expect(sortAppsByName(apps).map((app) => app._id)).toEqual(['1', '4', '2', '3']);
     });
 });
