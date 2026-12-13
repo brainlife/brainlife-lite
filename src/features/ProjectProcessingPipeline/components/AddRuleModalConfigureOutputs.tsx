@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
 import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
 import { IDataType } from '@/domains/datatype/Datatype.model';

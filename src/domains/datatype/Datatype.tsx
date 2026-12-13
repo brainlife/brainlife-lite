@@ -2,7 +2,7 @@ import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from './datat
 import { Box, Divider, Tooltip, Typography } from '@mui/material';
 import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import DatatypeChipNext from './DatatypeChipNext';
+import DatatypeChipNext from './DatatypeChip';
 
 export interface IDatatypeNext {
     name: string;

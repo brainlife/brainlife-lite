@@ -1,5 +1,5 @@
 import { Chip } from '@mui/material';
-import { ChipStyle } from './DatatypeNext';
+import { ChipStyle } from './Datatype';
 
 function DatatypeOutlineChip({
     label,

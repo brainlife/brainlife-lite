@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import { EditFormField } from '@/ui/Layout/EditFormField';
 import { IDataType } from '@/domains/datatype/Datatype.model';

@@ -5,7 +5,7 @@ import CopyButtonCitation from '@/domains/citation/CopyButtonCitation';
 import { IApp } from '@/domains/app/App.model';
 import { IPublicationDetailRelease } from '@/domains/publication/Publication.model';
 import ExpandableText from '@/ui/ExpandableText';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import prettyBytes from 'pretty-bytes';
 
 function PublicationPageRelease({

@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import PageSection from '@/ui/Layout/PageSection';
 import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';

@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import OverflowItems from '@/ui/OverflowItems';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IApp } from '@/domains/app/App.model';

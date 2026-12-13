@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
 import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';

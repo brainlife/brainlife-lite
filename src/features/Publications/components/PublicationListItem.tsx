@@ -1,6 +1,6 @@
 import AvatarGroup from '@/domains/user/AvatarGroup';
 import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
-import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
+import { CHIP_STYLES } from '@/domains/datatype/Datatype';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
 import { getAppLabel } from '@/domains/app/AppSelector';

@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { bossDBDatatypeTag, SUBJECT_SESSION_COLUMN_ID } from '../BossDB.helpers';
 import type { BossDBTableCellContext } from '../hooks/useBossDBTableState';

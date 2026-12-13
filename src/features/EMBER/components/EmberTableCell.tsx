@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { SUBJECT_SESSION_COLUMN_ID, directoryFromPath } from '../hooks/useEmberTableState.helpers';
 import type { EmberTableCellContext } from '../hooks/useEmberTableState';

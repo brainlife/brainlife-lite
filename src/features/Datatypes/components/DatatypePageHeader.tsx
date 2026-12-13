@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import EntityHeader from '@/ui/Layout/EntityHeader';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Chip, Stack } from '@mui/material';

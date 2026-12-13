@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';

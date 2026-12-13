@@ -2,7 +2,7 @@ import { useAuth } from '@/app/AuthContext';
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
 import { useSnackbar } from 'notistack';

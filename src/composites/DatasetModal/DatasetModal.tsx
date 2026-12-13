@@ -25,7 +25,7 @@ import { enqueueSnackbar } from 'notistack';
 import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DatasetProvenanceGraph from '@/composites/DatasetProvenanceGraph/DatasetProvenanceGraph';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import JSONEditor from '@/ui/JSONEditor';
 import DatasetModalActions from './DatasetModalActions';
 import DatasetModalAlerts from './DatasetModalAlerts';

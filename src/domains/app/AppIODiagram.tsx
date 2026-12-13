@@ -1,5 +1,5 @@
 import BrandAvatar from '@/ui/BrandAvatar';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import ExpandableText from '@/ui/ExpandableText';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';

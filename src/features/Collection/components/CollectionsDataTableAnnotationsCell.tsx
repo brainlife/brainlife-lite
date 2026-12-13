@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { Box } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';

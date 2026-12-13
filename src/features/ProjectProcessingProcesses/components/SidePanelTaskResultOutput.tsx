@@ -1,6 +1,6 @@
 import { useAuth } from '@/app/AuthContext';
 import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import TaskStatus from '@/domains/task/TaskStatus';
 import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';

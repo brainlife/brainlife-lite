@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { IPublicationReleaseSet } from '@/domains/publication/Publication.model';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
 

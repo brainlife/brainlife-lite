@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import Tabs from '@/ui/Tabs';
 import FilteredSubjectSessionByInputDisplayTable, {
     getSubjectSessionInclusionStatus,

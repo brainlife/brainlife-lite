@@ -1,6 +1,6 @@
 import { useAuth } from '@/app/AuthContext';
 import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
 import { buildDataPath } from '@/domains/dataset/Dataset.helpers';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';

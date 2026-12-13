@@ -1,5 +1,5 @@
 import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
-import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
+import { CHIP_STYLES } from '@/domains/datatype/Datatype';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import DonutChart, { IDonutChartSegment } from './DonutChart';
 import PageSectionListItem from '@/ui/Layout/PageSectionListItem';

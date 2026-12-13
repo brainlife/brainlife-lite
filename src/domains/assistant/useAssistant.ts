@@ -1,5 +1,5 @@
 import { assistantQueries } from '@/domains/assistant/assistantQueries';
-import useWebSocket, { IWebSocketController } from '@/lib/useWebSocket';
+import useWebSocket, { IWebSocketController } from '@/domains/instance/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { EMessageType, IClientTool, IMessage, IPanel, ITaskStatus, IToolCall } from './Assistant.model';

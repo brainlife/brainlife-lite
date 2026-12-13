@@ -1,6 +1,6 @@
 import { useAuth } from '@/app/AuthContext';
 import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
 import TaskStatus from '@/domains/task/TaskStatus';

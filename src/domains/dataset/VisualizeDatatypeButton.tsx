@@ -1,5 +1,5 @@
 import JsonDatatypeViewer from './JsonDatatypeViewer';
-import { JSON_VIEWER_UI, isJsonViewerFile, jsonTaskFiles, JsonViewerFile } from '@/lib/jsonViewer';
+import { JSON_VIEWER_UI, isJsonViewerFile, jsonTaskFiles, JsonViewerFile } from '@/domains/datatype/jsonViewer';
 import { signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
 import { stagedTractSource } from '@/lib/stagedTract.utils';
 import { stagedNiftiSource } from '@/lib/stagedNifti.utils';
@@ -36,8 +36,8 @@ import { projectQueries } from '@/domains/project/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { referenceDatasetView, referenceSourceProjectId } from '@/domains/dataset/referenceDataset';
 import { getId } from '@/lib/mongoId';
-import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/lib/zarrVectors.utils';
-import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from '@/lib/externalNifti.utils';
+import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from './zarrVectors.utils';
+import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from './externalNifti.utils';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';

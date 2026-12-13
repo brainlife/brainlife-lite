@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Autocomplete, Box, TextField } from '@mui/material';

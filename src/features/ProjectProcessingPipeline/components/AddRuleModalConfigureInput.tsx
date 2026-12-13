@@ -1,5 +1,5 @@
 import { useAuth } from '@/app/AuthContext';
-import DatatypeNext, { NAME_STYLES } from '@/domains/datatype/DatatypeNext';
+import DatatypeNext, { NAME_STYLES } from '@/domains/datatype/Datatype';
 import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
 import SelectUserProject from '@/domains/project/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/domains/dataset/ResolveAmbiguousCasesInputAnnotationFilter';

@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/domains/instance/useProcessEditorGraph.defs';

@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import DebouncedFreeSoloFilter from '@/ui/DebouncedFreeSoloFilter';
 import { DataTableFiltersState } from '@/domains/dataset/Dataset.helpers';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';

@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IRuleLogGroup } from '@/domains/rule/useGetRuleLog';
 import { IApp } from '@/domains/app/App.model';

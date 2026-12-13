@@ -1,5 +1,5 @@
 import AvatarProfileList from '@/domains/user/AvatarProfileList';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/Datatype';
 import { IGAArchive, IPublication, IPublicationRelease } from '@/domains/publication/Publication.model';
 import { Box, Radio, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
