@@ -223,6 +223,7 @@ module.exports = {
             { category: 'app-entry', pattern: 'src/app/{main,App,AppRoutes}.tsx' },
             { category: 'theme', pattern: 'src/app/theme.ts' },
             { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
+            { category: 'auth-context', pattern: 'src/app/AuthContext.tsx' },
             { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
             { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
             { category: 'grandfathered-axios-client', pattern: grandfatheredAxiosClientFiles },
@@ -411,7 +412,7 @@ module.exports = {
                             },
                             {
                                 from: { file: { categories: 'grandfathered-composite-app' } },
-                                allow: { to: { element: { type: 'app' } } },
+                                allow: { to: { file: { categories: 'auth-context' } } },
                             },
                             // Specs wrap what they render in the app theme and mock or spy on the axios client.
                             {
