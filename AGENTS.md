@@ -81,7 +81,7 @@ Other homes that already exist:
 -   `src/composites/` for UI about two or more entities at once that two or more features use (`DatasetModal`, `DatasetProvenanceGraph`)
 -   `src/ui/` for entity-agnostic UI, whatever its number of users (`Layout`, `Tabs`, `FormInput`)
 -   `src/app/` for the app shell: entry, routes, theme, the axios client, auth context, route guards that gate a page on auth, admin, or project state, `Sidenav`, `CommandPalette` and `ScopePage`
--   `src/lib/` for pure generic utilities and generic hooks (`src/lib/helper.ts` for pure helpers used across features)
+-   `src/lib/` for pure generic utilities and generic hooks (a file named for what it does, for pure helpers used across features)
 
 ## One job per file
 
@@ -128,7 +128,7 @@ src/features/Projects/ProjectsPage.consts.ts
 
 Do not create those files for a page that has nothing to put in them.
 
-When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in `src/lib/helper.ts`.
+When a helper or constant does not belong to one of those pages, put the file next to the file that uses it (`ProjectFilters.tsx` → `ProjectFilters.helpers.ts`). When the same helper is used in many places, put it in a file in `src/lib/` named for what it does.
 
 ## Network requests
 
