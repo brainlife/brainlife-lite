@@ -1,6 +1,4 @@
-import useShiftClickSelection, {
-    type ShiftClickSelectHandler,
-} from '@/features/ProjectData/hooks/useShiftClickSelection';
+import useShiftClickSelection, { type ShiftClickSelectHandler } from '@/lib/useShiftClickSelection';
 import { Box, TableBody, TableCell, TableRow } from '@mui/material';
 import { flexRender, type Row } from '@tanstack/react-table';
 import { type MouseEvent } from 'react';

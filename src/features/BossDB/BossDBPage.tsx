@@ -1,5 +1,5 @@
 import Page from '@/ui/Layout/Page';
-import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
+import { usePublicDatasetBreadcrumb } from '@/app/publicDatasetNavigation';
 import Breadcrumbs from '@/ui/Breadcrumbs';
 import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';

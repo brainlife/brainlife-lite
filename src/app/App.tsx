@@ -14,10 +14,7 @@ import LoadingSnackbar from './LoadingSnackbar.tsx';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/app/Sidenav/Sidenav.types';
 import SwitchUserBadge from '@/features/Admin/SwitchUserBadge';
 
-import {
-    PublicCatalogCacheReadyContext,
-    startPublicCatalogCache,
-} from '@/features/PublicDatasetsAggregate/publicDatasetCache';
+import { PublicCatalogCacheReadyContext, startPublicCatalogCache } from './publicDatasetCache';
 
 const queryClient = new QueryClient();
 const publicCatalogCache = startPublicCatalogCache(queryClient);

@@ -7,7 +7,7 @@ import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { ReactNode, memo } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { PublicDataset } from '../hooks/useGetPublicDatasets';
-import { rememberDatasetSearch } from '../publicDatasetNavigation';
+import { rememberDatasetSearch } from '@/app/publicDatasetNavigation';
 import { SOURCE_ICONS } from '../sourceIcons';
 
 const MAX_VISIBLE_DATATYPES = 8;

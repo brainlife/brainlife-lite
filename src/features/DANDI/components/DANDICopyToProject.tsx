@@ -26,7 +26,7 @@ import {
     isDandiNiftiDatatype,
     mappingsAreComplete,
     suggestedDandiDatatype,
-} from '../dandiDatatypeMapping';
+} from '@/domains/dandi/dandiDatatypeMapping';
 import DANDICopyMappingTable from './DANDICopyMappingTable';
 
 const steps = ['Datatypes', 'Project'];

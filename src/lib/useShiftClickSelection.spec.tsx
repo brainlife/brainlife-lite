@@ -1,11 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
-import type { DataTableInstance, DataTableRowInstance } from './useDataTableState';
+import type { Row, Table } from '@tanstack/react-table';
 import useShiftClickSelection from './useShiftClickSelection';
+
+type FakeRow = { _id?: string };
+type FakeRowInstance = Row<FakeRow>;
 
 function createFakeTable(options: { ids: string[] } | { groups: string[][] }) {
     const selection: Record<string, boolean> = {};
 
-    function createLeaf(id: string): DataTableRowInstance {
+    function createLeaf(id: string): FakeRowInstance {
         return {
             id,
             original: { _id: id },
@@ -16,7 +19,7 @@ function createFakeTable(options: { ids: string[] } | { groups: string[][] }) {
             toggleSelected: (value?: boolean) => {
                 selection[id] = value ?? !selection[id];
             },
-        } as unknown as DataTableRowInstance;
+        } as unknown as FakeRowInstance;
     }
 
     const rows =
@@ -30,7 +33,7 @@ function createFakeTable(options: { ids: string[] } | { groups: string[][] }) {
                       getIsGrouped: () => true,
                       getIsSelected: () => subRows.every((row) => row.getIsSelected()),
                       toggleSelected: () => {},
-                  } as unknown as DataTableRowInstance;
+                  } as unknown as FakeRowInstance;
               })
             : options.ids.map(createLeaf);
 
@@ -43,14 +46,14 @@ function createFakeTable(options: { ids: string[] } | { groups: string[][] }) {
             }
             Object.assign(selection, next);
         },
-    } as DataTableInstance;
+    } as unknown as Table<FakeRow>;
 
     const leaves = rows.flatMap((row) => (row.getIsGrouped() ? row.subRows : [row]));
 
     return { table, leaves };
 }
 
-function selectedLeafIds(leaves: DataTableRowInstance[]) {
+function selectedLeafIds(leaves: FakeRowInstance[]) {
     return leaves.filter((row) => row.getIsSelected()).map((row) => row.id);
 }
 

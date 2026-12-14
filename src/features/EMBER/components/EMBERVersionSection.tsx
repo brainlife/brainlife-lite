@@ -2,11 +2,11 @@ import PageSection from '@/ui/Layout/PageSection';
 import { IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Box, Link, Stack, Typography } from '@mui/material';
 
-import DANDIContributors from '@/features/DANDI/components/DANDIContributors';
-import DANDIDatasetSummary from '@/features/DANDI/components/DANDIDatasetSummary';
+import DANDIContributors from '@/domains/dandi/DANDIContributors';
+import DANDIDatasetSummary from '@/domains/dandi/DANDIDatasetSummary';
 import VersionField from '@/ui/VersionField';
-import DANDIVersionDetails from '@/features/DANDI/components/DANDIVersionDetails';
-import { dandiIdentifierHref, dandiTermLabel } from '@/features/DANDI/components/DANDIVersionSection.helpers';
+import DANDIVersionDetails from '@/domains/dandi/DANDIVersionDetails';
+import { dandiIdentifierHref, dandiTermLabel } from '@/domains/dandi/DANDIVersionSection.helpers';
 
 function EMBERVersionSection({
     dandiset,

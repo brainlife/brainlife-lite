@@ -18,7 +18,7 @@ import {
     canRegisterDandiAsset,
     DANDI_NIFTI_DATATYPES,
     suggestedDandiDatatype,
-} from '@/features/DANDI/dandiDatatypeMapping';
+} from '@/domains/dandi/dandiDatatypeMapping';
 import EmberTableCell from '../components/EmberTableCell';
 import EmberTableHeader from '../components/EmberTableHeader';
 import { EmberTableSelectCell } from '../components/EmberTableSelect';
