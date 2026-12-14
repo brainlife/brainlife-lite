@@ -173,3 +173,25 @@ describe('CardProtocolCompliance decisions and names', () => {
         expect(await screen.findByText('Prisma v2')).toBeInTheDocument();
     });
 });
+
+describe('CardProtocolCompliance Check a session', () => {
+    beforeEach(() => {
+        mockGet.mockReset();
+        authState.value = { auth: { payload: { sub: 1 } } };
+    });
+
+    it('links each visit type to its check page for members', async () => {
+        setup({ members: ['1'], protocols: entries });
+        const links = await screen.findAllByRole('link', { name: 'Check a session' });
+        expect(links.map((l) => l.getAttribute('href'))).toEqual([
+            '/projects/p/protocols/Baseline/check',
+            '/projects/p/protocols/Follow-up/check',
+        ]);
+    });
+
+    it('offers it to no guest', async () => {
+        setup({ guests: ['1'], protocols: entries });
+        await screen.findByText('Prisma v2');
+        expect(screen.queryByRole('link', { name: 'Check a session' })).toBeNull();
+    });
+});

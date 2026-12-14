@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/app/axios.config';
 import { IProtocolRow } from '@/domains/protocol/protocolQueries';
@@ -8,6 +8,8 @@ import OrganizationProtocols from './OrganizationProtocols';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
 vi.mock('@/components/DicompareEmbed', () => ({ DicompareEmbed: () => <div>view</div> }));
+
+const EditPageProbe = () => <div>edit page {useParams().id}</div>;
 
 const row = (over: Partial<IProtocolRow> = {}): IProtocolRow => ({
     _id: 'p1',
@@ -24,7 +26,21 @@ function setup(props: Partial<React.ComponentProps<typeof OrganizationProtocols>
     return render(
         <QueryClientProvider client={client}>
             <MemoryRouter>
-                <OrganizationProtocols organizationId="o1" kind="lab" canEdit protocols={[row()]} {...props} />
+                <Routes>
+                    <Route
+                        path="/"
+                        element={
+                            <OrganizationProtocols
+                                organizationId="o1"
+                                kind="lab"
+                                canEdit
+                                protocols={[row()]}
+                                {...props}
+                            />
+                        }
+                    />
+                    <Route path="/organizations/o1/protocols/:id" element={<EditPageProbe />} />
+                </Routes>
             </MemoryRouter>
         </QueryClientProvider>
     );
@@ -38,24 +54,26 @@ describe('OrganizationProtocols', () => {
         vi.stubEnv('VITE_DICOMPARE_URL', '/dicompare/');
     });
 
-    it('creates an empty protocol and opens it in dicompare', async () => {
+    it('creates an empty protocol and goes to its edit page', async () => {
         vi.mocked(axiosInstance.post).mockResolvedValue({ data: { _id: 'new1', name: 'Skyra' } });
-        const open = vi.spyOn(window, 'open').mockReturnValue(null);
+        const open = vi.spyOn(window, 'open');
         setup({ protocols: [] });
         fireEvent.click(screen.getByRole('button', { name: 'New protocol' }));
         expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
         fireEvent.change(screen.getByLabelText(/Name/), { target: { value: 'Skyra' } });
         fireEvent.click(screen.getByRole('button', { name: 'Create' }));
-        await waitFor(() => expect(open).toHaveBeenCalled());
-        const [url, target] = open.mock.calls[0];
-        expect(url).toContain('/dicompare/workspace');
-        expect(url).toContain('protocol=new1');
-        expect(target).toBe('_blank');
+        expect(await screen.findByText('edit page new1')).toBeInTheDocument();
+        expect(open).not.toHaveBeenCalled();
         const body = vi.mocked(axiosInstance.post).mock.calls[0][1] as { owner: unknown; name: string };
         expect(body.owner).toEqual({ kind: 'organization', id: 'o1' });
         expect(body.name).toBe('Skyra');
-        expect(await screen.findByText(/Created Skyra/)).toBeInTheDocument();
         open.mockRestore();
+    });
+
+    it('links Edit to the protocol edit page on editable rows only', () => {
+        setup({ protocols: [row(), row({ _id: 'c1', scope: 'center' })] });
+        expect(screen.getAllByRole('link', { name: 'Edit' })).toHaveLength(1);
+        expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/organizations/o1/protocols/p1');
     });
 
     it('hides New protocol and Rename from viewers who cannot edit', () => {

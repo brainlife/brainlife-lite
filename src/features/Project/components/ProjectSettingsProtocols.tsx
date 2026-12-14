@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, Alert, ListSubheader, MenuItem, Paper, Select, Stack, TextField, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import ProtocolViewModal from '@/components/ProtocolViewModal';
 import { IProject } from '@/domains/project/Project.model';
@@ -85,6 +86,15 @@ function ProjectSettingsProtocols({ project }: { project: IProject }) {
                         <Button size="small" disabled={!row.protocol} onClick={() => setViewing(i)}>
                             View
                         </Button>
+                        {ed.isSaved(i) ? (
+                            <Button
+                                size="small"
+                                component={RouterLink}
+                                to={`/projects/${project._id}/protocols/${encodeURIComponent(row.label.trim())}/check`}
+                            >
+                                Check a session
+                            </Button>
+                        ) : null}
                         <Button size="small" color="error" onClick={() => ed.remove(i)}>
                             Remove
                         </Button>

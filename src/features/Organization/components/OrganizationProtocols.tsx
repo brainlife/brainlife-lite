@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Alert, Button, Chip, Link, Paper, Stack, Typography } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import ProtocolViewModal from '@/components/ProtocolViewModal';
 import { IProtocolRow } from '@/domains/protocol/protocolQueries';
 import useCopyProtocol from '@/domains/protocol/useCopyProtocol';
 import useCreateProtocol from '@/domains/protocol/useCreateProtocol';
 import useUpdateProtocol from '@/domains/protocol/useUpdateProtocol';
-import { dicompareBaseUrl, dicompareEditUrl } from '@/components/DicompareEmbed.helpers';
 import { basedOnLabel, protocolRowActions } from '../OrganizationPage.helpers';
 import ProtocolNameDialog, { MAX_NAME } from './ProtocolNameDialog';
 
@@ -19,17 +18,13 @@ interface Props {
 
 type Dialog = { type: 'new' } | { type: 'rename' | 'copy'; row: IProtocolRow } | null;
 
-const editUrl = (protocolId: string) =>
-    dicompareEditUrl({
-        base: dicompareBaseUrl(import.meta.env.VITE_DICOMPARE_URL),
-        warehouseUrl: import.meta.env.VITE_WAREHOUSE_API_URL,
-        protocolId,
-    });
+const editPath = (organizationId: string, protocolId: string) =>
+    `/organizations/${organizationId}/protocols/${protocolId}`;
 
 function OrganizationProtocols({ organizationId, kind, canEdit, protocols }: Props) {
     const [viewing, setViewing] = useState<string | null>(null);
     const [dialog, setDialog] = useState<Dialog>(null);
-    const [created, setCreated] = useState<{ id: string; name: string } | null>(null);
+    const navigate = useNavigate();
     const copy = useCopyProtocol();
     const create = useCreateProtocol();
     const update = useUpdateProtocol();
@@ -44,11 +39,8 @@ function OrganizationProtocols({ organizationId, kind, canEdit, protocols }: Pro
         create.mutate(
             { organizationId, name, desc },
             {
-                onSuccess: (protocol) => {
-                    setDialog(null);
-                    setCreated({ id: protocol._id, name: protocol.name });
-                    window.open(editUrl(protocol._id), '_blank', 'noopener,noreferrer');
-                },
+                // the new protocol is empty: go straight to dicompare to build it
+                onSuccess: (protocol) => navigate(editPath(organizationId, protocol._id)),
             }
         );
 
@@ -60,15 +52,6 @@ function OrganizationProtocols({ organizationId, kind, canEdit, protocols }: Pro
                         New protocol
                     </Button>
                 </Stack>
-            ) : null}
-            {created ? (
-                <Alert severity="success" onClose={() => setCreated(null)}>
-                    {`Created ${created.name}. `}
-                    <Link href={editUrl(created.id)} target="_blank" rel="noopener noreferrer">
-                        Open in dicompare
-                    </Link>{' '}
-                    to add its acquisitions.
-                </Alert>
             ) : null}
             {protocols.length === 0 ? <Alert severity="info">No protocols yet.</Alert> : null}
             {protocols.map((row) => {
@@ -94,13 +77,8 @@ function OrganizationProtocols({ organizationId, kind, canEdit, protocols }: Pro
                                     View
                                 </Button>
                                 {actions.canOpenInDicompare ? (
-                                    <Button
-                                        size="small"
-                                        href={editUrl(row._id)}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        Open in dicompare
+                                    <Button size="small" component={RouterLink} to={editPath(organizationId, row._id)}>
+                                        Edit
                                     </Button>
                                 ) : null}
                                 {actions.canRename ? (

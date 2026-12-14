@@ -87,6 +87,15 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                             <Button size="small" onClick={() => setViewing(row.label)}>
                                 View
                             </Button>
+                            {roles.isAdmin || roles.isMember ? (
+                                <Button
+                                    size="small"
+                                    component={RouterLink}
+                                    to={`/projects/${projectId}/protocols/${encodeURIComponent(row.label)}/check`}
+                                >
+                                    Check a session
+                                </Button>
+                            ) : null}
                         </Stack>
                     ))}
                 </Stack>
