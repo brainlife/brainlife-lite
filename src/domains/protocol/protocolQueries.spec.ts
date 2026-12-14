@@ -51,3 +51,10 @@ it('throws other protocol errors', async () => {
         new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } }).fetchQuery(protocolQueries.detail('p1'))
     ).rejects.toBeTruthy();
 });
+it('throws a stale sign-in instead of reading it as not visible', async () => {
+    mocks.get.mockRejectedValue({
+        isAxiosError: true,
+        response: { status: 401, data: { message: 'UnauthorizedError: No authorization token' } },
+    });
+    await expect(new QueryClient().fetchQuery(protocolQueries.detail('p1'))).rejects.toBeTruthy();
+});

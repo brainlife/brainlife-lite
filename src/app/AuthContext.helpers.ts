@@ -61,6 +61,10 @@ export const redirectToBrainlifeLogin = () => {
     window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGIN ?? 'https://brainlife.io/auth/#!/signin'}?app=connects&callback=${encodeURIComponent(redirectURL)}`;
 };
 
+/** Platform administrators carry the warehouse `admin` scope; the Admin menu uses the same rule. */
+export const isPlatformAdmin = (payload: Pick<IAuth['payload'], 'scopes'>) =>
+    payload.scopes?.warehouse?.includes('admin') ?? false;
+
 export const jwtIsExpired = (jwtPayload: IAuth['payload']) => {
     if (!jwtPayload.exp) return true;
     return Date.now() >= jwtPayload.exp * 1000;

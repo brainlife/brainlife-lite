@@ -30,7 +30,7 @@ const VALID_SECTIONS: ProjectSettingsSection[] = [
 function ProjectSettings() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading, isError } = useQuery(projectQueries.detail(projectId));
-    const { isAdmin, isLoading: privilegesLoading } = useProjectPrivileges(projectId);
+    const { isAdmin, isPlatformAdmin, isLoading: privilegesLoading } = useProjectPrivileges(projectId);
     const editForm = useProjectEdit(project ?? undefined);
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
 
@@ -56,7 +56,7 @@ function ProjectSettings() {
         );
     }
 
-    if (!isAdmin) {
+    if (!isAdmin && !isPlatformAdmin) {
         return (
             <Page>
                 <Breadcrumbs

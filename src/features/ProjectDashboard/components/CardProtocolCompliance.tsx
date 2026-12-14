@@ -3,6 +3,7 @@ import { Alert, Box, Button, Chip, Skeleton, Stack, Typography } from '@mui/mate
 import { isAxiosError } from 'axios';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
+import SignInExpiredAlert from '@/components/SignInExpiredAlert';
 import PageSection from '@/components/Layout/PageSection';
 import ProtocolViewModal from '@/components/ProtocolViewModal';
 import { complianceQueries, IComplianceReportRow } from '@/domains/compliance/complianceQueries';
@@ -17,13 +18,15 @@ import {
     summaryText,
     visitTypeRows,
 } from './CardProtocolCompliance.helpers';
+import { isStaleSignInError } from '@/lib/helper';
 import ComplianceReportModal, { sessionName } from './ComplianceReportModal';
 
 const PAGE_SIZE = 20;
 
 export default function CardProtocolCompliance({ project }: { project: IProject }) {
     const projectId = project._id;
-    const roles = useProjectPrivileges(projectId);
+    const privileges = useProjectPrivileges(projectId);
+    const roles = { ...privileges, isAdmin: privileges.isAdmin || privileges.isPlatformAdmin };
     const entries = project.protocols ?? [];
     const mode = cardMode({ ...roles, hasProtocols: entries.length > 0 });
     const [page, setPage] = useState(0);
@@ -89,6 +92,8 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                 </Stack>
                 {list.isLoading ? (
                     <Skeleton variant="rounded" height={80} />
+                ) : isStaleSignInError(list.error) ? (
+                    <SignInExpiredAlert />
                 ) : list.isError ? (
                     <Alert severity="info">Could not load the compliance reports.</Alert>
                 ) : reports.length === 0 ? (

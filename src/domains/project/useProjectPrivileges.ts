@@ -1,10 +1,13 @@
 import { useAuth } from '@/app/AuthContext';
+import { isPlatformAdmin } from '@/app/AuthContext.helpers';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { projectQueries } from './projectQueries';
 
 function useProjectPrivileges(projectId: string | undefined): {
     isAdmin: boolean;
+    /** a platform administrator, who counts as a project admin for protocols and compliance */
+    isPlatformAdmin: boolean;
     isMember: boolean;
     isGuest: boolean;
     projectAccess: 'public' | 'listed' | 'private';
@@ -37,6 +40,7 @@ function useProjectPrivileges(projectId: string | undefined): {
 
     return {
         isAdmin,
+        isPlatformAdmin: isPlatformAdmin(auth.payload),
         isMember,
         isGuest,
         projectAccess: data?.access === 'public' ? 'public' : data?.listed ? 'listed' : 'private',

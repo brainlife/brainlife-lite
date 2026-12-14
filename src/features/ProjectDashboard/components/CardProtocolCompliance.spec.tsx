@@ -27,10 +27,11 @@ const row = (id: string, over = {}) => ({
     ...over,
 });
 
-function setup(project: object, reports: ReturnType<typeof row>[] = [row('r1')]) {
+function setup(project: object, reports: ReturnType<typeof row>[] = [row('r1')], listError?: object) {
     const full = { _id: 'p', name: 'P', admins: [], members: [], guests: [], ...project };
     mockGet.mockImplementation(async (url: string) => {
         if (url.endsWith('project/p')) return { data: full };
+        if (url.endsWith('project/p/compliance') && listError) throw listError;
         if (url.endsWith('project/p/compliance')) return { data: { count: reports.length, reports } };
         if (url.endsWith('compliance/r1')) return { data: { ...reports[0], report: { complianceResults: [] } } };
         if (url.endsWith('protocol/a')) return { data: { name: 'Prisma', version: { version: 2, schema: {} } } };
@@ -90,6 +91,36 @@ describe('CardProtocolCompliance', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'sub-01 / ses-x' }));
         expect(await screen.findByText('report view')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();
+    });
+});
+
+describe('CardProtocolCompliance platform admins and stale sign-ins', () => {
+    beforeEach(() => {
+        mockGet.mockReset();
+    });
+
+    it('shows a platform administrator the card as a project admin', async () => {
+        authState.value = { auth: { payload: { sub: 1, scopes: { warehouse: ['admin'] } } } } as never;
+        setup({});
+        expect(await screen.findByText(/has no protocol yet/)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Change' })).toBeInTheDocument();
+    });
+
+    it('hides the card from a signed-in stranger', () => {
+        authState.value = { auth: { payload: { sub: 1, scopes: { warehouse: ['user'] } } } } as never;
+        setup({ protocols: entries });
+        expect(screen.queryByText('Protocol and compliance')).not.toBeInTheDocument();
+    });
+
+    it('says the sign-in expired instead of a generic error', async () => {
+        authState.value = { auth: { payload: { sub: 1 } } };
+        const stale = Object.assign(new Error('x'), {
+            isAxiosError: true,
+            response: { status: 401, data: { message: 'UnauthorizedError: invalid signature' } },
+        });
+        setup({ members: ['1'], protocols: entries }, [], stale);
+        expect(await screen.findByText(/Your sign-in has expired/)).toBeInTheDocument();
+        expect(screen.queryByText(/Could not load the compliance reports/)).not.toBeInTheDocument();
     });
 });
 

@@ -2,6 +2,7 @@ import { Box, Divider, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthContext';
+import { isPlatformAdmin } from '@/app/AuthContext.helpers';
 import { SIDENAV_SECTIONS } from './Sidenav.types';
 import { canUseValidationEngine } from '@/features/ValidationEngine/validationEngine';
 import SidenavNavItem from './SidenavNavItem';
@@ -34,7 +35,7 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
 
     const sidenavSections = useMemo(() => {
         const isAuthenticated = !!auth.jwt;
-        const isBrainlifeAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
+        const isBrainlifeAdmin = isPlatformAdmin(auth.payload);
 
         const canAccessItem = (item: { requiresAuth?: boolean; requiresAdmin?: boolean; requiresEngine?: boolean }) => {
             if (item.requiresAuth && !isAuthenticated) return false;
