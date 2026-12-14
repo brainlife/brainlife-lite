@@ -4,7 +4,7 @@ import { taskQueries } from '@/domains/task/taskQueries';
 import { IconButtonOwnProps, Tooltip } from '@mui/material';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import LoadingIconButton from '@/components/LoadingIconButton';
+import LoadingIconButton from '@/ui/LoadingIconButton';
 import { useQueryClient } from '@tanstack/react-query';
 
 function ButtonDeleteTask({

@@ -1,4 +1,4 @@
-import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
+import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';

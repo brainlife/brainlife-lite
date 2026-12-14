@@ -1,5 +1,5 @@
 import AvatarProfileList from '@/domains/user/AvatarProfileList';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useDeleteProjectById from '@/domains/project/useDeleteProjectById';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';

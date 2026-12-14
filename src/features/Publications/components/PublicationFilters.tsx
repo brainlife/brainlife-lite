@@ -1,5 +1,5 @@
-import InputDebounced from '@/components/InputDebounced';
-import SortBy, { SortByOption } from '@/components/SortBy';
+import InputDebounced from '@/ui/InputDebounced';
+import SortBy, { SortByOption } from '@/ui/SortBy';
 import AppSelector from '@/domains/app/AppSelector';
 import DatatypeSelector from '@/domains/datatype/DatatypeSelector';
 import UsersSelector from '@/domains/user/UsersSelector';

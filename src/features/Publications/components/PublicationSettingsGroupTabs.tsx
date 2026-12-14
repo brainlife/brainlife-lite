@@ -1,4 +1,4 @@
-import Tabs from '@/components/Tabs';
+import Tabs from '@/ui/Tabs';
 import { Box, Button, IconButton, Menu, MenuItem } from '@mui/material';
 import { ArrowLeft, ArrowRight, EllipsisVertical, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';

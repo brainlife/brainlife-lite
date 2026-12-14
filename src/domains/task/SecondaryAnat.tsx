@@ -1,6 +1,6 @@
 import { useAuth } from '@/app/AuthContext';
 import { Box, Typography } from '@mui/material';
-import LoadingImage from '@/components/LoadingImage';
+import LoadingImage from '@/ui/LoadingImage';
 
 function SecondaryAnat({
     validatorTaskId,

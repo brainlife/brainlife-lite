@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { statusColors } from '@/app/theme';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';

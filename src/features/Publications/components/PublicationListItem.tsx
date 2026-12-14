@@ -2,7 +2,7 @@ import AvatarGroup from '@/domains/user/AvatarGroup';
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
-import PageSectionListItem from '@/components/Layout/PageSectionListItem';
+import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
 import { getAppLabel } from '@/domains/app/AppSelector';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';

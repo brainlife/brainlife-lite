@@ -1,5 +1,5 @@
-import InputDebounced from '@/components/InputDebounced';
-import PaginationBar from '@/components/PaginationBar';
+import InputDebounced from '@/ui/InputDebounced';
+import PaginationBar from '@/ui/PaginationBar';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { COLLECTION_PAGE_SIZE_OPTIONS } from '@/features/Collections/contexts/CollectionNavigationContext.defs';
 import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';

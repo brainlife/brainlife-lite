@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { Link, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { Link as RouterLink } from 'react-router-dom';

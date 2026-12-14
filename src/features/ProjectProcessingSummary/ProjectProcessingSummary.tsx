@@ -1,5 +1,5 @@
-import PageSection from '@/components/Layout/PageSection';
-import ProcessesListIcon from '@/components/ProcessesListIcon';
+import PageSection from '@/ui/Layout/PageSection';
+import ProcessesListIcon from '@/ui/ProcessesListIcon';
 import CardLatestRuns from '@/features/Hub/components/CardLatestRuns';
 import CardMyResources from '@/features/Hub/components/CardMyResources';
 import CardRunsChart from '@/features/Hub/components/CardRunsChart';

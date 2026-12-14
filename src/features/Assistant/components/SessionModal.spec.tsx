@@ -7,7 +7,7 @@ import SessionModal from './SessionModal';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 // plotly can't load in jsdom, and the preview's plots aren't the point here
-vi.mock('@/components/Plotly', () => ({ default: () => null }));
+vi.mock('@/ui/Plotly', () => ({ default: () => null }));
 
 const mockGet = vi.mocked(axiosInstance.get);
 

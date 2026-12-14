@@ -1,5 +1,5 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import EditFormSection from '@/components/Layout/EditFormSection';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import EditFormSection from '@/ui/Layout/EditFormSection';
 import { Alert, Box, Stack } from '@mui/material';
 import { IPublication, IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';

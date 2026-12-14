@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
 import { useAuth } from '@/app/AuthContext';
 import { createNewAppEditDraft, serializeEditDraft } from '@/features/Apps/AppSettings.helpers';

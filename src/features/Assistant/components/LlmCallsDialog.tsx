@@ -1,4 +1,4 @@
-import BaseModal from '@components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { Box, Button, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
 import { ILlmCall } from '../contexts/AssistantContext.types';
 import CodeBlock from './CodeBlock';

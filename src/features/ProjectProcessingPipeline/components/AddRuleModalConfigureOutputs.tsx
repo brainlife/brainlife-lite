@@ -1,12 +1,12 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
+import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
 import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
 import { FormikHelpers } from 'formik';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
-import EditFormSection from '@/components/Layout/EditFormSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
 
 function AddRuleModalConfigureOutput({
     output,

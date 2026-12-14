@@ -1,5 +1,5 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useGetDataladCollectionVersions from '@/domains/collection/useGetDataladCollectionVersions';

@@ -3,7 +3,7 @@ import { IPanel } from '../contexts/AssistantContext.types';
 import Panel from './Panel';
 
 // plotly can't load in jsdom, and AppRoutes drags in the whole app; the point here is malformed content
-vi.mock('@/components/Plotly', () => ({ default: () => <div data-testid="plot" /> }));
+vi.mock('@/ui/Plotly', () => ({ default: () => <div data-testid="plot" /> }));
 vi.mock('./NavigatorPanel', () => ({ default: () => null }));
 
 const renderPanel = (panel: Partial<IPanel>) =>

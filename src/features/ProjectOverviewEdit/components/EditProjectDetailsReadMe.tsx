@@ -1,4 +1,4 @@
-import EditMarkdown from '@/components/Markdown/EditMarkdown';
+import EditMarkdown from '@/ui/Markdown/EditMarkdown';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import { Box } from '@mui/material';

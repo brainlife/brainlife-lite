@@ -1,4 +1,4 @@
-import { SkaiIcon } from '@/components/SkaiIcon';
+import { SkaiIcon } from '@/ui/SkaiIcon';
 import { useAssistantContext } from '@/features/Assistant/contexts/AssistantContext';
 import { EMessageType } from '@/features/Assistant/contexts/AssistantContext.types';
 import { appQueries } from '@/domains/app/appQueries';

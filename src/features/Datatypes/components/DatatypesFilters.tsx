@@ -1,4 +1,4 @@
-import InputDebounced from '@/components/InputDebounced';
+import InputDebounced from '@/ui/InputDebounced';
 import UsersSelector from '@/domains/user/UsersSelector';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { Box, Checkbox, FormControlLabel, InputAdornment, Stack, Typography } from '@mui/material';

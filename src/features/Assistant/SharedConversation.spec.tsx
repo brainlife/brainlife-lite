@@ -7,7 +7,7 @@ import SharedConversation from './SharedConversation';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 // plotly can't load in jsdom, and the navigator panel drags in the whole app; neither is the point here
-vi.mock('@/components/Plotly', () => ({ default: () => null }));
+vi.mock('@/ui/Plotly', () => ({ default: () => null }));
 vi.mock('./components/NavigatorPanel', () => ({ default: () => null }));
 
 const mockGet = vi.mocked(axiosInstance.get);

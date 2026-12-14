@@ -1,5 +1,5 @@
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IApp } from '@/domains/app/App.model';
 import { Alert, Box, Checkbox, FormControlLabel, Typography } from '@mui/material';

@@ -1,4 +1,4 @@
-import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
+import { LICENSE_OPTIONS } from './DisplayLicenseInfo.types';
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { ExternalLink } from 'lucide-react';
 

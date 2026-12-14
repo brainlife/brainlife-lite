@@ -1,4 +1,4 @@
-import { SkaiIcon } from '@/components/SkaiIcon';
+import { SkaiIcon } from '@/ui/SkaiIcon';
 import { useAuth } from '@/app/AuthContext';
 import { SkaiLocationState } from '@/features/Assistant/contexts/AssistantContext.types';
 import { assistantQueries } from '@/domains/assistant/assistantQueries';

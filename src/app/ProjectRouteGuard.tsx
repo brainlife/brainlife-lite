@@ -1,4 +1,4 @@
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
 import { Alert, AlertTitle } from '@mui/material';
 import { PropsWithChildren } from 'react';

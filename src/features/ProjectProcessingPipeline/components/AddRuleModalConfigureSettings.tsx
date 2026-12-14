@@ -6,7 +6,7 @@ import { ChevronDown as ExpandMoreIcon } from 'lucide-react';
 import { Fragment, useCallback } from 'react';
 import { IRuleModalConfigureState } from './AddRuleModal.types';
 import ModalFormControlComponent from '@/domains/app/ModalFormControlComponent';
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 
 function AddRuleModalConfigureSettings({
     selectedApp,

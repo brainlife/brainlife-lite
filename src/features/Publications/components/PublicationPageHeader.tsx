@@ -1,5 +1,5 @@
 import awsLogo from '@/assets/aws.png';
-import Breadcrumbs, { IBreadcrumbItem } from '@/components/Breadcrumbs';
+import Breadcrumbs, { IBreadcrumbItem } from '@/ui/Breadcrumbs';
 import { resolveBannerImageUrl } from '@/features/Publications/bannerImage.utils';
 import { getHeroOverlayGradient } from '@/features/Publications/heroGradient.utils';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';

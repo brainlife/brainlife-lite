@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { Alert, Box, Button, Link, List, ListItem, Tab, Tabs, Typography } from '@mui/material';
 import { Download } from 'lucide-react';
 import { IDandiset } from '@/domains/dandi/Dandi.model';

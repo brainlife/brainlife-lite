@@ -5,7 +5,7 @@ const grandfatheredLongFiles = [
     'src/domains/dataset/DatasetViewerSidebar.tsx',
     'src/domains/datatype/DatatypeNext.tsx',
     'src/components/FilteredSubjectSessionByInputDisplayTable.tsx',
-    'src/components/TextPreviewDialog.tsx',
+    'src/ui/TextPreviewDialog.tsx',
     'src/domains/dataset/VisualizeDatatypeButton.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
     'src/features/Assistant/Assistant.tsx',
@@ -49,9 +49,9 @@ const grandfatheredLongFiles = [
 
 const grandfatheredCssImportFiles = [
     'src/app/App.tsx',
-    'src/components/BaseConfigTable/BaseConfigTable.tsx',
+    'src/ui/BaseConfigTable/BaseConfigTable.tsx',
     'src/components/Markdown/AgentMarkdown.tsx',
-    'src/components/Markdown/Markdown.tsx',
+    'src/ui/Markdown/Markdown.tsx',
     'src/app/Sidenav/Sidenav.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',
     'src/features/Publications/PublicationSettings.tsx',

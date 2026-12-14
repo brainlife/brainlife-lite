@@ -25,7 +25,7 @@ import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DatasetProvenanceGraph from '@/composites/DatasetProvenanceGraph/DatasetProvenanceGraph';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import JSONEditor from '@/components/JSONEditor';
+import JSONEditor from '@/ui/JSONEditor';
 import DatasetModalActions from './DatasetModalActions';
 import DatasetModalAlerts from './DatasetModalAlerts';
 import DatasetModalDetails from './DatasetModalDetails';

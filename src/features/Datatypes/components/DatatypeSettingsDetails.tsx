@@ -1,6 +1,6 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
-import EditMarkdown from '@/components/Markdown/EditMarkdown';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
+import EditMarkdown from '@/ui/Markdown/EditMarkdown';
 import DatatypeSettingsSamples from '@/features/Datatypes/components/DatatypeSettingsSamples';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
 import { FormLabel, TextField } from '@mui/material';

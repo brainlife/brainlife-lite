@@ -7,7 +7,7 @@ type PlottedProps = { plotlyData: Array<Record<string, unknown>>; plotlyLayout: 
 const plotted = vi.hoisted(() => ({ props: undefined as PlottedProps | undefined }));
 
 // plotly can't load in jsdom; what's handed to it is the point here
-vi.mock('@/components/Plotly', () => ({
+vi.mock('@/ui/Plotly', () => ({
     default: (props: PlottedProps) => {
         plotted.props = props;
         return null;

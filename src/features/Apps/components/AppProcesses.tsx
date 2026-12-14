@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { appQueries } from '@/domains/app/appQueries';
 import { Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';

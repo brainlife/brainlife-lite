@@ -1,6 +1,6 @@
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 import { reviewConfigs } from '@/features/CompetitionReview/review';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import Breadcrumbs from '@/ui/Breadcrumbs';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
 import { buildProcessesPath } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Settings } from '@mui/icons-material';
 import { useMemo } from 'react';
 import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
-import Tabs from '@/components/Tabs';
+import Tabs from '@/ui/Tabs';
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();

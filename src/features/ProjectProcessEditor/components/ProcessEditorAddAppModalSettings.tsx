@@ -1,5 +1,5 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import ModalFormControlComponent, { type IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
 import { IApp } from '@/domains/app/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';

@@ -1,5 +1,5 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import ExpandableText from '@/components/ExpandableText';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
+import ExpandableText from '@/ui/ExpandableText';
 import Product from '@/domains/task/Product';
 import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
 import { appQueries } from '@/domains/app/appQueries';

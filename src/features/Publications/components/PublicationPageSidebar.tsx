@@ -1,7 +1,7 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import AvatarProfileList from '@/domains/user/AvatarProfileList';
-import ExpandableText from '@/components/ExpandableText';
-import PageSection from '@/components/Layout/PageSection';
+import ExpandableText from '@/ui/ExpandableText';
+import PageSection from '@/ui/Layout/PageSection';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box, Link, Stack, Typography } from '@mui/material';

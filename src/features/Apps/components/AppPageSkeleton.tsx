@@ -1,4 +1,4 @@
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 import { Box, Grid, Paper, Skeleton, Stack } from '@mui/material';
 
 function AppPageSkeleton() {

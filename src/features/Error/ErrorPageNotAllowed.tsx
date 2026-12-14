@@ -1,4 +1,4 @@
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 import { Box, Typography } from '@mui/material';
 
 function ErrorPageNotAllowed() {

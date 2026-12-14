@@ -12,7 +12,7 @@ import useDashboardPublications from '../hooks/useDashboardPublications';
 import useDashboardRuns from '../hooks/useDashboardRuns';
 import useDashboardWorkbook from '../hooks/useDashboardWorkbook';
 import { computeTileDetail, runsTileDetail } from './CardStatTiles.helpers';
-import StatTile from '@/components/StatTile';
+import StatTile from '@/ui/StatTile';
 
 function greeting(now: Date) {
     const hour = now.getHours();

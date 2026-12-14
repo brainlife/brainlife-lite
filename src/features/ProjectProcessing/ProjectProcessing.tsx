@@ -1,4 +1,4 @@
-import Tabs from '@/components/Tabs';
+import Tabs from '@/ui/Tabs';
 import {
     ProjectProcessingNavigationProvider,
     useProjectProcessingNavigation,
@@ -10,7 +10,7 @@ import { usesS3Storage } from '@/domains/project/Project.helpers';
 import { Box, CircularProgress, Link as MuiLink, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, InfoIcon } from 'lucide-react';
-import ProcessesListIcon from '@/components/ProcessesListIcon';
+import ProcessesListIcon from '@/ui/ProcessesListIcon';
 import { ReactNode } from 'react';
 import { Link, Outlet, useParams } from 'react-router-dom';
 

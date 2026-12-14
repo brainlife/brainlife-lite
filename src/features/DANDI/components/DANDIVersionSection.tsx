@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Box, Link, Stack, Typography } from '@mui/material';
 

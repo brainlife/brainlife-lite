@@ -19,7 +19,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import Markdown from '@/components/Markdown/Markdown';
+import Markdown from '@/ui/Markdown/Markdown';
 
 function ProjectAgreements({
     agreements = [],

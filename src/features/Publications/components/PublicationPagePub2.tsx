@@ -1,13 +1,13 @@
 import awsLogo from '@/assets/aws.png';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import DisplayLicenseInfo from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo';
 import { useAuth } from '@/app/AuthContext';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { resolveBannerImageUrl } from '../bannerImage.utils';
 import { getHeroOverlayGradient } from '../heroGradient.utils';
 import { Settings } from '@mui/icons-material';
 import { Box, Button, Typography } from '@mui/material';
-import Markdown from '@components/Markdown/Markdown';
+import Markdown from '@/ui/Markdown/Markdown';
 import PublicationPageRelease from '@features/Publications/components/PublicationPageRelease';
 import PublicationVisualizationViewer from '@features/Publications/components/PublicationVisualizationViewer';
 import { IProject } from '@/domains/project/Project.model';

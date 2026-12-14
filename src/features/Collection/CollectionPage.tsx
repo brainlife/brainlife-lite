@@ -1,5 +1,5 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
-import Page from '@/components/Layout/Page';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import Page from '@/ui/Layout/Page';
 import {
     CollectionNavigationProvider,
     useCollectionNavigation,

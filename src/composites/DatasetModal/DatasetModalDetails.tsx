@@ -24,8 +24,8 @@ import { ChevronDown } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
-import FormInput from '@/components/FormInput';
+import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
+import FormInput from '@/ui/FormInput';
 import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
 import DatasetModalDetailsValidation from './DatasetModalDetailsValidation';
 

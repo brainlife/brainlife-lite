@@ -1,5 +1,5 @@
 import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
-import PageSectionList from '@/components/Layout/PageSectionList';
+import PageSectionList from '@/ui/Layout/PageSectionList';
 import { IResource } from '@/domains/resource/Resource.model';
 import Box from '@mui/material/Box';
 import { ReactNode } from 'react';

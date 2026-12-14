@@ -1,5 +1,5 @@
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import useDashboardDatatypes from '../hooks/useDashboardDatatypes';

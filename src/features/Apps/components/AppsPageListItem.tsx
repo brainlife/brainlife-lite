@@ -1,7 +1,7 @@
 import AvatarGroup from '@/domains/user/AvatarGroup';
-import BrandAvatar from '@/components/BrandAvatar';
+import BrandAvatar from '@/ui/BrandAvatar';
 import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
-import OverflowItems from '@/components/OverflowItems';
+import OverflowItems from '@/ui/OverflowItems';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IApp } from '@/domains/app/App.model';
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material';

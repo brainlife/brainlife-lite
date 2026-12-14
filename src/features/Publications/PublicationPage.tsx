@@ -1,4 +1,4 @@
-import pageStyles from '@/components/Layout/Page.styles';
+import pageStyles from '@/ui/Layout/Page.styles';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { resolveBannerImageUrl } from './bannerImage.utils';

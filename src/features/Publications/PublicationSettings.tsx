@@ -1,8 +1,8 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/Layout/EditFormContainer';
-import Page from '@/components/Layout/Page';
-import useEditFormSection from '@/components/Layout/useEditFormSection';
-import Tabs from '@/components/Tabs';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import EditFormContainer from '@/ui/Layout/EditFormContainer';
+import Page from '@/ui/Layout/Page';
+import useEditFormSection from '@/ui/Layout/useEditFormSection';
+import Tabs from '@/ui/Tabs';
 import usePublicationEdit, { PublicationEditorSection } from '@/features/Publications/hooks/usePublicationEdit';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';

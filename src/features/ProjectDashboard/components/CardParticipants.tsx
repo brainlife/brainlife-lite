@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { Alert, Box, Chip, MenuItem, Skeleton, Stack, TextField, Typography } from '@mui/material';
 import { useParticipantsCard } from '../hooks/useParticipantsCard';
 import PanelPlot from './PanelPlot';

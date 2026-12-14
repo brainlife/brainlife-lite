@@ -1,4 +1,4 @@
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 import bossdbLogo from '@/assets/bossdb.png';
 import dandiLogo from '@/assets/dandi.png';
 import emberLogo from '@/assets/ember.png';

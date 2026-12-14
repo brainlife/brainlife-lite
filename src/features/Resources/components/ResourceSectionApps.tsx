@@ -1,5 +1,5 @@
-import InputDebounced from '@/components/InputDebounced';
-import PageSection from '@/components/Layout/PageSection';
+import InputDebounced from '@/ui/InputDebounced';
+import PageSection from '@/ui/Layout/PageSection';
 import { IResource } from '@/domains/resource/Resource.model';
 import {
     Avatar,

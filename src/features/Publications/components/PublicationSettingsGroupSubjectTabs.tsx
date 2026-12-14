@@ -1,5 +1,5 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import Tabs from '@/components/Tabs';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import Tabs from '@/ui/Tabs';
 import { Box, Button, IconButton } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';

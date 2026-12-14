@@ -1,4 +1,4 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Box, Button } from '@mui/material';
