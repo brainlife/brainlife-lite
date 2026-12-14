@@ -6,8 +6,13 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import axiosInstance from '@/app/axios.config';
 import OrganizationPage from './OrganizationPage';
 
+const authState = vi.hoisted(() => ({ value: { auth: { payload: {} as object } } }));
+vi.mock('@/app/AuthContext', () => ({ useAuth: () => authState.value }));
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
-vi.mock('@/app/AuthContext.helpers', () => ({ redirectToBrainlifeLogin: vi.fn() }));
+vi.mock('@/app/AuthContext.helpers', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/app/AuthContext.helpers')>()),
+    redirectToBrainlifeLogin: vi.fn(),
+}));
 vi.mock('@/components/DicompareEmbed', () => ({ DicompareEmbed: () => <div>view</div> }));
 
 const refused = (status: number, message: string) =>
@@ -27,6 +32,7 @@ function setup() {
 }
 
 beforeEach(() => {
+    authState.value = { auth: { payload: { id: '7' } } };
     vi.mocked(axiosInstance.get).mockReset();
     vi.stubEnv('VITE_WAREHOUSE_API_URL', 'https://wh.test/');
     vi.stubEnv('VITE_AUTH_API_URL', 'https://auth.test/');
@@ -59,4 +65,38 @@ it('keeps the not-allowed text for a plain 401', async () => {
     setup();
     expect(await screen.findByText(/You don't have access to this organization's protocols/)).toBeInTheDocument();
     expect(screen.queryByText(/sign-in has expired/)).toBeNull();
+});
+
+it("shows the viewer's role in the lab and in its center", async () => {
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.endsWith('organization/c1')) {
+            return {
+                data: { _id: 'c1', name: 'Imaging center', kind: 'center', roles: [{ role: 'admin', members: ['7'] }] },
+            };
+        }
+        if (url.endsWith('organization/l1')) {
+            return { data: { _id: 'l1', name: 'Lab', kind: 'lab', roles: [{ role: 'member', members: ['7'] }] } };
+        }
+        return {
+            data: {
+                organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: 'c1' },
+                can_edit: false,
+                protocols: [],
+            },
+        };
+    });
+    setup();
+    expect(await screen.findByText('You: lab member · center administrator')).toBeInTheDocument();
+});
+
+it('shows a platform administrator without a role as such', async () => {
+    authState.value = { auth: { payload: { id: '7', scopes: { warehouse: ['admin'] } } } };
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.endsWith('organization/l1')) return { data: { _id: 'l1', name: 'Lab', kind: 'lab', roles: [] } };
+        return {
+            data: { organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: null }, can_edit: true, protocols: [] },
+        };
+    });
+    setup();
+    expect(await screen.findByText('You: platform administrator')).toBeInTheDocument();
 });

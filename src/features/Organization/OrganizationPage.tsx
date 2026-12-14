@@ -6,7 +6,10 @@ import EntityHeader from '@/components/Layout/EntityHeader';
 import Page from '@/components/Layout/Page';
 import Tabs from '@/components/Tabs';
 import SignInExpiredAlert from '@/components/SignInExpiredAlert';
+import { useAuth } from '@/app/AuthContext';
+import { isPlatformAdmin } from '@/app/AuthContext.helpers';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
+import { organizationRole, roleLabel, roleWords } from '@/domains/organization/organizationRoles';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
 import { isStaleSignInError } from '@/lib/helper';
 import OrganizationProtocols from './components/OrganizationProtocols';
@@ -19,6 +22,9 @@ function OrganizationPage() {
     const { data, isLoading, error } = useQuery(protocolQueries.byOrganization(organizationId));
     const parentId = data?.organization.parent;
     const parent = useQuery(organizationQueries.detail(parentId));
+    const self = useQuery(organizationQueries.detail(organizationId));
+    const { auth } = useAuth();
+    const userId = auth.payload.id === undefined ? undefined : String(auth.payload.id);
     const status = (error as { response?: { status?: number } } | null)?.response?.status;
 
     if (isLoading) {
@@ -51,10 +57,23 @@ function OrganizationPage() {
     }
 
     const { organization } = data;
+    const centerRole = roleWords('center', organizationRole(parent.data, userId));
+    const ownRole = roleLabel(organization.kind, organizationRole(self.data, userId), isPlatformAdmin(auth.payload));
+    const roleText = ownRole && organization.kind === 'lab' && centerRole ? `${ownRole} · ${centerRole}` : ownRole;
     return (
         <Page>
             <Stack spacing={2}>
-                <EntityHeader title={organization.name} titlePrefix={<Chip size="small" label={organization.kind} />}>
+                <EntityHeader
+                    title={organization.name}
+                    titlePrefix={
+                        <>
+                            <Chip size="small" label={organization.kind} />
+                            {roleText ? (
+                                <Chip size="small" color="primary" variant="outlined" label={roleText} />
+                            ) : null}
+                        </>
+                    }
+                >
                     {organization.parent ? (
                         <Link component={RouterLink} to={`/organizations/${organization.parent}`} variant="body2">
                             {parent.data?.name ?? 'Parent organization'}
