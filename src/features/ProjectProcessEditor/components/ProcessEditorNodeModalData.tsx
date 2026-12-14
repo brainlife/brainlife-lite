@@ -1,6 +1,6 @@
 import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import DataStatusIcon from '@/components/DataStatusIcon';
+import DataStatusIcon from '@/composites/DataStatusIcon';
 import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
 import TaskStatus from '@/domains/task/TaskStatus';
 import SidePanelTaskActions from '@/features/ProjectProcessingProcesses/components/SidePanelTaskActions';

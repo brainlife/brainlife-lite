@@ -1,5 +1,5 @@
 import ArchiveOutputButton from '@/components/ArchiveOutputButton';
-import DatasetModal from '@/components/DatasetModal/DatasetModal';
+import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/components/DatasetModal/usModalState';
 import DownloadOutputButton from '@/components/DownloadOutputButton';
 import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';

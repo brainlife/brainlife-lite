@@ -2,7 +2,7 @@ import { IProvTaskNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
-import BaseConfigTable, { IConfigRow } from '../BaseConfigTable/BaseConfigTable';
+import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
 import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBoxTask({ node }: { node: IProvTaskNode }) {

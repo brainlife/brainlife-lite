@@ -1,6 +1,6 @@
 import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import DataStatusIcon from '@/components/DataStatusIcon';
+import DataStatusIcon from '@/composites/DataStatusIcon';
 import TaskStatus from '@/domains/task/TaskStatus';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';

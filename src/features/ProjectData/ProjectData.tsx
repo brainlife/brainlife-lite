@@ -1,4 +1,4 @@
-import DatasetModal from '@/components/DatasetModal/DatasetModal';
+import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import {
     ProjectDataNavigationProvider,
     useProjectDataNavigation,

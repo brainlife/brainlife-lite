@@ -20,7 +20,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import DatasetModal from './DatasetModal/DatasetModal';
+import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from './DatasetModal/usModalState';
 import Datatype from '@/domains/datatype/Datatype';
 import DatatypeChip from '@/domains/datatype/DatatypeChips';
