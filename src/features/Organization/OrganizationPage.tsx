@@ -12,17 +12,20 @@ import { organizationQueries } from '@/domains/organization/organizationQueries'
 import { organizationRole, roleWords } from '@/domains/organization/organizationRoles';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
 import { isStaleSignInError } from '@/lib/helper';
+import OrganizationOverview from './components/OrganizationOverview';
 import OrganizationProtocols from './components/OrganizationProtocols';
 
-const tabs = [{ label: 'Protocols', value: 'protocols' as const }];
+type OrganizationTab = 'overview' | 'protocols';
 
 function OrganizationPage() {
     const { organizationId = '' } = useParams<{ organizationId: string }>();
-    const [tab, setTab] = useState<'protocols'>('protocols');
+    const [chosenTab, setChosenTab] = useState<OrganizationTab | null>(null);
     const { data, isLoading, error } = useQuery(protocolQueries.byOrganization(organizationId));
     const parentId = data?.organization.parent;
     const parent = useQuery(organizationQueries.detail(parentId));
     const self = useQuery(organizationQueries.detail(organizationId));
+    // the overview is for administrators and staff of the organization or its center; warehouse refuses everyone else
+    const summary = useQuery(organizationQueries.summary(organizationId));
     const { auth } = useAuth();
     const userId = auth.payload.id === undefined ? undefined : String(auth.payload.id);
     const status = (error as { response?: { status?: number } } | null)?.response?.status;
@@ -66,6 +69,12 @@ function OrganizationPage() {
         : isPlatformAdmin(auth.payload)
           ? 'You: platform administrator'
           : null;
+    const hasOverview = !summary.isError;
+    const tab: OrganizationTab = chosenTab ?? (hasOverview ? 'overview' : 'protocols');
+    const tabs = [
+        ...(hasOverview ? [{ label: 'Overview', value: 'overview' as const }] : []),
+        { label: 'Protocols', value: 'protocols' as const },
+    ];
     return (
         <Page>
             <Stack spacing={2}>
@@ -86,13 +95,22 @@ function OrganizationPage() {
                         </Link>
                     ) : null}
                 </EntityHeader>
-                <Tabs tabs={tabs} value={tab} onChange={setTab} />
-                <OrganizationProtocols
-                    organizationId={organization.id}
-                    kind={organization.kind}
-                    canEdit={data.can_edit}
-                    protocols={data.protocols}
-                />
+                <Tabs tabs={tabs} value={tab} onChange={setChosenTab} />
+                {tab === 'overview' ? (
+                    <OrganizationOverview
+                        organizationId={organization.id}
+                        kind={organization.kind}
+                        protocolCount={data.protocols.filter((p) => p.scope === organization.kind).length}
+                        onProtocolsOpen={() => setChosenTab('protocols')}
+                    />
+                ) : (
+                    <OrganizationProtocols
+                        organizationId={organization.id}
+                        kind={organization.kind}
+                        canEdit={data.can_edit}
+                        protocols={data.protocols}
+                    />
+                )}
             </Stack>
         </Page>
     );

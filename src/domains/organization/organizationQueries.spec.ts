@@ -22,3 +22,11 @@ it('reads one organization by encoded id and stays off without an id', async () 
     expect(mocks.get.mock.calls[0][0]).toBe('https://auth.test/organization/c1');
     expect(organizationQueries.detail(null).enabled).toBe(false);
 });
+
+it('reads the roll-up summary from warehouse, by encoded id', async () => {
+    vi.stubEnv('VITE_WAREHOUSE_API_URL', 'https://wh.test/');
+    mocks.get.mockResolvedValue({ data: { rows: [] } });
+    await new QueryClient().fetchQuery(organizationQueries.summary('a/b'));
+    expect(mocks.get.mock.calls[0][0]).toBe('https://wh.test/organization/a%2Fb/summary');
+    expect(organizationQueries.summary('').enabled).toBe(false);
+});
