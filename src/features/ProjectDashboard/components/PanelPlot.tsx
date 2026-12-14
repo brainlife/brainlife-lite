@@ -1,4 +1,4 @@
-import BrainlifePlotly from '@/components/Plotly';
+import BrainlifePlotly from '@/ui/Plotly';
 import { Box } from '@mui/material';
 import { type Palette, useColorScheme, useTheme } from '@mui/material/styles';
 import { useMemo } from 'react';
