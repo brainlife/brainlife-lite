@@ -3,7 +3,7 @@ import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
-import { ProjectAnalysesModalNewNotebookListItemTemplate } from '@/domains/instance/useCreateAnalysisTaskById';
+import { AnalysisNotebookTemplate } from '@/domains/instance/useCreateAnalysisTaskById';
 import useCreateTaskById from '@/domains/instance/useCreateAnalysisTaskById';
 import useGetOrCreateAnalysisInstance from '@/domains/instance/useGetOrCreateAnalysisInstance';
 import { IGAArchive, IPublication, IPublicationRelease } from '@/domains/publication/Publication.model';
@@ -14,13 +14,13 @@ import { useParams } from 'react-router-dom';
 
 const NotebookTemplateDefaults: (IGAArchive & { desc: string })[] = [
     {
-        _id: ProjectAnalysesModalNewNotebookListItemTemplate.PYTHON,
+        _id: AnalysisNotebookTemplate.PYTHON,
         name: 'Python3',
         desc: 'Python Notebook',
         container: 'brainlife/ga-python:lab328-dipy141-pybrainlife-1.0',
     },
     {
-        _id: ProjectAnalysesModalNewNotebookListItemTemplate.MATLAB,
+        _id: AnalysisNotebookTemplate.MATLAB,
         name: 'Octave - Matlab',
         desc: 'Octave Notebook (lab-2.1.1)',
         container: 'brainlife/ga-octave:1.0',

@@ -5,12 +5,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { taskQueries } from '@/domains/task/taskQueries';
 
-export enum ProjectAnalysesModalNewNotebookListItemTemplateApp {
+export enum AnalysisNotebookTemplateApp {
     PYTHON_APP = 'brainlife/ga-python',
     MATLAB_APP = 'brainlife/ga-octave',
 }
 
-export enum ProjectAnalysesModalNewNotebookListItemTemplate {
+export enum AnalysisNotebookTemplate {
     PYTHON = 'BLANK_TEMPLATE_PYTHON',
     MATLAB = 'BLANK_TEMPLATE_MATLAB',
 }
@@ -52,10 +52,10 @@ function useCreateTaskById() {
                 // if the notebook property is an empty string as it will treat the empty string as a path.
                 analysisConfig.config!.notebook = `../${stageRes.data.task._id}/${analysis.dataset_id}/notebook`;
                 analysisConfig.deps_config = [{ task: stageRes.data.task._id as string }];
-            } else if (analysis._id === ProjectAnalysesModalNewNotebookListItemTemplate.PYTHON) {
-                analysisConfig.config!.app = ProjectAnalysesModalNewNotebookListItemTemplateApp.PYTHON_APP;
-            } else if (analysis._id === ProjectAnalysesModalNewNotebookListItemTemplate.MATLAB) {
-                analysisConfig.config!.app = ProjectAnalysesModalNewNotebookListItemTemplateApp.MATLAB_APP;
+            } else if (analysis._id === AnalysisNotebookTemplate.PYTHON) {
+                analysisConfig.config!.app = AnalysisNotebookTemplateApp.PYTHON_APP;
+            } else if (analysis._id === AnalysisNotebookTemplate.MATLAB) {
+                analysisConfig.config!.app = AnalysisNotebookTemplateApp.MATLAB_APP;
             }
 
             const res = await axiosInstance.post<ITask>(
