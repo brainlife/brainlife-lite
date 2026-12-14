@@ -124,4 +124,13 @@ describe('number settings', () => {
     it('leaves an emptied optional number unset instead of sending 0', () => {
         expect(buildWithSetting('', true).config?.numnodes).toBeUndefined();
     });
+    it('treats whitespace-only text in an optional number as empty', () => {
+        expect(buildWithSetting('  ', true).config?.numnodes).toBeUndefined();
+    });
+    it('rejects an emptied required number', () => {
+        expect(() => buildWithSetting('')).toThrow('Missing required field: numnodes');
+    });
+    it('rejects whitespace-only text in a required number', () => {
+        expect(() => buildWithSetting('  ')).toThrow('Missing required field: numnodes');
+    });
 });
