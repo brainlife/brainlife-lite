@@ -5,7 +5,7 @@ import { GripHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IPanel, IReasoningMessageContent, TPlotMessageContent } from '@/domains/assistant/Assistant.model';
 import ExpandChevron from '@/domains/assistant/ExpandChevron';
-import NavigatorPanel from './NavigatorPanel';
+import NavigatorPanel from '@/app/NavigatorPanel';
 import { safeIframeUrl } from '@/domains/assistant/Panel.helpers';
 import ReasoningPanel from './ReasoningPanel';
 

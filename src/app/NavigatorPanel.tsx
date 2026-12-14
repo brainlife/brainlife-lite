@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
-import { useContext, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { MemoryRouter, UNSAFE_LocationContext, UNSAFE_RouteContext, useNavigate } from 'react-router-dom';
-import { AppRoutesContext } from '@/app/AppRoutesContext';
+import AppRoutes from '@/app/AppRoutes';
 
 // Follows agent-driven route changes. navigate() (not key-remount) preserves
 // in-panel history and scroll/tab state. Compares against the last APPLIED route
@@ -21,7 +21,6 @@ function RouteSync({ route }: { route: string }) {
 // ponytail: same-route re-sends don't re-navigate (string-equal dep);
 // add a nonce to panel content if that ever matters.
 function NavigatorPanel({ route }: { route: string }) {
-    const appRoutes = useContext(AppRoutesContext);
     return (
         <Box
             sx={{
@@ -45,7 +44,7 @@ function NavigatorPanel({ route }: { route: string }) {
                 <UNSAFE_RouteContext.Provider value={{ outlet: null, matches: [], isDataRoute: false }}>
                     <MemoryRouter initialEntries={[route]}>
                         <RouteSync route={route} />
-                        {appRoutes}
+                        <AppRoutes />
                     </MemoryRouter>
                 </UNSAFE_RouteContext.Provider>
             </UNSAFE_LocationContext.Provider>

@@ -4,7 +4,6 @@ import { Box, CssBaseline, IconButton, ThemeProvider, useMediaQuery } from '@mui
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
-import { AppRoutesContext } from './AppRoutesContext';
 import { AuthProvider } from './AuthContext';
 import CommandPalette from './CommandPalette';
 import Sidenav from '@/app/Sidenav/Sidenav.tsx';
@@ -17,7 +16,6 @@ import SwitchUserBadge from '@/features/Admin/SwitchUserBadge';
 
 import { PublicCatalogCacheReadyContext, startPublicCatalogCache } from './publicDatasetCache';
 
-const appRoutes = <AppRoutes />;
 const queryClient = new QueryClient();
 const publicCatalogCache = startPublicCatalogCache(queryClient);
 if (import.meta.hot) import.meta.hot.dispose(() => publicCatalogCache.stop());
@@ -85,7 +83,7 @@ function AppLayout() {
                     containerType: 'inline-size',
                 }}
             >
-                <AppRoutesContext.Provider value={appRoutes}>{appRoutes}</AppRoutesContext.Provider>
+                <AppRoutes />
             </Box>
             <SwitchUserBadge />
             {!isPublicationViewer && <CommandPalette />}
