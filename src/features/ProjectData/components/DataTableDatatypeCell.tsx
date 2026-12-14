@@ -1,4 +1,4 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { useQuery } from '@tanstack/react-query';
 import { DataTableCellContext } from '../hooks/useDataTableState';

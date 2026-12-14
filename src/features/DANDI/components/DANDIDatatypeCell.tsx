@@ -1,4 +1,4 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { Typography } from '@mui/material';
 import { DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '../dandiDatatypeMapping';
 import { useDANDINavigation } from '../contexts/DANDINavigationContext';

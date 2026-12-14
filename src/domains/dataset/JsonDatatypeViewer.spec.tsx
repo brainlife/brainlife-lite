@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import JsonDatatypeViewer from './JsonDatatypeViewer';
-vi.mock('./TextPreviewDialog', () => ({
+vi.mock('@/components/TextPreviewDialog', () => ({
     default: ({ fileName, sourceUrl }: { fileName: string; sourceUrl: string }) => (
         <div data-testid="preview" data-url={sourceUrl}>
             {fileName}

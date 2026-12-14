@@ -1,6 +1,6 @@
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import ExpandableText from '@/components/ExpandableText';
-import Product from '@/components/Product';
+import Product from '@/domains/task/Product';
 import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
 import { appQueries } from '@/domains/app/appQueries';
 import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';

@@ -1,6 +1,6 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
-import SelectProjectAnnotationsAutocomplete from '@/components/SelectProjectAnnotationsAutocomplete';
+import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
 import { FormikHelpers } from 'formik';

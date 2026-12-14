@@ -1,7 +1,7 @@
 import { IBrainlifeProductPlotly, IProduct } from '@/domains/task/Product.model';
 import { Alert, AlertColor, Box, Tab, Tabs, Typography } from '@mui/material';
 import { useState } from 'react';
-import BrainlifePlotly from './Plotly';
+import BrainlifePlotly from '@/components/Plotly';
 import ProductImagePNGDisplay from './ProductImagePNGDisplay';
 
 const alertTypes = ['error', 'info', 'danger', 'warning', 'success'];

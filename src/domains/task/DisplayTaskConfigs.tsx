@@ -3,7 +3,7 @@ import { ITaskConfig } from '@/domains/instance/Instance.model';
 import { Box, Button, Typography } from '@mui/material';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import BaseConfigTable, { IConfigRow } from './BaseConfigTable/BaseConfigTable';
+import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
 
 function DisplayTaskConfigs({
     originalAppConfig,

@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { Autocomplete, Box, TextField } from '@mui/material';

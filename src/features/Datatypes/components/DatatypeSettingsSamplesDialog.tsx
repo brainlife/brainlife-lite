@@ -1,5 +1,5 @@
 import InputDebounced from '@/components/InputDebounced';
-import SelectUserProject from '@/components/SelectUserProject';
+import SelectUserProject from '@/domains/project/SelectUserProject';
 import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogList';
 import useDatasetPagination from '@/features/ProjectData/hooks/useDatasetPagination';
 import { IProject } from '@/domains/project/Project.model';

@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { ICollection } from '@/domains/collection/Collection.model';

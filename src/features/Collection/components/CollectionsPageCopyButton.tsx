@@ -1,5 +1,5 @@
-import CopyToProjectForm from '@/components/CopyToProjectForm';
-import Datatype from '@/components/Datatype';
+import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
+import Datatype from '@/domains/datatype/Datatype';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';

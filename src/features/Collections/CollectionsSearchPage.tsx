@@ -1,5 +1,5 @@
 import Page from '@/components/Layout/Page';
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';

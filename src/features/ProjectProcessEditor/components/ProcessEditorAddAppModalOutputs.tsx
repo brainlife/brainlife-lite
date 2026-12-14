@@ -1,7 +1,7 @@
 import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
 import EditFormSection from '@/components/Layout/EditFormSection';
 import PageSection from '@/components/Layout/PageSection';
-import SelectProjectAnnotationsAutocomplete from '@/components/SelectProjectAnnotationsAutocomplete';
+import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
 import { IApp } from '@/domains/app/App.model';
 import { Box, Stack, TextField, Typography } from '@mui/material';
 import { useParams } from 'react-router-dom';

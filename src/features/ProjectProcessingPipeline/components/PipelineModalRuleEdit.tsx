@@ -1,4 +1,4 @@
-import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
+import type { IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
 import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
 import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';

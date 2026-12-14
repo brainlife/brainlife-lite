@@ -2,11 +2,11 @@ const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
     'src/components/AwsBatchTask.tsx',
     'src/components/DatasetModal/DatasetModal.tsx',
-    'src/components/DatasetViewerSidebar.tsx',
-    'src/components/DatatypeNext.tsx',
+    'src/domains/dataset/DatasetViewerSidebar.tsx',
+    'src/domains/datatype/DatatypeNext.tsx',
     'src/components/FilteredSubjectSessionByInputDisplayTable.tsx',
     'src/components/TextPreviewDialog.tsx',
-    'src/components/VisualizeDatatypeButton.tsx',
+    'src/domains/dataset/VisualizeDatatypeButton.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
     'src/features/Assistant/Assistant.tsx',
     'src/features/BossDB/BossDBS3Browser.tsx',
@@ -49,7 +49,6 @@ const grandfatheredLongFiles = [
 
 const grandfatheredCssImportFiles = [
     'src/app/App.tsx',
-    'src/components/Avatar/AvatarProfile.tsx',
     'src/components/BaseConfigTable/BaseConfigTable.tsx',
     'src/components/Markdown/AgentMarkdown.tsx',
     'src/components/Markdown/Markdown.tsx',
@@ -102,7 +101,8 @@ const cssImportRestriction = {
 };
 
 // Options do not merge across overrides: each override sets the full rule, so the grandfather lists and
-// src/domains/** must not overlap (a later override replaces the earlier one). `true` means restricted.
+// src/domains/** must not overlap (a later override replaces the earlier one). A grandfathered file inside
+// src/domains needs its own override placed after the domains overrides. `true` means restricted.
 const restrictedImports = ({ axios, css }) => [
     'error',
     {
@@ -184,6 +184,17 @@ module.exports = {
         {
             files: ['src/domains/**', 'src/app/axios.config.ts'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
+        },
+        {
+            // Components in src/domains (PascalCase .tsx files) render, so they keep the axios restriction
+            // (AGENTS.md: Network requests).
+            files: ['src/domains/**/[A-Z]*.tsx'],
+            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: true }) },
+        },
+        {
+            // Grandfathered CSS import inside src/domains. It must come after the overrides above to replace them.
+            files: ['src/domains/user/AvatarProfile.tsx'],
+            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],

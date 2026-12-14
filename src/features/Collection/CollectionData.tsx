@@ -24,7 +24,7 @@ import CollectionDataTableBody from './components/CollectionDataTableBody';
 import CollectionDataTableHead from './components/CollectionDataTableHead';
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
 import useCollectionDataTableState from './hooks/useCollectionDataTableState';
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 
 function CollectionData() {
     const { collectionId, dataTableFilters, updateDataTableFilter, goToVersion } = useCollectionNavigation();

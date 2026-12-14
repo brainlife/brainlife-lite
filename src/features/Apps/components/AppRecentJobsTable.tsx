@@ -1,4 +1,4 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
 import RecentJobListItem from '@/components/RecentJobListItem';
 import { taskQueries } from '@/domains/task/taskQueries';
 import { userQueries } from '@/domains/user/userQueries';

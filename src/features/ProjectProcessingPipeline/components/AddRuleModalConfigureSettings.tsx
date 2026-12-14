@@ -1,11 +1,11 @@
-import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
+import type { IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
 import { IApp } from '@/domains/app/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { FormikProps } from 'formik';
 import { ChevronDown as ExpandMoreIcon } from 'lucide-react';
 import { Fragment, useCallback } from 'react';
 import { IRuleModalConfigureState } from './AddRuleModal.types';
-import ModalFormControlComponent from '@/components/ModalFormControlComponent';
+import ModalFormControlComponent from '@/domains/app/ModalFormControlComponent';
 import PageSection from '@/components/Layout/PageSection';
 
 function AddRuleModalConfigureSettings({

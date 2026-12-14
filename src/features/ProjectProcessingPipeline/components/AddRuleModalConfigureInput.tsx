@@ -1,6 +1,6 @@
-import DatatypeNext, { NAME_STYLES } from '@/components/DatatypeNext';
+import DatatypeNext, { NAME_STYLES } from '@/domains/datatype/DatatypeNext';
 import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
-import SelectUserProject from '@/components/SelectUserProject';
+import SelectUserProject from '@/domains/project/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputDatatypeTagFilter';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';

@@ -1,4 +1,4 @@
-import UserProjectsSelector from '@/components/UserProjectsSelector';
+import UserProjectsSelector from './UserProjectsSelector';
 import { IProject } from '@/domains/project/Project.model';
 import {
     Box,

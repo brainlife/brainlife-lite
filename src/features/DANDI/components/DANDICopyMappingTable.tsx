@@ -1,4 +1,4 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { IDandiAsset } from '@/domains/dandi/Dandi.model';
 import { Box, Button, Menu, MenuItem, Paper, Select, Table, TableContainer, Typography } from '@mui/material';
 import {

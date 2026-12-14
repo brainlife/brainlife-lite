@@ -1,7 +1,7 @@
 import { IProvDatasetNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';
-import Datatype from '../Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
 

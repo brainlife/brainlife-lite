@@ -1,4 +1,4 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { Box, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';

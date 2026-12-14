@@ -1,5 +1,5 @@
-import Product from '@/components/Product';
-import Secondary from '@/components/Secondary/Secondary';
+import Product from './Product';
+import Secondary from './Secondary';
 import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
 import { IProduct } from '@/domains/task/Product.model';
 import { ITask } from '@/domains/instance/Instance.model';

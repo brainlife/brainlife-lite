@@ -1,6 +1,6 @@
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
-import { CHIP_STYLES } from '@/components/DatatypeNext';
-import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
+import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
+import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import InputDebounced from '@/components/InputDebounced';
 import { DatatypeAppRole, getDatatypeAppRole } from '@/features/Datatypes/DatatypePage.helpers';
 import { appQueries } from '@/domains/app/appQueries';

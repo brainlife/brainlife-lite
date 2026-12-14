@@ -6,7 +6,7 @@ import { useMemo } from 'react';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { isValidatorService } from '@/domains/task/Task.helpers';
-import TaskStatus from '../TaskStatus';
+import TaskStatus from '@/domains/task/TaskStatus';
 
 function DatasetModalAlerts({ dataset }: { dataset: IDatasetDetail | undefined }) {
     const { data: archiveTask } = useQuery(taskQueries.detail(dataset?.archive_task_id));

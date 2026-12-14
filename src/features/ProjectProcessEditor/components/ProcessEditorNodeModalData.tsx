@@ -1,8 +1,8 @@
 import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/components/DataStatusIcon';
-import DisplayValidatorResult from '@/components/DisplayValidatorResult';
-import TaskStatus from '@/components/TaskStatus';
+import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
+import TaskStatus from '@/domains/task/TaskStatus';
 import SidePanelTaskActions from '@/features/ProjectProcessingProcesses/components/SidePanelTaskActions';
 import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';

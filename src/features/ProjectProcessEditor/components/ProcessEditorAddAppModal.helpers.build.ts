@@ -1,4 +1,4 @@
-import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
+import type { IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { IInstance, ITask, ITaskConfig, ITaskOutput } from '@/domains/instance/Instance.model';
 import { IProject } from '@/domains/project/Project.model';

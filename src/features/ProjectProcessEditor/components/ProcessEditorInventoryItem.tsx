@@ -1,9 +1,9 @@
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
 import DatasetModal from '@/components/DatasetModal/DatasetModal';
 import useModalState from '@/components/DatasetModal/usModalState';
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/components/DataStatusIcon';
-import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
+import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
 import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
 import { IApp } from '@/domains/app/App.model';

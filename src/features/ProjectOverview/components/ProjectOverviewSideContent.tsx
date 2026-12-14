@@ -1,4 +1,4 @@
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useDeleteProjectById from '@/domains/project/useDeleteProjectById';

@@ -1,5 +1,5 @@
-import AvatarProfile from '@/components/Avatar/AvatarProfile';
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
+import AvatarProfile from '@/domains/user/AvatarProfile';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
 import PageSection from '@/components/Layout/PageSection';
 import { IApp } from '@/domains/app/App.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';

@@ -5,7 +5,7 @@ import CopyToProjectForm from './CopyToProjectForm';
 const { enqueueSnackbar } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn() }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
 
-vi.mock('@/components/UserProjectsSelector', () => ({ default: () => null }));
+vi.mock('./UserProjectsSelector', () => ({ default: () => null }));
 
 describe('CopyToProjectForm', () => {
     beforeEach(() => {

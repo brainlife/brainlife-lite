@@ -1,4 +1,4 @@
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
 import PageSection from '@/components/Layout/PageSection';
 import {
     getSampleDatasetLabel,

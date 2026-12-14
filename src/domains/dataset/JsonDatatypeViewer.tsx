@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Box, MenuItem, TextField } from '@mui/material';
-import TextPreviewDialog from './TextPreviewDialog';
+import TextPreviewDialog from '@/components/TextPreviewDialog';
 import type { JsonViewerFile } from '@/lib/jsonViewer';
 
 export default function JsonDatatypeViewer({ files }: { files: JsonViewerFile[] }) {

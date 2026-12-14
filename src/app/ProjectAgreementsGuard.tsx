@@ -1,4 +1,4 @@
-import ProjectAgreements from '@/components/ProjectAgreements';
+import ProjectAgreements from '@/domains/project/ProjectAgreements';
 import { useAuth } from './AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { userQueries } from '@/domains/user/userQueries';

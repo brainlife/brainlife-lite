@@ -1,5 +1,5 @@
 import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
 import ExpandableText from '@/components/ExpandableText';
 import PageSection from '@/components/Layout/PageSection';
 import { projectQueries } from '@/domains/project/projectQueries';
