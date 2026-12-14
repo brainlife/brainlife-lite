@@ -59,7 +59,7 @@ _Avoid_: confusing with BossDB and EMBER, which own the same screens for their a
 
 **Datatypes**:
 The datatype catalog at `/datatypes` with public, popular and my-datatype lists, one datatype's page, and its settings form.
-_Avoid_: confusing with the shared `DatatypeNext` and `DatatypeChips` components, which render one datatype anywhere in the app.
+_Avoid_: confusing with the shared `DatatypeNext` and `DatatypeChipNext` components, which render one datatype anywhere in the app.
 
 **EMBER**:
 Browsing EMBER datasets: the search page at `/public-datasets/ember` and one dataset's overview and data tabs.
@@ -83,7 +83,7 @@ _Avoid_: confusing with Projects, the project list.
 The analysis tab of a project, which lists the project's Jupyter notebooks and creates, edits and opens them.
 
 **ProjectDashboard**:
-The stat tiles, overview band, resource cards and Participants card (participants.tsv and phenotype tables) for one project. It has no route, and ProjectOverview renders it.
+The stat tiles, overview band and resource cards for one project. It has no route, and ProjectOverview renders it.
 _Avoid_: confusing with Hub, the user's home page, whose cards ProjectDashboard reuses.
 
 **ProjectData**:
