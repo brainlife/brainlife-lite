@@ -58,6 +58,31 @@ const setups = [
     { name: 'wide-light', viewport: { width: 1920, height: 1080 }, colorScheme: 'light' as const, fullPageOnly: true },
 ];
 
+// Plotly draws its svg once its lazily loaded chunk is in, which no API call tracks
+const expectPlotDrawn = (figure: Locator) => expect(figure.locator('svg.main-svg').first()).toBeVisible();
+
+// Participants card: plots of participants.tsv, then grouped by a column, then the phenotype section
+async function checkParticipantsCard(page: Page, shot: (name: string, locator?: Locator) => Promise<void>) {
+    const card = page.getByRole('region', { name: 'Participants' });
+    await card.scrollIntoViewIfNeeded();
+    for (const column of ['group', 'sex', 'age', 'moca'])
+        await expectPlotDrawn(card.getByRole('figure', { name: `${column} plot` }));
+    await expect(card.getByText('Subjects without a value: age: 3')).toBeVisible();
+    await expect(card.getByText('Phenotypes', { exact: true })).toBeVisible();
+    await shot('10-participants', card);
+
+    await card.getByRole('combobox', { name: /Group by/ }).click();
+    await page.getByRole('option', { name: 'sex', exact: true }).click();
+    // groups are named by the sidecar Levels, as the sex plot names its bars
+    const groups = card.getByRole('group', { name: 'Groups' });
+    await expect(groups.getByText('Female (53)')).toBeVisible();
+    await expect(groups.getByText('Male (27)')).toBeVisible();
+    await card.getByRole('combobox', { name: /Session/ }).click();
+    await page.getByRole('option', { name: '2', exact: true }).click();
+    await expect(card.getByRole('combobox', { name: /Session/ })).toHaveText('2');
+    await shot('11-participants-grouped', card);
+}
+
 async function expectLandingSections(page: Page) {
     for (const name of ['About', 'Citations', 'Resources', 'Data Agreements']) {
         const heading = page.getByText(name, { exact: true }).first();
@@ -140,6 +165,7 @@ for (const setup of setups) {
             await expect(processingCounts.getByRole('link', { name: new RegExp(`^\\d+\\s*${label}$`) })).toBeVisible();
         for (const removed of ['Runs per month', 'Needs attention', 'Latest runs', 'Related Articles (0)'])
             await expect(page.getByText(removed, { exact: true })).toHaveCount(0);
+        await checkParticipantsCard(page, shot);
 
         await fullPage(`${setup.name}-99-full-page`);
 
@@ -163,6 +189,8 @@ test('dashboard signed out, makes no participants request', async ({ browser }) 
     const pendingApiCalls = trackApiCalls(page);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    const tableRequests: string[] = [];
+    page.on('request', (r) => r.url().includes('/api/warehouse/table/') && tableRequests.push(r.url()));
     const servedAmarettiCalls: string[] = [];
     page.on('response', (r) => r.url().includes('/api/amaretti/') && r.ok() && servedAmarettiCalls.push(r.url()));
     await page.goto(`/projects/${PROJECT}`);
@@ -173,11 +201,34 @@ test('dashboard signed out, makes no participants request', async ({ browser }) 
     await expect(page.getByText('Data in this project', { exact: true })).toBeVisible();
     // ProjectPage only fetches participants for admins and members, so a signed-out visitor never asks
     expect(participantRequests).toBe(0);
+    expect(tableRequests).toEqual([]);
+    await expect(page.getByRole('region', { name: 'Participants' })).toHaveCount(0);
     expect(servedAmarettiCalls).toEqual([]);
     // the Hub cards and run tiles need the project's runs, which amaretti returns only to admins and members
     for (const title of ['Data by datatype', 'Apps used in this project', 'Compute by resource'])
         await expect(page.getByText(title, { exact: true })).toHaveCount(0);
     await expect(page.getByText('runs are not available to you', { exact: true })).toHaveCount(2);
+    expect(errors, errors.join('\n')).toEqual([]);
+    await context.close();
+});
+
+test('dashboard participants card, project without participants.tsv', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript((jwt) => localStorage.setItem('jwt', jwt), FAKE_JWT);
+    await mockApi(context, { noParticipants: true });
+    const page = await context.newPage();
+    const pendingApiCalls = trackApiCalls(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`/projects/${PROJECT}`);
+    const card = page.getByRole('region', { name: 'Participants' });
+    await expect(card.getByText('This project has no participants.tsv yet.')).toBeVisible({ timeout: 30000 });
+    await settled(page, pendingApiCalls);
+    // the table list has participants.tsv only, so there is no phenotype section
+    await expect(card.getByText('Phenotypes', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('combobox', { name: /Group by/ })).toHaveCount(0);
+    await card.scrollIntoViewIfNeeded();
+    await card.screenshot({ path: shotFile('desktop-light-12-participants-empty'), animations: 'disabled' });
     expect(errors, errors.join('\n')).toEqual([]);
     await context.close();
 });
