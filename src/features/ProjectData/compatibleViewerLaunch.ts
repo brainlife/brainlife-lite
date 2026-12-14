@@ -2,7 +2,7 @@ import api from '@/app/axios.config';
 import { isAxiosError } from 'axios';
 import { ITask } from '@/domains/instance/Instance.model';
 import { waitForViewer } from '@/features/CompetitionReview/launchReview';
-import { ComboViewer, viewerName, MrViewScene, validateScene } from './scene';
+import { ComboViewer, viewerName, MrViewScene, validateScene } from './compatibleViewerScene';
 
 export async function launchCombo(options: {
     viewer?: ComboViewer;

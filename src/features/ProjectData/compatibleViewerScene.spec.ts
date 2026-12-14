@@ -8,7 +8,7 @@ import {
     formatBytes,
     isCompatibleSelection,
     COMBO_TYPES,
-} from './scene';
+} from './compatibleViewerScene';
 
 const dataset = (type: string, subject = '01'): IDataset => ({
     _id: type,
