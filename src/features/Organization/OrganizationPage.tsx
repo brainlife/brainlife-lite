@@ -9,7 +9,7 @@ import SignInExpiredAlert from '@/components/SignInExpiredAlert';
 import { useAuth } from '@/app/AuthContext';
 import { isPlatformAdmin } from '@/app/AuthContext.helpers';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
-import { organizationRole, roleLabel, roleWords } from '@/domains/organization/organizationRoles';
+import { organizationRole, roleWords } from '@/domains/organization/organizationRoles';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
 import { isStaleSignInError } from '@/lib/helper';
 import OrganizationProtocols from './components/OrganizationProtocols';
@@ -34,7 +34,7 @@ function OrganizationPage() {
             </Page>
         );
     }
-    if (isStaleSignInError(error)) {
+    if (isStaleSignInError(error) || isStaleSignInError(self.error, true) || isStaleSignInError(parent.error, true)) {
         return (
             <Page>
                 <SignInExpiredAlert />
@@ -58,8 +58,14 @@ function OrganizationPage() {
 
     const { organization } = data;
     const centerRole = roleWords('center', organizationRole(parent.data, userId));
-    const ownRole = roleLabel(organization.kind, organizationRole(self.data, userId), isPlatformAdmin(auth.payload));
-    const roleText = ownRole && organization.kind === 'lab' && centerRole ? `${ownRole} · ${centerRole}` : ownRole;
+    const labRole = roleWords(organization.kind, organizationRole(self.data, userId));
+    // a center administrator can open a lab page while the lab lookup is refused: keep the parts that exist
+    const parts = [labRole, organization.kind === 'lab' ? centerRole : null].filter(Boolean);
+    const roleText = parts.length
+        ? `You: ${parts.join(' · ')}`
+        : isPlatformAdmin(auth.payload)
+          ? 'You: platform administrator'
+          : null;
     return (
         <Page>
             <Stack spacing={2}>

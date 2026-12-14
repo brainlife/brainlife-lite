@@ -94,3 +94,20 @@ describe('OrganizationProtocols', () => {
         );
     });
 });
+
+it('cuts the lab copy name prefill to 200 characters', () => {
+    render(
+        <QueryClientProvider client={new QueryClient()}>
+            <MemoryRouter>
+                <OrganizationProtocols
+                    organizationId="o1"
+                    kind="lab"
+                    canEdit
+                    protocols={[row({ scope: 'center', name: 'x'.repeat(200) })]}
+                />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Copy to lab' }));
+    expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toHaveLength(200);
+});

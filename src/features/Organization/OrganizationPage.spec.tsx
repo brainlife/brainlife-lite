@@ -100,3 +100,38 @@ it('shows a platform administrator without a role as such', async () => {
     setup();
     expect(await screen.findByText('You: platform administrator')).toBeInTheDocument();
 });
+
+it('shows the center role on a lab page when the lab lookup is refused', async () => {
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.endsWith('organization/c1')) {
+            return {
+                data: { _id: 'c1', name: 'Imaging center', kind: 'center', roles: [{ role: 'admin', members: ['7'] }] },
+            };
+        }
+        if (url.endsWith('organization/l1')) throw refused(403, 'Forbidden');
+        return {
+            data: {
+                organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: 'c1' },
+                can_edit: false,
+                protocols: [],
+            },
+        };
+    });
+    setup();
+    expect(await screen.findByText('You: center administrator')).toBeInTheDocument();
+});
+
+it('shows the sign-in message when auth answers a stale token with 500', async () => {
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.includes('organization/')) throw refused(500, 'UnauthorizedError: invalid signature');
+        return {
+            data: {
+                organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: 'c1' },
+                can_edit: false,
+                protocols: [],
+            },
+        };
+    });
+    setup();
+    expect(await screen.findByText(/Your sign-in has expired/)).toBeInTheDocument();
+});

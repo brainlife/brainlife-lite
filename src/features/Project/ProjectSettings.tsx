@@ -56,7 +56,8 @@ function ProjectSettings() {
         );
     }
 
-    if (!isAdmin && !isPlatformAdmin) {
+    // other tabs save admins and members through auth, which needs the auth admin scope: platform admins get Protocols only
+    if (!isAdmin && !(isPlatformAdmin && activeSection === 'protocols')) {
         return (
             <Page>
                 <Breadcrumbs

@@ -8,7 +8,7 @@ import useCreateProtocol from '@/domains/protocol/useCreateProtocol';
 import useUpdateProtocol from '@/domains/protocol/useUpdateProtocol';
 import { dicompareBaseUrl, dicompareEditUrl } from '@/components/DicompareEmbed.helpers';
 import { basedOnLabel, protocolRowActions } from '../OrganizationPage.helpers';
-import ProtocolNameDialog from './ProtocolNameDialog';
+import ProtocolNameDialog, { MAX_NAME } from './ProtocolNameDialog';
 
 interface Props {
     organizationId: string;
@@ -159,7 +159,7 @@ function OrganizationProtocols({ organizationId, kind, canEdit, protocols }: Pro
                     title="Copy to lab"
                     description="The copy is yours to change; the center protocol stays as it is."
                     submitLabel="Copy"
-                    initialName={`${dialog.row.name} (lab copy)`}
+                    initialName={`${dialog.row.name} (lab copy)`.slice(0, MAX_NAME)}
                     pending={copy.isPending}
                     error={copy.isError ? 'The protocol could not be copied.' : null}
                     onSubmit={({ name }) =>

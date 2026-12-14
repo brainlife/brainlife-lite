@@ -40,7 +40,7 @@ function OrganizationsPage() {
 
     let body;
     if (isLoading) body = <CircularProgress size={24} />;
-    else if (isStaleSignInError(error)) body = <SignInExpiredAlert />;
+    else if (isStaleSignInError(error, true)) body = <SignInExpiredAlert />;
     else if (error || !data) body = <Alert severity="error">There was an error loading your organizations.</Alert>;
     else if (data.length === 0) {
         body = <Alert severity="info">You are not a member of any center or lab yet.</Alert>;

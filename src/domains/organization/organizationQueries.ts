@@ -1,10 +1,9 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/app/axios.config';
 import { retryUnlessRefused } from '@/lib/helper';
+import { OrganizationRoles } from './organizationRoles';
 
 export type OrganizationKind = 'lab' | 'center';
-
-import { OrganizationRoles } from './organizationRoles';
 
 export interface IOrganization {
     _id: string;
@@ -14,6 +13,8 @@ export interface IOrganization {
     parent?: string | null;
     /** one of the shapes auth stores: [{role, members}] or {admin: [], admins: []} */
     roles?: OrganizationRoles;
+    /** auth id of the creator, who counts as an administrator */
+    owner?: string | number | null;
 }
 
 const url = (path: string) => `${import.meta.env.VITE_AUTH_API_URL}${path}`;

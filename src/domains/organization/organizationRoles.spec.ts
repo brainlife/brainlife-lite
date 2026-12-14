@@ -10,6 +10,11 @@ it('reads the role from the list shape and the object shapes', () => {
     expect(organizationRole({ roles: [] }, undefined)).toBeNull();
 });
 
+it('treats the owner as administrator', () => {
+    expect(organizationRole({ owner: 7, roles: [] }, '7')).toBe('admin');
+    expect(organizationRole({ owner: '8', roles: [{ role: 'member', members: ['7'] }] }, '7')).toBe('member');
+});
+
 it('takes the strongest role', () => {
     const roles = [
         { role: 'member', members: ['7'] },

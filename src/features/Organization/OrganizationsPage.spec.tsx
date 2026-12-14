@@ -53,7 +53,7 @@ it('says so when the user belongs to no organization', async () => {
 it('asks for a new sign-in when the token is stale', async () => {
     vi.mocked(axiosInstance.get).mockImplementation(async () => {
         throw new AxiosError('x', undefined, undefined, undefined, {
-            status: 401,
+            status: 500,
             data: { message: 'UnauthorizedError: invalid signature' },
         } as never);
     });

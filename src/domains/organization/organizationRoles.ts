@@ -17,10 +17,12 @@ function holds(roles: OrganizationRoles | undefined, role: OrganizationRole, use
 
 /** The user's strongest role in an organization (admin, then staff, then member), from auth's roles. */
 export function organizationRole(
-    organization: { roles?: OrganizationRoles } | null | undefined,
+    organization: { roles?: OrganizationRoles; owner?: string | number | null } | null | undefined,
     userId: string | undefined
 ): OrganizationRole | null {
     if (!organization || !userId) return null;
+    // like auth and the warehouse, the owner counts as an administrator
+    if (organization.owner != null && String(organization.owner) === userId) return 'admin';
     return ORDER.find((role) => holds(organization.roles, role, userId)) ?? null;
 }
 
