@@ -1,4 +1,4 @@
-import AgentMarkdown from '@/components/Markdown/AgentMarkdown';
+import AgentMarkdown from './AgentMarkdown';
 import { Box, Button, Divider, Paper, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { Check } from 'lucide-react';
 import { useState } from 'react';

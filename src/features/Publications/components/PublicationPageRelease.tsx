@@ -1,6 +1,6 @@
 import { Avatar, Box, Chip, Paper, Stack, Typography, Link as MuiLink } from '@mui/material';
 import { useMemo } from 'react';
-import Citation from '@components/Citation';
+import Citation from './Citation';
 import CopyButtonCitation from '@/domains/citation/CopyButtonCitation';
 import { IApp } from '@/domains/app/App.model';
 import { IPublicationDetailRelease } from '@/domains/publication/Publication.model';

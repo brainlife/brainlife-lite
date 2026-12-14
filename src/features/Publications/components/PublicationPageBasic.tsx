@@ -11,7 +11,7 @@ import PublicationPageSidebar from '@/features/Publications/components/Publicati
 import PublicationPageRelease from '@/features/Publications/components/PublicationPageRelease';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box, Stack, Typography } from '@mui/material';
-import Citation from '@components/Citation';
+import Citation from './Citation';
 
 interface PublicationPageBasicProps {
     publication: IPublicationDetail | null | undefined;

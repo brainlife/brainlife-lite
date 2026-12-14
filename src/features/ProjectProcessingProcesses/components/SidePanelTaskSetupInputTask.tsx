@@ -1,4 +1,4 @@
-import DatatypeFetcher from '@/components/DatatypeFetcher';
+import DatatypeFetcher from './DatatypeFetcher';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';
 import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';

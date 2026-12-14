@@ -1,5 +1,5 @@
 import BrainlifePlotly from '@/ui/Plotly';
-import AgentMarkdown from '@/components/Markdown/AgentMarkdown';
+import AgentMarkdown from './AgentMarkdown';
 import { Box, Card, Collapse, Divider, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import { GripHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';

@@ -1,6 +1,6 @@
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
-import useModalState from '@/components/DatasetModal/usModalState';
+import useModalState from '@/lib/useModalState';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';

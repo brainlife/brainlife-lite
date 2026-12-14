@@ -2,7 +2,7 @@ import InputDebounced from '@/ui/InputDebounced';
 import SortBy from '@/ui/SortBy';
 import AppSelector from '@/domains/app/AppSelector';
 import DatatypeSelector from '@/domains/datatype/DatatypeSelector';
-import ResourceSelector from '@/components/selectors/ResourceSelector';
+import ResourceSelector from './ResourceSelector';
 import UsersSelector from '@/domains/user/UsersSelector';
 import { ProjectAccessFilter, ProjectSortBy, ProjectSortDirection } from '@/domains/project/projectQueries';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';

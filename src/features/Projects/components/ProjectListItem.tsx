@@ -1,7 +1,7 @@
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
-import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
+import DonutChart, { IDonutChartSegment } from './DonutChart';
 import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
 import OverflowItems from '@/ui/OverflowItems';
 import { useAuth } from '@/app/AuthContext';

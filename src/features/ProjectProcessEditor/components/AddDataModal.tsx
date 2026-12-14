@@ -1,5 +1,5 @@
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
-import TableSkeleton from '@/components/TableSkeleton';
+import TableSkeleton from './TableSkeleton';
 import DataTable from '@/features/ProjectData/components/DataTable';
 import {
     DataTableFiltersState,

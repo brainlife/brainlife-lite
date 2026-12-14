@@ -1,5 +1,5 @@
-import DisplayService from '@/components/DisplayService';
-import AwsBatchTask from '@/components/AwsBatchTask';
+import DisplayService from './DisplayService';
+import AwsBatchTask from './AwsBatchTask';
 import TaskStatus from '@/domains/task/TaskStatus';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence } from '@/domains/taskDiagnostic/TaskDiagnostics.model';

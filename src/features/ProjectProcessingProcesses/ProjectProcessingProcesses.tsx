@@ -1,4 +1,4 @@
-import { SidePanelProvider } from '@/components/SidePanelProvider';
+import { SidePanelProvider } from '@/features/ProjectProcessingProcesses/components/SidePanelProvider';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Box, Pagination, Paper, Stack, TablePagination } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

@@ -5,7 +5,7 @@ import FilteredSubjectSessionByInputDisplayTable, {
     getSubjectSessionInputStatus,
     selectSubjectSessionCases,
     SubjectSessionInputStatus,
-} from '@/components/FilteredSubjectSessionByInputDisplayTable';
+} from './FilteredSubjectSessionByInputDisplayTable';
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
