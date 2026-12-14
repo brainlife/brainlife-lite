@@ -6,7 +6,7 @@ import useGetParticipantsByProjectId, {
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
-import { ALL_GROUP, GROUP_COLORS, ID_COLUMNS } from '../ProjectDashboard.consts';
+import { ALL_GROUP, GROUP_COLORS, ID_COLUMNS } from '../components/ProjectDashboard.consts';
 import {
     type ColoredGroup,
     type DashboardPanel,
@@ -15,7 +15,7 @@ import {
     isCategoricalColumn,
     rowSubjects,
     splitLike,
-} from '../ProjectDashboard.helpers';
+} from '../components/ProjectDashboard.helpers';
 
 /** Without a group-by column the card plots this many numeric and this many categorical columns. */
 export const MAX_PER_KIND = 2;

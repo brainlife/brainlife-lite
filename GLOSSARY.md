@@ -69,8 +69,8 @@ _Avoid_: confusing with BossDB and DANDI, which own the same screens for their a
 The not-found page at `/notfound` and the not-allowed page at `/notallowed`.
 
 **Hub**:
-The signed-in user's home page at `/dashboard`, with stat tiles, cards for projects, apps, resources, datatypes and recent runs, and the Skai side panel. ProjectDashboard and ProjectProcessingSummary also render its cards, so a card change shows up on those screens.
-_Avoid_: confusing with ProjectDashboard, which shows one project.
+The signed-in user's home page at `/dashboard`, with stat tiles, cards for projects, apps, resources, datatypes and recent runs, and the Skai side panel. ProjectOverview and ProjectProcessingSummary also render its cards, so a card change shows up on those screens.
+_Avoid_: confusing with the stat tiles and cards on ProjectOverview, which show one project.
 
 **MuiPreview**:
 A gallery of MUI components and theme colors for checking theme changes. It has no route, and Admin shows it as a tab.
@@ -82,10 +82,6 @@ _Avoid_: confusing with Projects, the project list.
 **ProjectAnalyses**:
 The analysis tab of a project, which lists the project's Jupyter notebooks and creates, edits and opens them.
 
-**ProjectDashboard**:
-The stat tiles, overview band and resource cards for one project. It has no route, and ProjectOverview renders it.
-_Avoid_: confusing with Hub, the user's home page, whose cards ProjectDashboard reuses.
-
 **ProjectData**:
 The data tab of a project at `/projects/:projectId/data`, with the dataset table, its filters and navigation context, and the actions on selected datasets. ProjectProcessEditor's add-data modal reuses the table and context, and Datatypes, Collection, ProjectProcessingSummary and the public dataset features import its hooks and helpers.
 _Avoid_: confusing with ProjectDataS3, the file browser for projects stored in S3.
@@ -95,7 +91,7 @@ The S3 file browser of a project at `/projects/:projectId/data-s3`. It previews 
 _Avoid_: confusing with ProjectData, the dataset table.
 
 **ProjectOverview**:
-The default tab of a project, which shows the project's description and readme and renders ProjectDashboard.
+The default tab of a project, which shows the project's description and readme, its stat tiles, overview band, resource cards, and a participants card with the subjects' phenotypes. The resource cards reuse Hub's cards.
 _Avoid_: confusing with ProjectOverviewEdit, which is not used.
 
 **ProjectOverviewEdit**:

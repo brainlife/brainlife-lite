@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/app/axios.config';
 import type { IParticipants } from '@/domains/project/useGetParticipantsByProjectId';
-import { GROUP_COLORS } from '../ProjectDashboard.consts';
+import { GROUP_COLORS } from '../components/ProjectDashboard.consts';
 import { deriveParticipantsPanels, keyColumns, participantColumns, useParticipantsCard } from './useParticipantsCard';
 
 const authState = vi.hoisted(() => ({ value: { auth: { payload: { sub: 1 } as { sub?: number } } } }));

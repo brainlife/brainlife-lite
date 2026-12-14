@@ -1,5 +1,5 @@
 import type { Data, Layout } from 'plotly.js';
-import type { DashboardPanel, NumericSeries } from '../ProjectDashboard.helpers';
+import type { DashboardPanel, NumericSeries } from './ProjectDashboard.helpers';
 
 export interface PlotColors {
     text: string;

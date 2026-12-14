@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bands, type DashboardPanel } from '../ProjectDashboard.helpers';
+import { bands, type DashboardPanel } from './ProjectDashboard.helpers';
 import { panelPlot } from './CardParticipants.helpers';
 
 const colors = { text: '#000', grid: '#ccc' };

@@ -1,5 +1,5 @@
 import { Alert, MenuItem, Skeleton, Stack, TextField, Typography } from '@mui/material';
-import type { ColoredGroup } from '../ProjectDashboard.helpers';
+import type { ColoredGroup } from './ProjectDashboard.helpers';
 import { FIRST_SESSION, usePhenotypeCard } from '../hooks/usePhenotypeCard';
 import PanelPlot from './PanelPlot';
 

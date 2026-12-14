@@ -2,7 +2,7 @@ import BrainlifePlotly from '@/ui/Plotly';
 import { Box } from '@mui/material';
 import { type Palette, useColorScheme, useTheme } from '@mui/material/styles';
 import { useMemo } from 'react';
-import type { DashboardPanel } from '../ProjectDashboard.helpers';
+import type { DashboardPanel } from './ProjectDashboard.helpers';
 import { panelPlot } from './CardParticipants.helpers';
 
 /** One Participants card panel (a participants or phenotype column), drawn in the page's light or dark scheme. */

@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import axiosInstance from '@/app/axios.config';
 import type { IProjectTable, ITableRow } from '@/domains/table/tableQueries';
-import { GROUP_COLORS } from '../ProjectDashboard.consts';
-import { type ColoredGroup, groupSubjects, splitLike } from '../ProjectDashboard.helpers';
+import { GROUP_COLORS } from '../components/ProjectDashboard.consts';
+import { type ColoredGroup, groupSubjects, splitLike } from '../components/ProjectDashboard.helpers';
 import {
     derivePhenotypePanel,
     phenotypeColumns,

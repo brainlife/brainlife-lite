@@ -10,8 +10,8 @@ const authState = vi.hoisted(() => ({ value: { auth: { payload: {} as { sub?: nu
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/app/AuthContext', () => ({ useAuth: () => authState.value }));
-vi.mock('./components/ProjectResourceCards', () => ({ default: () => <div>resource cards</div> }));
-vi.mock('./components/CardParticipants', () => ({ default: () => <div>participants card</div> }));
+vi.mock('./ProjectResourceCards', () => ({ default: () => <div>resource cards</div> }));
+vi.mock('./CardParticipants', () => ({ default: () => <div>participants card</div> }));
 
 const mockGet = vi.mocked(axiosInstance.get);
 const project = {

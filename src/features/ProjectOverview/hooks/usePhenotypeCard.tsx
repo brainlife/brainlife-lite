@@ -2,7 +2,7 @@ import type { IParticipantRow } from '@/domains/project/useGetParticipantsByProj
 import { type IProjectTable, type ITableRow, tableQueries } from '@/domains/table/tableQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { ID_COLUMNS } from '../ProjectDashboard.consts';
+import { ID_COLUMNS } from '../components/ProjectDashboard.consts';
 import {
     type ColoredGroup,
     type DashboardPanel,
@@ -10,7 +10,7 @@ import {
     isCategoricalColumn,
     pickSession,
     subjectKey,
-} from '../ProjectDashboard.helpers';
+} from '../components/ProjectDashboard.helpers';
 
 /** The default session choice: each subject's first session. */
 export const FIRST_SESSION = 'first';
