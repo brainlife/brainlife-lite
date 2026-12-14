@@ -1,4 +1,4 @@
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from './Task.model';
 import { statusColors } from '@/domains/task/Task.consts';
 import { useMemo } from 'react';
 

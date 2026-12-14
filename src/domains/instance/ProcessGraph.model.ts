@@ -1,6 +1,7 @@
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { IDataset } from '@/domains/dataset/Dataset.model';
-import { ETaskStatus, ITask, ITaskOutput } from '@/domains/instance/Instance.model';
+import { ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 
 /** Unused staged data vs consumed staged input vs app-produced derivative */
 export type ProcessDataNodeRole = 'staging' | 'input' | 'output';

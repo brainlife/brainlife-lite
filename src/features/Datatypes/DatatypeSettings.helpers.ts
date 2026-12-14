@@ -1,4 +1,4 @@
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import type { DatatypeUpdateBody } from '@/domains/datatype/useUpdateDatatype';
 
 export type DatatypeFileKind = 'file' | 'directory';

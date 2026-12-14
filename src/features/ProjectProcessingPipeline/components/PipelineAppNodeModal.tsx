@@ -8,7 +8,7 @@ import { appQueries } from '@/domains/app/appQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
 import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
-import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Pipeline.model';
+import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
 import { getId } from '@/lib/common';
 import {
     Accordion,

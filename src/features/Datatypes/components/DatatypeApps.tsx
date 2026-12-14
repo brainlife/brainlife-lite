@@ -4,7 +4,8 @@ import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import InputDebounced from '@/ui/InputDebounced';
 import { DatatypeAppRole, getDatatypeAppRole } from '@/features/Datatypes/DatatypePage.helpers';
 import { appQueries } from '@/domains/app/appQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 import {
     Alert,

@@ -1,5 +1,5 @@
 import axiosInstance from '@/app/axios.config';
-import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
+import { IDataType, IDatatypeVisualizerOption } from '@/domains/datatype/Datatype.model';
 import { IProduct } from '@/domains/task/Product.model';
 import { IDataset } from './Dataset.model';
 import { IProject } from '@/domains/project/Project.model';

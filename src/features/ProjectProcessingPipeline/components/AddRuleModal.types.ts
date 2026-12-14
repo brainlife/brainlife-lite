@@ -1,6 +1,6 @@
 import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
-import type { IRuleInputControl } from '@/domains/rule/Pipeline.model';
+import type { IRuleInputControl } from '@/domains/rule/Rule.model';
 
 export interface IRuleOutputControl {
     includeOutput: boolean;

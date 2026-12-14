@@ -1,5 +1,5 @@
 import { appBranchKey } from '@/domains/app/appQueries';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from './Task.model';
 import { IProject } from '@/domains/project/Project.model';
 import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/domains/task/taskQueries';
 import { MS_PER_HOUR, percentChange } from '@/lib/helper';

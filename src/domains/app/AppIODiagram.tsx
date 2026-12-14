@@ -1,7 +1,8 @@
 import BrandAvatar from '@/ui/BrandAvatar';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import ExpandableText from '@/ui/ExpandableText';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { ArrowDown, ArrowRight, Cog } from 'lucide-react';
 import { ReactNode } from 'react';

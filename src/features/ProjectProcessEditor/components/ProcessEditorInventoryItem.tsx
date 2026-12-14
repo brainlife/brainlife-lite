@@ -8,7 +8,7 @@ import { useSnackbar } from 'notistack';
 import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
 import { IApp } from '@/domains/app/App.model';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { formatSubjectSession } from '@/lib/common';
 import {
     Box,

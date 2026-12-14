@@ -3,7 +3,7 @@ import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helper
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/domains/instance/useProcessEditorGraph.defs';
 import type { IProcessEditorDataNodeData } from '@/domains/instance/ProcessGraph.model';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { formatSubjectSession } from '@/lib/common';
 import { Box, Stack, Typography } from '@mui/material';
 import { useEffect } from 'react';

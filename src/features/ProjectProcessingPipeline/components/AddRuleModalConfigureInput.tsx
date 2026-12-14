@@ -4,7 +4,9 @@ import SelectUserProject from '@/domains/project/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/domains/dataset/ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/domains/dataset/ResolveAmbiguousCasesInputDatatypeTagFilter';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IRuleInputControl } from '@/domains/rule/Rule.model';
+import { IApp } from '@/domains/app/App.model';
 import {
     Accordion,
     AccordionDetails,
@@ -21,7 +23,6 @@ import { FormikHelpers } from 'formik';
 import { ChevronDown } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState } from './AddRuleModal.types';
-import { IRuleInputControl } from '@/domains/rule/Pipeline.model';
 
 function AddRuleModalConfigureInput({
     input,

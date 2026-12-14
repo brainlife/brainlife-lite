@@ -1,7 +1,8 @@
 import DisplayService from './DisplayService';
 import AwsBatchTask from './AwsBatchTask';
 import TaskStatus from '@/domains/task/TaskStatus';
-import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from './Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 import { Box, Stack } from '@mui/material';
 import { useCallback, useState } from 'react';

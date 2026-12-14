@@ -4,7 +4,7 @@ import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { isValidatorService } from '@/domains/task/Task.helpers';
 import TaskStatus from '@/domains/task/TaskStatus';
 

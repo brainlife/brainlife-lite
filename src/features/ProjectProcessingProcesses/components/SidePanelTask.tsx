@@ -1,6 +1,7 @@
 import { useAuth } from '@/app/AuthContext';
 import type { ProcessGraph } from '@/domains/instance/ProcessGraph.model';
-import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Step, StepContent, StepProps } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import SidePanelTaskResults from './SidePanelTaskResults';

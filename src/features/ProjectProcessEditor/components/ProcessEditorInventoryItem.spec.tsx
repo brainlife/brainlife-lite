@@ -1,7 +1,7 @@
 import { dataset } from '@/domains/dataset/VisualizeDatatypeButton.testSetup';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 
 import { ProcessEditorInventoryDataItem } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';

@@ -2,7 +2,7 @@ import {
     getSubjectSessionInclusionStatus,
     selectSubjectSessionCases,
 } from '@/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable';
-import { IRuleInputControl } from '@/domains/rule/Pipeline.model';
+import { IRule, IRuleInputControl } from '@/domains/rule/Rule.model';
 import { updateRuleWithInputs } from '@/domains/rule/Rule.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
@@ -10,7 +10,6 @@ import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useGetRuleLogByRuleId from '@/domains/rule/useGetRuleLog';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
 import { IApp } from '@/domains/app/App.model';
-import { IRule } from '@/domains/rule/Pipeline.model';
 import { getId } from '@/lib/common';
 import { useQuery } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';

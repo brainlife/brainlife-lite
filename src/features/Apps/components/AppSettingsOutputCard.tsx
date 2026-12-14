@@ -2,7 +2,7 @@ import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
 import { getDatatypeMapEntry } from '@/features/Apps/AppSettings.helpers';
 import { IAppEditOutput } from '@/features/Apps/AppSettings.types';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Divider, FormLabel, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { useId } from 'react';

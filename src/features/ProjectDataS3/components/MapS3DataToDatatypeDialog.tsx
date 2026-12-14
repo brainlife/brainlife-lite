@@ -1,5 +1,5 @@
 import SelectDatatype from '@/domains/datatype/SelectDatatype';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import {
     Alert,
     Box,

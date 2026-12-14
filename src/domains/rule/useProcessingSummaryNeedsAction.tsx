@@ -1,7 +1,7 @@
 import { getLogStatusGroupsForRuleLog } from '@/domains/rule/Flowchart.helpers';
 import useGetActiveRuleLogsForProject from './useGetActiveRuleLogsForProject';
 import { RuleWithApp } from '@/domains/rule/ruleQueries';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useMemo } from 'react';
 
 export type NeedsActionKind = 'ambiguous' | 'waiting';

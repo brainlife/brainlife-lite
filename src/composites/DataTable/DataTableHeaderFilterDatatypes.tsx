@@ -1,6 +1,6 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

@@ -1,4 +1,4 @@
-import { IRuleInputControl } from '@/domains/rule/Pipeline.model';
+import { IRuleInputControl } from '@/domains/rule/Rule.model';
 import { IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import { Autocomplete, FormControl, TextField, Typography, createFilterOptions } from '@mui/material';
 import { useMemo, useState } from 'react';

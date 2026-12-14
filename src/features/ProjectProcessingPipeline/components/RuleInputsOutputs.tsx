@@ -1,6 +1,7 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import { IAppWithInputOutputDatatypes, IDataType } from '@/domains/app/App.model';
-import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Pipeline.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
+import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import { Box, Typography } from '@mui/material';
 
 function RuleInputsOutputs({

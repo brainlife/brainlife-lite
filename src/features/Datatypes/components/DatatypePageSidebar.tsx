@@ -8,7 +8,7 @@ import {
 import DatatypeAtAGlance from '@/features/Datatypes/components/DatatypeAtAGlance';
 import DatatypeUploadHints from '@/features/Datatypes/components/DatatypeUploadHints';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 

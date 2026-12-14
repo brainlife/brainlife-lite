@@ -1,4 +1,4 @@
-import { IDatatypeVisualizerOption } from '@/domains/app/App.model';
+import { IDatatypeVisualizerOption } from '@/domains/datatype/Datatype.model';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { normalizeDatatypeTagList } from '@/domains/datatype/Datatype.helpers';
 import {

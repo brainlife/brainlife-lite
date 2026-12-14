@@ -4,7 +4,7 @@ import { buildProcessesPath, buildSummaryPath } from '@/app/ProjectProcessingNav
 import useProcessingSummaryNeedsAction from '@/domains/rule/useProcessingSummaryNeedsAction';
 import useProcessingSummaryTaskStatuses from '@/domains/task/useProcessingSummaryTaskStatuses';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import type { IProject } from '@/domains/project/Project.model';
 import { Box, Button, Link, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

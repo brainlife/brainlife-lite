@@ -1,4 +1,4 @@
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import {
     IPublicationDetail,

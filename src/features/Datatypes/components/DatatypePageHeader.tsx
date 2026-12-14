@@ -1,6 +1,6 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import EntityHeader from '@/ui/Layout/EntityHeader';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Chip, Stack } from '@mui/material';
 import { Calendar, Tag } from 'lucide-react';
 
