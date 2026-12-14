@@ -1,6 +1,6 @@
 import axiosInstance from '@/app/axios.config';
 import NiiVueViewer from '@/ui/NiiVue/NiiVueViewer';
-import NeuroglancerViewer from '@/features/ProjectDataS3/components/NeuroglancerViewer';
+import NeuroglancerViewer from '@/domains/project/NeuroglancerViewer';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
 import { Alert, Box, CircularProgress, Typography } from '@mui/material';

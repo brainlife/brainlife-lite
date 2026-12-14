@@ -25,7 +25,7 @@ _Avoid_: Research filters
 One entry per folder in `src/features`. Each entry names the screen or domain that the feature owns.
 
 **Admin**:
-The site admin page at `/admin`, with tabs to switch to another user, generate a JWT, manage validation engine teams and subject mappings, and preview MUI. The MUI tab is a gallery of MUI components and theme colors for checking theme changes. Its engine tabs use ValidationEngine's API client.
+The site admin page at `/admin`, with tabs to switch to another user, generate a JWT, manage validation engine teams and subject mappings, and preview MUI. The MUI tab is a gallery of MUI components and theme colors for checking theme changes.
 
 **Apps**:
 The app catalog at `/apps`, one app's page with its overview and processes tabs, and the app settings form.
@@ -47,7 +47,7 @@ The dataset library search page at `/public-datasets/library`, which lists curat
 _Avoid_: confusing with Collection, the page for one collection.
 
 **CompetitionReview**:
-The competition review tab of a project. Reviewers compare PSOCT and DMRI submissions against reference images in a viewer, optionally blind.
+The competition review tab of a project. Reviewers compare PSOCT and DMRI submissions against reference images in a viewer, optionally blind. Only projects with a configured competition show the tab. CompetitionReview owns that configuration: the submissions, subjects and reference images for each project.
 
 **DANDI**:
 Browsing DANDI Archive datasets: the search page at `/public-datasets/dandi` and one dandiset's overview and data tabs.
@@ -128,4 +128,4 @@ The publications list at `/publications`, one publication's page and settings, a
 Compute resources: the resource list at `/resources`, one resource's page with its overview and processes tabs, and the resource settings form.
 
 **ValidationEngine**:
-The validation engine at `/validation-engine`, with the leaderboard, benchmark heatmaps, score distributions and history for submitted methods. Admin imports its API client.
+The validation engine at `/validation-engine`, with the leaderboard, benchmark heatmaps, score distributions and history for submitted methods.

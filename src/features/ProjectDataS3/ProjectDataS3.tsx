@@ -21,7 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import FilesTableS3 from './components/FilesTableS3';
 import MapS3DataToDatatypeDialog from './components/MapS3DataToDatatypeDialog';
-import S3ProjectDataViewSwitch from './components/S3ProjectDataViewSwitch';
+import S3ProjectDataViewSwitch from '@/domains/project/S3ProjectDataViewSwitch';
 import S3SelectionReferences from './components/S3SelectionReferences';
 import { getFileExtension, getFilenameFromContentDisposition, getS3Url, saveBlob, type S3Item } from './s3.helpers';
 import useDownloadMultipleFiles from './hooks/useDownloadMultipleFiles';

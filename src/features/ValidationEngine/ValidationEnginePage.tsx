@@ -27,7 +27,15 @@ import { ChevronDown, BookOpen, Upload, X, ArrowRight, Plus, Settings, Clock3 } 
 import BaseModal from '@/ui/Layout/BaseModal';
 import Tabs from '@/ui/Tabs';
 import { useAuth } from '@/app/AuthContext';
-import { Batch, engineApi, engineError, filenameIssue, parseFilename, Source, Submission } from './validationEngine';
+import {
+    Batch,
+    engineApi,
+    engineError,
+    filenameIssue,
+    parseFilename,
+    Source,
+    Submission,
+} from '@/domains/validation/validationEngine';
 
 import SubmissionGuide, { SubmissionInstructionsModal } from './SubmissionGuide';
 import InputImagesDownload from './InputImagesDownload';
