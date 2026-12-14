@@ -7,7 +7,7 @@ import { Box, Divider, FormLabel, IconButton, MenuItem, Paper, Stack, TextField,
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import DatatypeTagEditor from './DatatypeTagEditor';
-import SelectDatatype from './SelectDatatype';
+import SelectDatatype from '@/domains/datatype/SelectDatatype';
 
 function AppSettingsOutputCard({
     output,

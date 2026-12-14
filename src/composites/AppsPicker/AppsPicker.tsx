@@ -5,12 +5,12 @@ import { IApp } from '@/domains/app/App.model';
 import { Alert, Box, Checkbox, FormControlLabel, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import useAllApps from '../hooks/useAllApps';
-import useAppsFilter from '../hooks/useAppsFilter';
+import useAllApps from '@/domains/app/useAllApps';
+import useAppsFilter from '@/domains/app/useAppsFilter';
 import AppsListFilters from './AppsListFilters';
 import AppsPageListView from './AppsPageListView';
-import AppsPageSkeleton from './AppsPageSkeleton';
-import PopularApps from './PopularApps';
+import AppsPageSkeleton from '@/domains/app/AppsPageSkeleton';
+import PopularApps from '@/domains/app/PopularApps';
 
 function AppsPicker({
     userId,

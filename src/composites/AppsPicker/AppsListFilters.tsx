@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { Search, X } from 'lucide-react';
 import { ReactNode } from 'react';
-import { AppFilterOptions, IMyAppsFilters } from '../hooks/useAppsFilter';
+import { AppFilterOptions, IMyAppsFilters } from '@/domains/app/useAppsFilter';
 
 function StringMultiFilter({
     label,

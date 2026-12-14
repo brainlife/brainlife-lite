@@ -8,8 +8,8 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@tanstack/react-query')>()),
     useQueryClient: () => ({ fetchQuery }),
 }));
-vi.mock('@/features/Apps/hooks/useAllApps', () => ({ default: () => ({ apps: [] }) }));
-vi.mock('@/features/Apps/components/AppsPicker', () => ({
+vi.mock('@/domains/app/useAllApps', () => ({ default: () => ({ apps: [] }) }));
+vi.mock('@/composites/AppsPicker/AppsPicker', () => ({
     default: ({ onSelectApp }: { onSelectApp: (app: unknown) => void }) => (
         <button onClick={() => onSelectApp({ _id: 'app-1', name: 'My app' })}>Pick app</button>
     ),

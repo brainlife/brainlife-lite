@@ -1,5 +1,5 @@
 import { useAuth } from '@/app/AuthContext';
-import AppsPicker from '@/features/Apps/components/AppsPicker';
+import AppsPicker from '@/composites/AppsPicker/AppsPicker';
 import useGetAppByIdImperative from '@/domains/app/useGetAppByIdImperative';
 import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent } from '@mui/material';

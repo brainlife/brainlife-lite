@@ -1,4 +1,4 @@
-import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
+import { sortAppsByName } from '@/domains/app/App.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { IApp } from '@/domains/app/App.model';
 import { useQuery } from '@tanstack/react-query';
