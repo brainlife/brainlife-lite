@@ -4,8 +4,8 @@ import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';
 import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { useEffect, useState } from 'react';
-import SidePanelTaskActions from './SidePanelTaskActions';
-import SidePanelTaskRun from './SidePanelTaskRun';
+import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
+import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 
 type SetupInputTaskView = 'datasets' | 'run';
 

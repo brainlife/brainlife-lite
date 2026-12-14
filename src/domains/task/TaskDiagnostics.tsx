@@ -3,7 +3,7 @@ import { Alert, AlertTitle, Box, Button, Collapse, Stack, Typography } from '@mu
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 import { canRequestAwsTaskData } from '@/domains/task/Task.helpers';
-import { useTaskDiagnostics } from '../hooks/useTaskDiagnostics';
+import { useTaskDiagnostics } from './useTaskDiagnostics';
 
 interface TaskDiagnosticsProps {
     task: ITask;
