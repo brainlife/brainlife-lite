@@ -1,5 +1,5 @@
 import InputDebounced from '@/ui/InputDebounced';
-import SortBy from '@/ui/SortBy';
+import SortBy, { SortByOption } from '@/ui/SortBy';
 import AppSelector from '@/domains/app/AppSelector';
 import DatatypeSelector from '@/domains/datatype/DatatypeSelector';
 import ResourceSelector from './ResourceSelector';
@@ -12,7 +12,18 @@ import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Button, InputAdornment, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { Globe, Lock, Search, X } from 'lucide-react';
 import { ReactNode } from 'react';
-import { PROJECT_SORT_OPTIONS, projectSortSelection, splitProjectSortSelection } from './ProjectFilters.helpers';
+import {
+    PROJECT_SORT_OPTIONS,
+    ProjectSortSelection,
+    projectSortSelection,
+    splitProjectSortSelection,
+} from './ProjectFilters.helpers';
+
+const SORT_OPTIONS: SortByOption<ProjectSortSelection>[] = PROJECT_SORT_OPTIONS.map(({ value, label, Icon }) => ({
+    value,
+    label,
+    icon: <Icon size={14} />,
+}));
 
 type ProjectFiltersState = {
     search: string;
@@ -104,7 +115,7 @@ function ProjectFilters<Filters extends ProjectFiltersState>({
 
                 <SortBy
                     value={projectSortSelection(filters.sortBy, filters.sortDirection)}
-                    options={PROJECT_SORT_OPTIONS}
+                    options={SORT_OPTIONS}
                     onChange={(selection) => updateFilters(splitProjectSortSelection(selection))}
                 />
             </Stack>

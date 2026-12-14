@@ -163,6 +163,22 @@ const grandfatheredDomainLogicFiles = [
     'src/domains/assistant/useChatComposer.ts',
 ];
 
+// Dotted files a helper may import by value. A component imported with its extension (./Foo.tsx) stays banned.
+const plainDataFileSuffixes = [
+    'helpers',
+    'consts',
+    'model',
+    'types',
+    'defs',
+    'utils',
+    'config',
+    'canvas',
+    'elk',
+    'graph',
+];
+
+const noJsx = (message) => ['error', { selector: 'JSXElement', message }, { selector: 'JSXFragment', message }];
+
 const boundaryMessages = {
     feature:
         'Features may not import other features; move shared code to domains/, composites/, ui/ or lib/ (AGENTS.md: Folder structure).',
@@ -461,6 +477,97 @@ module.exports = {
             // Grandfathered CSS imports inside src/domains. It must come after the overrides above to replace them.
             files: ['src/domains/user/AvatarProfile.tsx', 'src/domains/assistant/AgentMarkdown.tsx'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
+        },
+        {
+            // Helpers and constants take and return plain data. no-restricted-syntax options do not merge, so a
+            // use*.helpers.ts in hooks/ gets the same JSX ban from the hooks override below.
+            files: ['src/**/*.{helpers,consts}.{ts,tsx}'],
+            rules: {
+                '@typescript-eslint/no-restricted-imports': [
+                    'error',
+                    {
+                        patterns: [
+                            {
+                                group: ['react', 'react-dom', 'react-dom/*', '@mui/*'],
+                                allowTypeImports: true,
+                                message:
+                                    'Helpers and constants take and return plain data; build elements in the component (AGENTS.md: Helpers and constants).',
+                            },
+                            {
+                                group: [
+                                    '**/components/**',
+                                    '@/ui/**',
+                                    '@/composites/**',
+                                    './[A-Z]*',
+                                    '../[A-Z]*',
+                                    '../**/[A-Z]*',
+                                    '@/features/*/[A-Z]*',
+                                    '@/app/**/[A-Z]*',
+                                    ...plainDataFileSuffixes.flatMap((suffix) => [
+                                        `!**/*.${suffix}`,
+                                        `!**/*.${suffix}.ts`,
+                                    ]),
+                                ],
+                                caseSensitive: true,
+                                allowTypeImports: true,
+                                message:
+                                    'Helpers and constants do not import components; move the shared function into a sibling .helpers.ts and import that.',
+                            },
+                            {
+                                group: ['@/domains/*/[A-Z]*', '!@/domains/*/*.*'],
+                                caseSensitive: true,
+                                allowTypeImports: true,
+                                message:
+                                    "Helpers and constants do not import a domain's components; import its .helpers or .model file.",
+                            },
+                        ],
+                    },
+                ],
+                'no-restricted-syntax': noJsx('Helpers and constants do not render; put JSX in a component.'),
+            },
+        },
+        {
+            files: [
+                'src/features/*/hooks/**',
+                'src/features/**/use*.{ts,tsx}',
+                'src/domains/**/use*.{ts,tsx}',
+                'src/{composites,ui,app,lib}/**/use*.{ts,tsx}',
+            ],
+            excludedFiles: ['**/*.{spec,test}.{ts,tsx}'],
+            rules: { 'no-restricted-syntax': noJsx("Hooks don't render. Put JSX in a component and import it.") },
+        },
+        {
+            // Queries files hold queryOptions factories and their types only.
+            files: ['src/domains/**/*Queries.ts'],
+            rules: {
+                '@typescript-eslint/no-restricted-imports': [
+                    'error',
+                    {
+                        paths: [
+                            {
+                                name: 'react',
+                                allowTypeImports: true,
+                                message: 'Queries files hold queryOptions factories and their types only.',
+                            },
+                            {
+                                name: '@tanstack/react-query',
+                                importNames: ['useQuery', 'useMutation', 'useQueryClient', 'useSuspenseQuery'],
+                                message:
+                                    'Queries files hold queryOptions factories only; call query hooks from a use*.tsx hook.',
+                            },
+                        ],
+                    },
+                ],
+                'no-restricted-syntax': [
+                    'error',
+                    {
+                        selector:
+                            'CallExpression[callee.name=/^(useQuery|useMutation|useQueryClient|useSuspenseQuery)$/]',
+                        message:
+                            'Queries files hold queryOptions factories only; call query hooks from a use*.tsx hook.',
+                    },
+                ],
+            },
         },
         {
             files: ['src/**/*.spec.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
