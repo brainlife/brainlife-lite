@@ -152,6 +152,26 @@ const grandfatheredCompositeAppFiles = [
     'src/composites/SidePanelTaskActions/DownloadOutputButton.tsx',
 ];
 
+// Top-level entries allowed in src/composites/: a file name without its extension, or a folder name. A file's
+// siblings that share its name (spec, helpers, consts) and everything inside a listed folder are allowed too.
+// composites/ is a last resort (AGENTS.md: Where a new file goes). These were there when the list started (#581);
+// a pull request that adds an entry gives it a one-line reason in a comment above it.
+const compositesAllowlist = [
+    'AddDataModal',
+    'AppIODiagram',
+    'AppsPicker',
+    'CopyDatasetsToProjectButton',
+    'DataStatusIcon',
+    'DataTable',
+    'DatasetModal',
+    'DatasetProvenanceGraph',
+    'DisplayAppSummary',
+    'PipelineAppNodeIO',
+    'ProcessEditorAddAppModal',
+    'RecentJobListItem',
+    'SidePanelTaskActions',
+];
+
 // Domain files that still import a UI library or the router, so the domain-logic restriction is off for them.
 // Each needs that import moved to the component or feature that calls it. See #568.
 const grandfatheredDomainLogicFiles = [
@@ -590,6 +610,25 @@ module.exports = {
                         selector:
                             'MemberExpression[property.name=/^(skipIf|runIf)$/][object.object.name=/^(it|test|describe|suite)$/]',
                         message: 'Conditional tests are not allowed.',
+                    },
+                ],
+            },
+        },
+        {
+            // After the helpers, hooks, queries and spec overrides, so their no-restricted-syntax options cannot
+            // replace this error on an unlisted file.
+            files: ['src/composites/**'],
+            excludedFiles: compositesAllowlist.flatMap((entry) => [
+                `src/composites/${entry}.*`,
+                `src/composites/${entry}/**`,
+            ]),
+            rules: {
+                'no-restricted-syntax': [
+                    'error',
+                    {
+                        selector: 'Program',
+                        message:
+                            'src/composites/ is a last resort and this is not on its allowlist. Put the component in the feature that uses it. Add it to composites/ only when leaving it out means copying a large block of code into several features; then add it to compositesAllowlist in .eslintrc.cjs in the same PR, with a one-line reason (AGENTS.md: Where a new file goes).',
                     },
                 ],
             },
