@@ -1,3 +1,5 @@
+const path = require('path');
+
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
     'src/domains/task/AwsBatchTask.tsx',
@@ -102,7 +104,7 @@ const cssImportRestriction = {
 // Options do not merge across overrides: each override sets the full rule, so the grandfather lists and
 // src/domains/** must not overlap (a later override replaces the earlier one). A grandfathered file inside
 // src/domains needs its own override placed after the domains overrides. `true` means restricted.
-const restrictedImports = ({ axios, css }) => [
+const restrictedImports = ({ axios, css, domainLogic = false }) => [
     'error',
     {
         paths: [...(axios ? [defaultAxiosImportRestriction] : []), ...styledImportRestrictions],
@@ -110,9 +112,84 @@ const restrictedImports = ({ axios, css }) => [
             ...(axios ? [defaultAxiosSubpathRestriction] : []),
             styledSubpathRestriction,
             ...(css ? [cssImportRestriction] : []),
+            ...(domainLogic ? [domainLogicRestriction] : []),
         ],
     },
 ];
+
+// Files that may break one import rule until their own issue lands. Each list relaxes only that rule, through a
+// `boundaries/files` category and a narrow allow policy; every other boundary rule still applies to the files.
+
+// Features and domain components that call the backend through the axios client. Backend calls belong in
+// src/domains/<entity>/ query factories or write hooks. See #566.
+const grandfatheredAxiosClientFiles = [
+    'src/features/Admin/AdminPage.tsx',
+    'src/features/Admin/EngineTeams.tsx',
+    'src/features/CompetitionReview/launchReview.ts',
+    'src/features/ProjectData/compatibleViewerLaunch.ts',
+    'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
+    'src/features/ProjectDataS3/hooks/useDownloadMultipleFiles.tsx',
+    'src/features/ProjectDataS3/hooks/useDownloadSingleFile.tsx',
+    'src/features/ProjectDataS3/hooks/useGetDownloadMultipleTotal.tsx',
+    'src/features/ProjectDataS3/hooks/useGetS3Files.tsx',
+    'src/features/ProjectDataS3/hooks/useInspectS3Selection.ts',
+    'src/features/ProjectDataS3/hooks/useRegisterS3VirtualDatasets.ts',
+    'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
+    'src/features/Publications/components/PublicationPathTree.tsx',
+    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
+    'src/features/Resources/components/ResourceCapacityRows.tsx',
+    'src/domains/dataset/AwsBatchOutputViewer.tsx',
+    'src/domains/dataset/VisualizeDatatypeButton.tsx',
+];
+
+// composites/ may not import app/, but these call useAuth. Each should take the user id or token as a prop from
+// the feature that renders it. See #567.
+const grandfatheredCompositeAppFiles = [
+    'src/composites/CopyDatasetsToProjectButton.tsx',
+    'src/composites/DatasetModal/DatasetModal.tsx',
+    'src/composites/DatasetModal/DatasetModalDetails.tsx',
+    'src/composites/DatasetModal/DatasetModalDetailsValidation.tsx',
+    'src/composites/SidePanelTaskActions/DownloadOutputButton.tsx',
+];
+
+// Domain files that still import a UI library or the router, so the domain-logic restriction is off for them.
+// Each needs that import moved to the component or feature that calls it. See #568.
+const grandfatheredDomainLogicFiles = [
+    // Phase icons (lucide-react) live in the constants and helpers that the Assistant components share.
+    'src/domains/assistant/ReasoningPanel.consts.ts',
+    'src/domains/assistant/ReasoningPanel.helpers.ts',
+    // These sync the URL with the open session through react-router-dom.
+    'src/domains/assistant/useAssistant.ts',
+    'src/domains/assistant/useChatComposer.ts',
+];
+
+const boundaryMessages = {
+    feature:
+        'Features may not import other features; move shared code to domains/, composites/, ui/ or lib/ (AGENTS.md: Folder structure).',
+    appEntry:
+        'Features may not import main, App or AppRoutes; move the piece you need into its own file in app/ and import that.',
+    domainUi:
+        "A domain may not import another domain's UI ({{ to.element.captured.domain }}); import its non-UI files, or move the shared component to composites/.",
+    composite:
+        'Only features, app and composites may import composites/; move the shared piece down to domains/, ui/ or lib/.',
+    ui: 'ui/ may import only ui/, lib/ and the theme; pass entity data in as props, or move the component to a domain.',
+    compositeApp:
+        'composites/ may not import from app/; take the user id, token or other app state as props from the feature that renders it.',
+    axiosClient:
+        'Backend calls live in src/domains/<entity>/ query factories or write hooks; import those instead of the axios client.',
+    compositeFeature:
+        'composites/ may not import features; move the shared piece down to domains/, ui/ or lib/, or pass it in as props.',
+    lib: 'lib/ may import only lib/; move code that knows about an entity or the UI to that domain or to ui/.',
+    domainApp:
+        'A domain may import only its own files, other domains, ui/, lib/ and the axios client; move app logic out, or pass it in.',
+};
+
+const domainLogicMessage =
+    "A domain's hooks, queries, helpers and models never render; move UI, routing and snackbars to the component that calls them (AGENTS.md: Folder structure).";
+const domainLogicRestriction = {
+    group: ['@mui/*', 'react-router', 'react-router-dom', 'notistack', 'lucide-react', 'reactflow'],
+    message: domainLogicMessage,
+};
 
 module.exports = {
     root: true,
@@ -128,17 +205,29 @@ module.exports = {
     parserOptions: { project: ['./tsconfig.eslint.json', './tsconfig.eslint.node.json'], tsconfigRootDir: __dirname },
     plugins: ['react', 'react-refresh', '@typescript-eslint', 'prettier', '@eslint-community/eslint-comments'],
     settings: {
+        'import/resolver': { typescript: { project: path.join(__dirname, 'tsconfig.json') } },
+        'boundaries/root-path': __dirname,
+        'boundaries/legacy-templates': false,
+        'boundaries/elements': [
+            { type: 'app', pattern: 'src/app', partialMatch: false },
+            { type: 'feature', pattern: 'src/features/*', partialMatch: false, capture: ['feature'] },
+            { type: 'composite', pattern: 'src/composites', partialMatch: false },
+            { type: 'domain', pattern: 'src/domains/*', partialMatch: false, capture: ['domain'] },
+            { type: 'ui', pattern: 'src/ui', partialMatch: false },
+            { type: 'lib', pattern: 'src/lib', partialMatch: false },
+            { type: 'asset', pattern: 'src/assets', partialMatch: false },
+            { type: 'mock', pattern: ['src/mocks', '**/__mocks__', '**/__fixtures__'], partialMatch: false },
+        ],
         'boundaries/files': [
-            { category: 'src-root', pattern: 'src/*' },
-            { category: 'shared', pattern: 'src/{app,composites,lib,ui}/*' },
-            { category: 'app-group', pattern: 'src/app/*/*' },
-            { category: 'composite-group', pattern: 'src/composites/*/*' },
-            { category: 'domain', pattern: 'src/domains/*/*' },
-            { category: 'ui-group', pattern: 'src/ui/*/*' },
-            { category: 'feature-root', pattern: 'src/features/*/*' },
-            { category: 'feature-part', pattern: 'src/features/*/{components,hooks,contexts}/*' },
-            { category: 'asset', pattern: 'src/assets/**' },
-            { category: 'fixture', pattern: '**/{__mocks__,__fixtures__}/**' },
+            { category: 'src-root', pattern: 'src/vite-env.d.ts' },
+            { category: 'app-entry', pattern: 'src/app/{main,App,AppRoutes}.tsx' },
+            { category: 'theme', pattern: 'src/app/theme.ts' },
+            { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
+            { category: 'auth-context', pattern: 'src/app/AuthContext.tsx' },
+            { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
+            { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
+            { category: 'grandfathered-axios-client', pattern: grandfatheredAxiosClientFiles },
+            { category: 'grandfathered-composite-app', pattern: grandfatheredCompositeAppFiles },
         ],
     },
     rules: {
@@ -166,7 +255,174 @@ module.exports = {
         {
             files: ['src/**'],
             plugins: ['boundaries'],
-            rules: { 'boundaries/no-unknown-files': 'error' },
+            rules: {
+                'boundaries/no-unknown-files': 'error',
+                'boundaries/dependencies': [
+                    'error',
+                    {
+                        default: 'disallow',
+                        message:
+                            '{{ from.element.types.[0] }} may not import {{ to.element.types.[0] }}; see the import rules in AGENTS.md "Folder structure".',
+                        policies: [
+                            // Broad allows, one per row of the import-rules table. The last matching policy wins,
+                            // so the narrower disallows come after them, then the narrow allows.
+                            {
+                                from: { element: { type: 'app' } },
+                                allow: {
+                                    to: {
+                                        element: {
+                                            types: [
+                                                'app',
+                                                'feature',
+                                                'composite',
+                                                'domain',
+                                                'ui',
+                                                'lib',
+                                                'asset',
+                                                'mock',
+                                            ],
+                                        },
+                                    },
+                                },
+                            },
+                            {
+                                from: { element: { type: 'feature' } },
+                                allow: {
+                                    to: [
+                                        {
+                                            element: {
+                                                type: 'feature',
+                                                captured: { feature: '{{ from.element.captured.feature }}' },
+                                            },
+                                        },
+                                        {
+                                            element: {
+                                                types: ['app', 'composite', 'domain', 'ui', 'lib', 'asset', 'mock'],
+                                            },
+                                        },
+                                    ],
+                                },
+                            },
+                            {
+                                from: { element: { type: 'composite' } },
+                                allow: {
+                                    to: { element: { types: ['composite', 'domain', 'ui', 'lib', 'asset', 'mock'] } },
+                                },
+                            },
+                            {
+                                from: { element: { type: 'domain' } },
+                                allow: { to: { element: { types: ['domain', 'ui', 'lib', 'asset', 'mock'] } } },
+                            },
+                            {
+                                from: { element: { type: 'ui' } },
+                                allow: { to: { element: { types: ['ui', 'lib', 'asset'] } } },
+                            },
+                            { from: { element: { type: 'lib' } }, allow: { to: { element: { type: 'lib' } } } },
+                            {
+                                from: { element: { type: 'mock' } },
+                                allow: { to: { element: { types: ['domain', 'lib', 'mock'] } } },
+                            },
+
+                            {
+                                from: { element: { type: 'feature' } },
+                                disallow: {
+                                    to: {
+                                        element: {
+                                            type: 'feature',
+                                            captured: { feature: '!{{ from.element.captured.feature }}' },
+                                        },
+                                    },
+                                },
+                                message: boundaryMessages.feature,
+                            },
+                            {
+                                from: { element: { type: 'feature' } },
+                                disallow: { to: { file: { categories: 'app-entry' } } },
+                                message: boundaryMessages.appEntry,
+                            },
+                            {
+                                from: { element: { type: 'domain' } },
+                                disallow: {
+                                    to: {
+                                        element: {
+                                            type: 'domain',
+                                            captured: { domain: '!{{ from.element.captured.domain }}' },
+                                        },
+                                        file: { categories: 'domain-ui' },
+                                    },
+                                },
+                                message: boundaryMessages.domainUi,
+                            },
+                            {
+                                from: { element: { type: 'domain' } },
+                                disallow: { to: { element: { types: ['app', 'feature'] } } },
+                                message: boundaryMessages.domainApp,
+                            },
+                            {
+                                from: { element: { type: 'domain' } },
+                                allow: { to: { file: { categories: 'axios-client' } } },
+                            },
+                            {
+                                from: { element: { type: 'ui' } },
+                                disallow: { to: { element: { types: ['app', 'feature', 'domain'] } } },
+                                message: boundaryMessages.ui,
+                            },
+                            { from: { element: { type: 'ui' } }, allow: { to: { file: { categories: 'theme' } } } },
+                            {
+                                from: { element: { type: 'lib' } },
+                                disallow: {
+                                    to: {
+                                        element: {
+                                            types: ['app', 'feature', 'composite', 'domain', 'ui', 'asset', 'mock'],
+                                        },
+                                    },
+                                },
+                                message: boundaryMessages.lib,
+                            },
+                            {
+                                from: { element: { type: 'composite' } },
+                                disallow: { to: { element: { type: 'feature' } } },
+                                message: boundaryMessages.compositeFeature,
+                            },
+                            {
+                                from: { element: { type: 'composite' } },
+                                disallow: { to: { element: { type: 'app' } } },
+                                message: boundaryMessages.compositeApp,
+                            },
+                            // Only a domain's non-UI files call the backend through the axios client.
+                            {
+                                from: { element: { types: ['feature', 'composite', 'ui'] } },
+                                disallow: { to: { file: { categories: 'axios-client' } } },
+                                message: boundaryMessages.axiosClient,
+                            },
+                            {
+                                from: { element: { type: 'domain' }, file: { categories: 'domain-ui' } },
+                                disallow: { to: { file: { categories: 'axios-client' } } },
+                                message: boundaryMessages.axiosClient,
+                            },
+                            {
+                                from: { element: { types: ['domain', 'ui', 'lib'] } },
+                                disallow: { to: { element: { type: 'composite' } } },
+                                message: boundaryMessages.composite,
+                            },
+                            // Grandfathered files relax only the import named on their list.
+                            {
+                                from: { file: { categories: 'grandfathered-axios-client' } },
+                                allow: { to: { file: { categories: 'axios-client' } } },
+                            },
+                            {
+                                from: { file: { categories: 'grandfathered-composite-app' } },
+                                allow: { to: { file: { categories: 'auth-context' } } },
+                            },
+                            // Specs wrap what they render in the app theme and mock or spy on the axios client.
+                            {
+                                from: { file: { categories: 'spec' } },
+                                allow: { to: { file: { categories: ['theme', 'axios-client'] } } },
+                            },
+                        ],
+                    },
+                ],
+            },
         },
         {
             files: ['**/*.tsx'],
@@ -185,10 +441,21 @@ module.exports = {
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
-            // Components in src/domains (PascalCase .tsx files) render, so they keep the axios restriction
-            // (AGENTS.md: Network requests).
+            // Components in src/domains (PascalCase .tsx files) render, so they may not import the axios package;
+            // they call a query or hook from their domain (AGENTS.md: Network requests).
             files: ['src/domains/**/[A-Z]*.tsx'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: true }) },
+        },
+        {
+            // A domain's hooks, queries, helpers and models never render. Domain components (PascalCase .tsx) may
+            // use notistack, so they are not covered here.
+            files: ['src/domains/**/*.ts', 'src/domains/**/use*.tsx'],
+            excludedFiles: ['**/*.{spec,test}.{ts,tsx}'],
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true, domainLogic: true }) },
+        },
+        {
+            files: grandfatheredDomainLogicFiles,
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
             // Grandfathered CSS imports inside src/domains. It must come after the overrides above to replace them.
@@ -216,6 +483,33 @@ module.exports = {
                         selector:
                             'MemberExpression[property.name=/^(skipIf|runIf)$/][object.object.name=/^(it|test|describe|suite)$/]',
                         message: 'Conditional tests are not allowed.',
+                    },
+                ],
+            },
+        },
+        {
+            // Folder elements switch off the folder-depth check of boundaries/no-unknown-files, so this checks the
+            // shapes in AGENTS.md "Folder structure". It must stay the last override: no-restricted-syntax options
+            // do not merge, and a misplaced file errors either way.
+            files: ['src/**'],
+            excludedFiles: [
+                'src/vite-env.d.ts',
+                'src/{app,composites,ui}/*',
+                'src/{app,composites,ui}/*/*',
+                'src/lib/*',
+                'src/domains/*/*',
+                'src/features/*/*',
+                'src/features/*/{components,hooks,contexts}/*',
+                'src/{assets,mocks}/**',
+                '**/{__mocks__,__fixtures__}/**',
+            ],
+            rules: {
+                'no-restricted-syntax': [
+                    'error',
+                    {
+                        selector: 'Program',
+                        message:
+                            'This file is outside the folder shapes in AGENTS.md "Folder structure"; move it into an allowed folder instead of nesting deeper.',
                     },
                 ],
             },

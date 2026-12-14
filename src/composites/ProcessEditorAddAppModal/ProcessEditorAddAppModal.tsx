@@ -1,4 +1,4 @@
-import DisplayAppSummary from '@/domains/app/DisplayAppSummary';
+import DisplayAppSummary from '@/composites/DisplayAppSummary';
 import Page from '@/ui/Layout/Page';
 import PageSection from '@/ui/Layout/PageSection';
 import { getAppNodeId } from '@/domains/instance/useProcessEditorGraph.defs';

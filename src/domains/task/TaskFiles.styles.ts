@@ -1,11 +1,9 @@
-import { CSSProperties } from '@mui/material';
-
-export const TaskFilesTableCell: CSSProperties = {
+export const TaskFilesTableCell = {
     padding: '4px',
-    whiteSpace: 'nowrap',
+    whiteSpace: 'nowrap' as const,
 };
 
-export const TaskFilesTableRow: CSSProperties = {
+export const TaskFilesTableRow = {
     ':hover': {
         bgcolor: 'lightgray',
         cursor: 'pointer',

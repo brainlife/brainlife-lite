@@ -20,6 +20,28 @@ _Avoid_: Deleted publication
 The shared set of ways to narrow a list of publications: text search, sort order, and selections by author, tag, datatype, and app.
 _Avoid_: Research filters
 
+## Code layers
+
+The `src/` layers from ADR 0011. The import rules between them are in `AGENTS.md` and checked by `npm run lint`.
+
+**App**:
+The shell in `src/app`: entry, routes, theme, axios client, auth, route guards and the navigation.
+
+**Feature**:
+A page area in `src/features/<Feature>`: its pages and the pieces only it uses. A feature never imports another feature.
+
+**Domain**:
+Everything about one backend resource in `src/domains/<entity>`: types, queries, write hooks, helpers and the entity UI that two or more features share.
+
+**Composite**:
+UI about two or more entities at once, used by two or more features, in `src/composites`.
+
+**UI**:
+Components that know no entity, in `src/ui`.
+
+**Lib**:
+Pure generic functions and hooks that know no entity and no UI, in `src/lib`.
+
 ## Features
 
 One entry per folder in `src/features`. Each entry names the screen or domain that the feature owns.
