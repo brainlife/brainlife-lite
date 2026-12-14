@@ -95,3 +95,42 @@ describe('reference app submissions', () => {
         expect(task.config?.input).toEqual(['https://example.org/data', '../stage/output/data.nwb']);
     });
 });
+
+describe('number settings', () => {
+    function buildWithSetting(value: string | number, optional = false) {
+        return buildCreateAppTask({
+            selectedApp: {
+                _id: 'app',
+                name: 'Profiles',
+                github: 'test/profiles',
+                inputs: [],
+                outputs: [],
+            } as unknown as IApp,
+            inputsConfig: [],
+            appConfig: [{ configKey: 'numnodes', config: { type: 'number', optional }, value }],
+            outputsConfig: { archive: false, archiveDesc: '', annotations: [] },
+            tasksById: new Map(),
+            project: { _id: 'project', group_id: 10 } as IProject,
+            instance: { _id: 'instance' } as IInstance,
+        });
+    }
+    it('sends a number the learner typed as a number, not text', () => {
+        expect(buildWithSetting('100').config?.numnodes).toBe(100);
+        expect(buildWithSetting('0.25').config?.numnodes).toBe(0.25);
+    });
+    it('keeps a default that is already a number', () => {
+        expect(buildWithSetting(200).config?.numnodes).toBe(200);
+    });
+    it('leaves an emptied optional number unset instead of sending 0', () => {
+        expect(buildWithSetting('', true).config?.numnodes).toBeUndefined();
+    });
+    it('treats whitespace-only text in an optional number as empty', () => {
+        expect(buildWithSetting('  ', true).config?.numnodes).toBeUndefined();
+    });
+    it('rejects an emptied required number', () => {
+        expect(() => buildWithSetting('')).toThrow('Missing required field: numnodes');
+    });
+    it('rejects whitespace-only text in a required number', () => {
+        expect(() => buildWithSetting('  ')).toThrow('Missing required field: numnodes');
+    });
+});
