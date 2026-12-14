@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
-import { editBreadcrumbs, projectEditBreadcrumbs, protocolEditPath } from './ProtocolEditPage.helpers';
+import {
+    editBreadcrumbs,
+    projectEditBreadcrumbs,
+    projectsBreadcrumbs,
+    protocolEditPath,
+} from './ProtocolEditPage.helpers';
 
 const protocol = { name: 'Prisma', current_version: 2 };
 
@@ -38,4 +43,14 @@ it('runs project, Settings, Protocols, protocol for a project-owned protocol', (
         { name: 'Protocols', path: '/projects/j1/settings?section=protocols' },
         { name: 'Prisma v2' },
     ]);
+});
+
+it('ends the projects page breadcrumbs with Projects', () => {
+    expect(
+        projectsBreadcrumbs({
+            organization: { id: 'l1', name: 'Lab', kind: 'lab' },
+            parent: { id: 'c1', name: 'Center' },
+            protocol: { name: '3T', current_version: 2 },
+        }).map((b) => b.name)
+    ).toEqual(['Center', 'Lab', 'Protocols', '3T v2', 'Projects']);
 });

@@ -6,7 +6,7 @@ import { IProtocolRow } from '@/domains/protocol/protocolQueries';
 import useCopyProtocol from '@/domains/protocol/useCopyProtocol';
 import useCreateProtocol from '@/domains/protocol/useCreateProtocol';
 import useUpdateProtocol from '@/domains/protocol/useUpdateProtocol';
-import { basedOnLabel, protocolRowActions } from '../OrganizationPage.helpers';
+import { basedOnLabel, protocolRowActions, usageSummary } from '../OrganizationPage.helpers';
 import ProtocolNameDialog, { MAX_NAME } from './ProtocolNameDialog';
 
 interface Props {
@@ -95,16 +95,20 @@ function OrganizationProtocols({ organizationId, kind, canEdit, protocols }: Pro
                                 ) : null}
                             </Stack>
                         </Stack>
-                        {row.projects?.length ? (
-                            <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
-                                {row.projects.map((p) => (
-                                    <Link key={p._id} component={RouterLink} to={`/projects/${p._id}`} variant="body2">
-                                        {p.name}
-                                        {p.labels.length ? ` (${p.labels.join(', ')})` : ''}
-                                    </Link>
-                                ))}
-                            </Stack>
-                        ) : null}
+                        {row.usage && row.usage.projects + row.usage.hidden > 0 ? (
+                            <Link
+                                component={RouterLink}
+                                to={`/organizations/${organizationId}/protocols/${row._id}/projects`}
+                                variant="body2"
+                                sx={{ display: 'inline-block', mt: 1 }}
+                            >
+                                {usageSummary(row.usage).join(' · ')}
+                            </Link>
+                        ) : (
+                            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                                {usageSummary(row.usage).join(' · ')}
+                            </Typography>
+                        )}
                     </Paper>
                 );
             })}
