@@ -83,7 +83,7 @@ _Avoid_: confusing with Projects, the project list.
 The analysis tab of a project, which lists the project's Jupyter notebooks and creates, edits and opens them.
 
 **ProjectDashboard**:
-The stat tiles, overview band and resource cards for one project. It has no route, and ProjectOverview renders it.
+The stat tiles, overview band, resource cards and Participants card (participants.tsv and phenotype tables) for one project. It has no route, and ProjectOverview renders it.
 _Avoid_: confusing with Hub, the user's home page, whose cards ProjectDashboard reuses.
 
 **ProjectData**:
