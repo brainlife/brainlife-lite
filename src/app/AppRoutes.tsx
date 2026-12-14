@@ -61,6 +61,8 @@ import ValidationEnginePage from '@/features/ValidationEngine/ValidationEnginePa
 import AuthRouteGuard from './AuthRouteGuard';
 import OrganizationPage from '@/features/Organization/OrganizationPage';
 import OrganizationsPage from '@/features/Organization/OrganizationsPage';
+import ProtocolEditPage from '@/features/Organization/ProtocolEditPage';
+import ProtocolCheckPage from '@/features/Project/ProtocolCheckPage';
 import ProjectAgreementsGuard from './ProjectAgreementsGuard';
 import ProjectRouteGuard from './ProjectRouteGuard';
 import PublicDatasetsAggregatePage from '@/features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
@@ -130,6 +132,22 @@ function AppRoutes() {
                 element={
                     <AuthRouteGuard>
                         <OrganizationsPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/organizations/:organizationId/protocols/:protocolId"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolEditPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/projects/:projectId/protocols/:label/check"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolCheckPage />
                     </AuthRouteGuard>
                 }
             />

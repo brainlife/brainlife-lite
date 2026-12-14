@@ -1,0 +1,83 @@
+import { Alert, Button, CircularProgress, Stack } from '@mui/material';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
+import { Link as RouterLink, useParams } from 'react-router-dom';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import DicompareFrame from '@/components/DicompareFrame';
+import Page from '@/components/Layout/Page';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
+
+/** Checks one session against a visit type's protocol in dicompare, inside the project. */
+function ProtocolCheckPage() {
+    const { projectId = '', label = '' } = useParams<{ projectId: string; label: string }>();
+    const queryClient = useQueryClient();
+    const { enqueueSnackbar } = useSnackbar();
+    const { data: project, isLoading, isError } = useQuery(projectQueries.detail(projectId));
+    const roles = useProjectPrivileges(projectId);
+    const back = `/projects/${projectId}`;
+
+    if (isLoading || roles.isLoading) {
+        return (
+            <Page>
+                <CircularProgress size={24} />
+            </Page>
+        );
+    }
+    if (isError || !project) {
+        return (
+            <Page>
+                <Alert severity="error">There was an error loading this project.</Alert>
+            </Page>
+        );
+    }
+    const entry = project.protocols?.find((e) => e.label === label);
+    const allowed = roles.isAdmin || roles.isMember || roles.isPlatformAdmin;
+    if (!allowed || !entry) {
+        return (
+            <Page>
+                <Stack spacing={2} alignItems="flex-start">
+                    <Alert severity="warning">
+                        {allowed ? 'This project has no such visit type.' : "You can't check sessions in this project."}
+                    </Alert>
+                    <Button component={RouterLink} to={back} size="small">
+                        Back to the project
+                    </Button>
+                </Stack>
+            </Page>
+        );
+    }
+
+    return (
+        <Page>
+            <Stack spacing={1.5}>
+                <Breadcrumbs
+                    breadcrumbs={[
+                        { name: project.name, path: back },
+                        { name: 'Protocol and compliance', path: back },
+                        { name: label },
+                    ]}
+                />
+                <DicompareFrame
+                    protocolId={entry.protocol}
+                    version={entry.version}
+                    projectId={projectId}
+                    label={entry.label}
+                    onReportSaved={(_report, status) => {
+                        void queryClient.invalidateQueries({ queryKey: ['compliance', projectId] });
+                        enqueueSnackbar(`Report saved: ${status}`, {
+                            variant: 'success',
+                            action: (
+                                <Button component={RouterLink} to={back} size="small" color="inherit">
+                                    Back to the project
+                                </Button>
+                            ),
+                        });
+                    }}
+                />
+            </Stack>
+        </Page>
+    );
+}
+
+export default ProtocolCheckPage;

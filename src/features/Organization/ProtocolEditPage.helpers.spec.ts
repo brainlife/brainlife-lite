@@ -1,0 +1,27 @@
+import { expect, it } from 'vitest';
+import { editBreadcrumbs } from './ProtocolEditPage.helpers';
+
+const protocol = { name: 'Prisma', current_version: 2 };
+
+it('runs center, lab, Protocols, protocol with its version', () => {
+    const items = editBreadcrumbs({
+        organization: { id: 'l1', name: 'Lab', kind: 'lab' },
+        parent: { id: 'c1', name: 'Imaging center' },
+        protocol,
+    });
+    expect(items).toEqual([
+        { name: 'Imaging center', path: '/organizations/c1' },
+        { name: 'Lab', path: '/organizations/l1' },
+        { name: 'Protocols', path: '/organizations/l1' },
+        { name: 'Prisma v2' },
+    ]);
+});
+
+it('skips the center for a center page and names an unreadable center generically', () => {
+    expect(
+        editBreadcrumbs({ organization: { id: 'c1', name: 'C', kind: 'center' }, parent: null, protocol }).map(
+            (i) => i.name
+        )
+    ).toEqual(['C', 'Protocols', 'Prisma v2']);
+    expect(editBreadcrumbs({ parent: { id: 'c1' }, protocol })[0].name).toBe('Center');
+});
