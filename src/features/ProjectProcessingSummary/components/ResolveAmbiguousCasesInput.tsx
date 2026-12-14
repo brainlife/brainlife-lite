@@ -11,8 +11,8 @@ import { IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import { IApp, IDataType } from '@/domains/app/App.model';
 import { Box, FormControl, Stack, TextField, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
-import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
-import ResolveAmbiguousCasesInputDatatypeTagFilter from './ResolveAmbiguousCasesInputDatatypeTagFilter';
+import ResolveAmbiguousCasesInputAnnotationFilter from '@/domains/dataset/ResolveAmbiguousCasesInputAnnotationFilter';
+import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/domains/dataset/ResolveAmbiguousCasesInputDatatypeTagFilter';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 
 function ResolveAmbiguousCasesInput({

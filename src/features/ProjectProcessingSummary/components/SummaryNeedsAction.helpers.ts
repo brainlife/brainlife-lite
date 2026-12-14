@@ -1,8 +1,5 @@
 import type { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
-import type {
-    NeedsActionItem,
-    NeedsActionMissingInput,
-} from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
+import type { NeedsActionItem, NeedsActionMissingInput } from '@/domains/rule/useProcessingSummaryNeedsAction';
 import { getId } from '@/lib/common';
 import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
 

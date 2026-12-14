@@ -3,7 +3,7 @@ import {
     sortNeedsActionItems,
 } from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction.helpers';
 import type { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
-import type { NeedsActionItem } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
+import type { NeedsActionItem } from '@/domains/rule/useProcessingSummaryNeedsAction';
 import type { IDataType } from '@/domains/app/App.model';
 import { describe, expect, it } from 'vitest';
 
