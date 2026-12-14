@@ -1,3 +1,4 @@
+import { useSnackbar } from 'notistack';
 import { useAuth } from '@/app/AuthContext';
 import { userQueries } from '@/domains/user/userQueries';
 import useUpdateUserProfile from '@/domains/user/useUpdateUserProfile';
@@ -45,7 +46,10 @@ function ProjectAgreements({
         return agreements[0]._id;
     });
 
-    const { mutate: updateUserProfile, isPending } = useUpdateUserProfile();
+    const { enqueueSnackbar } = useSnackbar();
+    const { mutate: updateUserProfile, isPending } = useUpdateUserProfile({
+        onError: () => enqueueSnackbar('There was an error updating your profile', { variant: 'error' }),
+    });
 
     const handleChange = (_event: React.SyntheticEvent, newValue: string) => {
         setSelectedAgreementId(newValue);

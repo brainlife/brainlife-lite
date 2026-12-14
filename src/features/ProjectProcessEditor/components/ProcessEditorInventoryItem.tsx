@@ -4,6 +4,7 @@ import useModalState from '@/lib/useModalState';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
+import { useSnackbar } from 'notistack';
 import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
 import { IApp } from '@/domains/app/App.model';
@@ -126,6 +127,7 @@ function ProcessEditorInventoryDataItem({
     onFocus: () => void;
 }) {
     const downloadTaskFiles = useDownloadTaskFiles();
+    const { enqueueSnackbar } = useSnackbar();
     const { isOpen, open, close } = useModalState();
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
     const [vizMenuAnchor, setVizMenuAnchor] = useState<HTMLElement | null>(null);
@@ -148,7 +150,9 @@ function ProcessEditorInventoryDataItem({
 
     const handleDownload = () => {
         closeMenus();
-        downloadTaskFiles(node.producerTaskId, node.output);
+        if (downloadTaskFiles(node.producerTaskId, node.output)) {
+            enqueueSnackbar({ message: 'Started download', variant: 'info' });
+        }
     };
 
     return (

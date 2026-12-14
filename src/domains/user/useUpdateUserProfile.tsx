@@ -3,7 +3,6 @@ import { useAuth } from '@/app/AuthContext';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { IProfile, userQueries } from './userQueries';
-import { useSnackbar } from 'notistack';
 
 interface UpdateUserProfileParams {
     profile: {
@@ -13,11 +12,10 @@ interface UpdateUserProfileParams {
     };
 }
 
-function useUpdateUserProfile() {
+function useUpdateUserProfile({ onError }: { onError?: (error: AxiosError) => void } = {}) {
     const queryClient = useQueryClient();
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString() || '';
-    const { enqueueSnackbar } = useSnackbar();
 
     return useMutation<IProfile, AxiosError, UpdateUserProfileParams>({
         mutationFn: async ({ profile }) => {
@@ -36,8 +34,8 @@ function useUpdateUserProfile() {
             });
         },
         onError: (error) => {
-            enqueueSnackbar('There was an error updating your profile', { variant: 'error' });
             console.error(error);
+            onError?.(error);
         },
     });
 }

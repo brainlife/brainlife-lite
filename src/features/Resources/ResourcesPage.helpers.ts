@@ -1,3 +1,4 @@
+import type { IResourceTestResponse } from '@/domains/resource/useTestResource';
 import { IResource } from '@/domains/resource/Resource.model';
 import maingearAvatar from '@/assets/resource-maingear-f131.png';
 import bridgesAvatar from '@/assets/resource-bridges.jpg';
@@ -32,4 +33,18 @@ export function canCreateResource(amarettiScopes: string[] | undefined): boolean
 export function formatResourceLastChecked(lastokDate: string | undefined): string {
     if (!lastokDate) return 'Never';
     return new Date(lastokDate).toLocaleString();
+}
+
+export interface IResourceTestToast {
+    message: string;
+    variant: 'success' | 'warning' | 'error';
+}
+
+export function getResourceTestResultToast(result: IResourceTestResponse): IResourceTestToast {
+    if (result.status === 'ok') return { message: 'Resource test passed', variant: 'success' };
+    return { message: result.status_msg ?? 'Resource test failed', variant: 'warning' };
+}
+
+export function getResourceTestErrorToast(serverMessage: string | undefined): IResourceTestToast {
+    return { message: serverMessage ?? 'Resource test failed', variant: 'error' };
 }

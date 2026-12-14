@@ -1,6 +1,7 @@
 import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import { ITaskOutput } from '@/domains/instance/Instance.model';
 import { Button, ButtonOwnProps } from '@mui/material';
+import { useSnackbar } from 'notistack';
 import { forwardRef } from 'react';
 
 const DownloadOutputButton = forwardRef(function DownloadOutputButton(
@@ -8,11 +9,12 @@ const DownloadOutputButton = forwardRef(function DownloadOutputButton(
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
     const downloadTaskFiles = useDownloadTaskFiles();
+    const { enqueueSnackbar } = useSnackbar();
 
     const handleClick = (event: React.MouseEvent) => {
         event.stopPropagation();
         event.preventDefault();
-        downloadTaskFiles(taskId, output);
+        if (downloadTaskFiles(taskId, output)) enqueueSnackbar({ message: 'Started download', variant: 'info' });
     };
 
     return (
