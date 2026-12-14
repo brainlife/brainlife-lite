@@ -52,15 +52,15 @@ The WebSocket handler does not run the agent. It publishes inbound messages to t
 
 ### Where the code lives
 
-| Concern                     | This repository                                                               | `brainlife-assistant/api/assistant_api`          |
-| --------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
-| Wire types                  | `src/domains/assistant/Assistant.model.ts`                                    | no shared schema; plain dicts                    |
-| Socket and message handling | `src/domains/assistant/useAssistant.ts`, `src/lib/useWebSocket.tsx`           | `api/websocket.py`                               |
-| State transitions           | `src/domains/assistant/useAssistant.helpers.ts`                               | `agents/agent.py` (`ingest`)                     |
-| Advertised client tools     | `src/domains/assistant/useAssistant.consts.ts`                                | `agents/react/llm_integration.py`                |
-| HTTP calls and handlers     | `src/domains/assistant/assistantQueries.ts`, `src/domains/assistant/use*.tsx` | `api/session.py`, `api/ticket.py`, `api/auth.py` |
-| Jobs                        | `src/domains/assistant/TaskStatusBar.tsx`                                     | `jobs/poller.py`, `jobs/types.py`                |
-| Timestamp normalization     | `src/domains/assistant/normalize.ts`                                          | `utils.py` (`now`)                               |
+| Concern                     | This repository                                                                  | `brainlife-assistant/api/assistant_api`          |
+| --------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Wire types                  | `src/domains/assistant/Assistant.model.ts`                                       | no shared schema; plain dicts                    |
+| Socket and message handling | `src/domains/assistant/useAssistant.ts`, `src/domains/instance/useWebSocket.tsx` | `api/websocket.py`                               |
+| State transitions           | `src/domains/assistant/useAssistant.helpers.ts`                                  | `agents/agent.py` (`ingest`)                     |
+| Advertised client tools     | `src/domains/assistant/useAssistant.consts.ts`                                   | `agents/react/llm_integration.py`                |
+| HTTP calls and handlers     | `src/domains/assistant/assistantQueries.ts`, `src/domains/assistant/use*.tsx`    | `api/session.py`, `api/ticket.py`, `api/auth.py` |
+| Jobs                        | `src/domains/assistant/TaskStatusBar.tsx`                                        | `jobs/poller.py`, `jobs/types.py`                |
+| Timestamp normalization     | `src/domains/assistant/normalize.ts`                                             | `utils.py` (`now`)                               |
 
 ## 2. Configuration
 

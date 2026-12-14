@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { bossDBDatatypeTag, SUBJECT_SESSION_COLUMN_ID } from '../BossDB.helpers';
 import type { BossDBTableCellContext } from '../hooks/useBossDBTableState';
@@ -13,7 +13,7 @@ function BossDBTableCell({ getValue, column, row }: BossDBTableCellContext) {
                 </Typography>
             );
         }
-        return <DatatypeNext useShortName name="neuro/bossdb" datatypeTags={[bossDBDatatypeTag(channel.type)]} />;
+        return <Datatype useShortName name="neuro/bossdb" datatypeTags={[bossDBDatatypeTag(channel.type)]} />;
     }
 
     if (column.id === SUBJECT_SESSION_COLUMN_ID) {

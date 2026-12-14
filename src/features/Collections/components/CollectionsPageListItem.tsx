@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { ICollection } from '@/domains/collection/Collection.model';
@@ -145,7 +145,7 @@ function CollectionsPageListItem(collection: ICollection) {
                                     '& > .MuiBox-root': { width: 'max-content', maxWidth: '100%' },
                                 }}
                             >
-                                <DatatypeNext
+                                <Datatype
                                     name={datatype.name || ''}
                                     useShortName
                                     supportsGroupAnalysis={!!datatype.groupAnalysis}

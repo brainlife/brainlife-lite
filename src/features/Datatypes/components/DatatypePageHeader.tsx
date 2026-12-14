@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import EntityHeader from '@/ui/Layout/EntityHeader';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Chip, Stack } from '@mui/material';
@@ -8,7 +8,7 @@ function DatatypePageHeader({ datatype }: { datatype: IDataType }) {
     return (
         <EntityHeader
             title={
-                <DatatypeNext
+                <Datatype
                     name={datatype.name || 'Untitled datatype'}
                     size="xl"
                     fullWidth={false}

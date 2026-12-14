@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { getDatasetSourceLabel } from '@/domains/dataset/Dataset.helpers';
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { IApp } from '@/domains/app/App.model';
@@ -36,7 +36,7 @@ function DatatypeSettingsSamplesDialogListItem({
                     />
                 </ListItemIcon>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <DatatypeNext
+                    <Datatype
                         name={datatypeName}
                         useShortName
                         size="md"

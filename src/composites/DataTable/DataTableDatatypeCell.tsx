@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { useQuery } from '@tanstack/react-query';
 import { DataTableCellContext } from './useDataTableState';
@@ -15,7 +15,7 @@ function DataTableDatypeCell({ row, getValue }: DataTableCellContext) {
     const datatypeTags = row.original.datatype_tags ?? [];
 
     return (
-        <DatatypeNext
+        <Datatype
             name={datatype.name || ''}
             supportsGroupAnalysis={hasGroupAnalysis}
             datatypeTags={datatypeTags}

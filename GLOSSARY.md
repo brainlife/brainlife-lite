@@ -55,7 +55,7 @@ _Avoid_: confusing with BossDB and EMBER, which own the same screens for their a
 
 **Datatypes**:
 The datatype catalog at `/datatypes` with public, popular and my-datatype lists, one datatype's page, and its settings form.
-_Avoid_: confusing with the shared `DatatypeNext` and `DatatypeChipNext` components, which render one datatype anywhere in the app.
+_Avoid_: confusing with the shared `Datatype` and `DatatypeChip` components, which render one datatype anywhere in the app.
 
 **EMBER**:
 Browsing EMBER datasets: the search page at `/public-datasets/ember` and one dataset's overview and data tabs.

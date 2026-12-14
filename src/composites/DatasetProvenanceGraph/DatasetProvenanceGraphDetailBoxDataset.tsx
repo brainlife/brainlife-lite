@@ -5,7 +5,7 @@ import { Box, Skeleton, Table, TableBody, TableCell, TableContainer, TableRow, T
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
 function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNode }) {
@@ -62,7 +62,7 @@ function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNo
                 )}
             </Box>
             <Box sx={{ margin: '0.5rem 0' }}>
-                <DatatypeNext
+                <Datatype
                     size="md"
                     name={node.datatype?.name || ''}
                     useShortName={false}

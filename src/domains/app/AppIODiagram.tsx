@@ -1,5 +1,5 @@
 import BrandAvatar from '@/ui/BrandAvatar';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import ExpandableText from '@/ui/ExpandableText';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
@@ -116,7 +116,7 @@ function AppIODiagram({ app, annotations = [] }: { app: IApp; annotations?: stri
                                 id={input.id}
                                 description={input.desc || (input.datatype as IDataType)?.desc}
                             >
-                                <DatatypeNext
+                                <Datatype
                                     size="md"
                                     optional={input.optional}
                                     name={(input.datatype as IDataType)?.name || ''}
@@ -145,7 +145,7 @@ function AppIODiagram({ app, annotations = [] }: { app: IApp; annotations?: stri
                                 id={output.id}
                                 description={output.desc || (output.datatype as IDataType)?.desc}
                             >
-                                <DatatypeNext
+                                <Datatype
                                     size="md"
                                     optional={output.optional}
                                     name={(output.datatype as IDataType)?.name || ''}

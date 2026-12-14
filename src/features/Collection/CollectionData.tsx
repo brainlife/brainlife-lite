@@ -24,7 +24,7 @@ import CollectionDataTableBody from './components/CollectionDataTableBody';
 import CollectionDataTableHead from './components/CollectionDataTableHead';
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
 import useCollectionDataTableState from './hooks/useCollectionDataTableState';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 
 function CollectionData() {
     const { collectionId, dataTableFilters, updateDataTableFilter, goToVersion } = useCollectionNavigation();
@@ -105,7 +105,7 @@ function CollectionData() {
                                     '& .MuiTypography-root': { lineHeight: 1 },
                                 }}
                             >
-                                <DatatypeNext name={option.label} useShortName datatypeTags={[]} annotations={[]} />
+                                <Datatype name={option.label} useShortName datatypeTags={[]} annotations={[]} />
                             </MenuItem>
                         ))}
                     </Select>

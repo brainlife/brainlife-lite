@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import { EditFormField } from '@/ui/Layout/EditFormField';
 import { IDataType } from '@/domains/datatype/Datatype.model';
@@ -44,7 +44,7 @@ function DataNodeOption({
                             </Typography>
                         )}
                         <Box sx={{ minWidth: 0, flex: 1 }}>
-                            <DatatypeNext
+                            <Datatype
                                 size="md"
                                 name={node.datatype?.name || ''}
                                 datatypeTags={node.datatypeTags}
@@ -141,7 +141,7 @@ function ProcessEditorAddAppModalInput({
                             {inputConfig.input.id || 'No id specified'}
                         </Typography>
                         <Box sx={{ minWidth: 0, flex: 1 }}>
-                            <DatatypeNext
+                            <Datatype
                                 name={datatype?.name || ''}
                                 useShortName
                                 size="lg"

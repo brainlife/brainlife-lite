@@ -1,7 +1,7 @@
 import { IDataType } from './Datatype.model';
 import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from './datatypeDisplay';
 import { Autocomplete, Box, TextField } from '@mui/material';
-import DatatypeNext, { CHIP_STYLES } from './DatatypeNext';
+import Datatype, { CHIP_STYLES } from './Datatype';
 import DatatypeOutlineChip from './DatatypeOutlineChip';
 
 function DatatypeSelector({
@@ -59,7 +59,7 @@ function DatatypeSelector({
                 const { key, ...optionProps } = props;
                 return (
                     <Box key={key} component="li" {...optionProps}>
-                        <DatatypeNext
+                        <Datatype
                             name={option.name || ''}
                             size="sm"
                             useShortName

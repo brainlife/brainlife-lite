@@ -1,6 +1,6 @@
 import AvatarGroup from '@/domains/user/AvatarGroup';
 import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Stack, Typography } from '@mui/material';
@@ -19,7 +19,7 @@ function DatatypeListItem({
     return (
         <PageSectionListItem to={datatype._id ? `/datatypes/${datatype._id}` : undefined}>
             <Stack sx={{ minWidth: 0 }}>
-                <DatatypeNext
+                <Datatype
                     name={datatype.name || ''}
                     useShortName
                     datatypeTags={[]}

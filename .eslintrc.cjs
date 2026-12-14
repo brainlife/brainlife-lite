@@ -3,7 +3,7 @@ const grandfatheredLongFiles = [
     'src/domains/task/AwsBatchTask.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
     'src/domains/dataset/DatasetViewerSidebar.tsx',
-    'src/domains/datatype/DatatypeNext.tsx',
+    'src/domains/datatype/Datatype.tsx',
     'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
     'src/ui/TextPreviewDialog.tsx',
     'src/domains/dataset/VisualizeDatatypeButton.tsx',

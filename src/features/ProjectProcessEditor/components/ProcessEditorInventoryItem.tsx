@@ -2,7 +2,7 @@ import { useAuth } from '@/app/AuthContext';
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
 import { useSnackbar } from 'notistack';
@@ -175,7 +175,7 @@ function ProcessEditorInventoryDataItem({
                     />
                 </ListItemIcon>
                 <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                    <DatatypeNext
+                    <Datatype
                         name={node.datatype?.name || ''}
                         datatypeTags={node.datatypeTags}
                         useShortName

@@ -1,7 +1,7 @@
 import { IProv, IProvDatasetNode, IProvOutputNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Box, Typography } from '@mui/material';
 import { Edge, Node, useStore } from 'reactflow';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetailBoxFrame';
 
@@ -90,7 +90,7 @@ function DatasetProvenanceGraphDetailBoxEdge({ edge }: { edge: IProv['edges'][0]
             )}
             {datatypes.map((e) => (
                 <Box key={e._id} sx={{ marginBottom: '0.5rem' }}>
-                    <DatatypeNext
+                    <Datatype
                         size="md"
                         name={e.name}
                         datatypeTags={e.datatypeTags}

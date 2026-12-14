@@ -1,7 +1,7 @@
 import { IProvDatasetNode } from '@/domains/dataset/useGetDatasetProvenance';
 import { Typography } from '@mui/material';
 import { NodeProps } from 'reactflow';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
 
@@ -16,7 +16,7 @@ function DatasetProvenanceGraphNodeDataset({ data, id, selected }: NodeProps<IPr
             selected={selected}
             bgcolor="lightgray"
             title={
-                <DatatypeNext
+                <Datatype
                     fullWidth={false}
                     size="md"
                     useShortName

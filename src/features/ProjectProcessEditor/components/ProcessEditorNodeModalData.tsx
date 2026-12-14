@@ -1,6 +1,6 @@
 import { useAuth } from '@/app/AuthContext';
 import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
 import TaskStatus from '@/domains/task/TaskStatus';
@@ -130,7 +130,7 @@ function ProcessEditorNodeModalData({
                             archiveStatus={data.archiveStatus}
                         />
                         <Box sx={{ pl: 1 }}>
-                            <DatatypeNext
+                            <Datatype
                                 name={data.datatype?.name || 'Data'}
                                 datatypeTags={data.datatypeTags}
                                 annotations={data.annotations}

@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
 import { Stack, Tooltip, Typography } from '@mui/material';
@@ -28,7 +28,7 @@ function HiddenIoMore({ items }: { items: AppIoItem[] }) {
             title={
                 <Stack spacing={0.25}>
                     {items.map((item) => (
-                        <DatatypeNext
+                        <Datatype
                             key={item.id || item._id}
                             size="sm"
                             name={(item.datatype as IDataType)?.name || ''}
@@ -69,7 +69,7 @@ export default function PipelineAppNodeIO({ inputs, outputs }: { inputs: IApp['i
                     Inputs
                 </Typography>
                 {visibleInputs.map((input) => (
-                    <DatatypeNext
+                    <Datatype
                         key={input.id || input._id}
                         size="sm"
                         name={(input.datatype as IDataType)?.name || ''}
@@ -86,7 +86,7 @@ export default function PipelineAppNodeIO({ inputs, outputs }: { inputs: IApp['i
                     Outputs
                 </Typography>
                 {visibleOutputs.map((output) => (
-                    <DatatypeNext
+                    <Datatype
                         key={output.id || output._id}
                         size="sm"
                         name={(output.datatype as IDataType)?.name || ''}

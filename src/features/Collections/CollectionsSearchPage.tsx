@@ -1,5 +1,5 @@
 import Page from '@/ui/Layout/Page';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import InputDebounced from '@/ui/InputDebounced';
 import PaginationBar from '@/ui/PaginationBar';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
@@ -162,7 +162,7 @@ function CollectionsSearchPageContent() {
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" {...optionProps}>
-                            <DatatypeNext
+                            <Datatype
                                 name={option.name || ''}
                                 useShortName
                                 supportsGroupAnalysis={!!option.groupAnalysis}

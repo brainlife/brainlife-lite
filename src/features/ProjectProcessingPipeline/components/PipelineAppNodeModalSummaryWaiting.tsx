@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IRuleLogGroup } from '@/domains/rule/useGetRuleLog';
 import { IApp } from '@/domains/app/App.model';
@@ -50,7 +50,7 @@ function PipelineAppNodeModalSummaryWaiting({ groups, rule }: { groups: IRuleLog
                                                         <Typography variant="body2" sx={{ mr: 0.5 }}>
                                                             Missing:
                                                         </Typography>
-                                                        <DatatypeNext
+                                                        <Datatype
                                                             name={datatype?.name || ''}
                                                             fullWidth={false}
                                                             useShortName

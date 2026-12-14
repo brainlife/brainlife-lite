@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import Tabs from '@/ui/Tabs';
 import FilteredSubjectSessionByInputDisplayTable, {
     getSubjectSessionInclusionStatus,
@@ -125,7 +125,7 @@ function ResolveAmbiguousCasesInput({
                         minWidth: 0,
                     }}
                 >
-                    <DatatypeNext
+                    <Datatype
                         name={datatype.name || ''}
                         useShortName
                         size="lg"

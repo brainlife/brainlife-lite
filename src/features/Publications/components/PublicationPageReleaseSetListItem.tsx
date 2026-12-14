@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { IPublicationReleaseSet } from '@/domains/publication/Publication.model';
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
 
@@ -12,7 +12,7 @@ function PublicationPageReleaseSetListItem({ _id, datatype, datatype_tags, size,
 
     return (
         <Box key={_id} sx={{ display: 'flex', alignItems: 'center', whiteSpace: 'pre-wrap', py: 0.5 }}>
-            <DatatypeNext
+            <Datatype
                 fullWidth={false}
                 supportsGroupAnalysis={datatype?.groupAnalysis || false}
                 name={datatype?.name || ''}

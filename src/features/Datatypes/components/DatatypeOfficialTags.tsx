@@ -1,5 +1,5 @@
-import DatatypeChipNext from '@/domains/datatype/DatatypeChipNext';
-import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
+import DatatypeChip from '@/domains/datatype/DatatypeChip';
+import { CHIP_STYLES } from '@/domains/datatype/Datatype';
 import Markdown from '@/ui/Markdown/Markdown';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
@@ -36,7 +36,7 @@ function DatatypeOfficialTags({ datatype }: { datatype: IDataType }) {
                             }}
                         >
                             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <DatatypeChipNext tag={tag.name} chipStyle={CHIP_STYLES.lg} ignored={false} />
+                                <DatatypeChip tag={tag.name} chipStyle={CHIP_STYLES.lg} ignored={false} />
                             </Box>
                         </TableCell>
                         <TableCell

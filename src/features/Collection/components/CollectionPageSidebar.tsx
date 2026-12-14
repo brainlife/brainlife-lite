@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import PageSection from '@/ui/Layout/PageSection';
 import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
@@ -93,7 +93,7 @@ function CollectionPageSidebar({ collection }: { collection: ICollection }) {
                                     >
                                         <Box sx={{ minWidth: 0 }}>
                                             {datatype?.name ? (
-                                                <DatatypeNext
+                                                <Datatype
                                                     name={datatype.name}
                                                     useShortName
                                                     supportsGroupAnalysis={!!datatype.groupAnalysis}

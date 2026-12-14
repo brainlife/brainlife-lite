@@ -1,4 +1,4 @@
-import DatatypeNext from '@/domains/datatype/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
@@ -45,7 +45,7 @@ function DataTableHeaderFilterDatatypes({ column }: { column: DataTableColumn })
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" sx={{ typography: 'data' }} {...optionProps}>
-                            <DatatypeNext name={option?.name || ''} useShortName />
+                            <Datatype name={option?.name || ''} useShortName />
                         </Box>
                     );
                 }}

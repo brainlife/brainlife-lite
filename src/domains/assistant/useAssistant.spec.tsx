@@ -23,7 +23,7 @@ vi.mock('react-router-dom', () => ({
 
 const auth = { jwt: 'test-jwt', payload: { id: 'user-1', sub: 'user-1' } };
 
-vi.mock('@/lib/useWebSocket', () => ({
+vi.mock('@/domains/instance/useWebSocket', () => ({
     default: (options: SocketOptions) => {
         socket = options;
         return { isConnected: true, sendMessage: mockSocketSend };
