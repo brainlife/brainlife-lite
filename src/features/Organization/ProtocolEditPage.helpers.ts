@@ -1,4 +1,5 @@
 import { IBreadcrumbItem } from '@/components/Breadcrumbs';
+import type { TrailItem } from '@/domains/organization/organizationPath';
 
 /** center › lab › Protocols › <protocol> v<n>; a center's own page has no center before it. */
 export function editBreadcrumbs(args: {
@@ -42,4 +43,20 @@ export function projectEditBreadcrumbs(args: {
 /** center › lab › Protocols › <protocol> v<n> › Projects */
 export function projectsBreadcrumbs(args: Parameters<typeof editBreadcrumbs>[0]): IBreadcrumbItem[] {
     return [...editBreadcrumbs(args), { name: 'Projects' }];
+}
+
+/** What follows the center › lab trail on a protocol's pages: Protocols › <protocol> v<n> (› Projects). */
+export function protocolTrailTail(
+    organizationId: string,
+    protocol: { _id: string; name: string; current_version: number },
+    projects = false
+): TrailItem[] {
+    const tail: TrailItem[] = [
+        { name: 'Protocols', path: `/organizations/${organizationId}` },
+        {
+            name: `${protocol.name} v${protocol.current_version}`,
+            path: `/organizations/${organizationId}/protocols/${protocol._id}`,
+        },
+    ];
+    return projects ? [...tail, { name: 'Projects' }] : tail;
 }

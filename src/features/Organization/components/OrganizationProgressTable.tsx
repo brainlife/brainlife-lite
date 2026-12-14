@@ -3,6 +3,7 @@ import {
     Box,
     Link,
     Paper,
+    Stack,
     Table,
     TableBody,
     TableCell,
@@ -13,6 +14,7 @@ import {
 } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { Link as RouterLink } from 'react-router-dom';
+import { LevelIcon } from '@/components/OrganizationLevel';
 import type { IOrganizationSummaryRow } from '@/domains/organization/organizationQueries';
 import { RowSort, rowPath, sessionShares, sessionsText, sortRows } from './OrganizationOverview.helpers';
 import ShareBar from './ShareBar';
@@ -35,7 +37,7 @@ function OrganizationProgressTable({ rows, kind }: { rows: IOrganizationSummaryR
     const sortedRows = sortRows(rows, sort);
     return (
         <Paper elevation={0} sx={{ px: 2, py: 1.5, overflowX: 'auto' }}>
-            <Typography variant="h6">{kind === 'center' ? 'Labs' : 'Study progress'}</Typography>
+            <Typography variant="h6">{kind === 'center' ? 'Labs in this center' : 'Projects in this lab'}</Typography>
             <Typography variant="caption" color="text.secondary">
                 {kind === 'center'
                     ? 'Each lab with its projects added up, then projects filed directly under the center'
@@ -74,13 +76,19 @@ function OrganizationProgressTable({ rows, kind }: { rows: IOrganizationSummaryR
                     {sortedRows.map((row) => (
                         <TableRow key={`${row.kind}-${row.id}`} hover>
                             <TableCell sx={{ maxWidth: 260 }}>
-                                <Link component={RouterLink} to={rowPath(row)} noWrap sx={{ display: 'block' }}>
-                                    {row.name}
-                                </Link>
+                                <Stack direction="row" spacing={0.5} alignItems="center">
+                                    <LevelIcon kind={row.kind} />
+                                    <Link component={RouterLink} to={rowPath(row)} noWrap>
+                                        {row.name}
+                                    </Link>
+                                </Stack>
                                 <Typography variant="caption" color="text.secondary" noWrap component="div">
                                     {row.kind === 'lab'
                                         ? `lab · ${row.projects} ${row.projects === 1 ? 'project' : 'projects'}`
                                         : row.admins.join(', ') || 'project'}
+                                    {kind === 'center' && row.kind === 'project'
+                                        ? ' · filed directly under the center'
+                                        : ''}
                                 </Typography>
                             </TableCell>
                             <TableCell sx={{ minWidth: 180 }}>

@@ -1,6 +1,7 @@
 import Page from '@/components/Layout/Page';
 import { reviewConfigs } from '@/features/CompetitionReview/review';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import ProjectOrganizationTrail from './components/ProjectOrganizationTrail';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
 import { buildProcessesPath } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
@@ -129,6 +130,7 @@ function ProjectPage() {
 
     const breadcrumbsAndHeader = data ? (
         <>
+            <ProjectOrganizationTrail project={data} />
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
                 {isAdmin && (

@@ -60,7 +60,7 @@ function OrganizationOverview({
                 <Stack spacing={1}>
                     <Box>
                         <PageSection
-                            title="Protocols"
+                            title={kind === 'center' ? 'Center protocols' : 'Lab protocols'}
                             action={
                                 <Button size="small" onClick={onProtocolsOpen} sx={{ textTransform: 'none' }}>
                                     Open

@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/app/axios.config';
 import { retryUnlessRefused } from '@/lib/helper';
+import type { IOrganizationPathLevel } from './organizationPath';
 import { OrganizationRoles } from './organizationRoles';
 
 export type OrganizationKind = 'lab' | 'center';
@@ -9,6 +10,8 @@ export interface IOrganization {
     _id: string;
     name: string;
     kind: OrganizationKind;
+    /** ids of a center's live labs (auth sends them with one organization, not in the list) */
+    children?: string[];
     /** id of the center a lab belongs to */
     parent?: string | null;
     /** one of the shapes auth stores: [{role, members}] or {admin: [], admins: []} */
@@ -73,7 +76,7 @@ export function withSummaryDefaults(summary: IOrganizationSummary): IOrganizatio
 const url = (path: string) => `${import.meta.env.VITE_AUTH_API_URL}${path}`;
 
 export const organizationQueries = {
-    /** Roll-up for administrators and staff of the organization or its center (warehouse answers 401 to others). */
+    /** Roll-up for the organization's own directors and managers (warehouse answers 401 to others). */
     summary: (organizationId: string) =>
         queryOptions({
             queryKey: ['organization', 'summary', organizationId],
@@ -83,6 +86,23 @@ export const organizationQueries = {
                     { signal }
                 );
                 return withSummaryDefaults(res.data);
+            },
+            enabled: !!organizationId,
+            retry: retryUnlessRefused,
+        }),
+    /**
+     * The center and lab an organization sits in, top first, with whether the viewer can open each. Pass the
+     * project when the viewer reaches it from a project filed there (warehouse answers 401 to everyone else).
+     */
+    path: (organizationId: string | null | undefined, projectId?: string) =>
+        queryOptions({
+            queryKey: ['organization', 'path', organizationId ?? '', projectId ?? ''],
+            queryFn: async ({ signal }) => {
+                const res = await axiosInstance.get<{ path: IOrganizationPathLevel[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}organization/${encodeURIComponent(organizationId ?? '')}/path`,
+                    { signal, params: projectId ? { project: projectId } : undefined }
+                );
+                return res.data.path;
             },
             enabled: !!organizationId,
             retry: retryUnlessRefused,

@@ -19,12 +19,14 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import OrganizationTrail from '@/components/OrganizationTrail';
+import { trailItems } from '@/domains/organization/organizationPath';
 import Page from '@/components/Layout/Page';
 import SignInExpiredAlert from '@/components/SignInExpiredAlert';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { ProtocolProjectsSort, protocolQueries } from '@/domains/protocol/protocolQueries';
 import { isStaleSignInError } from '@/lib/helper';
-import { projectsBreadcrumbs } from './ProtocolEditPage.helpers';
+import { projectsBreadcrumbs, protocolTrailTail } from './ProtocolEditPage.helpers';
 import { sessionsText } from './ProtocolProjectsPage.helpers';
 
 const SORTS: { value: ProtocolProjectsSort; label: string }[] = [
@@ -45,6 +47,7 @@ function ProtocolProjectsPage() {
     const organization = useQuery(protocolQueries.byOrganization(organizationId));
     const parentId = organization.data?.organization.parent;
     const parent = useQuery(organizationQueries.detail(parentId));
+    const path = useQuery(organizationQueries.path(organizationId));
     const list = useQuery(protocolQueries.projects(protocolId, { q, sort, skip: page * limit, limit }));
 
     if (protocol.isLoading || organization.isLoading) {
@@ -83,7 +86,13 @@ function ProtocolProjectsPage() {
     return (
         <Page>
             <Stack spacing={2}>
-                <Breadcrumbs breadcrumbs={breadcrumbs} keepCase />
+                {path.data ? (
+                    <OrganizationTrail
+                        items={trailItems(path.data, { tail: protocolTrailTail(organizationId, protocol.data, true) })}
+                    />
+                ) : (
+                    <Breadcrumbs breadcrumbs={breadcrumbs} keepCase />
+                )}
                 <Typography variant="h6">Projects using {protocol.data.name}</Typography>
                 <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap">
                     <TextField
