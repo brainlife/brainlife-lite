@@ -14,16 +14,16 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
-import { DataTableAction, type AddToProcessDialogComponent } from '../components/DataTableAction';
-import DataTableCell from '../components/DataTableCell';
-import DataTableHeader from '../components/DataTableHeader';
-import { DataTableSelectCell } from '../components/DataTableSelect';
-import { DataTableAnnotationsCell } from '../components/DataTableAnnotationsCell';
-import DataTableDatypeCell from '../components/DataTableDatatypeCell';
+import { DataTableAction, type AddToProcessDialogComponent } from './DataTableAction';
+import DataTableCell from './DataTableCell';
+import DataTableHeader from './DataTableHeader';
+import { DataTableSelectCell } from './DataTableSelect';
+import { DataTableAnnotationsCell } from './DataTableAnnotationsCell';
+import DataTableDatypeCell from './DataTableDatatypeCell';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
-import DataTableStatusCell from '../components/DataTableStatusCell';
+import DataTableStatusCell from './DataTableStatusCell';
 import { getId } from '@/lib/common';
-import { DatasetPaginationApi } from './useDatasetPagination';
+import { DatasetPaginationApi } from '@/domains/dataset/useDatasetPagination';
 import { appQueries } from '@/domains/app/appQueries';
 import { getDatasetSourceLabel } from '@/domains/dataset/Dataset.helpers';
 

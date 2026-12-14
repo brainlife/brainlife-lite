@@ -10,7 +10,7 @@ import ProcessesTableFilters from './components/ProcessesTableFilters';
 import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
 import SidePanelContents from './components/SidePanelContents';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import NewCustomProcessButton from '@/features/ProjectProcessingPipeline/components/NewCustomProcessButton';
+import NewCustomProcessButton from '@/domains/instance/NewCustomProcessButton';
 import useProcessesTableState from './hooks/useProcessesTableState';
 import { useProcessesTableFilters } from './hooks/useProcessesTableFilters';
 import { WrenchIcon } from 'lucide-react';

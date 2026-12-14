@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, cleanup } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import DataTableHeaderActions from './DataTableHeaderActions';
-import type { DataTableInstance, DataTableRowInstance } from '../hooks/useDataTableState';
+import type { DataTableInstance, DataTableRowInstance } from '@/composites/DataTable/useDataTableState';
 
 vi.mock('@/domains/datatype/datatypeQueries', () => ({ datatypeQueries: { datatypeMap: () => ({}) } }));
 vi.mock('@tanstack/react-query', () => ({

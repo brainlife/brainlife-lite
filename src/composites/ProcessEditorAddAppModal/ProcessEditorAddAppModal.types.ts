@@ -1,6 +1,6 @@
 import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
-import type { ProcessGraphDataNode } from '../processEditor.types';
+import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 
 export enum ProcessEditorAddAppStep {
     SELECT_APP = 'SELECT_APP',

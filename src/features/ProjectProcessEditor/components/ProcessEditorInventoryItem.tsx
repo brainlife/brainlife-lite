@@ -22,7 +22,7 @@ import {
 } from '@mui/material';
 import { ChevronRight, Download, EllipsisVertical, Eye, ListIcon, Search } from 'lucide-react';
 import { useState } from 'react';
-import type { ProcessGraphAppNode, ProcessGraphDataNode } from '../processEditor.types';
+import type { ProcessGraphAppNode, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 
 function ProcessEditorInventoryAppItem({
     node,

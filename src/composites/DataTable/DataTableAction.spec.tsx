@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DataTableAction } from './DataTableAction';
-import type { DataTableCellContext } from '../hooks/useDataTableState';
+import type { DataTableCellContext } from './useDataTableState';
 
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@tanstack/react-query')>()),

@@ -1,5 +1,5 @@
 import { TableBody } from '@mui/material';
-import { type DataTableInstance, type DataTableRow } from '../hooks/useDataTableState';
+import { type DataTableInstance, type DataTableRow } from './useDataTableState';
 import useShiftClickSelection from '@/lib/useShiftClickSelection';
 import DataTableBodyRow from './DataTableBodyRow';
 

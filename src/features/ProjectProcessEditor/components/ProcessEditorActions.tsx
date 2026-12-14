@@ -1,13 +1,13 @@
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
-import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
-import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
+import AddDataModal from '@/composites/AddDataModal';
+import ProcessEditorAddAppModal from '@/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal';
 import { useAuth } from '@/app/AuthContext';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import CreateProcessModal from '@/features/ProjectProcessingPipeline/components/CreateProcessModal';
+import CreateProcessModal from '@/domains/instance/CreateProcessModal';
 import useDeleteInstance from '@/domains/instance/useDeleteInstance';
 import useUpdateInstanceById from '@/domains/instance/useUpdateInstanceById';
 import { IInstance, ITask } from '@/domains/instance/Instance.model';
-import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { Box, Button, IconButton, Typography } from '@mui/material';
 import { Pencil, Plus, Trash } from 'lucide-react';
 import { useSnackbar } from 'notistack';

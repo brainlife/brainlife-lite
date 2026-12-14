@@ -1,8 +1,8 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
 import DataStatusIcon from '@/composites/DataStatusIcon';
-import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
-import type { IProcessEditorDataNodeData } from '@/features/ProjectProcessEditor/processEditor.types';
+import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/domains/instance/useProcessEditorGraph.defs';
+import type { IProcessEditorDataNodeData } from '@/domains/instance/ProcessGraph.model';
 import { ETaskStatus } from '@/domains/instance/Instance.model';
 import { formatSubjectSession } from '@/lib/common';
 import { Box, Stack, Typography } from '@mui/material';

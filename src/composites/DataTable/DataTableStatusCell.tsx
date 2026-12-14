@@ -5,7 +5,7 @@ import bossdbLogo from '@/assets/bossdb.png';
 import emberLogo from '@/assets/ember.png';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
 import { Database } from 'lucide-react';
-import type { DataTableCellContext } from '../hooks/useDataTableState';
+import type { DataTableCellContext } from './useDataTableState';
 
 function DataTableStatusCell({
     getValue,

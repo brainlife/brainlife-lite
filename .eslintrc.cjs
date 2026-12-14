@@ -19,7 +19,7 @@ const grandfatheredLongFiles = [
     'src/features/ProjectDataS3/components/FilesTableS3.tsx',
     'src/features/ProjectDataS3/components/MapS3DataToDatatypeDialog.tsx',
     'src/features/ProjectDataS3/components/S3PreviewModal.tsx',
-    'src/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.tsx',
+    'src/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModalSummary.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAutomationsList.tsx',

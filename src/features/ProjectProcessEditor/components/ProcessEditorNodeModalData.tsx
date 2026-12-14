@@ -22,7 +22,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
-import type { IProcessEditorDataNodeData } from '../processEditor.types';
+import type { IProcessEditorDataNodeData } from '@/domains/instance/ProcessGraph.model';
 
 function DenseAccordion({
     title,

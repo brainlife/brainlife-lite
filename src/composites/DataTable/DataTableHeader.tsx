@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { PropsWithChildren } from 'react';
-import type { DataTableHeaderContext } from '../hooks/useDataTableState';
+import type { DataTableHeaderContext } from './useDataTableState';
 
 function DataTableHeader({ column }: PropsWithChildren<DataTableHeaderContext>) {
     return (

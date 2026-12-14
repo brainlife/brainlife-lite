@@ -1,7 +1,7 @@
 import { Box, TableCell, TableRow } from '@mui/material';
 import { flexRender } from '@tanstack/react-table';
 import { memo, type MouseEvent } from 'react';
-import { SUBJECT_SESSION_COLUMN_ID, type DataTableRow, type DataTableRowInstance } from '../hooks/useDataTableState';
+import { SUBJECT_SESSION_COLUMN_ID, type DataTableRow, type DataTableRowInstance } from './useDataTableState';
 import type { ShiftClickSelectHandler } from '@/lib/useShiftClickSelection';
 
 const STICKY_TOP_OFFSET = 30;

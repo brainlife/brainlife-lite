@@ -2,7 +2,7 @@ import AppsPicker from '@/composites/AppsPicker/AppsPicker';
 import useAllApps from '@/domains/app/useAllApps';
 import { appQueries } from '@/domains/app/appQueries';
 import { IApp, IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
-import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { Box, Button, DialogActions, DialogContent, Typography } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';

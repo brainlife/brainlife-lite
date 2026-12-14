@@ -1,6 +1,6 @@
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { useMemo } from 'react';
-import type { DataTableInstance, DataTableColumn } from '../hooks/useDataTableState';
+import type { DataTableInstance, DataTableColumn } from './useDataTableState';
 
 function DataTableHeaderFilterAnnotations({ column, table }: { table: DataTableInstance; column: DataTableColumn }) {
     const currentFilterValue = column.getFilterValue() as string | undefined;

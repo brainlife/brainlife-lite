@@ -1,7 +1,7 @@
 import { Box, TableCell, TableHead, TableRow } from '@mui/material';
 import { flexRender } from '@tanstack/react-table';
 import { memo, type Ref } from 'react';
-import type { DataTableInstance } from '../hooks/useDataTableState';
+import type { DataTableInstance } from './useDataTableState';
 
 function DataTableHead({ table, headRef }: { table: DataTableInstance; headRef?: Ref<HTMLTableSectionElement> }) {
     return (

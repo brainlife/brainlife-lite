@@ -1,5 +1,5 @@
 import { Typography } from '@mui/material';
-import type { DataTableCellContext } from '../hooks/useDataTableState';
+import type { DataTableCellContext } from './useDataTableState';
 
 export function DataTableAnnotationsCell({ getValue }: DataTableCellContext) {
     const annotations = getValue<string[]>() ?? [];

@@ -5,7 +5,7 @@ import { Box, IconButton, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Play } from 'lucide-react';
 import { useMemo, useState, type ComponentType } from 'react';
-import type { DataTableCellContext } from '../hooks/useDataTableState';
+import type { DataTableCellContext } from './useDataTableState';
 
 export type AddToProcessDialogComponent = ComponentType<{
     open: boolean;
