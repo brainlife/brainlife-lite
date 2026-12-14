@@ -20,6 +20,9 @@ export interface IParticipants {
     _id?: string;
 }
 
+/** One participants.tsv row; the subject is in `participant_id` ("sub-01") or, in older records, `subject`. */
+export type IParticipantRow = NonNullable<IParticipants['subjects']>[number];
+
 function useGetParticipantsByProjectId(projectId: string | undefined, enabled: boolean) {
     return useQuery<IParticipants, AxiosError, IParticipants, [string, string | undefined]>({
         queryKey: ['participants', projectId],
