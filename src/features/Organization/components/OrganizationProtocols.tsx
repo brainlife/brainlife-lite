@@ -40,7 +40,9 @@ function OrganizationProtocols({ organizationId, kind, canEdit, protocols }: Pro
             { organizationId, name, desc },
             {
                 // the new protocol is empty: go straight to dicompare to build it
-                onSuccess: (protocol) => navigate(editPath(organizationId, protocol._id)),
+                onSuccess: (protocol) => {
+                    void navigate(editPath(organizationId, protocol._id));
+                },
             }
         );
 
