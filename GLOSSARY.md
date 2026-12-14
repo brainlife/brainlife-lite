@@ -87,7 +87,7 @@ The S3 file browser of a project at `/projects/:projectId/data-s3`. It previews 
 _Avoid_: confusing with ProjectData, the dataset table.
 
 **ProjectOverview**:
-The default tab of a project, which shows the project's description and readme, its stat tiles, overview band and resource cards. The resource cards reuse Hub's cards.
+The default tab of a project, which shows the project's description and readme, its stat tiles, overview band, resource cards, and a participants card with the subjects' phenotypes. The resource cards reuse Hub's cards.
 _Avoid_: confusing with ProjectOverviewEdit, which is not used.
 
 **ProjectOverviewEdit**:
