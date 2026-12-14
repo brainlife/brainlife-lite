@@ -174,9 +174,47 @@ const projectRecord = {
     group_analysis: false,
 };
 
+// project tables (GET /table/:projectId): participants.tsv first, as the warehouse lists it, then one phenotype table
+// with two sessions per subject
+const PHENOTYPE_TABLE = {
+    _id: '6a1b2c3d4e5f60718293a4b5',
+    name: 'phenotype/cognition',
+    kind: 'phenotype',
+    path: 'phenotype/cognition.tsv',
+    columns: { moca: { LongName: 'MoCA total' }, memory_complaint: { Levels: { yes: 'Yes', no: 'No' } } },
+    column_order: ['participant_id', 'session_id', 'moca', 'memory_complaint'],
+};
+const TABLES = [{ _id: 'participants', name: 'participants', kind: 'participants', read_only: true }, PHENOTYPE_TABLE];
+
+function phenotypeRows() {
+    const participants: { subjects: { participant_id: string; group: string }[] } = JSON.parse(
+        read('participants.json').toString()
+    );
+    return participants.subjects.flatMap(({ participant_id, group }, index) =>
+        ['1', '2'].map((session) => {
+            const moca = 28 - (group === 'patient' ? 4 : 0) - (index % 5) - (session === '2' ? 1 : 0);
+            return {
+                subject_key: participant_id.replace(/^sub-/, ''),
+                session: `ses-${session}`,
+                values: {
+                    participant_id,
+                    session_id: `ses-${session}`,
+                    moca: index % 17 === 3 ? 'n/a' : moca,
+                    memory_complaint: moca < 24 ? 'yes' : 'no',
+                },
+            };
+        })
+    );
+}
+
 const DEV_SERVER_HOSTS = ['localhost', '127.0.0.1'];
 
-export async function mockApi(context: BrowserContext) {
+export interface MockApiOptions {
+    /** serve an empty participants.tsv and no tables, as for a project that has none */
+    noParticipants?: boolean;
+}
+
+export async function mockApi(context: BrowserContext, options: MockApiOptions = {}) {
     // Registered first so every route below takes precedence: anything not mocked and not from the dev server is
     // refused, so the check never reaches the network.
     await context.route(
@@ -188,7 +226,12 @@ export async function mockApi(context: BrowserContext) {
         const warehousePath = url.pathname.replace(/^.*\/api\/warehouse\//, '');
         if (warehousePath === 'project') return json(route, { count: 1, projects: [projectRecord] });
         if (warehousePath === `participant/${PROJECT}`)
-            return json(route, { project: PROJECT, columns: {}, subjects: [] });
+            return options.noParticipants
+                ? json(route, { project: PROJECT, columns: {}, subjects: [] })
+                : route.fulfill({ contentType: 'application/json', body: read('participants.json') });
+        if (warehousePath === `table/${PROJECT}`) return json(route, options.noParticipants ? [TABLES[0]] : TABLES);
+        if (warehousePath === `table/${PROJECT}/${PHENOTYPE_TABLE._id}`)
+            return json(route, { table: PHENOTYPE_TABLE, rows: phenotypeRows() });
         if (warehousePath === 'rule') return json(route, { count: 0, rules: [] });
         if (warehousePath === 'app') {
             const find = JSON.parse(url.searchParams.get('find') ?? '{}');
