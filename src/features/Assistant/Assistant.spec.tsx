@@ -17,7 +17,7 @@ import { buildDandiTokenForm } from '@/domains/assistant/useAssistant.helpers';
 
 // plotly can't load in jsdom, and the navigator panel drags in the whole app; neither is the point here
 vi.mock('@/ui/Plotly', () => ({ default: () => null }));
-vi.mock('./components/NavigatorPanel', () => ({ default: () => null }));
+vi.mock('@/app/NavigatorPanel', () => ({ default: () => null }));
 
 const PLACEHOLDER = 'Type your message here...';
 const FORM_PLACEHOLDER = 'Answer the form above to continue...';
