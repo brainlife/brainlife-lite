@@ -22,3 +22,14 @@ export function getCopyErrorMessage(error: unknown): string {
     const response = isAxiosError<{ message?: string; errors?: string[] }>(error) ? error.response?.data : undefined;
     return response?.message || response?.errors?.join(', ') || 'There was an error adding data';
 }
+
+/**
+ * A 401 whose message names an UnauthorizedError ("invalid signature", "No authorization token") means the sign-in is
+ * stale; a plain 401 means the user is signed in but not allowed.
+ */
+export function isStaleSignInError(error: unknown): boolean {
+    if (!isAxiosError<{ message?: string } | string>(error) || error.response?.status !== 401) return false;
+    const data = error.response.data;
+    const message = typeof data === 'string' ? data : data?.message;
+    return typeof message === 'string' && message.includes('UnauthorizedError');
+}

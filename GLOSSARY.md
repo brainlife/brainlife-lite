@@ -76,7 +76,7 @@ _Avoid_: confusing with ProjectDashboard, which shows one project.
 A gallery of MUI components and theme colors for checking theme changes. It has no route, and Admin shows it as a tab.
 
 **Organization**:
-The page for one center or lab at `/organizations/:organizationId`, with its header (name, kind, parent) and a Protocols tab that lists the organization's imaging protocols and opens them in the protocol viewer.
+The page for one center or lab at `/organizations/:organizationId`, with its header (name, kind, link to its center) and a Protocols tab that lists the organization's imaging protocols, opens them in the protocol viewer, and lets editors create, rename and copy them. The same folder holds the `/organizations` list page that groups the user's organizations into Centers and Labs.
 _Avoid_: confusing with Project, which belongs to a lab.
 
 **Project**:

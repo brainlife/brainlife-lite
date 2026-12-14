@@ -5,7 +5,10 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import EntityHeader from '@/components/Layout/EntityHeader';
 import Page from '@/components/Layout/Page';
 import Tabs from '@/components/Tabs';
+import SignInExpiredAlert from '@/components/SignInExpiredAlert';
+import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
+import { isStaleSignInError } from '@/lib/helper';
 import OrganizationProtocols from './components/OrganizationProtocols';
 
 const tabs = [{ label: 'Protocols', value: 'protocols' as const }];
@@ -14,12 +17,21 @@ function OrganizationPage() {
     const { organizationId = '' } = useParams<{ organizationId: string }>();
     const [tab, setTab] = useState<'protocols'>('protocols');
     const { data, isLoading, error } = useQuery(protocolQueries.byOrganization(organizationId));
+    const parentId = data?.organization.parent;
+    const parent = useQuery(organizationQueries.detail(parentId));
     const status = (error as { response?: { status?: number } } | null)?.response?.status;
 
     if (isLoading) {
         return (
             <Page>
                 <CircularProgress size={24} />
+            </Page>
+        );
+    }
+    if (isStaleSignInError(error)) {
+        return (
+            <Page>
+                <SignInExpiredAlert />
             </Page>
         );
     }
@@ -45,7 +57,7 @@ function OrganizationPage() {
                 <EntityHeader title={organization.name} titlePrefix={<Chip size="small" label={organization.kind} />}>
                     {organization.parent ? (
                         <Link component={RouterLink} to={`/organizations/${organization.parent}`} variant="body2">
-                            Parent organization
+                            {parent.data?.name ?? 'Parent organization'}
                         </Link>
                     ) : null}
                 </EntityHeader>

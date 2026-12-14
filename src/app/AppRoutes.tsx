@@ -60,6 +60,7 @@ import ValidationEngineRouteGuard from './ValidationEngineRouteGuard';
 import ValidationEnginePage from '@/features/ValidationEngine/ValidationEnginePage';
 import AuthRouteGuard from './AuthRouteGuard';
 import OrganizationPage from '@/features/Organization/OrganizationPage';
+import OrganizationsPage from '@/features/Organization/OrganizationsPage';
 import ProjectAgreementsGuard from './ProjectAgreementsGuard';
 import ProjectRouteGuard from './ProjectRouteGuard';
 import PublicDatasetsAggregatePage from '@/features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
@@ -124,6 +125,14 @@ function AppRoutes() {
                 <Route path="processes" element={<ResourceProcesses />} />
             </Route>
 
+            <Route
+                path="/organizations"
+                element={
+                    <AuthRouteGuard>
+                        <OrganizationsPage />
+                    </AuthRouteGuard>
+                }
+            />
             <Route
                 path="/organizations/:organizationId"
                 element={

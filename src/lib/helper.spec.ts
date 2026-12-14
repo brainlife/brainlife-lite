@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { downloadFile, getCopyErrorMessage, retryUnlessRefused } from './helper';
+import { downloadFile, getCopyErrorMessage, isStaleSignInError, retryUnlessRefused } from './helper';
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -70,5 +70,22 @@ describe('getCopyErrorMessage', () => {
 
     it('falls back for a non-axios error', () => {
         expect(getCopyErrorMessage(new Error('boom'))).toBe('There was an error adding data');
+    });
+});
+
+describe('isStaleSignInError', () => {
+    const refused = (status: number, data: unknown) =>
+        new AxiosError('x', undefined, undefined, undefined, { status, data } as never);
+
+    it('is true for a 401 that names UnauthorizedError', () => {
+        expect(isStaleSignInError(refused(401, { message: 'UnauthorizedError: invalid signature' }))).toBe(true);
+        expect(isStaleSignInError(refused(401, 'UnauthorizedError: No authorization token was found'))).toBe(true);
+    });
+
+    it('is false for a plain 401, other statuses and non-axios errors', () => {
+        expect(isStaleSignInError(refused(401, { message: 'Forbidden' }))).toBe(false);
+        expect(isStaleSignInError(refused(403, { message: 'UnauthorizedError' }))).toBe(false);
+        expect(isStaleSignInError(new Error('UnauthorizedError'))).toBe(false);
+        expect(isStaleSignInError(null)).toBe(false);
     });
 });
