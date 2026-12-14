@@ -4,8 +4,8 @@ import { userQueries } from '@/domains/user/userQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { attentionItems } from '../Hub.helpers';
-import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
-import useDashboardRuns from './useDashboardRuns';
+import useDashboardProjects, { type DashboardScope } from '@/domains/project/useDashboardProjects';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 
 /**
  * What needs the user's attention (failed runs this week, data agreements to accept, resources that are down), across

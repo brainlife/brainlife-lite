@@ -6,8 +6,8 @@ const runsState = vi.hoisted(() => ({
     value: { resourceRuns: [{ resourceId: 'r1', weekly: [1, 2], running: 0 }], isReady: true },
 }));
 
-vi.mock('./useDashboardProjects', () => ({ default: () => ({ projects: [], isLoading: false }) }));
-vi.mock('./useDashboardRuns', () => ({ default: () => runsState.value }));
+vi.mock('@/domains/project/useDashboardProjects', () => ({ default: () => ({ projects: [], isLoading: false }) }));
+vi.mock('@/domains/task/useDashboardRuns', () => ({ default: () => runsState.value }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     useQuery: () => ({

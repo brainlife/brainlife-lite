@@ -2,8 +2,8 @@ import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helper
 import PageSection from '@/ui/Layout/PageSection';
 import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
-import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
-import useDashboardProjects, { type DashboardScope } from '../hooks/useDashboardProjects';
+import useDashboardDatatypes from './useDashboardDatatypes';
+import useDashboardProjects, { type DashboardScope } from '@/domains/project/useDashboardProjects';
 
 const SHOWN = 6;
 const FILL_MIN_HEIGHT = 200;

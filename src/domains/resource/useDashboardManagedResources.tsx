@@ -3,8 +3,8 @@ import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { ownedResources, projectResources, summarizeComputeByResource } from '@/domains/resource/Resource.helpers';
-import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
-import useDashboardRuns from './useDashboardRuns';
+import useDashboardProjects, { type DashboardScope } from '@/domains/project/useDashboardProjects';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 
 /**
  * Resources the user owns or administers, busiest first, each with the user's role on it. With a project scope:

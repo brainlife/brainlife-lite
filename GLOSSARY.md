@@ -65,7 +65,7 @@ _Avoid_: confusing with BossDB and DANDI, which own the same screens for their a
 The not-found page at `/notfound` and the not-allowed page at `/notallowed`.
 
 **Hub**:
-The signed-in user's home page at `/dashboard`, with stat tiles, cards for projects, apps, resources, datatypes and recent runs, and the Skai side panel. ProjectOverview and ProjectProcessingSummary also render its cards, so a card change shows up on those screens.
+The signed-in user's home page at `/dashboard`, with stat tiles, cards for projects, apps, resources, datatypes and recent runs, and the Skai side panel.
 _Avoid_: confusing with the stat tiles and cards on ProjectOverview, which show one project.
 
 **Project**:
@@ -84,7 +84,7 @@ The S3 file browser of a project at `/projects/:projectId/data-s3`. It previews 
 _Avoid_: confusing with ProjectData, the dataset table.
 
 **ProjectOverview**:
-The default tab of a project, which shows the project's description and readme, its stat tiles, overview band, resource cards, and a participants card with the subjects' phenotypes. The resource cards reuse Hub's cards.
+The default tab of a project, which shows the project's description and readme, its stat tiles, overview band, resource cards, and a participants card with the subjects' phenotypes.
 _Avoid_: confusing with ProjectOverviewEdit, which is not used.
 
 **ProjectOverviewEdit**:
@@ -107,7 +107,7 @@ _Avoid_: confusing with ProjectProcessEditor, which edits one process.
 The Processes sub-tab of processing. It owns the table of processes and the side panel that shows a task's setup, runs, results and files.
 
 **ProjectProcessingSummary**:
-The default Summary sub-tab of processing. It lists what needs action, helps the user resolve ambiguous input cases, and shows run and resource cards from Hub.
+The default Summary sub-tab of processing. It lists what needs action, helps the user resolve ambiguous input cases, and shows run and resource cards.
 
 **Projects**:
 The project list at `/projects`, with my-project and public-project views and their filters.

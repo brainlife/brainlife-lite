@@ -2,8 +2,8 @@ import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { summarizeComputeByResource } from '@/domains/resource/Resource.helpers';
-import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
-import useDashboardRuns from './useDashboardRuns';
+import useDashboardProjects, { type DashboardScope } from '@/domains/project/useDashboardProjects';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 
 /**
  * Compute hours per resource across the user's projects, each resource's record, and a trend (recent jobs, or the

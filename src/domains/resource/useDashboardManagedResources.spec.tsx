@@ -9,8 +9,8 @@ const runsState = vi.hoisted(() => ({
     value: { resourceRuns: [] as unknown[], isReady: true, isLoading: false },
 }));
 
-vi.mock('./useDashboardProjects', () => ({ default: () => ({ sub: 'viewer' }) }));
-vi.mock('./useDashboardRuns', () => ({ default: () => runsState.value }));
+vi.mock('@/domains/project/useDashboardProjects', () => ({ default: () => ({ sub: 'viewer' }) }));
+vi.mock('@/domains/task/useDashboardRuns', () => ({ default: () => runsState.value }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     useQuery: () => ({ data: { resources: resourceList.resources }, isLoading: false }),

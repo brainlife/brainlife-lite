@@ -8,7 +8,7 @@ const projectsState = vi.hoisted(() => ({
 const queryResult = vi.hoisted(() => ({ value: { data: undefined as unknown, isLoading: false, isError: false } }));
 const useQuery = vi.hoisted(() => vi.fn());
 
-vi.mock('./useDashboardProjects', () => ({
+vi.mock('@/domains/project/useDashboardProjects', () => ({
     default: (_userId: string | undefined, scope?: { project: { group_id?: number } }) =>
         scope ? { sub: projectsState.value.sub, projects: [scope.project], isLoading: false } : projectsState.value,
 }));

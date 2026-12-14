@@ -1,8 +1,8 @@
 import StatTile from '@/ui/StatTile';
 import { datatypeShares } from '@/domains/datatype/Datatype.helpers';
-import useDashboardDatatypes from '@/features/Hub/hooks/useDashboardDatatypes';
-import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
-import useDashboardRuns from '@/features/Hub/hooks/useDashboardRuns';
+import useDashboardDatatypes from '@/domains/datatype/useDashboardDatatypes';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
 import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Skeleton } from '@mui/material';
