@@ -24,7 +24,7 @@ function OrganizationPage() {
     const parentId = data?.organization.parent;
     const parent = useQuery(organizationQueries.detail(parentId));
     const self = useQuery(organizationQueries.detail(organizationId));
-    // the overview is for administrators and staff of the organization or its center; warehouse refuses everyone else
+    // the overview is for the organization's own administrators (directors) and staff (managers); warehouse refuses everyone else
     const summary = useQuery(organizationQueries.summary(organizationId));
     const { auth } = useAuth();
     const userId = auth.payload.id === undefined ? undefined : String(auth.payload.id);
