@@ -39,7 +39,7 @@ vi.mock('@/domains/publication/useUpdatePublicationById', () => ({
     default: () => ({ mutate: mockMutate, isPending: false }),
 }));
 
-vi.mock('@features/Publications/components/PublicationSettingsAppearance', () => ({
+vi.mock('@/features/PublicationSettings/components/PublicationSettingsAppearance', () => ({
     default: ({ onPublicationChange }: { onPublicationChange: (value: typeof publication) => void }) => (
         <div>
             <span>hero workspace</span>
@@ -50,7 +50,7 @@ vi.mock('@features/Publications/components/PublicationSettingsAppearance', () =>
     ),
 }));
 
-vi.mock('@features/Publications/components/PublicationSettingsGroups', () => ({
+vi.mock('@/features/PublicationSettings/components/PublicationSettingsGroups', () => ({
     default: ({ onPublicationChange }: { onPublicationChange: (value: typeof publication) => void }) => (
         <button
             type="button"
@@ -61,7 +61,7 @@ vi.mock('@features/Publications/components/PublicationSettingsGroups', () => ({
     ),
 }));
 
-vi.mock('@features/Publications/components/PublicationSettingsReleases', () => ({
+vi.mock('@/features/PublicationSettings/components/PublicationSettingsReleases', () => ({
     default: () => <div>Releases workspace</div>,
 }));
 

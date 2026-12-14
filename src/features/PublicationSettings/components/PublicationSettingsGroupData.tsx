@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import { IPublicationGroup } from '@/domains/publication/Publication.model';
 import { memo } from 'react';
-import usePublicationSettingsGroupForm from '../hooks/usePublicationSettingsGroupForm';
+import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
 import { publicationGroupSectionPropsAreEqual } from './PublicationSettingsGroups.helpers';
 import PublicS3PathBrowser from './PublicS3PathBrowser';
 import PublicationSettingsGroupSubjectTabs from './PublicationSettingsGroupSubjectTabs';

@@ -1,5 +1,5 @@
-import { getPublicationDetailsFieldErrors } from '@/features/Publications/publicationDetails.helpers';
-import { getPublicationReleaseNameError } from '@/features/Publications/publicationReleases.helpers';
+import { getPublicationDetailsFieldErrors } from '@/features/PublicationSettings/publicationDetails.helpers';
+import { getPublicationReleaseNameError } from '@/features/PublicationSettings/publicationReleases.helpers';
 import useUpdatePublicationById from '@/domains/publication/useUpdatePublicationById';
 import { IPublication, IPublicationDetail } from '@/domains/publication/Publication.model';
 import { AxiosError } from 'axios';

@@ -1,6 +1,6 @@
 import PageSection from '@/ui/Layout/PageSection';
-import PublicationSettingsReleaseDataObjects from '@features/Publications/components/PublicationSettingsReleaseDataObjects';
-import PublicationSettingsReleaseGroupAnalyses from '@features/Publications/components/PublicationSettingsReleaseGroupAnalyses';
+import PublicationSettingsReleaseDataObjects from './PublicationSettingsReleaseDataObjects';
+import PublicationSettingsReleaseGroupAnalyses from './PublicationSettingsReleaseGroupAnalyses';
 import { IPublicationDetailRelease } from '@/domains/publication/Publication.model';
 import { Box, Chip, FormHelperText, FormLabel, TextField } from '@mui/material';
 import { useId } from 'react';

@@ -122,7 +122,10 @@ The public datasets page at `/public-datasets`, which searches the library, DAND
 _Avoid_: confusing with PublicDatasets, which is not used.
 
 **Publications**:
-The publications list at `/publications`, one publication's page and settings, a project's publications tab, and the visualization viewer at `/pub-view`. Its terms are in the Language section above.
+The publications list at `/publications`, one publication's page, a project's publications tab, and the visualization viewer at `/pub-view`. Its terms are in the Language section above.
+
+**PublicationSettings**:
+The settings page for one publication at `/publications/:publicationId/edit`: details, appearance, data groups and releases.
 
 **Resources**:
 Compute resources: the resource list at `/resources`, one resource's page with its overview and processes tabs, and the resource settings form.

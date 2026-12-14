@@ -10,7 +10,7 @@ import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectPublications from '@features/Publications/ProjectPublications';
 import PublicationPage from '@features/Publications/PublicationPage';
-import PublicationSettings from '@features/Publications/PublicationSettings';
+import PublicationSettings from '@/features/PublicationSettings/PublicationSettings';
 import { PublicationVisualizationRoute } from '@features/Publications/components/PublicationVisualizationViewer';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import ScrollLock from './ScrollLock';
