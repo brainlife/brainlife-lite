@@ -1,13 +1,10 @@
-import { useAuth } from '@/app/AuthContext';
 import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { IApp } from '@/domains/app/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-function useAllApps() {
-    const { auth } = useAuth();
-    const userId = auth.payload.sub?.toString() ?? undefined;
+function useAllApps(userId: string | undefined) {
     const publicAppsQuery = useQuery(appQueries.list());
     const myAppsQuery = useQuery(appQueries.byUserId(userId));
 

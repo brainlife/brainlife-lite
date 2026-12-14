@@ -1,4 +1,4 @@
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useGetDatasetsForCollection from '@/domains/collection/useGetDatasetsForCollection';
 import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
@@ -14,7 +14,7 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo } from 'react';
-import { paginateItems } from '@/features/Collections/Collections.helpers';
+import { paginateItems } from '@/lib/helper';
 import {
     SUBJECT_SESSION_COLUMN_ID,
     filterCollectionDatasets,

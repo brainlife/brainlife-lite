@@ -1,44 +1,26 @@
-import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react';
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
+    EMPTY_COLLECTION_TABLE_FILTERS,
     buildDataPath,
     buildOverviewPath,
     collectionFiltersStateToSearchParams,
-    collectionSearchRequestToSearchParams,
+    CollectionTableFiltersState,
+} from '@/domains/collection/Collection.helpers';
+import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { CollectionSearchOptions, CollectionView } from './CollectionNavigationContext.defs';
+import {
     parseCollectionViewFromPathname,
     searchParamsToCollectionFiltersState,
-    searchParamsToCollectionSearchRequest,
 } from './CollectionNavigationContext.helpers';
-import {
-    CollectionSearchOptions,
-    CollectionSearchRequest,
-    CollectionTableFiltersState,
-    CollectionView,
-    DEFAULT_COLLECTION_SEARCH_REQUEST,
-    EMPTY_COLLECTION_TABLE_FILTERS,
-} from './CollectionNavigationContext.defs';
-
-export type {
-    CollectionOrdering,
-    CollectionSearchOptions,
-    CollectionSearchRequest,
-    CollectionTableFiltersState,
-    CollectionView,
-} from './CollectionNavigationContext.defs';
 
 export interface CollectionNavigationContextValue {
     collectionId: string | undefined;
     currentView: CollectionView;
     dataTableFilters: CollectionTableFiltersState;
-    searchRequest: CollectionSearchRequest;
 
     updateDataTableFilter: (updates: Partial<CollectionTableFiltersState>, options?: { replace?: boolean }) => void;
     clearDataTableFilters: () => void;
 
-    updateSearchRequest: (updates: Partial<CollectionSearchRequest>, options?: { replace?: boolean }) => void;
-    clearSearchRequest: () => void;
-
-    openCollection: (collectionId: string) => void;
     goToLibrary: () => void;
     goToVersion: (collectionId: string) => void;
     goToOverview: (options?: CollectionSearchOptions) => void;
@@ -55,7 +37,6 @@ export function CollectionNavigationProvider({ children }: PropsWithChildren) {
 
     const currentView = useMemo(() => parseCollectionViewFromPathname(pathname), [pathname]);
     const dataTableFilters = useMemo(() => searchParamsToCollectionFiltersState(searchParams), [searchParams]);
-    const searchRequest = useMemo(() => searchParamsToCollectionSearchRequest(searchParams), [searchParams]);
 
     const updateDataTableFilter = useCallback(
         (updates: Partial<CollectionTableFiltersState>, options?: { replace?: boolean }) => {
@@ -91,33 +72,6 @@ export function CollectionNavigationProvider({ children }: PropsWithChildren) {
         );
     }, [setSearchParams]);
 
-    const updateSearchRequest = useCallback(
-        (updates: Partial<CollectionSearchRequest>, options?: { replace?: boolean }) => {
-            setSearchParams(
-                (prev) =>
-                    collectionSearchRequestToSearchParams(prev, {
-                        ...searchParamsToCollectionSearchRequest(prev),
-                        ...updates,
-                    }),
-                { replace: options?.replace ?? false }
-            );
-        },
-        [setSearchParams]
-    );
-
-    const clearSearchRequest = useCallback(() => {
-        setSearchParams((prev) => collectionSearchRequestToSearchParams(prev, DEFAULT_COLLECTION_SEARCH_REQUEST), {
-            replace: true,
-        });
-    }, [setSearchParams]);
-
-    const openCollection = useCallback(
-        (nextCollectionId: string) => {
-            navigate(buildOverviewPath(nextCollectionId));
-        },
-        [navigate]
-    );
-
     const goToLibrary = useCallback(() => {
         navigate('/public-datasets/library');
     }, [navigate]);
@@ -151,12 +105,8 @@ export function CollectionNavigationProvider({ children }: PropsWithChildren) {
         collectionId,
         currentView,
         dataTableFilters,
-        searchRequest,
         updateDataTableFilter,
         clearDataTableFilters,
-        updateSearchRequest,
-        clearSearchRequest,
-        openCollection,
         goToLibrary,
         goToVersion,
         goToOverview,

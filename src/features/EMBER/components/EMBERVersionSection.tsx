@@ -4,7 +4,7 @@ import { Box, Link, Stack, Typography } from '@mui/material';
 
 import DANDIContributors from '@/features/DANDI/components/DANDIContributors';
 import DANDIDatasetSummary from '@/features/DANDI/components/DANDIDatasetSummary';
-import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
+import VersionField from '@/ui/VersionField';
 import DANDIVersionDetails from '@/features/DANDI/components/DANDIVersionDetails';
 import { dandiIdentifierHref, dandiTermLabel } from '@/features/DANDI/components/DANDIVersionSection.helpers';
 

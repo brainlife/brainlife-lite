@@ -38,14 +38,14 @@ const tile = (label: string) => tiles.find((t) => t.label === label);
 describe('ProjectStatTiles', () => {
     it('shows no trend for runs and compute when runs are not available', () => {
         tiles.length = 0;
-        render(<ProjectStatTiles scope={scope} summary={null} runsVisible={false} />);
+        render(<ProjectStatTiles userId="viewer" scope={scope} summary={null} runsVisible={false} />);
         expect(tile('Runs, last 30 days')).toMatchObject({ value: '—', trend: undefined });
         expect(tile('Compute used, last 30 days')).toMatchObject({ value: '—', trend: undefined });
     });
 
     it('shows the trends when the viewer can see the runs', () => {
         tiles.length = 0;
-        render(<ProjectStatTiles scope={scope} summary={null} runsVisible />);
+        render(<ProjectStatTiles userId="viewer" scope={scope} summary={null} runsVisible />);
         expect(tile('Runs, last 30 days')?.trend).toEqual([1, 3]);
         expect(tile('Compute used, last 30 days')?.trend).toEqual([2, 3]);
     });

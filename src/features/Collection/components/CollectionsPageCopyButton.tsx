@@ -1,6 +1,6 @@
 import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
 import { buildDataPath } from '@/domains/dataset/Dataset.helpers';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';

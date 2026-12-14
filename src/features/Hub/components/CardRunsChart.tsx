@@ -1,5 +1,5 @@
 import PageSection from '@/ui/Layout/PageSection';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 import { Skeleton, Stack, Typography } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
 import type { DashboardScope } from '../hooks/useDashboardProjects';
@@ -14,8 +14,16 @@ function monthLabel(month: string) {
 }
 
 /** Finished / failed runs per month across the user's projects, or one project with `scope`, last 12 months. */
-function CardRunsChart({ scope, subtitle = 'All your projects' }: { scope?: DashboardScope; subtitle?: string }) {
-    const { months, isLoading, isError, isCapped } = useDashboardRuns('year', scope);
+function CardRunsChart({
+    userId,
+    scope,
+    subtitle = 'All your projects',
+}: {
+    userId: string | undefined;
+    scope?: DashboardScope;
+    subtitle?: string;
+}) {
+    const { months, isLoading, isError, isCapped } = useDashboardRuns('year', userId, scope);
 
     return (
         <PageSection title="Runs per month">

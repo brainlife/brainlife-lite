@@ -42,7 +42,7 @@ afterEach(() => vi.clearAllMocks());
 
 describe('useDashboardWorkbook', () => {
     it('is ready for a user with no projects, and downloads one sheet per panel', async () => {
-        const { result } = renderHook(() => useDashboardWorkbook());
+        const { result } = renderHook(() => useDashboardWorkbook('viewer'));
         expect(result.current.isReady).toBe(true);
         await act(() => result.current.download());
         const sheets = (toXlsx.mock.calls[0] as unknown as [{ name: string }[]])[0];
@@ -66,7 +66,7 @@ describe('useDashboardWorkbook', () => {
 
     it('reports a failed spreadsheet build instead of rejecting', async () => {
         toXlsx.mockRejectedValueOnce(new Error('xlsx failed'));
-        const { result } = renderHook(() => useDashboardWorkbook());
+        const { result } = renderHook(() => useDashboardWorkbook('viewer'));
 
         await act(() => result.current.download());
 
@@ -76,9 +76,9 @@ describe('useDashboardWorkbook', () => {
 
     it('waits while projects load, or while runs come from the cache and are refreshing', () => {
         state.projects = { projects: [], isLoading: true };
-        expect(renderHook(() => useDashboardWorkbook()).result.current.isReady).toBe(false);
+        expect(renderHook(() => useDashboardWorkbook('viewer')).result.current.isReady).toBe(false);
         state.projects = { projects: [], isLoading: false };
         state.recent = { ...emptyRuns, isLoading: false, isRefreshing: true, isReady: false };
-        expect(renderHook(() => useDashboardWorkbook()).result.current.isReady).toBe(false);
+        expect(renderHook(() => useDashboardWorkbook('viewer')).result.current.isReady).toBe(false);
     });
 });

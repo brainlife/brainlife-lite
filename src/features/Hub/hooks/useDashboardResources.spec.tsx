@@ -33,19 +33,19 @@ const project = { _id: 'p1', group_id: 42 } as never;
 
 describe('useDashboardResources trends', () => {
     it("on the Hub, are each resource's recent job counts", () => {
-        const { result } = renderHook(() => useDashboardResources());
+        const { result } = renderHook(() => useDashboardResources('viewer'));
         expect(result.current.trends.get('r1')).toEqual([8, 9]);
         expect(result.current.trends.get('r2')).toEqual([]);
     });
 
     it("on a project, are the project's weekly runs per resource", () => {
-        const { result } = renderHook(() => useDashboardResources({ project }));
+        const { result } = renderHook(() => useDashboardResources('viewer', { project }));
         expect([...result.current.trends]).toEqual([['r1', [1, 2]]]);
     });
 
     it('on a project, is not ready until the runs are', () => {
         runsState.value = { ...runsState.value, isReady: false };
-        const { result } = renderHook(() => useDashboardResources({ project }));
+        const { result } = renderHook(() => useDashboardResources('viewer', { project }));
         expect(result.current.isReady).toBe(false);
     });
 });

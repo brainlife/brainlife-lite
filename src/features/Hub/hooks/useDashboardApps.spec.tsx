@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 import useDashboardApps from './useDashboardApps';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
-vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 7 } } }) }));
 
 const mockGet = vi.mocked(axiosInstance.get);
 
@@ -63,7 +62,7 @@ afterEach(() => mockGet.mockReset());
 
 describe('useDashboardApps with a project scope', () => {
     it("derives runs per month, runs and success rate from this project's runs only", async () => {
-        const { result } = renderHook(() => useDashboardApps({ project }), { wrapper });
+        const { result } = renderHook(() => useDashboardApps('7', { project }), { wrapper });
         await waitFor(() => expect(result.current.isReady).toBe(true));
         await waitFor(() => expect(result.current.rows[1]?.name).toBe('App B'));
 
@@ -93,7 +92,7 @@ describe('useDashboardApps with a project scope', () => {
         mockGet.mockImplementation(async (url: string, config) =>
             url.endsWith('app?') ? appsResponse : taskResponse(url, config)
         );
-        const { result } = renderHook(() => useDashboardApps({ project }), { wrapper });
+        const { result } = renderHook(() => useDashboardApps('7', { project }), { wrapper });
         await waitFor(() => expect(mockGet.mock.calls.some(([url]) => url.endsWith('app?'))).toBe(true));
         expect(result.current.isLoading).toBe(true);
 

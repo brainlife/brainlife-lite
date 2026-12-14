@@ -19,11 +19,13 @@ export default function ProjectOverviewBand({
 }) {
     const { auth } = useAuth();
     // the run tiles are built from this project's runs, which amaretti returns only to its admins and members
-    const runsVisible = canSeeProjectRuns(project, auth?.payload?.sub?.toString());
+    const userId = auth?.payload?.sub?.toString();
+    const runsVisible = canSeeProjectRuns(project, userId);
     const scope = useMemo<DashboardScope>(() => ({ project }), [project]);
 
     return (
         <ProjectStatTiles
+            userId={userId}
             scope={scope}
             summary={summary}
             summaryLoading={summaryLoading}

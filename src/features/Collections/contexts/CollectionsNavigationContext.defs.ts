@@ -1,33 +1,3 @@
-export type CollectionView = 'overview' | 'data';
-
-export const COLLECTION_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
-export const COLLECTION_DEFAULT_PAGE_SIZE = 20;
-
-export const COLLECTION_FILTER_PARAMS = {
-    search: 'collection_search',
-    datatype: 'collection_datatype',
-    page: 'collection_page',
-    pageSize: 'collection_pageSize',
-} as const;
-
-export type CollectionTableFiltersState = {
-    searchTerm: string;
-    datatype: string;
-    pageIndex: number;
-    pageSize: number;
-};
-
-export const EMPTY_COLLECTION_TABLE_FILTERS: CollectionTableFiltersState = {
-    searchTerm: '',
-    datatype: '',
-    pageIndex: 0,
-    pageSize: COLLECTION_DEFAULT_PAGE_SIZE,
-};
-
-export type CollectionSearchOptions = {
-    dataTableFilters?: CollectionTableFiltersState;
-};
-
 // The warehouse `/datalad/datasets` endpoint accepts a Mongo `sort`. The legacy library
 // loads the full list with `-create_date`, then collapses versions in the client. These
 // options sort that collapsed list. The array order drives the dropdown, the values become

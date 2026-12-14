@@ -13,8 +13,8 @@ import {
     getGroupedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { useMemo } from 'react';
-import { DataTableAction } from '../components/DataTableAction';
+import { useCallback, useMemo } from 'react';
+import { DataTableAction, type AddToProcessDialogComponent } from '../components/DataTableAction';
 import DataTableCell from '../components/DataTableCell';
 import DataTableHeader from '../components/DataTableHeader';
 import { DataTableSelectCell } from '../components/DataTableSelect';
@@ -46,9 +46,11 @@ const columnHelper = createColumnHelper<DataTableRow>();
 function useDataTableState({
     pagination,
     onSelectItems,
+    AddToProcessDialog,
 }: {
     pagination: DatasetPaginationApi;
     onSelectItems?: (rows: DataTableRow[]) => void;
+    AddToProcessDialog?: AddToProcessDialogComponent;
 }) {
     const { isLoading: isLoadingDatatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const { data: apps, isLoading: isLoadingApps } = useQuery(appQueries.list());
@@ -56,6 +58,12 @@ function useDataTableState({
         return new Map((apps ?? []).map((app) => [app._id, app]));
     }, [apps]);
     const enableSelection = Boolean(onSelectItems);
+
+    // Kept apart from the columns so an apps refetch does not remount the action cells and close their menus.
+    const actionsCell = useCallback(
+        (context: DataTableCellContext) => <DataTableAction {...context} AddToProcessDialog={AddToProcessDialog} />,
+        [AddToProcessDialog]
+    );
 
     const columns = useMemo(() => {
         const columns = [];
@@ -119,12 +127,12 @@ function useDataTableState({
             columnHelper.display({
                 id: 'Actions',
                 header: () => <></>,
-                cell: DataTableAction,
+                cell: actionsCell,
             })
         );
 
         return columns;
-    }, [enableSelection, appsMap]);
+    }, [enableSelection, appsMap, actionsCell]);
 
     const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
         const next =

@@ -26,8 +26,8 @@ function twelveMonthsAgo(now: Date) {
  * Apps the user maintains, and runs per month over the last year (all users) for the first few. With a project
  * scope: the apps that ran in that project, with its runs per month, run count and success rate.
  */
-function useDashboardApps(scope?: DashboardScope) {
-    const { sub } = useDashboardProjects(scope);
+function useDashboardApps(userId: string | undefined, scope?: DashboardScope) {
+    const { sub } = useDashboardProjects(userId, scope);
     const { data, isLoading } = useQuery({ ...appQueries.byUserId(sub), enabled: !scope && !!sub });
     const scopedProject = scope?.project;
     const now = useMemo(() => new Date(), []);

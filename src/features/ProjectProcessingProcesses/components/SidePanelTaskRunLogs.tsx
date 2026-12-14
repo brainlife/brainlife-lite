@@ -15,7 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-function SidePanelTaskRunLogs({ task }: { task: ITask }) {
+function SidePanelTaskRunLogs({ task, token }: { task: ITask; token: string | undefined }) {
     const [advanced, setAdvanced] = useState(false);
     const { data } = useQuery(taskFileQueries.list(task._id, ''));
 
@@ -79,9 +79,9 @@ function SidePanelTaskRunLogs({ task }: { task: ITask }) {
             <AccordionDetails>
                 <Box>
                     {defaultLogFile === null || advanced ? (
-                        <TaskFiles taskId={task._id} />
+                        <TaskFiles taskId={task._id} token={token} />
                     ) : (
-                        <LogFile taskId={task._id} fileName={defaultLogFile?.filename} />
+                        <LogFile taskId={task._id} fileName={defaultLogFile?.filename} token={token} />
                     )}
                 </Box>
             </AccordionDetails>

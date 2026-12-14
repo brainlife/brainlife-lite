@@ -35,7 +35,7 @@ describe('useDashboardManagedResources', () => {
             isReady: true,
             isLoading: false,
         };
-        const { result } = renderHook(() => useDashboardManagedResources({ project }));
+        const { result } = renderHook(() => useDashboardManagedResources('viewer', { project }));
         expect(
             result.current.resources.map(({ resource, role, jobs, running, trend }) => [
                 resource._id,
@@ -53,13 +53,13 @@ describe('useDashboardManagedResources', () => {
 
     it('on a project, is not ready until the runs are', () => {
         runsState.value = { resourceRuns: [], isReady: false, isLoading: false };
-        const { result } = renderHook(() => useDashboardManagedResources({ project }));
+        const { result } = renderHook(() => useDashboardManagedResources('viewer', { project }));
         expect(result.current.isReady).toBe(false);
     });
 
     it('on a project, is loading while the runs are, so running counts never show 0 before they arrive', () => {
         runsState.value = { resourceRuns: [], isReady: false, isLoading: true };
-        const { result } = renderHook(() => useDashboardManagedResources({ project }));
+        const { result } = renderHook(() => useDashboardManagedResources('viewer', { project }));
         expect(result.current.isLoading).toBe(true);
     });
 
@@ -80,7 +80,7 @@ describe('useDashboardManagedResources', () => {
             { _id: 'other', name: 'Other', user_id: 'other' },
         ];
         runsState.value = { resourceRuns: [], isReady: false, isLoading: true };
-        const { result } = renderHook(() => useDashboardManagedResources());
+        const { result } = renderHook(() => useDashboardManagedResources('viewer'));
         expect(
             result.current.resources.map(({ resource, role, jobs, running, trend }) => [
                 resource._id,

@@ -1,4 +1,5 @@
-import { brandColors, chartColors, statusColors } from '@/app/theme';
+import { brandColors, chartColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 
 /** Above this many subjects a group is drawn as median ±1 SD and ±2 SD only, without individual subjects. */
 export const SUMMARY_THRESHOLD = 30;

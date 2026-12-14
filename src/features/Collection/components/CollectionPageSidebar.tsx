@@ -1,6 +1,6 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import PageSection from '@/ui/Layout/PageSection';
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useGetDataladCollectionVersions from '@/domains/collection/useGetDataladCollectionVersions';
 import { ICollection } from '@/domains/collection/Collection.model';

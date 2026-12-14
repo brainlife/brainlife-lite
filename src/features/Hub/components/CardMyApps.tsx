@@ -1,5 +1,5 @@
 import PageSection from '@/ui/Layout/PageSection';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { Link as RouterLink } from 'react-router-dom';
@@ -15,17 +15,19 @@ const SHOWN = APPS_WITH_USAGE;
  * that pass `scope` must also pass `title`, `subtitle` and `emptyText`.
  */
 function CardMyApps({
+    userId,
     scope,
     title = 'Apps you maintain',
     subtitle = 'Runs per month (all users) · users · success rate',
     emptyText = "You don't maintain any apps.",
 }: {
+    userId: string | undefined;
     scope?: DashboardScope;
     title?: string;
     subtitle?: string;
     emptyText?: string;
 }) {
-    const { rows, isLoading } = useDashboardApps(scope);
+    const { rows, isLoading } = useDashboardApps(userId, scope);
     const numberCell = (key: string, value: string) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {value}

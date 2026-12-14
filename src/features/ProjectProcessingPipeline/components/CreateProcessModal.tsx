@@ -1,6 +1,5 @@
 import BaseModal from '@/ui/Layout/BaseModal';
-import themeMui from '@/app/theme';
-import { Button, FormControl, FormHelperText, OutlinedInput, ThemeProvider, Typography } from '@mui/material';
+import { Button, FormControl, FormHelperText, OutlinedInput, Typography } from '@mui/material';
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 
 function CreateProcessModal({
@@ -46,77 +45,65 @@ function CreateProcessModal({
     };
 
     return (
-        <ThemeProvider theme={themeMui}>
-            <BaseModal
-                open={open}
-                onClose={handleClose}
-                onClick={(event) => event.stopPropagation()}
-                onMouseDown={(event) => event.stopPropagation()}
-                maxWidth="xs"
-                title={title}
-                component="form"
-                onSubmit={handleSubmit}
-                body={
-                    <>
-                        {description ?? (
-                            <>
-                                <Typography
-                                    variant="body2"
-                                    color="text.secondary"
-                                    sx={{ lineHeight: 1.55 }}
-                                    gutterBottom
-                                >
-                                    Give this process a name so you can find it later.
-                                </Typography>
-                                <Typography
-                                    variant="body2"
-                                    color="text.secondary"
-                                    sx={{ lineHeight: 1.55 }}
-                                    gutterBottom
-                                >
-                                    Use this custom process to manually stage and run apps. You can do this either via
-                                    the quick actions, or the process editor.
-                                </Typography>
-                            </>
-                        )}
-                        <FormControl fullWidth error={showError}>
-                            <OutlinedInput
-                                autoFocus
-                                size="small"
-                                placeholder="Custom Process name"
-                                value={name}
-                                disabled={isLoading}
-                                onChange={(event) => setName(event.target.value)}
-                            />
-                            {showError && <FormHelperText>Name is required</FormHelperText>}
-                        </FormControl>
-                    </>
-                }
-                actions={
-                    <>
-                        <Button
+        <BaseModal
+            open={open}
+            onClose={handleClose}
+            onClick={(event) => event.stopPropagation()}
+            onMouseDown={(event) => event.stopPropagation()}
+            maxWidth="xs"
+            title={title}
+            component="form"
+            onSubmit={handleSubmit}
+            body={
+                <>
+                    {description ?? (
+                        <>
+                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }} gutterBottom>
+                                Give this process a name so you can find it later.
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }} gutterBottom>
+                                Use this custom process to manually stage and run apps. You can do this either via the
+                                quick actions, or the process editor.
+                            </Typography>
+                        </>
+                    )}
+                    <FormControl fullWidth error={showError}>
+                        <OutlinedInput
+                            autoFocus
                             size="small"
-                            onClick={handleClose}
+                            placeholder="Custom Process name"
+                            value={name}
                             disabled={isLoading}
-                            color="inherit"
-                            sx={{ color: 'text.secondary' }}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            type="submit"
-                            size="small"
-                            variant="contained"
-                            color="primary"
-                            disabled={!trimmedName}
-                            loading={isLoading}
-                        >
-                            {submitLabel}
-                        </Button>
-                    </>
-                }
-            />
-        </ThemeProvider>
+                            onChange={(event) => setName(event.target.value)}
+                        />
+                        {showError && <FormHelperText>Name is required</FormHelperText>}
+                    </FormControl>
+                </>
+            }
+            actions={
+                <>
+                    <Button
+                        size="small"
+                        onClick={handleClose}
+                        disabled={isLoading}
+                        color="inherit"
+                        sx={{ color: 'text.secondary' }}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        size="small"
+                        variant="contained"
+                        color="primary"
+                        disabled={!trimmedName}
+                        loading={isLoading}
+                    >
+                        {submitLabel}
+                    </Button>
+                </>
+            }
+        />
     );
 }
 

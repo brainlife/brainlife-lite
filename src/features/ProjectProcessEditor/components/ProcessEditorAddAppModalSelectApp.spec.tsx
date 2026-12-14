@@ -26,7 +26,14 @@ describe('ProcessEditorAddAppModalSelectApp', () => {
     it('shows an error snackbar when the app cannot be loaded', async () => {
         fetchQuery.mockRejectedValue(new Error('500'));
         const onNext = vi.fn();
-        render(<ProcessEditorAddAppModalSelectApp dataNodes={dataNodes} onClose={vi.fn()} onNext={onNext} />);
+        render(
+            <ProcessEditorAddAppModalSelectApp
+                userId="user-1"
+                dataNodes={dataNodes}
+                onClose={vi.fn()}
+                onNext={onNext}
+            />
+        );
 
         fireEvent.click(screen.getByText('Pick app'));
         fireEvent.click(screen.getByRole('button', { name: 'Continue with My app' }));
@@ -41,7 +48,14 @@ describe('ProcessEditorAddAppModalSelectApp', () => {
         const app = { _id: 'app-1', name: 'My app' };
         fetchQuery.mockResolvedValue(app);
         const onNext = vi.fn();
-        render(<ProcessEditorAddAppModalSelectApp dataNodes={dataNodes} onClose={vi.fn()} onNext={onNext} />);
+        render(
+            <ProcessEditorAddAppModalSelectApp
+                userId="user-1"
+                dataNodes={dataNodes}
+                onClose={vi.fn()}
+                onNext={onNext}
+            />
+        );
 
         fireEvent.click(screen.getByText('Pick app'));
         fireEvent.click(screen.getByRole('button', { name: 'Continue with My app' }));
@@ -57,7 +71,14 @@ describe('ProcessEditorAddAppModalSelectApp', () => {
         const onNext = vi.fn(() => {
             throw new Error('next failed');
         });
-        render(<ProcessEditorAddAppModalSelectApp dataNodes={dataNodes} onNext={onNext} onClose={vi.fn()} />);
+        render(
+            <ProcessEditorAddAppModalSelectApp
+                userId="user-1"
+                dataNodes={dataNodes}
+                onNext={onNext}
+                onClose={vi.fn()}
+            />
+        );
 
         fireEvent.click(screen.getByText('Pick app'));
         fireEvent.click(screen.getByRole('button', { name: 'Continue with My app' }));

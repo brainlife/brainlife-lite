@@ -8,7 +8,6 @@ import { getDownloadURLForFile } from './TaskFile.helpers';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), enqueueSnackbar: vi.fn() }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
-vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'test-jwt' } }) }));
 vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mocks.enqueueSnackbar }),
     enqueueSnackbar: mocks.enqueueSnackbar,
@@ -30,7 +29,7 @@ function setup(props: TaskFileRunProps = { taskId: 'task', awsRunId: 'run' }) {
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
-    return { client, ...render(<TaskFiles {...props} />, { wrapper }) };
+    return { client, ...render(<TaskFiles token="test-jwt" {...props} />, { wrapper }) };
 }
 beforeEach(() => {
     vi.stubEnv('VITE_AMARETTI_API_URL', '/api/');
@@ -181,7 +180,7 @@ it('aborts collapsed folders and does not show their late results in another run
     const signal = mocks.get.mock.calls[1][1].signal as AbortSignal;
     fireEvent.click(screen.getByText('output'));
     await waitFor(() => expect(signal.aborted).toBe(true));
-    rerender(<TaskFiles taskId="task" awsRunId="new-run" />);
+    rerender(<TaskFiles token="test-jwt" taskId="task" awsRunId="new-run" />);
     expect(await screen.findByText('new.log')).toBeInTheDocument();
     await act(async () => resolveFolder(page([file('old-nested.log')])));
     expect(screen.queryByText('old-nested.log')).not.toBeInTheDocument();
@@ -202,7 +201,7 @@ it('cancels a pending signed download when the tree is invalidated', async () =>
         fireEvent.click(await screen.findByRole('button', { name: 'Download old.log' }));
         await screen.findByText('Preparing download…');
         const signal = mocks.get.mock.calls.find(([url]) => url.includes('/s3download'))?.[1].signal as AbortSignal;
-        rerender(<TaskFiles taskId="task" awsRunId="run" runInvalidated />);
+        rerender(<TaskFiles token="test-jwt" taskId="task" awsRunId="run" runInvalidated />);
         expect(screen.queryByText('old.log')).not.toBeInTheDocument();
         await waitFor(() => expect(signal.aborted).toBe(true));
         await act(async () => resolveDownload({ data: { url: 'https://example.invalid/old.log' } }));
@@ -425,7 +424,7 @@ it('clears a pending preview after rerunning and discards the previous run’s r
     fireEvent.click(await screen.findByText('old.log'));
     await waitFor(() => expect(mocks.get.mock.calls.some(([url]) => url.includes('/s3preview'))).toBe(true));
     const signal: AbortSignal = mocks.get.mock.calls.find(([url]) => url.includes('/s3preview'))?.[1].signal;
-    rerender(<TaskFiles taskId="task" awsRunId="new-run" />);
+    rerender(<TaskFiles token="test-jwt" taskId="task" awsRunId="new-run" />);
     expect(await screen.findByText('new.log')).toBeInTheDocument();
     expect(signal.aborted).toBe(true);
     await act(async () => resolvePreview(preview('old.log', 'Old run content')));

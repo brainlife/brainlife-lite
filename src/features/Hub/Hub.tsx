@@ -1,5 +1,6 @@
 import Page from '@/ui/Layout/Page';
 import { AssistantProvider } from '@/features/Assistant/contexts/AssistantContext';
+import { useAuth } from '@/app/AuthContext';
 import { Box, Drawer, Stack } from '@mui/material';
 import { useState } from 'react';
 import CardAttention from './components/CardAttention';
@@ -22,23 +23,25 @@ const wideAndNarrow = { xs: '1fr', md: 'minmax(0, 1.55fr) minmax(0, 1fr)' };
  */
 function Hub() {
     const [skaiOpen, setSkaiOpen] = useState(false);
+    const { auth } = useAuth();
+    const userId = auth?.payload?.sub?.toString();
 
     return (
         // the chat lives on this page, so it keeps the dashboard's URL
-        <AssistantProvider syncUrl={false}>
+        <AssistantProvider auth={auth} syncUrl={false}>
             <Box sx={{ mr: { md: skaiOpen ? `${SKAI_PANEL_WIDTH}px` : 0 }, transition: 'margin 300ms ease' }}>
                 <Page>
                     <Stack spacing={1}>
-                        <CardStatTiles>
-                            <CardSkaiBar panelOpen={skaiOpen} onOpenPanel={() => setSkaiOpen(true)} />
+                        <CardStatTiles userId={userId}>
+                            <CardSkaiBar userId={userId} panelOpen={skaiOpen} onOpenPanel={() => setSkaiOpen(true)} />
                         </CardStatTiles>
                         <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
-                            <CardRunsChart />
-                            <CardAttention />
+                            <CardRunsChart userId={userId} />
+                            <CardAttention userId={userId} />
                         </Box>
                         <Box sx={{ display: 'grid', gridTemplateColumns: wideAndNarrow, gap: 1 }}>
-                            <CardProjects />
-                            <CardLatestRuns />
+                            <CardProjects userId={userId} />
+                            <CardLatestRuns userId={userId} />
                         </Box>
                         <Box
                             sx={{
@@ -52,10 +55,10 @@ function Hub() {
                                 gap: 1,
                             }}
                         >
-                            <CardDatatypes />
-                            <CardCompute />
-                            <CardMyApps />
-                            <CardMyResources />
+                            <CardDatatypes userId={userId} />
+                            <CardCompute userId={userId} />
+                            <CardMyApps userId={userId} />
+                            <CardMyResources userId={userId} />
                         </Box>
                     </Stack>
                 </Page>

@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { downloadFile, getCopyErrorMessage, percentChange, retryUnlessRefused, timeAgo } from './helper';
+import { downloadFile, getCopyErrorMessage, paginateItems, percentChange, retryUnlessRefused, timeAgo } from './helper';
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -88,5 +88,11 @@ describe('timeAgo', () => {
         expect(timeAgo('2026-11-24T07:00:00Z', now)).toBe('5 h ago');
         expect(timeAgo('2026-11-23T12:00:00Z', now)).toBe('1 day ago');
         expect(timeAgo('2026-11-21T12:00:00Z', now)).toBe('3 days ago');
+    });
+});
+
+describe('paginateItems', () => {
+    it('returns the requested page', () => {
+        expect(paginateItems(['a', 'b', 'c'], 1, 2)).toEqual(['c']);
     });
 });

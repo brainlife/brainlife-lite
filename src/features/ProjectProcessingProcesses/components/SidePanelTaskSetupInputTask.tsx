@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import DatatypeFetcher from './DatatypeFetcher';
 import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/common';
@@ -9,6 +10,7 @@ import SidePanelTaskRun from './SidePanelTaskRun';
 type SetupInputTaskView = 'datasets' | 'run';
 
 function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
+    const { auth } = useAuth();
     const stagedOutputs = task.config?._outputs || [];
     const isStagerDone = task.status === ETaskStatus.FINISHED;
     const [view, setView] = useState<SetupInputTaskView>(isStagerDone ? 'datasets' : 'run');
@@ -75,7 +77,7 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
                     ))}
                 </Stack>
             ) : (
-                <SidePanelTaskRun appTask={task} />
+                <SidePanelTaskRun appTask={task} token={auth.jwt} />
             )}
         </Box>
     );

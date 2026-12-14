@@ -91,7 +91,7 @@ function renderRun(appTask = task, withTheme = false) {
     clients.push(client);
     return {
         client,
-        ...render(<SidePanelTaskRun appTask={appTask} />, {
+        ...render(<SidePanelTaskRun token="test-jwt" appTask={appTask} />, {
             wrapper: ({ children }) => (
                 <QueryClientProvider client={client}>
                     {withTheme ? (
@@ -215,7 +215,7 @@ it('resets the selected error and invalidation when a new AWS run is loaded', as
     fireEvent.click(screen.getByRole('button', { name: 'Simulate log run conflict' }));
     mocks.get.mockResolvedValue({ data: { ...diagnostics, runId: 'new-job' } });
 
-    rerender(<SidePanelTaskRun appTask={{ ...task, aws_job_id: 'new-job' }} />);
+    rerender(<SidePanelTaskRun token="test-jwt" appTask={{ ...task, aws_job_id: 'new-job' }} />);
     expect(await screen.findByRole('button', { name: 'Jump to error' })).toBeInTheDocument();
     expect(viewerProps().runInvalidated).toBe(false);
     expect(viewerProps().logTarget).toBeUndefined();
@@ -235,7 +235,7 @@ it('removes the explanation and error target when the task is no longer failed',
     const { rerender } = renderRun();
     fireEvent.click(await screen.findByRole('button', { name: 'Jump to error' }));
 
-    rerender(<SidePanelTaskRun appTask={{ ...task, status: ETaskStatus.RUNNING }} />);
+    rerender(<SidePanelTaskRun token="test-jwt" appTask={{ ...task, status: ETaskStatus.RUNNING }} />);
     expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
     expect(viewerProps().logTarget).toBeUndefined();
@@ -371,7 +371,7 @@ it('drops previous error navigation when the resource assignment is cleared and 
     fireEvent.click(screen.getByRole('button', { name: /Files\s*\/\s*Logs/i }));
     expect(viewerProps().logTarget).toEqual(evidence);
 
-    rerender(<SidePanelTaskRun appTask={{ ...task, resource_id: undefined }} />);
+    rerender(<SidePanelTaskRun token="test-jwt" appTask={{ ...task, resource_id: undefined }} />);
     expect(screen.queryByRole('region', { name: 'Existing AWS log viewer' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Shared task file tree' })).toBeNull();
     expect(screen.queryByText('Surface reconstruction crashed')).toBeNull();
@@ -380,7 +380,7 @@ it('drops previous error navigation when the resource assignment is cleared and 
     });
     expect(mocks.get).toHaveBeenCalledOnce();
 
-    rerender(<SidePanelTaskRun appTask={task} />);
+    rerender(<SidePanelTaskRun token="test-jwt" appTask={task} />);
     expect(await screen.findByRole('button', { name: 'Jump to error' })).toBeInTheDocument();
     expect(viewerProps().logTarget).toBeUndefined();
     expect(viewerProps().runInvalidated).toBe(false);

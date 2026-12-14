@@ -1,5 +1,5 @@
 import PageSection from '@/ui/Layout/PageSection';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Link, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { Link as RouterLink } from 'react-router-dom';
@@ -15,17 +15,19 @@ const SHOWN = 6;
  * callers that pass `scope` must also pass `title`, `subtitle` and `emptyText`.
  */
 function CardMyResources({
+    userId,
     scope,
     title = 'Resources you manage',
     subtitle = 'Owned or administered by you · jobs from all users · trend = recent jobs',
     emptyText = "You don't own or administer any resources.",
 }: {
+    userId: string | undefined;
     scope?: DashboardScope;
     title?: string;
     subtitle?: string;
     emptyText?: string;
 }) {
-    const { resources, isLoading } = useDashboardManagedResources(scope);
+    const { resources, isLoading } = useDashboardManagedResources(userId, scope);
     const numberCell = (key: string, value: number | undefined) => (
         <Box key={key} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
             {(value ?? 0).toLocaleString()}

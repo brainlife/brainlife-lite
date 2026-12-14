@@ -12,7 +12,7 @@ describe('CardCompute', () => {
     it('links to the user resources on the Hub', () => {
         render(
             <MemoryRouter>
-                <CardCompute />
+                <CardCompute userId="viewer" />
             </MemoryRouter>
         );
 
@@ -22,7 +22,7 @@ describe('CardCompute', () => {
     it('hides the Resources link when scoped to a project', () => {
         render(
             <MemoryRouter>
-                <CardCompute scope={{ project: { _id: 'p1' } as IProject }} />
+                <CardCompute userId="viewer" scope={{ project: { _id: 'p1' } as IProject }} />
             </MemoryRouter>
         );
 

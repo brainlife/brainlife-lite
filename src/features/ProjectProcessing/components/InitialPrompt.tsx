@@ -4,7 +4,7 @@ import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigatio
 import NewCustomProcessButton from '../../ProjectProcessingPipeline/components/NewCustomProcessButton';
 
 function InitialPrompt() {
-    const { goToPipeline } = useProjectProcessingNavigation();
+    const { goToPipeline, goToProcessEditor } = useProjectProcessingNavigation();
 
     return (
         <Box>
@@ -41,7 +41,12 @@ function InitialPrompt() {
                         </Typography>
                     </CardContent>
                     <CardActions sx={{ marginTop: 'auto' }}>
-                        <NewCustomProcessButton variant="contained" fullWidth size="small">
+                        <NewCustomProcessButton
+                            onCreated={goToProcessEditor}
+                            variant="contained"
+                            fullWidth
+                            size="small"
+                        >
                             Get started
                         </NewCustomProcessButton>
                     </CardActions>

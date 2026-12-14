@@ -11,7 +11,6 @@ import {
     IToolCall,
 } from '../contexts/AssistantContext.types';
 import { normalizeMessage } from '../normalize';
-import { useAuth } from '@/app/AuthContext';
 import { CLIENT_TOOLS, DANDI_TOKEN_TOOL, DANDI_TOKEN_TOOLS } from './useAssistant.consts';
 import {
     aggregateReasoningHistory,
@@ -38,12 +37,19 @@ import useShareChatSession from './useShareChatSession';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { v4 as uuidv4 } from 'uuid';
 
-/** `syncUrl` keeps the open session in the /skai/<id> URL; off where the chat is embedded in another page. */
-function useAssistant({ syncUrl = true }: { syncUrl?: boolean } = {}) {
+export interface AssistantAuth {
+    jwt: string | undefined;
+    payload: { id: string | undefined; sub: number | string | undefined };
+}
+
+/**
+ * `auth` is the signed-in user's token and ids, passed in by the feature that mounts the chat. `syncUrl` keeps the open
+ * session in the /skai/<id> URL; off where the chat is embedded in another page.
+ */
+function useAssistant({ auth, syncUrl = true }: { auth: AssistantAuth; syncUrl?: boolean }) {
     const [sessionId, setSessionId] = useState<string | undefined>();
     const { sessionId: urlSessionId } = useParams();
     const navigate = useNavigate();
-    const { auth } = useAuth();
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
     const [panels, setPanels] = useState<IPanel[]>([]);

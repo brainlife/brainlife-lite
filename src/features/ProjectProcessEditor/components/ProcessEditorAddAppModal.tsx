@@ -1,7 +1,6 @@
 import DisplayAppSummary from '@/domains/app/DisplayAppSummary';
 import Page from '@/ui/Layout/Page';
 import PageSection from '@/ui/Layout/PageSection';
-import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { getAppNodeId } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useCreateTask from '@/domains/task/useCreateTask';
@@ -62,16 +61,19 @@ function ProcessEditorAddAppModal({
     instance,
     dataNodes,
     tasksById,
+    userId,
+    onAdded,
 }: {
     isOpen: boolean;
     onClose: () => void;
     instance: IInstance;
     dataNodes: ProcessGraphDataNode[];
     tasksById: Map<string, ITask>;
+    userId: string | undefined;
+    onAdded: (instanceId: string, node: { id: string }) => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { goToProcessEditor } = useProjectProcessingNavigation();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useCreateTask();
 
@@ -155,7 +157,7 @@ function ProcessEditorAddAppModal({
                     });
                     handleClose();
                     if (res.task?._id) {
-                        goToProcessEditor(instance._id as string, { id: getAppNodeId(res.task._id) });
+                        onAdded(instance._id as string, { id: getAppNodeId(res.task._id) });
                     }
                 },
                 onError: (error) => {
@@ -246,6 +248,7 @@ function ProcessEditorAddAppModal({
                 </DialogTitle>
                 {currentStep === ProcessEditorAddAppStep.SELECT_APP || !selectedApp ? (
                     <ProcessEditorAddAppModalSelectApp
+                        userId={userId}
                         dataNodes={dataNodes}
                         onClose={handleClose}
                         onNext={handleAppSelected}

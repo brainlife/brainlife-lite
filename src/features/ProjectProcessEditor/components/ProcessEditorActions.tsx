@@ -1,6 +1,7 @@
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
 import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
+import { useAuth } from '@/app/AuthContext';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import CreateProcessModal from '@/features/ProjectProcessingPipeline/components/CreateProcessModal';
 import useDeleteInstance from '@/domains/instance/useDeleteInstance';
@@ -22,8 +23,9 @@ function ProcessEditorActions({
     tasksById: Map<string, ITask>;
 }) {
     const instanceId = instance._id;
+    const { auth } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
-    const { goToProcesses } = useProjectProcessingNavigation();
+    const { goToProcesses, goToProcessEditor } = useProjectProcessingNavigation();
     const { mutate: deleteInstance, isPending: deleteInstanceIsPending } = useDeleteInstance();
     const { mutate: updateInstance, isPending: renameIsPending } = useUpdateInstanceById();
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
@@ -108,6 +110,8 @@ function ProcessEditorActions({
                     tasksById={tasksById}
                     isOpen={addAppModalIsOpen}
                     onClose={() => setAddAppModalIsOpen(false)}
+                    userId={auth.payload.sub?.toString()}
+                    onAdded={goToProcessEditor}
                 />
                 <CreateProcessModal
                     open={renameOpen}

@@ -4,26 +4,33 @@ import useDashboardDatatypes from '@/features/Hub/hooks/useDashboardDatatypes';
 import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
 import useDashboardRuns from '@/features/Hub/hooks/useDashboardRuns';
 import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Skeleton } from '@mui/material';
 import { useMemo } from 'react';
 import { computeTile, dataTile, derivativesTile, runsTile } from './ProjectStatTiles.helpers';
 
 export default function ProjectStatTiles({
+    userId,
     scope,
     summary,
     summaryLoading = false,
     summaryUnavailable = false,
     runsVisible,
 }: {
+    userId: string | undefined;
     scope: DashboardScope;
     summary: IDashboardSummary | null;
     summaryLoading?: boolean;
     summaryUnavailable?: boolean;
     runsVisible: boolean;
 }) {
-    const { last30, bidsAppRuns, isLoading: runsLoading, isError: runsError } = useDashboardRuns('recent', scope);
-    const datatypes = useDashboardDatatypes(scope);
+    const {
+        last30,
+        bidsAppRuns,
+        isLoading: runsLoading,
+        isError: runsError,
+    } = useDashboardRuns('recent', userId, scope);
+    const datatypes = useDashboardDatatypes(userId, scope);
     const shares = useMemo(
         () => datatypeShares(datatypes.totals, datatypes.nameOf),
         [datatypes.totals, datatypes.nameOf]

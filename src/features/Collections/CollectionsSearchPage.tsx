@@ -21,17 +21,15 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
-import { filterAndSortCollections, latestCollectionsGroupedByKey, paginateItems } from './Collections.helpers';
+import { paginateItems } from '@/lib/helper';
+import { filterAndSortCollections, latestCollectionsGroupedByKey } from './Collections.helpers';
 import CollectionsPageListItem from './components/CollectionsPageListItem';
-import {
-    CollectionNavigationProvider,
-    CollectionOrdering,
-    useCollectionNavigation,
-} from './contexts/CollectionNavigationContext';
+import { CollectionsNavigationProvider, useCollectionsNavigation } from './contexts/CollectionsNavigationContext';
 import {
     COLLECTION_SEARCH_PAGE_SIZE_OPTIONS,
+    CollectionOrdering,
     COLLECTION_SORT_OPTIONS,
-} from './contexts/CollectionNavigationContext.defs';
+} from './contexts/CollectionsNavigationContext.defs';
 
 function CollectionsLoadingSkeleton() {
     return (
@@ -53,7 +51,7 @@ function CollectionsLoadingSkeleton() {
 }
 
 function CollectionsSearchPageContent() {
-    const { searchRequest, updateSearchRequest } = useCollectionNavigation();
+    const { searchRequest, updateSearchRequest } = useCollectionsNavigation();
     const { data, isLoading, isError, isFetching } = useGetDataladCollections();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
 
@@ -269,9 +267,9 @@ function CollectionsSearchPageContent() {
 
 function CollectionsSearchPage() {
     return (
-        <CollectionNavigationProvider>
+        <CollectionsNavigationProvider>
             <CollectionsSearchPageContent />
-        </CollectionNavigationProvider>
+        </CollectionsNavigationProvider>
     );
 }
 

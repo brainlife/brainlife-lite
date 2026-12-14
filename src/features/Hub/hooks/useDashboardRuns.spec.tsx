@@ -9,7 +9,7 @@ const queryResult = vi.hoisted(() => ({ value: { data: undefined as unknown, isL
 const useQuery = vi.hoisted(() => vi.fn());
 
 vi.mock('./useDashboardProjects', () => ({
-    default: (scope?: { project: { group_id?: number } }) =>
+    default: (_userId: string | undefined, scope?: { project: { group_id?: number } }) =>
         scope ? { sub: projectsState.value.sub, projects: [scope.project], isLoading: false } : projectsState.value,
 }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
@@ -45,7 +45,7 @@ describe('useDashboardRuns readiness', () => {
         localStorage.setItem('brainlife:dashboard-runs:u1:recent', JSON.stringify(cachedSummary));
         projectsState.value = { sub: 'u1', projects: [{ group_id: 1 }], isLoading: false };
         queryResult.value = { data: undefined, isLoading: true, isError: false };
-        const { result } = renderHook(() => useDashboardRuns('recent'));
+        const { result } = renderHook(() => useDashboardRuns('recent', 'viewer'));
         expect(result.current.last30.finished).toBe(7);
         expect(result.current.isLoading).toBe(false);
         expect(result.current.isRefreshing).toBe(true);
@@ -57,7 +57,7 @@ describe('useDashboardRuns readiness', () => {
         projectsState.value = { sub: 'u1', projects: [], isLoading: false };
         // the history query is disabled without projects: not loading, no data
         queryResult.value = { data: undefined, isLoading: false, isError: false };
-        const { result } = renderHook(() => useDashboardRuns('recent'));
+        const { result } = renderHook(() => useDashboardRuns('recent', 'viewer'));
         expect(result.current.isReady).toBe(true);
         expect(result.current.last30.finished).toBe(0);
         expect(result.current.failures).toEqual([]);
@@ -74,7 +74,7 @@ describe('useDashboardRuns readiness', () => {
                 ? bidsAppResult
                 : { data: [], isLoading: false, isError: false }
         );
-        const { result } = renderHook(() => useDashboardRuns('recent'));
+        const { result } = renderHook(() => useDashboardRuns('recent', 'viewer'));
         expect(result.current.isReady).toBe(ready);
         expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent')).toBeNull();
     });
@@ -82,8 +82,8 @@ describe('useDashboardRuns readiness', () => {
     it('two users of the hook on one page (a panel and the download) ask for the same runs', () => {
         projectsState.value = { sub: 'u1', projects: [{ group_id: 1 }, { group_id: 2 }], isLoading: false };
         queryResult.value = { data: [], isLoading: false, isError: false };
-        renderHook(() => useDashboardRuns('recent'));
-        renderHook(() => useDashboardRuns('recent'));
+        renderHook(() => useDashboardRuns('recent', 'viewer'));
+        renderHook(() => useDashboardRuns('recent', 'viewer'));
         const historyKeys = useQuery.mock.calls
             .map(([options]) => JSON.stringify((options as { queryKey: unknown[] }).queryKey))
             .filter((key) => key.includes('"history"'));
@@ -97,7 +97,7 @@ describe('useDashboardRuns with a project scope', () => {
         projectsState.value = { sub: 'u1', projects: [{ group_id: 1 }, { group_id: 2 }], isLoading: true };
         queryResult.value = { data: [], isLoading: false, isError: false };
         const scope = { project: { _id: 'p1', group_id: 42 } } as never;
-        const { result } = renderHook(() => useDashboardRuns('recent', scope));
+        const { result } = renderHook(() => useDashboardRuns('recent', 'viewer', scope));
         const historyKeys = useQuery.mock.calls
             .map(([options]) => (options as { queryKey: unknown[] }).queryKey)
             .filter((key) => key.includes('history'));
@@ -121,7 +121,7 @@ describe('useDashboardRuns with a project scope', () => {
             isError: false,
         }));
         const scope = { project: { _id: 'p1', group_id: 42 } } as never;
-        const { result } = renderHook(() => useDashboardRuns('recent', scope));
+        const { result } = renderHook(() => useDashboardRuns('recent', 'viewer', scope));
         expect(result.current.last30.finished).toBe(2);
         expect(result.current.bidsAppRuns).toBe(1);
     });
@@ -130,7 +130,7 @@ describe('useDashboardRuns with a project scope', () => {
         projectsState.value = { sub: undefined as unknown as string, projects: [], isLoading: false };
         queryResult.value = { data: undefined, isLoading: false, isError: false };
         const scope = { project: { _id: 'p1', group_id: 42 } } as never;
-        renderHook(() => useDashboardRuns('recent', scope));
+        renderHook(() => useDashboardRuns('recent', 'viewer', scope));
         const enabled = useQuery.mock.calls.map(([options]) => (options as { enabled?: boolean }).enabled);
         expect(enabled.length).toBeGreaterThan(0);
         expect(enabled.every((flag) => flag === false)).toBe(true);
@@ -141,7 +141,7 @@ describe('useDashboardRuns with a project scope', () => {
         queryResult.value = { data: [], isLoading: false, isError: false };
         for (let index = 0; index <= PROJECT_CACHES_KEPT; index++) {
             const scope = { project: { _id: `p${index}`, group_id: index } } as never;
-            renderHook(() => useDashboardRuns('recent', scope));
+            renderHook(() => useDashboardRuns('recent', 'viewer', scope));
         }
         expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent:project:p0')).toBeNull();
         expect(localStorage.getItem('brainlife:dashboard-runs:u1:recent:project:p1')).not.toBeNull();

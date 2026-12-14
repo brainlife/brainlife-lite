@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import DataStatusIcon from '@/composites/DataStatusIcon';
@@ -87,6 +88,7 @@ function ProcessEditorNodeModalData({
     tasksById: Map<string, ITask>;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
+    const { auth } = useAuth();
     const producerTask = tasksById.get(data.producerTaskId);
     const validatorTask = data.validatorTaskId ? tasksById.get(data.validatorTaskId) : undefined;
     const archiveTask = data.archiveTaskId ? tasksById.get(data.archiveTaskId) : undefined;
@@ -151,7 +153,7 @@ function ProcessEditorNodeModalData({
                 ) : isInputOrStaging ? (
                     <Stack spacing={2}>
                         <SidePanelTaskActions datasetId={data.datasetId} task={producerTask} output={data.output} />
-                        {isStagingTask(producerTask) && <SidePanelTaskRun appTask={producerTask} />}
+                        {isStagingTask(producerTask) && <SidePanelTaskRun appTask={producerTask} token={auth.jwt} />}
                     </Stack>
                 ) : (
                     <Stack>

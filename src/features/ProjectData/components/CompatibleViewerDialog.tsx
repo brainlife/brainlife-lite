@@ -27,7 +27,7 @@ import api from '@/app/axios.config';
 import { isAxiosError } from 'axios';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { projectQueries } from '@/domains/project/projectQueries';
-import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
+import { stopReviewTask } from '@/domains/task/viewerTask';
 import { launchCombo } from '@/features/ProjectData/compatibleViewerLaunch';
 import {
     COMBO_TYPES,

@@ -2,6 +2,7 @@ import { colors } from '@mui/material';
 import { grey } from '@mui/material/colors';
 import { createTheme, PaletteColor, Theme } from '@mui/material/styles';
 import { appFontFamily } from './appFont';
+import { statusColors } from '@/domains/task/Task.consts';
 
 declare module '@mui/material/styles' {
     interface TypographyVariants {
@@ -80,13 +81,6 @@ export const appPrimary = '#3d6a92';
 
 // categorical chart series, in order: primary, teal, orange, ochre, gray
 export const chartColors = [appPrimary, brandColors.teal, brandColors.orange, '#c9a94f', '#8f99a5'] as const;
-
-// muted status colors that sit with the site palette (running / success / failure)
-export const statusColors = {
-    running: brandColors.lightBlue,
-    success: '#5fa86b',
-    failure: '#d0494f',
-} as const;
 
 const sharedPalette = {
     surfaceMuted: { dark: '#2a3140', light: grey[50] },

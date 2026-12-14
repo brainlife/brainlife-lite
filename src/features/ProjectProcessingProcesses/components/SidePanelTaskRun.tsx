@@ -13,16 +13,17 @@ import TaskDiagnostics from './TaskDiagnostics';
 import SidePanelTaskFiles from './SidePanelTaskFiles';
 import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 
-function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
+function SidePanelTaskRun({ appTask, token }: { appTask: ITask; token: string | undefined }) {
     return (
         <TaskRun
             key={`${appTask._id}:${appTask.aws_job_id || ''}:${appTask.resource_id || ''}:${getTaskDependencyFailure(appTask) || ''}`}
             appTask={appTask}
+            token={token}
         />
     );
 }
 
-function TaskRun({ appTask }: { appTask: ITask }) {
+function TaskRun({ appTask, token }: { appTask: ITask; token: string | undefined }) {
     const [logTarget, setLogTarget] = useState<ITaskDiagnosticEvidence>();
     const [runInvalidated, setRunInvalidated] = useState(false);
     const invalidateRun = useCallback(() => {
@@ -55,11 +56,14 @@ function TaskRun({ appTask }: { appTask: ITask }) {
                         onRunInvalidated={invalidateRun}
                     />
                 )}
-                {!appTask.aws_job_id && !getTaskDependencyFailure(appTask) && <SidePanelTaskRunLogs task={appTask} />}
+                {!appTask.aws_job_id && !getTaskDependencyFailure(appTask) && (
+                    <SidePanelTaskRunLogs task={appTask} token={token} />
+                )}
                 <SidePanelTaskRunHistory task={appTask} />
                 {appTask.aws_job_id && (
                     <SidePanelTaskFiles
                         task={appTask}
+                        token={token}
                         runInvalidated={runInvalidated}
                         onRunInvalidated={invalidateRun}
                     />

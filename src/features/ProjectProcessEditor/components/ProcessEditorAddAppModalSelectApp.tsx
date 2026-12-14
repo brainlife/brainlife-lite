@@ -10,10 +10,12 @@ import { useMemo, useState } from 'react';
 import { getIncompatibleAppIds } from './ProcessEditorAddAppModal.utils';
 
 function ProcessEditorAddAppModalSelectApp({
+    userId,
     dataNodes,
     onClose,
     onNext,
 }: {
+    userId: string | undefined;
     dataNodes: ProcessGraphDataNode[];
     onClose: () => void;
     onNext: (app: IAppWithInputOutputDatatypes) => void;
@@ -22,7 +24,7 @@ function ProcessEditorAddAppModalSelectApp({
     const [isPending, setIsPending] = useState(false);
     const queryClient = useQueryClient();
     const { enqueueSnackbar } = useSnackbar();
-    const { apps } = useAllApps();
+    const { apps } = useAllApps(userId);
 
     const disabledAppIds = useMemo(() => getIncompatibleAppIds(apps, dataNodes), [apps, dataNodes]);
 
@@ -59,6 +61,7 @@ function ProcessEditorAddAppModalSelectApp({
                     </Box>
                 ) : (
                     <AppsPicker
+                        userId={userId}
                         selectedAppId={selectedApp?._id}
                         disabledAppIds={disabledAppIds}
                         onSelectApp={setSelectedApp}

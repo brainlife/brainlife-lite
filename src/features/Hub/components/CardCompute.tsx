@@ -1,5 +1,5 @@
 import PageSection from '@/ui/Layout/PageSection';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Link, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { Link as RouterLink } from 'react-router-dom';
@@ -14,15 +14,17 @@ const SHOWN = 6;
  * with each resource's health and recent job trend.
  */
 function CardCompute({
+    userId,
     scope,
     subtitle = 'Hours used by your projects (all time) · trend = recent jobs',
     emptyText = 'Your projects have not run anything yet.',
 }: {
+    userId: string | undefined;
     scope?: DashboardScope;
     subtitle?: string;
     emptyText?: string;
 }) {
-    const { totals, resourcesById, trends, isLoading } = useDashboardResources(scope);
+    const { totals, resourcesById, trends, isLoading } = useDashboardResources(userId, scope);
 
     return (
         <PageSection

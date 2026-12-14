@@ -23,13 +23,21 @@ function formatWhen(date: string | undefined) {
  * Ask SKAI from the top of the dashboard: a large input, suggested questions, and the last conversation. Answers open
  * in the side panel; while it is open the bar shrinks to one line.
  */
-function CardSkaiBar({ panelOpen, onOpenPanel }: { panelOpen: boolean; onOpenPanel: () => void }) {
+function CardSkaiBar({
+    userId,
+    panelOpen,
+    onOpenPanel,
+}: {
+    userId: string | undefined;
+    panelOpen: boolean;
+    onOpenPanel: () => void;
+}) {
     const [message, setMessage] = useState('');
     const { sessions, sendMessage, loadSession } = useAssistantContext();
     const latest = [...sessions].sort(
         (a, b) => new Date(b.updatedAt ?? 0).valueOf() - new Date(a.updatedAt ?? 0).valueOf()
     )[0];
-    const { failures } = useDashboardRuns('recent');
+    const { failures } = useDashboardRuns('recent', userId);
     // same services as Needs your attention, so the app names come from one request
     const services = useMemo(() => [...new Set(failures.map((failure) => failure.service))], [failures]);
     const { data: apps = [] } = useQuery(appQueries.byGithubServices.services(services));

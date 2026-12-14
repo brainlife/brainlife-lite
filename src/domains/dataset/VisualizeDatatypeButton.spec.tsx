@@ -2,10 +2,6 @@ import { choose, dataset, mocks } from './VisualizeDatatypeButton.testSetup';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IDataset } from '@/domains/dataset/Dataset.model';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
-import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
-
-import { ProcessEditorInventoryDataItem } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';
 import VisualizeDatatypeButton from './VisualizeDatatypeButton';
 
 describe('S3 T1 viewer selection', () => {
@@ -274,27 +270,6 @@ describe('HTML viewer modal', () => {
         });
         expect(screen.queryByRole('button', { name: 'Close viewer modal' })).not.toBeInTheDocument();
     });
-    it.each(['File Viewer', 'HTML Viewer'])(
-        'keeps the inventory %s modal mounted after closing its menus',
-        async (name) => {
-            const node = {
-                producerTaskId: 'task',
-                producerStatus: ETaskStatus.FINISHED,
-                dataset,
-                datatypeTags: [],
-                annotations: [],
-                output: { id: 'report', subdir: 'report', datatype: 'html-type' },
-            } as unknown as ProcessGraphDataNode;
-            render(<ProcessEditorInventoryDataItem node={node} selected={false} onFocus={vi.fn()} />);
-            fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
-            fireEvent.click(await screen.findByRole('menuitem', { name: 'Visualize' }));
-            fireEvent.click(await screen.findByRole('menuitem', { name }));
-            await waitFor(() =>
-                expect(screen.getByTitle(name)).toHaveAttribute('src', expect.stringContaining('/view/task/'))
-            );
-            expect(screen.getByRole('button', { name: 'Close viewer modal' })).toBeVisible();
-        }
-    );
 });
 
 describe('Zarr Vectors tool', () => {
