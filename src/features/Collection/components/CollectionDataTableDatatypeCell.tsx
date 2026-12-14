@@ -1,4 +1,4 @@
-import Datatype from '@/domains/datatype/Datatype';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
@@ -16,13 +16,11 @@ function CollectionDataTableDatatypeCell({ getValue }: CellContext<ICollectionDa
     });
 
     return (
-        <Datatype
+        <DatatypeNext
             name={datatype.name || ''}
             supportsGroupAnalysis={datatype.groupAnalysis ?? false}
             datatypeTags={datatypeTags}
             useShortName
-            annotations={[]}
-            displayMode="single-line-all"
         />
     );
 }
