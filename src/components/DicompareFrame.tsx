@@ -28,6 +28,12 @@ function DicompareFrame({ protocolId, projectId, label, version, onSaved, onRepo
     const handlers = useRef({ onSaved, onReportSaved });
     handlers.current = { onSaved, onReportSaved };
 
+    // a save moves the protocol to a new version; that must never change the address and reload the editor
+    const opened = useRef({ key: '', version });
+    const key = `${protocolId}|${projectId ?? ''}|${label ?? ''}`;
+    if (opened.current.key !== key) opened.current = { key, version };
+    const openedVersion = opened.current.version;
+
     const src = useMemo(
         () =>
             dicompareEditUrl({
@@ -36,10 +42,10 @@ function DicompareFrame({ protocolId, projectId, label, version, onSaved, onRepo
                 protocolId,
                 projectId,
                 label,
-                version,
+                version: openedVersion,
                 embed: { theme: theme ?? 'light' },
             }),
-        [protocolId, projectId, label, version, theme]
+        [protocolId, projectId, label, openedVersion, theme]
     );
 
     useEffect(() => setState({ status: 'loading' }), [src]);

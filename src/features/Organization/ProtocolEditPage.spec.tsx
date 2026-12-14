@@ -14,6 +14,8 @@ vi.mock('@/app/AuthContext.helpers', async (importOriginal) => ({
 }));
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 
+let currentVersion = 2;
+
 function setup(
     canEdit = true,
     owner: object = { kind: 'organization', id: 'l1' },
@@ -32,9 +34,9 @@ function setup(
                     _id: 'p1',
                     name: 'Prisma',
                     owner,
-                    current_version: 2,
+                    current_version: currentVersion,
                     can_edit: canEdit,
-                    version: { version: 2 },
+                    version: { version: currentVersion },
                 },
             };
         }
@@ -62,6 +64,7 @@ function setup(
 }
 
 beforeEach(() => {
+    currentVersion = 2;
     vi.mocked(axiosInstance.get).mockReset();
     snack.enqueueSnackbar.mockReset();
     vi.stubEnv('VITE_WAREHOUSE_API_URL', 'https://wh.test/');
@@ -144,4 +147,25 @@ it('asks for a new sign-in on a stale token', async () => {
         </QueryClientProvider>
     );
     expect(await screen.findByText(/Your sign-in has expired/)).toBeInTheDocument();
+});
+
+it('keeps the same frame, unreloaded, when a save moves the protocol to a new version', async () => {
+    setup();
+    const frame = (await screen.findByTitle('dicompare')) as HTMLIFrameElement;
+    const src = frame.getAttribute('src');
+    currentVersion = 3;
+    act(() => {
+        window.dispatchEvent(
+            new MessageEvent('message', {
+                data: { type: 'dicompare:saved', protocol: 'p1', version: 3 },
+                origin: window.location.origin,
+                source: frame.contentWindow as Window,
+            })
+        );
+    });
+    expect(await screen.findByText('Prisma v3')).toBeInTheDocument();
+    const after = screen.getByTitle('dicompare');
+    expect(after).toBe(frame);
+    expect(after.getAttribute('src')).toBe(src);
+    expect(src).not.toContain('version=');
 });

@@ -98,3 +98,10 @@ it('goes back to loading when the protocol changes', () => {
     rerender(<DicompareFrame protocolId="p2" />);
     expect(document.querySelector('.MuiSkeleton-root')).not.toBeNull();
 });
+
+it('does not reload when only the version prop changes for the same protocol', () => {
+    const { rerender } = render(<DicompareFrame protocolId="p1" projectId="j" label="L" version={2} />);
+    const src = screen.getByTitle('dicompare').getAttribute('src');
+    rerender(<DicompareFrame protocolId="p1" projectId="j" label="L" version={3} />);
+    expect(screen.getByTitle('dicompare').getAttribute('src')).toBe(src);
+});
