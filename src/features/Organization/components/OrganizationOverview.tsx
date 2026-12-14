@@ -58,62 +58,70 @@ function OrganizationOverview({
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' }, gap: 1 }}>
                 <OrganizationAttention items={attentionItems(rows)} kind={kind} />
                 <Stack spacing={1}>
-                    <PageSection
-                        title="Protocols"
-                        action={
-                            <Button size="small" onClick={onProtocolsOpen} sx={{ textTransform: 'none' }}>
-                                Open
-                            </Button>
-                        }
-                    >
-                        <Typography sx={{ fontSize: 'h3.fontSize', fontVariantNumeric: 'tabular-nums' }}>
-                            {protocolCount}
-                        </Typography>
-                        <Typography variant="data" color="text.secondary" component="div">
-                            {`${visitTypes.total} visit types use them`}
-                            {visitTypes.older ? ` · ${visitTypes.older} on an older version` : ' · all current'}
-                        </Typography>
-                        <Box sx={{ mt: 1 }}>
-                            <ShareBar
-                                parts={shares([
-                                    {
-                                        label: 'current',
-                                        value: visitTypes.total - visitTypes.older,
-                                        color: chartColors[0],
-                                    },
-                                    { label: 'older version', value: visitTypes.older, color: chartColors[2] },
-                                ])}
-                            />
-                        </Box>
-                    </PageSection>
-                    <PageSection title="Most used Apps">
-                        {topApps.length === 0 ? (
-                            <Typography variant="data" color="text.secondary">
-                                No App has run here yet.
+                    <Box>
+                        <PageSection
+                            title="Protocols"
+                            action={
+                                <Button size="small" onClick={onProtocolsOpen} sx={{ textTransform: 'none' }}>
+                                    Open
+                                </Button>
+                            }
+                        >
+                            <Typography sx={{ fontSize: 'h3.fontSize', fontVariantNumeric: 'tabular-nums' }}>
+                                {protocolCount}
                             </Typography>
-                        ) : (
-                            <Stack spacing={0.75} sx={{ pt: 0.5 }}>
-                                {topApps.map((app) => (
-                                    <Box key={app.app}>
-                                        <Stack direction="row" justifyContent="space-between" spacing={1}>
-                                            <Typography variant="body2" noWrap>
-                                                {app.name ?? 'Removed App'}
-                                            </Typography>
-                                            <Typography variant="data" color="text.secondary">
-                                                {app.runs.toLocaleString()} runs
-                                            </Typography>
-                                        </Stack>
-                                        <ShareBar
-                                            height={4}
-                                            parts={[
-                                                { label: 'runs', share: app.runs / mostRuns, color: chartColors[1] },
-                                            ]}
-                                        />
-                                    </Box>
-                                ))}
-                            </Stack>
-                        )}
-                    </PageSection>
+                            <Typography variant="data" color="text.secondary" component="div">
+                                {`${visitTypes.total} visit types use them`}
+                                {visitTypes.older ? ` · ${visitTypes.older} on an older version` : ' · all current'}
+                            </Typography>
+                            <Box sx={{ mt: 1 }}>
+                                <ShareBar
+                                    parts={shares([
+                                        {
+                                            label: 'current',
+                                            value: visitTypes.total - visitTypes.older,
+                                            color: chartColors[0],
+                                        },
+                                        { label: 'older version', value: visitTypes.older, color: chartColors[2] },
+                                    ])}
+                                />
+                            </Box>
+                        </PageSection>
+                    </Box>
+                    <Box sx={{ flexGrow: 1 }}>
+                        <PageSection title="Most used Apps">
+                            {topApps.length === 0 ? (
+                                <Typography variant="data" color="text.secondary">
+                                    No App has run here yet.
+                                </Typography>
+                            ) : (
+                                <Stack spacing={0.75} sx={{ pt: 0.5 }}>
+                                    {topApps.map((app) => (
+                                        <Box key={app.app}>
+                                            <Stack direction="row" justifyContent="space-between" spacing={1}>
+                                                <Typography variant="body2" noWrap>
+                                                    {app.name ?? 'Removed App'}
+                                                </Typography>
+                                                <Typography variant="data" color="text.secondary">
+                                                    {app.runs.toLocaleString()} runs
+                                                </Typography>
+                                            </Stack>
+                                            <ShareBar
+                                                height={4}
+                                                parts={[
+                                                    {
+                                                        label: 'runs',
+                                                        share: app.runs / mostRuns,
+                                                        color: chartColors[1],
+                                                    },
+                                                ]}
+                                            />
+                                        </Box>
+                                    ))}
+                                </Stack>
+                            )}
+                        </PageSection>
+                    </Box>
                 </Stack>
             </Box>
             <OrganizationProgressTable rows={rows} kind={kind} />

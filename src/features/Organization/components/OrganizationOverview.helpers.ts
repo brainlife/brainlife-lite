@@ -140,9 +140,16 @@ export function attentionItems(rows: IOrganizationSummaryRow[]): AttentionItem[]
     const items: AttentionItem[] = [];
     for (const row of rows) {
         const reasons: { severity: Severity; text: string }[] = [];
-        if (row.jobs.failed) reasons.push({ severity: 'error', text: `${n(row.jobs.failed)} failed jobs` });
+        if (row.jobs.failed)
+            reasons.push({
+                severity: 'error',
+                text: `${n(row.jobs.failed)} failed ${row.jobs.failed === 1 ? 'job' : 'jobs'}`,
+            });
         if (row.sessions.flagged) {
-            reasons.push({ severity: 'warning', text: `${n(row.sessions.flagged)} flagged sessions to review` });
+            reasons.push({
+                severity: 'warning',
+                text: `${n(row.sessions.flagged)} flagged ${row.sessions.flagged === 1 ? 'session' : 'sessions'} to review`,
+            });
         }
         if (row.visit_types.older) {
             const word = row.visit_types.older === 1 ? 'visit type' : 'visit types';

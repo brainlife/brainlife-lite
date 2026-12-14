@@ -113,6 +113,10 @@ describe('attentionItems', () => {
             row('Calm'),
             row('Older', { visit_types: { total: 2, older: 1 } }),
             row('Flagged', { sessions: { total: 3, passed: 1, flagged: 2, accepted: 0, rejected: 0 } }),
+            row('One', {
+                jobs: { requested: 0, running: 0, finished: 0, failed: 1, stopped: 0 },
+                sessions: { total: 1, passed: 0, flagged: 1, accepted: 0, rejected: 0 },
+            }),
             row('Broken', {
                 kind: 'lab',
                 jobs: { requested: 0, running: 0, finished: 0, failed: 3, stopped: 0 },
@@ -121,6 +125,7 @@ describe('attentionItems', () => {
         ]);
         expect(items.map((i) => [i.title, i.severity, i.detail, i.to])).toEqual([
             ['Broken', 'error', '3 failed jobs · 2 visit types on an older protocol version', '/organizations/Broken'],
+            ['One', 'error', '1 failed job · 1 flagged session to review', '/projects/One'],
             ['Flagged', 'warning', '2 flagged sessions to review', '/projects/Flagged'],
             ['Older', 'info', '1 visit type on an older protocol version', '/projects/Older'],
         ]);

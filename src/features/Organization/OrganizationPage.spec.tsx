@@ -177,7 +177,7 @@ it('opens on the overview for someone who may read the summary, with the Protoco
     expect(screen.getByRole('button', { name: 'Overview' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Protocols' })).toBeInTheDocument();
     expect(
-        screen.getByText('2 failed jobs · 1 flagged sessions to review · 1 visit type on an older protocol version')
+        screen.getByText('2 failed jobs · 1 flagged session to review · 1 visit type on an older protocol version')
     ).toBeInTheDocument();
     expect(screen.getByText('FreeSurfer')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Aging cohort' })).toHaveAttribute('href', '/projects/p1');
