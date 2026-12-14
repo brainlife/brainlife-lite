@@ -1,40 +1,65 @@
 import { Alert, Button, CircularProgress, Stack } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { Link as RouterLink, useParams } from 'react-router-dom';
+import { Link as RouterLink, Navigate, useParams } from 'react-router-dom';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import DicompareFrame from '@/components/DicompareFrame';
 import Page from '@/components/Layout/Page';
+import SignInExpiredAlert from '@/components/SignInExpiredAlert';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
-import { editBreadcrumbs } from './ProtocolEditPage.helpers';
+import { isStaleSignInError } from '@/lib/helper';
+import { editBreadcrumbs, projectEditBreadcrumbs, protocolEditPath } from './ProtocolEditPage.helpers';
 
-/** Builds a protocol in dicompare, inside the organization it belongs to. */
+/** Builds a protocol in dicompare, inside the organization or project that owns it. */
 function ProtocolEditPage() {
-    const { organizationId = '', protocolId = '' } = useParams<{ organizationId: string; protocolId: string }>();
+    const { organizationId = '', projectId = '', protocolId = '' } = useParams();
     const queryClient = useQueryClient();
     const { enqueueSnackbar } = useSnackbar();
     const protocol = useQuery(protocolQueries.detail(protocolId));
     const organization = useQuery(protocolQueries.byOrganization(organizationId));
     const parentId = organization.data?.organization.parent;
     const parent = useQuery(organizationQueries.detail(parentId));
-    const back = `/organizations/${organizationId}`;
+    const project = useQuery(projectQueries.detail(projectId));
+    const inProject = !!projectId;
+    const back = inProject ? `/projects/${projectId}/settings?section=protocols` : `/organizations/${organizationId}`;
+    const container = inProject ? project : organization;
 
-    if (protocol.isLoading || organization.isLoading) {
+    if (protocol.isLoading || container.isLoading) {
         return (
             <Page>
                 <CircularProgress size={24} />
             </Page>
         );
     }
-    if (protocol.isError || organization.isError) {
+    if (
+        isStaleSignInError(protocol.error) ||
+        isStaleSignInError(container.error) ||
+        isStaleSignInError(parent.error, true)
+    ) {
+        return (
+            <Page>
+                <SignInExpiredAlert />
+            </Page>
+        );
+    }
+    if (protocol.isError || container.isError || !protocol.data) {
         return (
             <Page>
                 <Alert severity="error">There was an error loading this protocol.</Alert>
             </Page>
         );
     }
-    if (!protocol.data?.can_edit) {
+    const { owner } = protocol.data;
+    if (
+        owner.id !== (inProject ? projectId : organizationId) ||
+        owner.kind !== (inProject ? 'project' : 'organization')
+    ) {
+        // the link names another owner than the protocol has: go to the right place
+        return <Navigate replace to={protocolEditPath(owner, protocolId)} />;
+    }
+    if (!protocol.data.can_edit) {
         return (
             <Page>
                 <Stack spacing={2} alignItems="flex-start">
@@ -47,16 +72,19 @@ function ProtocolEditPage() {
         );
     }
 
+    const breadcrumbs =
+        inProject && project.data
+            ? projectEditBreadcrumbs({ project: { id: projectId, name: project.data.name }, protocol: protocol.data })
+            : editBreadcrumbs({
+                  organization: organization.data?.organization,
+                  parent: parentId ? { id: parentId, name: parent.data?.name } : null,
+                  protocol: protocol.data,
+              });
+
     return (
         <Page>
             <Stack spacing={1.5}>
-                <Breadcrumbs
-                    breadcrumbs={editBreadcrumbs({
-                        organization: organization.data?.organization,
-                        parent: parentId ? { id: parentId, name: parent.data?.name } : null,
-                        protocol: protocol.data,
-                    })}
-                />
+                <Breadcrumbs breadcrumbs={breadcrumbs} keepCase />
                 <Button component={RouterLink} to={back} size="small" sx={{ alignSelf: 'flex-start' }}>
                     Back to Protocols
                 </Button>

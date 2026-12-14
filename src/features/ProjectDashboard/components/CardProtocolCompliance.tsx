@@ -183,6 +183,7 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                     version={viewed.version}
                     projectId={projectId}
                     label={viewed.label}
+                    canCheckSessions={roles.isAdmin || roles.isMember}
                     onClose={() => setViewing(null)}
                 />
             )}

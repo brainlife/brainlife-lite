@@ -144,6 +144,14 @@ function AppRoutes() {
                 }
             />
             <Route
+                path="/projects/:projectId/protocols/edit/:protocolId"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolEditPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
                 path="/projects/:projectId/protocols/:label/check"
                 element={
                     <AuthRouteGuard>

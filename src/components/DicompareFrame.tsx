@@ -21,7 +21,10 @@ function DicompareFrame({ protocolId, projectId, label, version, onSaved, onRepo
         status: 'loading',
     });
     const { mode, systemMode } = useColorScheme();
-    const theme = (mode === 'system' ? systemMode : mode) === 'dark' ? 'dark' : 'light';
+    const currentTheme = (mode === 'system' ? systemMode : mode) === 'dark' ? 'dark' : 'light';
+    // read once: a theme toggle must not reload the frame and drop unsaved work
+    const [theme, setTheme] = useState<'light' | 'dark' | null>(mode ? currentTheme : null);
+    if (theme === null && mode) setTheme(currentTheme);
     const handlers = useRef({ onSaved, onReportSaved });
     handlers.current = { onSaved, onReportSaved };
 
@@ -34,10 +37,12 @@ function DicompareFrame({ protocolId, projectId, label, version, onSaved, onRepo
                 projectId,
                 label,
                 version,
-                embed: { theme },
+                embed: { theme: theme ?? 'light' },
             }),
         [protocolId, projectId, label, version, theme]
     );
+
+    useEffect(() => setState({ status: 'loading' }), [src]);
 
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {

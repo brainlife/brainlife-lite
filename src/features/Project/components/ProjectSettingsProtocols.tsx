@@ -136,6 +136,7 @@ function ProjectSettingsProtocols({ project }: { project: IProject }) {
                     version={viewRow.version}
                     projectId={viewing !== null && ed.isSaved(viewing) ? project._id : undefined}
                     label={viewing !== null && ed.isSaved(viewing) ? viewRow.label.trim() : undefined}
+                    canCheckSessions
                     open
                     onClose={() => setViewing(null)}
                 />

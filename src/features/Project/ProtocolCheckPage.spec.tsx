@@ -76,3 +76,8 @@ it('refuses guests and unknown visit types', async () => {
     expect(await screen.findByText(/can't check sessions/)).toBeInTheDocument();
     expect(screen.queryByTitle('dicompare')).toBeNull();
 });
+
+it('refuses a visit type the project does not have', async () => {
+    setup({ admins: ['1'], protocols: [] });
+    expect(await screen.findByText(/no such visit type/)).toBeInTheDocument();
+});

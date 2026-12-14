@@ -16,3 +16,25 @@ export function editBreadcrumbs(args: {
     items.push({ name: `${protocol.name} v${protocol.current_version}` });
     return items;
 }
+
+/** Where a protocol is edited: in the organization or project that owns it. */
+export function protocolEditPath(owner: { kind: 'organization' | 'project'; id: string }, protocolId: string): string {
+    return owner.kind === 'project'
+        ? `/projects/${owner.id}/protocols/edit/${protocolId}`
+        : `/organizations/${owner.id}/protocols/${protocolId}`;
+}
+
+/** project › Settings › Protocols › <protocol> v<n> */
+export function projectEditBreadcrumbs(args: {
+    project: { id: string; name: string };
+    protocol: { name: string; current_version: number };
+}): IBreadcrumbItem[] {
+    const { project, protocol } = args;
+    const settings = `/projects/${project.id}/settings?section=protocols`;
+    return [
+        { name: project.name, path: `/projects/${project.id}` },
+        { name: 'Settings', path: settings },
+        { name: 'Protocols', path: settings },
+        { name: `${protocol.name} v${protocol.current_version}` },
+    ];
+}

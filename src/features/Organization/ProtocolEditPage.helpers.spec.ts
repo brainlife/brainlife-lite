@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { editBreadcrumbs } from './ProtocolEditPage.helpers';
+import { editBreadcrumbs, projectEditBreadcrumbs, protocolEditPath } from './ProtocolEditPage.helpers';
 
 const protocol = { name: 'Prisma', current_version: 2 };
 
@@ -24,4 +24,18 @@ it('skips the center for a center page and names an unreadable center genericall
         )
     ).toEqual(['C', 'Protocols', 'Prisma v2']);
     expect(editBreadcrumbs({ parent: { id: 'c1' }, protocol })[0].name).toBe('Center');
+});
+
+it('sends each protocol to the edit page of its owner', () => {
+    expect(protocolEditPath({ kind: 'organization', id: 'o1' }, 'p')).toBe('/organizations/o1/protocols/p');
+    expect(protocolEditPath({ kind: 'project', id: 'j1' }, 'p')).toBe('/projects/j1/protocols/edit/p');
+});
+
+it('runs project, Settings, Protocols, protocol for a project-owned protocol', () => {
+    expect(projectEditBreadcrumbs({ project: { id: 'j1', name: 'Proj' }, protocol })).toEqual([
+        { name: 'Proj', path: '/projects/j1' },
+        { name: 'Settings', path: '/projects/j1/settings?section=protocols' },
+        { name: 'Protocols', path: '/projects/j1/settings?section=protocols' },
+        { name: 'Prisma v2' },
+    ]);
 });

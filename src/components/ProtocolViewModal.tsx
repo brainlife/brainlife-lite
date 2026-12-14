@@ -12,11 +12,21 @@ interface ProtocolViewModalProps {
     /** With label, "Check a session" opens dicompare to save a report for this visit type. */
     projectId?: string;
     label?: string;
+    /** the viewer's role lets them check sessions (project admin, member or platform administrator) */
+    canCheckSessions?: boolean;
     open: boolean;
     onClose: () => void;
 }
 
-function ProtocolViewModal({ protocolId, version, projectId, label, open, onClose }: ProtocolViewModalProps) {
+function ProtocolViewModal({
+    protocolId,
+    version,
+    projectId,
+    label,
+    canCheckSessions = false,
+    open,
+    onClose,
+}: ProtocolViewModalProps) {
     const { data, isLoading, isError } = useQuery({ ...protocolQueries.detail(protocolId, version), enabled: open });
     const view = useMemo<DicompareView | null>(
         () =>
@@ -31,14 +41,23 @@ function ProtocolViewModal({ protocolId, version, projectId, label, open, onClos
                 : null,
         [data]
     );
-    // a protocol is edited inside its organization; a project visit type is checked against inside the project
-    const organizationId = data?.owner.kind === 'organization' ? data.owner.id : null;
-    const action =
-        projectId && label !== undefined
-            ? { text: 'Check a session', to: `/projects/${projectId}/protocols/${encodeURIComponent(label)}/check` }
-            : data?.can_edit && organizationId
-              ? { text: 'Edit', to: `/organizations/${organizationId}/protocols/${protocolId}` }
-              : null;
+    // a protocol is edited in the organization or project that owns it; a visit type is checked inside the project
+    const ownerId = data?.owner.id;
+    let action: { text: string; to: string } | null = null;
+    if (projectId && label !== undefined) {
+        if (canCheckSessions) {
+            action = {
+                text: 'Check a session',
+                to: `/projects/${projectId}/protocols/${encodeURIComponent(label)}/check`,
+            };
+        }
+    } else if (data?.can_edit && ownerId) {
+        const base =
+            data.owner.kind === 'project'
+                ? `/projects/${ownerId}/protocols/edit`
+                : `/organizations/${ownerId}/protocols`;
+        action = { text: 'Edit', to: `${base}/${protocolId}` };
+    }
 
     return (
         <BaseModal

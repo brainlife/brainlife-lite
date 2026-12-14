@@ -68,7 +68,33 @@ it('ignores other origins, other sources and unknown types', () => {
 it('stops listening when unmounted', () => {
     const onSaved = vi.fn();
     const { unmount } = render(<DicompareFrame protocolId="p1" onSaved={onSaved} />);
+    const source = (screen.getByTitle('dicompare') as HTMLIFrameElement).contentWindow as Window;
+    const message = () =>
+        new MessageEvent('message', {
+            data: { type: 'dicompare:saved', protocol: 'p1', version: 1 },
+            origin: window.location.origin,
+            source,
+        });
+    fireEvent(window, message());
+    expect(onSaved).toHaveBeenCalledTimes(1);
     unmount();
-    fireEvent(window, new MessageEvent('message', { data: { type: 'dicompare:saved', protocol: 'p', version: 1 } }));
-    expect(onSaved).not.toHaveBeenCalled();
+    fireEvent(window, message());
+    expect(onSaved).toHaveBeenCalledTimes(1);
+});
+
+it('goes back to loading when the protocol changes', () => {
+    const { rerender } = render(<DicompareFrame protocolId="p1" />);
+    const frame = screen.getByTitle('dicompare') as HTMLIFrameElement;
+    act(() => {
+        window.dispatchEvent(
+            new MessageEvent('message', {
+                data: { type: 'dicompare:ready' },
+                origin: window.location.origin,
+                source: frame.contentWindow as Window,
+            })
+        );
+    });
+    expect(document.querySelector('.MuiSkeleton-root')).toBeNull();
+    rerender(<DicompareFrame protocolId="p2" />);
+    expect(document.querySelector('.MuiSkeleton-root')).not.toBeNull();
 });

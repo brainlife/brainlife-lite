@@ -5,15 +5,17 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import DicompareFrame from '@/components/DicompareFrame';
 import Page from '@/components/Layout/Page';
+import SignInExpiredAlert from '@/components/SignInExpiredAlert';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
+import { isStaleSignInError } from '@/lib/helper';
 
 /** Checks one session against a visit type's protocol in dicompare, inside the project. */
 function ProtocolCheckPage() {
     const { projectId = '', label = '' } = useParams<{ projectId: string; label: string }>();
     const queryClient = useQueryClient();
     const { enqueueSnackbar } = useSnackbar();
-    const { data: project, isLoading, isError } = useQuery(projectQueries.detail(projectId));
+    const { data: project, isLoading, isError, error } = useQuery(projectQueries.detail(projectId));
     const roles = useProjectPrivileges(projectId);
     const back = `/projects/${projectId}`;
 
@@ -21,6 +23,13 @@ function ProtocolCheckPage() {
         return (
             <Page>
                 <CircularProgress size={24} />
+            </Page>
+        );
+    }
+    if (isStaleSignInError(error)) {
+        return (
+            <Page>
+                <SignInExpiredAlert />
             </Page>
         );
     }
@@ -57,6 +66,7 @@ function ProtocolCheckPage() {
                         { name: 'Protocol and compliance', path: back },
                         { name: label },
                     ]}
+                    keepCase
                 />
                 <DicompareFrame
                     protocolId={entry.protocol}
