@@ -1,11 +1,11 @@
 import { Box, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
 import { Bot, Brain } from 'lucide-react';
 import { ReactNode, useState } from 'react';
-import { IReasoningMessageContent, IReasoningStep } from '../contexts/AssistantContext.types';
+import { IReasoningMessageContent, IReasoningStep } from '@/domains/assistant/Assistant.model';
 import CodeBlock from './CodeBlock';
 import LlmCallsDialog from './LlmCallsDialog';
 import ReasoningGraph from './ReasoningGraph';
-import { formatElapsed, formatJson, phaseMeta, stepNodeId } from './ReasoningPanel.helpers';
+import { formatElapsed, formatJson, phaseMeta, stepNodeId } from '@/domains/assistant/ReasoningPanel.helpers';
 import SectionLabel from './SectionLabel';
 
 const scrollToStep = (nodeId: string) =>

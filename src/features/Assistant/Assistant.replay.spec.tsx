@@ -4,7 +4,7 @@ import { SnackbarProvider } from 'notistack';
 import { useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Assistant from './Assistant';
-import { ReadOnlyAssistantProvider } from './contexts/AssistantContext';
+import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
 import {
     EMessageType,
     EReactPhase,
@@ -14,7 +14,7 @@ import {
     IPlanMessageContent,
     IReasoningMessageContent,
     ITaskStatus,
-} from './contexts/AssistantContext.types';
+} from '@/domains/assistant/Assistant.model';
 import { IReplayApi, replaySession } from './demo';
 // any downloaded skai-session-*.json drops in here — assertions derive from its content
 import demoSessionJson from './demo/default.json';

@@ -1,5 +1,5 @@
 import Page from '@/ui/Layout/Page';
-import { AssistantProvider } from '@/features/Assistant/contexts/AssistantContext';
+import { AssistantProvider } from '@/domains/assistant/AssistantContext';
 import { useAuth } from '@/app/AuthContext';
 import { Box, Drawer, Stack } from '@mui/material';
 import { useState } from 'react';

@@ -31,7 +31,7 @@ The site admin page at `/admin`, with tabs to switch to another user, generate a
 The app catalog at `/apps`, one app's page with its overview and processes tabs, and the app settings form.
 
 **Assistant**:
-The Skai chat assistant at `/skai`, and the read-only shared conversations at `/skai/shared/:shareToken`. Hub's Skai side panel embeds its provider, chat view and prompt form.
+The Skai chat assistant at `/skai`, and the read-only shared conversations at `/skai/shared/:shareToken`.
 _Avoid_: Skai as a code name. The UI says Skai, and the code says Assistant.
 
 **BossDB**:
