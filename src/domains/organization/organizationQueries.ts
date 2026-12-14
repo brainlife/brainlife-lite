@@ -53,6 +53,23 @@ export interface IOrganizationSummary {
     apps: { app: string; name: string | null; runs: number }[];
 }
 
+const EMPTY_METRICS: Omit<
+    IOrganizationMetrics,
+    'projects' | 'datasets' | 'app_runs' | 'compute_hours' | 'jobs' | 'last_activity'
+> = {
+    compute_by_resource: [],
+    sessions: { total: 0, passed: 0, flagged: 0, accepted: 0, rejected: 0 },
+    last_session: null,
+    visit_types: { total: 0, older: 0 },
+    projects_with_flags: 0,
+};
+
+/** Fills the fields an older warehouse does not send yet (sessions, visit types, compute per resource) with zeros. */
+export function withSummaryDefaults(summary: IOrganizationSummary): IOrganizationSummary {
+    const fill = <T extends IOrganizationMetrics>(metrics: T): T => ({ ...EMPTY_METRICS, ...metrics });
+    return { ...summary, totals: fill(summary.totals), rows: summary.rows.map(fill), apps: summary.apps ?? [] };
+}
+
 const url = (path: string) => `${import.meta.env.VITE_AUTH_API_URL}${path}`;
 
 export const organizationQueries = {
@@ -65,7 +82,7 @@ export const organizationQueries = {
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}organization/${encodeURIComponent(organizationId)}/summary`,
                     { signal }
                 );
-                return res.data;
+                return withSummaryDefaults(res.data);
             },
             enabled: !!organizationId,
             retry: retryUnlessRefused,

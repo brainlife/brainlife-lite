@@ -37,7 +37,12 @@ function OrganizationPage() {
             </Page>
         );
     }
-    if (isStaleSignInError(error) || isStaleSignInError(self.error, true) || isStaleSignInError(parent.error, true)) {
+    if (
+        isStaleSignInError(error) ||
+        isStaleSignInError(summary.error) ||
+        isStaleSignInError(self.error, true) ||
+        isStaleSignInError(parent.error, true)
+    ) {
         return (
             <Page>
                 <SignInExpiredAlert />
@@ -69,8 +74,13 @@ function OrganizationPage() {
         : isPlatformAdmin(auth.payload)
           ? 'You: platform administrator'
           : null;
-    const hasOverview = !summary.isError;
-    const tab: OrganizationTab = chosenTab ?? (hasOverview ? 'overview' : 'protocols');
+    // only a refusal hides the overview; other errors keep the tab and show them inside it
+    const summaryStatus = (summary.error as { response?: { status?: number } } | null)?.response?.status;
+    const hasOverview = summaryStatus !== 401 && summaryStatus !== 403;
+    const tab: OrganizationTab =
+        chosenTab === 'overview' && !hasOverview
+            ? 'protocols'
+            : chosenTab ?? (summary.isSuccess ? 'overview' : 'protocols');
     const tabs = [
         ...(hasOverview ? [{ label: 'Overview', value: 'overview' as const }] : []),
         { label: 'Protocols', value: 'protocols' as const },

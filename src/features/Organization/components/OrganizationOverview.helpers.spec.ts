@@ -92,6 +92,7 @@ describe('overviewTiles', () => {
             ['Compute', '1,234.5 h', '12 App runs · 2 resources'],
             ['Jobs running', '3', '4 failed · 2 waiting · 50 done'],
         ]);
+        expect(overviewTiles(metrics({ projects: 3 }), 'center', 1, 2)[0].detail).toBe('in 1 lab · 2 filed directly');
         expect(tiles[3].breakdown?.map((b) => b.label)).toEqual(['Cluster · 1,000 h', 'Cloud · 234.5 h']);
     });
     it('reads well for an empty lab', () => {

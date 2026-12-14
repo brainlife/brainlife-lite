@@ -52,7 +52,12 @@ export function sessionsText(sessions: IOrganizationMetrics['sessions']): string
 }
 
 /** The five headline tiles: projects, scan sessions, storage, compute, processes. */
-export function overviewTiles(totals: IOrganizationMetrics, kind: OrganizationKind, labCount: number): OverviewTile[] {
+export function overviewTiles(
+    totals: IOrganizationMetrics,
+    kind: OrganizationKind,
+    labCount: number,
+    directProjects = 0
+): OverviewTile[] {
     const { sessions, datasets, jobs } = totals;
     const passed = sessions.passed + sessions.accepted;
     const subjects = `${n(datasets.subjects_summed)} ${datasets.subjects_summed === 1 ? 'subject' : 'subjects'}`;
@@ -62,7 +67,7 @@ export function overviewTiles(totals: IOrganizationMetrics, kind: OrganizationKi
             value: n(totals.projects),
             detail:
                 kind === 'center'
-                    ? `in ${n(labCount)} ${labCount === 1 ? 'lab' : 'labs'}`
+                    ? `in ${n(labCount)} ${labCount === 1 ? 'lab' : 'labs'}${directProjects ? ` · ${n(directProjects)} filed directly` : ''}`
                     : `${n(totals.visit_types.total)} visit types`,
             color: chartColors[0],
         },

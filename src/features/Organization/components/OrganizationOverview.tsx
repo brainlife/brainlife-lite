@@ -51,7 +51,7 @@ function OrganizationOverview({
                     gap: 1,
                 }}
             >
-                {overviewTiles(totals, kind, labCount).map((tile) => (
+                {overviewTiles(totals, kind, labCount, rows.length - labCount).map((tile) => (
                     <StatTile key={tile.label} {...tile} />
                 ))}
             </Box>

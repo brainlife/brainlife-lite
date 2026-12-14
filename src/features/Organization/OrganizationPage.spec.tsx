@@ -199,3 +199,36 @@ it('shows only the Protocols tab when the summary is refused', async () => {
     expect(await screen.findByText('No protocols yet.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overview' })).toBeNull();
 });
+
+it('shows Protocols while the summary is still loading, with the Overview tab ready', async () => {
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.endsWith('/summary')) return new Promise(() => {});
+        if (url.endsWith('organization/l1')) return { data: { _id: 'l1', name: 'Lab', kind: 'lab', roles: [] } };
+        return {
+            data: {
+                organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: null },
+                can_edit: false,
+                protocols: [],
+            },
+        };
+    });
+    setup();
+    expect(await screen.findByText('No protocols yet.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Overview' })).toBeInTheDocument();
+});
+
+it('shows the sign-in message when the summary is refused for a stale token', async () => {
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.endsWith('/summary')) throw refused(401, 'UnauthorizedError: jwt expired');
+        if (url.endsWith('organization/l1')) return { data: { _id: 'l1', name: 'Lab', kind: 'lab', roles: [] } };
+        return {
+            data: {
+                organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: null },
+                can_edit: false,
+                protocols: [],
+            },
+        };
+    });
+    setup();
+    expect(await screen.findByText(/Your sign-in has expired/)).toBeInTheDocument();
+});
