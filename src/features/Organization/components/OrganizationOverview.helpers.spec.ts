@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { IOrganizationMetrics, IOrganizationSummaryRow } from '@/domains/organization/organizationQueries';
 import {
     attentionItems,
+    stepShares,
+    stepText,
     overviewTiles,
     rowPath,
     sessionShares,
@@ -22,6 +24,7 @@ const metrics = (over: Partial<IOrganizationMetrics> = {}): IOrganizationMetrics
     last_session: null,
     visit_types: { total: 0, older: 0 },
     projects_with_flags: 0,
+    pipelines: [],
     ...over,
 });
 const row = (id: string, over: Partial<IOrganizationSummaryRow> = {}): IOrganizationSummaryRow => ({
@@ -131,6 +134,17 @@ describe('attentionItems', () => {
             ['Older', 'info', '1 visit type on an older protocol version', '/projects/Older'],
         ]);
     });
+    it('names failed standard pipeline tasks', () => {
+        const step = { step: 's1', name: 'QC', app_name: 'mriqc', waiting: 0, running: 0, done: 4, failed: 2 };
+        const items = attentionItems([
+            row('P', {
+                pipelines: [
+                    { id: 'pl', name: 'QC', active: true, paused_projects: 0, steps: [step, { ...step, failed: 1 }] },
+                ],
+            }),
+        ]);
+        expect(items.map((i) => [i.severity, i.detail])).toEqual([['error', '3 failed standard pipeline tasks']]);
+    });
     it('is empty when nothing needs a look', () => {
         expect(attentionItems([row('a'), row('b')])).toEqual([]);
     });
@@ -157,4 +171,11 @@ describe('sortRows', () => {
         sortRows(rows, 'name');
         expect(rows.map((r) => r.name)).toEqual(['B', 'A', 'C']);
     });
+});
+
+it('describes a pipeline step in a bar and a few words', () => {
+    const step = { step: 's1', name: 'QC', app_name: 'mriqc', waiting: 1, running: 0, done: 120, failed: 2 };
+    expect(stepText(step)).toBe('120 done · 1 waiting · 2 failed');
+    expect(stepShares(step).map((s) => s.label)).toEqual(['done', 'waiting', 'failed']);
+    expect(stepText({ ...step, waiting: 0, done: 0, failed: 0 })).toBe('nothing to process yet');
 });

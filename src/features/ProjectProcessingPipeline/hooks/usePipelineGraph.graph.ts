@@ -97,6 +97,7 @@ function organizeRulesIntoGroups(
             ruleIds: [],
             pipelineItemIndex,
             color: group.color,
+            ...(group.locked ? { locked: true, pipelineId: group.pipeline } : {}),
         };
         groupDrafts.push(groupDraft);
 

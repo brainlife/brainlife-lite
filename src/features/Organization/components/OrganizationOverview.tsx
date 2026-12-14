@@ -6,6 +6,7 @@ import { organizationQueries } from '@/domains/organization/organizationQueries'
 import { attentionItems, overviewTiles, shares } from './OrganizationOverview.helpers';
 import { chartColors } from '@/app/theme';
 import OrganizationAttention from './OrganizationAttention';
+import OrganizationProcessing from './OrganizationProcessing';
 import OrganizationProgressTable from './OrganizationProgressTable';
 import ShareBar from './ShareBar';
 
@@ -124,6 +125,7 @@ function OrganizationOverview({
                     </Box>
                 </Stack>
             </Box>
+            <OrganizationProcessing organizationId={organizationId} pipelines={totals.pipelines} />
             <OrganizationProgressTable rows={rows} kind={kind} />
         </Stack>
     );

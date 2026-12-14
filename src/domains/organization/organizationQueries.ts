@@ -21,6 +21,26 @@ export interface IOrganization {
 }
 
 /** Counts that warehouse rolls up for a lab, a center, or one of their rows. No names of datasets or subjects. */
+/** A standard pipeline's step on the dashboard: tasks of every copy in the row's projects, as counts. */
+export interface IPipelineStepStatus {
+    step: string;
+    name: string | null;
+    app_name: string | null;
+    waiting: number;
+    running: number;
+    done: number;
+    failed: number;
+}
+
+export interface IPipelineStatus {
+    id: string;
+    name: string;
+    active: boolean;
+    /** projects whose admin paused it */
+    paused_projects: number;
+    steps: IPipelineStepStatus[];
+}
+
 export interface IOrganizationMetrics {
     projects: number;
     datasets: {
@@ -39,6 +59,8 @@ export interface IOrganizationMetrics {
     last_session: string | null;
     visit_types: { total: number; older: number };
     projects_with_flags: number;
+    /** standard pipelines reaching these projects, step by step */
+    pipelines: IPipelineStatus[];
 }
 
 export interface IOrganizationSummaryRow extends IOrganizationMetrics {
@@ -65,9 +87,10 @@ const EMPTY_METRICS: Omit<
     last_session: null,
     visit_types: { total: 0, older: 0 },
     projects_with_flags: 0,
+    pipelines: [],
 };
 
-/** Fills the fields an older warehouse does not send yet (sessions, visit types, compute per resource) with zeros. */
+/** Fills the fields an older warehouse does not send yet (sessions, visit types, compute per resource, pipelines) with zeros. */
 export function withSummaryDefaults(summary: IOrganizationSummary): IOrganizationSummary {
     const fill = <T extends IOrganizationMetrics>(metrics: T): T => ({ ...EMPTY_METRICS, ...metrics });
     return { ...summary, totals: fill(summary.totals), rows: summary.rows.map(fill), apps: summary.apps ?? [] };

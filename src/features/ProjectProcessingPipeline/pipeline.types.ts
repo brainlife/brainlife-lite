@@ -23,6 +23,10 @@ export type PipelineGraphGroup = {
     pipelineItemIndex?: number;
     /** Optional group accent color from `project.pipelines` */
     color?: string;
+    /** a lab's or center's standard pipeline: shown locked */
+    locked?: boolean;
+    /** the standard pipeline's id, when locked */
+    pipelineId?: string;
 };
 
 export type PipelineCanvasGroupNode = {
