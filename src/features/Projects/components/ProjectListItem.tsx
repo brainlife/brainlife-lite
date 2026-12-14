@@ -1,4 +1,4 @@
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
 import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import DonutChart, { IDonutChartSegment } from './DonutChart';
@@ -9,8 +9,7 @@ import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { getChartColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { ETaskStatus } from '@/domains/task/Task.model';
-import { getId } from '@/lib/common';
-import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
+import { getId } from '@/lib/mongoId';
 import { IProject, IProjectInstanceStat } from '@/domains/project/Project.model';
 import { Avatar, Box, Chip, Stack, Tooltip, Typography, useMediaQuery } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

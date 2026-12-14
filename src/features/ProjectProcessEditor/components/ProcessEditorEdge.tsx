@@ -1,7 +1,7 @@
 import { PROCESS_EDITOR_APP_NODE_TYPE } from '@/domains/instance/useProcessEditorGraph.defs';
-import { buildOrthogonalPoints, buildRoundedOrthogonalPath, pointAlongPolyline } from '@/lib/PipelineEdge.helpers';
+import { buildOrthogonalPoints, buildRoundedOrthogonalPath, pointAlongPolyline } from '@/lib/orthogonalPath';
 import { ETaskStatus } from '@/domains/task/Task.model';
-import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
+import { formatDatatypeToShortName } from '@/domains/datatype/datatypeDisplay';
 import { Chip } from '@mui/material';
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps, useStore } from 'reactflow';
 import type {

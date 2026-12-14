@@ -1,6 +1,6 @@
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { IInstance } from '@/domains/instance/Instance.model';
-import { escapeRegExp } from '@/lib/common';
+import { escapeRegExp } from '@/lib/escapeRegExp';
 import { ProcessesTableAppPreview, ProcessesTableRow } from '../processesTable.types';
 import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 

@@ -35,7 +35,7 @@ import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { referenceDatasetView, referenceSourceProjectId } from '@/domains/dataset/referenceDataset';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/lib/zarrVectors.utils';
 import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from '@/lib/externalNifti.utils';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';

@@ -1,7 +1,7 @@
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
-import { summarizeDatatypes } from '@/domains/datatype/Datatype.helpers';
+import { summarizeDatatypes } from './datatypeSummary';
 import useDashboardProjects, { type DashboardScope } from '@/domains/project/useDashboardProjects';
 
 /** Size per datatype across the user's projects (or the one scoped project), largest first, with the datatype names. */

@@ -3,7 +3,7 @@ import axiosInstance from '@/app/axios.config';
 import { IAwsBatchJob } from './AwsBatch.model';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { isTaskActive } from './useAwsBatchLogs';
-import { isMongoId } from '@/lib/common';
+import { isMongoId } from '@/lib/mongoId';
 
 export const awsBatchQueries = {
     job: (resourceId: string | undefined, runId: string | undefined, status: ETaskStatus | undefined) =>

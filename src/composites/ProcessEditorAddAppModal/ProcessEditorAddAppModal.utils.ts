@@ -1,6 +1,6 @@
 import { IApp } from '@/domains/app/App.model';
-import { getId } from '@/lib/common';
-import { datatypesAreCompatible } from '@/domains/datatype/Datatype.helpers';
+import { getId } from '@/lib/mongoId';
+import { datatypesAreCompatible } from '@/domains/datatype/datatypeCompatibility';
 import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 
 export function dataNodeMatchesAppInput(input: IApp['inputs'][0], node: ProcessGraphDataNode): boolean {

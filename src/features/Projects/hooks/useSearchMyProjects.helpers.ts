@@ -7,7 +7,7 @@ import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/domains/resource/Resource.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { IMyProjectsFilters } from './useSearchMyProjects';
 
 type ProjectAppDatatypeStats = {

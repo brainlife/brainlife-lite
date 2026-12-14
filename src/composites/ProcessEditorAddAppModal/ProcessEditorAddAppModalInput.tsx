@@ -7,7 +7,7 @@ import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model
 import { Autocomplete, Box, Button, Card, CardContent, IconButton, TextField, Typography } from '@mui/material';
 import { XIcon } from 'lucide-react';
 import { SyntheticEvent, useMemo } from 'react';
-import { formatSubjectSession } from '@/lib/common';
+import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';
 import { ProcessEditorAddAppInputConfig } from './ProcessEditorAddAppModal.types';
 import { getCompatibleDataNodesForAppInput } from './ProcessEditorAddAppModal.utils';
 

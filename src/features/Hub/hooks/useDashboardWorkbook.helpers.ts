@@ -4,7 +4,7 @@ import { Sheet } from '@/lib/xlsx.helpers';
 import { IResource } from '@/domains/resource/Resource.model';
 import { AttentionItem, ProjectTotals } from '../Hub.helpers';
 import { LatestRunRow, MonthlyRuns, WindowSummary } from '@/domains/task/TaskRuns.helpers';
-import { DatatypeTotal } from '@/domains/datatype/Datatype.helpers';
+import { DatatypeTotal } from '@/domains/datatype/datatypeSummary';
 import { ResourceComputeTotal } from '@/domains/resource/Resource.helpers';
 
 export interface DashboardWorkbookData {

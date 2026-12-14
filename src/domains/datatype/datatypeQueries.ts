@@ -1,9 +1,9 @@
 import axiosInstance from '@/app/axios.config';
-import { normalizeDatatypeTagList } from './Datatype.helpers';
+import { normalizeDatatypeTagList } from './datatypeCompatibility';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDatatypeWithUIs } from '@/domains/dataset/datasetQueries';
 import { IDataType, IDatatypeVisualizerOption } from './Datatype.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { queryOptions } from '@tanstack/react-query';
 
 export type IDatatypesMap = Map<string, { datatype: IDataType; datatypeTags: string[] }>;

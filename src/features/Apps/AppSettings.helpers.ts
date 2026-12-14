@@ -8,7 +8,7 @@ import {
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp, IAppConfig } from '@/domains/app/App.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { v4 as uuidv4 } from 'uuid';
 
 export function getNextPid(draft: IAppEditDraft): number {

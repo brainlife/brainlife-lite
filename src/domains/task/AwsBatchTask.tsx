@@ -30,7 +30,7 @@ import {
 
 import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 import AwsBatchLogOutput from './AwsBatchLogOutput';
-import { downloadFile } from '@/lib/helper';
+import { downloadFile } from '@/lib/downloadFile';
 
 interface Props {
     task: ITask;

@@ -1,11 +1,13 @@
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { IApp } from '@/domains/app/App.model';
+import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
 import {
     buildDataPath,
     DATA_FILTER_PARAMS,
     dataTableFiltersStateToSearchParams,
     EMPTY_DATA_TABLE_FILTERS,
+    getCopyErrorMessage,
     getDatasetSourceLabel,
 } from './Dataset.helpers';
 
@@ -127,5 +129,36 @@ describe('buildDataPath', () => {
         expect(buildDataPath('project-1', { subject: 'sub-01' }, 'dataset-9')).toBe(
             '/projects/project-1/data/dataset-9?datatable_subject=sub-01'
         );
+    });
+});
+
+function axiosFailure(data: unknown) {
+    const config = { headers: new AxiosHeaders() };
+    return new AxiosError(
+        'failed',
+        'ERR_BAD_REQUEST',
+        config,
+        {},
+        { status: 400, statusText: '', headers: {}, config, data }
+    );
+}
+
+describe('getCopyErrorMessage', () => {
+    it('uses the message from an axios error response', () => {
+        expect(getCopyErrorMessage(axiosFailure({ message: 'Project is full', errors: ['x'] }))).toBe(
+            'Project is full'
+        );
+    });
+
+    it('joins the errors array when the response has no message', () => {
+        expect(getCopyErrorMessage(axiosFailure({ errors: ['one', 'two'] }))).toBe('one, two');
+    });
+
+    it('falls back for an axios error with an empty response body', () => {
+        expect(getCopyErrorMessage(axiosFailure({}))).toBe('There was an error adding data');
+    });
+
+    it('falls back for a non-axios error', () => {
+        expect(getCopyErrorMessage(new Error('boom'))).toBe('There was an error adding data');
     });
 });

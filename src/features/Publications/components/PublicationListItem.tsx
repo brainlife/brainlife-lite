@@ -1,5 +1,5 @@
 import AvatarGroup from '@/domains/user/AvatarGroup';
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
 import { CHIP_STYLES } from '@/domains/datatype/DatatypeNext';
 import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
 import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
@@ -9,8 +9,7 @@ import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
-import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { IPublication } from '@/domains/publication/Publication.model';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

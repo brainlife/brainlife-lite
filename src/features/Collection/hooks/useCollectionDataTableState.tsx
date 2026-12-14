@@ -14,7 +14,7 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo } from 'react';
-import { paginateItems } from '@/lib/helper';
+import { paginateItems } from '@/lib/paginateItems';
 import {
     SUBJECT_SESSION_COLUMN_ID,
     filterCollectionDatasets,

@@ -1,5 +1,5 @@
 import { IApp } from '@/domains/app/App.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 
 export function getAppLabel(app: IApp): string {

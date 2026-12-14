@@ -9,7 +9,7 @@ import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
 import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import {
     Accordion,
     AccordionDetails,

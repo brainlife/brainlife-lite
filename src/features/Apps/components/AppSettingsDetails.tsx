@@ -6,7 +6,7 @@ import UsersSelector from '@/domains/user/UsersSelector';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import useDeleteAppById from '@/domains/app/useDeleteAppById';
 import { userQueries } from '@/domains/user/userQueries';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import {
     Alert,
     Avatar,

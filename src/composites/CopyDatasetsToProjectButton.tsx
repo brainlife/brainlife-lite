@@ -1,5 +1,5 @@
 import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
-import { getCopyErrorMessage } from '@/lib/helper';
+import { getCopyErrorMessage } from '@/domains/dataset/Dataset.helpers';
 import useCopyDatasetsToProject from '@/domains/dataset/useCopyDatasetsToProject';
 import useCreateProject from '@/domains/project/useCreateProject';
 import { IProject } from '@/domains/project/Project.model';

@@ -1,8 +1,8 @@
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { EBrainlifeServiceName, ITask, ITaskInput, ITaskOutput } from '@/domains/instance/Instance.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { isPrimaryService, isSecondaryService, isStagingTask, isValidatorService } from '@/domains/task/Task.helpers';
 import type { ProcessGraph, ProcessGraphAppNode, ProcessGraphDataNode, ProcessGraphEdge } from './ProcessGraph.model';
 import { getAppNodeId, getDataNodeId } from './useProcessEditorGraph.defs';

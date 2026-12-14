@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/app/axios.config';
-import { retryUnlessRefused } from '@/lib/helper';
+import { retryUnlessRefused } from '@/lib/queryRetry';
 
 export type TableCell = string | number | boolean | null;
 

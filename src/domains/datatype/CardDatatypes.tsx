@@ -1,4 +1,4 @@
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from './datatypeDisplay';
 import PageSection from '@/ui/Layout/PageSection';
 import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';

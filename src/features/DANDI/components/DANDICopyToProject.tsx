@@ -1,5 +1,5 @@
 import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
-import { getCopyErrorMessage } from '@/lib/helper';
+import { getCopyErrorMessage } from '@/domains/dataset/Dataset.helpers';
 import useCreateProject from '@/domains/project/useCreateProject';
 import { useRegisterVirtualDatasets } from '@/domains/dataset/useRegisterVirtualDatasets';
 import { IDandiAsset } from '@/domains/dandi/Dandi.model';

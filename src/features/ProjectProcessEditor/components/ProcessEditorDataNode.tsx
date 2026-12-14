@@ -1,10 +1,10 @@
 import DatatypeNext from '@/domains/datatype/DatatypeNext';
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/domains/instance/useProcessEditorGraph.defs';
 import type { IProcessEditorDataNodeData } from '@/domains/instance/ProcessGraph.model';
 import { ETaskStatus } from '@/domains/task/Task.model';
-import { formatSubjectSession } from '@/lib/common';
+import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';
 import { Box, Stack, Typography } from '@mui/material';
 import { useEffect } from 'react';
 import { NodeProps, useUpdateNodeInternals } from 'reactflow';
