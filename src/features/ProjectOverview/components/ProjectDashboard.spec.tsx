@@ -11,6 +11,7 @@ const authState = vi.hoisted(() => ({ value: { auth: { payload: {} as { sub?: nu
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/app/AuthContext', () => ({ useAuth: () => authState.value }));
 vi.mock('./ProjectResourceCards', () => ({ default: () => <div>resource cards</div> }));
+vi.mock('./CardParticipants', () => ({ default: () => <div>participants card</div> }));
 
 const mockGet = vi.mocked(axiosInstance.get);
 const project = {
@@ -68,6 +69,12 @@ describe('ProjectDashboard', () => {
         renderPage();
         expect(await screen.findByText('Dashboard unavailable')).toBeInTheDocument();
         expect(screen.getByText('resource cards')).toBeInTheDocument();
+    });
+
+    it('renders the participants card whether or not the summary loads', async () => {
+        mockApi('null');
+        renderPage();
+        expect(await screen.findByText('participants card')).toBeInTheDocument();
     });
 
     it('renders the resource cards without an alert when the summary resolves to null', async () => {

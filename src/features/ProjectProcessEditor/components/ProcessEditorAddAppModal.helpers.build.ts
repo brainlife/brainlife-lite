@@ -104,11 +104,19 @@ function buildConfigAndDepsConfig(
         if (configKey === 'preferredResource' || configKey === 'githubBranch') return;
 
         const isInputType = config?.type === 'input';
-        const hasNoValue = !config.optional && (value === undefined || value === null || value === '');
+        const isNumberText = config.type === 'number' && typeof value === 'string';
+        const settingValue = isNumberText ? value.trim() : value;
+        const hasNoValue =
+            !config.optional && (settingValue === undefined || settingValue === null || settingValue === '');
 
         if (!isInputType) {
             if (hasNoValue) throw new Error('Missing required field: ' + configKey);
-            configToBuild[configKey] = value;
+            if (isNumberText) {
+                // number fields hand back the text typed in them; Apps expect a number
+                configToBuild[configKey] = settingValue === '' ? undefined : Number(settingValue);
+            } else {
+                configToBuild[configKey] = value;
+            }
         } else {
             const inputConfig = inputsConfig.find(({ input }) => input.id === config.input_id);
             if (!inputConfig) return;
