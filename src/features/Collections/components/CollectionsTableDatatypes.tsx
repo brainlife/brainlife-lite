@@ -1,4 +1,4 @@
-import Datatype from '@/domains/datatype/Datatype';
+import DatatypeNext from '@/domains/datatype/DatatypeNext';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/app/App.model';
 import { ICollection } from '@/domains/collection/Collection.model';
@@ -26,14 +26,11 @@ export function CollectionsTableDatatypes({ getValue }: CellContext<ICollection,
 
                 return (
                     <Box key={datatypeId}>
-                        <Datatype
+                        <DatatypeNext
                             name={datatype.name || ''}
-                            datatypeTags={[]}
                             useShortName
-                            annotations={[]}
                             supportsGroupAnalysis={datatype.groupAnalysis || false}
                             supportsValidation={!!datatype.validator || false}
-                            displayMode="single-line-all"
                         />
                     </Box>
                 );
