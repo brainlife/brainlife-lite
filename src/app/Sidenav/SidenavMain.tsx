@@ -53,7 +53,7 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                 })),
             }))
             .filter((section) => section.items.length > 0);
-    }, [auth.jwt, auth.payload.scopes?.warehouse]);
+    }, [auth.jwt, auth.payload]);
 
     return (
         <Box sx={{ pb: 1 }}>
