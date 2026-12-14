@@ -1,7 +1,7 @@
 import PageSection from '@/ui/Layout/PageSection';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import { timeAgo } from '../Hub.helpers';
+import { timeAgo } from '@/lib/helper';
 import useDashboardLatestRuns from '../hooks/useDashboardLatestRuns';
 import type { DashboardScope } from '../hooks/useDashboardProjects';
 import CompactRows from './CompactRows';

@@ -1,4 +1,4 @@
-import type { IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
+import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
 import type { ProcessGraphDataNode } from '../processEditor.types';
 

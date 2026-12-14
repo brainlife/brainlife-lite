@@ -1,4 +1,5 @@
 import { IDataType } from '@/domains/app/App.model';
+import type { DatatypeUpdateBody } from '@/domains/datatype/useUpdateDatatype';
 
 export type DatatypeFileKind = 'file' | 'directory';
 
@@ -12,10 +13,7 @@ export type DatatypeFileDraft = {
     name: string;
 };
 
-export type DatatypeTagDraft = {
-    datatype_tag: string;
-    desc: string;
-};
+export type DatatypeTagDraft = DatatypeUpdateBody['datatype_tags'][number];
 
 export type DatatypeEditDraft = {
     _id: string;
@@ -31,29 +29,6 @@ export type DatatypeEditDraft = {
     uis: string[];
     samples: string[];
     bidsText: string;
-};
-
-export type DatatypeUpdateBody = {
-    name: string;
-    desc: string;
-    readme: string;
-    admins: string[];
-    files: {
-        _id?: string;
-        ext?: string;
-        id: string;
-        desc: string;
-        required: boolean;
-        filename?: string;
-        dirname?: string;
-    }[];
-    datatype_tags: DatatypeTagDraft[];
-    validator: string;
-    validator_branch: string;
-    groupAnalysis: boolean;
-    uis: string[];
-    samples: string[];
-    bids: IDataType['bids'] | null;
 };
 
 function fileKindAndName(file: NonNullable<IDataType['files']>[number]): { kind: DatatypeFileKind; name: string } {

@@ -1,11 +1,11 @@
 import {
-    IDatatypesMap,
     IAppEditConfigParam,
     IAppEditDraft,
     IAppEditInput,
     IAppEditInputFile,
     IAppEditOutput,
 } from '@/features/Apps/AppSettings.types';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IApp, IAppConfig, IDataType } from '@/domains/app/App.model';
 import { getId } from '@/lib/common';
 import { v4 as uuidv4 } from 'uuid';

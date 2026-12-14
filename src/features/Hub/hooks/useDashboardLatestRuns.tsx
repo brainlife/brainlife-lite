@@ -2,7 +2,7 @@ import { appQueries } from '@/domains/app/appQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { describeLatestRuns } from '../Hub.helpers';
+import { describeLatestRuns } from '@/domains/task/TaskRuns.helpers';
 import useDashboardProjects, { type DashboardScope } from './useDashboardProjects';
 import useDashboardRuns from './useDashboardRuns';
 

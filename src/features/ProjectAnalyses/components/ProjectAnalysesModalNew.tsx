@@ -3,6 +3,7 @@ import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
+import { ProjectAnalysesModalNewNotebookListItemTemplate } from '@/domains/instance/useCreateAnalysisTaskById';
 import useCreateTaskById from '@/domains/instance/useCreateAnalysisTaskById';
 import useGetOrCreateAnalysisInstance from '@/domains/instance/useGetOrCreateAnalysisInstance';
 import { IGAArchive, IPublication, IPublicationRelease } from '@/domains/publication/Publication.model';
@@ -10,16 +11,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-
-export enum ProjectAnalysesModalNewNotebookListItemTemplateApp {
-    PYTHON_APP = 'brainlife/ga-python',
-    MATLAB_APP = 'brainlife/ga-octave',
-}
-
-export enum ProjectAnalysesModalNewNotebookListItemTemplate {
-    PYTHON = 'BLANK_TEMPLATE_PYTHON',
-    MATLAB = 'BLANK_TEMPLATE_MATLAB',
-}
 
 const NotebookTemplateDefaults: (IGAArchive & { desc: string })[] = [
     {

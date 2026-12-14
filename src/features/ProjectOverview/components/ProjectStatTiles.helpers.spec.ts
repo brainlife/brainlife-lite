@@ -1,4 +1,4 @@
-import type { WindowSummary } from '@/features/Hub/Hub.helpers';
+import type { WindowSummary } from '@/domains/task/TaskRuns.helpers';
 import type { IDashboardSummary } from '@/domains/dashboard/dashboardQueries';
 import type { IProject } from '@/domains/project/Project.model';
 import { describe, expect, it } from 'vitest';

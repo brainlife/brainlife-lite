@@ -44,7 +44,8 @@ import {
 import { buildCreateAppTask } from './ProcessEditorAddAppModal.helpers.build';
 import { getApiErrorMessage } from './ProcessEditorAddAppModal.helpers.error';
 import { validateConfigureSettings, validateSelectInputs } from './ProcessEditorAddAppModal.helpers.validate';
-import { appConfigsAsList, getCompatibleDataNodesForAppInput } from './ProcessEditorAddAppModal.utils';
+import { getCompatibleDataNodesForAppInput } from './ProcessEditorAddAppModal.utils';
+import { appConfigsAsList } from '@/domains/app/App.helpers';
 
 const Transition = forwardRef(function Transition(
     props: TransitionProps & {

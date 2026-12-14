@@ -5,13 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, useMemo } from 'react';
-import { datatypeShares, summarizeProjects } from '../Hub.helpers';
+import { summarizeProjects } from '../Hub.helpers';
+import { datatypeShares } from '@/domains/datatype/Datatype.helpers';
 import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
 import useDashboardProjects from '../hooks/useDashboardProjects';
 import useDashboardPublications from '../hooks/useDashboardPublications';
 import useDashboardRuns from '../hooks/useDashboardRuns';
 import useDashboardWorkbook from '../hooks/useDashboardWorkbook';
-import { computeTileDetail, runsTileDetail } from './CardStatTiles.helpers';
+import { computeTileDetail, runsTileDetail } from '@/domains/task/TaskRuns.helpers';
 import StatTile from '@/ui/StatTile';
 
 function greeting(now: Date) {

@@ -1,5 +1,5 @@
-import type { IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
-import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
+import type { IConfigureAppConfig } from '@/domains/app/App.model';
+import { appConfigsAsList } from '@/domains/app/App.helpers';
 import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
@@ -15,7 +15,8 @@ import { ArrowLeft } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { IRuleInputControl, IRuleModalConfigureState, IRuleOutputControl, TWizardStep } from './AddRuleModal.types';
+import { IRuleModalConfigureState, IRuleOutputControl, TWizardStep } from './AddRuleModal.types';
+import { IRuleInputControl } from '@/domains/rule/Pipeline.model';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';

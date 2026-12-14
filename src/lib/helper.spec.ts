@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { downloadFile, getCopyErrorMessage, retryUnlessRefused } from './helper';
+import { downloadFile, getCopyErrorMessage, percentChange, retryUnlessRefused, timeAgo } from './helper';
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -70,5 +70,23 @@ describe('getCopyErrorMessage', () => {
 
     it('falls back for a non-axios error', () => {
         expect(getCopyErrorMessage(new Error('boom'))).toBe('There was an error adding data');
+    });
+});
+
+describe('percentChange', () => {
+    it('percentChange is null without a previous value', () => {
+        expect(percentChange(10, 0)).toBeNull();
+        expect(percentChange(10, 8)).toBe(25);
+        expect(percentChange(6, 8)).toBe(-25);
+    });
+});
+
+describe('timeAgo', () => {
+    const now = new Date('2026-11-24T12:00:00Z').valueOf();
+    it('says just now, hours, then days', () => {
+        expect(timeAgo('2026-11-24T11:45:00Z', now)).toBe('just now');
+        expect(timeAgo('2026-11-24T07:00:00Z', now)).toBe('5 h ago');
+        expect(timeAgo('2026-11-23T12:00:00Z', now)).toBe('1 day ago');
+        expect(timeAgo('2026-11-21T12:00:00Z', now)).toBe('3 days ago');
     });
 });

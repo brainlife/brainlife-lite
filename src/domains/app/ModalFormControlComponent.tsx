@@ -1,15 +1,9 @@
 import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
 import SelectGithubBranch from './SelectGithubBranch';
 import SelectPreferredResource from './SelectPreferredResource';
-import { IApp, IAppConfig } from '@/domains/app/App.model';
+import { IApp, IConfigureAppConfig } from '@/domains/app/App.model';
 import { FormHelperText, MenuItem, TextField } from '@mui/material';
 import { ChangeEvent } from 'react';
-
-export interface IConfigureAppConfig {
-    configKey: string;
-    config: IAppConfig;
-    value: string | boolean | number | undefined | null;
-}
 
 function ModalFormControlComponent({
     config,

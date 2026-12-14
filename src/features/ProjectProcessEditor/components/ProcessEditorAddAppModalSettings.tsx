@@ -1,6 +1,7 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
-import ModalFormControlComponent, { type IConfigureAppConfig } from '@/domains/app/ModalFormControlComponent';
+import ModalFormControlComponent from '@/domains/app/ModalFormControlComponent';
+import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown as ExpandMoreIcon } from 'lucide-react';
