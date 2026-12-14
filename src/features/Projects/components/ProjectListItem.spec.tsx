@@ -1,6 +1,6 @@
 import projectsAdminsApiResponse from '@/../tests/Projects/fixtures/projectsAdminsApiResponse';
 import TestingBrowserRouterWrapper from '@/../tests/utils/TestingBrowserRouterWrapper';
-import themeMui from '@/app/theme';
+import theme from '@/app/theme';
 import ProjectListItem from '@features/Projects/components/ProjectListItem';
 import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -38,7 +38,7 @@ function TestWrapper({ children }: PropsWithChildren) {
 
     return (
         <QueryClientProvider client={queryClient}>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <TestingBrowserRouterWrapper>{children}</TestingBrowserRouterWrapper>
             </ThemeProvider>
         </QueryClientProvider>

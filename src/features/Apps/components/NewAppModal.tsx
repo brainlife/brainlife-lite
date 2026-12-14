@@ -23,7 +23,7 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
 
     const navigate = useNavigate();
     const { auth } = useAuth();
-    const { mutate: createApp, isPending } = useCreateApp();
+    const { mutate: createApp, isPending } = useCreateApp(auth.payload.sub?.toString());
 
     const isNameError = name.trim().length === 0;
     const trimmedGithub = github.trim();

@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import awsLogo from '@/assets/aws.png';
 import Breadcrumbs, { IBreadcrumbItem } from '@/ui/Breadcrumbs';
 import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
@@ -21,7 +22,8 @@ function PublicationPageHeader({
     editPath?: string;
     breadcrumbs: IBreadcrumbItem[];
 }) {
-    const { canEdit } = useProjectPrivileges(getId(publication?.project));
+    const { auth } = useAuth();
+    const { canEdit } = useProjectPrivileges(getId(publication?.project), auth.payload.sub?.toString());
     const heroBannerUrl = useMemo(() => resolveBannerImageUrl(publication?.bannerImage), [publication?.bannerImage]);
     const publishedDate = useMemo(() => {
         if (!publication?.create_date) return undefined;

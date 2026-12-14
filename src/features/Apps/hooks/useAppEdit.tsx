@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import {
     buildInputFilesFromDatatype,
     convertAppToEditDraft,
@@ -56,9 +57,10 @@ type UseAppEditOptions = {
 function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEditApi | null {
     const isNew = options?.isNew ?? false;
     const navigate = useNavigate();
+    const { auth } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
-    const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
+    const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById(auth.payload.sub?.toString());
     const [draft, setDraft] = useState<IAppEditDraft | null>(() => {
         if (isNew) return createNewAppEditDraft();
         return app ? convertAppToEditDraft(app) : null;

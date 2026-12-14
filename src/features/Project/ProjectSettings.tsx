@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import Page from '@/ui/Layout/Page';
 import Breadcrumbs from '@/ui/Breadcrumbs';
 import EditFormContainer from '@/ui/Layout/EditFormContainer';
@@ -22,7 +23,8 @@ const VALID_SECTIONS: ProjectSettingsSection[] = ['details', 'access', 'agreemen
 function ProjectSettings() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading, isError } = useQuery(projectQueries.detail(projectId));
-    const { isAdmin, isLoading: privilegesLoading } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { isAdmin, isLoading: privilegesLoading } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const editForm = useProjectEdit(project ?? undefined);
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
 

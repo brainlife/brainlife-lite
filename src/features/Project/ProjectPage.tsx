@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import Page from '@/ui/Layout/Page';
 import Breadcrumbs from '@/ui/Breadcrumbs';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
@@ -19,7 +20,13 @@ function ProjectPage({ hasCompetitionReview }: { hasCompetitionReview: boolean }
     const { pathname } = useLocation();
 
     const navigate = useNavigate();
-    const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember, isGuest } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const {
+        isAdmin,
+        isLoading: projectPrivilegesIsLoading,
+        isMember,
+        isGuest,
+    } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const showCompetitionReviewTab = hasCompetitionReview && (isAdmin || isMember || isGuest);
     const canAccess = !projectIsLoading && (isAdmin || isMember);
     // preload this so that when we access the project page, we can detect if the accordion should be default open or not

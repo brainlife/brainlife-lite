@@ -19,6 +19,7 @@ describe('CopyToProjectForm', () => {
         render(
             <CopyToProjectForm
                 defaultMode="new"
+                userId="u1"
                 defaultName="Name"
                 defaultDescription="Description"
                 onCancel={vi.fn()}
@@ -42,6 +43,7 @@ describe('CopyToProjectForm', () => {
         render(
             <CopyToProjectForm
                 defaultMode="new"
+                userId="u1"
                 defaultName="Name"
                 defaultDescription="Description"
                 onCancel={vi.fn()}

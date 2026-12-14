@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import { datasetQueries, IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Skeleton, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
@@ -14,6 +15,7 @@ function DatasetModalDetailsValidation({
     unmountOnExit?: boolean;
     variant?: 'outlined' | 'elevation';
 }) {
+    const { auth } = useAuth();
     const savedProduct = useQuery(datasetQueries.product(dataset._id));
     const task = dataset.prov?.task;
     const validatorTask = isValidatorService(task?.service ?? '') ? task : undefined;
@@ -46,6 +48,7 @@ function DatasetModalDetailsValidation({
                         <Skeleton height={120} />
                     ) : (
                         <DisplayValidatorResult
+                            token={auth.jwt}
                             key={dataset._id}
                             validatorTask={validatorTask}
                             outputId={dataset.prov?.output_id}

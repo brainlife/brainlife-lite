@@ -1,4 +1,3 @@
-import { useAuth } from '@/app/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { IProject } from '@/domains/project/Project.model';
 import { Box, Button, TextField, CircularProgress, Paper, Typography } from '@mui/material';
@@ -9,14 +8,15 @@ function UserProjectsSelector({
     onSelectProject,
     omitProjectFromOptions,
     selectedProject,
+    userId,
 }: {
     onSelectProject: (project: IProject) => void;
     omitProjectFromOptions: string | undefined;
     selectedProject: IProject | undefined;
+    userId: string | undefined;
 }) {
     const [searchedValue, setSearchedValue] = useState('');
-    const { auth } = useAuth();
-    const { data, isLoading } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
+    const { data, isLoading } = useQuery(projectQueries.list.userProjects(userId));
 
     const totalProjects = [...(data?.iOwn || []), ...(data?.adminOf || []), ...(data?.memberOf || [])];
     const filteredProjects = totalProjects.filter(

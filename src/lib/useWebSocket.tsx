@@ -1,4 +1,3 @@
-import { useAuth } from '@/app/AuthContext';
 import { ITask } from '@/domains/instance/Instance.model';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -25,6 +24,7 @@ export interface IWebSocketController {
 }
 
 function useWebSocket<T>({
+    jwt,
     url,
     bindEx,
     bindKey,
@@ -34,6 +34,7 @@ function useWebSocket<T>({
     onClose,
     onError,
 }: {
+    jwt: string | undefined;
     url?: string;
     bindEx?: string;
     bindKey?: string;
@@ -43,7 +44,6 @@ function useWebSocket<T>({
     onClose?: (e: CloseEvent | undefined, controller: IWebSocketController) => void;
     onError?: (e: Event, controller: IWebSocketController) => void;
 }) {
-    const { auth } = useAuth();
     const [isConnected, setIsConnected] = useState(false);
 
     const webSocketRef = useRef<{ ws: WebSocket | undefined }>({ ws: undefined });
@@ -96,7 +96,7 @@ function useWebSocket<T>({
      */
 
     useEffect(() => {
-        if (!enabled || !auth.jwt) return;
+        if (!enabled || !jwt) return;
         const refState = webSocketRef.current;
         const controller = controllerRef.current;
 
@@ -108,7 +108,7 @@ function useWebSocket<T>({
 
         // Build WebSocket URL
         const protocol = import.meta.env.MODE === 'production' ? 'wss:' : 'ws:';
-        const defaultWsUrl = `${protocol}//${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${encodeURIComponent(auth.jwt)}`;
+        const defaultWsUrl = `${protocol}//${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${encodeURIComponent(jwt)}`;
         const wsUrl = url || defaultWsUrl;
 
         refState.ws = new WebSocket(wsUrl);
@@ -166,7 +166,7 @@ function useWebSocket<T>({
             refState.ws = undefined;
             onCloseRef.current?.(undefined, controller);
         };
-    }, [enabled, url, bindEx, bindKey, auth.jwt]);
+    }, [enabled, url, bindEx, bindKey, jwt]);
 
     return { isConnected, sendMessage };
 }

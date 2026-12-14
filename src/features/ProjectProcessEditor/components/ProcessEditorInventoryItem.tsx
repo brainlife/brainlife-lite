@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
@@ -126,7 +127,8 @@ function ProcessEditorInventoryDataItem({
     selected: boolean;
     onFocus: () => void;
 }) {
-    const downloadTaskFiles = useDownloadTaskFiles();
+    const { auth } = useAuth();
+    const downloadTaskFiles = useDownloadTaskFiles(auth.jwt);
     const { enqueueSnackbar } = useSnackbar();
     const { isOpen, open, close } = useModalState();
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);

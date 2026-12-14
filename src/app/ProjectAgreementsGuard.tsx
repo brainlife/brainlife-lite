@@ -33,6 +33,7 @@ function ProjectAgreementsGuard({ children }: { children: React.ReactNode }) {
                     navigate(`/projects/${projectId}`);
                 }}
                 userAgreements={userAgreements}
+                userId={auth.payload.sub?.toString() || ''}
                 agreements={agreements}
             />
         );

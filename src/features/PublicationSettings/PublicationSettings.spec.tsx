@@ -1,4 +1,4 @@
-import themeMui from '@/app/theme';
+import theme from '@/app/theme';
 import { ThemeProvider } from '@mui/material';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SnackbarProvider } from 'notistack';
@@ -19,6 +19,9 @@ const { mockMutate, publication } = vi.hoisted(() => ({
     },
 }));
 
+vi.mock('@/app/AuthContext', () => ({
+    useAuth: () => ({ auth: { jwt: 'token', payload: { sub: 'user-1' } }, refreshJwt: vi.fn() }),
+}));
 vi.mock('@tanstack/react-query', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@tanstack/react-query')>();
     return {
@@ -68,7 +71,7 @@ vi.mock('@/features/PublicationSettings/components/PublicationSettingsReleases',
 function renderPage(initialEntry = '/edit?section=appearance') {
     render(
         <MemoryRouter initialEntries={[initialEntry]}>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <SnackbarProvider>
                     <Routes>
                         <Route path="/edit" element={<PublicationSettings />} />

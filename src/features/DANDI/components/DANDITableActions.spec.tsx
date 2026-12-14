@@ -6,6 +6,9 @@ import { IProject } from '@/domains/project/Project.model';
 import DANDITableActions from './DANDITableActions';
 
 const register = vi.hoisted(() => vi.fn());
+vi.mock('@/app/AuthContext', () => ({
+    useAuth: () => ({ auth: { jwt: 'token', payload: { sub: 'user-1' } }, refreshJwt: vi.fn() }),
+}));
 vi.mock('@/domains/dataset/useRegisterVirtualDatasets', () => ({
     useRegisterVirtualDatasets: () => ({ mutateAsync: register, isPending: false }),
 }));

@@ -7,7 +7,7 @@ import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
 import CommandPalette from './CommandPalette';
 import Sidenav from '@/app/Sidenav/Sidenav.tsx';
-import themeMui from './theme.ts';
+import theme from './theme';
 import { useEffect, useState } from 'react';
 import { XIcon } from 'lucide-react';
 import LoadingSnackbar from './LoadingSnackbar.tsx';
@@ -113,7 +113,7 @@ function App() {
                 <BrowserRouter>
                     <AuthProvider>
                         <ThemeProvider
-                            theme={themeMui}
+                            theme={theme}
                             defaultMode="system"
                             modeStorageKey="brainlife-color-mode"
                             disableTransitionOnChange

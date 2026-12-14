@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import AvatarProfileList from '@/domains/user/AvatarProfileList';
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import { projectQueries } from '@/domains/project/projectQueries';
@@ -28,11 +29,12 @@ function ProjectOverviewSideContent({
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
-    const { isAdmin } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { isAdmin } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const [confirmationDialogIsOpen, setConfirmationDialogIsOpen] = useState(false);
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { mutate: deleteProject, isPending } = useDeleteProjectById();
+    const { mutate: deleteProject, isPending } = useDeleteProjectById(auth.payload.sub?.toString());
 
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {

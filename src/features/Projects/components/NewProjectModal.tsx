@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import useCreateProject from '@/domains/project/useCreateProject';
 import { Box, Button, TextField } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
@@ -17,7 +18,8 @@ function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
     const [descriptionTouched, setDescriptionTouched] = useState(false);
 
     const navigate = useNavigate();
-    const { mutate: createProject, isPending } = useCreateProject();
+    const { auth, refreshJwt } = useAuth();
+    const { mutate: createProject, isPending } = useCreateProject({ userId: auth.payload.sub?.toString(), refreshJwt });
 
     const resetForm = () => {
         setTitle('');

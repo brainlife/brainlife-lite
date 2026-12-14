@@ -16,6 +16,10 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
+vi.mock('@/app/AuthContext', () => ({
+    useAuth: () => ({ auth: { payload: { sub: 'user-1' } } }),
+}));
+
 vi.mock('@/domains/app/useUpdateAppById', () => ({
     default: () => ({ mutate: mockUpdateApp, isPending: false }),
 }));

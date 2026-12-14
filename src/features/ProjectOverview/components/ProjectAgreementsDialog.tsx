@@ -37,7 +37,12 @@ function ProjectAgreementsDialog({
                 </IconButton>
             </Box>
             <DialogContent>
-                <ProjectAgreements onCancel={onClose} agreements={agreements} userAgreements={userAgreements} />
+                <ProjectAgreements
+                    onCancel={onClose}
+                    agreements={agreements}
+                    userAgreements={userAgreements}
+                    userId={userId}
+                />
             </DialogContent>
         </Dialog>
     );

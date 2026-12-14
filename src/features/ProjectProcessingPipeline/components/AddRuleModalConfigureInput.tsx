@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import DatatypeNext, { NAME_STYLES } from '@/domains/datatype/DatatypeNext';
 import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
 import SelectUserProject from '@/domains/project/SelectUserProject';
@@ -39,6 +40,7 @@ function AddRuleModalConfigureInput({
     globalSessionFilter: string | undefined;
     setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
 }) {
+    const { auth } = useAuth();
     const datatype = input.datatype as IDataType;
     const { projectId } = useParams<{ projectId: string }>();
     const datasetsProjectId = value.inputProjectOverride || projectId;
@@ -205,6 +207,7 @@ function AddRuleModalConfigureInput({
                                             dense
                                         >
                                             <SelectUserProject
+                                                userId={auth.payload.sub?.toString()}
                                                 size="small"
                                                 value={value.inputProjectOverride}
                                                 omitProjectIds={projectId ? [projectId] : undefined}

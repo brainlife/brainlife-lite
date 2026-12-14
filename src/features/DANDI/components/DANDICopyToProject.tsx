@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
 import { getCopyErrorMessage } from '@/domains/dataset/Dataset.helpers';
 import useCreateProject from '@/domains/project/useCreateProject';
@@ -44,7 +45,11 @@ function DANDICopyToProject({
 }) {
     const navigate = useNavigate();
     const registerVirtualDatasets = useRegisterVirtualDatasets();
-    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject();
+    const { auth, refreshJwt } = useAuth();
+    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject({
+        userId: auth.payload.sub?.toString(),
+        refreshJwt,
+    });
     const [open, setOpen] = useState(false);
     const mappingNeeded = useRef(false);
     const [step, setStep] = useState(0);
@@ -169,6 +174,7 @@ function DANDICopyToProject({
                         />
                     ) : (
                         <CopyToProjectForm
+                            userId={auth.payload.sub?.toString()}
                             pending={isPending}
                             pendingLabel={createProjectIsPending ? 'Creating...' : 'Adding...'}
                             title={

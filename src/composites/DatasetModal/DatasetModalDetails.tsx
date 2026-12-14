@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { taskQueries } from '@/domains/task/taskQueries';
@@ -60,7 +61,8 @@ function DatasetModalDetails({
     const { data: resource, isLoading: getResourceIsLoading } = useQuery(
         resourceQueries.resource.byId(dataset?.prov?.task?.resource_id)
     );
-    const { canEdit } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { canEdit } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
 
     const createDate = new Date(dataset?.create_date || '');
     const isBossDBDataset = dataset?.storage_config?.provider === 'bossdb';

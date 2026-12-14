@@ -3,6 +3,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import DataTableHeaderActions from './DataTableHeaderActions';
 import type { DataTableInstance, DataTableRowInstance } from '@/composites/DataTable/useDataTableState';
 
+vi.mock('@/app/AuthContext', () => ({
+    useAuth: () => ({ auth: { jwt: 'token', payload: { sub: 'user-1' } }, refreshJwt: vi.fn() }),
+}));
 vi.mock('@/domains/datatype/datatypeQueries', () => ({ datatypeQueries: { datatypeMap: () => ({}) } }));
 vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({

@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useGetParticipantsByProjectId, {
     type IParticipantRow,
@@ -69,7 +70,8 @@ export function deriveParticipantsPanels(
  */
 export function useParticipantsCard(projectId: string) {
     const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { isAdmin, isMember } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { isAdmin, isMember } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const canReadTables = isAdmin || isMember;
     const canReadParticipants = canReadTables || !!project?.publishParticipantsInfo;
     const participantsQuery = useGetParticipantsByProjectId(projectId, canReadParticipants);
