@@ -1,5 +1,4 @@
-import { IDataType } from '@/domains/datatype/Datatype.model';
-import { IDataset } from '@/domains/dataset/Dataset.model';
+import type { InteractiveDataset } from '@/domains/dataset/datasetQueries';
 import {
     IPublicationDetail,
     IPublicationDetailGroup,
@@ -9,11 +8,6 @@ import {
 } from '@/domains/publication/Publication.model';
 
 export type MediaDraftType = 'interactive' | 'viewer-link' | 'image' | 'video' | 'asset';
-
-export type InteractiveDataset = Omit<IDataset, 'datatype'> & {
-    datatype?: IDataType | string;
-    viz_preview?: { bucket?: string; prefix?: string };
-};
 
 function formatBytes(bytes?: number) {
     if (!bytes || bytes <= 0) return '0 B';
