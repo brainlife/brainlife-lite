@@ -5,6 +5,7 @@ import { IReasoningMessageContent, IReasoningStep } from '@/domains/assistant/As
 import CodeBlock from './CodeBlock';
 import LlmCallsDialog from './LlmCallsDialog';
 import ReasoningGraph from './ReasoningGraph';
+import PhaseIcon from '@/domains/assistant/PhaseIcon';
 import { formatElapsed, formatJson, phaseMeta, stepNodeId } from '@/domains/assistant/ReasoningPanel.helpers';
 import SectionLabel from './SectionLabel';
 
@@ -22,7 +23,6 @@ function StepSection({ label, children }: { label: string; children: ReactNode }
 
 function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
     const meta = phaseMeta(step);
-    const Icon = meta.Icon;
     const [callsOpen, setCallsOpen] = useState(false);
 
     return (
@@ -32,7 +32,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
             sx={{ p: 1.5, borderRadius: 1.5, borderLeft: `3px solid ${meta.color}` }}
         >
             <Stack direction="row" spacing={1} useFlexGap alignItems="center" sx={{ mb: 0.75 }}>
-                <Icon size={14} strokeWidth={2.25} color={meta.color} />
+                <PhaseIcon phase={step.phase} size={14} color={meta.color} />
                 <Typography variant="overline" lineHeight="normal" fontWeight={700} color={meta.color} sx={{ flex: 1 }}>
                     {meta.label}
                 </Typography>

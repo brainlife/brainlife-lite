@@ -149,17 +149,6 @@ const compositesAllowlist = [
     'SidePanelTaskActions',
 ];
 
-// Domain files that still import a UI library or the router, so the domain-logic restriction is off for them.
-// Each needs that import moved to the component or feature that calls it. See #568.
-const grandfatheredDomainLogicFiles = [
-    // Phase icons (lucide-react) live in the constants and helpers that the Assistant components share.
-    'src/domains/assistant/ReasoningPanel.consts.ts',
-    'src/domains/assistant/ReasoningPanel.helpers.ts',
-    // These sync the URL with the open session through react-router-dom.
-    'src/domains/assistant/useAssistant.ts',
-    'src/domains/assistant/useChatComposer.ts',
-];
-
 // Dotted files a helper may import by value. A component imported with its extension (./Foo.tsx) stays banned.
 const plainDataFileSuffixes = [
     'helpers',
@@ -460,10 +449,6 @@ module.exports = {
             files: ['src/domains/**/*.ts', 'src/domains/**/use*.tsx'],
             excludedFiles: ['**/*.{spec,test}.{ts,tsx}'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true, domainLogic: true }) },
-        },
-        {
-            files: grandfatheredDomainLogicFiles,
-            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
         {
             // Grandfathered CSS imports inside src/domains. It must come after the overrides above to replace them.

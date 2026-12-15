@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import useAssistant, { type AssistantAuth } from './useAssistant';
 import { EMessageType, IChatSessionSummary, IMessage, IPanel, ITaskStatus } from './Assistant.model';
 
@@ -31,12 +32,14 @@ const AssistantContext = createContext<IAssistantContext | undefined>(undefined)
 export function AssistantProvider({
     auth,
     children,
-    syncUrl,
+    syncUrl = true,
 }: {
     auth: AssistantAuth;
     children: React.ReactNode;
     syncUrl?: boolean;
 }) {
+    const { sessionId: urlSessionId } = useParams();
+    const navigate = useNavigate();
     const {
         isLoading,
         sessions,
@@ -58,7 +61,7 @@ export function AssistantProvider({
         loadSession,
         deleteSession,
         shareSession,
-    } = useAssistant({ auth, syncUrl });
+    } = useAssistant({ auth, url: syncUrl ? { sessionId: urlSessionId, navigate } : undefined });
 
     return (
         <AssistantContext.Provider

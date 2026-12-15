@@ -16,12 +16,8 @@ type SocketOptions = {
 };
 let socket: SocketOptions;
 
-vi.mock('react-router-dom', () => ({
-    useNavigate: () => mockNavigate,
-    useParams: () => ({}),
-}));
-
 const auth = { jwt: 'test-jwt', payload: { id: 'user-1', sub: 'user-1' } };
+const urlWithoutSession = { sessionId: undefined, navigate: mockNavigate };
 
 vi.mock('@/domains/instance/useWebSocket', () => ({
     default: (options: SocketOptions) => {
@@ -82,7 +78,7 @@ async function renderWithSession(history: unknown[] = [], pendingJobs: unknown[]
         if (url.endsWith('/sessions/s1')) return { data: { session: session('s1', history, pendingJobs) } };
         return { data: { sessions: [] } };
     });
-    const hook = renderHook(() => useAssistant({ auth }), { wrapper });
+    const hook = renderHook(() => useAssistant({ auth, url: urlWithoutSession }), { wrapper });
     await act(() => hook.result.current.loadSession('s1'));
     expect(hook.result.current.currentSessionId).toBe('s1');
     return hook;
@@ -99,7 +95,7 @@ beforeEach(() => {
 describe('useAssistant session lifecycle', () => {
     it('lists sessions, normalizing timestamps', async () => {
         mockGet.mockResolvedValue({ data: { sessions: [session('s1')] } });
-        const { result } = renderHook(() => useAssistant({ auth }), { wrapper });
+        const { result } = renderHook(() => useAssistant({ auth, url: urlWithoutSession }), { wrapper });
         await waitFor(() => expect(result.current.sessions).toHaveLength(1));
         expect(result.current.sessions[0]).toMatchObject({ id: 's1', updatedAt: '2026-01-02T00:00:00Z' });
     });
@@ -120,12 +116,61 @@ describe('useAssistant session lifecycle', () => {
             if (url.endsWith('/sessions/s1')) return { data: { session: session('s1') } };
             return { data: { sessions: [] } };
         });
-        const { result } = renderHook(() => useAssistant({ auth, syncUrl: false }), { wrapper });
+        const { result } = renderHook(() => useAssistant({ auth }), { wrapper });
 
         await act(() => result.current.loadSession('s1'));
         await act(() => result.current.startNewChat());
 
         expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('opens the session named in the URL without rewriting the URL', async () => {
+        mockGet.mockImplementation(async (url: string) => {
+            if (url.endsWith('/ticket')) return { data: { ticket: 'ticket-1' } };
+            if (url.endsWith('/sessions/s1')) return { data: { session: session('s1') } };
+            return { data: { sessions: [] } };
+        });
+        const { result } = renderHook(() => useAssistant({ auth, url: { sessionId: 's1', navigate: mockNavigate } }), {
+            wrapper,
+        });
+
+        await waitFor(() => expect(result.current.currentSessionId).toBe('s1'));
+        expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('opens the session the URL moves to after the page loaded, as on back and forward', async () => {
+        mockGet.mockImplementation(async (url: string) => {
+            if (url.endsWith('/ticket')) return { data: { ticket: 'ticket-1' } };
+            if (url.endsWith('/sessions/s2')) return { data: { session: session('s2') } };
+            return { data: { sessions: [] } };
+        });
+        const { result, rerender } = renderHook(
+            ({ sessionId }) => useAssistant({ auth, url: { sessionId, navigate: mockNavigate } }),
+            { wrapper, initialProps: { sessionId: undefined as string | undefined } }
+        );
+
+        rerender({ sessionId: 's2' });
+
+        await waitFor(() => expect(result.current.currentSessionId).toBe('s2'));
+    });
+
+    it('keeps the open session when the URL loses its session id', async () => {
+        const { result, rerender } = renderHook(
+            ({ sessionId }) => useAssistant({ auth, url: { sessionId, navigate: mockNavigate } }),
+            { wrapper, initialProps: { sessionId: undefined as string | undefined } }
+        );
+        mockGet.mockImplementation(async (url: string) => {
+            if (url.endsWith('/ticket')) return { data: { ticket: 'ticket-1' } };
+            if (url.endsWith('/sessions/s1')) return { data: { session: session('s1') } };
+            return { data: { sessions: [] } };
+        });
+        await act(() => result.current.loadSession('s1'));
+        rerender({ sessionId: 's1' });
+
+        rerender({ sessionId: undefined });
+
+        await waitFor(() => expect(mockNavigate).toHaveBeenLastCalledWith('/skai/s1', { replace: true }));
+        expect(result.current.currentSessionId).toBe('s1');
     });
 
     it('restores panels when reopening a session, without re-running the tool calls', async () => {
@@ -182,7 +227,7 @@ describe('useAssistant session lifecycle', () => {
             url.endsWith('/ticket') ? { data: { ticket: 'ticket-1' } } : { data: { sessions: [] } }
         );
         mockPost.mockResolvedValue({ data: { session: session('new') } });
-        const { result } = renderHook(() => useAssistant({ auth }), { wrapper });
+        const { result } = renderHook(() => useAssistant({ auth, url: urlWithoutSession }), { wrapper });
 
         act(() => result.current.sendMessage(EMessageType.TEXT, 'hello'));
         expect(result.current.messages[0].content).toBe('hello');
