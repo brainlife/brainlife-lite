@@ -256,6 +256,7 @@ describe('PublicationSettingsGroups interactive viewers', () => {
         const addAuthorButton = screen.getByRole('button', { name: /Author/ });
         const authorContainer = addAuthorButton.previousElementSibling as HTMLElement;
         expect(emotionRulesFor(authorContainer)).not.toContain('surfaceMuted');
+        expect(screen.queryByText('Name')).not.toBeInTheDocument();
     });
 
     it('disables the move buttons at the ends of the author list and truncates long affiliations', () => {
