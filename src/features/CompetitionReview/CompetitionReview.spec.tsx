@@ -5,13 +5,15 @@ import CompetitionReview from './CompetitionReview';
 import { discoverSubmissions } from './discoverSubmissions';
 vi.mock('./discoverSubmissions', () => ({ discoverSubmissions: vi.fn() }));
 import { reviewConfigs } from './review';
-import { launchReview, stopReviewTask, waitForViewer } from './launchReview';
+import { stopReviewTask, waitForViewer } from '@/domains/task/viewerTask';
+import { launchReview } from './launchReview';
 
 vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({ data: { group_id: 42 } }),
     queryOptions: (options: unknown) => options,
 }));
-vi.mock('./launchReview', () => ({ launchReview: vi.fn(), stopReviewTask: vi.fn(), waitForViewer: vi.fn() }));
+vi.mock('./launchReview', () => ({ launchReview: vi.fn() }));
+vi.mock('@/domains/task/viewerTask', () => ({ stopReviewTask: vi.fn(), waitForViewer: vi.fn() }));
 const projectId = 'c'.repeat(24);
 
 function openPage() {

@@ -1,6 +1,4 @@
-import { IApp, IAppConfig, IDataType } from '@/domains/app/App.model';
-
-export type IDatatypesMap = Map<string, { datatype: IDataType; datatypeTags: string[] }>;
+import { IApp, IAppConfig } from '@/domains/app/App.model';
 
 type IAppInput = IApp['inputs'][number];
 type IAppOutput = IApp['outputs'][number];

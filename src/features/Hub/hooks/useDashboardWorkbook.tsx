@@ -1,35 +1,35 @@
-import { downloadFile } from '@/lib/helper';
+import { downloadFile } from '@/lib/downloadFile';
 import { toXlsx } from '@/lib/xlsx.helpers';
 import { useSnackbar } from 'notistack';
 import { useMemo } from 'react';
 import { summarizeProjects } from '../Hub.helpers';
-import useDashboardApps from './useDashboardApps';
+import useDashboardApps from '@/domains/app/useDashboardApps';
 import useDashboardAttention from './useDashboardAttention';
-import useDashboardDatatypes from './useDashboardDatatypes';
-import useDashboardLatestRuns from './useDashboardLatestRuns';
-import useDashboardManagedResources from './useDashboardManagedResources';
-import useDashboardProjects from './useDashboardProjects';
+import useDashboardDatatypes from '@/domains/datatype/useDashboardDatatypes';
+import useDashboardLatestRuns from '@/domains/task/useDashboardLatestRuns';
+import useDashboardManagedResources from '@/domains/resource/useDashboardManagedResources';
+import useDashboardProjects from '@/domains/project/useDashboardProjects';
 import useDashboardPublications from './useDashboardPublications';
-import useDashboardResources from './useDashboardResources';
-import useDashboardRuns from './useDashboardRuns';
+import useDashboardResources from '@/domains/resource/useDashboardResources';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 import { buildDashboardSheets } from './useDashboardWorkbook.helpers';
 
 /**
  * The dashboard download: the same data hooks the panels use (TanStack Query shares their requests), turned into one
  * spreadsheet by buildDashboardSheets. Ready once every panel's data has loaded, and runs are fresh rather than cached.
  */
-function useDashboardWorkbook() {
+function useDashboardWorkbook(userId: string | undefined) {
     const { enqueueSnackbar } = useSnackbar();
-    const { projects, isLoading: projectsLoading } = useDashboardProjects();
-    const recentRuns = useDashboardRuns('recent');
-    const yearRuns = useDashboardRuns('year');
-    const { publications, isReady: publicationsReady } = useDashboardPublications();
-    const attention = useDashboardAttention();
-    const datatypes = useDashboardDatatypes();
-    const resources = useDashboardResources();
-    const apps = useDashboardApps();
-    const latestRuns = useDashboardLatestRuns();
-    const managedResources = useDashboardManagedResources();
+    const { projects, isLoading: projectsLoading } = useDashboardProjects(userId);
+    const recentRuns = useDashboardRuns('recent', userId);
+    const yearRuns = useDashboardRuns('year', userId);
+    const { publications, isReady: publicationsReady } = useDashboardPublications(userId);
+    const attention = useDashboardAttention(userId);
+    const datatypes = useDashboardDatatypes(userId);
+    const resources = useDashboardResources(userId);
+    const apps = useDashboardApps(userId);
+    const latestRuns = useDashboardLatestRuns(userId);
+    const managedResources = useDashboardManagedResources(userId);
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
 
     const isReady =

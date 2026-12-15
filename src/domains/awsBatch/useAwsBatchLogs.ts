@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import axiosInstance from '@/app/axios.config';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 
 export interface AwsLogEvent {
     timestamp: number;

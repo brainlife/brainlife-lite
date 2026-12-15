@@ -1,6 +1,6 @@
 import brainlifeLogo from '@/assets/logo.svg';
 import openneuroLogo from '@/assets/openneuro.png';
-import EntityHeader from '@/components/Layout/EntityHeader';
+import EntityHeader from '@/ui/Layout/EntityHeader';
 import { ICollection } from '@/domains/collection/Collection.model';
 import { Box } from '@mui/material';
 import CollectionPageStatsBar from './CollectionPageStatsBar';

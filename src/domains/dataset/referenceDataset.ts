@@ -1,5 +1,5 @@
 import type { IDataset } from './Dataset.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 
 /** Display compatibility for reference copies created before Warehouse preserved external storage. */
 export function referenceDatasetView(dataset: IDataset | undefined): IDataset | undefined {

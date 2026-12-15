@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 import axiosInstance from '@/app/axios.config';
-import { retryUnlessRefused } from '@/lib/helper';
+import { retryUnlessRefused } from '@/lib/queryRetry';
 import { IProjectProtocolEntry } from '@/domains/project/Project.model';
 
 export type ProtocolScope = 'center' | 'lab' | 'project';

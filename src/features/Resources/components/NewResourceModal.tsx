@@ -1,5 +1,5 @@
-import BaseModal from '@/components/Layout/BaseModal';
-import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import BaseModal from '@/ui/Layout/BaseModal';
+import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
 import { useAuth } from '@/app/AuthContext';
 import useCreateResource from '@/domains/resource/useCreateResource';
 import { ResourceType } from '@/domains/resource/Resource.model';

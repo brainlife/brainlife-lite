@@ -1,10 +1,10 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { useAuth } from '@/app/AuthContext';
 import { buildProcessesPath, buildSummaryPath } from '@/app/ProjectProcessingNavigationContext.helpers';
-import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
-import useProcessingSummaryTaskStatuses from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryTaskStatuses';
+import useProcessingSummaryNeedsAction from '@/domains/rule/useProcessingSummaryNeedsAction';
+import useProcessingSummaryTaskStatuses from '@/domains/task/useProcessingSummaryTaskStatuses';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import type { IProject } from '@/domains/project/Project.model';
 import { Box, Button, Link, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

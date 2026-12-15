@@ -1,8 +1,8 @@
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { getAppLabel } from '@/components/selectors/AppSelector';
-import { getUserLabel } from '@/components/selectors/UsersSelector';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
+import { getUserLabel } from '@/domains/user/UsersSelector.helpers';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { IPublication } from '@/domains/publication/Publication.model';
 import {
     buildPublicationAppFilterOptions,
@@ -64,27 +64,6 @@ function buildApp(overrides: Partial<IApp> = {}): IApp {
         ...overrides,
     };
 }
-
-describe('getUserLabel', () => {
-    it('formats fullname and email when both are present', () => {
-        expect(getUserLabel(buildAuthorProfile())).toBe('Ada Author <ada@example.com>');
-    });
-
-    it('falls back through username, email, sub, then unknown', () => {
-        expect(getUserLabel({ sub: 42, username: 'ada' })).toBe('ada');
-        expect(getUserLabel({ sub: 42, email: 'ada@example.com' })).toBe('ada@example.com');
-        expect(getUserLabel({ sub: 42 })).toBe('42');
-        expect(getUserLabel({})).toBe('Unknown user');
-    });
-});
-
-describe('getAppLabel', () => {
-    it('prefers app name, then id, then unknown', () => {
-        expect(getAppLabel(buildApp())).toBe('Preprocess App');
-        expect(getAppLabel({ _id: 'app-2', name: '', desc: '', inputs: [], outputs: [] })).toBe('app-2');
-        expect(getAppLabel(buildApp({ _id: '', name: '' }))).toBe('Unknown app');
-    });
-});
 
 describe('extractPublicationProjectIds', () => {
     it('collects unique project ids from publications', () => {

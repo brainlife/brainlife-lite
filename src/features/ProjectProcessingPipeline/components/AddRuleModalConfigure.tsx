@@ -1,5 +1,5 @@
-import DisplayAppSummary from '@/components/DisplayAppSummary';
-import PageSection from '@/components/Layout/PageSection';
+import DisplayAppSummary from '@/composites/DisplayAppSummary';
+import PageSection from '@/ui/Layout/PageSection';
 import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent, Stack } from '@mui/material';
 import { FormikProps } from 'formik';
@@ -8,7 +8,7 @@ import { IRuleModalConfigureState, TWizardStep } from './AddRuleModal.types';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
 
 function AddRuleModalConfigure({
     formik,

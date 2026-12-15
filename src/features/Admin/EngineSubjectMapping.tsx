@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Box, Button, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { X } from 'lucide-react';
-import { engineApi, engineError, SubjectMapping } from '@/features/ValidationEngine/validationEngine';
+import { engineApi, engineError, SubjectMapping } from '@/domains/validation/validationEngine';
 
 export default function EngineSubjectMapping() {
     const cache = useQueryClient();

@@ -1,6 +1,6 @@
-import Datatype from '@/components/Datatype';
+import Datatype from '@/domains/datatype/Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -28,12 +28,9 @@ export function CollectionsTableDatatypes({ getValue }: CellContext<ICollection,
                     <Box key={datatypeId}>
                         <Datatype
                             name={datatype.name || ''}
-                            datatypeTags={[]}
                             useShortName
-                            annotations={[]}
                             supportsGroupAnalysis={datatype.groupAnalysis || false}
                             supportsValidation={!!datatype.validator || false}
-                            displayMode="single-line-all"
                         />
                     </Box>
                 );

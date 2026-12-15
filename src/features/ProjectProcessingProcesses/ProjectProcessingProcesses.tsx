@@ -1,4 +1,4 @@
-import { SidePanelProvider } from '@/components/SidePanelProvider';
+import { SidePanelProvider } from '@/features/ProjectProcessingProcesses/components/SidePanelProvider';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Box, Pagination, Paper, Stack, TablePagination } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -10,7 +10,7 @@ import ProcessesTableFilters from './components/ProcessesTableFilters';
 import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
 import SidePanelContents from './components/SidePanelContents';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import NewCustomProcessButton from '@/features/ProjectProcessingPipeline/components/NewCustomProcessButton';
+import NewCustomProcessButton from '@/domains/instance/NewCustomProcessButton';
 import useProcessesTableState from './hooks/useProcessesTableState';
 import { useProcessesTableFilters } from './hooks/useProcessesTableFilters';
 import { WrenchIcon } from 'lucide-react';
@@ -30,7 +30,7 @@ function ProjectProcessingProcesses() {
         updateFilter,
         clearFilters
     );
-    const { closeProcessesSidePanel, processesSidePanelInstance } = useProjectProcessingNavigation();
+    const { closeProcessesSidePanel, goToProcessEditor, processesSidePanelInstance } = useProjectProcessingNavigation();
 
     const { pageIndex, pageSize } = table.getState().pagination;
     const isSidePanelOpen = !!processesSidePanelInstance;
@@ -94,7 +94,12 @@ function ProjectProcessingProcesses() {
                             onChange={(_, value) => table.setPageIndex(value - 1)}
                         />
                     </Box>
-                    <NewCustomProcessButton size="small" variant="contained" sx={{ flexShrink: 0 }}>
+                    <NewCustomProcessButton
+                        onCreated={goToProcessEditor}
+                        size="small"
+                        variant="contained"
+                        sx={{ flexShrink: 0 }}
+                    >
                         <WrenchIcon size={14} style={{ marginRight: '4px' }} />
                         New Custom Process
                     </NewCustomProcessButton>

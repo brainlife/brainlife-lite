@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactFlowProps } from 'reactflow';
-import { EReactPhase, IReasoningStep } from '../contexts/AssistantContext.types';
+import { EReactPhase, IReasoningStep } from '@/domains/assistant/Assistant.model';
 import ReasoningPanel from './ReasoningPanel';
 
 // ReactFlow needs real layout to draw; a button per step node is enough to click through to the trace

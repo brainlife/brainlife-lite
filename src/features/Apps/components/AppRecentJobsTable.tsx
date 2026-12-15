@@ -1,5 +1,5 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import RecentJobListItem from '@/components/RecentJobListItem';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import RecentJobListItem from '@/composites/RecentJobListItem';
 import { taskQueries } from '@/domains/task/taskQueries';
 import { userQueries } from '@/domains/user/userQueries';
 import { Box, Button, Divider, List, Skeleton, Typography } from '@mui/material';

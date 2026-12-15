@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { publicDatasetCatalogQueries } from '@/domains/openNeuro/publicDatasetCatalogQueries';
 import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
 import useGetPublicDatasets from './useGetPublicDatasets';
-import { PublicCatalogCacheReadyContext } from '../publicDatasetCache';
+import { PublicCatalogCacheReadyContext } from '@/app/publicDatasetCache';
 
 afterEach(cleanup);
 

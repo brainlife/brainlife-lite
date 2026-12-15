@@ -1,4 +1,4 @@
-import ProjectAgreements from '@/components/ProjectAgreements';
+import ProjectAgreements from '@/domains/project/ProjectAgreements';
 import { useAuth } from '@/app/AuthContext';
 import { userQueries } from '@/domains/user/userQueries';
 import { IProject } from '@/domains/project/Project.model';
@@ -37,7 +37,12 @@ function ProjectAgreementsDialog({
                 </IconButton>
             </Box>
             <DialogContent>
-                <ProjectAgreements onCancel={onClose} agreements={agreements} userAgreements={userAgreements} />
+                <ProjectAgreements
+                    onCancel={onClose}
+                    agreements={agreements}
+                    userAgreements={userAgreements}
+                    userId={userId}
+                />
             </DialogContent>
         </Dialog>
     );

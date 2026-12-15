@@ -1,4 +1,4 @@
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useDatatypeEdit, { DatatypeEditApi } from './useDatatypeEdit';
 

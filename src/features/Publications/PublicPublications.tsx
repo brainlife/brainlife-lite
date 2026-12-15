@@ -1,6 +1,6 @@
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
-import PageSectionList from '@/components/Layout/PageSectionList';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
+import PageSectionList from '@/ui/Layout/PageSectionList';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { Alert } from '@mui/material';
 import PublicationFilters from './components/PublicationFilters';
