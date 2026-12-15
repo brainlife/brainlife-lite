@@ -152,8 +152,8 @@ describe('PublicationPathTree subject view', () => {
             />
         );
 
-        expect(await screen.findByText('CSD')).toHaveClass('pub2-path-browser-datatype--diffusion');
-        expect(screen.getByText('PEAKS')).toHaveClass('pub2-path-browser-datatype--diffusion');
+        expect(await screen.findByText('CSD')).toHaveStyle({ color: 'var(--mui-palette-primary-main)' });
+        expect(screen.getByText('PEAKS')).toHaveStyle({ color: 'var(--mui-palette-primary-main)' });
     });
 
     it('keeps discovered datasets visible when metadata cannot be loaded', async () => {

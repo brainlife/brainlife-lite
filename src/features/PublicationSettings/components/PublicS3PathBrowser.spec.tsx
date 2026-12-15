@@ -18,6 +18,17 @@ function s3Level({ folders = [], files = [] }: { folders?: string[]; files?: str
         </ListBucketResult>`;
 }
 
+function emotionRulesFor(element: Element) {
+    const emotionClass = Array.from(element.classList).find((name) => name.startsWith('css-')) ?? '';
+    const css = Array.from(document.querySelectorAll('style[data-emotion]'))
+        .map((style) => style.textContent)
+        .join('');
+    return css
+        .split('}')
+        .filter((rule) => rule.includes(`.${emotionClass}{`))
+        .join('}');
+}
+
 describe('PublicS3PathBrowser', () => {
     const scrollIntoView = vi.fn();
 
@@ -62,8 +73,8 @@ describe('PublicS3PathBrowser', () => {
         fireEvent.click(screen.getByTitle('Show root/analysis/result.nii.gz in tree'));
 
         const fileName = await screen.findByText('result.nii.gz');
-        const row = fileName.closest('.pub2-path-browser-row');
-        expect(row).toHaveClass('is-flashing');
+        const row = fileName.closest('[data-testid="path-browser-row"]');
+        expect(emotionRulesFor(row as Element)).toMatch(/animation:[^;]*1\.5s/);
         await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' }));
         expect(fetch).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F'));
         expect(onChange).not.toHaveBeenCalled();
