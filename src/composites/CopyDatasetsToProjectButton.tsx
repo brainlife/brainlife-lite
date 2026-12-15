@@ -1,4 +1,3 @@
-import { useAuth } from '@/app/AuthContext';
 import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
 import { getCopyErrorMessage } from '@/domains/dataset/Dataset.helpers';
 import useCopyDatasetsToProject from '@/domains/dataset/useCopyDatasetsToProject';
@@ -12,22 +11,22 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 function CopyDatasetsToProjectButton({
     datasetIds,
+    userId,
+    refreshJwt,
     iconButton = false,
     children,
     disabled,
     ...buttonProps
 }: {
     datasetIds: string[];
+    userId: string | undefined;
+    refreshJwt: () => Promise<unknown>;
     iconButton?: boolean;
 } & Omit<ButtonOwnProps, 'onClick'>) {
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
     const { mutateAsync: copyDatasetsToProject, isPending: copyDatasetsIsPending } = useCopyDatasetsToProject();
-    const { auth, refreshJwt } = useAuth();
-    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject({
-        userId: auth.payload.sub?.toString(),
-        refreshJwt,
-    });
+    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject({ userId, refreshJwt });
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
     const tooltipTitle = iconButton ? 'Copy to another project' : 'Copy data to project';
@@ -111,7 +110,7 @@ function CopyDatasetsToProjectButton({
                 transformOrigin={{ vertical: 'top', horizontal: popoverHorizontal }}
             >
                 <CopyToProjectForm
-                    userId={auth.payload.sub?.toString()}
+                    userId={userId}
                     omitProjectId={projectId}
                     pending={isPending}
                     pendingLabel={pendingLabel}

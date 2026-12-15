@@ -89,7 +89,7 @@ function ProcessEditorNodeModalData({
     tasksById: Map<string, ITask>;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const producerTask = tasksById.get(data.producerTaskId);
     const validatorTask = data.validatorTaskId ? tasksById.get(data.validatorTaskId) : undefined;
     const archiveTask = data.archiveTaskId ? tasksById.get(data.archiveTaskId) : undefined;
@@ -153,7 +153,14 @@ function ProcessEditorNodeModalData({
                     <Typography color="error">Could not find the task that produced this data</Typography>
                 ) : isInputOrStaging ? (
                     <Stack spacing={2}>
-                        <SidePanelTaskActions datasetId={data.datasetId} task={producerTask} output={data.output} />
+                        <SidePanelTaskActions
+                            datasetId={data.datasetId}
+                            task={producerTask}
+                            output={data.output}
+                            userId={auth.payload.sub?.toString()}
+                            token={auth.jwt}
+                            refreshJwt={refreshJwt}
+                        />
                         {isStagingTask(producerTask) && <SidePanelTaskRun appTask={producerTask} token={auth.jwt} />}
                     </Stack>
                 ) : (
@@ -164,6 +171,9 @@ function ProcessEditorNodeModalData({
                                     datasetId={data.datasetId}
                                     task={producerTask}
                                     output={data.output}
+                                    userId={auth.payload.sub?.toString()}
+                                    token={auth.jwt}
+                                    refreshJwt={refreshJwt}
                                     archive={{
                                         projectId,
                                         outputId: validatorTask

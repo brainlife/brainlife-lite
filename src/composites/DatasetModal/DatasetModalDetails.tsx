@@ -1,9 +1,7 @@
-import { useAuth } from '@/app/AuthContext';
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { taskQueries } from '@/domains/task/taskQueries';
 import { userQueries } from '@/domains/user/userQueries';
-import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { getDatasetAppTaskId } from '@/domains/dataset/Dataset.helpers';
 import {
@@ -32,6 +30,8 @@ import DatasetModalDetailsValidation from './DatasetModalDetailsValidation';
 
 function DatasetModalDetails({
     dataset,
+    canEdit,
+    token,
     annotations,
     description,
     subject,
@@ -42,6 +42,8 @@ function DatasetModalDetails({
     onChangeAnnotations,
 }: {
     dataset?: IDatasetDetail;
+    canEdit: boolean;
+    token: string | undefined;
     subject: string;
     session: string;
     annotations: string[];
@@ -61,9 +63,6 @@ function DatasetModalDetails({
     const { data: resource, isLoading: getResourceIsLoading } = useQuery(
         resourceQueries.resource.byId(dataset?.prov?.task?.resource_id)
     );
-    const { auth } = useAuth();
-    const { canEdit } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
-
     const createDate = new Date(dataset?.create_date || '');
     const isBossDBDataset = dataset?.storage_config?.provider === 'bossdb';
 
@@ -177,7 +176,14 @@ function DatasetModalDetails({
                     </Box>
                 )}
             </Paper>
-            {dataset && <DatasetModalDetailsValidation dataset={dataset} unmountOnExit={false} variant="outlined" />}
+            {dataset && (
+                <DatasetModalDetailsValidation
+                    dataset={dataset}
+                    token={token}
+                    unmountOnExit={false}
+                    variant="outlined"
+                />
+            )}
             <Box>
                 <TableContainer
                     component={Paper}

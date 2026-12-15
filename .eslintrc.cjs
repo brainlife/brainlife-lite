@@ -116,19 +116,6 @@ const restrictedImports = ({ axios, css, domainLogic = false }) => [
     },
 ];
 
-// Files that may break one import rule until their own issue lands. Each list relaxes only that rule, through a
-// `boundaries/files` category and a narrow allow policy; every other boundary rule still applies to the files.
-
-// composites/ may not import app/, but these call useAuth. Each should take the user id or token as a prop from
-// the feature that renders it. See #567.
-const grandfatheredCompositeAppFiles = [
-    'src/composites/CopyDatasetsToProjectButton.tsx',
-    'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/composites/DatasetModal/DatasetModalDetails.tsx',
-    'src/composites/DatasetModal/DatasetModalDetailsValidation.tsx',
-    'src/composites/SidePanelTaskActions/DownloadOutputButton.tsx',
-];
-
 // Top-level entries allowed in src/composites/: a file name without its extension, or a folder name. A file's
 // siblings that share its name (spec, helpers, consts) and everything inside a listed folder are allowed too.
 // composites/ is a last resort (AGENTS.md: Where a new file goes). These were there when the list started (#581);
@@ -225,10 +212,8 @@ module.exports = {
             { category: 'app-entry', pattern: 'src/app/{main,App,AppRoutes}.tsx' },
             { category: 'theme', pattern: 'src/app/theme.ts' },
             { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
-            { category: 'auth-context', pattern: 'src/app/AuthContext.tsx' },
             { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
             { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
-            { category: 'grandfathered-composite-app', pattern: grandfatheredCompositeAppFiles },
         ],
     },
     rules: {
@@ -405,11 +390,6 @@ module.exports = {
                                 from: { element: { types: ['domain', 'ui', 'lib'] } },
                                 disallow: { to: { element: { type: 'composite' } } },
                                 message: boundaryMessages.composite,
-                            },
-                            // Grandfathered files relax only the import named on their list.
-                            {
-                                from: { file: { categories: 'grandfathered-composite-app' } },
-                                allow: { to: { file: { categories: 'auth-context' } } },
                             },
                             // Specs wrap what they render in the app theme and mock or spy on the axios client.
                             {

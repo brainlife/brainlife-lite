@@ -127,7 +127,7 @@ function ProcessEditorInventoryDataItem({
     selected: boolean;
     onFocus: () => void;
 }) {
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const downloadTaskFiles = useDownloadTaskFiles(auth.jwt);
     const { enqueueSnackbar } = useSnackbar();
     const { isOpen, open, close } = useModalState();
@@ -268,7 +268,16 @@ function ProcessEditorInventoryDataItem({
                 />
             )}
 
-            {hasDataset && <DatasetModal open={isOpen} onClose={close} datasetId={node.datasetId} />}
+            {hasDataset && (
+                <DatasetModal
+                    open={isOpen}
+                    onClose={close}
+                    datasetId={node.datasetId}
+                    userId={auth.payload.sub?.toString()}
+                    token={auth.jwt}
+                    refreshJwt={refreshJwt}
+                />
+            )}
         </ListItem>
     );
 }
