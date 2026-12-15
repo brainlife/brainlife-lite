@@ -2,6 +2,7 @@ import { IApp } from '@/domains/app/App.model';
 import { getAppLabel } from '@/domains/app/AppSelector.helpers';
 import { getId } from '@/lib/mongoId';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function AppSelector({
     options,
@@ -54,7 +55,7 @@ function AppSelector({
                         <Stack width="100%" py={0.5}>
                             <Typography variant="caption">{app.name}</Typography>
                             {app.desc && (
-                                <Typography variant="caption" color="text.secondary" className="line-clamp-2">
+                                <Typography sx={lineClampSx(2)} variant="caption" color="text.secondary">
                                     {app.desc}
                                 </Typography>
                             )}

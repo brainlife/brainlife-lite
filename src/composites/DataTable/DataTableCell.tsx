@@ -1,6 +1,7 @@
 import { Tooltip, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { SUBJECT_SESSION_COLUMN_ID, type DataTableCellContext } from './useDataTableState';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function DataTableCell({ getValue, column, row }: DataTableCellContext) {
     const cellValue = getValue();
@@ -34,7 +35,7 @@ function DataTableCell({ getValue, column, row }: DataTableCellContext) {
     } else {
         return (
             <Tooltip title={cellValue as string} placement="right">
-                <Typography variant="data" sx={{ wordBreak: 'break-all' }} className="line-clamp-1">
+                <Typography variant="data" sx={{ wordBreak: 'break-all', ...lineClampSx(1) }}>
                     {cellValue as string}
                 </Typography>
             </Tooltip>

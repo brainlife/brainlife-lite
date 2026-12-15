@@ -2,6 +2,7 @@ import { ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Step, StepLabel, Stepper, Typography } from '@mui/material';
 import { CircleDashed, Clock } from 'lucide-react';
 import { ESidePanelTaskView } from './SidePanelTask';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function SidePanelTaskStepper({
     onSetSelectedView,
@@ -66,8 +67,8 @@ function SidePanelTaskStepper({
                                     typography: 'caption',
                                     textTransform: 'none',
                                     color: currentActiveStep === 0 ? 'var(--mui-palette-info-main)' : 'black',
+                                    ...lineClampSx(1),
                                 }}
-                                className="line-clamp-1"
                             >
                                 Setup
                             </Typography>
@@ -121,8 +122,8 @@ function SidePanelTaskStepper({
                                     typography: 'caption',
                                     textTransform: 'none',
                                     color: currentActiveStep === 1 ? 'var(--mui-palette-info-main)' : '',
+                                    ...lineClampSx(1),
                                 }}
-                                className="line-clamp-1"
                             >
                                 Run & logs
                             </Typography>

@@ -61,7 +61,6 @@ const grandfatheredCssImportFiles = [
     'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroups.tsx',
     'src/features/Publications/components/PublicationVisualizationViewer.tsx',
-    'src/app/main.tsx',
 ];
 
 const defaultAxiosMessage =
