@@ -15,8 +15,6 @@ import { Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 
-import './PublicationSettings.pubform2.css';
-
 const VALID_SECTIONS: PublicationEditorSection[] = ['details', 'appearance', 'groups', 'releases'];
 
 function PublicationSettings() {
@@ -102,7 +100,6 @@ function PublicationSettings() {
                 submitLabel="Save Changes"
             >
                 <div
-                    className="pubform2-page"
                     style={{
                         display: 'flex',
                         gap: 8,
