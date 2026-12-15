@@ -25,7 +25,7 @@ const messageSx: SxProps<Theme> = {
     height: '100%',
     minHeight: 260,
     padding: '24px',
-    background: 'var(--mui-palette-background-default)',
+    bgcolor: 'background.default',
 };
 
 const imageGridSx: SxProps<Theme> = {
@@ -35,7 +35,7 @@ const imageGridSx: SxProps<Theme> = {
     height: '100%',
     padding: '16px',
     overflow: 'auto',
-    background: 'var(--mui-palette-background-default)',
+    bgcolor: 'background.default',
 };
 
 const imageCardSx: SxProps<Theme> = {
@@ -43,10 +43,11 @@ const imageCardSx: SxProps<Theme> = {
     flexDirection: 'column',
     alignSelf: 'start',
     overflow: 'hidden',
-    border: '1px solid var(--mui-palette-divider)',
+    border: '1px solid',
+    borderColor: 'divider',
     borderRadius: '6px',
-    background: 'var(--mui-palette-background-paper)',
-    color: 'var(--mui-palette-text-primary)',
+    bgcolor: 'background.paper',
+    color: 'text.primary',
     textDecoration: 'none',
 };
 

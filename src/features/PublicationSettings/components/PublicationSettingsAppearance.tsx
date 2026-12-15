@@ -2,8 +2,7 @@ import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
-import type { SystemStyleObject, Theme } from '@mui/system';
-import { Box, FormHelperText, FormLabel, Stack, TextField } from '@mui/material';
+import { Box, FormHelperText, FormLabel, Stack, SxProps, TextField, Theme } from '@mui/material';
 import { useId } from 'react';
 
 const HERO_GRADIENTS = [
@@ -18,13 +17,13 @@ const HERO_GRADIENTS = [
     { key: 'slate', label: 'Slate', background: 'linear-gradient(135deg, #1f2a36 0%, #3a4a5e 60%, #6f8094 100%)' },
 ];
 
-const swatchGridSx: SystemStyleObject<Theme> = {
+const swatchGridSx = {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
     gap: '10px',
-};
+} satisfies SxProps<Theme>;
 
-const swatchSx: SystemStyleObject<Theme> = {
+const swatchSx = {
     position: 'relative',
     height: 56,
     borderRadius: '8px',
@@ -51,22 +50,22 @@ const swatchSx: SystemStyleObject<Theme> = {
         outline: 'none',
         boxShadow: '0 0 0 3px rgba(29, 45, 66, 0.2), 0 3px 10px rgba(15, 23, 42, 0.18)',
     },
-};
+} satisfies SxProps<Theme>;
 
-const selectedSwatchSx: SystemStyleObject<Theme> = {
+const selectedSwatchLook = {
     borderColor: '#ffffff',
     boxShadow: '0 0 0 3px #0f172a, 0 0 0 6px #38bdf8',
     transform: 'translateY(-1px) scale(1.01)',
     filter: 'saturate(1.2) brightness(1.05)',
-    '&:hover, &:focus-visible': {
-        borderColor: '#ffffff',
-        boxShadow: '0 0 0 3px #0f172a, 0 0 0 6px #38bdf8',
-        transform: 'translateY(-1px) scale(1.01)',
-        filter: 'saturate(1.2) brightness(1.05)',
-    },
 };
 
-const selectedMarkerSx: SystemStyleObject<Theme> = {
+// The old .is-active rule outranked :hover and :focus-visible, so the selected look holds in those states too.
+const selectedSwatchSx = {
+    ...selectedSwatchLook,
+    '&:hover, &:focus-visible': selectedSwatchLook,
+} satisfies SxProps<Theme>;
+
+const selectedMarkerSx = {
     position: 'absolute',
     top: 6,
     right: 6,
@@ -79,24 +78,24 @@ const selectedMarkerSx: SystemStyleObject<Theme> = {
     color: '#0f172a',
     background: '#ffffff',
     textShadow: 'none',
-};
+} satisfies SxProps<Theme>;
 
-const bannerPreviewSx: SystemStyleObject<Theme> = {
+const bannerPreviewSx = {
     height: 160,
     borderRadius: '8px',
     border: '1px solid #d9e2ef',
     overflow: 'hidden',
     position: 'relative',
     background: '#f3f5f8',
-};
+} satisfies SxProps<Theme>;
 
-const bannerImageSx: SystemStyleObject<Theme> = {
+const bannerImageSx = {
     width: '100%',
     height: '100%',
     objectFit: 'cover',
     objectPosition: 'center',
     display: 'block',
-};
+} satisfies SxProps<Theme>;
 
 function isSlugValid(slug: string, slugError?: string | null) {
     if (slugError) return false;
