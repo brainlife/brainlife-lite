@@ -228,7 +228,16 @@ Get to green by fixing code. Keep the checks as strong as you found them:
 
 ### Labels and review
 
-A reviewer reads every agent pull request before it merges. The reviewer labels it `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`.
+Every pull request gets a review deadline, posted as a comment on the PR that names the reviewers and the date and time (with time zone). A reviewer reads the pull request before it merges. If nobody has reviewed it by the deadline, an organization admin may merge it without a review, using the admin bypass of the `main` ruleset.
+
+Before the deadline, a reviewer can stop that in two ways:
+
+-   **Ask for changes.** The pull request does not merge until the changes are made and reviewed, or until a new deadline is posted after the changes.
+-   **Ask for more time** in a comment, with a reason. The deadline moves by 1 to 3 days, at most once. The new deadline is posted on the PR.
+
+A pull request merged this way says so in a comment. Its author fixes anything a later review finds in a follow-up pull request.
+
+The reviewer labels a reviewed pull request `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`.
 
 ### Reverting a merged PR and the production build
 
