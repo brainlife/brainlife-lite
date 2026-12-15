@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { Alert, Button, CircularProgress } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import BaseModal from '@/components/Layout/BaseModal';
-import { DicompareEmbed, DicompareView } from '@/components/DicompareEmbed';
-import { dicompareBaseUrl, dicompareEditUrl } from '@/components/DicompareEmbed.helpers';
+import BaseModal from '@/ui/Layout/BaseModal';
+import { DicompareEmbed, DicompareView } from '@/ui/DicompareEmbed';
+import { dicompareBaseUrl, dicompareEditUrl } from '@/ui/DicompareEmbed.helpers';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
 
 interface ProtocolViewModalProps {
