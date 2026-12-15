@@ -1,18 +1,14 @@
 import {
-    buildDataPath,
-    dataTableFiltersStateToSearchParams,
-    DataTableFiltersState,
     parseSelectedDatasetIdFromPathname,
     searchParamsToDataTableFiltersState,
 } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
+import {
+    buildDataPath,
+    dataTableFiltersStateToSearchParams,
+    DataTableFiltersState,
+} from '@/domains/dataset/Dataset.helpers';
 import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-
-export type { DataTableFiltersState } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
-export {
-    buildDataPath,
-    EMPTY_DATA_TABLE_FILTERS,
-} from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 
 export type ProjectDataSearchOptions = {
     filters?: DataTableFiltersState;

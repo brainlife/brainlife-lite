@@ -1,5 +1,5 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { EditFormCheckboxField, editFormDisabledInputSx } from '@/components/Layout/EditFormField';
+import { EditFormCheckboxField, editFormDisabledInputSx } from '@/ui/Layout/EditFormField';
 import { Box, Button, FormLabel, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';
 import { ReactNode, useId } from 'react';

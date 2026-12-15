@@ -1,4 +1,4 @@
-import UsersSelector from '@/components/selectors/UsersSelector';
+import UsersSelector from '@/domains/user/UsersSelector';
 import { Box, Button } from '@mui/material';
 import { X } from 'lucide-react';
 import { EMPTY_MY_RESOURCES_FILTERS, IMyResourcesFilters } from '../hooks/useResourcesFilter';

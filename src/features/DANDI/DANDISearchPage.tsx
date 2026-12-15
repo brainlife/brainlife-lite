@@ -1,5 +1,5 @@
-import Page from '@/components/Layout/Page';
-import PaginationBar from '@/components/PaginationBar';
+import Page from '@/ui/Layout/Page';
+import PaginationBar from '@/ui/PaginationBar';
 import { dandiQueries } from '@/domains/dandi/dandiQueries';
 import {
     Alert,
@@ -17,7 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import DANDIPageListItem from './components/DANDIPageListItem';
 import { DANDINavigationProvider, DANDIOrdering, useDANDINavigation } from './contexts/DANDINavigationContext';
 import { DANDI_SEARCH_PAGE_SIZE_OPTIONS, DANDI_SORT_OPTIONS } from './contexts/DANDINavigationContext.defs';
-import InputDebounced from '@/components/InputDebounced';
+import InputDebounced from '@/ui/InputDebounced';
 
 function DANDILoadingSkeleton() {
     return (

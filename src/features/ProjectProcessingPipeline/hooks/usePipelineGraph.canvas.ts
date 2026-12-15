@@ -1,4 +1,4 @@
-import { IRule } from '@/domains/rule/Pipeline.model';
+import { IRule } from '@/domains/rule/Rule.model';
 import type { ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { Edge, Node, Position, type SetCenter } from 'reactflow';
 import type {

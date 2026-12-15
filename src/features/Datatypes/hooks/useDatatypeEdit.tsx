@@ -7,7 +7,7 @@ import {
     validateDatatypeEditDraft,
 } from '@/features/Datatypes/DatatypeSettings.helpers';
 import useUpdateDatatype from '@/domains/datatype/useUpdateDatatype';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

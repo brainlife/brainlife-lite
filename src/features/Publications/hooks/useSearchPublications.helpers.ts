@@ -1,10 +1,11 @@
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { getAppLabel } from '@/components/selectors/AppSelector';
-import { getUserLabel } from '@/components/selectors/UsersSelector';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
+import { getAppLabel } from '@/domains/app/AppSelector.helpers';
+import { getUserLabel } from '@/domains/user/UsersSelector.helpers';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { IPublication } from '@/domains/publication/Publication.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import type { IPublicationFilters } from './useSearchPublications';
 
 export function extractPublicationProjectIds(publications: IPublication[]): string[] {

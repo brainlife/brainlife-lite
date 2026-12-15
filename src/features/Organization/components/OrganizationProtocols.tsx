@@ -1,8 +1,8 @@
-import { LevelChip } from '@/components/OrganizationLevel';
+import { LevelChip } from '@/domains/organization/OrganizationLevel';
 import { useState } from 'react';
 import { Alert, Button, Chip, Link, Paper, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import ProtocolViewModal from '@/components/ProtocolViewModal';
+import ProtocolViewModal from '@/domains/protocol/ProtocolViewModal';
 import { IProtocolRow } from '@/domains/protocol/protocolQueries';
 import useCopyProtocol from '@/domains/protocol/useCopyProtocol';
 import useCreateProtocol from '@/domains/protocol/useCreateProtocol';

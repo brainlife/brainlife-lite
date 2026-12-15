@@ -17,7 +17,7 @@ const SPECIFIER_PATTERN =
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 
-function resolveSpecifier(importer, specifier) {
+export function resolveSpecifier(importer, specifier) {
     let base;
     if (specifier.startsWith('.')) base = path.posix.join(path.posix.dirname(importer), specifier);
     else if (specifier.startsWith('/src/')) base = specifier.slice(1);
@@ -32,7 +32,7 @@ function resolveSpecifier(importer, specifier) {
     return null;
 }
 
-function newSpecifier(newImporter, newTarget, oldSpecifier) {
+export function newSpecifier(newImporter, newTarget, oldSpecifier) {
     const keepsExtension = /\.(ts|tsx|js)$/.test(oldSpecifier);
     const target = keepsExtension ? newTarget : newTarget.replace(/(\.d)?\.(ts|tsx|js)$/, '');
     if (oldSpecifier.startsWith('/src/')) return `/${target}`;

@@ -1,4 +1,4 @@
-import { CaseScore, MetricGroup, MetricSummary } from './validationEngine';
+import { CaseScore, MetricGroup, MetricSummary } from '@/domains/validation/validationEngine';
 
 // Linear interpolation at (n - 1) * p (R type 7), using each image once.
 function quantile(sorted: number[], p: number) {

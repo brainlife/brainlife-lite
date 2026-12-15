@@ -1,4 +1,4 @@
-import useShiftClickSelection from '@/features/ProjectData/hooks/useShiftClickSelection';
+import useShiftClickSelection from '@/lib/useShiftClickSelection';
 import { Box, Checkbox } from '@mui/material';
 import type { DANDITableCellContext } from '../hooks/useDANDITableState';
 

@@ -1,18 +1,19 @@
-import PageSection from '@/components/Layout/PageSection';
-import ProcessesListIcon from '@/components/ProcessesListIcon';
-import CardLatestRuns from '@/features/Hub/components/CardLatestRuns';
-import CardMyResources from '@/features/Hub/components/CardMyResources';
-import CardRunsChart from '@/features/Hub/components/CardRunsChart';
-import type { DashboardScope } from '@/features/Hub/hooks/useDashboardProjects';
-import InitialPrompt from '@/features/ProjectProcessing/components/InitialPrompt';
+import PageSection from '@/ui/Layout/PageSection';
+import ProcessesListIcon from '@/ui/ProcessesListIcon';
+import CardLatestRuns from '@/domains/task/CardLatestRuns';
+import CardMyResources from '@/domains/resource/CardMyResources';
+import CardRunsChart from '@/domains/task/CardRunsChart';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
+import InitialPrompt from '@/features/ProjectProcessingSummary/components/InitialPrompt';
+import { useAuth } from '@/app/AuthContext';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction';
-import useProcessingSummaryNeedsAction from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
-import useProcessingSummaryTaskStatuses from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryTaskStatuses';
+import useProcessingSummaryNeedsAction from '@/domains/rule/useProcessingSummaryNeedsAction';
+import useProcessingSummaryTaskStatuses from '@/domains/task/useProcessingSummaryTaskStatuses';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { Alert, Box, Chip, CircularProgress, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Bot } from 'lucide-react';
@@ -24,6 +25,8 @@ const halves = { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' };
 function ProjectProcessingSummary() {
     const { projectId } = useParams<{ projectId: string }>();
     const { goToPipeline, goToProcesses } = useProjectProcessingNavigation();
+    const { auth } = useAuth();
+    const userId = auth?.payload?.sub?.toString();
     const { data: project, isLoading: projectLoading } = useQuery(projectQueries.detail(projectId));
     const { needsActionItems, isLoading: needsActionLoading } = useProcessingSummaryNeedsAction(projectId);
     const {
@@ -122,14 +125,16 @@ function ProjectProcessingSummary() {
             </PageSection>
             {project && scope && (
                 <>
-                    <CardRunsChart scope={scope} subtitle="This project" />
+                    <CardRunsChart userId={userId} scope={scope} subtitle="This project" />
                     <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: halves }}>
                         <CardLatestRuns
+                            userId={userId}
                             scope={scope}
                             subtitle="Runs that finished or failed most recently in this project"
                             emptyText="No runs in this project ended in the last 60 days."
                         />
                         <CardMyResources
+                            userId={userId}
                             scope={scope}
                             title="Resources this project can use"
                             subtitle="Enabled for this project or used by it · this project's jobs · trend = its runs per week"

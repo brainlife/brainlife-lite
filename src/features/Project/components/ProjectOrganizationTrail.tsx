@@ -1,6 +1,6 @@
 import { Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import OrganizationTrail from '@/components/OrganizationTrail';
+import OrganizationTrail from '@/domains/organization/OrganizationTrail';
 import { trailItems } from '@/domains/organization/organizationPath';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 

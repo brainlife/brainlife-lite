@@ -1,5 +1,6 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import ProjectAnalysisListItemButton from '@features/ProjectAnalyses/components/ProjectAnalysisListItemButton';
 import ProjectAnalysisListItemModalEdit from '@features/ProjectAnalyses/components/ProjectAnalysisListItemModalEdit';
 import useDeleteTaskById from '@/domains/task/useDeleteTaskById';

@@ -4,7 +4,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthContext';
 import { isPlatformAdmin } from '@/app/AuthContext.helpers';
 import { SIDENAV_SECTIONS } from './Sidenav.types';
-import { canUseValidationEngine } from '@/features/ValidationEngine/validationEngine';
+import { canUseValidationEngine } from '@/domains/validation/validationEngine';
 import SidenavNavItem from './SidenavNavItem';
 
 import useSidenavAppNavContext from './useSidenavAppNavContext';

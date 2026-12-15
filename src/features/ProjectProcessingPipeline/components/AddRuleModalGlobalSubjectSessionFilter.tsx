@@ -1,4 +1,4 @@
-import InputDebounced from '@/components/InputDebounced';
+import InputDebounced from '@/ui/InputDebounced';
 import { Box, FormControl, Typography } from '@mui/material';
 
 interface SubjectSessionGlobalProps {

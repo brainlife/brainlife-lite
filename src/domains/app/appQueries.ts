@@ -1,7 +1,7 @@
 import axiosInstance from '@/app/axios.config';
 import { IProv } from '@/domains/dataset/useGetDatasetProvenance';
 import { IApp, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from './App.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { queryOptions } from '@tanstack/react-query';
 
 /** One month of runs for an app, from amaretti GET /service/usage */

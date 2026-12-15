@@ -7,7 +7,7 @@ import type {
     ProcessGraph,
     ProcessGraphAppNode,
     ProcessGraphDataNode,
-} from '../processEditor.types';
+} from '@/domains/instance/ProcessGraph.model';
 import {
     APP_NODE_HEIGHT,
     APP_NODE_WIDTH,
@@ -16,7 +16,7 @@ import {
     PROCESS_EDITOR_APP_NODE_TYPE,
     PROCESS_EDITOR_DATA_NODE_TYPE,
     PROCESS_EDITOR_EDGE_TYPE,
-} from './useProcessEditorGraph.defs';
+} from '@/domains/instance/useProcessEditorGraph.defs';
 import {
     collectElkBendPoints,
     collectHandles,
