@@ -1,10 +1,8 @@
-import useShiftClickSelection, {
-    type ShiftClickSelectHandler,
-} from '@/features/ProjectData/hooks/useShiftClickSelection';
+import useShiftClickSelection, { type ShiftClickSelectHandler } from '@/lib/useShiftClickSelection';
 import { Box, TableBody, TableCell, TableRow } from '@mui/material';
 import { flexRender, type Row } from '@tanstack/react-table';
 import { type MouseEvent } from 'react';
-import { SUBJECT_SESSION_COLUMN_ID } from '../hooks/useDANDITableState.helpers';
+import { SUBJECT_SESSION_COLUMN_ID } from '@/domains/dandi/useDANDITableState.helpers';
 import type { DANDITableInstance, DANDITableRow } from '../hooks/useDANDITableState';
 
 const STICKY_TOP_OFFSET = 31;

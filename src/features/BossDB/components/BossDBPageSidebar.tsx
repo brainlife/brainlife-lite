@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
 import { IBossDBProject } from '@/domains/bossDB/BossDB.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';

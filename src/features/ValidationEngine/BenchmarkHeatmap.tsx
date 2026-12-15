@@ -21,7 +21,7 @@ import {
     useMediaQuery,
 } from '@mui/material';
 import { useAuth } from '@/app/AuthContext';
-import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine';
+import { Batch, engineApi, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
 import { metricLabel, metricDirection } from './enginePresentation';
 import { benchmarkImageScore, heatmapColor, heatmapGradient } from './heatmapData';
 

@@ -23,7 +23,7 @@ The first deliverable is a user creating or choosing a Brainlife project, browsi
 | EMBER | `src/hooks/emberQueries.ts`, `src/models/Ember.model.ts`, `EMBERDetailPage.tsx` | Dataset summaries are typed; asset paging exists inside the component and eagerly follows every page. No rich version/asset metadata adapter. |
 | Existing interoperability | `src/hooks/useRegisterVirtualDatasets.ts` | Already registers DANDI/EMBER assets and BossDB channels through three external-dataset backend endpoints. This is the natural integration boundary. |
 | Internal metadata | `src/models/Dataset.model.ts` | `meta` is open-ended; `storage_config` mixes a string index signature with structured fields. Consumers cast nested `locator` and `access` values. |
-| Visualization/provenance | `src/components/VisualizeDatatypeButton.tsx`, `src/components/DatasetProvenanceGraph/DatasetProvenanceGraph.tsx` | Source identity and data access already matter to users; provider-specific conditions can eventually consume typed capabilities. |
+| Visualization/provenance | `src/domains/dataset/VisualizeDatatypeButton.tsx`, `src/composites/DatasetProvenanceGraph/DatasetProvenanceGraph.tsx` | Source identity and data access already matter to users; provider-specific conditions can eventually consume typed capabilities. |
 
 The backend handlers are in the adjacent `warehouse-next/api/controllers/dataset.js`. The follow-up review confirms server-side resolution and destination write checks, with specific gaps in unique-index semantics, partial-batch reporting, accepted formats, and retained metadata. `amaretti-next` already supports reference tasks/dependencies.
 

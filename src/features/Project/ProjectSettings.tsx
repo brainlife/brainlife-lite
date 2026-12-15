@@ -1,8 +1,10 @@
-import Page from '@/components/Layout/Page';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/Layout/EditFormContainer';
-import useEditFormSection from '@/components/Layout/useEditFormSection';
-import Tabs from '@/components/Tabs';
+import { useAuth } from '@/app/AuthContext';
+import { isPlatformAdmin } from '@/app/AuthContext.helpers';
+import Page from '@/ui/Layout/Page';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import EditFormContainer from '@/ui/Layout/EditFormContainer';
+import useEditFormSection from '@/ui/Layout/useEditFormSection';
+import Tabs from '@/ui/Tabs';
 import ProjectSettingsAccess from '@/features/Project/components/ProjectSettingsAccess';
 import ProjectSettingsAgreements from '@/features/Project/components/ProjectSettingsAgreements';
 import ProjectSettingsDetails from '@/features/Project/components/ProjectSettingsDetails';
@@ -30,7 +32,9 @@ const VALID_SECTIONS: ProjectSettingsSection[] = [
 function ProjectSettings() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading, isError } = useQuery(projectQueries.detail(projectId));
-    const { isAdmin, isPlatformAdmin, isLoading: privilegesLoading } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { isAdmin, isLoading: privilegesLoading } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
+    const platformAdmin = isPlatformAdmin(auth.payload);
     const editForm = useProjectEdit(project ?? undefined);
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
 
@@ -57,7 +61,7 @@ function ProjectSettings() {
     }
 
     // other tabs save admins and members through auth, which needs the auth admin scope: platform admins get Protocols only
-    if (!isAdmin && !isPlatformAdmin) {
+    if (!isAdmin && !platformAdmin) {
         return (
             <Page>
                 <Breadcrumbs

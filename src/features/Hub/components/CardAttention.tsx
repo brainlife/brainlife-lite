@@ -1,9 +1,9 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import useDashboardAttention from '../hooks/useDashboardAttention';
-import type { DashboardScope } from '../hooks/useDashboardProjects';
+import type { DashboardScope } from '@/domains/project/useDashboardProjects';
 
 const SCOPED_ROW_LIMIT = 4;
 
@@ -12,15 +12,17 @@ const HUB_EMPTY =
 
 /** What the user can act on now: failed runs, data agreements to accept, resources that are down. */
 function CardAttention({
+    userId,
     scope,
     title = 'Needs your attention',
     emptyText = HUB_EMPTY,
 }: {
+    userId: string | undefined;
     scope?: DashboardScope;
     title?: string;
     emptyText?: string;
 }) {
-    const { items, isLoading } = useDashboardAttention(scope);
+    const { items, isLoading } = useDashboardAttention(userId, scope);
     const [showAll, setShowAll] = useState(false);
     const isScoped = scope !== undefined;
     const visibleItems = isScoped && !showAll ? items.slice(0, SCOPED_ROW_LIMIT) : items;

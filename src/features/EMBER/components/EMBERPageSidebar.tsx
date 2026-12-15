@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { emberQueries } from '@/domains/ember/emberQueries';
 import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Stack, Typography } from '@mui/material';

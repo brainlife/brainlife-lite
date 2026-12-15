@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 import axiosInstance from '@/app/axios.config';
-import { isStaleSignInError, retryUnlessRefused } from '@/lib/helper';
+import { isStaleSignInError, retryUnlessRefused } from '@/lib/queryRetry';
 
 export type ComplianceStatus = 'passed' | 'flagged' | 'accepted' | 'rejected';
 

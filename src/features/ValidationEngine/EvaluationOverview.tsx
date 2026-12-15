@@ -16,10 +16,10 @@ import {
 } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { ArrowUpRight, CheckCheck, CircleAlert, Clock3 } from 'lucide-react';
-import { Batch } from './validationEngine';
+import { Batch } from '@/domains/validation/validationEngine';
 import { activityCounts, activityDays, activityRows, ActivityScope, HISTORY_LIMIT, utcDay } from './dashboardData';
 import { engineFilterSx, engineTableSx } from './enginePresentation';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 
 export default function EvaluationOverview({
     batches,

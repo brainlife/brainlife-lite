@@ -1,10 +1,10 @@
-import OverviewLayout from '@/components/Layout/OverviewLayout';
-import PageSection from '@/components/Layout/PageSection';
-import Markdown from '@/components/Markdown/Markdown';
+import OverviewLayout from '@/ui/Layout/OverviewLayout';
+import PageSection from '@/ui/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
 import ProjectOverviewAccordionItemCitations from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
 import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPageSidebar';
-import ProjectDashboard from '@/features/ProjectDashboard/ProjectDashboard';
-import ProjectOverviewBand from '@/features/ProjectDashboard/components/ProjectOverviewBand';
+import ProjectDashboard from '@/features/ProjectOverview/components/ProjectDashboard';
+import ProjectOverviewBand from '@/features/ProjectOverview/components/ProjectOverviewBand';
 import { dashboardQueries } from '@/domains/dashboard/dashboardQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { Typography } from '@mui/material';

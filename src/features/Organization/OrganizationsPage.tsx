@@ -1,14 +1,14 @@
 import { Alert, Chip, CircularProgress, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
-import EntityHeader from '@/components/Layout/EntityHeader';
-import Page from '@/components/Layout/Page';
-import SignInExpiredAlert from '@/components/SignInExpiredAlert';
+import EntityHeader from '@/ui/Layout/EntityHeader';
+import Page from '@/ui/Layout/Page';
+import SignInExpiredAlert from '@/ui/SignInExpiredAlert';
 import { useAuth } from '@/app/AuthContext';
-import { isPlatformAdmin } from '@/app/AuthContext.helpers';
+import { isPlatformAdmin, redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
 import { IOrganization, organizationQueries } from '@/domains/organization/organizationQueries';
 import { organizationRole, roleLabel } from '@/domains/organization/organizationRoles';
-import { isStaleSignInError } from '@/lib/helper';
+import { isStaleSignInError } from '@/lib/queryRetry';
 import { groupOrganizations } from './OrganizationsPage.helpers';
 
 function OrganizationGroup({ title, organizations }: { title: string; organizations: IOrganization[] }) {
@@ -40,7 +40,7 @@ function OrganizationsPage() {
 
     let body;
     if (isLoading) body = <CircularProgress size={24} />;
-    else if (isStaleSignInError(error, true)) body = <SignInExpiredAlert />;
+    else if (isStaleSignInError(error, true)) body = <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />;
     else if (error || !data) body = <Alert severity="error">There was an error loading your organizations.</Alert>;
     else if (data.length === 0) {
         body = <Alert severity="info">You are not a member of any center or lab yet.</Alert>;

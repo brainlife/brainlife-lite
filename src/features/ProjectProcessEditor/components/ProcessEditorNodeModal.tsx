@@ -1,14 +1,14 @@
 import {
     PROCESS_EDITOR_APP_NODE_TYPE,
     PROCESS_EDITOR_DATA_NODE_TYPE,
-} from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
+} from '@/domains/instance/useProcessEditorGraph.defs';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { ITask } from '@/domains/instance/Instance.model';
 import { Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Typography } from '@mui/material';
 import { XIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import type { Node } from 'reactflow';
-import type { IProcessEditorAppNodeData, IProcessEditorDataNodeData } from '../processEditor.types';
+import type { IProcessEditorAppNodeData, IProcessEditorDataNodeData } from '@/domains/instance/ProcessGraph.model';
 import ProcessEditorNodeModalApp from './ProcessEditorNodeModalApp';
 import ProcessEditorNodeModalData from './ProcessEditorNodeModalData';
 

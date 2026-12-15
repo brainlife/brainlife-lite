@@ -24,10 +24,18 @@ import {
     createTheme,
 } from '@mui/material';
 import { ChevronDown, BookOpen, Upload, X, ArrowRight, Plus, Settings, Clock3 } from 'lucide-react';
-import BaseModal from '@/components/Layout/BaseModal';
-import Tabs from '@/components/Tabs';
+import BaseModal from '@/ui/Layout/BaseModal';
+import Tabs from '@/ui/Tabs';
 import { useAuth } from '@/app/AuthContext';
-import { Batch, engineApi, engineError, filenameIssue, parseFilename, Source, Submission } from './validationEngine';
+import {
+    Batch,
+    engineApi,
+    engineError,
+    filenameIssue,
+    parseFilename,
+    Source,
+    Submission,
+} from '@/domains/validation/validationEngine';
 
 import SubmissionGuide, { SubmissionInstructionsModal } from './SubmissionGuide';
 import InputImagesDownload from './InputImagesDownload';

@@ -1,5 +1,5 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import AddRuleModalGlobalSubjectSessionFilter from '@/features/ProjectProcessingPipeline/components/AddRuleModalGlobalSubjectSessionFilter';
 import { Link, Typography } from '@mui/material';
 import { FormikProps } from 'formik';

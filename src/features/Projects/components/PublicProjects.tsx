@@ -1,5 +1,5 @@
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
 import { Alert, Box } from '@mui/material';
 import useSearchPublicProjects from '../hooks/useSearchPublicProjects';
 import ProjectFilters from './ProjectFilters';

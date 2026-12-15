@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { useMemo } from 'react';
 import { matchPath } from 'react-router-dom';
@@ -10,7 +11,8 @@ function useSidenavProjectNavContext(pathname: string): {
         const projectMatch = matchPath({ path: '/projects/:projectId/*', end: true }, pathname);
         return projectMatch?.params.projectId;
     }, [pathname]);
-    const { isAdmin, isMember, isGuest, isLoading } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { isAdmin, isMember, isGuest, isLoading } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
 
     return useMemo(() => {
         if (!projectId) {

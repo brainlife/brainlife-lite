@@ -33,7 +33,7 @@ import {
     Upload,
     X,
 } from 'lucide-react';
-import { Batch, Submission, TERMINAL, engineApi, engineError } from './validationEngine';
+import { Batch, Submission, TERMINAL, engineApi, engineError } from '@/domains/validation/validationEngine';
 
 import MetricResults from './MetricResults';
 

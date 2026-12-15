@@ -1,13 +1,11 @@
 import axiosInstance from '@/app/axios.config';
-import { useAuth } from '@/app/AuthContext';
 import { appQueries } from './appQueries';
 import { IApp, IAppWithInputOutputDatatypes } from './App.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-function useCreateApp() {
+function useCreateApp(userId: string | undefined) {
     const queryClient = useQueryClient();
-    const { auth } = useAuth();
 
     return useMutation<IApp, AxiosError, IApp>({
         mutationFn: async (app) => {
@@ -17,7 +15,6 @@ function useCreateApp() {
             return res.data;
         },
         onSuccess: (createdApp) => {
-            const userId = auth.payload.sub?.toString();
             if (!userId) throw new Error('User ID is required');
 
             queryClient.setQueryData(

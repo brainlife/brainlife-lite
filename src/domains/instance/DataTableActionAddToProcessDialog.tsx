@@ -4,7 +4,7 @@ import useCreateProcess from '@/domains/instance/useCreateProcess';
 import useStageData from '@/domains/dataset/useStageData';
 import { IInstance } from '@/domains/instance/Instance.model';
 import { buildProcessEditorPath, isAutomation } from '@/domains/instance/instance.helpers';
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import {
     Autocomplete,
     Button,

@@ -17,7 +17,8 @@ import {
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { blindReview } from './blindReview';
 import { discoverSubmissions } from './discoverSubmissions';
-import { launchReview, stopReviewTask, waitForViewer } from './launchReview';
+import { stopReviewTask, waitForViewer } from '@/domains/task/viewerTask';
+import { launchReview } from './launchReview';
 
 export default function CompetitionReview() {
     const { projectId = '' } = useParams();

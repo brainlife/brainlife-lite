@@ -2,7 +2,7 @@ import { ThemeProvider } from '@mui/material';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import themeMui from '@/app/theme';
+import theme from '@/app/theme';
 import ProjectPublications from './ProjectPublications';
 
 const { queryState } = vi.hoisted(() => ({
@@ -25,7 +25,7 @@ vi.mock('./components/NewPublicationModal', () => ({ default: () => null }));
 function renderTab() {
     return render(
         <MemoryRouter>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <ProjectPublications />
             </ThemeProvider>
         </MemoryRouter>

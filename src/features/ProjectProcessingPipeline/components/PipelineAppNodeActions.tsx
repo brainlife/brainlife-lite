@@ -7,7 +7,7 @@ import { IProjectPipelineGroup } from '@/domains/rule/Pipeline.model';
 import { IconButton, Menu, MenuItem, Stack, Tooltip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Info, Pencil } from 'lucide-react';
-import ProcessesListIcon from '@/components/ProcessesListIcon';
+import ProcessesListIcon from '@/ui/ProcessesListIcon';
 import { useSnackbar } from 'notistack';
 import { ReactNode, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';

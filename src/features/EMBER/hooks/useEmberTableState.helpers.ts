@@ -5,4 +5,4 @@ export {
     fileTypeFromPath,
     globFromFilters,
     subjectSessionLabel,
-} from '@/features/DANDI/hooks/useDANDITableState.helpers';
+} from '@/domains/dandi/useDANDITableState.helpers';

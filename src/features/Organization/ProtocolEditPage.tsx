@@ -2,14 +2,15 @@ import { Alert, Button, CircularProgress, Stack } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { Link as RouterLink, Navigate, useParams } from 'react-router-dom';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import DicompareFrame from '@/components/DicompareFrame';
-import Page from '@/components/Layout/Page';
-import SignInExpiredAlert from '@/components/SignInExpiredAlert';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import DicompareFrame from '@/ui/DicompareFrame';
+import Page from '@/ui/Layout/Page';
+import SignInExpiredAlert from '@/ui/SignInExpiredAlert';
+import { redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
-import { isStaleSignInError } from '@/lib/helper';
+import { isStaleSignInError } from '@/lib/queryRetry';
 import { editBreadcrumbs, projectEditBreadcrumbs, protocolEditPath } from './ProtocolEditPage.helpers';
 
 /** Builds a protocol in dicompare, inside the organization or project that owns it. */
@@ -40,7 +41,7 @@ function ProtocolEditPage() {
     ) {
         return (
             <Page>
-                <SignInExpiredAlert />
+                <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />
             </Page>
         );
     }

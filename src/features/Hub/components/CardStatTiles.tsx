@@ -1,18 +1,19 @@
 import { userQueries } from '@/domains/user/userQueries';
-import { statusColors } from '@/app/theme';
+import { statusColors } from '@/domains/task/Task.consts';
 import { Box, Button, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, useMemo } from 'react';
-import { datatypeShares, summarizeProjects } from '../Hub.helpers';
-import useDashboardDatatypes from '../hooks/useDashboardDatatypes';
-import useDashboardProjects from '../hooks/useDashboardProjects';
+import { summarizeProjects } from '../Hub.helpers';
+import { datatypeShares } from '@/domains/datatype/datatypeSummary';
+import useDashboardDatatypes from '@/domains/datatype/useDashboardDatatypes';
+import useDashboardProjects from '@/domains/project/useDashboardProjects';
 import useDashboardPublications from '../hooks/useDashboardPublications';
-import useDashboardRuns from '../hooks/useDashboardRuns';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 import useDashboardWorkbook from '../hooks/useDashboardWorkbook';
-import { computeTileDetail, runsTileDetail } from './CardStatTiles.helpers';
-import StatTile from '@/components/StatTile';
+import { computeTileDetail, runsTileDetail } from '@/domains/task/TaskRuns.helpers';
+import StatTile from '@/ui/StatTile';
 
 function greeting(now: Date) {
     const hour = now.getHours();
@@ -20,23 +21,23 @@ function greeting(now: Date) {
 }
 
 /** Greeting, then `children` (the SKAI bar), then four totals: data, runs and compute in the last 30 days, publications. */
-function CardStatTiles({ children }: PropsWithChildren) {
-    const { sub, projects, isLoading } = useDashboardProjects();
-    const { last30, bidsAppRuns, isLoading: runsLoading } = useDashboardRuns('recent');
-    const { publications, isLoading: publicationsLoading } = useDashboardPublications();
+function CardStatTiles({ userId, children }: PropsWithChildren<{ userId: string | undefined }>) {
+    const { sub, projects, isLoading } = useDashboardProjects(userId);
+    const { last30, bidsAppRuns, isLoading: runsLoading } = useDashboardRuns('recent', userId);
+    const { publications, isLoading: publicationsLoading } = useDashboardPublications(userId);
     const totals = useMemo(() => summarizeProjects(projects), [projects]);
     const monthAgo = Date.now() - 30 * 86_400_000;
     const newPublications = publications.filter((p) => new Date(p.create_date ?? 0).valueOf() >= monthAgo).length;
     const runs = last30.finished + last30.failed;
     const { data: user } = useQuery(userQueries.detail(sub));
-    const datatypes = useDashboardDatatypes();
+    const datatypes = useDashboardDatatypes(userId);
     // share of the size by datatype: the largest six, the rest as one part
     const shares = useMemo(
         () => datatypeShares(datatypes.totals, datatypes.nameOf),
         [datatypes.totals, datatypes.nameOf]
     );
     const firstName = user?.fullname?.split(' ')[0];
-    const workbook = useDashboardWorkbook();
+    const workbook = useDashboardWorkbook(userId);
 
     const tiles = [
         {

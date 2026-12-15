@@ -1,9 +1,10 @@
 import axiosInstance from '@/app/axios.config';
-import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
+import { IDataType, IDatatypeVisualizerOption } from '@/domains/datatype/Datatype.model';
 import { IProduct } from '@/domains/task/Product.model';
 import { IDataset } from './Dataset.model';
 import { IProject } from '@/domains/project/Project.model';
-import { escapeRegExp, toAPIRequestParams } from '@/lib/common';
+import { escapeRegExp } from '@/lib/escapeRegExp';
+import { toAPIRequestParams } from '@/lib/apiRequestParams';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type ProjectDatasetsPageParams = {

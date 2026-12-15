@@ -13,7 +13,7 @@ import {
 import { imageCache } from '@/lib/imageCache';
 import UniversalThumbnail from './UniversalThumbnail';
 import useInView from '@/lib/useInView';
-import NeuroglancerViewer from './NeuroglancerViewer';
+import NeuroglancerViewer from '@/domains/project/NeuroglancerViewer';
 import {
     isBigTiffBuffer,
     TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES,

@@ -1,4 +1,4 @@
-import OverviewLayout from '@/components/Layout/OverviewLayout';
+import OverviewLayout from '@/ui/Layout/OverviewLayout';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
