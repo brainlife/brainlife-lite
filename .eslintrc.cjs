@@ -54,13 +54,11 @@ const grandfatheredCssImportFiles = [
     'src/features/Publications/components/PublicationPageHeader.tsx',
     'src/features/Publications/components/PublicationPagePub2.tsx',
     'src/features/Publications/components/PublicationPageSkeleton.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsAppearance.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupData.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupMedia.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroups.tsx',
-    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
 ];
 
 const defaultAxiosMessage =
