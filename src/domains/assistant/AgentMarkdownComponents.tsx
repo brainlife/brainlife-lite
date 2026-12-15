@@ -29,7 +29,7 @@ const panelLinkSx: SxProps<Theme> = [
     },
 ];
 
-export const AgentAnchor = makeElement(Link, 'a', { sx: { fontSize: '1rem', textDecorationColor: 'currentColor' } });
+const AgentAnchor = makeElement(Link, 'a', { sx: { fontSize: '1rem', textDecorationColor: 'currentColor' } });
 
 type LinkClickHandler = (href: string, event: React.MouseEvent<HTMLElement>) => void;
 
@@ -55,8 +55,8 @@ const makeAgentHeading = <Tag extends keyof React.JSX.IntrinsicElements>(
     fontSize: string,
     fontWeight: number,
     margin: string,
-    sx: SxProps<Theme> = {}
-) => makeElement(Box, tag, { sx: { fontSize, fontWeight, m: margin, lineHeight: 1.3, ...sx } });
+    opacity?: number
+) => makeElement(Box, tag, { sx: { fontSize, fontWeight, m: margin, lineHeight: 1.3, opacity } });
 
 const InListContext = createContext(false);
 
@@ -94,7 +94,7 @@ export const agentMarkdownComponents: Components = {
     h3: makeAgentHeading('h3', '1.05rem', 600, '0.8rem 0 0.25rem'),
     h4: makeAgentHeading('h4', '1rem', 600, '0.75rem 0 0.2rem'),
     h5: makeAgentHeading('h5', '0.95rem', 600, '0.7rem 0 0.15rem'),
-    h6: makeAgentHeading('h6', '0.9rem', 600, '0.65rem 0 0.15rem', { opacity: 0.85 }),
+    h6: makeAgentHeading('h6', '0.9rem', 600, '0.65rem 0 0.15rem', 0.85),
     p: makeElement(Box, 'p', { sx: { fontSize: '1rem', m: '4px 0' } }),
     a: AgentAnchor,
     ul: makeAgentList('ul'),

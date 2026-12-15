@@ -90,7 +90,8 @@ function Img(props: TagProps<'img'>) {
     );
 }
 
-// Block elements keep browser default margins on purpose; only the ones the old stylesheet overrode are set.
+// An element with no margin here keeps its default: 0 for Typography, the browser's for Box (a blockquote keeps
+// its 40px indent).
 export const markdownComponents: Components = {
     h1: makeElement(Typography, 'h1', {
         variant: 'h6',

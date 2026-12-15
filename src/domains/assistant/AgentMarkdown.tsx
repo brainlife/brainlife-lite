@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm';
 import type { PluggableList } from 'unified';
 import type { IProvenanceContent, IProvenanceSource } from './Assistant.model';
 import { buildRanges, remarkProvenance } from './provenance';
-import { agentMarkdownComponents, makeLinkRenderer } from './agentMarkdownComponents';
+import { agentMarkdownComponents, makeLinkRenderer } from './AgentMarkdownComponents';
 
 const urlTransform = (url: string) => (url.startsWith('panel://') ? url : defaultUrlTransform(url));
 
