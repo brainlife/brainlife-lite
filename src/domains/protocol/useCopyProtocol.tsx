@@ -1,0 +1,25 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import axiosInstance from '@/app/axios.config';
+import { IProtocolDetail } from './protocolQueries';
+
+export interface ICopyProtocol {
+    protocolId: string;
+    owner: { kind: 'organization' | 'project'; id: string };
+}
+
+function useCopyProtocol() {
+    const queryClient = useQueryClient();
+    return useMutation<IProtocolDetail, AxiosError, ICopyProtocol>({
+        mutationFn: async ({ protocolId, owner }) => {
+            const res = await axiosInstance.post(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}protocol/${encodeURIComponent(protocolId)}/copy`,
+                { owner }
+            );
+            return res.data;
+        },
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['protocol'] }),
+    });
+}
+
+export default useCopyProtocol;
