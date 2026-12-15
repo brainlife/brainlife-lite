@@ -1,4 +1,4 @@
-import EntityHeader from '@/components/Layout/EntityHeader';
+import EntityHeader from '@/ui/Layout/EntityHeader';
 import { IProject } from '@/domains/project/Project.model';
 import { Avatar, Box, Tooltip } from '@mui/material';
 import { Folder, Globe, Lock } from 'lucide-react';

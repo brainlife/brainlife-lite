@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Stack, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import InputImagesDownload from './InputImagesDownload';

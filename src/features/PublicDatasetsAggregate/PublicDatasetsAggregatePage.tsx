@@ -1,5 +1,5 @@
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import PageSectionList from '@/components/Layout/PageSectionList';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import PageSectionList from '@/ui/Layout/PageSectionList';
 import {
     Alert,
     Box,
@@ -19,7 +19,7 @@ import PublicDatasetListItem from './components/PublicDatasetListItem';
 import PublicDatasetsAggregateFilters from './components/PublicDatasetsAggregateFilters';
 import useGetPublicDatasets, { PublicDatasetSource, SOURCE_LABELS } from './hooks/useGetPublicDatasets';
 import usePublicDatasetKeywords from './hooks/usePublicDatasetKeywords';
-import { useRestoreDatasetSearch } from './publicDatasetNavigation';
+import { useRestoreDatasetSearch } from '@/app/publicDatasetNavigation';
 
 const PAGE_SIZES = [10, 20, 50, 100];
 

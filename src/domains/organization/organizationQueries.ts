@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/app/axios.config';
-import { retryUnlessRefused } from '@/lib/helper';
+import { retryUnlessRefused } from '@/lib/queryRetry';
 import { OrganizationRoles } from './organizationRoles';
 
 export type OrganizationKind = 'lab' | 'center';

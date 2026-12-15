@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Stack, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
-import { Batch, formatMetric, METRICS, MetricGroup } from './validationEngine';
+import { Batch, formatMetric, METRICS, MetricGroup } from '@/domains/validation/validationEngine';
 import ScoringModeHelp from './ScoringModeHelp';
 import {
     engineTableSx,

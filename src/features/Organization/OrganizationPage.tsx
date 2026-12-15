@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { Alert, Chip, CircularProgress, Link, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import EntityHeader from '@/components/Layout/EntityHeader';
-import Page from '@/components/Layout/Page';
-import Tabs from '@/components/Tabs';
-import SignInExpiredAlert from '@/components/SignInExpiredAlert';
+import EntityHeader from '@/ui/Layout/EntityHeader';
+import Page from '@/ui/Layout/Page';
+import Tabs from '@/ui/Tabs';
+import SignInExpiredAlert from '@/ui/SignInExpiredAlert';
 import { useAuth } from '@/app/AuthContext';
-import { isPlatformAdmin } from '@/app/AuthContext.helpers';
+import { isPlatformAdmin, redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { organizationRole, roleWords } from '@/domains/organization/organizationRoles';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
-import { isStaleSignInError } from '@/lib/helper';
+import { isStaleSignInError } from '@/lib/queryRetry';
 import OrganizationOverview from './components/OrganizationOverview';
 import OrganizationProtocols from './components/OrganizationProtocols';
 
@@ -45,7 +45,7 @@ function OrganizationPage() {
     ) {
         return (
             <Page>
-                <SignInExpiredAlert />
+                <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />
             </Page>
         );
     }

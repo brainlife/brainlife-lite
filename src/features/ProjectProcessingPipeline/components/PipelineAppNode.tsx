@@ -1,7 +1,7 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import PipelineAppNodeActions from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeActions';
 import PipelineAppNodeHandles from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeHandles';
-import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
+import PipelineAppNodeIO from '@/composites/PipelineAppNodeIO';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/domains/app/appQueries';

@@ -1,8 +1,8 @@
-import Page from '@/components/Layout/Page';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/Layout/EditFormContainer';
-import useEditFormSection from '@/components/Layout/useEditFormSection';
-import Tabs from '@/components/Tabs';
+import Page from '@/ui/Layout/Page';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import EditFormContainer from '@/ui/Layout/EditFormContainer';
+import useEditFormSection from '@/ui/Layout/useEditFormSection';
+import Tabs from '@/ui/Tabs';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

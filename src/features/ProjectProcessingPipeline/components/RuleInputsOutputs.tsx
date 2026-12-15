@@ -1,6 +1,7 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import { IAppWithInputOutputDatatypes, IDataType } from '@/domains/app/App.model';
-import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Pipeline.model';
+import Datatype from '@/domains/datatype/Datatype';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
+import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import { Box, Typography } from '@mui/material';
 
 function RuleInputsOutputs({
@@ -35,7 +36,7 @@ function RuleInputsOutputs({
                             return (
                                 <Box key={input.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Typography variant="caption">{input.id}</Typography>
-                                    <DatatypeNext
+                                    <Datatype
                                         size="sm"
                                         datatypeTags={[...(input.datatype_tags ?? []), ...extraDatatypeTags]}
                                         name={(input.datatype as IDataType)?.name || ''}
@@ -71,7 +72,7 @@ function RuleInputsOutputs({
                         return (
                             <Box key={output.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                 <Typography variant="caption">{output.id}</Typography>
-                                <DatatypeNext
+                                <Datatype
                                     size="sm"
                                     datatypeTags={output.datatype_tags || []}
                                     datatypeTagsPassInputId={output.datatype_tags_pass || undefined}

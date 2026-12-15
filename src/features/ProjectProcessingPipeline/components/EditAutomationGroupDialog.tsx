@@ -1,5 +1,5 @@
-import BaseModal from '@/components/Layout/BaseModal';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
+import BaseModal from '@/ui/Layout/BaseModal';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';
 import { deleteAutomationGroup, updateAutomationGroup } from '@/domains/rule/useUpdateProjectPipelines.helpers';

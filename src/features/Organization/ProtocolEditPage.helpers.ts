@@ -1,4 +1,4 @@
-import { IBreadcrumbItem } from '@/components/Breadcrumbs';
+import type { IBreadcrumbItem } from '@/ui/Breadcrumbs';
 
 /** center › lab › Protocols › <protocol> v<n>; a center's own page has no center before it. */
 export function editBreadcrumbs(args: {

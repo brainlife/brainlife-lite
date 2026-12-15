@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import PageSection from '@/components/Layout/PageSection';
-import StatTile from '@/components/StatTile';
+import PageSection from '@/ui/Layout/PageSection';
+import StatTile from '@/ui/StatTile';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { attentionItems, overviewTiles, shares } from './OrganizationOverview.helpers';
 import { chartColors } from '@/app/theme';

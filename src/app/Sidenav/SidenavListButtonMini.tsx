@@ -2,7 +2,7 @@ import { Box, Button, ButtonOwnProps, Tooltip } from '@mui/material';
 import { MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
 import { ISidenavNavLink } from './Sidenav.types';
-import ButtonThatAcceptsReactRouterDomLink from '@/components/ButtonThatAcceptsReactRouterDomLink';
+import ButtonThatAcceptsReactRouterDomLink from '@/ui/ButtonThatAcceptsReactRouterDomLink';
 
 const navButtonSx = {
     color: 'inherit',

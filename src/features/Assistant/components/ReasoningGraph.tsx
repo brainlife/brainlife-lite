@@ -4,9 +4,9 @@ import { useMemo, useRef, useState } from 'react';
 import ReactFlow, { Background, Edge, Handle, Node, NodeProps, Position } from 'reactflow';
 // eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
-import { IReasoningStep } from '../contexts/AssistantContext.types';
-import { PHASE_META } from './ReasoningPanel.consts';
-import { buildGraph, NODE_W, phaseMeta } from './ReasoningPanel.helpers';
+import { IReasoningStep } from '@/domains/assistant/Assistant.model';
+import { PHASE_META } from '@/domains/assistant/ReasoningPanel.consts';
+import { buildGraph, NODE_W, phaseMeta } from '@/domains/assistant/ReasoningPanel.helpers';
 import SectionLabel from './SectionLabel';
 
 function IterationBand({ data }: { data: { iteration: number; width: number; height: number; odd: boolean } }) {

@@ -1,13 +1,14 @@
 import {
-    IDatatypesMap,
     IAppEditConfigParam,
     IAppEditDraft,
     IAppEditInput,
     IAppEditInputFile,
     IAppEditOutput,
 } from '@/features/Apps/AppSettings.types';
-import { IApp, IAppConfig, IDataType } from '@/domains/app/App.model';
-import { getId } from '@/lib/common';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp, IAppConfig } from '@/domains/app/App.model';
+import { getId } from '@/lib/mongoId';
 import { v4 as uuidv4 } from 'uuid';
 
 export function getNextPid(draft: IAppEditDraft): number {

@@ -1,6 +1,6 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import CopyButton from '@/components/CopyButton/CopyButton';
-import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
+import CopyButton from '@/ui/CopyButton/CopyButton';
+import CopyButtonCitation from '@/domains/citation/CopyButtonCitation';
 import ProjectOverviewAccordionItemCitationsList from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsList';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { resourceQueries } from '@/domains/resource/resourceQueries';

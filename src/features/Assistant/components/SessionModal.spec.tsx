@@ -2,12 +2,12 @@ import axiosInstance from '@/app/axios.config';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { ComponentProps } from 'react';
-import { IAssistantContext, ReadOnlyAssistantProvider } from '../contexts/AssistantContext';
+import { IAssistantContext, ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
 import SessionModal from './SessionModal';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 // plotly can't load in jsdom, and the preview's plots aren't the point here
-vi.mock('@/components/Plotly', () => ({ default: () => null }));
+vi.mock('@/ui/Plotly', () => ({ default: () => null }));
 
 const mockGet = vi.mocked(axiosInstance.get);
 

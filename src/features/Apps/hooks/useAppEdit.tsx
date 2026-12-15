@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import {
     buildInputFilesFromDatatype,
     convertAppToEditDraft,
@@ -13,7 +14,8 @@ import {
 import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/features/Apps/AppSettings.types';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useUpdateAppById from '@/domains/app/useUpdateAppById';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
@@ -55,9 +57,10 @@ type UseAppEditOptions = {
 function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEditApi | null {
     const isNew = options?.isNew ?? false;
     const navigate = useNavigate();
+    const { auth } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
-    const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
+    const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById(auth.payload.sub?.toString());
     const [draft, setDraft] = useState<IAppEditDraft | null>(() => {
         if (isNew) return createNewAppEditDraft();
         return app ? convertAppToEditDraft(app) : null;

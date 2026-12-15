@@ -5,7 +5,7 @@ import { Alert, Box, Button, Divider, Stack, Typography } from '@mui/material';
 import api from '@/app/axios.config';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { UserSearchField } from './UserSearchField';
-import { engineApi, engineError } from '@/features/ValidationEngine/validationEngine';
+import { engineApi, engineError } from '@/domains/validation/validationEngine';
 
 export default function EngineTeams() {
     const requests = useQuery({

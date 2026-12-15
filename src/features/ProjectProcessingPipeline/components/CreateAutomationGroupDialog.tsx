@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { Button, TextField } from '@mui/material';
 import { FormEvent, useEffect, useState } from 'react';
 

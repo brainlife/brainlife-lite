@@ -1,5 +1,6 @@
-import CopyToProjectForm from '@/components/CopyToProjectForm';
-import { getCopyErrorMessage } from '@/lib/helper';
+import { useAuth } from '@/app/AuthContext';
+import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
+import { getCopyErrorMessage } from '@/domains/dataset/Dataset.helpers';
 import { useRegisterVirtualDatasets } from '@/domains/dataset/useRegisterVirtualDatasets';
 import useCreateProject from '@/domains/project/useCreateProject';
 import { IProject } from '@/domains/project/Project.model';
@@ -13,7 +14,11 @@ import type { BossDBSelectedChannel } from '../hooks/useBossDBTableState';
 function BossDBCopyToProjectButton({ selectedChannels }: { selectedChannels: BossDBSelectedChannel[] }) {
     const navigate = useNavigate();
     const registerVirtualDatasets = useRegisterVirtualDatasets();
-    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject();
+    const { auth, refreshJwt } = useAuth();
+    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject({
+        userId: auth.payload.sub?.toString(),
+        refreshJwt,
+    });
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const isPending = createProjectIsPending || registerVirtualDatasets.isPending;
     const missingCollection = selectedChannels.some((item) => !item.collection);
@@ -87,6 +92,7 @@ function BossDBCopyToProjectButton({ selectedChannels }: { selectedChannels: Bos
                 transformOrigin={{ vertical: 'top', horizontal: 'left' }}
             >
                 <CopyToProjectForm
+                    userId={auth.payload.sub?.toString()}
                     pending={isPending}
                     pendingLabel={createProjectIsPending ? 'Creating...' : 'Adding...'}
                     onCancel={handleClose}
