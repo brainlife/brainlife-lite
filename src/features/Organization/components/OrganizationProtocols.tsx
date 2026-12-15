@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Alert, Button, Chip, Link, Paper, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import ProtocolViewModal from '@/components/ProtocolViewModal';
+import ProtocolViewModal from '@/domains/protocol/ProtocolViewModal';
 import { IProtocolRow } from '@/domains/protocol/protocolQueries';
 import useCopyProtocol from '@/domains/protocol/useCopyProtocol';
-import { dicompareBaseUrl, dicompareEditUrl } from '@/components/DicompareEmbed.helpers';
+import { dicompareBaseUrl, dicompareEditUrl } from '@/ui/DicompareEmbed.helpers';
 import { basedOnLabel, protocolRowActions } from '../OrganizationPage.helpers';
 
 interface Props {

@@ -1,8 +1,8 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
-import OverviewLayout from '@/components/Layout/OverviewLayout';
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
-import Markdown from '@/components/Markdown/Markdown';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import OverviewLayout from '@/ui/Layout/OverviewLayout';
+import Page from '@/ui/Layout/Page';
+import PageSection from '@/ui/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
 import { useAuth } from '@/app/AuthContext';
 import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeApps from '@/features/Datatypes/components/DatatypeApps';

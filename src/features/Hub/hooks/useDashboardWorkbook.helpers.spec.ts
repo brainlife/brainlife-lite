@@ -2,7 +2,7 @@ import { IApp } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/domains/resource/Resource.model';
 import { describe, expect, it } from 'vitest';
-import { WindowSummary } from '../Hub.helpers';
+import { WindowSummary } from '@/domains/task/TaskRuns.helpers';
 import { DashboardWorkbookData, buildDashboardSheets } from './useDashboardWorkbook.helpers';
 
 const last30: WindowSummary = {

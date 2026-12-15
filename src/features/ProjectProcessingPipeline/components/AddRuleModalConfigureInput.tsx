@@ -1,10 +1,13 @@
-import DatatypeNext, { NAME_STYLES } from '@/components/DatatypeNext';
-import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
-import SelectUserProject from '@/components/SelectUserProject';
-import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';
-import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputDatatypeTagFilter';
+import { useAuth } from '@/app/AuthContext';
+import Datatype, { NAME_STYLES } from '@/domains/datatype/Datatype';
+import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
+import SelectUserProject from '@/domains/project/SelectUserProject';
+import ResolveAmbiguousCasesInputAnnotationFilter from '@/domains/dataset/ResolveAmbiguousCasesInputAnnotationFilter';
+import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/domains/dataset/ResolveAmbiguousCasesInputDatatypeTagFilter';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IRuleInputControl } from '@/domains/rule/Rule.model';
+import { IApp } from '@/domains/app/App.model';
 import {
     Accordion,
     AccordionDetails,
@@ -20,7 +23,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FormikHelpers } from 'formik';
 import { ChevronDown } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import { IRuleInputControl, IRuleModalConfigureState } from './AddRuleModal.types';
+import { IRuleModalConfigureState } from './AddRuleModal.types';
 
 function AddRuleModalConfigureInput({
     input,
@@ -37,6 +40,7 @@ function AddRuleModalConfigureInput({
     globalSessionFilter: string | undefined;
     setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
 }) {
+    const { auth } = useAuth();
     const datatype = input.datatype as IDataType;
     const { projectId } = useParams<{ projectId: string }>();
     const datasetsProjectId = value.inputProjectOverride || projectId;
@@ -83,7 +87,7 @@ function AddRuleModalConfigureInput({
                         {input.id || 'No id specified'}
                     </Typography>
                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <DatatypeNext
+                        <Datatype
                             name={datatype.name || ''}
                             useShortName
                             size="lg"
@@ -203,6 +207,7 @@ function AddRuleModalConfigureInput({
                                             dense
                                         >
                                             <SelectUserProject
+                                                userId={auth.payload.sub?.toString()}
                                                 size="small"
                                                 value={value.inputProjectOverride}
                                                 omitProjectIds={projectId ? [projectId] : undefined}

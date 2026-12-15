@@ -1,4 +1,4 @@
-import FormInput from '@/components/FormInput';
+import FormInput from '@/ui/FormInput';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import { Badge, Box, IconButton, Typography } from '@mui/material';

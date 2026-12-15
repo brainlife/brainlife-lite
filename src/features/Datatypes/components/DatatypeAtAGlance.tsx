@@ -1,11 +1,11 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import {
     GovernanceColor,
     formatIdentifiability,
     identifiabilityColor,
     tierColor,
 } from '@/features/Datatypes/DatatypePage.helpers';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Chip, Link, Stack, Typography } from '@mui/material';
 import { AppWindow, ArrowRight, Blocks, Fingerprint, ShieldCheck, TableProperties } from 'lucide-react';
 import { ReactNode } from 'react';

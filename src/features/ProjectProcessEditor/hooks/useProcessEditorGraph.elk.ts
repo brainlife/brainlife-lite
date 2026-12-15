@@ -1,6 +1,11 @@
 import ELK, { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk.bundled.js';
-import type { ProcessEditorNodeHandle, ProcessGraph } from '../processEditor.types';
-import { APP_NODE_HEIGHT, APP_NODE_WIDTH, DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from './useProcessEditorGraph.defs';
+import type { ProcessEditorNodeHandle, ProcessGraph } from '@/domains/instance/ProcessGraph.model';
+import {
+    APP_NODE_HEIGHT,
+    APP_NODE_WIDTH,
+    DATA_NODE_HEIGHT,
+    DATA_NODE_WIDTH,
+} from '@/domains/instance/useProcessEditorGraph.defs';
 
 const PORT_PORT_SPACING = '72';
 const PORTS_SURROUNDING = '[top=28,left=0,bottom=28,right=0]';

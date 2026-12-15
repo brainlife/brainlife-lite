@@ -1,14 +1,17 @@
-import DatatypeFetcher from '@/components/DatatypeFetcher';
-import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
-import { getId } from '@/lib/common';
+import { useAuth } from '@/app/AuthContext';
+import DatatypeFetcher from './DatatypeFetcher';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
+import { getId } from '@/lib/mongoId';
 import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { useEffect, useState } from 'react';
-import SidePanelTaskActions from './SidePanelTaskActions';
-import SidePanelTaskRun from './SidePanelTaskRun';
+import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
+import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 
 type SetupInputTaskView = 'datasets' | 'run';
 
 function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
+    const { auth } = useAuth();
     const stagedOutputs = task.config?._outputs || [];
     const isStagerDone = task.status === ETaskStatus.FINISHED;
     const [view, setView] = useState<SetupInputTaskView>(isStagerDone ? 'datasets' : 'run');
@@ -75,7 +78,7 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
                     ))}
                 </Stack>
             ) : (
-                <SidePanelTaskRun appTask={task} />
+                <SidePanelTaskRun appTask={task} token={auth.jwt} />
             )}
         </Box>
     );

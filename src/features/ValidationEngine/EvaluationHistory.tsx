@@ -17,7 +17,7 @@ import {
     Typography,
 } from '@mui/material';
 import { CheckCheck, ChevronRight, CircleAlert, Clock3, History, Search } from 'lucide-react';
-import { Batch, formatMetric } from './validationEngine';
+import { Batch, formatMetric } from '@/domains/validation/validationEngine';
 import { engineFilterSx, engineTableSx, evaluationStatus, scoreValue } from './enginePresentation';
 
 export default function EvaluationHistory({

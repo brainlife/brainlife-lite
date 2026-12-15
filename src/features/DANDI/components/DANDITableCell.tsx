@@ -1,6 +1,6 @@
 import { Box, Tooltip, Typography } from '@mui/material';
 import type { DANDITableCellContext } from '../hooks/useDANDITableState';
-import { SUBJECT_SESSION_COLUMN_ID, directoryFromPath } from '../hooks/useDANDITableState.helpers';
+import { SUBJECT_SESSION_COLUMN_ID, directoryFromPath } from '@/domains/dandi/useDANDITableState.helpers';
 
 function DANDITableCell({ row, getValue, column }: DANDITableCellContext) {
     if (column.id === SUBJECT_SESSION_COLUMN_ID) {

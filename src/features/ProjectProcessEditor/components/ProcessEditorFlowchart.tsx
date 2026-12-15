@@ -5,11 +5,11 @@ import {
     PROCESS_EDITOR_APP_NODE_TYPE,
     PROCESS_EDITOR_DATA_NODE_TYPE,
     PROCESS_EDITOR_EDGE_TYPE,
-} from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
+} from '@/domains/instance/useProcessEditorGraph.defs';
 import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.canvas';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import usePipelineGraphHover from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraphHover';
-import type { IProcessEditorEdgeData } from '@/features/ProjectProcessEditor/processEditor.types';
+import useGraphHover from '@/lib/useGraphHover';
+import type { IProcessEditorEdgeData } from '@/domains/instance/ProcessGraph.model';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -59,10 +59,7 @@ function ProcessEditorFlowchart({
         () => nodes.map((node) => ({ ...node, selected: node.id === processEditorNodeId })),
         [nodes, processEditorNodeId]
     );
-    const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = usePipelineGraphHover(
-        selectedNodes,
-        edges
-    );
+    const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = useGraphHover(selectedNodes, edges);
 
     const topologySignature = useMemo(() => nodes.map((node) => node.id).join('|'), [nodes]);
     useEffect(() => {

@@ -7,17 +7,14 @@ import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
 import CommandPalette from './CommandPalette';
 import Sidenav from '@/app/Sidenav/Sidenav.tsx';
-import themeMui from './theme.ts';
+import theme from './theme';
 import { useEffect, useState } from 'react';
 import { XIcon } from 'lucide-react';
 import LoadingSnackbar from './LoadingSnackbar.tsx';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/app/Sidenav/Sidenav.types';
 import SwitchUserBadge from '@/features/Admin/SwitchUserBadge';
 
-import {
-    PublicCatalogCacheReadyContext,
-    startPublicCatalogCache,
-} from '@/features/PublicDatasetsAggregate/publicDatasetCache';
+import { PublicCatalogCacheReadyContext, startPublicCatalogCache } from './publicDatasetCache';
 
 const queryClient = new QueryClient();
 const publicCatalogCache = startPublicCatalogCache(queryClient);
@@ -116,7 +113,7 @@ function App() {
                 <BrowserRouter>
                     <AuthProvider>
                         <ThemeProvider
-                            theme={themeMui}
+                            theme={theme}
                             defaultMode="system"
                             modeStorageKey="brainlife-color-mode"
                             disableTransitionOnChange

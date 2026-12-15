@@ -1,6 +1,7 @@
-import { IApp, IDataType, IDatatypeGovernance, IDatatypeStandard } from '@/domains/app/App.model';
+import { IDataType, IDatatypeGovernance, IDatatypeStandard } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { IDataset } from '@/domains/dataset/Dataset.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 
 export type DatatypeAppRole = 'input' | 'output' | 'both';
 

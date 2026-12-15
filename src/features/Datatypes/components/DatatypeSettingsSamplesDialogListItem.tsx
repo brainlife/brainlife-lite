@@ -1,5 +1,5 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import { getDatasetSourceLabel } from '@/features/ProjectData/ProjectData.helpers';
+import Datatype from '@/domains/datatype/Datatype';
+import { getDatasetSourceLabel } from '@/domains/dataset/Dataset.helpers';
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { IApp } from '@/domains/app/App.model';
 import { Box, Checkbox, Chip, ListItem, ListItemButton, ListItemIcon, Stack, Typography } from '@mui/material';
@@ -36,7 +36,7 @@ function DatatypeSettingsSamplesDialogListItem({
                     />
                 </ListItemIcon>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <DatatypeNext
+                    <Datatype
                         name={datatypeName}
                         useShortName
                         size="md"

@@ -1,13 +1,14 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { userQueries } from '@/domains/user/userQueries';
 import { Link } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
 import { useMemo } from 'react';
-import { getPublicResources, RESOURCE_REGISTRATION_DOCS_URL } from '../ResourcesPage.helpers';
+import { RESOURCE_REGISTRATION_DOCS_URL } from '../ResourcesPage.helpers';
+import { getPublicResources } from '@/domains/resource/Resource.helpers';
 import useResourcesFilter from '../hooks/useResourcesFilter';
 import ResourcesFilters from './ResourcesFilters';
 import ResourcesPageListView from './ResourcesPageListView';

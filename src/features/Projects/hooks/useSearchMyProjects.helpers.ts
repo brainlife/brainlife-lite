@@ -1,12 +1,13 @@
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { getUserLabel } from '@/components/selectors/UsersSelector';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
+import { getUserLabel } from '@/domains/user/UsersSelector.helpers';
 import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import { ProjectAccessFilter } from '@/domains/project/projectQueries';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/domains/resource/Resource.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { IMyProjectsFilters } from './useSearchMyProjects';
 
 type ProjectAppDatatypeStats = {

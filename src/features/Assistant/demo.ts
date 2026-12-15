@@ -8,8 +8,8 @@ import {
     IReasoningMessageContent,
     IReasoningStep,
     ITaskStatus,
-} from './contexts/AssistantContext.types';
-import { NAVIGATE_TOOLS } from './hooks/useAssistant.helpers';
+} from '@/domains/assistant/Assistant.model';
+import { NAVIGATE_TOOLS } from '@/domains/assistant/useAssistant.helpers';
 
 export interface IReplayApi {
     injectMessage: (message: IMessage) => void;

@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Alert, Chip, CircularProgress, Link, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import EntityHeader from '@/components/Layout/EntityHeader';
-import Page from '@/components/Layout/Page';
-import Tabs from '@/components/Tabs';
+import EntityHeader from '@/ui/Layout/EntityHeader';
+import Page from '@/ui/Layout/Page';
+import Tabs from '@/ui/Tabs';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
 import OrganizationProtocols from './components/OrganizationProtocols';
 
