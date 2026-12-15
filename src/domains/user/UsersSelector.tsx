@@ -3,6 +3,7 @@ import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
 import { Autocomplete, Box, CircularProgress, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { HTMLAttributes, useEffect, useState } from 'react';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 const USER_SEARCH_DEBOUNCE_MS = 250;
 
@@ -28,7 +29,7 @@ function renderUserOption(params: HTMLAttributes<HTMLLIElement>, option: IBrainl
                 {option.fullname ?? option.username}
                 {option.sub != null && ` · ${option.sub}`}
             </div>
-            <div className="line-clamp-1">{`<${option.email}>`}</div>
+            <Box sx={lineClampSx(1)}>{`<${option.email}>`}</Box>
         </li>
     );
 }

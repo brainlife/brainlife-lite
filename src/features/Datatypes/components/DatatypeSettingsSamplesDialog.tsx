@@ -9,6 +9,7 @@ import BaseModal from '@/ui/Layout/BaseModal';
 import { Box, Button, CircularProgress, InputAdornment, Stack, TablePagination, Typography } from '@mui/material';
 import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function DatatypeSettingsSamplesDialog({
     open,
@@ -122,6 +123,7 @@ function DatatypeSettingsSamplesDialog({
 
                     <Box
                         sx={{
+                            ...sleekScrollbarSx,
                             height: 420,
                             overflow: 'auto',
                             border: '1px solid',
@@ -130,7 +132,6 @@ function DatatypeSettingsSamplesDialog({
                             opacity: datasetsFetching && !datasetsLoading ? 0.6 : 1,
                             transition: 'opacity 0.15s ease',
                         }}
-                        className="sleek-scrollbar"
                     >
                         {!project ? (
                             renderEmptyState('Choose a project to browse its datasets.')

@@ -24,6 +24,7 @@ import {
     getDatasetLabel,
     getDatasetThumbnail,
 } from './DatasetViewerSidebar.helpers';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 interface DatasetViewerSidebarProps {
     datasets: IDataset[];
@@ -458,8 +459,8 @@ export default function DatasetViewerSidebar({
                     </Typography>
                     <List
                         dense
-                        className="sleek-scrollbar"
                         sx={{
+                            ...sleekScrollbarSx,
                             flexGrow: 1,
                             minHeight: 120,
                             overflowY: 'scroll',

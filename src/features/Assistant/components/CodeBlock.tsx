@@ -1,5 +1,6 @@
 import { Typography } from '@mui/material';
 import { ReactNode } from 'react';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function CodeBlock({ children, color = 'text.primary' }: { children: ReactNode; color?: string }) {
     return (
@@ -8,8 +9,8 @@ function CodeBlock({ children, color = 'text.primary' }: { children: ReactNode; 
             variant="caption"
             fontFamily="monospace"
             color={color}
-            className="sleek-scrollbar"
             sx={{
+                ...sleekScrollbarSx,
                 m: 0,
                 p: 1,
                 borderRadius: 1,

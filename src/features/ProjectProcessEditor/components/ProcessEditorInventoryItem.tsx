@@ -25,6 +25,7 @@ import {
 import { ChevronRight, Download, EllipsisVertical, Eye, ListIcon, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { ProcessGraphAppNode, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function ProcessEditorInventoryAppItem({
     node,
@@ -84,15 +85,14 @@ function ProcessEditorInventoryAppItem({
                         <Typography
                             variant="caption"
                             sx={{
-                                display: 'block',
                                 mt: '4px',
                                 lineHeight: 'normal',
                                 fontSize: 'caption.fontSize',
                                 textOverflow: 'ellipsis',
                                 color: 'text.secondary',
                                 fontFamily: 'monospace',
+                                ...lineClampSx(2),
                             }}
-                            className="line-clamp-2"
                         >
                             {node.status_msg}
                         </Typography>

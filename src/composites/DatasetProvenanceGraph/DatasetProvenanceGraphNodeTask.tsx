@@ -5,6 +5,7 @@ import { NodeProps } from 'reactflow';
 import { EProvenanceFlowchartSelected, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import { toUserFriendlyServiceName } from './DatasetProvenanceGraph.utils';
 import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function DatasetProvenanceGraphNodeTask({ data, id, selected }: NodeProps<IProvenanceFlowchartNodeData>) {
     const nodeData = data.node as IProvTaskNode;
@@ -26,7 +27,7 @@ function DatasetProvenanceGraphNodeTask({ data, id, selected }: NodeProps<IProve
             selected={selected}
             bgcolor="info.main"
             title={
-                <Typography variant="body1" sx={{ wordBreak: 'break-word' }} className="line-clamp-4">
+                <Typography variant="body1" sx={{ wordBreak: 'break-word', ...lineClampSx(4) }}>
                     {nodeLabel || ''}
                 </Typography>
             }

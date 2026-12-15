@@ -10,6 +10,7 @@ import PanelArea from './components/PanelArea';
 import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
 import { IPanel } from '@/domains/assistant/Assistant.model';
 import { aggregateReasoningHistory, replayPanels } from '@/domains/assistant/useAssistant.helpers';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function SharedConversation() {
     const { shareToken } = useParams<{ shareToken: string }>();
@@ -87,10 +88,7 @@ function SharedConversation() {
                 )}
 
                 {messages.length > 0 && (
-                    <Box
-                        sx={{ flex: 1, overflow: 'auto', m: '2rem', p: '2rem', pt: '1rem' }}
-                        className="sleek-scrollbar"
-                    >
+                    <Box sx={{ ...sleekScrollbarSx, flex: 1, overflow: 'auto', m: '2rem', p: '2rem', pt: '1rem' }}>
                         <ReadOnlyAssistantProvider overrides={overrides}>
                             <ChatContent messages={messages} loadingNextMessage={false} />
                         </ReadOnlyAssistantProvider>
