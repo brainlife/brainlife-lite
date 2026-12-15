@@ -192,6 +192,7 @@ export const heroActiveTabSx = {
     borderBottom: '3px solid #4fc3f7',
     letterSpacing: '0.02em',
     background: 'rgba(255, 255, 255, 0.09)',
+    cursor: 'pointer',
     [NARROW_VIEWPORT]: { padding: '12px 16px', fontSize: '0.82rem' },
 } satisfies SxProps<Theme>;
 
@@ -260,12 +261,12 @@ export const skeletonFileBrowserSx = {
 
 export const skeletonFileBrowserToolbarSx = {
     ...pathBrowserToolbarSx,
-    background: 'var(--mui-palette-background-paper)',
     borderBottom: CONTENT_BORDER,
 } satisfies SxProps<Theme>;
 
+// PublicationSettingsGroups.css loads after PublicationPage.pub2.css, so its 320px won over pub2's 360px.
 export const skeletonFileBrowserTableSx = {
-    maxHeight: '360px',
+    maxHeight: '320px',
     overflow: 'auto',
 } satisfies SxProps<Theme>;
 
