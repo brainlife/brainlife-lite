@@ -197,12 +197,10 @@ const Theme = createTheme({
         MuiCssBaseline: {
             styleOverrides: {
                 ':root': { width: '100%' },
-                // fontSizeAdjust scales every family (monospace, fallbacks) to DM Sans' x-height (0.5) so text looks
-                // the same size.
-                body: { margin: 0, fontFamily: 'inherit', fontSizeAdjust: 'ex-height 0.5' },
+                // Scale every family (monospace, fallbacks) to DM Sans' x-height (0.5) so text looks the same size.
+                body: { fontSizeAdjust: 'ex-height 0.5' },
                 'button, input, textarea, select': { fontFamily: 'inherit' },
-                // Using both chakra and mui theme templates seems to mess with notistack. This is a temporary
-                // workaround until we can remove chakra entirely.
+                // Snackbars use the app font. Moved from index.css; notistack sets no font of its own today.
                 '.notistack-MuiContent': { fontFamily: 'inherit !important' },
                 // ReactFlow has no CSS variables, and its light-only defaults glare in dark mode. Here rather than as
                 // props because every graph needs them, and the attribution label has no such props anyway.

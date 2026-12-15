@@ -14,6 +14,15 @@ const innerProfileContainerSx = {
     alignItems: 'center',
     justifyContent: 'center',
 };
+const profileTextSx = {
+    maxWidth: '100%',
+    textOverflow: 'ellipsis',
+    fontSize: '12px',
+    overflow: 'hidden',
+    whiteSpace: 'nowrap',
+    textAlign: 'center',
+    px: '4px',
+};
 
 export interface IAvatarProfileUser {
     fullname?: string;
@@ -144,18 +153,7 @@ function AvatarProfile({
             <Box sx={profileContainerSx}>
                 <Box sx={innerProfileContainerSx}>
                     <LucideAlertCircle size={30} color="salmon" />
-                    <Typography
-                        color="error"
-                        sx={{
-                            maxWidth: '100%',
-                            textOverflow: 'ellipsis',
-                            fontSize: '12px',
-                            overflow: 'hidden',
-                            whiteSpace: 'nowrap',
-                            textAlign: 'center',
-                            px: '4px',
-                        }}
-                    >
+                    <Typography color="error" sx={profileTextSx}>
                         No user
                     </Typography>
                 </Box>
