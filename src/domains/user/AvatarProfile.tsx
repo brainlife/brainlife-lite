@@ -3,8 +3,26 @@ import { Avatar, Box, Chip, IconButton, Skeleton, Tooltip, Typography } from '@m
 import { LucideAlertCircle, X } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { MouseEvent, useState } from 'react';
-import styles from './AvatarProfile.module.css';
 import UserProfile from './UserProfile';
+
+const profileContainerSx = { width: '72px', height: '66px', display: 'inline-block', position: 'relative' };
+const innerProfileContainerSx = {
+    width: '100%',
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+};
+const profileTextSx = {
+    maxWidth: '100%',
+    textOverflow: 'ellipsis',
+    fontSize: '12px',
+    overflow: 'hidden',
+    whiteSpace: 'nowrap',
+    textAlign: 'center',
+    px: '4px',
+};
 
 export interface IAvatarProfileUser {
     fullname?: string;
@@ -105,8 +123,8 @@ function AvatarProfile({
         }
 
         return (
-            <Box className={styles['profile-container']} sx={{ position: 'relative' }}>
-                <Box className={styles['inner-profile-container']}>
+            <Box sx={profileContainerSx}>
+                <Box sx={innerProfileContainerSx}>
                     <Skeleton variant="circular" width={30} height={30} />
                     <Skeleton variant="text" width={40} />
                 </Box>
@@ -132,10 +150,10 @@ function AvatarProfile({
         }
 
         return (
-            <Box className={styles['profile-container']} sx={{ position: 'relative' }}>
-                <Box className={styles['inner-profile-container']}>
-                    <LucideAlertCircle className={styles.avatar} color="salmon" />
-                    <Typography color="error" className={styles['profile-text']}>
+            <Box sx={profileContainerSx}>
+                <Box sx={innerProfileContainerSx}>
+                    <LucideAlertCircle size={30} color="salmon" />
+                    <Typography color="error" sx={profileTextSx}>
                         No user
                     </Typography>
                 </Box>
@@ -233,8 +251,8 @@ function AvatarProfile({
     const resolvedDisplayName = resolveAvatarProfileDisplayName(user, displayName);
 
     return (
-        <Box className={styles['profile-container']} sx={{ position: 'relative' }}>
-            <Box className={styles['inner-profile-container']}>
+        <Box sx={profileContainerSx}>
+            <Box sx={innerProfileContainerSx}>
                 <Tooltip
                     arrow
                     placement="bottom"

@@ -196,8 +196,12 @@ const Theme = createTheme({
         },
         MuiCssBaseline: {
             styleOverrides: {
+                ':root': { width: '100%' },
                 // Scale every family (monospace, fallbacks) to DM Sans' x-height (0.5) so text looks the same size.
                 body: { fontSizeAdjust: 'ex-height 0.5' },
+                'button, input, textarea, select': { fontFamily: 'inherit' },
+                // Snackbars use the app font. Moved from index.css; notistack sets no font of its own today.
+                '.notistack-MuiContent': { fontFamily: 'inherit !important' },
                 // ReactFlow has no CSS variables, and its light-only defaults glare in dark mode. Here rather than as
                 // props because every graph needs them, and the attribution label has no such props anyway.
                 // Two classes so they beat ReactFlow's stylesheet whichever loads last.

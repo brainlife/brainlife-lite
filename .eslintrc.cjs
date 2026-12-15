@@ -50,10 +50,6 @@ const grandfatheredLongFiles = [
 ];
 
 const grandfatheredCssImportFiles = [
-    'src/app/App.tsx',
-    'src/ui/BaseConfigTable/BaseConfigTable.tsx',
-    'src/app/Sidenav/Sidenav.tsx',
-    'src/features/Apps/components/AppConfigurations.tsx',
     'src/features/PublicationSettings/PublicationSettings.tsx',
     'src/features/Publications/components/PublicationPageHeader.tsx',
     'src/features/Publications/components/PublicationPagePub2.tsx',
@@ -429,11 +425,6 @@ module.exports = {
             files: ['src/domains/**/*.ts', 'src/domains/**/use*.tsx'],
             excludedFiles: ['**/*.{spec,test}.{ts,tsx}'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true, domainLogic: true }) },
-        },
-        {
-            // Grandfathered CSS imports inside src/domains. It must come after the overrides above to replace them.
-            files: ['src/domains/user/AvatarProfile.tsx'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
             // Helpers and constants take and return plain data. no-restricted-syntax options do not merge, so a
