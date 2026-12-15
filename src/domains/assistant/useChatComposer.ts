@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { useAssistantContext } from './AssistantContext';
 import { EMessageType, IForm, IFormResponse, SkaiLocationState } from './Assistant.model';
 
 const consumedSkaiPromptIds = new Set<string>();
 
+/** The router's current location and navigate, passed in by the page so this hook stays free of the router. */
+export interface ChatComposerNavigation {
+    location: { pathname: string; state: unknown };
+    navigate: (path: string, options: { replace: boolean; state: null }) => void | Promise<void>;
+}
+
 // What the chat input may send, and when: the draft, the agent's open form, and a prompt handed over by navigation
-function useChatComposer() {
+function useChatComposer({ location, navigate }: ChatComposerNavigation) {
     const { messages, sendMessage, updateMessage } = useAssistantContext();
     const [userMessage, setUserMessage] = useState('');
-    const location = useLocation();
-    const navigate = useNavigate();
 
     useEffect(() => {
         const state = location.state as SkaiLocationState | null;
@@ -18,7 +21,7 @@ function useChatComposer() {
         if (!prompt || !state?.id || consumedSkaiPromptIds.has(state.id)) return;
         consumedSkaiPromptIds.add(state.id);
         sendMessage(EMessageType.TEXT, prompt);
-        navigate(location.pathname, { replace: true, state: null });
+        void navigate(location.pathname, { replace: true, state: null });
     }, [location.pathname, location.state, navigate, sendMessage]);
 
     // A trailing unanswered agent FORM suspends the turn: render it above the

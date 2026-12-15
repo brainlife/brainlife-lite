@@ -9,7 +9,7 @@ import { Alert, Box, IconButton, Link, Stack, TextField, Tooltip, Typography } f
 import { ChevronRight, Maximize2, Plus, Send } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useEffect, useRef } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 
 export const SKAI_PANEL_WIDTH = 440;
 
@@ -18,8 +18,10 @@ function SkaiSidePanel({ onClose }: { onClose: () => void }) {
     const { enqueueSnackbar } = useSnackbar();
     const { messages, panels, sessions, currentSessionId, startNewChat, taskStatuses, dismissTaskStatus, cancelTask } =
         useAssistantContext();
+    const location = useLocation();
+    const navigate = useNavigate();
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
-        useChatComposer();
+        useChatComposer({ location, navigate });
     const title = sessions.find((session) => session.id === currentSessionId)?.name || 'New conversation';
     const fullScreen = currentSessionId ? `/skai/${currentSessionId}` : '/skai';
 

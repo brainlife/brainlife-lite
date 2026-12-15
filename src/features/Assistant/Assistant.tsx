@@ -2,7 +2,7 @@ import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import ChatContent from '@/domains/assistant/ChatContent';
 import FormPrompt from '@/domains/assistant/FormPrompt';
 import PanelArea from './components/PanelArea';
@@ -32,8 +32,10 @@ function Assistant() {
         currentSessionId,
         shareSession,
     } = useAssistantContext();
+    const location = useLocation();
+    const navigate = useNavigate();
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
-        useChatComposer();
+        useChatComposer({ location, navigate });
     // /skai?history opens the conversation list, as the dashboard's History link does
     const [searchParams, setSearchParams] = useSearchParams();
     const [modalOpen, setModalOpen] = useState(() => searchParams.has('history'));

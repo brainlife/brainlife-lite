@@ -16,12 +16,9 @@ type SocketOptions = {
 };
 let socket: SocketOptions;
 
-vi.mock('react-router-dom', () => ({
-    useNavigate: () => mockNavigate,
-    useParams: () => ({}),
-}));
-
 const auth = { jwt: 'test-jwt', payload: { id: 'user-1', sub: 'user-1' } };
+// the /skai URL as the router reports it: no session id in it yet
+const url = { sessionId: undefined, navigate: mockNavigate };
 
 vi.mock('@/domains/instance/useWebSocket', () => ({
     default: (options: SocketOptions) => {
@@ -82,7 +79,7 @@ async function renderWithSession(history: unknown[] = [], pendingJobs: unknown[]
         if (url.endsWith('/sessions/s1')) return { data: { session: session('s1', history, pendingJobs) } };
         return { data: { sessions: [] } };
     });
-    const hook = renderHook(() => useAssistant({ auth }), { wrapper });
+    const hook = renderHook(() => useAssistant({ auth, url }), { wrapper });
     await act(() => hook.result.current.loadSession('s1'));
     expect(hook.result.current.currentSessionId).toBe('s1');
     return hook;
@@ -99,7 +96,7 @@ beforeEach(() => {
 describe('useAssistant session lifecycle', () => {
     it('lists sessions, normalizing timestamps', async () => {
         mockGet.mockResolvedValue({ data: { sessions: [session('s1')] } });
-        const { result } = renderHook(() => useAssistant({ auth }), { wrapper });
+        const { result } = renderHook(() => useAssistant({ auth, url }), { wrapper });
         await waitFor(() => expect(result.current.sessions).toHaveLength(1));
         expect(result.current.sessions[0]).toMatchObject({ id: 's1', updatedAt: '2026-01-02T00:00:00Z' });
     });
@@ -120,7 +117,7 @@ describe('useAssistant session lifecycle', () => {
             if (url.endsWith('/sessions/s1')) return { data: { session: session('s1') } };
             return { data: { sessions: [] } };
         });
-        const { result } = renderHook(() => useAssistant({ auth, syncUrl: false }), { wrapper });
+        const { result } = renderHook(() => useAssistant({ auth }), { wrapper });
 
         await act(() => result.current.loadSession('s1'));
         await act(() => result.current.startNewChat());
@@ -182,7 +179,7 @@ describe('useAssistant session lifecycle', () => {
             url.endsWith('/ticket') ? { data: { ticket: 'ticket-1' } } : { data: { sessions: [] } }
         );
         mockPost.mockResolvedValue({ data: { session: session('new') } });
-        const { result } = renderHook(() => useAssistant({ auth }), { wrapper });
+        const { result } = renderHook(() => useAssistant({ auth, url }), { wrapper });
 
         act(() => result.current.sendMessage(EMessageType.TEXT, 'hello'));
         expect(result.current.messages[0].content).toBe('hello');
