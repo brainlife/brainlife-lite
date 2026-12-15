@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     authorizeViewerManifest,
     createViewerInstance,
+    fetchViewerTask,
     listViewerTaskFiles,
     stopReviewTask,
     submitViewerTask,
@@ -115,6 +116,24 @@ describe('viewer session requests', () => {
         await expect(authorizeViewerManifest(request, { signal: new AbortController().signal })).rejects.toThrow(
             'Too large'
         );
+    });
+
+    it('keeps the original error when the refusal has no message', async () => {
+        const request = { viewer: 'mrview', projectId: 'p', showTensorOnStart: true, layers: [] };
+        const signal = new AbortController().signal;
+        const silent = { isAxiosError: true, response: { status: 403, data: {} } };
+        vi.mocked(api.post).mockRejectedValueOnce(silent);
+        await expect(authorizeViewerManifest(request, { signal })).rejects.toBe(silent);
+        const offline = { isAxiosError: true, message: 'Network Error' };
+        vi.mocked(api.post).mockRejectedValueOnce(offline);
+        await expect(authorizeViewerManifest(request, { signal })).rejects.toBe(offline);
+    });
+
+    it("reads one task with the caller's abort signal", async () => {
+        const signal = new AbortController().signal;
+        vi.mocked(api.get).mockResolvedValue({ data: { _id: 'stage', status: 'running' } });
+        await expect(fetchViewerTask('stage', { signal })).resolves.toEqual({ _id: 'stage', status: 'running' });
+        expect(api.get).toHaveBeenCalledWith(expect.stringMatching(/task\/stage$/), { signal });
     });
 
     it('lists one folder of a staged task', async () => {

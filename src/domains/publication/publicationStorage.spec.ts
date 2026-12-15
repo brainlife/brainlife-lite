@@ -30,9 +30,14 @@ describe('listPublicationS3Level', () => {
 describe('signedPublicationDownloadUrl', () => {
     it('returns the signed URL for one file', async () => {
         vi.mocked(axiosInstance.get).mockResolvedValue({ data: { url: 'https://signed.example/file' } });
-        await expect(signedPublicationDownloadUrl('pub', { groupId: 'g1' }, 'data/a.nii')).resolves.toBe(
+        const signal = new AbortController().signal;
+        await expect(signedPublicationDownloadUrl('pub', { groupId: 'g1' }, 'data/a.nii', signal)).resolves.toBe(
             'https://signed.example/file'
         );
+        expect(axiosInstance.get).toHaveBeenCalledWith(expect.stringMatching(/pub\/s3download$/), {
+            signal,
+            params: { pubId: 'pub', groupId: 'g1', key: 'data/a.nii' },
+        });
     });
 
     it('fails when the server returns no URL', async () => {

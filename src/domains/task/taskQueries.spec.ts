@@ -31,6 +31,11 @@ describe('viewerPreflight', () => {
         await expect(fetchPreflight()).resolves.toBeNull();
     });
 
+    it('fails when a non-500 error mentions a missing file', async () => {
+        rejectWith(502, { message: 'ENOENT: no such file' });
+        await expect(fetchPreflight()).rejects.toMatchObject({ response: { status: 502 } });
+    });
+
     it('fails on any other server error', async () => {
         rejectWith(500, { message: 'boom' });
         await expect(fetchPreflight()).rejects.toMatchObject({ response: { status: 500 } });

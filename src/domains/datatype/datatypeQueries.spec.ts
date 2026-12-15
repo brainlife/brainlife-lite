@@ -14,6 +14,7 @@ it('reads one datatype with its visualizers, without counting apps', async () =>
         _id: 'dt',
         name: 'neuro/tcks',
     });
+    expect(mocks.get.mock.calls[0][0]).toMatch(/datatype$/);
     expect(mocks.get.mock.calls[0][1].params).toEqual({
         find: JSON.stringify({ _id: 'dt' }),
         populate: 'uis',

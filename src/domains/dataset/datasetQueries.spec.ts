@@ -21,12 +21,23 @@ describe('subjectDatasets', () => {
             { _id: 'c' },
         ]);
         expect(mocks.get).toHaveBeenCalledTimes(2);
+        expect(mocks.get.mock.calls[0][0]).toMatch(/dataset$/);
+        expect(mocks.get.mock.calls[0][1].params).toMatchObject({
+            populate: JSON.stringify([{ path: 'datatype' }]),
+            select: '_id datatype tags datatype_tags desc meta status storage storage_config project removed',
+            sort: '_id',
+        });
         expect(mocks.get.mock.calls[1][1].params).toMatchObject({ skip: 2, limit: 100 });
         expect(JSON.parse(mocks.get.mock.calls[0][1].params.find)).toEqual({
             project: 'project',
             removed: false,
             'meta.subject': 'sub-01',
         });
+    });
+
+    it('waits for a subject', () => {
+        expect(datasetQueries.subjectDatasets('project', '').enabled).toBe(false);
+        expect(datasetQueries.subjectDatasets('project', 'sub-01').enabled).toBe(true);
     });
 
     it('stops when a page comes back empty', async () => {
@@ -42,6 +53,14 @@ describe('viewerFiles', () => {
             client().fetchQuery(datasetQueries.viewerFiles('project', { _id: 'd1', storage: 'url' }))
         ).resolves.toBeNull();
         expect(mocks.get).not.toHaveBeenCalled();
+    });
+
+    it.each(['s3fs', 's3fs-embargo', 'copy'])('lists files for %s storage', async (storage) => {
+        mocks.get.mockResolvedValue({ data: { files: [] } });
+        await expect(
+            client().fetchQuery(datasetQueries.viewerFiles('project', { _id: 'd1', storage }))
+        ).resolves.toEqual([]);
+        expect(mocks.get).toHaveBeenCalledTimes(1);
     });
 
     it('lists the files of a dataset in project storage', async () => {
@@ -75,7 +94,40 @@ describe('publication picker datasets', () => {
         expect(mocks.get.mock.calls[1][1].params).toMatchObject({ limit: 2 });
     });
 
-    it('does not look up saved datasets when there are none', () => {
+    it('asks for stored, not removed datasets of the project with their datatype', async () => {
+        mocks.get.mockResolvedValue({ data: { datasets: [{ _id: 'a' }] } });
+        await expect(client().fetchQuery(datasetQueries.interactiveDatasets('project'))).resolves.toEqual([
+            { _id: 'a' },
+        ]);
+        expect(mocks.get.mock.calls[0][0]).toMatch(/dataset$/);
+        const params = mocks.get.mock.calls[0][1].params;
+        expect(JSON.parse(params.find)).toEqual({ project: 'project', status: 'stored', removed: false });
+        expect(params).toMatchObject({
+            select: 'project meta datatype datatype_tags storage storage_config viz_preview size tags',
+            populate: 'datatype',
+            sort: 'meta.subject meta.session',
+            limit: 500,
+        });
+    });
+
+    it('asks for saved datasets by id with the same fields', async () => {
+        mocks.get.mockResolvedValue({ data: { datasets: [] } });
+        await client().fetchQuery(datasetQueries.interactiveDatasetsByIds(['a', 'b']));
+        expect(mocks.get.mock.calls[0][0]).toMatch(/dataset$/);
+        const params = mocks.get.mock.calls[0][1].params;
+        expect(JSON.parse(params.find)).toEqual({ _id: { $in: ['a', 'b'] } });
+        expect(params).toMatchObject({
+            select: 'project meta datatype datatype_tags storage storage_config viz_preview size tags',
+            populate: 'datatype',
+        });
+    });
+
+    it('waits for a project, or for saved ids', () => {
+        expect(datasetQueries.cohortSummary(undefined).enabled).toBe(false);
+        expect(datasetQueries.cohortSummary('project').enabled).toBe(true);
+        expect(datasetQueries.interactiveDatasets(undefined).enabled).toBe(false);
+        expect(datasetQueries.interactiveDatasets('project').enabled).toBe(true);
         expect(datasetQueries.interactiveDatasetsByIds([]).enabled).toBe(false);
+        expect(datasetQueries.interactiveDatasetsByIds(['a']).enabled).toBe(true);
     });
 });

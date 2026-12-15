@@ -18,6 +18,10 @@ it('reads the compute environments behind an AWS Batch resource', async () => {
     expect(mocks.get.mock.calls[0][0]).toMatch(/resource\/r1\/batch\/compute-environment$/);
 });
 
-it('only asks AWS Batch resources for capacity', () => {
+it('only asks saved AWS Batch resources for capacity, without retrying', () => {
     expect(resourceQueries.batchCapacity({ _id: 'r1', resource_type: 'ssh' }).enabled).toBe(false);
+    expect(resourceQueries.batchCapacity({ _id: '', resource_type: 'aws_batch' }).enabled).toBe(false);
+    const capacity = resourceQueries.batchCapacity({ _id: 'r1', resource_type: 'aws_batch' });
+    expect(capacity.enabled).toBe(true);
+    expect(capacity.retry).toBe(false);
 });
