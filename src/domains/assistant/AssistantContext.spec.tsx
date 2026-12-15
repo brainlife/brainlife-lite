@@ -11,7 +11,14 @@ const renderAt = (path: string, syncUrl?: boolean) =>
     render(
         <MemoryRouter initialEntries={[path]}>
             <Routes>
-                <Route path="/skai/:sessionId?" element={<AssistantProvider auth={auth} syncUrl={syncUrl} />} />
+                <Route
+                    path="/skai/:sessionId?"
+                    element={
+                        <AssistantProvider auth={auth} syncUrl={syncUrl}>
+                            {null}
+                        </AssistantProvider>
+                    }
+                />
             </Routes>
         </MemoryRouter>
     );

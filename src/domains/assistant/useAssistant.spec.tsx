@@ -138,6 +138,43 @@ describe('useAssistant session lifecycle', () => {
         expect(mockNavigate).not.toHaveBeenCalled();
     });
 
+    it('opens the session the URL moves to after the page loaded, as on back and forward', async () => {
+        mockGet.mockImplementation(async (url: string) => {
+            if (url.endsWith('/ticket')) return { data: { ticket: 'ticket-1' } };
+            if (url.endsWith('/sessions/s2')) return { data: { session: session('s2') } };
+            return { data: { sessions: [] } };
+        });
+        const { result, rerender } = renderHook(
+            ({ sessionId }) => useAssistant({ auth, url: { sessionId, navigate: mockNavigate } }),
+            { wrapper, initialProps: { sessionId: undefined as string | undefined } }
+        );
+
+        rerender({ sessionId: 's2' });
+
+        await waitFor(() => expect(result.current.currentSessionId).toBe('s2'));
+    });
+
+    it('keeps the open session when the URL loses its session id', async () => {
+        const { result, rerender } = renderHook(
+            ({ sessionId }) => useAssistant({ auth, url: { sessionId, navigate: mockNavigate } }),
+            { wrapper, initialProps: { sessionId: undefined as string | undefined } }
+        );
+        mockGet.mockImplementation(async (url: string) => {
+            if (url.endsWith('/ticket')) return { data: { ticket: 'ticket-1' } };
+            if (url.endsWith('/sessions/s1')) return { data: { session: session('s1') } };
+            return { data: { sessions: [] } };
+        });
+        await act(() => result.current.loadSession('s1'));
+        rerender({ sessionId: 's1' });
+        mockGet.mockClear();
+
+        rerender({ sessionId: undefined });
+
+        await waitFor(() => expect(mockNavigate).toHaveBeenLastCalledWith('/skai/s1', { replace: true }));
+        expect(result.current.currentSessionId).toBe('s1');
+        expect(mockGet).not.toHaveBeenCalledWith(expect.stringMatching(/\/sessions\/undefined$/));
+    });
+
     it('restores panels when reopening a session, without re-running the tool calls', async () => {
         const { result } = await renderWithSession([
             agentMessage('r1', EMessageType.REASONING_STEP, {
