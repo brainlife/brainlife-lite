@@ -1,6 +1,6 @@
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import type { AttentionItem } from './OrganizationOverview.helpers';
 
 const ROW_LIMIT = 6;

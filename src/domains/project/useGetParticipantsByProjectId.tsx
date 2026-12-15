@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
-import { retryUnlessRefused } from '@/lib/helper';
+import { retryUnlessRefused } from '@/lib/queryRetry';
 
 export interface IParticipants {
     columns: {

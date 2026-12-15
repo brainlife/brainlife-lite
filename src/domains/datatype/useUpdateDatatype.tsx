@@ -1,9 +1,31 @@
 import axiosInstance from '@/app/axios.config';
-import { DatatypeUpdateBody } from '@/features/Datatypes/DatatypeSettings.helpers';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from './Datatype.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { datatypeQueries } from './datatypeQueries';
+
+export type DatatypeUpdateBody = {
+    name: string;
+    desc: string;
+    readme: string;
+    admins: string[];
+    files: {
+        _id?: string;
+        ext?: string;
+        id: string;
+        desc: string;
+        required: boolean;
+        filename?: string;
+        dirname?: string;
+    }[];
+    datatype_tags: { datatype_tag: string; desc: string }[];
+    validator: string;
+    validator_branch: string;
+    groupAnalysis: boolean;
+    uis: string[];
+    samples: string[];
+    bids: IDataType['bids'] | null;
+};
 
 function useUpdateDatatype() {
     const queryClient = useQueryClient();

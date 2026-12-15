@@ -1,4 +1,4 @@
-import InputDebounced from '@/components/InputDebounced';
+import InputDebounced from '@/ui/InputDebounced';
 import { InputAdornment, Stack } from '@mui/material';
 import { Search } from 'lucide-react';
 import { ResourceStatusFilter } from '../hooks/useResourcesFilter';

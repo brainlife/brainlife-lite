@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/app/axios.config';
-import { retryUnlessRefused } from '@/lib/helper';
+import { retryUnlessRefused } from '@/lib/queryRetry';
 
 /** One step of a standard pipeline: an App and its settings, copied into every project in scope. */
 export interface IStandardStep {

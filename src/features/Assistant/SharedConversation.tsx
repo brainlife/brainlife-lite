@@ -5,11 +5,11 @@ import { Box, CircularProgress, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import ChatContent from './components/ChatContent';
+import ChatContent from '@/domains/assistant/ChatContent';
 import PanelArea from './components/PanelArea';
-import { ReadOnlyAssistantProvider } from './contexts/AssistantContext';
-import { IPanel } from './contexts/AssistantContext.types';
-import { aggregateReasoningHistory, replayPanels } from './hooks/useAssistant.helpers';
+import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
+import { IPanel } from '@/domains/assistant/Assistant.model';
+import { aggregateReasoningHistory, replayPanels } from '@/domains/assistant/useAssistant.helpers';
 
 function SharedConversation() {
     const { shareToken } = useParams<{ shareToken: string }>();

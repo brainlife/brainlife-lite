@@ -1,11 +1,11 @@
-import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
-import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
+import { appConfigsAsList } from '@/domains/app/App.helpers';
+import { buildRule } from '@/domains/rule/Rule.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useCreatePipelineRule from '@/domains/rule/useCreatePipelineRule';
 import { IApp } from '@/domains/app/App.model';
 import { ITaskConfig } from '@/domains/instance/Instance.model';
-import { IRule } from '@/domains/rule/Pipeline.model';
+import { IRule } from '@/domains/rule/Rule.model';
 import { composeOutputTag } from '@/domains/rule/Rule.utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { FormikErrors, useFormik } from 'formik';

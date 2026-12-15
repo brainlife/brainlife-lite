@@ -2,16 +2,17 @@ import { Alert, Button, CircularProgress, Stack } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { Link as RouterLink, Navigate, useParams } from 'react-router-dom';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import OrganizationTrail from '@/components/OrganizationTrail';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import OrganizationTrail from '@/domains/organization/OrganizationTrail';
 import { trailItems } from '@/domains/organization/organizationPath';
-import DicompareFrame from '@/components/DicompareFrame';
-import Page from '@/components/Layout/Page';
-import SignInExpiredAlert from '@/components/SignInExpiredAlert';
+import DicompareFrame from '@/ui/DicompareFrame';
+import Page from '@/ui/Layout/Page';
+import SignInExpiredAlert from '@/ui/SignInExpiredAlert';
+import { redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
-import { isStaleSignInError } from '@/lib/helper';
+import { isStaleSignInError } from '@/lib/queryRetry';
 import {
     editBreadcrumbs,
     projectEditBreadcrumbs,
@@ -48,7 +49,7 @@ function ProtocolEditPage() {
     ) {
         return (
             <Page>
-                <SignInExpiredAlert />
+                <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />
             </Page>
         );
     }

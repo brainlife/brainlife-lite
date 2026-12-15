@@ -1,17 +1,16 @@
 import {
     getSubjectSessionInclusionStatus,
     selectSubjectSessionCases,
-} from '@/components/FilteredSubjectSessionByInputDisplayTable';
-import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
-import { updateRuleWithInputs } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
+} from '@/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable';
+import { IRule, IRuleInputControl } from '@/domains/rule/Rule.model';
+import { updateRuleWithInputs } from '@/domains/rule/Rule.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useGetRuleLogByRuleId from '@/domains/rule/useGetRuleLog';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
 import { IApp } from '@/domains/app/App.model';
-import { IRule } from '@/domains/rule/Pipeline.model';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import { useQuery } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';

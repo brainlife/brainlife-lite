@@ -1,5 +1,5 @@
-import BaseModal from '@/components/Layout/BaseModal';
-import UsersSelector from '@/components/selectors/UsersSelector';
+import BaseModal from '@/ui/Layout/BaseModal';
+import UsersSelector from '@/domains/user/UsersSelector';
 import { useAuth } from '@/app/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/domains/publication/publicationQueries';

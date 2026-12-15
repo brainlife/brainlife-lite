@@ -1,4 +1,4 @@
-import useShiftClickSelection from '@/features/ProjectData/hooks/useShiftClickSelection';
+import useShiftClickSelection from '@/lib/useShiftClickSelection';
 import { Box, Checkbox } from '@mui/material';
 import type { Row } from '@tanstack/react-table';
 import type { BossDBTableRow } from '../BossDB.helpers';

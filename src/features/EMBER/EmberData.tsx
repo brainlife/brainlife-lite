@@ -1,5 +1,5 @@
-import InputDebounced from '@/components/InputDebounced';
-import PaginationBar from '@/components/PaginationBar';
+import InputDebounced from '@/ui/InputDebounced';
+import PaginationBar from '@/ui/PaginationBar';
 import { emberQueries } from '@/domains/ember/emberQueries';
 import {
     Box,

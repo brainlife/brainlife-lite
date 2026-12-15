@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { useAuth } from '@/app/AuthContext';
 import { getFileViewerId } from '@/features/Datatypes/DatatypePage.helpers';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';

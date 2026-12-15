@@ -1,12 +1,13 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
-import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
-import UsersSelector from '@/components/selectors/UsersSelector';
+import { useAuth } from '@/app/AuthContext';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
+import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
+import UsersSelector from '@/domains/user/UsersSelector';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import useDeleteAppById from '@/domains/app/useDeleteAppById';
 import { userQueries } from '@/domains/user/userQueries';
-import { getId } from '@/lib/common';
+import { getId } from '@/lib/mongoId';
 import {
     Alert,
     Avatar,
@@ -49,8 +50,9 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
     const removedId = useId();
     const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false);
     const navigate = useNavigate();
+    const { auth } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
-    const { mutate: deleteApp, isPending: isDeletingApp } = useDeleteAppById();
+    const { mutate: deleteApp, isPending: isDeletingApp } = useDeleteAppById(auth.payload.sub?.toString());
 
     const handleDeleteApp = (confirmed: boolean) => {
         if (!confirmed) {

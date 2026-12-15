@@ -1,5 +1,5 @@
 import { Stack } from '@mui/material';
-import { IPanel } from '../contexts/AssistantContext.types';
+import { IPanel } from '@/domains/assistant/Assistant.model';
 import Panel from './Panel';
 
 interface PanelAreaProps {

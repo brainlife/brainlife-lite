@@ -1,9 +1,11 @@
-import type { ProcessGraph } from '@/features/ProjectProcessEditor/processEditor.types';
-import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { useAuth } from '@/app/AuthContext';
+import type { ProcessGraph } from '@/domains/instance/ProcessGraph.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Step, StepContent, StepProps } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import SidePanelTaskResults from './SidePanelTaskResults';
-import SidePanelTaskRun from './SidePanelTaskRun';
+import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 import SidePanelTaskSetup from './SidePanelTaskSetup';
 import SidePanelTaskStepper from './SidePanelTaskStepper';
 import TaskStepHeader from './TaskStepHeader';
@@ -28,6 +30,7 @@ function SidePanelAppTask({
     graph: ProcessGraph;
     tasksById: Map<string, ITask>;
 } & Omit<StepProps, 'onSelect'>) {
+    const { auth } = useAuth();
     const inputTasks = useMemo(() => {
         return (appTask.config?._inputs ?? []).flatMap((input) => {
             if (!input.task_id) return [];
@@ -81,7 +84,7 @@ function SidePanelAppTask({
                 {currentView === ESidePanelTaskView.SETUP ? (
                     <SidePanelTaskSetup inputTasks={inputTasks} />
                 ) : currentView === ESidePanelTaskView.RUN ? (
-                    <SidePanelTaskRun appTask={appTask} />
+                    <SidePanelTaskRun appTask={appTask} token={auth.jwt} />
                 ) : (
                     <>
                         {appTask.aws_job_id && (

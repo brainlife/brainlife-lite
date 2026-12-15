@@ -1,34 +1,35 @@
 import type { IApp } from '@/domains/app/App.model';
 import type { ITaskConfig } from '@/domains/instance/Instance.model';
+import { appConfigsAsList } from '@/domains/app/App.helpers';
 import type { IStandardStep } from '@/domains/pipeline/standardPipelineQueries';
-import { buildRuleFormValuesFromApp } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
-import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
+import { buildRule } from '@/domains/rule/Rule.helpers';
+import { composeOutputTag } from '@/domains/rule/Rule.utils';
 
 /**
  * A new step running app with its default settings: every required input, every output the App archives.
  * Built like a project rule, without the project and the subject or session filters.
  */
 export function stepFromApp(app: IApp): IStandardStep {
-    const form = buildRuleFormValuesFromApp(app);
+    // the same defaults the project's Add rule form starts from
     const config: ITaskConfig = {};
-    for (const { configKey, value } of form.appConfigs) config[configKey] = value;
+    for (const { configKey, value } of appConfigsAsList(app)) config[configKey] = value;
     const rule = buildRule(
         app.name ?? '',
         '',
         app,
         config,
-        form.ruleInputSettings.map(({ input, value }) => ({
+        app.inputs.map((input) => ({
             id: input.id,
-            extra_datatype_tags: value.filterByExtraDatatypeTags,
-            input_selection: value.includeInput,
-            input_multicount: value.inputMultiCount,
-            input_tags: value.filterByTags,
+            extra_datatype_tags: [],
+            input_selection: !input.optional,
+            input_multicount: input.multi ? 1 : undefined,
+            input_tags: [],
         })),
-        form.ruleOutputSettings.map(({ output, value }) => ({
+        app.outputs.map((output) => ({
             id: output.id,
-            output_tags: value.outputTagsToAdd,
-            archive: value.includeOutput,
-            desc: value.description,
+            output_tags: [composeOutputTag('')],
+            archive: !!output.archive,
+            desc: '',
         }))
     );
     const step: IStandardStep = { name: app.name ?? null, app: String(app._id), branch: rule.branch };

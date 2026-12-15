@@ -11,7 +11,7 @@ import {
     Typography,
 } from '@mui/material';
 import { Pin, PinOff } from 'lucide-react';
-import { Batch, formatMetric, MetricGroup } from './validationEngine';
+import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
 import { metricDirection, metricLabel, scoreValue } from './enginePresentation';
 import ScoringModeHelp from './ScoringModeHelp';
 import { chartColors } from '@/app/theme';

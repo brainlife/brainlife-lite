@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { taskQueries } from '@/domains/task/taskQueries';
 import useUpdateTaskById from '@/domains/task/useUpdateTaskById';
 import { Alert, Button, Skeleton, Stack, TextField } from '@mui/material';

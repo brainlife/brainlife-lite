@@ -1,4 +1,4 @@
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from './Task.model';
 import { getPastelColorForTaskStatus } from './useTaskStatusColor';
 
 describe('getPastelColorForTaskStatus', () => {

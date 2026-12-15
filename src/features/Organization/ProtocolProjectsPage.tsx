@@ -18,14 +18,15 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import OrganizationTrail from '@/components/OrganizationTrail';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import OrganizationTrail from '@/domains/organization/OrganizationTrail';
 import { trailItems } from '@/domains/organization/organizationPath';
-import Page from '@/components/Layout/Page';
-import SignInExpiredAlert from '@/components/SignInExpiredAlert';
+import Page from '@/ui/Layout/Page';
+import SignInExpiredAlert from '@/ui/SignInExpiredAlert';
+import { redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { ProtocolProjectsSort, protocolQueries } from '@/domains/protocol/protocolQueries';
-import { isStaleSignInError } from '@/lib/helper';
+import { isStaleSignInError } from '@/lib/queryRetry';
 import { projectsBreadcrumbs, protocolTrailTail } from './ProtocolEditPage.helpers';
 import { sessionsText } from './ProtocolProjectsPage.helpers';
 
@@ -64,7 +65,7 @@ function ProtocolProjectsPage() {
     ) {
         return (
             <Page>
-                <SignInExpiredAlert />
+                <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />
             </Page>
         );
     }

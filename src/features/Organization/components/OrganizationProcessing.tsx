@@ -1,6 +1,6 @@
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import type { IPipelineStatus } from '@/domains/organization/organizationQueries';
 import { useStandardPipelineMutations } from '@/domains/pipeline/useStandardPipelineMutations';
 import { stepShares, stepText } from './OrganizationOverview.helpers';

@@ -1,4 +1,4 @@
-import ProjectAgreements from '@/components/ProjectAgreements';
+import ProjectAgreements from '@/domains/project/ProjectAgreements';
 import { useAuth } from './AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { userQueries } from '@/domains/user/userQueries';
@@ -33,6 +33,7 @@ function ProjectAgreementsGuard({ children }: { children: React.ReactNode }) {
                     navigate(`/projects/${projectId}`);
                 }}
                 userAgreements={userAgreements}
+                userId={auth.payload.sub?.toString() || ''}
                 agreements={agreements}
             />
         );

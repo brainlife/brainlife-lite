@@ -1,5 +1,5 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import { RuleWithApp } from '@/domains/rule/ruleQueries';
 import useDeleteRuleById from '@/domains/rule/useDeleteRuleById';
 import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';

@@ -1,8 +1,8 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { Link, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { Link as RouterLink } from 'react-router-dom';
-import useDashboardProjects from '../hooks/useDashboardProjects';
+import useDashboardProjects from '@/domains/project/useDashboardProjects';
 import ProjectActivityBar from './ProjectActivityBar';
 
 const SHOWN = 6;
@@ -16,8 +16,8 @@ function formatDate(date: string | undefined) {
 }
 
 /** The user's most recently updated projects as compact rows. */
-function CardProjects() {
-    const { projects, isLoading } = useDashboardProjects();
+function CardProjects({ userId }: { userId: string | undefined }) {
+    const { projects, isLoading } = useDashboardProjects(userId);
 
     return (
         <PageSection

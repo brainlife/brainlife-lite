@@ -1,6 +1,7 @@
 import prettyBytes from 'pretty-bytes';
-import { chartColors, statusColors } from '@/app/theme';
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
+import { chartColors } from '@/app/theme';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
+import { statusColors } from '@/domains/task/Task.consts';
 import type {
     IOrganizationMetrics,
     IPipelineStepStatus,

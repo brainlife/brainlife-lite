@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Alert, Button, Dialog, IconButton, Stack, TextField, Typography } from '@mui/material';
 import DeleteOutline from '@mui/icons-material/DeleteOutline';
 import { useSnackbar } from 'notistack';
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import type { IStandardPipeline, IStandardStep } from '@/domains/pipeline/standardPipelineQueries';
 import { useStandardPipelineMutations } from '@/domains/pipeline/useStandardPipelineMutations';
-import AddRuleModalSelectApp from '@/features/ProjectProcessingPipeline/components/AddRuleModalSelectApp';
+import { useAuth } from '@/app/AuthContext';
+import AddRuleModalSelectApp from '@/composites/AppsPicker/AddRuleModalSelectApp';
 import { stepFromApp } from '../OrganizationPipelines.helpers';
 
 /** Create or change a standard pipeline: a name and its steps, each an App with its default settings. */
@@ -19,6 +20,7 @@ function StandardPipelineDialog({
     pipeline?: IStandardPipeline;
     onClose: () => void;
 }) {
+    const { auth } = useAuth();
     const { create, update } = useStandardPipelineMutations(organizationId);
     const { enqueueSnackbar } = useSnackbar();
     const [name, setName] = useState(pipeline?.name ?? '');
@@ -138,6 +140,7 @@ function StandardPipelineDialog({
             />
             <Dialog open={picking} onClose={() => setPicking(false)} fullScreen>
                 <AddRuleModalSelectApp
+                    userId={auth.payload.sub?.toString()}
                     onClose={() => setPicking(false)}
                     onNext={(app) => {
                         setSteps([...steps, stepFromApp(app)]);

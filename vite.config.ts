@@ -54,7 +54,6 @@ export default defineConfig(({ mode, command }) => {
         resolve: {
             alias: {
                 '@': '/src',
-                '@components': '/src/components',
                 '@features': '/src/features',
                 '@assets': '/src/assets',
             },

@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { Link as RouterLink } from 'react-router-dom';
-import { LevelIcon } from '@/components/OrganizationLevel';
+import { LevelIcon } from '@/domains/organization/OrganizationLevel';
 import type { IOrganizationSummaryRow } from '@/domains/organization/organizationQueries';
 import { RowSort, rowPath, sessionShares, sessionsText, sortRows } from './OrganizationOverview.helpers';
 import ShareBar from './ShareBar';
