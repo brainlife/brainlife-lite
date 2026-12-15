@@ -1,5 +1,6 @@
 import api from '@/app/axios.config';
 import { ITask } from '@/domains/instance/Instance.model';
+import type { ITaskFile } from '@/domains/taskFile/taskFileQueries';
 import { isAxiosError } from 'axios';
 
 export const amaretti = () => import.meta.env.VITE_AMARETTI_API_URL;
@@ -11,6 +12,67 @@ export const terminalTaskStatuses = new Set([
     'remove_requested',
     'finished',
 ]);
+
+type ViewerRequestConfig = { signal: AbortSignal };
+const configArgsIfGiven = (config?: ViewerRequestConfig) => (config ? [config] : []);
+
+export async function createViewerInstance(
+    body: { name: string; group_id?: number; config: Record<string, unknown> },
+    config?: ViewerRequestConfig
+) {
+    return (await api.post<{ _id: string }>(`${amaretti()}instance`, body, ...configArgsIfGiven(config))).data;
+}
+
+export async function submitViewerTask(body: Record<string, unknown>, config?: ViewerRequestConfig) {
+    return (await api.post<{ task: ITask }>(`${amaretti()}task`, body, ...configArgsIfGiven(config))).data;
+}
+
+export async function fetchViewerTask(taskId: string, config: ViewerRequestConfig) {
+    return (await api.get<ITask>(`${amaretti()}task/${taskId}`, config)).data;
+}
+
+export async function stageViewerDatasets(
+    body: { instance_id: string; dataset_ids: string[] },
+    config: ViewerRequestConfig
+) {
+    return (await api.post<{ task: ITask }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/stage`, body, config))
+        .data;
+}
+
+export type ViewerManifestRequest = {
+    viewer: string;
+    projectId: string;
+    showTensorOnStart: boolean;
+    layers: { datasetId: string; path: string; role: string }[];
+};
+
+export type ViewerManifest = {
+    groupId: number | null;
+    totalBytes: number;
+    warnings?: string[];
+    session: { id: string; token: string; expiresAt: number };
+};
+
+/** Checks access to the exact files a combined viewer will open; the server's refusal message becomes the error. */
+export async function authorizeViewerManifest(body: ViewerManifestRequest, config: ViewerRequestConfig) {
+    const { data } = await api
+        .post<ViewerManifest>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/mrview/manifest`, body, config)
+        .catch((reason: unknown) => {
+            if (isAxiosError(reason) && typeof reason.response?.data?.message === 'string') {
+                throw new Error(reason.response.data.message);
+            }
+            throw reason;
+        });
+    return data;
+}
+
+export async function listViewerTaskFiles(taskId: string, path: string) {
+    const response = await api.get<{ files?: ITaskFile[] }>(`${amaretti()}task/ls/${taskId}`, {
+        params: { p: path },
+        timeout: 20000,
+    });
+    return response.data.files || [];
+}
 
 export function pause(signal: AbortSignal) {
     return new Promise<void>((resolve, reject) => {

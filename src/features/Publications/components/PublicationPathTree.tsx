@@ -1,4 +1,9 @@
-import axiosInstance from '@/app/axios.config';
+import {
+    fetchDatasetCohortsByIds,
+    fetchDatasetMetadataByIds,
+    type DatasetMetadata,
+} from '@/domains/dataset/datasetMetadata';
+import { listPublicationS3Level, signedPublicationDownloadUrl } from '@/domains/publication/publicationStorage';
 import {
     Button,
     CircularProgress,
@@ -42,13 +47,6 @@ interface RootEntry {
     key: string;
     isFolder: boolean;
     url?: string;
-}
-
-interface DatasetMetadata {
-    subject?: string;
-    datatype?: string;
-    datatype_tags?: string[];
-    cohort?: string;
 }
 
 interface SubjectDataset extends RootEntry {
@@ -314,26 +312,21 @@ function PublicationPathTree({
             do {
                 let level: S3Level;
                 if (publicationId) {
-                    const response = await axiosInstance.get<S3Level>(
-                        `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3view`,
-                        {
-                            signal,
-                            params: {
-                                pubId: publicationId,
-                                ...(groupId ? { groupId } : { groupIdx: groupIndex }),
-                                prefix,
-                                ...(continuationToken ? { continuationToken } : {}),
-                            },
-                        }
+                    const listing = await listPublicationS3Level(
+                        publicationId,
+                        { groupId, groupIndex },
+                        prefix,
+                        continuationToken,
+                        signal
                     );
                     level = {
-                        ...response.data,
-                        folders: (response.data.folders || []).map((folder) => ({
+                        ...listing,
+                        folders: (listing.folders || []).map((folder) => ({
                             ...folder,
                             isFile: false,
                             isFolder: true,
                         })),
-                        files: (response.data.files || []).map((file) => ({
+                        files: (listing.files || []).map((file) => ({
                             ...file,
                             isFile: true,
                             isFolder: false,
@@ -448,17 +441,11 @@ function PublicationPathTree({
                 for (let offset = 0; offset < datasetIds.length; offset += 2000) {
                     const chunk = datasetIds.slice(offset, offset + 2000);
                     const [metadataResult, cohortResult] = await Promise.allSettled([
-                        axiosInstance.post<{ byDataset?: Record<string, DatasetMetadata> }>(
-                            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/meta-by-ids`,
-                            { datasetIds: chunk }
-                        ),
-                        axiosInstance.post<{ byDataset?: Record<string, string> }>(
-                            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/cohorts-by-keys`,
-                            { datasetIds: chunk }
-                        ),
+                        fetchDatasetMetadataByIds(chunk),
+                        fetchDatasetCohortsByIds(chunk),
                     ]);
                     if (metadataResult.status === 'fulfilled') {
-                        const byDataset = metadataResult.value.data.byDataset || {};
+                        const byDataset = metadataResult.value;
                         Object.assign(metadata, byDataset);
                         Object.entries(byDataset).forEach(([datasetId, dataset]) => {
                             if (dataset.cohort) cohorts[datasetId] = canonicalCohortName(dataset.cohort);
@@ -467,7 +454,7 @@ function PublicationPathTree({
                         throw metadataResult.reason;
                     }
                     if (cohortResult.status === 'fulfilled') {
-                        Object.entries(cohortResult.value.data.byDataset || {}).forEach(([datasetId, cohort]) => {
+                        Object.entries(cohortResult.value).forEach(([datasetId, cohort]) => {
                             cohorts[datasetId] = canonicalCohortName(cohort);
                         });
                     }
@@ -632,19 +619,7 @@ function PublicationPathTree({
         const directUrl = resolveDirectDownloadUrl(item);
         if (directUrl) return directUrl;
         if (!publicationId) throw new Error('No download URL is available.');
-        const response = await axiosInstance.get<{ url: string }>(
-            `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3download`,
-            {
-                signal,
-                params: {
-                    pubId: publicationId,
-                    ...(groupId ? { groupId } : { groupIdx: groupIndex }),
-                    key: item.key,
-                },
-            }
-        );
-        if (!response.data.url) throw new Error('No download URL is available.');
-        return response.data.url;
+        return signedPublicationDownloadUrl(publicationId, { groupId, groupIndex }, item.key, signal);
     };
 
     const copyPath = async (item: DownloadEntry) => {

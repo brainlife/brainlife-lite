@@ -1,6 +1,14 @@
 import api from '@/app/axios.config';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { stopReviewTask, waitForViewer } from './viewerTask';
+import {
+    authorizeViewerManifest,
+    createViewerInstance,
+    fetchViewerTask,
+    listViewerTaskFiles,
+    stopReviewTask,
+    submitViewerTask,
+    waitForViewer,
+} from './viewerTask';
 
 vi.mock('@/app/axios.config', () => ({ default: { post: vi.fn(), get: vi.fn(), put: vi.fn() } }));
 afterEach(() => {
@@ -83,5 +91,57 @@ describe('waitForViewer', () => {
         controller.abort();
         await expect(waitForViewer('viewer', controller.signal, vi.fn())).rejects.toThrow();
         expect(api.get).not.toHaveBeenCalled();
+    });
+});
+
+describe('viewer session requests', () => {
+    const body = { name: 'Combined MRView', config: { brainlife: false } };
+
+    it('sends no request config when the caller must not cancel creation', async () => {
+        vi.mocked(api.post).mockResolvedValue({ data: { _id: 'instance' } });
+        await expect(createViewerInstance(body)).resolves.toEqual({ _id: 'instance' });
+        expect(api.post).toHaveBeenCalledWith(expect.stringMatching(/instance$/), body);
+    });
+
+    it('passes the abort signal when one is given', async () => {
+        const signal = new AbortController().signal;
+        vi.mocked(api.post).mockResolvedValue({ data: { task: { _id: 'task' } } });
+        await expect(submitViewerTask({ name: 'viewer' }, { signal })).resolves.toEqual({ task: { _id: 'task' } });
+        expect(api.post).toHaveBeenCalledWith(expect.stringMatching(/task$/), { name: 'viewer' }, { signal });
+    });
+
+    it('turns a refused manifest into the server message', async () => {
+        vi.mocked(api.post).mockRejectedValue({ isAxiosError: true, response: { data: { message: 'Too large' } } });
+        const request = { viewer: 'mrview', projectId: 'p', showTensorOnStart: true, layers: [] };
+        await expect(authorizeViewerManifest(request, { signal: new AbortController().signal })).rejects.toThrow(
+            'Too large'
+        );
+    });
+
+    it('keeps the original error when the refusal has no message', async () => {
+        const request = { viewer: 'mrview', projectId: 'p', showTensorOnStart: true, layers: [] };
+        const signal = new AbortController().signal;
+        const silent = { isAxiosError: true, response: { status: 403, data: {} } };
+        vi.mocked(api.post).mockRejectedValueOnce(silent);
+        await expect(authorizeViewerManifest(request, { signal })).rejects.toBe(silent);
+        const offline = { isAxiosError: true, message: 'Network Error' };
+        vi.mocked(api.post).mockRejectedValueOnce(offline);
+        await expect(authorizeViewerManifest(request, { signal })).rejects.toBe(offline);
+    });
+
+    it("reads one task with the caller's abort signal", async () => {
+        const signal = new AbortController().signal;
+        vi.mocked(api.get).mockResolvedValue({ data: { _id: 'stage', status: 'running' } });
+        await expect(fetchViewerTask('stage', { signal })).resolves.toEqual({ _id: 'stage', status: 'running' });
+        expect(api.get).toHaveBeenCalledWith(expect.stringMatching(/task\/stage$/), { signal });
+    });
+
+    it('lists one folder of a staged task', async () => {
+        vi.mocked(api.get).mockResolvedValue({ data: { files: [{ filename: 'track.tck' }] } });
+        await expect(listViewerTaskFiles('task', 'tracts')).resolves.toEqual([{ filename: 'track.tck' }]);
+        expect(api.get).toHaveBeenCalledWith(expect.stringMatching(/task\/ls\/task$/), {
+            params: { p: 'tracts' },
+            timeout: 20000,
+        });
     });
 });

@@ -23,3 +23,26 @@ export const resolveBannerImageUrl = (url?: string | null): string | undefined =
 
     return driveId ? `https://lh3.googleusercontent.com/d/${driveId}` : trimmed;
 };
+
+export function buildVisualizationApiUrl(path: string) {
+    const apiBase = import.meta.env.VITE_WAREHOUSE_API_URL || '/api/warehouse/';
+    return `${apiBase.replace(/\/*$/, '/')}${path.replace(/^\/*/, '')}`;
+}
+
+export function buildVisualizationDataUrl(
+    publicationId: string,
+    groupRef: string,
+    visualizationIndex: number,
+    filename: string
+) {
+    const encodedFilename = filename.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    return buildVisualizationApiUrl(
+        `pub/${encodeURIComponent(publicationId)}/viz-data/${encodeURIComponent(groupRef)}/${visualizationIndex}/${encodedFilename}`
+    );
+}
+
+export function buildVisualizationListUrl(publicationId: string, groupRef: string, visualizationIndex: number) {
+    return buildVisualizationApiUrl(
+        `pub/${encodeURIComponent(publicationId)}/viz-data-list/${encodeURIComponent(groupRef)}/${visualizationIndex}`
+    );
+}

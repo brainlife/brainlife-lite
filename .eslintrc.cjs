@@ -52,7 +52,6 @@ const grandfatheredLongFiles = [
 const grandfatheredCssImportFiles = [
     'src/app/App.tsx',
     'src/ui/BaseConfigTable/BaseConfigTable.tsx',
-    'src/ui/Markdown/Markdown.tsx',
     'src/app/Sidenav/Sidenav.tsx',
     'src/features/Apps/components/AppConfigurations.tsx',
     'src/features/PublicationSettings/PublicationSettings.tsx',
@@ -115,31 +114,6 @@ const restrictedImports = ({ axios, css, domainLogic = false }) => [
             ...(domainLogic ? [domainLogicRestriction] : []),
         ],
     },
-];
-
-// Files that may break one import rule until their own issue lands. Each list relaxes only that rule, through a
-// `boundaries/files` category and a narrow allow policy; every other boundary rule still applies to the files.
-
-// Features and domain components that call the backend through the axios client. Backend calls belong in
-// src/domains/<entity>/ query factories or write hooks. See #566.
-const grandfatheredAxiosClientFiles = [
-    'src/features/Admin/AdminPage.tsx',
-    'src/features/Admin/EngineTeams.tsx',
-    'src/features/CompetitionReview/launchReview.ts',
-    'src/features/ProjectData/compatibleViewerLaunch.ts',
-    'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
-    'src/features/ProjectDataS3/hooks/useDownloadMultipleFiles.tsx',
-    'src/features/ProjectDataS3/hooks/useDownloadSingleFile.tsx',
-    'src/features/ProjectDataS3/hooks/useGetDownloadMultipleTotal.tsx',
-    'src/features/ProjectDataS3/hooks/useGetS3Files.tsx',
-    'src/features/ProjectDataS3/hooks/useInspectS3Selection.ts',
-    'src/features/ProjectDataS3/hooks/useRegisterS3VirtualDatasets.ts',
-    'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/features/Publications/components/PublicationPathTree.tsx',
-    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
-    'src/features/Resources/components/ResourceCapacityRows.tsx',
-    'src/domains/dataset/AwsBatchOutputViewer.tsx',
-    'src/domains/dataset/VisualizeDatatypeButton.tsx',
 ];
 
 // Top-level entries allowed in src/composites/: a file name without its extension, or a folder name. A file's
@@ -251,7 +225,6 @@ module.exports = {
             { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
             { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
             { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
-            { category: 'grandfathered-axios-client', pattern: grandfatheredAxiosClientFiles },
         ],
     },
     rules: {
@@ -429,11 +402,6 @@ module.exports = {
                                 disallow: { to: { element: { type: 'composite' } } },
                                 message: boundaryMessages.composite,
                             },
-                            // Grandfathered files relax only the import named on their list.
-                            {
-                                from: { file: { categories: 'grandfathered-axios-client' } },
-                                allow: { to: { file: { categories: 'axios-client' } } },
-                            },
                             // Specs wrap what they render in the app theme and mock or spy on the axios client.
                             {
                                 from: { file: { categories: 'spec' } },
@@ -479,7 +447,7 @@ module.exports = {
         },
         {
             // Grandfathered CSS imports inside src/domains. It must come after the overrides above to replace them.
-            files: ['src/domains/user/AvatarProfile.tsx', 'src/domains/assistant/AgentMarkdown.tsx'],
+            files: ['src/domains/user/AvatarProfile.tsx'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {

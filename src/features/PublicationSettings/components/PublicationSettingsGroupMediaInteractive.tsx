@@ -13,12 +13,8 @@ import {
 import { IPublicationGroup, IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
 import { Plus, Trash2 } from 'lucide-react';
 import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
-import {
-    interactiveDatasetDatatypeId,
-    interactiveDatasetLabel,
-    updateAt,
-    type InteractiveDataset,
-} from './PublicationSettingsGroups.helpers';
+import { interactiveDatasetDatatypeId, interactiveDatasetLabel, updateAt } from './PublicationSettingsGroups.helpers';
+import type { InteractiveDataset } from '@/domains/dataset/datasetQueries';
 import './PublicationSettingsGroups.css';
 
 type GroupFormState = ReturnType<typeof usePublicationSettingsGroupForm>;
