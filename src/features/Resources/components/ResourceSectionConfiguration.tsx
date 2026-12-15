@@ -1,4 +1,4 @@
-import PageSection from '@/components/Layout/PageSection';
+import PageSection from '@/ui/Layout/PageSection';
 import ResourceCapacityRows from './ResourceCapacityRows';
 import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';

@@ -1,8 +1,11 @@
 import { fireEvent, render, screen, cleanup } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import DataTableHeaderActions from './DataTableHeaderActions';
-import type { DataTableInstance, DataTableRowInstance } from '../hooks/useDataTableState';
+import type { DataTableInstance, DataTableRowInstance } from '@/composites/DataTable/useDataTableState';
 
+vi.mock('@/app/AuthContext', () => ({
+    useAuth: () => ({ auth: { jwt: 'token', payload: { sub: 'user-1' } }, refreshJwt: vi.fn() }),
+}));
 vi.mock('@/domains/datatype/datatypeQueries', () => ({ datatypeQueries: { datatypeMap: () => ({}) } }));
 vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({
@@ -19,10 +22,10 @@ vi.mock('@/domains/dataset/useDeleteDatasets', () => ({ default: () => ({ mutate
 vi.mock('@/domains/project/useProjectPrivileges', () => ({
     default: () => ({ canEdit: true, isLoading: false }),
 }));
-vi.mock('@/components/ConfirmationDialog', () => ({ default: () => null }));
-vi.mock('@/components/CopyDatasetsToProjectButton', () => ({ default: () => null }));
+vi.mock('@/ui/ConfirmationDialog', () => ({ default: () => null }));
+vi.mock('@/composites/CopyDatasetsToProjectButton', () => ({ default: () => null }));
 vi.mock('@/domains/instance/DataTableActionAddToProcessDialog', () => ({ default: () => null }));
-vi.mock('@/features/CompatibleViewer/CompatibleViewerDialog', () => ({
+vi.mock('./CompatibleViewerDialog', () => ({
     default: ({ viewer }: { viewer: string }) => <div>Selected viewer: {viewer}</div>,
 }));
 afterEach(cleanup);

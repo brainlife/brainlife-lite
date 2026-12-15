@@ -1,4 +1,4 @@
-import InputDebounced from '@/components/InputDebounced';
+import InputDebounced from '@/ui/InputDebounced';
 import { IResource } from '@/domains/resource/Resource.model';
 import {
     IconButton,

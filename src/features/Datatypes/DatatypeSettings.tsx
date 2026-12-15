@@ -1,8 +1,8 @@
-import Page from '@/components/Layout/Page';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/Layout/EditFormContainer';
-import useEditFormSection from '@/components/Layout/useEditFormSection';
-import Tabs from '@/components/Tabs';
+import Page from '@/ui/Layout/Page';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import EditFormContainer from '@/ui/Layout/EditFormContainer';
+import useEditFormSection from '@/ui/Layout/useEditFormSection';
+import Tabs from '@/ui/Tabs';
 import { useAuth } from '@/app/AuthContext';
 import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeSettingsAccess from '@/features/Datatypes/components/DatatypeSettingsAccess';

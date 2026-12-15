@@ -1,0 +1,184 @@
+import { useQuery } from '@tanstack/react-query';
+import {
+    CellContext,
+    Column,
+    HeaderContext,
+    OnChangeFn,
+    PaginationState,
+    Row,
+    Table,
+    createColumnHelper,
+    getCoreRowModel,
+    getExpandedRowModel,
+    getGroupedRowModel,
+    useReactTable,
+} from '@tanstack/react-table';
+import { useMemo } from 'react';
+import { type AddToProcessDialogComponent } from './DataTableAction';
+import { createDataTableActionsCell } from './DataTableActionsCell';
+import DataTableCell from './DataTableCell';
+import DataTableHeader from './DataTableHeader';
+import { DataTableSelectCell } from './DataTableSelect';
+import { DataTableAnnotationsCell } from './DataTableAnnotationsCell';
+import DataTableDatypeCell from './DataTableDatatypeCell';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import DataTableStatusCell from './DataTableStatusCell';
+import { getId } from '@/lib/mongoId';
+import { DatasetPaginationApi } from '@/domains/dataset/useDatasetPagination';
+import { appQueries } from '@/domains/app/appQueries';
+import { getDatasetSourceLabel } from '@/domains/dataset/Dataset.helpers';
+
+/**
+ * Data table row — derived from pagination so table UI follows the paginated
+ * dataset shape without redeclaring it. Prefer these aliases in table components.
+ */
+export type DataTableRow = DatasetPaginationApi['datasets'][number];
+export type DataTableCellContext<TValue = unknown> = CellContext<DataTableRow, TValue>;
+export type DataTableHeaderContext<TValue = unknown> = HeaderContext<DataTableRow, TValue>;
+export type DataTableInstance = Table<DataTableRow>;
+export type DataTableColumn<TValue = unknown> = Column<DataTableRow, TValue>;
+export type DataTableRowInstance = Row<DataTableRow>;
+
+export const SUBJECT_SESSION_COLUMN_ID = 'Subject / Session';
+const DEFAULT_GROUPING = [SUBJECT_SESSION_COLUMN_ID];
+
+const columnHelper = createColumnHelper<DataTableRow>();
+
+function useDataTableState({
+    pagination,
+    onSelectItems,
+    AddToProcessDialog,
+}: {
+    pagination: DatasetPaginationApi;
+    onSelectItems?: (rows: DataTableRow[]) => void;
+    AddToProcessDialog?: AddToProcessDialogComponent;
+}) {
+    const { isLoading: isLoadingDatatypesMap } = useQuery(datatypeQueries.datatypeMap());
+    const { data: apps, isLoading: isLoadingApps } = useQuery(appQueries.list());
+    const appsMap = useMemo(() => {
+        return new Map((apps ?? []).map((app) => [app._id, app]));
+    }, [apps]);
+    const enableSelection = Boolean(onSelectItems);
+
+    // Kept apart from the columns so an apps refetch does not remount the action cells and close their menus.
+    const actionsCell = useMemo(() => createDataTableActionsCell(AddToProcessDialog), [AddToProcessDialog]);
+
+    const columns = useMemo(() => {
+        const columns = [];
+
+        columns.push(
+            columnHelper.accessor(
+                ({ meta }) => {
+                    const sessionString = meta?.session ? ` / ${meta?.session}` : '';
+                    return `${meta?.subject || ''}${sessionString}`;
+                },
+                {
+                    id: SUBJECT_SESSION_COLUMN_ID,
+                    cell: DataTableCell,
+                    header: DataTableHeader,
+                    enableGrouping: true,
+                }
+            )
+        );
+
+        if (enableSelection) {
+            columns.push(
+                columnHelper.display({
+                    id: 'select',
+                    header: () => null,
+                    cell: DataTableSelectCell,
+                })
+            );
+        }
+
+        columns.push(
+            columnHelper.accessor((val) => val.status, {
+                id: 'Status',
+                header: () => null,
+                cell: DataTableStatusCell,
+            }),
+            columnHelper.accessor((row) => getId(row.datatype), {
+                id: 'Datatype',
+                cell: DataTableDatypeCell,
+                header: DataTableHeader,
+            }),
+            columnHelper.accessor((val) => getDatasetSourceLabel(val, appsMap), {
+                id: 'Source',
+                cell: DataTableCell,
+                header: DataTableHeader,
+            }),
+            columnHelper.accessor('create_date', {
+                id: 'Created',
+                cell: DataTableCell,
+                header: DataTableHeader,
+            }),
+            columnHelper.accessor('size', {
+                id: 'Size',
+                cell: DataTableCell,
+                header: DataTableHeader,
+            }),
+            columnHelper.accessor('tags', {
+                id: 'Annotations',
+                cell: DataTableAnnotationsCell,
+                header: DataTableHeader,
+            }),
+            columnHelper.display({
+                id: 'Actions',
+                header: () => null,
+                cell: actionsCell,
+            })
+        );
+
+        return columns;
+    }, [enableSelection, appsMap, actionsCell]);
+
+    const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
+        const next =
+            typeof updater === 'function'
+                ? updater({ pageIndex: pagination.pageIndex, pageSize: pagination.pageSize })
+                : updater;
+
+        if (next.pageSize !== pagination.pageSize) {
+            pagination.setPageSize(next.pageSize);
+            return;
+        }
+        if (next.pageIndex !== pagination.pageIndex) {
+            pagination.setPage(next.pageIndex);
+        }
+    };
+
+    const table = useReactTable({
+        data: pagination.datasets,
+        columns: columns,
+        onPaginationChange,
+        getCoreRowModel: getCoreRowModel(),
+        getGroupedRowModel: getGroupedRowModel(),
+        getExpandedRowModel: getExpandedRowModel(),
+        getRowId: (row, index) => row._id ?? String(index),
+        groupedColumnMode: false,
+        enableSorting: false,
+        defaultColumn: {
+            enableGrouping: false,
+        },
+        manualPagination: true,
+        pageCount: pagination.pageCount,
+        rowCount: pagination.count,
+        enableSubRowSelection: true,
+        state: {
+            pagination: {
+                pageIndex: pagination.pageIndex,
+                pageSize: pagination.pageSize,
+            },
+            grouping: DEFAULT_GROUPING,
+            expanded: true,
+        },
+    });
+
+    return {
+        table,
+        isLoading: pagination.isLoading || isLoadingDatatypesMap || isLoadingApps,
+        isFetching: pagination.isFetching,
+    };
+}
+
+export default useDataTableState;

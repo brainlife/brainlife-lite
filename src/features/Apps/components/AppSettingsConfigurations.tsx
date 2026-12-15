@@ -1,4 +1,4 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { Button, Stack } from '@mui/material';

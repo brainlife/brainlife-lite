@@ -1,4 +1,4 @@
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import { File, Folder } from 'lucide-react';
 

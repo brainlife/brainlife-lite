@@ -1,6 +1,6 @@
-import { SkaiIcon } from '@/components/SkaiIcon';
-import { useAssistantContext } from '@/features/Assistant/contexts/AssistantContext';
-import { EMessageType } from '@/features/Assistant/contexts/AssistantContext.types';
+import { SkaiIcon } from '@/ui/SkaiIcon';
+import { useAssistantContext } from '@/domains/assistant/AssistantContext';
+import { EMessageType } from '@/domains/assistant/Assistant.model';
 import { appQueries } from '@/domains/app/appQueries';
 import { Box, Chip, IconButton, InputAdornment, Link, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -8,7 +8,7 @@ import { Send } from 'lucide-react';
 import { KeyboardEvent, useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { skaiSuggestions } from '../Hub.helpers';
-import useDashboardRuns from '../hooks/useDashboardRuns';
+import useDashboardRuns from '@/domains/task/useDashboardRuns';
 
 function formatWhen(date: string | undefined) {
     if (!date) return '';
@@ -23,13 +23,21 @@ function formatWhen(date: string | undefined) {
  * Ask SKAI from the top of the dashboard: a large input, suggested questions, and the last conversation. Answers open
  * in the side panel; while it is open the bar shrinks to one line.
  */
-function CardSkaiBar({ panelOpen, onOpenPanel }: { panelOpen: boolean; onOpenPanel: () => void }) {
+function CardSkaiBar({
+    userId,
+    panelOpen,
+    onOpenPanel,
+}: {
+    userId: string | undefined;
+    panelOpen: boolean;
+    onOpenPanel: () => void;
+}) {
     const [message, setMessage] = useState('');
     const { sessions, sendMessage, loadSession } = useAssistantContext();
     const latest = [...sessions].sort(
         (a, b) => new Date(b.updatedAt ?? 0).valueOf() - new Date(a.updatedAt ?? 0).valueOf()
     )[0];
-    const { failures } = useDashboardRuns('recent');
+    const { failures } = useDashboardRuns('recent', userId);
     // same services as Needs your attention, so the app names come from one request
     const services = useMemo(() => [...new Set(failures.map((failure) => failure.service))], [failures]);
     const { data: apps = [] } = useQuery(appQueries.byGithubServices.services(services));

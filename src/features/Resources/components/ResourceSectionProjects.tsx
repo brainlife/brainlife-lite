@@ -1,5 +1,5 @@
-import PageSection from '@/components/Layout/PageSection';
-import InputDebounced from '@/components/InputDebounced';
+import PageSection from '@/ui/Layout/PageSection';
+import InputDebounced from '@/ui/InputDebounced';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { IProject } from '@/domains/project/Project.model';
 import { IResource } from '@/domains/resource/Resource.model';

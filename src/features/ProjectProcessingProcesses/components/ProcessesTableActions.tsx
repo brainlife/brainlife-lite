@@ -1,4 +1,4 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 import useDeleteInstance from '@/domains/instance/useDeleteInstance';

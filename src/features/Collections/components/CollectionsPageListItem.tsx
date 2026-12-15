@@ -1,16 +1,16 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Chip, Paper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, Database, Globe } from 'lucide-react';
 import { memo, useMemo } from 'react';
-import { useCollectionNavigation } from '../contexts/CollectionNavigationContext';
+import { useCollectionsNavigation } from '../contexts/CollectionsNavigationContext';
 
 function CollectionsPageListItem(collection: ICollection) {
     const { _id, dataset_description, path, stats, create_date, version } = collection;
-    const { openCollection } = useCollectionNavigation();
+    const { openCollection } = useCollectionsNavigation();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
 
     const displayName = dataset_description?.Name || path || `Collection ${_id}`;
@@ -145,7 +145,7 @@ function CollectionsPageListItem(collection: ICollection) {
                                     '& > .MuiBox-root': { width: 'max-content', maxWidth: '100%' },
                                 }}
                             >
-                                <DatatypeNext
+                                <Datatype
                                     name={datatype.name || ''}
                                     useShortName
                                     supportsGroupAnalysis={!!datatype.groupAnalysis}

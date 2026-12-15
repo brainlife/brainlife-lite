@@ -29,7 +29,7 @@ import {
     Typography,
 } from '@mui/material';
 import { ArrowUpRight, ChevronRight, Eye, EyeOff, Search, Trophy, X } from 'lucide-react';
-import { Batch, engineError, formatMetric, METRICS, MetricGroup } from './validationEngine';
+import { Batch, engineError, formatMetric, METRICS, MetricGroup } from '@/domains/validation/validationEngine';
 import {
     batchRank,
     engineFilterSx,

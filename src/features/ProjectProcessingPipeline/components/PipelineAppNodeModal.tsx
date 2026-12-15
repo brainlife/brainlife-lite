@@ -1,6 +1,6 @@
-import DisplayTaskConfigs from '@/components/DisplayTaskConfigs';
-import ExpandableText from '@/components/ExpandableText';
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import DisplayTaskConfigs from '@/domains/task/DisplayTaskConfigs';
+import ExpandableText from '@/ui/ExpandableText';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import { useProjectProcessingNavigation, type PipelineModalView } from '@/app/ProjectProcessingNavigationContext';
 import { PIPELINE_APP_NODE_TYPE } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
@@ -8,8 +8,8 @@ import { appQueries } from '@/domains/app/appQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
 import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
-import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Pipeline.model';
-import { getId } from '@/lib/common';
+import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
+import { getId } from '@/lib/mongoId';
 import {
     Accordion,
     AccordionDetails,

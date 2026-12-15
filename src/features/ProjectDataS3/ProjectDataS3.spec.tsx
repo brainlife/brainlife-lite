@@ -39,9 +39,9 @@ vi.mock('./components/FilesTableS3', () => ({
     ),
 }));
 vi.mock('./components/MapS3DataToDatatypeDialog', () => ({ default: () => null }));
-vi.mock('./components/S3ProjectDataViewSwitch', () => ({ default: () => null }));
+vi.mock('@/domains/project/S3ProjectDataViewSwitch', () => ({ default: () => null }));
 vi.mock('./components/S3SelectionReferences', () => ({ default: () => null }));
-vi.mock('@/components/Breadcrumbs', () => ({ default: () => null }));
+vi.mock('@/ui/Breadcrumbs', () => ({ default: () => null }));
 
 function renderPage() {
     return render(

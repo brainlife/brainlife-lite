@@ -1,4 +1,4 @@
-import { CaseScore, MetricGroup } from './validationEngine';
+import { CaseScore, MetricGroup } from '@/domains/validation/validationEngine';
 
 // Never fall back to submission-local numbering, filenames, or array order.
 export function benchmarkImageScore(cases: CaseScore[], benchmarkCaseId: string, group: MetricGroup, metric: string) {
