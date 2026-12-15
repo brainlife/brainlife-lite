@@ -18,6 +18,7 @@ import { ChevronDown, ChevronRight, Copy, Download, File, Folder, Search } from 
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as pb from '@/ui/pathBrowser.consts';
+import { pathBrowserCrumbSx as crumbSx } from '@/ui/pathBrowser.consts';
 import * as treeSx from './PublicationPathTree.consts';
 import { canonicalCohortName, cohortBadgeSx, cohortChipSx, datatypePillSx } from './PublicationPathTree.helpers';
 import { DownloadEntry, downloadCollection, downloadPath, getDirectoryPicker } from './publicationDownloads';
@@ -1076,12 +1077,7 @@ function PublicationPathTree({
                     Up
                 </Box>
                 <Box sx={pb.pathBrowserCrumbsSx}>
-                    <Box
-                        component="button"
-                        type="button"
-                        sx={pb.pathBrowserCrumbSx}
-                        onClick={() => setCurrentFolder('')}
-                    >
+                    <Box component="button" type="button" sx={crumbSx} onClick={() => setCurrentFolder('')}>
                         Shared
                     </Box>
                     {breadcrumbs.map((crumb) => (
@@ -1089,7 +1085,7 @@ function PublicationPathTree({
                             component="button"
                             key={`${crumb.path}-${crumb.label}`}
                             type="button"
-                            sx={pb.pathBrowserCrumbSx}
+                            sx={crumbSx}
                             onClick={() => setCurrentFolder(crumb.path)}
                         >
                             {crumb.label}
