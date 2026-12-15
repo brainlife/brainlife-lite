@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Alert, ListSubheader, MenuItem, Paper, Select, Stack, TextField, Typography } from '@mui/material';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import ProtocolViewModal from '@/components/ProtocolViewModal';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import ProtocolViewModal from '@/domains/protocol/ProtocolViewModal';
 import { IProject } from '@/domains/project/Project.model';
 import useProjectProtocolsEditor, { MAX_VISIT_TYPES } from '@/features/Project/hooks/useProjectProtocolsEditor';
 
