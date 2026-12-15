@@ -164,11 +164,44 @@ describe('PublicationPagePub2 conditional styles', () => {
         const fade = document.querySelector('span[aria-hidden="true"]') as HTMLElement;
         const readmeBlock = fade.parentElement as HTMLElement;
         expect(styleRules(readmeBlock)).toContain('max-height:200px');
-        expect(styleRules(fade)).toContain('opacity:1');
+        expect(styleRules(fade)).toMatch(/opacity:1[;}]/);
 
         fireEvent.click(within(readmeBlock.parentElement as HTMLElement).getByText('Read More'));
 
         expect(styleRules(readmeBlock)).toContain('max-height:5000px');
-        expect(styleRules(fade)).toContain('opacity:0');
+        expect(styleRules(fade)).toMatch(/opacity:0[;}]/);
+    });
+});
+
+describe('PublicationPagePub2 footer wiring', () => {
+    const related = ['A', 'B', 'C', 'D', 'E'].map((letter, index) => ({
+        _id: letter,
+        title: `Related ${letter}`,
+        citationCount: 10 - index,
+    }));
+
+    it('resets the expanded related articles when a different publication is shown', () => {
+        const first = { ...publication, _id: 'pub-1', relatedPapers: related };
+        const view = renderPage(first);
+        fireEvent.click(screen.getByRole('button', { name: 'Show More Related Articles' }));
+        expect(screen.getAllByText(/^Related [A-E]$/)).toHaveLength(5);
+
+        view.rerender(
+            <MemoryRouter>
+                <PublicationPagePub2 publication={{ ...first, _id: 'pub-2' } as never} project={undefined} />
+            </MemoryRouter>
+        );
+
+        expect(screen.getAllByText(/^Related [A-E]$/)).toHaveLength(3);
+    });
+
+    it('hides the publication readme when the current group has its own readme', () => {
+        renderPage({ ...groupedPublication, readme: 'Publication readme' });
+        expect(screen.queryByText('Publication Readme')).not.toBeInTheDocument();
+    });
+
+    it('shows the publication readme when the current group has no readme', () => {
+        renderPage({ ...publication, readme: 'Publication readme', groups: [{ name: 'Only group' }] });
+        expect(screen.getByText('Publication Readme')).toBeInTheDocument();
     });
 });
