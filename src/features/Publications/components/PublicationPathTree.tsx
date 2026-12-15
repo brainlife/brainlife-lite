@@ -17,6 +17,7 @@ import {
 import { ChevronDown, ChevronRight, Copy, Download, File, Folder, Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as pb from '@/ui/pathBrowser.consts';
 import * as treeSx from './PublicationPathTree.consts';
 import { canonicalCohortName, cohortBadgeSx, cohortChipSx, datatypePillSx } from './PublicationPathTree.helpers';
 import { DownloadEntry, downloadCollection, downloadPath, getDirectoryPicker } from './publicationDownloads';
@@ -861,7 +862,7 @@ function PublicationPathTree({
                     <Search size={14} />
                     <Box
                         component="input"
-                        sx={treeSx.searchInput}
+                        sx={pb.pathBrowserSearchInputSx}
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="Search subjects and datatypes"
@@ -897,12 +898,12 @@ function PublicationPathTree({
                         <span>Size</span>
                     </Box>
                     {loadingSubjects ? (
-                        <Box sx={treeSx.notice}>
+                        <Box sx={pb.pathBrowserNoticeSx}>
                             <CircularProgress size={16} color="inherit" />
                             <span>Discovering subjects...</span>
                         </Box>
                     ) : visibleSubjects.length === 0 ? (
-                        <Box sx={treeSx.notice}>
+                        <Box sx={pb.pathBrowserNoticeSx}>
                             {subjectError || 'No dataset folders with subject metadata were found.'}
                         </Box>
                     ) : (
@@ -938,7 +939,7 @@ function PublicationPathTree({
                                             >
                                                 {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                                                 <Folder size={14} />
-                                                <Box component="span" sx={treeSx.itemLabel}>
+                                                <Box component="span" sx={pb.pathBrowserItemLabelSx}>
                                                     Subject: {subject}
                                                 </Box>
                                                 {cohorts.map((cohort) => (
@@ -1005,12 +1006,12 @@ function PublicationPathTree({
                                                 return (
                                                     <Box sx={treeSx.subjectChildRow} key={file.key}>
                                                         <Box sx={treeSx.subjectName}>
-                                                            <Box component="span" sx={treeSx.item}>
+                                                            <Box component="span" sx={pb.pathBrowserItemSx}>
                                                                 <File size={14} />
                                                                 <Box
                                                                     component="span"
                                                                     title={file.key}
-                                                                    sx={treeSx.itemLabel}
+                                                                    sx={pb.pathBrowserItemLabelSx}
                                                                 >
                                                                     {file.name}
                                                                 </Box>
@@ -1071,11 +1072,16 @@ function PublicationPathTree({
         <Box sx={treeSx.root}>
             {downloadFeedback}
             <Box sx={treeSx.toolbar}>
-                <Box component="button" type="button" sx={treeSx.nav} onClick={handleGoUp} disabled={!canGoUp}>
+                <Box component="button" type="button" sx={pb.pathBrowserNavSx} onClick={handleGoUp} disabled={!canGoUp}>
                     Up
                 </Box>
-                <Box sx={treeSx.crumbs}>
-                    <Box component="button" type="button" sx={treeSx.crumb} onClick={() => setCurrentFolder('')}>
+                <Box sx={pb.pathBrowserCrumbsSx}>
+                    <Box
+                        component="button"
+                        type="button"
+                        sx={pb.pathBrowserCrumbSx}
+                        onClick={() => setCurrentFolder('')}
+                    >
                         Shared
                     </Box>
                     {breadcrumbs.map((crumb) => (
@@ -1083,7 +1089,7 @@ function PublicationPathTree({
                             component="button"
                             key={`${crumb.path}-${crumb.label}`}
                             type="button"
-                            sx={treeSx.crumb}
+                            sx={pb.pathBrowserCrumbSx}
                             onClick={() => setCurrentFolder(crumb.path)}
                         >
                             {crumb.label}
@@ -1124,7 +1130,7 @@ function PublicationPathTree({
                 <Search size={14} />
                 <Box
                     component="input"
-                    sx={treeSx.searchInput}
+                    sx={pb.pathBrowserSearchInputSx}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search files and folders"
@@ -1136,35 +1142,35 @@ function PublicationPathTree({
                     <span>Size</span>
                 </Box>
                 {isLoading ? (
-                    <Box sx={treeSx.notice}>
+                    <Box sx={pb.pathBrowserNoticeSx}>
                         <CircularProgress size={16} color="inherit" />
                         <span>Loading objects...</span>
                     </Box>
                 ) : error ? (
-                    <Box sx={treeSx.notice}>{error}</Box>
+                    <Box sx={pb.pathBrowserNoticeSx}>{error}</Box>
                 ) : visibleItems.length === 0 ? (
-                    <Box sx={treeSx.notice}>No files found in this location.</Box>
+                    <Box sx={pb.pathBrowserNoticeSx}>No files found in this location.</Box>
                 ) : (
                     visibleItems.map((item, itemIndex) => {
                         return (
                             <Box key={item.key} sx={itemIndex > 0 ? treeSx.followingRow : treeSx.row}>
-                                <Box sx={treeSx.name}>
+                                <Box sx={pb.pathBrowserNameSx}>
                                     <Box
                                         component="button"
                                         type="button"
-                                        sx={item.isFolder ? treeSx.folderItem : treeSx.item}
+                                        sx={item.isFolder ? pb.pathBrowserFolderItemSx : pb.pathBrowserItemSx}
                                         onClick={() => {
                                             if (item.isFolder) setCurrentFolder(item.key);
                                         }}
                                     >
                                         {item.isFolder ? <Folder size={14} /> : <File size={14} />}
-                                        <Box component="span" sx={treeSx.itemLabel}>
+                                        <Box component="span" sx={pb.pathBrowserItemLabelSx}>
                                             {item.name}
                                         </Box>
                                     </Box>
                                     {pathActions(item)}
                                 </Box>
-                                <Box component="span" sx={treeSx.meta}>
+                                <Box component="span" sx={pb.pathBrowserMetaSx}>
                                     {item.isFile ? formatSize(item.size) : ''}
                                 </Box>
                             </Box>

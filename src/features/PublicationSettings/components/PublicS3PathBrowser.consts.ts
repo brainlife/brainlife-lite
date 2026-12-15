@@ -1,18 +1,8 @@
 import {
-    pathBrowserCrumbSx,
-    pathBrowserCrumbsSx,
-    pathBrowserFolderItemSx,
     pathBrowserGridSx,
     pathBrowserHeaderTextSx,
-    pathBrowserItemLabelSx,
-    pathBrowserItemSx,
-    pathBrowserMetaSx,
-    pathBrowserNameSx,
     pathBrowserNarrowGridSx,
-    pathBrowserNavSx,
-    pathBrowserNoticeSx,
     pathBrowserRootSx,
-    pathBrowserSearchInputSx,
     pathBrowserSearchSx,
     pathBrowserToolbarSx,
 } from '@/ui/pathBrowser.consts';
@@ -22,19 +12,6 @@ import type { SxProps, Theme } from '@mui/material';
  * Look of the S3 path browser on the publication settings page. Values are the winners of the old global
  * `pub2-path-browser-*` rules plus the `.pubform2-page` overrides that removed the light borders there.
  */
-export {
-    pathBrowserCrumbSx as crumb,
-    pathBrowserCrumbsSx as crumbs,
-    pathBrowserFolderItemSx as folderItem,
-    pathBrowserItemLabelSx as itemLabel,
-    pathBrowserItemSx as item,
-    pathBrowserMetaSx as meta,
-    pathBrowserNameSx as name,
-    pathBrowserNavSx as nav,
-    pathBrowserNoticeSx as notice,
-    pathBrowserSearchInputSx as searchInput,
-};
-
 const MUTED_TEXT = 'var(--mui-palette-text-secondary)';
 const PAPER = 'var(--mui-palette-background-paper)';
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicS3PathBrowser from './PublicS3PathBrowser';
 
@@ -78,5 +78,80 @@ describe('PublicS3PathBrowser', () => {
         await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' }));
         expect(fetch).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F'));
         expect(onChange).not.toHaveBeenCalled();
+    });
+
+    describe('with two files in the root', () => {
+        beforeEach(() => {
+            vi.stubGlobal(
+                'fetch',
+                vi.fn(async () => ({
+                    ok: true,
+                    text: async () => s3Level({ files: ['root/a.txt', 'root/b.txt'] }),
+                }))
+            );
+        });
+
+        const renderBrowser = (selectedPaths: string[], onChange = vi.fn()) => {
+            render(
+                <PublicS3PathBrowser
+                    bucketName="publication-bucket"
+                    rootPrefix="root/"
+                    selectedPaths={selectedPaths}
+                    onChange={onChange}
+                />
+            );
+            return onChange;
+        };
+
+        it('lists selected paths sorted, labelled relative to the root, each with a remove button', async () => {
+            renderBrowser(['root/b.txt', 'root/a/c.txt']);
+            await screen.findByText('a.txt');
+
+            const chips = screen.getAllByTitle(/^root\//);
+            expect(chips.map((chip) => chip.getAttribute('title'))).toEqual(['root/a/c.txt', 'root/b.txt']);
+            expect(within(chips[0]).getByText('a/c.txt')).toBeInTheDocument();
+            expect(within(chips[1]).getByText('b.txt')).toBeInTheDocument();
+            expect(within(chips[0]).getByRole('button', { name: 'Remove root/a/c.txt' })).toBeInTheDocument();
+        });
+
+        it('removes only the clicked path from the selection', async () => {
+            const onChange = renderBrowser(['root/b.txt', 'root/a.txt']);
+            await screen.findByText('a.txt');
+
+            fireEvent.click(screen.getByRole('button', { name: 'Remove root/b.txt' }));
+
+            expect(onChange).toHaveBeenCalledTimes(1);
+            expect(onChange).toHaveBeenCalledWith(['root/a.txt']);
+        });
+
+        it('flashes only the jumped-to row and clears the flash after 1.5 seconds', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+            try {
+                renderBrowser(['root/b.txt']);
+                await screen.findByText('a.txt');
+
+                fireEvent.click(screen.getByTitle('Show root/b.txt in tree'));
+
+                const rows = screen.getAllByTestId('path-browser-row');
+                expect(rows).toHaveLength(2);
+                const [firstRow, flashedRow] = rows;
+                await waitFor(() => expect(emotionRulesFor(flashedRow)).toMatch(/animation:[^;]*1\.5s/));
+                expect(emotionRulesFor(firstRow)).not.toContain('animation');
+
+                act(() => {
+                    vi.advanceTimersByTime(1000);
+                });
+                expect(emotionRulesFor(screen.getAllByTestId('path-browser-row')[1])).toMatch(/animation/);
+
+                act(() => {
+                    vi.advanceTimersByTime(1000);
+                });
+                await waitFor(() =>
+                    expect(emotionRulesFor(screen.getAllByTestId('path-browser-row')[1])).not.toContain('animation')
+                );
+            } finally {
+                vi.useRealTimers();
+            }
+        });
     });
 });

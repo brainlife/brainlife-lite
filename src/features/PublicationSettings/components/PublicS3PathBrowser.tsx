@@ -1,6 +1,7 @@
 import { Box, Checkbox, CircularProgress } from '@mui/material';
 import { File, Folder, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as pathSx from '@/ui/pathBrowser.consts';
 import * as s3Sx from './PublicS3PathBrowser.consts';
 import { flashingRowSx } from './PublicS3PathBrowser.flash';
 import PublicS3SelectedPaths from './PublicS3SelectedPaths';
@@ -193,16 +194,22 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
     return (
         <Box sx={s3Sx.root}>
             <Box sx={s3Sx.toolbar}>
-                <Box component="button" type="button" sx={s3Sx.nav} onClick={navigateUp} disabled={!canNavigateUp}>
+                <Box
+                    component="button"
+                    type="button"
+                    sx={pathSx.pathBrowserNavSx}
+                    onClick={navigateUp}
+                    disabled={!canNavigateUp}
+                >
                     Up
                 </Box>
-                <Box sx={s3Sx.crumbs}>
+                <Box sx={pathSx.pathBrowserCrumbsSx}>
                     {breadcrumbs.map((crumb, index) => (
                         <Box
                             component="button"
                             key={`${crumb.path}-${index}`}
                             type="button"
-                            sx={s3Sx.crumb}
+                            sx={pathSx.pathBrowserCrumbSx}
                             onClick={() => setCurrentPath(crumb.path)}
                         >
                             {crumb.label}
@@ -224,7 +231,7 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                 <Search size={14} />
                 <Box
                     component="input"
-                    sx={s3Sx.searchInput}
+                    sx={pathSx.pathBrowserSearchInputSx}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search files and folders"
@@ -237,14 +244,14 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                     <span>Modified</span>
                 </Box>
                 {isLoading ? (
-                    <Box sx={s3Sx.notice}>
+                    <Box sx={pathSx.pathBrowserNoticeSx}>
                         <CircularProgress size={16} />
                         <span>Loading objects...</span>
                     </Box>
                 ) : error ? (
-                    <Box sx={s3Sx.notice}>{error}</Box>
+                    <Box sx={pathSx.pathBrowserNoticeSx}>{error}</Box>
                 ) : filteredItems.length === 0 ? (
-                    <Box sx={s3Sx.notice}>No files found in this prefix.</Box>
+                    <Box sx={pathSx.pathBrowserNoticeSx}>No files found in this prefix.</Box>
                 ) : (
                     filteredItems.map((item) => {
                         const absolutePath = `${currentPath}${item.key}${item.isFolder ? '/' : ''}`;
@@ -258,7 +265,7 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                                 sx={flashPath === absolutePath ? flashingRowSx : s3Sx.row}
                                 data-testid="path-browser-row"
                             >
-                                <Box sx={s3Sx.name}>
+                                <Box sx={pathSx.pathBrowserNameSx}>
                                     <Checkbox
                                         size="small"
                                         checked={selectedPaths.includes(absolutePath)}
@@ -268,19 +275,19 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                                     <Box
                                         component="button"
                                         type="button"
-                                        sx={item.isFolder ? s3Sx.folderItem : s3Sx.item}
+                                        sx={item.isFolder ? pathSx.pathBrowserFolderItemSx : pathSx.pathBrowserItemSx}
                                         onClick={() => {
                                             if (item.isFolder) setCurrentPath(absolutePath);
                                             else togglePath(absolutePath);
                                         }}
                                     >
                                         {item.isFolder ? <Folder size={14} /> : <File size={14} />}
-                                        <Box component="span" sx={s3Sx.itemLabel}>
+                                        <Box component="span" sx={pathSx.pathBrowserItemLabelSx}>
                                             {item.key}
                                         </Box>
                                     </Box>
                                 </Box>
-                                <Box component="span" sx={s3Sx.meta}>
+                                <Box component="span" sx={pathSx.pathBrowserMetaSx}>
                                     {formatDate(item.lastModified)}
                                 </Box>
                             </Box>

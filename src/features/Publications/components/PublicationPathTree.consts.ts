@@ -1,19 +1,13 @@
 import {
     PATH_BROWSER_NARROW_VIEWPORT,
-    pathBrowserCrumbsSx,
-    pathBrowserItemLabelSx,
-    pathBrowserMetaSx,
-    pathBrowserCrumbSx,
     pathBrowserFolderItemSx,
     pathBrowserGridSx,
     pathBrowserHeaderTextSx,
-    pathBrowserItemSx,
     pathBrowserNameSx,
     pathBrowserNarrowGridSx,
     pathBrowserNavSx,
     pathBrowserNoticeSx,
     pathBrowserRootSx,
-    pathBrowserSearchInputSx,
     pathBrowserSearchSx,
     pathBrowserToolbarSx,
 } from '@/ui/pathBrowser.consts';
@@ -24,14 +18,6 @@ import type { SxProps, Theme } from '@mui/material';
  * below is the one that won: later single-class rules replaced earlier ones, which is why some container and media
  * overrides from `PublicationPage.pub2.css` are not repeated here.
  */
-export {
-    pathBrowserCrumbsSx as crumbs,
-    pathBrowserItemLabelSx as itemLabel,
-    pathBrowserMetaSx as meta,
-    pathBrowserNameSx as name,
-    pathBrowserNoticeSx as notice,
-};
-
 const DIVIDER = '1px solid var(--mui-palette-divider)';
 const WIDE_CONTAINER = '@container (max-width: 520px)';
 const NARROW_CONTAINER = '@container (max-width: 280px)';
@@ -40,7 +26,6 @@ const NARROW_CONTAINER = '@container (max-width: 280px)';
 const WIDE_VIEWPORT = '@media not all and (max-width:768px)';
 const SUBJECT_COLUMNS = 'minmax(0, 1fr) minmax(90px, 0.45fr) minmax(72px, max-content)';
 const COMPACT_SUBJECT_COLUMNS = 'minmax(0, 1fr) auto';
-const INHERIT_FONT = { fontFamily: 'inherit' };
 
 const tinted = (palette: string) =>
     ({
@@ -79,15 +64,15 @@ export const emptyMessage = {
 
 export const root = { ...pathBrowserRootSx, border: DIVIDER } satisfies SxProps<Theme>;
 export const toolbar = { ...pathBrowserToolbarSx, borderBottom: DIVIDER } satisfies SxProps<Theme>;
-export const crumb = { ...pathBrowserCrumbSx, ...INHERIT_FONT } satisfies SxProps<Theme>;
-export const nav = { ...pathBrowserNavSx, ...INHERIT_FONT } satisfies SxProps<Theme>;
-export const statusNav = { ...nav, flexShrink: 0 } satisfies SxProps<Theme>;
-export const bulkNav = { ...nav, display: 'inline-flex', alignItems: 'center', gap: '6px' } satisfies SxProps<Theme>;
+export const statusNav = { ...pathBrowserNavSx, flexShrink: 0 } satisfies SxProps<Theme>;
+export const bulkNav = {
+    ...pathBrowserNavSx,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+} satisfies SxProps<Theme>;
 export const search = { ...pathBrowserSearchSx, borderBottom: DIVIDER } satisfies SxProps<Theme>;
-export const searchInput = { ...pathBrowserSearchInputSx, ...INHERIT_FONT } satisfies SxProps<Theme>;
 export const table = { maxHeight: '320px', overflow: 'auto' } satisfies SxProps<Theme>;
-export const item = { ...pathBrowserItemSx, ...INHERIT_FONT } satisfies SxProps<Theme>;
-export const folderItem = { ...pathBrowserFolderItemSx, ...INHERIT_FONT } satisfies SxProps<Theme>;
 
 export const header = {
     ...pathBrowserGridSx,
@@ -187,7 +172,7 @@ export const subjectName = {
     [PATH_BROWSER_NARROW_VIEWPORT]: { gridColumn: '1 / -1' },
 } satisfies SxProps<Theme>;
 
-export const subjectFolderItem = { ...folderItem, width: '100%' } satisfies SxProps<Theme>;
+export const subjectFolderItem = { ...pathBrowserFolderItemSx, width: '100%' } satisfies SxProps<Theme>;
 
 export const subjectCount = {
     color: 'var(--mui-palette-text-secondary)',
@@ -267,7 +252,6 @@ const cohortPill = {
 
 export const cohortChip = {
     ...cohortPill,
-    ...INHERIT_FONT,
     padding: '3px 9px',
     cursor: 'pointer',
     opacity: 0.5,
