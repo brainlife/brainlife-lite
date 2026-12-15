@@ -129,7 +129,8 @@ const metaBadgeLinkHoverSx = {
 
 export const metaBadgeDoiSx = {
     ...metaBadgeSx,
-    fontFamily: 'monospace',
+    // Kebab-case on purpose: sx reads fontFamily: 'monospace' as the theme's monospace stack, not the CSS keyword.
+    'font-family': 'monospace',
     fontSize: '0.76rem',
     letterSpacing: '0.02em',
     '&:hover': metaBadgeLinkHoverSx,
@@ -193,6 +194,7 @@ export const heroActiveTabSx = {
     letterSpacing: '0.02em',
     background: 'rgba(255, 255, 255, 0.09)',
     cursor: 'pointer',
+    transition: 'color 0.15s, border-color 0.15s, background 0.15s',
     [NARROW_VIEWPORT]: { padding: '12px 16px', fontSize: '0.82rem' },
 } satisfies SxProps<Theme>;
 
