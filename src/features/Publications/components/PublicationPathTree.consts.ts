@@ -105,7 +105,7 @@ export const download = {
     alignItems: 'center',
     justifyContent: 'center',
     padding: 0,
-    border: 0,
+    border: 'none',
     background: 'transparent',
     color: 'var(--mui-palette-primary-main)',
     cursor: 'pointer',

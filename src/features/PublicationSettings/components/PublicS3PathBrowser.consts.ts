@@ -40,12 +40,12 @@ const PAPER = 'var(--mui-palette-background-paper)';
 
 export const root = {
     ...pathBrowserRootSx,
-    border: 0,
+    border: 'none',
     color: 'var(--mui-palette-text-primary)',
 } satisfies SxProps<Theme>;
 
-export const toolbar = { ...pathBrowserToolbarSx, border: 0, color: MUTED_TEXT } satisfies SxProps<Theme>;
-export const search = { ...pathBrowserSearchSx, border: 0 } satisfies SxProps<Theme>;
+export const toolbar = { ...pathBrowserToolbarSx, border: 'none', color: MUTED_TEXT } satisfies SxProps<Theme>;
+export const search = { ...pathBrowserSearchSx, border: 'none' } satisfies SxProps<Theme>;
 
 export const summary = {
     padding: '9px 12px',
@@ -84,7 +84,7 @@ export const summaryChip = {
 const summaryChipButton = {
     minWidth: 0,
     padding: '4px 7px',
-    border: 0,
+    border: 'none',
     background: 'transparent',
     color: 'inherit',
     fontSize: '0.76rem',

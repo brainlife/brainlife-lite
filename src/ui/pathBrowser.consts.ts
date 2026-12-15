@@ -23,7 +23,7 @@ export const pathBrowserToolbarSx = {
 } satisfies SxProps<Theme>;
 
 export const pathBrowserCrumbSx = {
-    border: 0,
+    border: 'none',
     background: 'var(--mui-palette-background-paper)',
     color: 'var(--mui-palette-text-primary)',
     borderRadius: '8px',
@@ -55,8 +55,8 @@ export const pathBrowserSearchSx = {
 export const pathBrowserSearchInputSx = {
     flex: 1,
     minWidth: 0,
-    border: 0,
-    outline: 0,
+    border: 'none',
+    outline: 'none',
     background: 'transparent',
     fontSize: '0.88rem',
 } satisfies SxProps<Theme>;
@@ -95,7 +95,7 @@ export const pathBrowserItemSx = {
     gap: '8px',
     minWidth: 0,
     background: 'transparent',
-    border: 0,
+    border: 'none',
     color: 'var(--mui-palette-text-primary)',
     fontSize: '0.88rem',
     textAlign: 'left',
