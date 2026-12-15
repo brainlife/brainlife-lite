@@ -1,7 +1,6 @@
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import ProjectsAdminsApiResponse from '../../../tests/Projects/fixtures/projectsAdminsApiResponse';
 import DatasetModalDetails from './DatasetModalDetails';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
@@ -9,7 +8,7 @@ vi.mock('@/app/axios.config', () => ({ default: { get } }));
 
 const anatDataset = {
     _id: 'dataset',
-    project: ProjectsAdminsApiResponse.projects[0],
+    project: { _id: 'project' },
     datatype: { _id: '58c33bcee13a50849b25879a', uis: [] },
     prov: {
         task: { _id: 'anat-validator', service: 'brainlife/validator-neuro-anat', follow_task_id: 'app' },

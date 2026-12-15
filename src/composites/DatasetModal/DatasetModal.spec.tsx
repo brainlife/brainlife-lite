@@ -1,21 +1,25 @@
 import { datasetQueries, IDatasetDetail } from '@/domains/dataset/datasetQueries';
+import { IProject } from '@/domains/project/Project.model';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import ProjectsAdminsApiResponse from '../../../tests/Projects/fixtures/projectsAdminsApiResponse';
 import DatasetModal from './DatasetModal';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/app/axios.config', () => ({ default: { get } }));
 vi.mock('@/ui/JSONEditor', () => ({ default: () => null }));
 
-const project = ProjectsAdminsApiResponse.projects[0];
+const project = { _id: 'project', admins: ['admin'], members: ['admin'], guests: [] } as unknown as IProject;
 const dataset = {
     _id: 'dataset',
     project,
     meta: { subject: '01' },
-    datatype: { _id: 'type', name: 'neuro/anat/t1w', uis: [] },
+    datatype: { _id: '58c33bcee13a50849b25879a', name: 'neuro/anat/t1w', uis: [] },
+    prov: {
+        task: { _id: 'anat-validator', service: 'brainlife/validator-neuro-anat', follow_task_id: 'app' },
+        output_id: 't1',
+    },
     datatype_tags: [],
     tags: [],
     desc: '',
@@ -33,7 +37,11 @@ vi.stubGlobal(
 
 beforeEach(() => {
     get.mockReset();
-    get.mockResolvedValue({ data: null });
+    get.mockImplementation(async (url: string) => {
+        if (url.includes('dataset/product/')) return { data: { product: { brainlife: [] } } };
+        if (url.endsWith('dataset')) return { data: { count: 1, datasets: [dataset] } };
+        return { data: null };
+    });
 });
 
 function renderModal(userId: string | undefined) {
@@ -64,8 +72,13 @@ function renderModal(userId: string | undefined) {
 }
 
 it('lets a project admin edit the dataset details', async () => {
-    renderModal(project.admins[0]);
+    renderModal('admin');
     expect(await screen.findByPlaceholderText('subject')).toHaveValue('01');
+});
+
+it('passes its token to the validation images in the details tab', async () => {
+    renderModal('admin');
+    expect(await screen.findByAltText('axial')).toHaveAttribute('src', expect.stringContaining('?at=test-token'));
 });
 
 it('keeps the details read-only for a user outside the project', async () => {
