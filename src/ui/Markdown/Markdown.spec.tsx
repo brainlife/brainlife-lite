@@ -30,7 +30,7 @@ describe('Markdown', () => {
     it('wraps a table in a scroll box and keeps the hast node off the DOM', () => {
         const { container } = render(<Markdown markdown={'| a | b |\n| - | - |\n| 1 | 2 |'} />);
         const table = screen.getByRole('table');
-        expect(table.parentElement).toHaveStyle({ scrollbarWidth: 'thin' });
+        expect(table.parentElement).toHaveStyle({ scrollbarWidth: 'thin', overflowX: 'auto' });
         expect(container.querySelector('[node]')).toBeNull();
     });
 
@@ -40,9 +40,9 @@ describe('Markdown', () => {
         expect(screen.getByText('inline')).not.toHaveStyle({ display: 'block' });
     });
 
-    it('keeps the scroll bar class on a fenced block', () => {
+    it('gives a fenced block a thin scroll bar', () => {
         render(<Markdown markdown={'```\nblock\n```'} />);
-        expect(screen.getByText('block').closest('pre')).toHaveStyle({ scrollbarWidth: 'thin' });
+        expect(screen.getByText('block').closest('pre')).toHaveStyle({ scrollbarWidth: 'thin', overflow: 'auto' });
     });
 
     it.each([

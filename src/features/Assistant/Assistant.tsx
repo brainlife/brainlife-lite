@@ -245,11 +245,11 @@ function Assistant() {
                                 multiline
                                 maxRows={4}
                                 slotProps={{
+                                    htmlInput: { sx: sleekScrollbarSx },
                                     input: {
                                         sx: {
                                             borderRadius: '24px',
                                             padding: '8px 2rem',
-                                            '& textarea': sleekScrollbarSx,
                                         },
                                         endAdornment: (
                                             <>

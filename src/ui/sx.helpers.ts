@@ -8,7 +8,7 @@ export const lineClampSx = (lines: number) =>
         overflow: 'hidden',
     }) as const satisfies SxProps<Theme>;
 
-// The ::-webkit-scrollbar rules are for Safari; Chrome and Firefox read scrollbar-width and scrollbar-color.
+// The ::-webkit-scrollbar rules are for Safari before 18.2; newer browsers read scrollbar-width and scrollbar-color.
 export const sleekScrollbarSx = {
     scrollbarWidth: 'thin',
     scrollbarColor: 'var(--mui-palette-divider) transparent',
