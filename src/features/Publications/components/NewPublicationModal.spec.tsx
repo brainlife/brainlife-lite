@@ -1,4 +1,4 @@
-import themeMui from '@/app/theme';
+import theme from '@/app/theme';
 import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -52,7 +52,7 @@ function renderModal() {
         return (
             <QueryClientProvider client={queryClient}>
                 <MemoryRouter>
-                    <ThemeProvider theme={themeMui}>{children}</ThemeProvider>
+                    <ThemeProvider theme={theme}>{children}</ThemeProvider>
                 </MemoryRouter>
             </QueryClientProvider>
         );

@@ -3,14 +3,14 @@ import { Box, CircularProgress, IconButton, Stack, TextField, Tooltip, Typograph
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import ChatContent from './components/ChatContent';
-import FormPrompt from './components/FormPrompt';
+import ChatContent from '@/domains/assistant/ChatContent';
+import FormPrompt from '@/domains/assistant/FormPrompt';
 import PanelArea from './components/PanelArea';
 import SessionModal from './components/SessionModal';
-import TaskStatusBar from './components/TaskStatusBar';
-import { useAssistantContext } from './contexts/AssistantContext';
-import { IForm } from './contexts/AssistantContext.types';
-import useChatComposer from './hooks/useChatComposer';
+import TaskStatusBar from '@/domains/assistant/TaskStatusBar';
+import { useAssistantContext } from '@/domains/assistant/AssistantContext';
+import { IForm } from '@/domains/assistant/Assistant.model';
+import useChatComposer from '@/domains/assistant/useChatComposer';
 import { useSnackbar } from 'notistack';
 
 function Assistant() {

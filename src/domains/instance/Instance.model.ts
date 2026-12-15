@@ -1,4 +1,5 @@
 import { IApp } from '@/domains/app/App.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 
 export interface ITaskInput {
     dataset_id?: string;
@@ -64,24 +65,6 @@ export enum EBrainlifeServiceName {
     BRAINLIFEAPPSTAGE = 'brainlife/app-stage',
     BRAINLIFEAPPSTAGEREFERENCE = 'brainlife/app-stage-reference',
     BRAINLIFEGALAUNCHER = 'brainlife/ga-launcher',
-}
-
-export enum ETaskStatus {
-    FAILED = 'failed',
-    FINISHED = 'finished',
-    REMOVED = 'removed',
-    REQUESTED = 'requested',
-    RUNNING = 'running',
-    STOP_REQUESTED = 'stop_requested',
-    REMOVE_REQUESTED = 'remove_requested',
-    STOPPED = 'stopped',
-    // the statuses above are the important ones
-    OK = 'ok',
-    RUNNING_SYNC = 'running_sync',
-    WAITING = 'waiting',
-    EMPTY = 'empty',
-    UNKNOWN = 'unknown', // created and only used in the client
-    AMBIGUOUS = 'ambiguous', // created and only used in the client
 }
 
 // task config that is outputted for brainlife/app-secondary-archive

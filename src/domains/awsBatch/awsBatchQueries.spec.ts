@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { awsBatchQueries } from './awsBatchQueries';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));

@@ -1,6 +1,6 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
-import Page from '@/components/Layout/Page';
-import Tabs from '@/components/Tabs';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import Page from '@/ui/Layout/Page';
+import Tabs from '@/ui/Tabs';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { Settings } from '@mui/icons-material';
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';

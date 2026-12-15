@@ -13,7 +13,7 @@ vi.mock('@/app/AuthContext.helpers', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/app/AuthContext.helpers')>()),
     redirectToBrainlifeLogin: vi.fn(),
 }));
-vi.mock('@/components/DicompareEmbed', () => ({ DicompareEmbed: () => <div>view</div> }));
+vi.mock('@/ui/DicompareEmbed', () => ({ DicompareEmbed: () => <div>view</div> }));
 
 const refused = (status: number, message: string) =>
     new AxiosError('x', undefined, undefined, undefined, { status, data: { message } } as never);

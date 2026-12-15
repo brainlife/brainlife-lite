@@ -1,7 +1,7 @@
-import TaskStatusIcon from '@/components/TaskStatusIcon';
+import TaskStatusIcon from '@/domains/task/TaskStatusIcon';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { getChartColorForTaskStatus, getMuiPaletteColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { isAutomation } from '@/domains/instance/instance.helpers';
 import { isPrimaryService } from '@/domains/task/Task.helpers';
 import { alpha, Box, Chip, Tooltip, useTheme } from '@mui/material';

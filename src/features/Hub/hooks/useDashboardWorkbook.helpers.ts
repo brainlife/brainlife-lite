@@ -2,15 +2,10 @@ import { IApp } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { Sheet } from '@/lib/xlsx.helpers';
 import { IResource } from '@/domains/resource/Resource.model';
-import {
-    AttentionItem,
-    DatatypeTotal,
-    LatestRunRow,
-    MonthlyRuns,
-    ProjectTotals,
-    ResourceComputeTotal,
-    WindowSummary,
-} from '../Hub.helpers';
+import { AttentionItem, ProjectTotals } from '../Hub.helpers';
+import { LatestRunRow, MonthlyRuns, WindowSummary } from '@/domains/task/TaskRuns.helpers';
+import { DatatypeTotal } from '@/domains/datatype/datatypeSummary';
+import { ResourceComputeTotal } from '@/domains/resource/Resource.helpers';
 
 export interface DashboardWorkbookData {
     totals: ProjectTotals;

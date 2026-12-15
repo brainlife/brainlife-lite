@@ -1,4 +1,4 @@
-import { IDataType } from '@/domains/app/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { describe, expect, it } from 'vitest';
 import {
     DatatypeEditDraft,

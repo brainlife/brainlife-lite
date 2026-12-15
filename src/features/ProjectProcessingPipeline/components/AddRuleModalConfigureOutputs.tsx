@@ -1,12 +1,13 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import { EditFormCheckboxField, EditFormField } from '@/components/Layout/EditFormField';
-import SelectProjectAnnotationsAutocomplete from '@/components/SelectProjectAnnotationsAutocomplete';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import Datatype from '@/domains/datatype/Datatype';
+import { EditFormCheckboxField, EditFormField } from '@/ui/Layout/EditFormField';
+import SelectProjectAnnotationsAutocomplete from '@/domains/dataset/SelectProjectAnnotationsAutocomplete';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
 import { FormikHelpers } from 'formik';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
-import EditFormSection from '@/components/Layout/EditFormSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
 
 function AddRuleModalConfigureOutput({
     output,
@@ -44,7 +45,7 @@ function AddRuleModalConfigureOutput({
                         {output.id || 'No id specified'}
                     </Typography>
                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <DatatypeNext
+                        <Datatype
                             name={datatype.name || ''}
                             useShortName
                             size="lg"

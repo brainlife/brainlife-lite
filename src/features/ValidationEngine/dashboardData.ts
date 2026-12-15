@@ -1,4 +1,4 @@
-import { Batch } from './validationEngine';
+import { Batch } from '@/domains/validation/validationEngine';
 import { evaluationStatus } from './enginePresentation';
 
 export type ActivityPeriod = '7' | '30' | '90' | 'all';

@@ -2,13 +2,15 @@ import { Alert, Button, CircularProgress, Stack } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import DicompareFrame from '@/components/DicompareFrame';
-import Page from '@/components/Layout/Page';
-import SignInExpiredAlert from '@/components/SignInExpiredAlert';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import DicompareFrame from '@/ui/DicompareFrame';
+import Page from '@/ui/Layout/Page';
+import SignInExpiredAlert from '@/ui/SignInExpiredAlert';
+import { useAuth } from '@/app/AuthContext';
+import { isPlatformAdmin, redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
-import { isStaleSignInError } from '@/lib/helper';
+import { isStaleSignInError } from '@/lib/queryRetry';
 
 /** Checks one session against a visit type's protocol in dicompare, inside the project. */
 function ProtocolCheckPage() {
@@ -16,7 +18,8 @@ function ProtocolCheckPage() {
     const queryClient = useQueryClient();
     const { enqueueSnackbar } = useSnackbar();
     const { data: project, isLoading, isError, error } = useQuery(projectQueries.detail(projectId));
-    const roles = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const roles = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const back = `/projects/${projectId}`;
 
     if (isLoading || roles.isLoading) {
@@ -29,7 +32,7 @@ function ProtocolCheckPage() {
     if (isStaleSignInError(error)) {
         return (
             <Page>
-                <SignInExpiredAlert />
+                <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />
             </Page>
         );
     }
@@ -41,7 +44,7 @@ function ProtocolCheckPage() {
         );
     }
     const entry = project.protocols?.find((e) => e.label === label);
-    const allowed = roles.isAdmin || roles.isMember || roles.isPlatformAdmin;
+    const allowed = roles.isAdmin || roles.isMember || isPlatformAdmin(auth.payload);
     if (!allowed || !entry) {
         return (
             <Page>

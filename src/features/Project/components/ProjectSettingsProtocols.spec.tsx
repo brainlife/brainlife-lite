@@ -5,7 +5,7 @@ import ProjectSettingsProtocols from './ProjectSettingsProtocols';
 
 const viewModal = vi.hoisted(() => vi.fn());
 const editor = vi.hoisted(() => ({ saved: true, label: 'Baseline' }));
-vi.mock('@/components/ProtocolViewModal', () => ({
+vi.mock('@/domains/protocol/ProtocolViewModal', () => ({
     default: (props: object) => {
         viewModal(props);
         return <div>modal</div>;

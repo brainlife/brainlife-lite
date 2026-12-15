@@ -2,7 +2,7 @@ import axiosInstance from '@/app/axios.config';
 import { ITask } from '@/domains/instance/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { IQueryFilters, toAPIRequestParams } from '@/lib/common';
+import { IQueryFilters, toAPIRequestParams } from '@/lib/apiRequestParams';
 import { taskQueries } from './taskQueries';
 
 function useGetTasksImperative() {

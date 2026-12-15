@@ -7,7 +7,7 @@ import { IProtocolRow } from '@/domains/protocol/protocolQueries';
 import OrganizationProtocols from './OrganizationProtocols';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
-vi.mock('@/components/DicompareEmbed', () => ({ DicompareEmbed: () => <div>view</div> }));
+vi.mock('@/ui/DicompareEmbed', () => ({ DicompareEmbed: () => <div>view</div> }));
 
 const EditPageProbe = () => <div>edit page {useParams().id}</div>;
 

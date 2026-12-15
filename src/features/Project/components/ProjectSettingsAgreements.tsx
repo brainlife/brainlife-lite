@@ -1,6 +1,6 @@
 import { brainlifeDataUserAgreement } from '@/assets/consents/brainlifeDataUserAgreement';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import EditMarkdown from '@/components/Markdown/EditMarkdown';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import EditMarkdown from '@/ui/Markdown/EditMarkdown';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
 import { Box, Button, ButtonGroup, Menu, MenuItem, Paper, Typography } from '@mui/material';
 import { ChevronDown, Trash2 } from 'lucide-react';

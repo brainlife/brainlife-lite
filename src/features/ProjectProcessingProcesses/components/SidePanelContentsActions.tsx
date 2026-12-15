@@ -1,7 +1,8 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
-import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
-import { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import AddDataModal from '@/composites/AddDataModal';
+import ProcessEditorAddAppModal from '@/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal';
+import { ProcessGraph, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
+import { useAuth } from '@/app/AuthContext';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import useDeleteInstance from '@/domains/instance/useDeleteInstance';
 import { IInstance, ITask } from '@/domains/instance/Instance.model';
@@ -23,6 +24,7 @@ function SidePanelContentsActions({
 }) {
     const instanceId = instance?._id;
     const { goToProcessEditor, closeProcessesSidePanel } = useProjectProcessingNavigation();
+    const { auth } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: deleteInstance, isPending: deleteIsPending } = useDeleteInstance();
 
@@ -138,6 +140,8 @@ function SidePanelContentsActions({
                     onClose={() => setAddAppOpen(false)}
                     dataNodes={dataNodes}
                     tasksById={tasksById}
+                    userId={auth.payload.sub?.toString()}
+                    onAdded={goToProcessEditor}
                 />
             )}
             <AddDataModal instanceId={instanceId || ''} isOpen={addDataOpen} onClose={() => setAddDataOpen(false)} />

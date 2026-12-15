@@ -4,13 +4,13 @@ import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectProcessingPipeline from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
-import ProjectPage from '@features/Project/ProjectPage';
+import ProjectPageRoute from '@/app/ProjectPageRoute';
 import ProjectSettings from '@features/Project/ProjectSettings';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectPublications from '@features/Publications/ProjectPublications';
 import PublicationPage from '@features/Publications/PublicationPage';
-import PublicationSettings from '@features/Publications/PublicationSettings';
+import PublicationSettings from '@/features/PublicationSettings/PublicationSettings';
 import { PublicationVisualizationRoute } from '@features/Publications/components/PublicationVisualizationViewer';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import ScrollLock from './ScrollLock';
@@ -22,7 +22,7 @@ import AppOverview from '@/features/Apps/components/AppOverview';
 import AppProcesses from '@/features/Apps/components/AppProcesses';
 import Assistant from '@/features/Assistant/Assistant';
 import SharedConversation from '@/features/Assistant/SharedConversation';
-import { AssistantProvider } from '@/features/Assistant/contexts/AssistantContext';
+import { AssistantProvider } from '@/domains/assistant/AssistantContext';
 import BossDBData from '@/features/BossDB/BossDBData';
 import BossDBOverview from '@/features/BossDB/BossDBOverview';
 import BossDBPage from '@/features/BossDB/BossDBPage';
@@ -223,7 +223,7 @@ function AppRoutes() {
                 element={
                     <AuthRouteGuard>
                         <ScrollLock />
-                        <AssistantProvider>
+                        <AssistantProvider auth={auth}>
                             <Assistant />
                         </AssistantProvider>
                     </AuthRouteGuard>
@@ -253,7 +253,7 @@ function AppRoutes() {
                         listedProjectAccess="all"
                         privateProjectAccess={['admin', 'member', 'guest']}
                     >
-                        <ProjectPage />
+                        <ProjectPageRoute />
                     </ProjectRouteGuard>
                 }
                 children={[

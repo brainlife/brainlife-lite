@@ -1,6 +1,6 @@
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
-import PageSectionList from '@/components/Layout/PageSectionList';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
+import PageSectionList from '@/ui/Layout/PageSectionList';
 import { useAuth } from '@/app/AuthContext';
 import PublicationFilters from '@/features/Publications/components/PublicationFilters';
 import PublicationListItem from '@/features/Publications/components/PublicationListItem';

@@ -1,4 +1,4 @@
-import { Batch, MetricGroup } from './validationEngine';
+import { Batch, MetricGroup } from '@/domains/validation/validationEngine';
 import { metricDirection, scoreValue } from './enginePresentation';
 
 // Only call with a complete, server-scoped history. One chronological step per completion time.

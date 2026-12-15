@@ -7,7 +7,7 @@ import { IDandiset } from '@/domains/dandi/Dandi.model';
 import { useQuery } from '@tanstack/react-query';
 import prettyBytes from 'pretty-bytes';
 import { useContext, useMemo } from 'react';
-import { PublicCatalogCacheReadyContext } from '../publicDatasetCache';
+import { PublicCatalogCacheReadyContext } from '@/app/publicDatasetCache';
 
 import {
     publicDatasetCatalogQueries,

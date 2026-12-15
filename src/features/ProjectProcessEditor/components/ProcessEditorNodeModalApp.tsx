@@ -1,7 +1,8 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import ExpandableText from '@/components/ExpandableText';
-import Product from '@/components/Product';
-import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
+import { useAuth } from '@/app/AuthContext';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
+import ExpandableText from '@/ui/ExpandableText';
+import Product from '@/domains/task/Product';
+import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 import { appQueries } from '@/domains/app/appQueries';
 import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
 import {
@@ -17,11 +18,12 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { IProcessEditorAppNodeData } from '../processEditor.types';
+import type { IProcessEditorAppNodeData } from '@/domains/instance/ProcessGraph.model';
 
 type AppNodeModalView = 'result' | 'run';
 
 function ProcessEditorNodeModalApp({ data }: { data: IProcessEditorAppNodeData }) {
+    const { auth } = useAuth();
     const {
         data: app,
         isLoading: appIsLoading,
@@ -122,7 +124,7 @@ function ProcessEditorNodeModalApp({ data }: { data: IProcessEditorAppNodeData }
                         </Typography>
                     )
                 ) : (
-                    <SidePanelTaskRun appTask={data.task} />
+                    <SidePanelTaskRun appTask={data.task} token={auth.jwt} />
                 )}
             </DialogContent>
         </>

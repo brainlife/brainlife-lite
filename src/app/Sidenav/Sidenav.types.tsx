@@ -14,7 +14,7 @@ import {
     Shapes,
     Shield,
 } from 'lucide-react';
-import { SkaiIcon } from '@/components/SkaiIcon';
+import { SkaiIcon } from '@/ui/SkaiIcon';
 
 export const SIDEBAR_WIDTH = 240;
 export const SIDEBAR_WIDTH_SMALL = 60;

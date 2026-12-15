@@ -1,8 +1,8 @@
-import BaseModal from '@components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { Box, Button, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
-import { ILlmCall } from '../contexts/AssistantContext.types';
+import { ILlmCall } from '@/domains/assistant/Assistant.model';
 import CodeBlock from './CodeBlock';
-import { formatElapsed, formatJson } from './ReasoningPanel.helpers';
+import { formatElapsed, formatJson } from '@/domains/assistant/ReasoningPanel.helpers';
 import SectionLabel from './SectionLabel';
 
 const ROLE_COLORS: Record<string, string> = {

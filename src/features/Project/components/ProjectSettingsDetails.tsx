@@ -1,6 +1,7 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import { useAuth } from '@/app/AuthContext';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
 import useDeleteProjectById from '@/domains/project/useDeleteProjectById';
 import { Avatar, Box, Button, FormLabel, Stack, TextField } from '@mui/material';
@@ -14,7 +15,8 @@ function ProjectSettingsDetails({ editForm }: { editForm: ProjectEditFormApi }) 
     const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false);
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { mutate: deleteProject, isPending: isDeletingProject } = useDeleteProjectById();
+    const { auth } = useAuth();
+    const { mutate: deleteProject, isPending: isDeletingProject } = useDeleteProjectById(auth.payload.sub?.toString());
     const nameId = useId();
     const descriptionId = useId();
     const avatarId = useId();

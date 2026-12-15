@@ -1,6 +1,6 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import EntityHeader from '@/components/Layout/EntityHeader';
-import { IDataType } from '@/domains/app/App.model';
+import Datatype from '@/domains/datatype/Datatype';
+import EntityHeader from '@/ui/Layout/EntityHeader';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Chip, Stack } from '@mui/material';
 import { Calendar, Tag } from 'lucide-react';
 
@@ -8,7 +8,7 @@ function DatatypePageHeader({ datatype }: { datatype: IDataType }) {
     return (
         <EntityHeader
             title={
-                <DatatypeNext
+                <Datatype
                     name={datatype.name || 'Untitled datatype'}
                     size="xl"
                     fullWidth={false}

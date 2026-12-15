@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import themeMui from '@/app/theme';
+import theme from '@/app/theme';
 import { IPublication } from '@/domains/publication/Publication.model';
 import MyPublications from './MyPublications';
 
@@ -98,7 +98,7 @@ function renderMyPublications(initialEntry = '/publications?scope=mine') {
         return (
             <QueryClientProvider client={queryClient}>
                 <MemoryRouter initialEntries={[initialEntry]}>
-                    <ThemeProvider theme={themeMui}>{children}</ThemeProvider>
+                    <ThemeProvider theme={theme}>{children}</ThemeProvider>
                 </MemoryRouter>
             </QueryClientProvider>
         );

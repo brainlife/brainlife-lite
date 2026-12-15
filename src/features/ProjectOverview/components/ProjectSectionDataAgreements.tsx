@@ -1,5 +1,5 @@
-import Markdown from '@/components/Markdown/Markdown';
-import PageSection from '@/components/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
+import PageSection from '@/ui/Layout/PageSection';
 import { IProject } from '@/domains/project/Project.model';
 import { Box, FormControl, MenuItem, Select, Typography } from '@mui/material';
 
