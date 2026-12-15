@@ -120,28 +120,6 @@ const restrictedImports = ({ axios, css, domainLogic = false }) => [
 // Files that may break one import rule until their own issue lands. Each list relaxes only that rule, through a
 // `boundaries/files` category and a narrow allow policy; every other boundary rule still applies to the files.
 
-// Features and domain components that call the backend through the axios client. Backend calls belong in
-// src/domains/<entity>/ query factories or write hooks. See #566.
-const grandfatheredAxiosClientFiles = [
-    'src/features/Admin/AdminPage.tsx',
-    'src/features/Admin/EngineTeams.tsx',
-    'src/features/CompetitionReview/launchReview.ts',
-    'src/features/ProjectData/compatibleViewerLaunch.ts',
-    'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
-    'src/features/ProjectDataS3/hooks/useDownloadMultipleFiles.tsx',
-    'src/features/ProjectDataS3/hooks/useDownloadSingleFile.tsx',
-    'src/features/ProjectDataS3/hooks/useGetDownloadMultipleTotal.tsx',
-    'src/features/ProjectDataS3/hooks/useGetS3Files.tsx',
-    'src/features/ProjectDataS3/hooks/useInspectS3Selection.ts',
-    'src/features/ProjectDataS3/hooks/useRegisterS3VirtualDatasets.ts',
-    'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/features/Publications/components/PublicationPathTree.tsx',
-    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
-    'src/features/Resources/components/ResourceCapacityRows.tsx',
-    'src/domains/dataset/AwsBatchOutputViewer.tsx',
-    'src/domains/dataset/VisualizeDatatypeButton.tsx',
-];
-
 // composites/ may not import app/, but these call useAuth. Each should take the user id or token as a prop from
 // the feature that renders it. See #567.
 const grandfatheredCompositeAppFiles = [
@@ -262,7 +240,6 @@ module.exports = {
             { category: 'auth-context', pattern: 'src/app/AuthContext.tsx' },
             { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
             { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
-            { category: 'grandfathered-axios-client', pattern: grandfatheredAxiosClientFiles },
             { category: 'grandfathered-composite-app', pattern: grandfatheredCompositeAppFiles },
         ],
     },
@@ -442,10 +419,6 @@ module.exports = {
                                 message: boundaryMessages.composite,
                             },
                             // Grandfathered files relax only the import named on their list.
-                            {
-                                from: { file: { categories: 'grandfathered-axios-client' } },
-                                allow: { to: { file: { categories: 'axios-client' } } },
-                            },
                             {
                                 from: { file: { categories: 'grandfathered-composite-app' } },
                                 allow: { to: { file: { categories: 'auth-context' } } },

@@ -1,6 +1,13 @@
-import api from '@/app/axios.config';
 import { ITask } from '@/domains/instance/Instance.model';
-import { amaretti, pause, terminalTaskStatuses, waitForViewer } from '@/domains/task/viewerTask';
+import {
+    createViewerInstance,
+    fetchViewerTask,
+    pause,
+    stageViewerDatasets,
+    submitViewerTask,
+    terminalTaskStatuses,
+    waitForViewer,
+} from '@/domains/task/viewerTask';
 import { ImageSource, ReviewScene, REVIEW_VIEWER, validateRelativePath, validateSourceUrl } from './review';
 
 export function stagedPath(task: ITask, source: ImageSource): string {
@@ -25,8 +32,7 @@ export async function launchReview(options: {
     const { signal, onProgress, onTask } = options;
     const request = { signal };
     onProgress('Preparing review session…');
-    const instance = await api.post<{ _id: string }>(
-        `${amaretti()}instance`,
+    const instance = await createViewerInstance(
         {
             name: 'Competition review',
             group_id: options.groupId,
@@ -34,7 +40,7 @@ export async function launchReview(options: {
         },
         request
     );
-    const instanceId = instance.data._id;
+    const instanceId = instance._id;
     if (!instanceId) throw new Error('The review instance could not be created.');
     let scene = options.scene;
     let input: { input_self: true } | { input_instance_id: string; input_task_id: string };
@@ -50,15 +56,14 @@ export async function launchReview(options: {
         if (!options.reference.datasetId || !options.result.datasetId)
             throw new Error('Both images need a dataset ID or S3 URL.');
         onProgress('Staging reference and result images…');
-        const staged = await api.post<{ task: ITask }>(
-            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/stage`,
+        const staged = await stageViewerDatasets(
             {
                 instance_id: instanceId,
                 dataset_ids: [...new Set([options.reference.datasetId, options.result.datasetId])],
             },
             request
         );
-        let stage = staged.data.task;
+        let stage = staged.task;
         if (!stage?._id) throw new Error('The image staging task could not be created.');
         const stageId = stage._id;
         onTask(stageId);
@@ -69,7 +74,7 @@ export async function launchReview(options: {
             if (Date.now() > deadline)
                 throw new Error('Staging is taking longer than expected. Stop this session before retrying.');
             await pause(signal);
-            stage = (await api.get<ITask>(`${amaretti()}task/${stageId}`, request)).data;
+            stage = await fetchViewerTask(stageId, request);
         }
         scene = {
             ...options.scene,
@@ -82,8 +87,7 @@ export async function launchReview(options: {
     onProgress('Starting FSLeyes…');
     // Staging is complete. Do not offer to stop that task while the viewer is being submitted.
     onTask('');
-    const response = await api.post<{ task: ITask }>(
-        `${amaretti()}task`,
+    const response = await submitViewerTask(
         {
             instance_id: instanceId,
             name: 'brainlife.fsleyes-review',
@@ -101,7 +105,7 @@ export async function launchReview(options: {
         },
         request
     );
-    const taskId = response.data.task?._id;
+    const taskId = response.task?._id;
     if (!taskId) throw new Error('The viewer task could not be created.');
     onTask(taskId);
     return { url: await waitForViewer(taskId, signal, onProgress), taskId };

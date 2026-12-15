@@ -7,6 +7,18 @@ import { escapeRegExp } from '@/lib/escapeRegExp';
 import { toAPIRequestParams } from '@/lib/apiRequestParams';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
+export type InteractiveDataset = Omit<IDataset, 'datatype'> & {
+    datatype?: IDataType | string;
+    viz_preview?: { bucket?: string; prefix?: string };
+};
+
+export interface CohortSummary {
+    counts: Record<string, number>;
+    total: number;
+}
+
+const INTERACTIVE_DATASET_SELECT = 'project meta datatype datatype_tags storage storage_config viz_preview size tags';
+
 export type ProjectDatasetsPageParams = {
     skip: number;
     limit: number;
@@ -422,5 +434,103 @@ export const datasetQueries = {
             placeholderData: keepPreviousData,
             refetchOnWindowFocus: false,
             enabled: !!params?.projectId && !!params?.datatypeId,
+        }),
+    subjectDatasets: (projectId: string, subject: string) =>
+        queryOptions({
+            queryKey: ['combo-datasets', projectId, subject],
+            queryFn: async ({ signal }) => {
+                const datasets: IDataset[] = [];
+                let count = Infinity;
+                while (datasets.length < count) {
+                    const { data } = await axiosInstance.get<{ datasets: IDataset[]; count: number }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
+                        {
+                            signal,
+                            params: {
+                                find: JSON.stringify({ project: projectId, removed: false, 'meta.subject': subject }),
+                                populate: JSON.stringify([{ path: 'datatype' }]),
+                                select: '_id datatype tags datatype_tags desc meta status storage storage_config project removed',
+                                sort: '_id',
+                                limit: 100,
+                                skip: datasets.length,
+                            },
+                        }
+                    );
+                    if (!data.datasets.length) break;
+                    datasets.push(...data.datasets);
+                    count = data.count;
+                }
+                return datasets;
+            },
+            enabled: !!subject,
+        }),
+    /** Files a combined viewer can open from one dataset; `null` when its storage has no file list. */
+    viewerFiles: (projectId: string, dataset: Pick<IDataset, '_id' | 'storage'>) =>
+        queryOptions({
+            queryKey: ['combo-file-inventory', projectId, dataset._id, dataset.storage],
+            queryFn: async ({ signal }) => {
+                if (!['s3fs', 's3fs-embargo', 'copy'].includes(dataset.storage || '')) return null;
+                const { data } = await axiosInstance.get<{ files: { name: string; size?: number }[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${encodeURIComponent(dataset._id!)}/mrview-files`,
+                    { signal, params: { projectId } }
+                );
+                return data.files;
+            },
+        }),
+    cohortSummary: (projectId: string | undefined) =>
+        queryOptions({
+            queryKey: ['pub2-cohort-summary', projectId],
+            queryFn: async () => {
+                const response = await axiosInstance.get<CohortSummary>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/cohort-summary`,
+                    { params: { project: projectId } }
+                );
+                return response.data;
+            },
+            enabled: !!projectId,
+            staleTime: 5 * 60 * 1000,
+            retry: false,
+        }),
+    /** Up to 500 stored datasets in a project, with datatype populated, for picking interactive visualizations. */
+    interactiveDatasets: (projectId: string | undefined) =>
+        queryOptions({
+            queryKey: ['pub2-interactive-datasets', projectId, 'available'],
+            queryFn: async () => {
+                const response = await axiosInstance.get<{ datasets?: InteractiveDataset[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
+                    {
+                        params: {
+                            find: JSON.stringify({ project: projectId, status: 'stored', removed: false }),
+                            select: INTERACTIVE_DATASET_SELECT,
+                            populate: 'datatype',
+                            sort: 'meta.subject meta.session',
+                            limit: 500,
+                        },
+                    }
+                );
+                return response.data.datasets || [];
+            },
+            enabled: !!projectId,
+            staleTime: 5 * 60 * 1000,
+        }),
+    interactiveDatasetsByIds: (datasetIds: string[]) =>
+        queryOptions({
+            queryKey: ['pub2-interactive-datasets', 'saved', datasetIds],
+            queryFn: async () => {
+                const response = await axiosInstance.get<{ datasets?: InteractiveDataset[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
+                    {
+                        params: {
+                            find: JSON.stringify({ _id: { $in: datasetIds } }),
+                            select: INTERACTIVE_DATASET_SELECT,
+                            populate: 'datatype',
+                            limit: datasetIds.length,
+                        },
+                    }
+                );
+                return response.data.datasets || [];
+            },
+            enabled: datasetIds.length > 0,
+            staleTime: 5 * 60 * 1000,
         }),
 };

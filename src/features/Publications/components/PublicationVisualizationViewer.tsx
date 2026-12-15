@@ -1,7 +1,7 @@
-import axiosInstance from '@/app/axios.config';
 import NiiVueViewer from '@/ui/NiiVue/NiiVueViewer';
 import NeuroglancerViewer from '@/domains/project/NeuroglancerViewer';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
+import { buildVisualizationDataUrl } from '@/domains/publication/Publication.helpers';
 import { IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
 import { Alert, Box, CircularProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -9,11 +9,8 @@ import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import PrfViewer from './PrfViewer';
 import {
-    buildVisualizationDataUrl,
-    buildVisualizationListUrl,
     filterMeshFiles,
     getListedFileName,
-    IPublicationVisualizationFile,
     resolvePublicationGroup,
     resolveVolumeFilename,
 } from '../publicationVisualization.utils';
@@ -23,14 +20,6 @@ interface PublicationVisualizationViewerProps {
     publicationId: string;
     groupRef: string;
     visualizationIndex: number;
-}
-
-interface IImageManifest {
-    images?: Array<{
-        filename?: string;
-        name?: string;
-        desc?: string;
-    }>;
 }
 
 const meshColors: Array<[number, number, number, number]> = [
@@ -72,40 +61,26 @@ export default function PublicationVisualizationViewer({
     const visualization = group?.interactiveVisualizations?.[visualizationIndex];
     const needsFileList = !!visualization && isMeshViewer(visualization);
     const listQuery = useQuery({
-        queryKey: ['publication-visualization-files', publicationId, groupRef, visualizationIndex],
-        queryFn: async () => {
-            const response = await axiosInstance.get<{ files?: IPublicationVisualizationFile[] }>(
-                buildVisualizationListUrl(publicationId, groupRef, visualizationIndex)
-            );
-            return response.data.files || [];
-        },
+        ...publicationQueries.visualizationFiles(publicationId, groupRef, visualizationIndex),
         enabled: needsFileList,
     });
 
     const volumeFilename = visualization ? resolveVolumeFilename(visualization) : undefined;
     const imageManifestFilename = visualization?.files?.manifest || 'images.json';
     const imageManifestQuery = useQuery({
-        queryKey: ['publication-visualization-images', publicationId, groupRef, visualizationIndex],
-        queryFn: async () => {
-            const response = await axiosInstance.get<IImageManifest>(
-                buildVisualizationDataUrl(publicationId, groupRef, visualizationIndex, imageManifestFilename)
-            );
-            return response.data.images || [];
-        },
+        ...publicationQueries.visualizationImages(publicationId, groupRef, visualizationIndex, imageManifestFilename),
         enabled: visualization?.viewer === 'images',
     });
 
     const configuredZarrSource = visualization?.files?.url || visualization?.files?.zarr;
     const zarrPointerFilename = visualization?.files?.cloud_url || 'cloud_url';
     const zarrPointerQuery = useQuery({
-        queryKey: ['publication-visualization-zarr', publicationId, groupRef, visualizationIndex, zarrPointerFilename],
-        queryFn: async () => {
-            const response = await axiosInstance.get<string>(
-                buildVisualizationDataUrl(publicationId, groupRef, visualizationIndex, zarrPointerFilename),
-                { responseType: 'text' }
-            );
-            return response.data.trim();
-        },
+        ...publicationQueries.visualizationZarrPointer(
+            publicationId,
+            groupRef,
+            visualizationIndex,
+            zarrPointerFilename
+        ),
         enabled: visualization?.viewer === 'zarrview' && !configuredZarrSource,
     });
 
