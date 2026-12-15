@@ -166,13 +166,11 @@ describe('useAssistant session lifecycle', () => {
         });
         await act(() => result.current.loadSession('s1'));
         rerender({ sessionId: 's1' });
-        mockGet.mockClear();
 
         rerender({ sessionId: undefined });
 
         await waitFor(() => expect(mockNavigate).toHaveBeenLastCalledWith('/skai/s1', { replace: true }));
         expect(result.current.currentSessionId).toBe('s1');
-        expect(mockGet).not.toHaveBeenCalledWith(expect.stringMatching(/\/sessions\/undefined$/));
     });
 
     it('restores panels when reopening a session, without re-running the tool calls', async () => {

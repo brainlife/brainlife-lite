@@ -33,7 +33,7 @@ describe('AssistantProvider', () => {
         expect(urlPassedToHook()).toEqual({ sessionId: 's1', navigate: expect.any(Function) });
     });
 
-    it('keeps the router from the hook when embedded in another page', () => {
+    it('passes no URL sync to the hook when embedded in another page', () => {
         renderAt('/skai/s1', false);
         expect(urlPassedToHook()).toBeUndefined();
     });
