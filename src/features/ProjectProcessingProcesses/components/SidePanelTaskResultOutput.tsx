@@ -23,7 +23,7 @@ function SidePanelTaskResultOutput({
     appTask: ITask;
     tasksById: Map<string, ITask>;
 }) {
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const { projectId } = useParams<{ projectId: string }>();
     const validatorTask = dataNode.validatorTaskId ? tasksById.get(dataNode.validatorTaskId) : undefined;
     const archiveTask = dataNode.archiveTaskId ? tasksById.get(dataNode.archiveTaskId) : undefined;
@@ -96,6 +96,9 @@ function SidePanelTaskResultOutput({
                             datasetId={dataNode.datasetId}
                             task={appTask}
                             output={dataNode.output}
+                            userId={auth.payload.sub?.toString()}
+                            token={auth.jwt}
+                            refreshJwt={refreshJwt}
                             archive={{
                                 projectId,
                                 outputId: validatorTask ? validatorTask.config?._outputs?.[0]?.id : dataNode.output.id,

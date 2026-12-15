@@ -142,16 +142,6 @@ const grandfatheredAxiosClientFiles = [
     'src/domains/dataset/VisualizeDatatypeButton.tsx',
 ];
 
-// composites/ may not import app/, but these call useAuth. Each should take the user id or token as a prop from
-// the feature that renders it. See #567.
-const grandfatheredCompositeAppFiles = [
-    'src/composites/CopyDatasetsToProjectButton.tsx',
-    'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/composites/DatasetModal/DatasetModalDetails.tsx',
-    'src/composites/DatasetModal/DatasetModalDetailsValidation.tsx',
-    'src/composites/SidePanelTaskActions/DownloadOutputButton.tsx',
-];
-
 // Top-level entries allowed in src/composites/: a file name without its extension, or a folder name. A file's
 // siblings that share its name (spec, helpers, consts) and everything inside a listed folder are allowed too.
 // composites/ is a last resort (AGENTS.md: Where a new file goes). These were there when the list started (#581);
@@ -259,11 +249,9 @@ module.exports = {
             { category: 'app-entry', pattern: 'src/app/{main,App,AppRoutes}.tsx' },
             { category: 'theme', pattern: 'src/app/theme.ts' },
             { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
-            { category: 'auth-context', pattern: 'src/app/AuthContext.tsx' },
             { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
             { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
             { category: 'grandfathered-axios-client', pattern: grandfatheredAxiosClientFiles },
-            { category: 'grandfathered-composite-app', pattern: grandfatheredCompositeAppFiles },
         ],
     },
     rules: {
@@ -445,10 +433,6 @@ module.exports = {
                             {
                                 from: { file: { categories: 'grandfathered-axios-client' } },
                                 allow: { to: { file: { categories: 'axios-client' } } },
-                            },
-                            {
-                                from: { file: { categories: 'grandfathered-composite-app' } },
-                                allow: { to: { file: { categories: 'auth-context' } } },
                             },
                             // Specs wrap what they render in the app theme and mock or spy on the axios client.
                             {
