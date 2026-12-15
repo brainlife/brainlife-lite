@@ -4,7 +4,6 @@ import { EMessageType, IForm, IFormResponse, SkaiLocationState } from './Assista
 
 const consumedSkaiPromptIds = new Set<string>();
 
-/** The router's current location and navigate, passed in by the page so this hook stays free of the router. */
 export interface ChatComposerNavigation {
     location: { pathname: string; state: unknown };
     navigate: (path: string, options: { replace: boolean; state: null }) => void | Promise<void>;

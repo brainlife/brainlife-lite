@@ -10,7 +10,6 @@ const PHASE_ICONS: Record<EReactPhase, LucideIcon> = {
     [EReactPhase.FINAL_ANSWER]: Sparkles,
 };
 
-/** The icon for a reasoning phase, or a brain for a phase this client does not know yet. */
 function PhaseIcon({ phase, size, color }: { phase: EReactPhase; size: number; color: string }) {
     const Icon = PHASE_ICONS[phase] ?? Brain;
     return <Icon size={size} strokeWidth={2.25} color={color} />;

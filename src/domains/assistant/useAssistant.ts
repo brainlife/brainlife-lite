@@ -34,17 +34,12 @@ export interface AssistantAuth {
     payload: { id: string | undefined; sub: number | string | undefined };
 }
 
-/** The session id in the /skai/<id> URL, and the router's navigate, which takes a path and replaces the URL. */
-export interface AssistantUrl {
+export interface AssistantUrlSync {
     sessionId: string | undefined;
     navigate: (path: string, options: { replace: boolean }) => void | Promise<void>;
 }
 
-/**
- * `auth` is the signed-in user's token and ids, passed in by the feature that mounts the chat. `url` keeps the open
- * session in the /skai/<id> URL; leave it out where the chat is embedded in another page.
- */
-function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrl }) {
+function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSync }) {
     const [sessionId, setSessionId] = useState<string | undefined>();
     const urlSessionId = url?.sessionId;
     const navigate = url?.navigate;
