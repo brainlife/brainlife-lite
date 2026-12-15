@@ -1,7 +1,7 @@
 import { Typography } from '@mui/material';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { markdownComponents } from './markdownComponents';
+import { markdownComponents } from './MarkdownComponents';
 
 function Markdown({ markdown = '' }: { markdown: string | undefined }) {
     return (

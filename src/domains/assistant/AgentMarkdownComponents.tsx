@@ -2,8 +2,8 @@ import { Box, Link } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material';
 import { createContext, useContext } from 'react';
 import type { Components } from 'react-markdown';
-import { cellLayoutSx, makeElement, makeScrollableTable, withoutNode } from '@/ui/Markdown/markdownComponents';
-import type { TagProps } from '@/ui/Markdown/markdownComponents';
+import { cellLayoutSx, makeElement, makeScrollableTable, withoutNode } from '@/ui/Markdown/MarkdownComponents';
+import type { TagProps } from '@/ui/Markdown/MarkdownComponents';
 
 const agentCodeSx = {
     bgcolor: 'surfaceMuted',
