@@ -9,7 +9,7 @@ const narrowScreen = '@media (max-width:768px)';
 
 export const groupEditorSx = { gap: '10px' } satisfies SxProps<Theme>;
 
-export const groupEditorSectionSx = { background: 'transparent' } satisfies SxProps<Theme>;
+export const groupEditorSectionSx = { background: 'transparent', borderRadius: '10px' } satisfies SxProps<Theme>;
 
 export const affiliationListSx = {
     display: 'grid',
