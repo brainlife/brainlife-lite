@@ -17,7 +17,6 @@ export function withoutNode<Props extends ExtraProps>({ node, ...props }: Props)
     return props;
 }
 
-// Renders `tag` through a MUI component (Box, Typography, Link) with the given variant and sx.
 export function makeElement<Tag extends keyof React.JSX.IntrinsicElements>(
     MuiComponent: ElementType,
     tag: Tag,
@@ -28,7 +27,6 @@ export function makeElement<Tag extends keyof React.JSX.IntrinsicElements>(
     };
 }
 
-// Long tables scroll sideways inside their own box instead of widening the page.
 export function makeScrollableTable(scrollSx: SxProps<Theme>, MuiComponent: ElementType, tableStyle: IElementStyle) {
     return function ScrollableTable(props: TagProps<'table'>) {
         return (
@@ -92,8 +90,7 @@ function Img(props: TagProps<'img'>) {
     );
 }
 
-// The document look (publication and app descriptions). Block elements keep the UA margins they had
-// under the old stylesheet, so only the explicit ones are set.
+// Block elements keep browser default margins on purpose; only the ones the old stylesheet overrode are set.
 export const markdownComponents: Components = {
     h1: makeElement(Typography, 'h1', {
         variant: 'h6',

@@ -15,7 +15,6 @@ const agentCodeSx = {
     borderRadius: '4px',
 };
 
-// A link to an assistant panel renders as a clickable code chip.
 const panelLinkSx: SxProps<Theme> = [
     agentCodeSx,
     {
@@ -34,7 +33,6 @@ export const AgentAnchor = makeElement(Link, 'a', { sx: { fontSize: '1rem', text
 
 type LinkClickHandler = (href: string, event: React.MouseEvent<HTMLElement>) => void;
 
-// Panel links open in the assistant panel; every other link reports its click and keeps its href.
 export function makeLinkRenderer(onLinkClick: LinkClickHandler) {
     return function AgentLink({ href, children, ...rest }: TagProps<'a'>) {
         if (href && href.startsWith('panel://')) {
@@ -60,7 +58,6 @@ const makeAgentHeading = <Tag extends keyof React.JSX.IntrinsicElements>(
     sx: SxProps<Theme> = {}
 ) => makeElement(Box, tag, { sx: { fontSize, fontWeight, m: margin, lineHeight: 1.3, ...sx } });
 
-// A list inside any other list is tighter than a top-level one.
 const InListContext = createContext(false);
 
 const makeAgentList = (tag: 'ul' | 'ol') =>
@@ -90,8 +87,7 @@ const agentCellSx = {
     '&:not(:first-of-type)': { borderLeft: 1, borderColor: 'divider' },
 };
 
-// The assistant's look (chat bubbles). It shares only the building blocks with the document map:
-// it sets no theme font on the elements, so text follows the bubble it sits in.
+// No Typography variants here, so text inherits the chat bubble's font instead of the theme's.
 export const agentMarkdownComponents: Components = {
     h1: makeAgentHeading('h1', '1.25rem', 700, '1rem 0 0.35rem'),
     h2: makeAgentHeading('h2', '1.15rem', 700, '0.9rem 0 0.3rem'),
