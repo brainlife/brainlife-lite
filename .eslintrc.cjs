@@ -49,8 +49,6 @@ const grandfatheredLongFiles = [
     'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 
-const grandfatheredCssImportFiles = ['src/features/Publications/components/PublicationPagePub2.tsx'];
-
 const defaultAxiosMessage =
     'Use the shared client from @/app/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/app/axios.config instead.';
 const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
@@ -391,10 +389,6 @@ module.exports = {
         {
             files: grandfatheredLongFiles,
             rules: { 'max-lines': 'off' },
-        },
-        {
-            files: grandfatheredCssImportFiles,
-            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
             files: ['src/domains/**', 'src/app/axios.config.ts'],

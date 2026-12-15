@@ -7,9 +7,8 @@ import {
 import type { SxProps, Theme } from '@mui/material';
 
 /**
- * Look of the publication page hero, tabs strip, content cards and footer, shared by the page header and the loading
- * skeleton. Each value is the winning result of the old global `PublicationPage.pub2.css` rules; `PublicationPagePub2`
- * still uses those rules until it is converted.
+ * Look of the publication page hero, tabs strip, content cards and footer, shared by the page header, the loading
+ * skeleton and the legacy page. Each value is the winning result of the old global `PublicationPage.pub2.css` rules.
  */
 const NARROW_VIEWPORT = '@media (max-width:768px)';
 const CONTENT_BORDER = '1px solid var(--mui-palette-divider)';
