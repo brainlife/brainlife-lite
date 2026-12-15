@@ -4,6 +4,7 @@ import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { buildVisualizationDataUrl } from '@/domains/publication/Publication.helpers';
 import { IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
 import { Alert, Box, CircularProgress, Typography } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -14,7 +15,51 @@ import {
     resolvePublicationGroup,
     resolveVolumeFilename,
 } from '../publicationVisualization.utils';
-import './PublicationVisualizationViewer.css';
+
+const messageSx: SxProps<Theme> = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '12px',
+    width: '100%',
+    height: '100%',
+    minHeight: 260,
+    padding: '24px',
+    bgcolor: 'background.default',
+};
+
+const imageGridSx: SxProps<Theme> = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+    gap: '16px',
+    height: '100%',
+    padding: '16px',
+    overflow: 'auto',
+    bgcolor: 'background.default',
+};
+
+const imageCardSx: SxProps<Theme> = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignSelf: 'start',
+    overflow: 'hidden',
+    border: '1px solid',
+    borderColor: 'divider',
+    borderRadius: '6px',
+    bgcolor: 'background.paper',
+    color: 'text.primary',
+    textDecoration: 'none',
+};
+
+const imageSx: SxProps<Theme> = {
+    display: 'block',
+    width: '100%',
+    aspectRatio: '4 / 3',
+    objectFit: 'contain',
+    background: '#0b0f14',
+};
+
+const imageNameSx: SxProps<Theme> = { padding: '10px 12px', fontSize: '0.82rem' };
 
 interface PublicationVisualizationViewerProps {
     publicationId: string;
@@ -42,7 +87,7 @@ function isMeshViewer(visualization: IPublicationGroupInteractiveVisualization) 
 
 function ViewerMessage({ children }: { children: string }) {
     return (
-        <Box className="publication-viewer-message">
+        <Box sx={messageSx}>
             <Alert severity="info">{children}</Alert>
         </Box>
     );
@@ -106,7 +151,7 @@ export default function PublicationVisualizationViewer({
 
     if (publicationQuery.isLoading) {
         return (
-            <Box className="publication-viewer-loading">
+            <Box sx={messageSx}>
                 <CircularProgress />
                 <Typography>Loading visualization...</Typography>
             </Box>
@@ -122,7 +167,7 @@ export default function PublicationVisualizationViewer({
     if (needsFileList) {
         if (listQuery.isLoading) {
             return (
-                <Box className="publication-viewer-loading">
+                <Box sx={messageSx}>
                     <CircularProgress />
                     <Typography>Listing visualization files...</Typography>
                 </Box>
@@ -145,7 +190,7 @@ export default function PublicationVisualizationViewer({
     if (visualization.viewer === 'images') {
         if (imageManifestQuery.isLoading) {
             return (
-                <Box className="publication-viewer-loading">
+                <Box sx={messageSx}>
                     <CircularProgress />
                     <Typography>Loading images...</Typography>
                 </Box>
@@ -154,7 +199,7 @@ export default function PublicationVisualizationViewer({
         if (imageManifestQuery.isError) return <ViewerMessage>Unable to load the image manifest.</ViewerMessage>;
 
         return (
-            <div className="publication-viewer-images">
+            <Box sx={imageGridSx}>
                 {(imageManifestQuery.data || []).map((image, index) => {
                     if (!image.filename) return null;
                     const imageUrl = buildVisualizationDataUrl(
@@ -164,20 +209,34 @@ export default function PublicationVisualizationViewer({
                         image.filename
                     );
                     return (
-                        <a href={imageUrl} target="_blank" rel="noopener noreferrer" key={`${image.filename}-${index}`}>
-                            <img src={imageUrl} alt={image.desc || image.name || `Visualization ${index + 1}`} />
-                            <span>{image.name || image.filename}</span>
-                        </a>
+                        <Box
+                            component="a"
+                            sx={imageCardSx}
+                            href={imageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            key={`${image.filename}-${index}`}
+                        >
+                            <Box
+                                component="img"
+                                sx={imageSx}
+                                src={imageUrl}
+                                alt={image.desc || image.name || `Visualization ${index + 1}`}
+                            />
+                            <Box component="span" sx={imageNameSx}>
+                                {image.name || image.filename}
+                            </Box>
+                        </Box>
                     );
                 })}
-            </div>
+            </Box>
         );
     }
 
     if (visualization.viewer === 'zarrview' || visualization.viewer === 'neuroglancer') {
         if (zarrPointerQuery.isLoading) {
             return (
-                <Box className="publication-viewer-loading">
+                <Box sx={messageSx}>
                     <CircularProgress />
                     <Typography>Resolving Zarr source...</Typography>
                 </Box>
@@ -224,12 +283,12 @@ export function PublicationVisualizationRoute() {
     }
 
     return (
-        <div className="publication-viewer-route">
+        <Box sx={{ width: '100%', height: '100vh', minHeight: 520, background: '#05070a' }}>
             <PublicationVisualizationViewer
                 publicationId={publicationId}
                 groupRef={groupRef}
                 visualizationIndex={parsedVisualizationIndex}
             />
-        </div>
+        </Box>
     );
 }
