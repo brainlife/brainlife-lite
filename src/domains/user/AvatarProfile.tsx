@@ -14,10 +14,10 @@ const innerProfileContainerSx = {
     alignItems: 'center',
     justifyContent: 'center',
 };
+// No fontSize: the old CSS-module 12px always lost to Typography's own size, so leaving it out keeps the look.
 const profileTextSx = {
     maxWidth: '100%',
     textOverflow: 'ellipsis',
-    fontSize: '12px',
     overflow: 'hidden',
     whiteSpace: 'nowrap',
     textAlign: 'center',
