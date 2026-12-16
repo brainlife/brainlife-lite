@@ -183,6 +183,10 @@ export const engineApi = {
         (await api.get<TeamAccess>(`${endpoint()}/teams/access`, { params: { team } })).data,
     requestTeamAccess: async (team: string) =>
         (await api.post<TeamAccess>(`${endpoint()}/teams/access`, { team })).data,
+    teamRole: async (userId: string) =>
+        (await api.get<{ enabled: boolean }>(`${import.meta.env.VITE_AUTH_API_URL}engine-teams/${userId}`)).data,
+    setTeamRole: async (userId: string, enabled: boolean) =>
+        api.put(`${import.meta.env.VITE_AUTH_API_URL}engine-teams/${userId}`, { enabled }),
     teamRequests: async () => (await api.get<TeamRequest[]>(`${endpoint()}/team-requests`)).data,
     reviewTeamRequest: async (id: string, status: 'approved' | 'rejected') =>
         api.post(`${endpoint()}/team-requests/${id}`, { status }),

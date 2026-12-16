@@ -11,7 +11,7 @@ import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 type SetupInputTaskView = 'datasets' | 'run';
 
 function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const stagedOutputs = task.config?._outputs || [];
     const isStagerDone = task.status === ETaskStatus.FINISHED;
     const [view, setView] = useState<SetupInputTaskView>(isStagerDone ? 'datasets' : 'run');
@@ -73,6 +73,9 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
                                 datasetId={stagedOutput.dataset_id}
                                 task={task}
                                 output={stagedOutput}
+                                userId={auth.payload.sub?.toString()}
+                                token={auth.jwt}
+                                refreshJwt={refreshJwt}
                             />
                         </Box>
                     ))}

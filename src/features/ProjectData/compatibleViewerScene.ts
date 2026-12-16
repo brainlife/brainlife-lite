@@ -239,14 +239,3 @@ export function formatBytes(bytes: number) {
     const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)) - 1, units.length - 1);
     return `${(bytes / 1024 ** (index + 1)).toFixed(1)} ${units[index]}`;
 }
-export type WorkerPreflight = {
-    totalBytes: number;
-    downloadBytes: number;
-    mountedBytes: number;
-    cachedBytes: number;
-    availableMemoryBytes: number;
-    diskAvailableBytes: number;
-    warnings: string[];
-    state: 'preparing' | 'ready';
-    completedFiles?: number;
-};

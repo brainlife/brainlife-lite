@@ -25,7 +25,7 @@ function DataTableHeaderActions({
 }) {
     const { mutate, isPending } = useDeleteDatasets();
     const { projectId } = useParams<{ projectId: string }>();
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const { canEdit } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [addToProcessIsOpen, setAddToProcessIsOpen] = useState(false);
@@ -189,7 +189,11 @@ function DataTableHeaderActions({
                                 </Button>
                             </Tooltip>
                         )}
-                        <CopyDatasetsToProjectButton datasetIds={selectedDatasetIds}>
+                        <CopyDatasetsToProjectButton
+                            datasetIds={selectedDatasetIds}
+                            userId={auth.payload.sub?.toString()}
+                            refreshJwt={refreshJwt}
+                        >
                             Copy ({selectedItems.length})
                         </CopyDatasetsToProjectButton>
                         {canEdit && (

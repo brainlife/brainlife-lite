@@ -9,6 +9,7 @@ import { Cog, GitBranch, Github } from 'lucide-react';
 import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import AppsPageListItemDatatypes from './AppsPageListItemDatatypes';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 const statusChipSx = {
     borderRadius: '12px',
@@ -179,15 +180,15 @@ function AppsPageListItem({
                                     sx={{
                                         minWidth: 0,
                                         color: app.removed ? 'warning.dark' : 'primary.main',
+                                        ...lineClampSx(1),
                                     }}
-                                    className="line-clamp-1"
                                 >
                                     {app.name}
                                 </Typography>
                             </Box>
 
                             {description && (
-                                <Typography variant="data" color="text.secondary" className="line-clamp-1">
+                                <Typography sx={lineClampSx(1)} variant="data" color="text.secondary">
                                     {description}
                                 </Typography>
                             )}

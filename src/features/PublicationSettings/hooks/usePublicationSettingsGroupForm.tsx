@@ -1,4 +1,3 @@
-import axiosInstance from '@/app/axios.config';
 import { useAuth } from '@/app/AuthContext';
 import { IDataType, IDatatypeVisualizerOption } from '@/domains/datatype/Datatype.model';
 import {
@@ -13,19 +12,15 @@ import {
 } from '@/domains/publication/Publication.model';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
+import { datasetQueries, type InteractiveDataset } from '@/domains/dataset/datasetQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import {
     emptyGroup,
     interactiveDatasetDatatypeId,
     interactiveDatasetDatatypeName,
     interactiveDatasetLabel,
-    type InteractiveDataset,
     type MediaDraftType,
 } from '@/features/PublicationSettings/components/PublicationSettingsGroups.helpers';
-
-interface CohortSummary {
-    counts: Record<string, number>;
-    total: number;
-}
 
 const COHORT_ORDER = ['HCP', 'CamCAN', 'PING'];
 
@@ -88,19 +83,7 @@ function usePublicationSettingsGroupForm(
         return publication.project._id;
     }, [publication.project]);
 
-    const cohortSummaryQuery = useQuery({
-        queryKey: ['pub2-cohort-summary', publicationProjectId],
-        queryFn: async () => {
-            const response = await axiosInstance.get<CohortSummary>(
-                `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/cohort-summary`,
-                { params: { project: publicationProjectId } }
-            );
-            return response.data;
-        },
-        enabled: !!publicationProjectId,
-        staleTime: 5 * 60 * 1000,
-        retry: false,
-    });
+    const cohortSummaryQuery = useQuery(datasetQueries.cohortSummary(publicationProjectId));
 
     const cohortCounts = cohortSummaryQuery.data?.counts;
     const savedCohortsKey = JSON.stringify(
@@ -137,49 +120,11 @@ function usePublicationSettingsGroupForm(
     const shouldLoadInteractiveDatasets = Object.values(interactiveAddOpenByGroup).some(Boolean);
 
     const interactiveDatasetsQuery = useQuery({
-        queryKey: ['pub2-interactive-datasets', publicationProjectId, 'available'],
-        queryFn: async () => {
-            const response = await axiosInstance.get<{ datasets?: InteractiveDataset[] }>(
-                `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
-                {
-                    params: {
-                        find: JSON.stringify({
-                            project: publicationProjectId,
-                            status: 'stored',
-                            removed: false,
-                        }),
-                        select: 'project meta datatype datatype_tags storage storage_config viz_preview size tags',
-                        populate: 'datatype',
-                        sort: 'meta.subject meta.session',
-                        limit: 500,
-                    },
-                }
-            );
-            return response.data.datasets || [];
-        },
+        ...datasetQueries.interactiveDatasets(publicationProjectId),
         enabled: !!publicationProjectId && shouldLoadInteractiveDatasets,
-        staleTime: 5 * 60 * 1000,
     });
 
-    const savedInteractiveDatasetsQuery = useQuery({
-        queryKey: ['pub2-interactive-datasets', publicationProjectId, 'saved', savedInteractiveDatasetIds],
-        queryFn: async () => {
-            const response = await axiosInstance.get<{ datasets?: InteractiveDataset[] }>(
-                `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
-                {
-                    params: {
-                        find: JSON.stringify({ _id: { $in: savedInteractiveDatasetIds } }),
-                        select: 'project meta datatype datatype_tags storage storage_config viz_preview size tags',
-                        populate: 'datatype',
-                        limit: savedInteractiveDatasetIds.length,
-                    },
-                }
-            );
-            return response.data.datasets || [];
-        },
-        enabled: savedInteractiveDatasetIds.length > 0,
-        staleTime: 5 * 60 * 1000,
-    });
+    const savedInteractiveDatasetsQuery = useQuery(datasetQueries.interactiveDatasetsByIds(savedInteractiveDatasetIds));
 
     const availableInteractiveDatasets = useMemo(
         () =>
@@ -231,23 +176,7 @@ function usePublicationSettingsGroupForm(
     );
 
     const interactiveDatatypeQueries = useQueries({
-        queries: selectedInteractiveDatatypeIds.map((datatypeId) => ({
-            queryKey: ['pub2-interactive-datatype', datatypeId],
-            queryFn: async () => {
-                const response = await axiosInstance.get<{ datatypes?: IDataType[] }>(
-                    `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`,
-                    {
-                        params: {
-                            find: JSON.stringify({ _id: datatypeId }),
-                            populate: 'uis',
-                            limit: 1,
-                        },
-                    }
-                );
-                return response.data.datatypes?.[0] || null;
-            },
-            staleTime: 10 * 60 * 1000,
-        })),
+        queries: selectedInteractiveDatatypeIds.map((datatypeId) => datatypeQueries.withVisualizers(datatypeId)),
     });
 
     const interactiveDatatypeById = useMemo(() => {
@@ -265,13 +194,7 @@ function usePublicationSettingsGroupForm(
     );
 
     const interactiveUiRegistryQuery = useQuery({
-        queryKey: ['pub2-interactive-ui-registry'],
-        queryFn: async () => {
-            const response = await axiosInstance.get<{ uis?: IDatatypeVisualizerOption[] }>(
-                `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype/ui`
-            );
-            return response.data.uis || [];
-        },
+        ...datatypeQueries.visualizers(),
         enabled: needsNiivueRegistry,
         staleTime: 10 * 60 * 1000,
     });

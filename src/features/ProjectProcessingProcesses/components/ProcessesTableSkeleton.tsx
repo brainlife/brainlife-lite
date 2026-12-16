@@ -8,14 +8,21 @@ import {
     TableHead,
     Paper,
 } from '@mui/material';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function ProcessesTableSkeleton({ cols }: { cols: number }) {
     return (
         <TableContainer
             component={Paper}
             elevation={0}
-            className="sleek-scrollbar"
-            sx={{ width: '100%', borderRadius: 1, px: 2, maxHeight: 'calc(100vh - 330px)', overflow: 'auto' }}
+            sx={{
+                ...sleekScrollbarSx,
+                width: '100%',
+                borderRadius: 1,
+                px: 2,
+                maxHeight: 'calc(100vh - 330px)',
+                overflow: 'auto',
+            }}
         >
             <MuiTable size="small">
                 <TableHead>

@@ -4,9 +4,9 @@ import { Alert, Box, Button, LinearProgress, Stack, Typography, useMediaQuery, u
 import { LineChart } from '@mui/x-charts/LineChart';
 import { useAuth } from '@/app/AuthContext';
 import { Batch, engineApi, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricDirection, metricLabel } from './enginePresentation';
-import { bestScoreHistory } from './historySeries';
-import { historyTimeAxis } from './historyTimeAxis';
+import { metricDirection, metricLabel } from '@/domains/validation/enginePresentation';
+import { bestScoreHistory } from '@/domains/validation/historySeries';
+import { historyTimeAxis } from '@/lib/historyTimeAxis';
 import { appPrimary } from '@/app/theme';
 
 export default function BenchmarkHistory({

@@ -25,6 +25,7 @@ import CollectionDataTableHead from './components/CollectionDataTableHead';
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
 import useCollectionDataTableState from './hooks/useCollectionDataTableState';
 import Datatype from '@/domains/datatype/Datatype';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function CollectionData() {
     const { collectionId, dataTableFilters, updateDataTableFilter, goToVersion } = useCollectionNavigation();
@@ -139,8 +140,8 @@ function CollectionData() {
                 <TableContainer
                     component={Paper}
                     elevation={0}
-                    className="sleek-scrollbar"
                     sx={{
+                        ...sleekScrollbarSx,
                         maxHeight: 'calc(100vh - 284px)',
                         overflow: 'auto',
                         opacity: isFetching && !isLoading ? 0.6 : 1,

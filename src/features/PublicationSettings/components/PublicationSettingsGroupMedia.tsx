@@ -28,7 +28,7 @@ import {
     updateAt,
     type MediaDraftType,
 } from './PublicationSettingsGroups.helpers';
-import './PublicationSettingsGroups.css';
+import * as groupStyles from './PublicationSettingsGroups.consts';
 
 const MEDIA_TYPE_OPTIONS: Array<{ value: MediaDraftType; label: string; help: string; example: string }> = [
     {
@@ -161,15 +161,15 @@ function PublicationSettingsGroupMedia({
                             </Button>
                         </Grid>
                         <Grid size={12}>
-                            <div className="pub2-media-help-card">
-                                <div className="pub2-media-help-title">
+                            <Box sx={groupStyles.mediaHelpCardSx}>
+                                <Box sx={groupStyles.mediaHelpTitleSx}>
                                     {
                                         MEDIA_TYPE_OPTIONS.find(
                                             (option) =>
                                                 option.value === (mediaDraftTypeByGroup[groupIndex] || 'interactive')
                                         )?.label
                                     }
-                                </div>
+                                </Box>
                                 <div>
                                     {
                                         MEDIA_TYPE_OPTIONS.find(
@@ -178,15 +178,15 @@ function PublicationSettingsGroupMedia({
                                         )?.help
                                     }
                                 </div>
-                                <div className="pub2-media-help-example">
+                                <Box sx={groupStyles.mediaHelpExampleSx}>
                                     {
                                         MEDIA_TYPE_OPTIONS.find(
                                             (option) =>
                                                 option.value === (mediaDraftTypeByGroup[groupIndex] || 'interactive')
                                         )?.example
                                     }
-                                </div>
-                            </div>
+                                </Box>
+                            </Box>
                         </Grid>
                     </Grid>
 

@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAssistantContext } from './AssistantContext';
 import { EReactPhase, IMessage, IReasoningMessageContent, IReasoningStep } from './Assistant.model';
 import ExpandChevron from './ExpandChevron';
+import PhaseIcon from './PhaseIcon';
 import { phaseMeta } from './ReasoningPanel.helpers';
 
 const truncate = (s: string, max = 120) => {
@@ -89,7 +90,6 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                     {steps.map((step, i) => {
                         const inProgress = !complete && i === steps.length - 1;
                         const meta = phaseMeta(step);
-                        const Icon = meta.Icon;
                         const subline =
                             step.phase === EReactPhase.ACTION && step.tool_name
                                 ? step.tool_name
@@ -109,7 +109,7 @@ function ReasoningMessage({ message }: { message: IMessage }) {
                                     slotProps={{ secondary: { sx: { wordBreak: 'break-word' } } }}
                                     primary={
                                         <Stack direction="row" spacing={0.75} useFlexGap alignItems="center">
-                                            <Icon size={11} strokeWidth={2.25} color={meta.color} />
+                                            <PhaseIcon phase={step.phase} size={11} color={meta.color} />
                                             <Typography variant="caption" fontWeight={600} color={meta.color}>
                                                 {meta.label}
                                             </Typography>

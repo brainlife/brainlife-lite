@@ -5,6 +5,7 @@ import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
     const { auth } = useAuth();
@@ -63,8 +64,7 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
                     onClick={() => void handleSelectApp()}
                     disabled={!selectedApp}
                     loading={isPending}
-                    sx={{ maxWidth: '400px' }}
-                    className="line-clamp-1"
+                    sx={{ maxWidth: '400px', ...lineClampSx(1) }}
                 >
                     {selectedApp?.name ? `Continue with ${selectedApp?.name}` : 'Select App'}
                 </Button>
