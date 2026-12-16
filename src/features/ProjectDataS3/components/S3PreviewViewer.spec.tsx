@@ -57,7 +57,14 @@ it('shows the decoded preview for a tiff once it exists, and nothing before', ()
 it('shows the loading skeleton and the error alert over the preview', () => {
     renderViewer(file('a.png'), { iframeLoading: true, iframeError: 'bad image' });
     expect(screen.getByRole('alert')).toHaveTextContent('bad image');
+    expect(document.querySelector('.MuiSkeleton-root')).toBeInTheDocument();
     expect(document.querySelector('img')).toHaveStyle({ display: 'none' });
+});
+
+it('shows neither the skeleton nor the alert when the preview is ready', () => {
+    renderViewer(file('a.png'));
+    expect(document.querySelector('.MuiSkeleton-root')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 it('renders other files in an iframe saying they cannot be previewed', () => {

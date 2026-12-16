@@ -35,12 +35,12 @@ function ProjectDataS3() {
         }
     };
 
-    const openMapDialog = (items: S3Item[]) => {
+    const handleMapDialogOpen = (items: S3Item[]) => {
         setMapDialogItems(items);
         setMapDialogOpen(true);
     };
 
-    const closeMapDialog = () => {
+    const handleMapDialogClose = () => {
         setMapDialogOpen(false);
         setMapDialogItems([]);
     };
@@ -86,7 +86,7 @@ function ProjectDataS3() {
                     onSelectionClear={listing.handleSelectionClear}
                     onDownload={() => void downloads.handleSelectedDownload()}
                     onPathsCopy={() => void handleSelectedPathsCopy()}
-                    onUseWithApps={() => openMapDialog(listing.selectedItems)}
+                    onUseWithApps={() => handleMapDialogOpen(listing.selectedItems)}
                 />
             )}
 
@@ -95,7 +95,7 @@ function ProjectDataS3() {
                     open={mapDialogOpen}
                     projectId={projectId}
                     items={mapDialogItems}
-                    onClose={closeMapDialog}
+                    onClose={handleMapDialogClose}
                     onRegistered={listing.handleSelectionClear}
                 />
             )}
@@ -116,7 +116,7 @@ function ProjectDataS3() {
                     ref={refScrollContainer}
                     s3Items={filters.filteredS3Items}
                     onClickDownload={downloads.handleItemDownload}
-                    onUseWithApps={(item) => openMapDialog([item])}
+                    onUseWithApps={(item) => handleMapDialogOpen([item])}
                     isLoading={listing.isLoading}
                     handleUpdateSelection={listing.handleItemSelectionToggle}
                     handleClick={handleItemClick}

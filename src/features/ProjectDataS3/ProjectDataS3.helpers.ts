@@ -1,3 +1,4 @@
+import type { IS3Response } from '@/domains/taskFile/useGetS3Files';
 import { getFileExtension, type S3Item } from './s3.helpers';
 
 export type SortDirection = 'desc' | 'asc' | undefined;
@@ -15,11 +16,6 @@ export interface DownloadProgress {
     progress?: number;
     total?: number;
     percentageComplete?: number;
-}
-
-interface S3ListingResponse {
-    folders: { Name: string; Prefix: string }[];
-    objects: { Name: string; Key: string; Size: number; LastModified: string }[];
 }
 
 export const filterAndSortS3Items = (
@@ -85,7 +81,7 @@ export const filterAndSortS3Items = (
 export const getNextSortDirection = (current: SortDirection): SortDirection =>
     current === 'desc' ? undefined : current === 'asc' ? 'desc' : 'asc';
 
-export const mapS3ListingToItems = (listing: S3ListingResponse): S3Item[] => [
+export const mapS3ListingToItems = (listing: IS3Response): S3Item[] => [
     ...listing.folders.map((folder) => ({
         name: folder.Name,
         path: folder.Prefix,
