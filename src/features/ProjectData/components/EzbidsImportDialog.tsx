@@ -1,4 +1,4 @@
-import BaseModal from '@/components/Layout/BaseModal';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { ezbidsQueries } from '@/domains/ezbids/ezbidsQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { taskQueries } from '@/domains/task/taskQueries';
