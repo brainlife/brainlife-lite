@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/AuthContext';
 import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import { getMuiPaletteColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
 import { ETaskStatus } from '@/domains/task/Task.model';
@@ -198,6 +199,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     hasAmbiguousCases?: boolean;
 }) {
     const theme = useTheme();
+    const { auth, refreshJwt } = useAuth();
     const {
         data: projectDatasets,
         isLoading,
@@ -397,6 +399,9 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                     open={isOpen && selectedDatasetId === dataset._id}
                                                     onClose={close}
                                                     datasetId={dataset._id}
+                                                    userId={auth.payload.sub?.toString()}
+                                                    token={auth.jwt}
+                                                    refreshJwt={refreshJwt}
                                                 />
                                                 <Button
                                                     variant="outlined"

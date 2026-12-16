@@ -16,7 +16,7 @@ import {
     Typography,
 } from '@mui/material';
 import { Batch, formatMetric, METRICS, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricLabel, metricTabsSx, rankedBatches, scoreValue } from './enginePresentation';
+import { metricLabel, metricTabsSx, rankedBatches, scoreValue } from '@/domains/validation/enginePresentation';
 import ConsistencyExplorer from './ConsistencyExplorer';
 import BenchmarkHistory from './BenchmarkHistory';
 import ScoreDistributions from './ScoreDistributions';

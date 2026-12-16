@@ -4,6 +4,7 @@ import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 /** Pick an App from the catalog and load it in full; userId is the signed-in user, whose own Apps are listed too. */
 function AddRuleModalSelectApp({
@@ -66,8 +67,7 @@ function AddRuleModalSelectApp({
                     onClick={() => void handleSelectApp()}
                     disabled={!selectedApp}
                     loading={isPending}
-                    sx={{ maxWidth: '400px' }}
-                    className="line-clamp-1"
+                    sx={{ maxWidth: '400px', ...lineClampSx(1) }}
                 >
                     {selectedApp?.name ? `Continue with ${selectedApp?.name}` : 'Select App'}
                 </Button>

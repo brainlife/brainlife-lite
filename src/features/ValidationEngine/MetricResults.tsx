@@ -9,7 +9,7 @@ import {
     metricTabsSx,
     metricUnit,
     scoreValue,
-} from './enginePresentation';
+} from '@/domains/validation/enginePresentation';
 
 export default function MetricResults({ batch, initialGroup = 'raw' }: { batch: Batch; initialGroup?: MetricGroup }) {
     const [group, setGroup] = useState<MetricGroup>(initialGroup);

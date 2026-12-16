@@ -1,7 +1,6 @@
 import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import useWebSocket, { IWebSocketController } from '@/domains/instance/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 import { EMessageType, IClientTool, IMessage, IPanel, ITaskStatus, IToolCall } from './Assistant.model';
 import { normalizeMessage } from './normalize';
 import { CLIENT_TOOLS, DANDI_TOKEN_TOOL, DANDI_TOKEN_TOOLS } from './useAssistant.consts';
@@ -35,14 +34,15 @@ export interface AssistantAuth {
     payload: { id: string | undefined; sub: number | string | undefined };
 }
 
-/**
- * `auth` is the signed-in user's token and ids, passed in by the feature that mounts the chat. `syncUrl` keeps the open
- * session in the /skai/<id> URL; off where the chat is embedded in another page.
- */
-function useAssistant({ auth, syncUrl = true }: { auth: AssistantAuth; syncUrl?: boolean }) {
+export interface AssistantUrlSync {
+    sessionId: string | undefined;
+    navigate: (path: string, options: { replace: boolean }) => void | Promise<void>;
+}
+
+function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSync }) {
     const [sessionId, setSessionId] = useState<string | undefined>();
-    const { sessionId: urlSessionId } = useParams();
-    const navigate = useNavigate();
+    const urlSessionId = url?.sessionId;
+    const navigate = url?.navigate;
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
     const [panels, setPanels] = useState<IPanel[]>([]);
@@ -101,10 +101,10 @@ function useAssistant({ auth, syncUrl = true }: { auth: AssistantAuth; syncUrl?:
         setFocusedPanel(null);
         setSessionId(undefined);
         setTicket(undefined);
-        if (syncUrl) navigate('/skai', { replace: true });
+        void navigate?.('/skai', { replace: true });
         // session is created lazily when the user sends the first message
         await refetchSessions();
-    }, [navigate, refetchSessions, syncUrl]);
+    }, [navigate, refetchSessions]);
 
     const loadSession = useCallback(
         async (id: string) => {
@@ -143,17 +143,17 @@ function useAssistant({ auth, syncUrl = true }: { auth: AssistantAuth; syncUrl?:
     loadSessionRef.current = loadSession;
     useEffect(() => {
         // re-fire mid-load and reload the previous session
-        if (syncUrl && urlSessionId && urlSessionId !== sessionIdRef.current) {
+        if (urlSessionId && urlSessionId !== sessionIdRef.current) {
             void loadSessionRef.current(urlSessionId);
         }
-    }, [urlSessionId, syncUrl]);
+    }, [urlSessionId]);
 
     // session → URL: reflect created/loaded sessions as /skai/<session id>
     useEffect(() => {
-        if (syncUrl && sessionId && sessionId !== urlSessionId) {
-            navigate(`/skai/${sessionId}`, { replace: true });
+        if (navigate && sessionId && sessionId !== urlSessionId) {
+            void navigate(`/skai/${sessionId}`, { replace: true });
         }
-    }, [sessionId, urlSessionId, navigate, syncUrl]);
+    }, [sessionId, urlSessionId, navigate]);
 
     const shareSession = useCallback(async () => {
         if (!sessionId) return null;

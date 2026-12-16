@@ -4,23 +4,15 @@ const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
     'src/domains/task/AwsBatchTask.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/domains/dataset/DatasetViewerSidebar.tsx',
+    'src/domains/datasetViewer/DatasetViewerSidebar.tsx',
     'src/domains/datatype/Datatype.tsx',
     'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
     'src/ui/TextPreviewDialog.tsx',
-    'src/domains/dataset/VisualizeDatatypeButton.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
     'src/features/Assistant/Assistant.tsx',
     'src/features/BossDB/BossDBS3Browser.tsx',
     'src/features/CompetitionReview/CompetitionReview.tsx',
-    'src/features/ProjectDashboard/components/CardConnectivity.tsx',
-    'src/features/ProjectDashboard/components/CardRoiStats.tsx',
-    'src/features/ProjectDashboard/components/CardTractProfiles.tsx',
     'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
-    'src/features/ProjectDataS3/ProjectDataS3.tsx',
-    'src/features/ProjectDataS3/components/FilesTableS3.tsx',
-    'src/features/ProjectDataS3/components/MapS3DataToDatatypeDialog.tsx',
-    'src/features/ProjectDataS3/components/S3PreviewModal.tsx',
     'src/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModalSummary.tsx',
@@ -40,33 +32,9 @@ const grandfatheredLongFiles = [
     'src/features/ValidationEngine/BenchmarkHeatmap.tsx',
     'src/features/ValidationEngine/BenchmarkOverview.tsx',
     'src/features/ValidationEngine/ConsistencyExplorer.tsx',
-    'src/features/ValidationEngine/EngineLeaderboard.tsx',
-    'src/features/ValidationEngine/EvaluationActivity.tsx',
-    'src/features/ValidationEngine/EvaluationHistory.tsx',
     'src/features/ValidationEngine/ScoreDistributions.tsx',
-    'src/features/ValidationEngine/ValidationEnginePage.tsx',
     'src/lib/neuroglancer.utils.ts',
     'src/ui/NiiVue/NiiVueViewer.tsx',
-];
-
-const grandfatheredCssImportFiles = [
-    'src/app/App.tsx',
-    'src/ui/BaseConfigTable/BaseConfigTable.tsx',
-    'src/ui/Markdown/Markdown.tsx',
-    'src/app/Sidenav/Sidenav.tsx',
-    'src/features/Apps/components/AppConfigurations.tsx',
-    'src/features/PublicationSettings/PublicationSettings.tsx',
-    'src/features/Publications/components/PublicationPageHeader.tsx',
-    'src/features/Publications/components/PublicationPagePub2.tsx',
-    'src/features/Publications/components/PublicationPageSkeleton.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsAppearance.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupData.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMedia.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroups.tsx',
-    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
-    'src/app/main.tsx',
 ];
 
 const defaultAxiosMessage =
@@ -101,66 +69,39 @@ const cssImportRestriction = {
     message: 'Do not add new .css imports; use MUI props, sx or a theme token (AGENTS.md: UI).',
 };
 
-// Options do not merge across overrides: each override sets the full rule, so the grandfather lists and
-// src/domains/** must not overlap (a later override replaces the earlier one). A grandfathered file inside
-// src/domains needs its own override placed after the domains overrides. `true` means restricted.
-const restrictedImports = ({ axios, css, domainLogic = false }) => [
+// Options do not merge across overrides: each override sets the full rule, and a later override replaces an
+// earlier one. `true` means restricted.
+const restrictedImports = ({ axios, domainLogic = false }) => [
     'error',
     {
         paths: [...(axios ? [defaultAxiosImportRestriction] : []), ...styledImportRestrictions],
         patterns: [
             ...(axios ? [defaultAxiosSubpathRestriction] : []),
             styledSubpathRestriction,
-            ...(css ? [cssImportRestriction] : []),
+            cssImportRestriction,
             ...(domainLogic ? [domainLogicRestriction] : []),
         ],
     },
 ];
 
-// Files that may break one import rule until their own issue lands. Each list relaxes only that rule, through a
-// `boundaries/files` category and a narrow allow policy; every other boundary rule still applies to the files.
-
-// Features and domain components that call the backend through the axios client. Backend calls belong in
-// src/domains/<entity>/ query factories or write hooks. See #566.
-const grandfatheredAxiosClientFiles = [
-    'src/features/Admin/AdminPage.tsx',
-    'src/features/Admin/EngineTeams.tsx',
-    'src/features/CompetitionReview/launchReview.ts',
-    'src/features/ProjectData/compatibleViewerLaunch.ts',
-    'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
-    'src/features/ProjectDataS3/hooks/useDownloadMultipleFiles.tsx',
-    'src/features/ProjectDataS3/hooks/useDownloadSingleFile.tsx',
-    'src/features/ProjectDataS3/hooks/useGetDownloadMultipleTotal.tsx',
-    'src/features/ProjectDataS3/hooks/useGetS3Files.tsx',
-    'src/features/ProjectDataS3/hooks/useInspectS3Selection.ts',
-    'src/features/ProjectDataS3/hooks/useRegisterS3VirtualDatasets.ts',
-    'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/features/Publications/components/PublicationPathTree.tsx',
-    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
-    'src/features/Resources/components/ResourceCapacityRows.tsx',
-    'src/domains/dataset/AwsBatchOutputViewer.tsx',
-    'src/domains/dataset/VisualizeDatatypeButton.tsx',
-];
-
-// composites/ may not import app/, but these call useAuth. Each should take the user id or token as a prop from
-// the feature that renders it. See #567.
-const grandfatheredCompositeAppFiles = [
-    'src/composites/CopyDatasetsToProjectButton.tsx',
-    'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/composites/DatasetModal/DatasetModalDetails.tsx',
-    'src/composites/DatasetModal/DatasetModalDetailsValidation.tsx',
-    'src/composites/SidePanelTaskActions/DownloadOutputButton.tsx',
-];
-
-// Domain files that still import a UI library or the router, so the domain-logic restriction is off for them.
-// Each needs that import moved to the component or feature that calls it. See #568.
-const grandfatheredDomainLogicFiles = [
-    // Phase icons (lucide-react) live in the constants and helpers that the Assistant components share.
-    'src/domains/assistant/ReasoningPanel.consts.ts',
-    'src/domains/assistant/ReasoningPanel.helpers.ts',
-    // These sync the URL with the open session through react-router-dom.
-    'src/domains/assistant/useAssistant.ts',
-    'src/domains/assistant/useChatComposer.ts',
+// Top-level entries allowed in src/composites/: a file name without its extension, or a folder name. A file's
+// siblings that share its name (spec, helpers, consts) and everything inside a listed folder are allowed too.
+// composites/ is a last resort (AGENTS.md: Where a new file goes). These were there when the list started (#581);
+// a pull request that adds an entry gives it a one-line reason in a comment above it.
+const compositesAllowlist = [
+    'AddDataModal',
+    'AppIODiagram',
+    'AppsPicker',
+    'CopyDatasetsToProjectButton',
+    'DataStatusIcon',
+    'DataTable',
+    'DatasetModal',
+    'DatasetProvenanceGraph',
+    'DisplayAppSummary',
+    'PipelineAppNodeIO',
+    'ProcessEditorAddAppModal',
+    'RecentJobListItem',
+    'SidePanelTaskActions',
 ];
 
 // Dotted files a helper may import by value. A component imported with its extension (./Foo.tsx) stays banned.
@@ -239,11 +180,8 @@ module.exports = {
             { category: 'app-entry', pattern: 'src/app/{main,App,AppRoutes}.tsx' },
             { category: 'theme', pattern: 'src/app/theme.ts' },
             { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
-            { category: 'auth-context', pattern: 'src/app/AuthContext.tsx' },
             { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
             { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
-            { category: 'grandfathered-axios-client', pattern: grandfatheredAxiosClientFiles },
-            { category: 'grandfathered-composite-app', pattern: grandfatheredCompositeAppFiles },
         ],
     },
     rules: {
@@ -265,7 +203,7 @@ module.exports = {
         '@eslint-community/eslint-comments/require-description': 'error',
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
         'max-lines': ['error', { max: 600 }],
-        'no-restricted-imports': restrictedImports({ axios: true, css: true }),
+        'no-restricted-imports': restrictedImports({ axios: true }),
     },
     overrides: [
         {
@@ -421,15 +359,6 @@ module.exports = {
                                 disallow: { to: { element: { type: 'composite' } } },
                                 message: boundaryMessages.composite,
                             },
-                            // Grandfathered files relax only the import named on their list.
-                            {
-                                from: { file: { categories: 'grandfathered-axios-client' } },
-                                allow: { to: { file: { categories: 'axios-client' } } },
-                            },
-                            {
-                                from: { file: { categories: 'grandfathered-composite-app' } },
-                                allow: { to: { file: { categories: 'auth-context' } } },
-                            },
                             // Specs wrap what they render in the app theme and mock or spy on the axios client.
                             {
                                 from: { file: { categories: 'spec' } },
@@ -449,34 +378,21 @@ module.exports = {
             rules: { 'max-lines': 'off' },
         },
         {
-            files: grandfatheredCssImportFiles,
-            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
-        },
-        {
             files: ['src/domains/**', 'src/app/axios.config.ts'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false }) },
         },
         {
             // Components in src/domains (PascalCase .tsx files) render, so they may not import the axios package;
             // they call a query or hook from their domain (AGENTS.md: Network requests).
             files: ['src/domains/**/[A-Z]*.tsx'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: true }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: true }) },
         },
         {
             // A domain's hooks, queries, helpers and models never render. Domain components (PascalCase .tsx) may
             // use notistack, so they are not covered here.
             files: ['src/domains/**/*.ts', 'src/domains/**/use*.tsx'],
             excludedFiles: ['**/*.{spec,test}.{ts,tsx}'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true, domainLogic: true }) },
-        },
-        {
-            files: grandfatheredDomainLogicFiles,
-            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
-        },
-        {
-            // Grandfathered CSS imports inside src/domains. It must come after the overrides above to replace them.
-            files: ['src/domains/user/AvatarProfile.tsx', 'src/domains/assistant/AgentMarkdown.tsx'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false, domainLogic: true }) },
         },
         {
             // Helpers and constants take and return plain data. no-restricted-syntax options do not merge, so a
@@ -590,6 +506,25 @@ module.exports = {
                         selector:
                             'MemberExpression[property.name=/^(skipIf|runIf)$/][object.object.name=/^(it|test|describe|suite)$/]',
                         message: 'Conditional tests are not allowed.',
+                    },
+                ],
+            },
+        },
+        {
+            // After the helpers, hooks, queries and spec overrides, so their no-restricted-syntax options cannot
+            // replace this error on an unlisted file.
+            files: ['src/composites/**'],
+            excludedFiles: compositesAllowlist.flatMap((entry) => [
+                `src/composites/${entry}.*`,
+                `src/composites/${entry}/**`,
+            ]),
+            rules: {
+                'no-restricted-syntax': [
+                    'error',
+                    {
+                        selector: 'Program',
+                        message:
+                            'src/composites/ is a last resort and this is not on its allowlist. Put the component in the feature that uses it. Add it to composites/ only when leaving it out means copying a large block of code into several features; then add it to compositesAllowlist in .eslintrc.cjs in the same PR, with a one-line reason (AGENTS.md: Where a new file goes).',
                     },
                 ],
             },
