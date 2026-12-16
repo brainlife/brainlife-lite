@@ -46,10 +46,13 @@ describe('useResizableSplit', () => {
     it('removes its window listeners on unmount', () => {
         const removeSpy = vi.spyOn(window, 'removeEventListener');
         const { unmount } = renderHook(() => useResizableSplit(60));
-        unmount();
-        expect(removeSpy).toHaveBeenCalledWith('mousemove', expect.any(Function));
-        expect(removeSpy).toHaveBeenCalledWith('mouseup', expect.any(Function));
-        removeSpy.mockRestore();
+        try {
+            unmount();
+            expect(removeSpy).toHaveBeenCalledWith('mousemove', expect.any(Function));
+            expect(removeSpy).toHaveBeenCalledWith('mouseup', expect.any(Function));
+        } finally {
+            removeSpy.mockRestore();
+        }
     });
 
     it('ignores mouse moves when no drag started', () => {

@@ -25,6 +25,7 @@ const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard'
 
 afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
     else delete (navigator as { clipboard?: unknown }).clipboard;
 });
