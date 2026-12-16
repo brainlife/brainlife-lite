@@ -5,8 +5,8 @@ import { projectQueries } from '@/domains/project/projectQueries';
 import { reviewConfigs, ReviewConfig } from './review';
 import ReviewAssessmentImages from './ReviewAssessmentImages';
 import ReviewControls from './ReviewControls';
-import { useDiscoveredReview } from './useDiscoveredReview';
-import { useReviewSession } from './useReviewSession';
+import { useDiscoveredReview } from './hooks/useDiscoveredReview';
+import { useReviewSession } from './hooks/useReviewSession';
 
 export default function CompetitionReview() {
     const { projectId = '' } = useParams();

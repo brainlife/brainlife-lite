@@ -12,7 +12,7 @@ import {
     getProjectMembershipRole,
     resolveProjectAppNames,
     resolveProjectDatatypes,
-} from '../components/ProjectListItem.helpers';
+} from './useProjectListItem.helpers';
 
 export function useProjectListItem(project: IProject) {
     const { stats, access, listed, agreements, noPublicResource, update_date } = project;
@@ -24,9 +24,12 @@ export function useProjectListItem(project: IProject) {
 
     const isPrivate = access === 'private';
 
-    const datatypes = useMemo(() => resolveProjectDatatypes(stats, datatypesMap), [stats, datatypesMap]);
+    const datatypes = useMemo(
+        () => resolveProjectDatatypes(stats?.datasets?.datatypes_detail, stats?.datasets?.datatypes, datatypesMap),
+        [stats?.datasets?.datatypes_detail, stats?.datasets?.datatypes, datatypesMap]
+    );
 
-    const apps = useMemo(() => resolveProjectAppNames(stats), [stats]);
+    const apps = useMemo(() => resolveProjectAppNames(stats?.apps), [stats?.apps]);
 
     const statuses: IDonutChartSegment[] = useMemo(() => {
         return (Object.entries(stats?.instances || {}) as [keyof IProjectInstanceStat, number][])

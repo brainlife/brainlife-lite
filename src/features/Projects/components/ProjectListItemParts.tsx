@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import { Crown, Shield, UserRound, Users } from 'lucide-react';
 import { ReactElement, ReactNode } from 'react';
-import { ProjectMembershipRole } from './ProjectListItem.helpers';
+import { ProjectMembershipRole } from '../hooks/useProjectListItem.helpers';
 
 export const appChipSx = {
     height: 20,

@@ -1,6 +1,6 @@
 import { Alert, Box, Button, CircularProgress, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { commandPreview, Direction, DisplayMode, Subject } from './review';
-import { useReviewSession } from './useReviewSession';
+import { useReviewSession } from './hooks/useReviewSession';
 
 export default function ReviewControls({ session }: { session: ReturnType<typeof useReviewSession> }) {
     const {
@@ -23,9 +23,9 @@ export default function ReviewControls({ session }: { session: ReturnType<typeof
         pair,
         scene,
         locked,
-        handleLaunch,
-        handleReconnect,
-        handleStop,
+        handleReviewLaunch,
+        handleSessionReconnect,
+        handleSessionStop,
     } = session;
 
     return (
@@ -109,17 +109,17 @@ export default function ReviewControls({ session }: { session: ReturnType<typeof
                     <Button
                         variant="contained"
                         disabled={locked || !!selectionError}
-                        onClick={() => void handleLaunch()}
+                        onClick={() => void handleReviewLaunch()}
                     >
                         Open review in FSLeyes
                     </Button>
                     {!!taskId && (
-                        <Button onClick={() => void handleStop()} disabled={stopping}>
+                        <Button onClick={() => void handleSessionStop()} disabled={stopping}>
                             {stopping ? 'Stopping…' : 'Stop session'}
                         </Button>
                     )}
                     {!!taskId && !busy && !url && !!error && pair?.reference.url && (
-                        <Button onClick={() => void handleReconnect()} disabled={stopping}>
+                        <Button onClick={() => void handleSessionReconnect()} disabled={stopping}>
                             Retry connection
                         </Button>
                     )}

@@ -6,7 +6,7 @@ import {
     getProjectMembershipRole,
     resolveProjectAppNames,
     resolveProjectDatatypes,
-} from './ProjectListItem.helpers';
+} from './useProjectListItem.helpers';
 
 type Stats = IProject['stats'];
 
@@ -57,7 +57,7 @@ describe('resolveProjectDatatypes', () => {
     ]);
 
     it('returns an empty list with no stats', () => {
-        expect(resolveProjectDatatypes(undefined, datatypesMap)).toEqual([]);
+        expect(resolveProjectDatatypes(undefined, undefined, datatypesMap)).toEqual([]);
     });
 
     it('prefers the map entry, falls back to a named inline type, and skips unknown ids', () => {
@@ -73,16 +73,20 @@ describe('resolveProjectDatatypes', () => {
                 datatypes: ['bold', 'bold', 'nope', ''],
             },
         });
-        expect(resolveProjectDatatypes(stats, datatypesMap).map((datatype) => datatype._id)).toEqual([
-            'bold',
-            'inline',
-            't1',
-        ]);
+        expect(
+            resolveProjectDatatypes(stats.datasets.datatypes_detail, stats.datasets.datatypes, datatypesMap).map(
+                (datatype) => datatype._id
+            )
+        ).toEqual(['bold', 'inline', 't1']);
     });
 
     it('sorts case-insensitively by name', () => {
         const stats = asStats({ datasets: { datatypes: ['t1', 'bold'] } });
-        expect(resolveProjectDatatypes(stats, datatypesMap).map((datatype) => datatype.name)).toEqual(['bold', 'T1']);
+        expect(
+            resolveProjectDatatypes(stats.datasets.datatypes_detail, stats.datasets.datatypes, datatypesMap).map(
+                (datatype) => datatype.name
+            )
+        ).toEqual(['bold', 'T1']);
     });
 });
 
@@ -102,6 +106,6 @@ describe('resolveProjectAppNames', () => {
                 { app: undefined, task: undefined },
             ],
         });
-        expect(resolveProjectAppNames(stats)).toEqual(['Alpha', 'App 123456', 'App try-id', 'zeta']);
+        expect(resolveProjectAppNames(stats.apps)).toEqual(['Alpha', 'App 123456', 'App try-id', 'zeta']);
     });
 });

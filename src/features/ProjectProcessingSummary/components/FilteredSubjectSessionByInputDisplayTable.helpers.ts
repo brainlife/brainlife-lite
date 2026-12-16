@@ -61,21 +61,9 @@ export const getSubjectSessionInclusionStatus = (
     inputSession: string | undefined,
     datatypeTagFilters: string[],
     tagFilters: string[]
-): {
-    subjectSession: string;
-    candidates: {
-        numIncluded: number;
-        subjectSessionCount: {
-            dataset: IDatasetWithDatatypeAndUIs;
-            included: boolean;
-        }[];
-    };
-}[] => {
+): SubjectSessionCase[] => {
     if (!datasets) return [];
-    const map = new Map<
-        string,
-        { numIncluded: number; subjectSessionCount: { dataset: IDatasetWithDatatypeAndUIs; included: boolean }[] }
-    >();
+    const map = new Map<string, SubjectSessionCase['candidates']>();
     try {
         datasets.forEach((dataset) => {
             if (!dataset.meta?.subject && !dataset.meta?.session) return;

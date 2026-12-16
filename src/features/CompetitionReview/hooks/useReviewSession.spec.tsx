@@ -1,11 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { launchReview } from './launchReview';
+import { launchReview } from '../launchReview';
 import { stopReviewTask, waitForViewer } from '@/domains/task/viewerTask';
-import { ReviewConfig } from './review';
+import { ReviewConfig } from '../review';
 import { useReviewSession } from './useReviewSession';
 
-vi.mock('./launchReview', () => ({ launchReview: vi.fn() }));
+vi.mock('../launchReview', () => ({ launchReview: vi.fn() }));
 vi.mock('@/domains/task/viewerTask', () => ({ stopReviewTask: vi.fn(), waitForViewer: vi.fn() }));
 
 const image = {
@@ -53,7 +53,7 @@ describe('useReviewSession', () => {
         const { result } = renderHook(() => useReviewSession(config, 7));
         act(() => result.current.setSubject('V'));
         act(() => result.current.setDirection('DMRI_to_PSOCT'));
-        await act(() => result.current.handleLaunch());
+        await act(() => result.current.handleReviewLaunch());
         expect(launchReview).not.toHaveBeenCalled();
     });
 
@@ -64,7 +64,7 @@ describe('useReviewSession', () => {
             return { url: 'https://worker.example/vnc' } as Awaited<ReturnType<typeof launchReview>>;
         });
         const { result } = renderHook(() => useReviewSession(config, 7));
-        await act(() => result.current.handleLaunch());
+        await act(() => result.current.handleReviewLaunch());
         expect(vi.mocked(launchReview).mock.calls[0][0].groupId).toBe(7);
         expect(result.current.url).toBe('https://worker.example/vnc');
         expect(result.current.progress).toBe('Viewer desktop is ready.');
@@ -76,7 +76,7 @@ describe('useReviewSession', () => {
     it('shows the launch error message', async () => {
         vi.mocked(launchReview).mockRejectedValue(new Error('Launch failed'));
         const { result } = renderHook(() => useReviewSession(config, 7));
-        await act(() => result.current.handleLaunch());
+        await act(() => result.current.handleReviewLaunch());
         expect(result.current.error).toBe('Launch failed');
         expect(result.current.busy).toBe(false);
     });
@@ -88,8 +88,8 @@ describe('useReviewSession', () => {
         });
         vi.mocked(waitForViewer).mockResolvedValue('https://worker.example/again');
         const { result } = renderHook(() => useReviewSession(config, 7));
-        await act(() => result.current.handleLaunch());
-        await act(() => result.current.handleReconnect());
+        await act(() => result.current.handleReviewLaunch());
+        await act(() => result.current.handleSessionReconnect());
         expect(waitForViewer).toHaveBeenCalledWith('task-1', expect.any(AbortSignal), expect.any(Function));
         expect(result.current.url).toBe('https://worker.example/again');
         expect(result.current.progress).toBe('Viewer desktop is ready.');
@@ -102,14 +102,14 @@ describe('useReviewSession', () => {
         });
         vi.mocked(waitForViewer).mockRejectedValue(new Error('No viewer'));
         const { result } = renderHook(() => useReviewSession(config, 7));
-        await act(() => result.current.handleLaunch());
-        await act(() => result.current.handleReconnect());
+        await act(() => result.current.handleReviewLaunch());
+        await act(() => result.current.handleSessionReconnect());
         expect(result.current.error).toBe('No viewer');
     });
 
     it('does not reconnect without a task', async () => {
         const { result } = renderHook(() => useReviewSession(config, 7));
-        await act(() => result.current.handleReconnect());
+        await act(() => result.current.handleSessionReconnect());
         expect(waitForViewer).not.toHaveBeenCalled();
     });
 
@@ -120,8 +120,8 @@ describe('useReviewSession', () => {
         });
         vi.mocked(stopReviewTask).mockResolvedValue(undefined);
         const { result } = renderHook(() => useReviewSession(config, 7));
-        await act(() => result.current.handleLaunch());
-        await act(() => result.current.handleStop());
+        await act(() => result.current.handleReviewLaunch());
+        await act(() => result.current.handleSessionStop());
         expect(stopReviewTask).toHaveBeenCalledWith('task-1');
         await waitFor(() => expect(result.current.taskId).toBe(''));
         expect(result.current.url).toBe('');
@@ -136,15 +136,15 @@ describe('useReviewSession', () => {
         });
         vi.mocked(stopReviewTask).mockRejectedValue(new Error('Cannot stop'));
         const { result } = renderHook(() => useReviewSession(config, 7));
-        await act(() => result.current.handleLaunch());
-        await act(() => result.current.handleStop());
+        await act(() => result.current.handleReviewLaunch());
+        await act(() => result.current.handleSessionStop());
         expect(result.current.error).toBe('Cannot stop');
         expect(result.current.taskId).toBe('task-1');
     });
 
     it('does not stop without a task', async () => {
         const { result } = renderHook(() => useReviewSession(config, 7));
-        await act(() => result.current.handleStop());
+        await act(() => result.current.handleSessionStop());
         expect(stopReviewTask).not.toHaveBeenCalled();
     });
 });

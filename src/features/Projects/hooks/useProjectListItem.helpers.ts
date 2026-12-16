@@ -25,13 +25,16 @@ export function formatProjectDate(dateString: string | undefined): string | unde
     });
 }
 
+type ProjectDatasetStats = IProject['stats']['datasets'];
+
 export function resolveProjectDatatypes(
-    stats: IProject['stats'] | undefined,
+    datatypesDetail: ProjectDatasetStats['datatypes_detail'],
+    datatypeIds: ProjectDatasetStats['datatypes'],
     datatypesMap: IDatatypesMap | undefined
 ): IDataType[] {
     const resolvedById = new Map<string, IDataType>();
 
-    (stats?.datasets?.datatypes_detail || []).forEach((detail) => {
+    (datatypesDetail || []).forEach((detail) => {
         const datatypeId = typeof detail.type === 'string' ? detail.type : detail.type?._id;
         if (!datatypeId || resolvedById.has(datatypeId)) return;
 
@@ -46,7 +49,7 @@ export function resolveProjectDatatypes(
         }
     });
 
-    (stats?.datasets?.datatypes || []).forEach((datatypeId) => {
+    (datatypeIds || []).forEach((datatypeId) => {
         if (!datatypeId || resolvedById.has(datatypeId)) return;
         const fromMap = datatypesMap?.get(datatypeId)?.datatype;
         if (fromMap) resolvedById.set(datatypeId, fromMap);
@@ -57,10 +60,10 @@ export function resolveProjectDatatypes(
     );
 }
 
-export function resolveProjectAppNames(stats: IProject['stats'] | undefined): string[] {
+export function resolveProjectAppNames(apps: IProject['stats']['apps'] | undefined): string[] {
     const labelsById = new Map<string, string>();
 
-    (stats?.apps || []).forEach((entry) => {
+    (apps || []).forEach((entry) => {
         const appId = getId(entry.app) || entry.task?._id || entry._id;
         if (!appId || labelsById.has(appId)) return;
 

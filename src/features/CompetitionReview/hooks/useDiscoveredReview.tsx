@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { getReviewErrorMessage } from './CompetitionReview.helpers';
-import { discoverSubmissions } from './discoverSubmissions';
-import { ReviewConfig } from './review';
+import { getReviewErrorMessage } from '../CompetitionReview.helpers';
+import { discoverSubmissions } from '../discoverSubmissions';
+import { ReviewConfig } from '../review';
 
 export function useDiscoveredReview(config: ReviewConfig) {
     const [loaded, setLoaded] = useState<ReviewConfig>();

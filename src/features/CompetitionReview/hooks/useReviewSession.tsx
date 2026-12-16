@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { stopReviewTask, waitForViewer } from '@/domains/task/viewerTask';
-import { blindReview } from './blindReview';
-import { getReviewErrorMessage } from './CompetitionReview.helpers';
-import { launchReview } from './launchReview';
-import { assessmentImages, buildScene, Direction, DisplayMode, getPair, ReviewConfig, Subject } from './review';
+import { blindReview } from '../blindReview';
+import { getReviewErrorMessage } from '../CompetitionReview.helpers';
+import { launchReview } from '../launchReview';
+import { assessmentImages, buildScene, Direction, DisplayMode, getPair, ReviewConfig, Subject } from '../review';
 
 export function useReviewSession(sourceConfig: ReviewConfig, groupId: number) {
     const config = useMemo(() => blindReview(sourceConfig), [sourceConfig]);
@@ -34,7 +34,7 @@ export function useReviewSession(sourceConfig: ReviewConfig, groupId: number) {
     const inventory = assessmentImages(config);
     const locked = busy || stopping || !!taskId;
 
-    const handleLaunch = async () => {
+    const handleReviewLaunch = async () => {
         if (!pair || !scene || locked) return;
         const current = new AbortController();
         controller.current = current;
@@ -70,7 +70,7 @@ export function useReviewSession(sourceConfig: ReviewConfig, groupId: number) {
         }
     };
 
-    const handleReconnect = async () => {
+    const handleSessionReconnect = async () => {
         if (!taskId || busy || stopping || !pair?.reference.url) return;
         const current = new AbortController();
         controller.current = current;
@@ -97,7 +97,7 @@ export function useReviewSession(sourceConfig: ReviewConfig, groupId: number) {
         }
     };
 
-    const handleStop = async () => {
+    const handleSessionStop = async () => {
         if (!taskId) return;
         controller.current?.abort();
         setBusy(false);
@@ -143,8 +143,8 @@ export function useReviewSession(sourceConfig: ReviewConfig, groupId: number) {
         scene,
         inventory,
         locked,
-        handleLaunch,
-        handleReconnect,
-        handleStop,
+        handleReviewLaunch,
+        handleSessionReconnect,
+        handleSessionStop,
     };
 }

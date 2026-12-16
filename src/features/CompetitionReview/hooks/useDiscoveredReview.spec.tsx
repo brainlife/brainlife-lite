@@ -1,10 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { discoverSubmissions } from './discoverSubmissions';
-import { ReviewConfig } from './review';
+import { discoverSubmissions } from '../discoverSubmissions';
+import { ReviewConfig } from '../review';
 import { useDiscoveredReview } from './useDiscoveredReview';
 
-vi.mock('./discoverSubmissions', () => ({ discoverSubmissions: vi.fn() }));
+vi.mock('../discoverSubmissions', () => ({ discoverSubmissions: vi.fn() }));
 
 const image = { datasetId: 'a'.repeat(24), path: 'image.nii.gz' };
 const baseConfig: ReviewConfig = {
