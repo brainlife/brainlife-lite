@@ -26,7 +26,7 @@ it('says the output was not archived when the validator reports errors', () => {
             outputDatatype="tractogram"
             savedProduct={failed}
             token="t"
-        />,
+        />
     );
     expect(screen.getByText('Validation failed: this output was not archived.')).toBeInTheDocument();
     expect(screen.getByText(/Fix the errors below/)).toBeInTheDocument();
@@ -41,7 +41,7 @@ it('does not show the notice when validation only has warnings', () => {
             outputDatatype="tractogram"
             savedProduct={{ product: { errors: [], warnings: ['tcks: unexpected extra file'] } }}
             token="t"
-        />,
+        />
     );
     expect(screen.queryByTestId('validator-not-archived')).not.toBeInTheDocument();
     expect(screen.getByText('Warning: tcks: unexpected extra file')).toBeInTheDocument();
@@ -56,7 +56,7 @@ it('does not claim "not archived" for a dataset that is already archived', () =>
             savedProduct={failed}
             outputArchived
             token="t"
-        />,
+        />
     );
     expect(screen.queryByTestId('validator-not-archived')).not.toBeInTheDocument();
 });
