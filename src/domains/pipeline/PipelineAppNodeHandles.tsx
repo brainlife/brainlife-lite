@@ -1,4 +1,4 @@
-import type { IPipelineNodeHandle } from '@/features/ProjectProcessingPipeline/pipeline.types';
+import type { IPipelineNodeHandle } from './PipelineGraph.model';
 import { Box } from '@mui/material';
 import { Handle, Position } from 'reactflow';
 

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildPipelineGraph } from './usePipelineGraph.graph';
+import { buildPipelineGraph, filterPipelineListEntries } from './pipelineGraph.graph';
+import type { PipelineGraph, PipelineGraphGroup, PipelineGraphNode } from './PipelineGraph.model';
 import {
     DATATYPE_BOLD,
     DATATYPE_FREESURFER,
@@ -10,7 +11,7 @@ import {
     makeSimpleProducerConsumerApps,
     pipelineGroup,
     pipelineItemRule,
-} from './usePipelineGraph.testFixtures';
+} from './pipelineGraph.testFixtures';
 
 vi.mock('uuid', () => ({
     v4: vi.fn(() => 'generated-uuid'),
@@ -533,5 +534,47 @@ describe('buildPipelineGraph', () => {
             groupId: undefined,
             groupName: undefined,
         });
+    });
+});
+
+function node(ruleId: string, appId: string): PipelineGraphNode {
+    return { ruleId, appId } as PipelineGraphNode;
+}
+
+const group = { id: 'g1', name: 'Group', ruleIds: ['r1', 'r2', 'ghost'] } as PipelineGraphGroup;
+const graph = {
+    nodes: [node('r1', 'app-a'), node('r2', 'app-b'), node('r3', 'app-a')],
+    edges: [],
+    groups: [group],
+    listEntries: [
+        { type: 'group', group },
+        { type: 'rule', ruleId: 'r3', pipelineItemIndex: 1 },
+        { type: 'rule', ruleId: 'missing' },
+    ],
+} as unknown as PipelineGraph;
+const appNameById = new Map([
+    ['app-a', 'FreeSurfer'],
+    ['app-b', 'FSL'],
+]);
+
+describe('filterPipelineListEntries', () => {
+    it('keeps every entry for an empty search and drops rules without a node', () => {
+        expect(filterPipelineListEntries(graph, appNameById, '  ')).toEqual([
+            { type: 'group', group, nodes: [graph.nodes[0], graph.nodes[1]] },
+            { type: 'rule', ruleId: 'r3', pipelineItemIndex: 1, node: graph.nodes[2] },
+        ]);
+    });
+
+    it('matches the app name case-insensitively and keeps an emptied group', () => {
+        expect(filterPipelineListEntries(graph, appNameById, 'fsl')).toEqual([
+            { type: 'group', group, nodes: [graph.nodes[1]] },
+        ]);
+    });
+
+    it('matches the rule id', () => {
+        expect(filterPipelineListEntries(graph, appNameById, 'R3')).toEqual([
+            { type: 'group', group, nodes: [] },
+            { type: 'rule', ruleId: 'r3', pipelineItemIndex: 1, node: graph.nodes[2] },
+        ]);
     });
 });

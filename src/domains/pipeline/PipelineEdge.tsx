@@ -1,6 +1,6 @@
 import { Chip, Tooltip } from '@mui/material';
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from 'reactflow';
-import type { IPipelineEdgeData } from '../pipeline.types';
+import type { IPipelineEdgeData } from './PipelineGraph.model';
 import { buildOrthogonalPoints, buildRoundedOrthogonalPath, pointAlongPolyline } from '@/lib/orthogonalPath';
 
 /** Corner radius for orthogonal routes — large enough to read as smooth at pipeline zoom */

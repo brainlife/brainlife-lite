@@ -1,6 +1,6 @@
 import type { Node } from 'reactflow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PipelineGraph, PipelineGraphEdge, PipelineGraphIoLink } from '../pipeline.types';
+import type { PipelineGraph, PipelineGraphEdge, PipelineGraphIoLink } from '@/domains/pipeline/PipelineGraph.model';
 import {
     buildAndAggregateCanvasGraph,
     focusSelectedNode,
@@ -14,7 +14,7 @@ import {
     getCanvasNodeRuleId,
     PIPELINE_APP_NODE_TYPE,
     PIPELINE_GROUP_NODE_TYPE,
-} from './usePipelineGraph.defs';
+} from '@/domains/pipeline/pipelineGraph.defs';
 import {
     makeApp,
     makeGraphEdge,
@@ -22,7 +22,7 @@ import {
     makeIoLink,
     makeRule,
     makeSimpleProducerConsumerApps,
-} from './usePipelineGraph.testFixtures';
+} from '@/domains/pipeline/pipelineGraph.testFixtures';
 
 function link(
     partial: Partial<PipelineGraphIoLink> & Pick<PipelineGraphIoLink, 'sourceRuleId' | 'targetRuleId'>

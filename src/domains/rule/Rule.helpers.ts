@@ -60,3 +60,27 @@ export function updateRuleWithInputs(
 
     return rule;
 }
+
+export type RuleMatchFilters = {
+    globalSubject: string | undefined;
+    globalSession: string | undefined;
+    perInput: { inputId: string; subject: string | undefined; session: string | undefined }[];
+};
+
+/** Subject and session match filters that narrow a rule, or null when it has none. */
+export function getRuleMatchFilters(
+    rule: Pick<IRule, 'subject_match' | 'session_match' | 'input_subject' | 'input_session'>,
+    app: Pick<IApp, 'inputs'> | undefined | null
+): RuleMatchFilters | null {
+    const perInput = (app?.inputs ?? []).flatMap((input) => {
+        const inputId = input.id || '';
+        const subject = rule.input_subject?.[inputId] || undefined;
+        const session = rule.input_session?.[inputId] || undefined;
+        if (!subject && !session) return [];
+        return [{ inputId, subject, session }];
+    });
+    const globalSubject = rule.subject_match || undefined;
+    const globalSession = rule.session_match || undefined;
+    if (!globalSubject && !globalSession && perInput.length === 0) return null;
+    return { globalSubject, globalSession, perInput };
+}

@@ -7,7 +7,7 @@ import type {
     PipelineGraphEdge,
     PipelineGraphIoLink,
     PipelineGraphNode,
-} from '../pipeline.types';
+} from './PipelineGraph.model';
 
 export const DATATYPE_T1 = '58c33bcee13a50849b25879a';
 export const DATATYPE_BOLD = '59b685a08e5d38b0b331ddc5';

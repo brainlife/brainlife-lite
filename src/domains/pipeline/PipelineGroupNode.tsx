@@ -2,8 +2,8 @@ import { alpha, Box, Chip, IconButton, Tooltip, Typography, useTheme } from '@mu
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
-import { GROUP_NODE_HEIGHT, GROUP_NODE_WIDTH } from '../hooks/usePipelineGraph.defs';
-import type { IPipelineGroupNodeData, IPipelineNodeHandle } from '../pipeline.types';
+import { GROUP_NODE_HEIGHT, GROUP_NODE_WIDTH } from './pipelineGraph.defs';
+import type { IPipelineGroupNodeData, IPipelineNodeHandle } from './PipelineGraph.model';
 
 const HANDLE_SIZE = 15;
 

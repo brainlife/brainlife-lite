@@ -225,3 +225,30 @@ export function removeRuleFromPipeline(pipeline: IProjectPipeline, ruleId: strin
         items: removeRuleFromPipelineItems([...(pipeline.items || [])], ruleId),
     };
 }
+
+export type PipelineGroupOption = {
+    /** Index of the group in `pipelines.items` */
+    itemIndex: number;
+    id: string | undefined;
+    name: string;
+};
+
+export function getPipelineGroupOptions(pipelines: IProjectPipeline | undefined): PipelineGroupOption[] {
+    return (pipelines?.items || []).flatMap((item, itemIndex) => {
+        if (item.type !== 'group') return [];
+        const group = item as IProjectPipelineGroup;
+        return [{ itemIndex, id: group.id, name: group.name || `Group ${itemIndex + 1}` }];
+    });
+}
+
+export function findRuleGroupId(pipelines: IProjectPipeline | undefined, ruleId: string | undefined) {
+    if (!ruleId || !pipelines?.items) return undefined;
+    for (const item of pipelines.items) {
+        if (item.type !== 'group') continue;
+        const group = item as IProjectPipelineGroup;
+        if ((group.items || []).some((groupItem) => groupItem.ruleId === ruleId)) {
+            return group.id;
+        }
+    }
+    return undefined;
+}
