@@ -87,6 +87,20 @@ describe('filterAndSortS3Items', () => {
         ]);
     });
 
+    it('puts items without a date or size last even when they come first in the list', () => {
+        const unsorted = [
+            item({ name: 'none' }),
+            item({ name: 'early', size: 1, modified: '2024-01-01' }),
+            item({ name: 'late', size: 2, modified: '2024-02-01' }),
+        ];
+        for (const sortByModified of ['asc', 'desc'] as const) {
+            expect(names(filterAndSortS3Items(unsorted, { ...noFilters, sortByModified })).pop()).toBe('none');
+        }
+        for (const sortBySize of ['asc', 'desc'] as const) {
+            expect(names(filterAndSortS3Items(unsorted, { ...noFilters, sortBySize })).pop()).toBe('none');
+        }
+    });
+
     it('sorts by name in both directions', () => {
         expect(names(filterAndSortS3Items(items, { ...noFilters, sortByName: 'asc' }))).toEqual([
             'Brain.nii.gz',

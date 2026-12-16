@@ -48,6 +48,24 @@ describe('loadTiffPreviewDataUrl', () => {
         expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
+    it('stops after the first range that decodes on a larger file', async () => {
+        fetchMock
+            .mockResolvedValueOnce(head({ 'content-length': '500', 'accept-ranges': 'bytes' }))
+            .mockResolvedValue(body(10));
+        tiff.decode.mockReturnValueOnce('data:first').mockReturnValue(null);
+        await expect(loadTiffPreviewDataUrl('u', undefined)).resolves.toBe('data:first');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('reads the Accept-Ranges value without caring about case', async () => {
+        fetchMock
+            .mockResolvedValueOnce(head({ 'content-length': '5', 'accept-ranges': 'Bytes' }))
+            .mockResolvedValueOnce(body(5));
+        tiff.decode.mockReturnValueOnce('data:ok');
+        await loadTiffPreviewDataUrl('u', undefined);
+        expect(fetchMock).toHaveBeenNthCalledWith(2, 'u', { headers: { Range: 'bytes=0-4' } });
+    });
+
     it('uses the listed size when the server does not send one', async () => {
         fetchMock.mockResolvedValueOnce(head({ 'accept-ranges': 'bytes' })).mockResolvedValueOnce(body(5));
         tiff.decode.mockReturnValueOnce('data:ok');
