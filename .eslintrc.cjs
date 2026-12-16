@@ -41,7 +41,6 @@ const grandfatheredLongFiles = [
     'src/features/ValidationEngine/EvaluationActivity.tsx',
     'src/features/ValidationEngine/EvaluationHistory.tsx',
     'src/features/ValidationEngine/ScoreDistributions.tsx',
-    'src/features/ValidationEngine/ValidationEnginePage.tsx',
     'src/lib/neuroglancer.utils.ts',
     'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
