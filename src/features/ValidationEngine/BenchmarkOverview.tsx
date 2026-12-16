@@ -53,7 +53,10 @@ export default function BenchmarkOverview({
     search: string;
 }) {
     const [view, setView] = useState('distribution');
-    const { eligible, selected, validSelectedIds, select, clearSelection } = useBenchmarkSelection(rows, scopeRows);
+    const { eligible, selected, validSelectedIds, handleTeamPinToggle, clearSelection } = useBenchmarkSelection(
+        rows,
+        scopeRows
+    );
     const imageCount = imageCountLabel(eligible);
     return (
         <>
@@ -129,7 +132,7 @@ export default function BenchmarkOverview({
                             group={group}
                             metric={metric}
                             onOpen={onOpen}
-                            onSelect={select}
+                            onSelect={handleTeamPinToggle}
                         />
                     ) : (
                         <BenchmarkHistory
@@ -155,7 +158,7 @@ export default function BenchmarkOverview({
                         group={group}
                         metric={metric}
                         selectedIds={validSelectedIds}
-                        onSelect={select}
+                        onSelect={handleTeamPinToggle}
                         onOpen={onOpen}
                         loading={loading}
                         unavailable={unavailable}
@@ -197,7 +200,7 @@ export default function BenchmarkOverview({
                                     label={row.team}
                                     size="small"
                                     onClick={() => onOpen(row)}
-                                    onDelete={() => select(row)}
+                                    onDelete={() => handleTeamPinToggle(row)}
                                     sx={{ maxWidth: '100%' }}
                                 />
                             ))}

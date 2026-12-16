@@ -14,10 +14,10 @@ describe('useBenchmarkSelection', () => {
 
     it('pins and unpins teams and clears the selection', () => {
         const { result } = renderHook(() => useBenchmarkSelection(rows, rows));
-        act(() => result.current.select(rows[0]));
-        act(() => result.current.select(rows[1]));
+        act(() => result.current.handleTeamPinToggle(rows[0]));
+        act(() => result.current.handleTeamPinToggle(rows[1]));
         expect(result.current.validSelectedIds).toEqual(['a', 'b']);
-        act(() => result.current.select(rows[0]));
+        act(() => result.current.handleTeamPinToggle(rows[0]));
         expect(result.current.validSelectedIds).toEqual(['b']);
         act(() => result.current.clearSelection());
         expect(result.current.selected).toEqual([]);
@@ -27,8 +27,8 @@ describe('useBenchmarkSelection', () => {
         const { result, rerender } = renderHook(({ scope }) => useBenchmarkSelection(rows, scope), {
             initialProps: { scope: rows },
         });
-        act(() => result.current.select(rows[0]));
-        act(() => result.current.select(rows[2]));
+        act(() => result.current.handleTeamPinToggle(rows[0]));
+        act(() => result.current.handleTeamPinToggle(rows[2]));
         expect(result.current.validSelectedIds).toEqual(['a']);
         rerender({ scope: [rows[1]] });
         expect(result.current.selected).toEqual([]);

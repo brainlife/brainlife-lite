@@ -10,6 +10,7 @@ export function useBenchmarkSelection(rows: Batch[], scopeRows: Batch[]) {
         (row) => !row.leaderboardHidden && row.status === 'complete' && selectedIds.includes(row.id)
     );
     const validSelectedIds = selected.map((row) => row.id);
-    const select = (row: Batch) => setSelectedIds((ids) => togglePinnedTeam(ids, validSelectedIds, row.id));
-    return { eligible, selected, validSelectedIds, select, clearSelection: () => setSelectedIds([]) };
+    const handleTeamPinToggle = (row: Batch) =>
+        setSelectedIds((ids) => togglePinnedTeam(ids, validSelectedIds, row.id));
+    return { eligible, selected, validSelectedIds, handleTeamPinToggle, clearSelection: () => setSelectedIds([]) };
 }
