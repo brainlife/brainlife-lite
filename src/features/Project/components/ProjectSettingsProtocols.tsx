@@ -124,8 +124,8 @@ function ProjectSettingsProtocols({ project }: { project: IProject }) {
                 <ProtocolViewModal
                     protocolId={viewRow.protocol}
                     version={viewRow.version}
-                    projectId={project._id}
-                    label={viewRow.label.trim()}
+                    projectId={viewing !== null && ed.isSaved(viewing) ? project._id : undefined}
+                    label={viewing !== null && ed.isSaved(viewing) ? viewRow.label.trim() : undefined}
                     open
                     onClose={() => setViewing(null)}
                 />

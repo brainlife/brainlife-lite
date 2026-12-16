@@ -47,6 +47,15 @@ export function reportAcquisitionStubs(complianceResults: unknown[]): object[] {
     return complianceResults.map(() => ({}));
 }
 
+/** The kit prints `Validation error: ${error}`; a stored `error: true` carries no text of its own. */
+export function reportResultsForDisplay(complianceResults: unknown[]): unknown[] {
+    return complianceResults.map((r) =>
+        r && typeof r === 'object' && (r as { error?: unknown }).error === true
+            ? { ...r, error: 'missing from the session or not checked' }
+            : r
+    );
+}
+
 export async function loadDicompareRenderer(
     base: string,
     name: DicompareRendererName,
