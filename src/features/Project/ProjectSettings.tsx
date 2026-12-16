@@ -8,17 +8,25 @@ import ProjectSettingsAccess from '@/features/Project/components/ProjectSettings
 import ProjectSettingsAgreements from '@/features/Project/components/ProjectSettingsAgreements';
 import ProjectSettingsDetails from '@/features/Project/components/ProjectSettingsDetails';
 import ProjectSettingsParticipantsInfo from '@/features/Project/components/ProjectSettingsParticipantsInfo';
+import ProjectSettingsProtocols from '@/features/Project/components/ProjectSettingsProtocols';
 import ProjectSettingsResources from '@/features/Project/components/ProjectSettingsResources';
 import useProjectEdit from '@/features/Project/hooks/useProjectEdit';
 import { projectQueries } from '@/domains/project/projectQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
-import { Button, Skeleton, Typography } from '@mui/material';
+import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 
-type ProjectSettingsSection = 'details' | 'access' | 'agreements' | 'participants' | 'resources';
+type ProjectSettingsSection = 'details' | 'access' | 'agreements' | 'participants' | 'resources' | 'protocols';
 
-const VALID_SECTIONS: ProjectSettingsSection[] = ['details', 'access', 'agreements', 'participants', 'resources'];
+const VALID_SECTIONS: ProjectSettingsSection[] = [
+    'details',
+    'access',
+    'agreements',
+    'participants',
+    'resources',
+    'protocols',
+];
 
 function ProjectSettings() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -91,11 +99,13 @@ function ProjectSettings() {
                             },
                             { label: 'Participants Info', value: 'participants' },
                             { label: 'Resources', value: 'resources' },
+                            { label: 'Protocols', value: 'protocols' },
                         ]}
                         value={activeSection}
                         onChange={handleSectionChange}
                     />
                 }
+                hideFooter={activeSection === 'protocols'}
                 onCancel={editForm.handleCancel}
                 onSubmit={editForm.handleSubmit}
                 isSubmitting={editForm.isSubmitting}
@@ -107,6 +117,10 @@ function ProjectSettings() {
                 {activeSection === 'agreements' && <ProjectSettingsAgreements editForm={editForm} />}
                 {activeSection === 'participants' && <ProjectSettingsParticipantsInfo editForm={editForm} />}
                 {activeSection === 'resources' && <ProjectSettingsResources editForm={editForm} />}
+                {/* kept mounted so unsaved visit types survive a tab switch */}
+                <Box sx={{ display: activeSection === 'protocols' ? 'block' : 'none' }}>
+                    <ProjectSettingsProtocols project={project} />
+                </Box>
             </EditFormContainer>
         </Page>
     );
