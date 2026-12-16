@@ -35,8 +35,10 @@ export function useCompatibleViewerSelection({
     const isItk = viewer === 'itksnap';
     const group = subjectKey(initialDatasets[0] || {});
     const [chosen, setChosen] = useState(initialDatasets.map((dataset) => dataset._id!));
-    const [base, setBase] = useState(getInitialBaseId(initialDatasets, viewer));
-    const [showTensorOnStart, setShowTensorOnStart] = useState(getInitialShowTensorOnStart(initialDatasets, viewer));
+    const [base, setBase] = useState(() => getInitialBaseId(initialDatasets, viewer));
+    const [showTensorOnStart, setShowTensorOnStart] = useState(() =>
+        getInitialShowTensorOnStart(initialDatasets, viewer)
+    );
     const [additionalImages, setAdditionalImages] = useState<Record<string, boolean>>({});
     const [fileChoices, setFileChoices] = useState<Record<string, boolean>>({});
 

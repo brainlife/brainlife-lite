@@ -41,7 +41,7 @@ export default function DatasetViewerSidebarItem({
     onDetailsToggle,
 }: DatasetViewerSidebarItemProps) {
     return (
-        <ListItem key={item.id} disablePadding sx={{ mb: compact ? 0.25 : 0.5, display: 'block' }}>
+        <ListItem disablePadding sx={{ mb: compact ? 0.25 : 0.5, display: 'block' }}>
             <ListItemButton
                 id={item.id}
                 ref={(node) => setOptionRef(index, node)}
