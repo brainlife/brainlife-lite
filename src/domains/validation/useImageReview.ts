@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { validationImageQueries } from './validationImageQueries';
 import type { ReviewMetricGroup, ReviewOverlay } from './ValidationImageReview.model';
 export function useImageReview(
-    payload: { sub: string; scopes?: { warehouse?: string[] } },
+    payload: { sub?: string | number; scopes?: { warehouse?: string[] } },
     initialBatch: string,
     initialImage?: string,
     initialGroup: ReviewMetricGroup = 'raw'
