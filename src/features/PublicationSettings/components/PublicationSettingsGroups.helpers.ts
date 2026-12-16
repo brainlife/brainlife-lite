@@ -308,7 +308,8 @@ export function toggleAuthorAffiliation(
     affiliationIndex: number
 ) {
     const normalized = normalizeAuthor(authors[authorIndex]);
-    const current = normalized.aff || [];
+    // Older publications may store affiliation indexes as strings.
+    const current = (normalized.aff || []).map(Number);
     const selected = current.includes(affiliationIndex)
         ? current.filter((item) => item !== affiliationIndex)
         : [...current, affiliationIndex];

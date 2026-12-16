@@ -37,6 +37,12 @@ describe('contactIdsFor', () => {
             )
         ).toEqual(['1', '2']);
         expect(contactIdsFor()).toEqual([]);
+        expect(contactIdsFor([{ sub: 3, fullname: 'D' }])).toEqual(['3']);
+    });
+
+    it('accepts null authors or contributors from the API', () => {
+        expect(contactIdsFor(null as never, [{ sub: 2, fullname: 'C' }])).toEqual(['2']);
+        expect(contactIdsFor([{ sub: 1, fullname: 'A' }], null as never)).toEqual(['1']);
     });
 });
 

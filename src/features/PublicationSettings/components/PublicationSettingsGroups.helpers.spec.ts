@@ -1,4 +1,8 @@
-import { IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';
+import {
+    IPublicationDetail,
+    IPublicationGroup,
+    IPublicationGroupAuthor,
+} from '@/domains/publication/Publication.model';
 import { describe, expect, it } from 'vitest';
 import {
     affiliationNamesFor,
@@ -119,5 +123,20 @@ describe('author affiliation helpers', () => {
         expect(normalizeAuthor(toggleAuthorAffiliation(authors, 0, 0)[0]).aff).toEqual([0, 2]);
         expect(normalizeAuthor(toggleAuthorAffiliation(authors, 0, 2)[0]).aff).toEqual([]);
         expect(authors[0].aff).toEqual([2]);
+    });
+
+    it('treats stored string affiliation indexes as numbers when toggling', () => {
+        const authors = [{ name: 'X', aff: ['1'] as unknown as number[] }];
+        expect(normalizeAuthor(toggleAuthorAffiliation(authors, 0, 1)[0]).aff).toEqual([]);
+        expect(normalizeAuthor(toggleAuthorAffiliation(authors, 0, 0)[0]).aff).toEqual([0, 1]);
+    });
+
+    it('handles authors stored without affiliations', () => {
+        const author = { name: 'X' } as IPublicationGroupAuthor;
+        expect(affiliationNamesFor(author, ['Lab'])).toEqual([]);
+        expect(normalizeAuthor(toggleAuthorAffiliation([author], 0, 0)[0]).aff).toEqual([0]);
+        expect(removeAffiliationAt({ affiliations: ['A'], authors: [author] }, 0).authors).toEqual([
+            { name: 'X', aff: [] },
+        ]);
     });
 });

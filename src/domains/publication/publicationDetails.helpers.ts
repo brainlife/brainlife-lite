@@ -14,11 +14,11 @@ export function getPublicationDetailsFieldErrors(publication: {
 }
 
 export function contactIdsFor(
-    authors: readonly IPublicationContact[] = [],
-    contributors: readonly IPublicationContact[] = []
+    authors?: readonly IPublicationContact[] | null,
+    contributors?: readonly IPublicationContact[] | null
 ) {
     const ids = new Set<string>();
-    for (const contact of [...authors, ...contributors]) {
+    for (const contact of [...(authors ?? []), ...(contributors ?? [])]) {
         if (contact.sub != null) ids.add(String(contact.sub));
     }
     return [...ids];

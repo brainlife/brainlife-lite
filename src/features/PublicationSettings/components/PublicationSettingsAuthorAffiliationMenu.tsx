@@ -49,16 +49,16 @@ function PublicationSettingsAuthorAffiliationMenu({
             >
                 Select affiliations
             </ListSubheader>
-            {affiliations.map((affiliation, affIndex) => {
-                const affiliationLabel = affiliation.trim() || `Affiliation ${affIndex + 1}`;
-                const isSelected = selectedAffiliations.includes(affIndex);
+            {affiliations.map((affiliation, affiliationIndex) => {
+                const affiliationLabel = affiliation.trim() || `Affiliation ${affiliationIndex + 1}`;
+                const isSelected = selectedAffiliations.includes(affiliationIndex);
                 return (
                     <MenuItem
-                        key={affIndex}
+                        key={affiliationIndex}
                         role="menuitemcheckbox"
                         aria-checked={isSelected}
                         selected={isSelected}
-                        onClick={() => onAffiliationToggle(affIndex)}
+                        onClick={() => onAffiliationToggle(affiliationIndex)}
                         sx={{ gap: 1, py: 0.75, alignItems: 'center' }}
                     >
                         <Checkbox

@@ -36,13 +36,15 @@ describe('PublicS3PathBrowser.helpers', () => {
             <Contents><Key>p/</Key></Contents>
             <Contents><Key>p/b.txt</Key><Size>5</Size><LastModified>2024-01-01T00:00:00Z</LastModified></Contents>
             <Contents><Key>p/a.txt</Key><Size>3</Size></Contents>
+            <Contents><Key>p/c.txt</Key></Contents>
             <Contents><Key>p/x/y.txt</Key></Contents>
         </ListBucketResult>`;
         const items = parseS3Listing(xml, 'p/');
-        expect(items.map((item) => item.key)).toEqual(['zdir', 'a.txt', 'b.txt']);
+        expect(items.map((item) => item.key)).toEqual(['zdir', 'a.txt', 'b.txt', 'c.txt']);
         expect(items[0].isFolder).toBe(true);
         expect(items[1]).toMatchObject({ size: 3, lastModified: undefined });
         expect(items[2]).toMatchObject({ size: 5, lastModified: '2024-01-01T00:00:00Z' });
+        expect(items[3].size).toBe(0);
     });
 
     it('throws the S3 error message', () => {
@@ -53,6 +55,7 @@ describe('PublicS3PathBrowser.helpers', () => {
         expect(parentPrefix('root/a/b.txt', 'root/')).toBe('root/a/');
         expect(parentPrefix('root/a/', 'root/')).toBe('root/');
         expect(parentPrefix('solo', 'root/')).toBe('root/');
+        expect(parentPrefix('other/a/b.txt', 'root/')).toBe('root/');
     });
 
     it('goes up but not above the root', () => {
@@ -60,5 +63,6 @@ describe('PublicS3PathBrowser.helpers', () => {
         expect(parentPathWithinRoot('root/a/', 'root/')).toBe('root/');
         expect(parentPathWithinRoot('root/', 'root/')).toBe('root/');
         expect(parentPathWithinRoot('a/', '')).toBe('');
+        expect(parentPathWithinRoot('other/a/b/', 'root/')).toBe('root/');
     });
 });
