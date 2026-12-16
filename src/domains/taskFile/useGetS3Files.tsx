@@ -13,7 +13,7 @@ interface IS3Object {
     Size: number;
 }
 
-interface IS3Response {
+export interface IS3Response {
     nextContinuationToken?: string;
     folders: IS3Folder[];
     isTruncated: boolean;
