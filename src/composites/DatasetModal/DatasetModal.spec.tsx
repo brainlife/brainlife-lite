@@ -2,7 +2,7 @@ import { datasetQueries, IDatasetDetail } from '@/domains/dataset/datasetQueries
 import { IProject } from '@/domains/project/Project.model';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import DatasetModal from './DatasetModal';
 
@@ -44,9 +44,13 @@ beforeEach(() => {
     });
 });
 
-function renderModal(userId: string | undefined) {
+function renderModal(
+    userId: string | undefined,
+    token: string | undefined = 'test-token',
+    data: IDatasetDetail = dataset
+) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-    client.setQueryData(datasetQueries.detail(dataset._id).queryKey, dataset);
+    client.setQueryData(datasetQueries.detail(dataset._id).queryKey, data);
     client.setQueryData(projectQueries.detail(project._id).queryKey, project);
     return render(
         <QueryClientProvider client={client}>
@@ -60,7 +64,7 @@ function renderModal(userId: string | undefined) {
                                 onClose={vi.fn()}
                                 datasetId={dataset._id}
                                 userId={userId}
-                                token="test-token"
+                                token={token}
                                 refreshJwt={vi.fn()}
                             />
                         }
@@ -85,4 +89,25 @@ it('keeps the details read-only for a user outside the project', async () => {
     renderModal('someone-else');
     expect(await screen.findByRole('tab', { name: 'Details' })).toBeVisible();
     expect(screen.queryByPlaceholderText('subject')).toBeNull();
+});
+
+describe('Download menu', () => {
+    const stored = { ...dataset, storage: 'dc-store' } as unknown as IDatasetDetail;
+    let clicked: string[];
+
+    beforeEach(() => {
+        clicked = [];
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+            clicked.push(this.href);
+        });
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('puts the token given to the modal into the dataset download link', async () => {
+        renderModal('admin', 'fixture-token', stored);
+        fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: /This Dataset/ }));
+        await waitFor(() => expect(clicked).toHaveLength(1));
+        expect(new URL(clicked[0]).searchParams.get('at')).toBe('fixture-token');
+    });
 });
