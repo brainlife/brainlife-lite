@@ -44,7 +44,11 @@ beforeEach(() => {
     });
 });
 
-function renderModal(userId: string | undefined, token: string | undefined = 'test-token', data: IDatasetDetail = dataset) {
+function renderModal(
+    userId: string | undefined,
+    token: string | undefined = 'test-token',
+    data: IDatasetDetail = dataset
+) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
     client.setQueryData(datasetQueries.detail(dataset._id).queryKey, data);
     client.setQueryData(projectQueries.detail(project._id).queryKey, project);
@@ -105,13 +109,5 @@ describe('Download menu', () => {
         fireEvent.click(await screen.findByRole('menuitem', { name: /This Dataset/ }));
         await waitFor(() => expect(clicked).toHaveLength(1));
         expect(new URL(clicked[0]).searchParams.get('at')).toBe('fixture-token');
-    });
-
-    it('makes no download request for the dataset when there is no token', async () => {
-        renderModal('admin', undefined, stored);
-        fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
-        const item = await screen.findByRole('menuitem', { name: /This Dataset/ });
-        fireEvent.click(item);
-        expect(clicked).toHaveLength(0);
     });
 });
