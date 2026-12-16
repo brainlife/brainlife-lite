@@ -12,7 +12,7 @@ import {
     Typography,
 } from '@mui/material';
 import type { ReviewOverlay } from '@/domains/validation/ValidationImageReview.model';
-import { useReviewVolume } from '@/domains/validation/useReviewVolume';
+import { useReviewVolume } from '../hooks/useReviewVolume';
 export default function ReviewVolume({
     files,
     mode,
