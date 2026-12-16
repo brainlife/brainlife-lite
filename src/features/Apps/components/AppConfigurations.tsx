@@ -1,4 +1,3 @@
-import '@/ui/BaseConfigTable/BaseConfigTable.styles.css';
 import { IApp, IAppConfig } from '@/domains/app/App.model';
 import {
     Accordion,

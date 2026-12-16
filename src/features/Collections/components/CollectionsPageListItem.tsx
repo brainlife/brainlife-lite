@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Calendar, Database, Globe } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { useCollectionsNavigation } from '../contexts/CollectionsNavigationContext';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function CollectionsPageListItem(collection: ICollection) {
     const { _id, dataset_description, path, stats, create_date, version } = collection;
@@ -78,7 +79,7 @@ function CollectionsPageListItem(collection: ICollection) {
                         {displayName}
                     </Typography>
                     {authors && (
-                        <Typography variant="body2" color="text.secondary" className="line-clamp-2">
+                        <Typography sx={lineClampSx(2)} variant="body2" color="text.secondary">
                             {authors}
                         </Typography>
                     )}

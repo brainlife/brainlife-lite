@@ -1,5 +1,11 @@
-import axiosInstance from '@/app/axios.config';
 import {
+    fetchDatasetCohortsByIds,
+    fetchDatasetMetadataByIds,
+    type DatasetMetadata,
+} from '@/domains/dataset/datasetMetadata';
+import { listPublicationS3Level, signedPublicationDownloadUrl } from '@/domains/publication/publicationStorage';
+import {
+    Box,
     Button,
     CircularProgress,
     Dialog,
@@ -11,6 +17,10 @@ import {
 import { ChevronDown, ChevronRight, Copy, Download, File, Folder, Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as pb from '@/ui/pathBrowser.consts';
+import { pathBrowserCrumbSx as crumbSx } from '@/ui/pathBrowser.consts';
+import * as treeSx from './PublicationPathTree.consts';
+import { canonicalCohortName, cohortBadgeSx, cohortChipSx, datatypePillSx } from './PublicationPathTree.helpers';
 import { DownloadEntry, downloadCollection, downloadPath, getDirectoryPicker } from './publicationDownloads';
 
 interface PublicationPathTreeProps {
@@ -44,13 +54,6 @@ interface RootEntry {
     url?: string;
 }
 
-interface DatasetMetadata {
-    subject?: string;
-    datatype?: string;
-    datatype_tags?: string[];
-    cohort?: string;
-}
-
 interface SubjectDataset extends RootEntry {
     datasetId: string;
 }
@@ -72,20 +75,6 @@ const DATASET_ID_PATTERN = /(?:^|\/)([0-9a-fA-F]{24})\/?$/;
 const COHORT_ORDER = ['HCP', 'CamCAN', 'PING'];
 const EMPTY_COHORTS: string[] = [];
 
-function canonicalCohortName(cohort: string): string {
-    const normalized = cohort.replace(/[-_\s]/g, '').toLowerCase();
-    if (normalized === 'hcp') return 'HCP';
-    if (normalized === 'camcan') return 'CamCAN';
-    if (normalized === 'ping') return 'PING';
-    return cohort;
-}
-
-function cohortClassName(cohort: string): string {
-    return canonicalCohortName(cohort)
-        .replace(/[^a-z0-9]/gi, '')
-        .toLowerCase();
-}
-
 function sortCohorts(cohorts: string[]): string[] {
     return [...cohorts].sort((left, right) => {
         const leftIndex = COHORT_ORDER.indexOf(canonicalCohortName(left));
@@ -99,16 +88,6 @@ function sortCohorts(cohorts: string[]): string[] {
 
 function datatypeLabel(datatype: string): string {
     return datatype.split('/').filter(Boolean).pop()?.toUpperCase() || datatype.toUpperCase();
-}
-
-function datatypeTone(datatype: string): string {
-    const normalized = datatype.toLowerCase();
-    if (/anat|t1w|t2w|flair/.test(normalized)) return 'anatomy';
-    if (/dwi|diff|tensor|fa|md|csd|peaks?|fod|odf/.test(normalized)) return 'diffusion';
-    if (/func|bold|fmri/.test(normalized)) return 'functional';
-    if (/tck|track|tract/.test(normalized)) return 'tractography';
-    if (/surf|mesh|shape/.test(normalized)) return 'surface';
-    return 'other';
 }
 
 function datatypeTitle(datatype: string, tags?: string[]): string {
@@ -314,26 +293,21 @@ function PublicationPathTree({
             do {
                 let level: S3Level;
                 if (publicationId) {
-                    const response = await axiosInstance.get<S3Level>(
-                        `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3view`,
-                        {
-                            signal,
-                            params: {
-                                pubId: publicationId,
-                                ...(groupId ? { groupId } : { groupIdx: groupIndex }),
-                                prefix,
-                                ...(continuationToken ? { continuationToken } : {}),
-                            },
-                        }
+                    const listing = await listPublicationS3Level(
+                        publicationId,
+                        { groupId, groupIndex },
+                        prefix,
+                        continuationToken,
+                        signal
                     );
                     level = {
-                        ...response.data,
-                        folders: (response.data.folders || []).map((folder) => ({
+                        ...listing,
+                        folders: (listing.folders || []).map((folder) => ({
                             ...folder,
                             isFile: false,
                             isFolder: true,
                         })),
-                        files: (response.data.files || []).map((file) => ({
+                        files: (listing.files || []).map((file) => ({
                             ...file,
                             isFile: true,
                             isFolder: false,
@@ -448,17 +422,11 @@ function PublicationPathTree({
                 for (let offset = 0; offset < datasetIds.length; offset += 2000) {
                     const chunk = datasetIds.slice(offset, offset + 2000);
                     const [metadataResult, cohortResult] = await Promise.allSettled([
-                        axiosInstance.post<{ byDataset?: Record<string, DatasetMetadata> }>(
-                            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/meta-by-ids`,
-                            { datasetIds: chunk }
-                        ),
-                        axiosInstance.post<{ byDataset?: Record<string, string> }>(
-                            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/cohorts-by-keys`,
-                            { datasetIds: chunk }
-                        ),
+                        fetchDatasetMetadataByIds(chunk),
+                        fetchDatasetCohortsByIds(chunk),
                     ]);
                     if (metadataResult.status === 'fulfilled') {
-                        const byDataset = metadataResult.value.data.byDataset || {};
+                        const byDataset = metadataResult.value;
                         Object.assign(metadata, byDataset);
                         Object.entries(byDataset).forEach(([datasetId, dataset]) => {
                             if (dataset.cohort) cohorts[datasetId] = canonicalCohortName(dataset.cohort);
@@ -467,7 +435,7 @@ function PublicationPathTree({
                         throw metadataResult.reason;
                     }
                     if (cohortResult.status === 'fulfilled') {
-                        Object.entries(cohortResult.value.data.byDataset || {}).forEach(([datasetId, cohort]) => {
+                        Object.entries(cohortResult.value).forEach(([datasetId, cohort]) => {
                             cohorts[datasetId] = canonicalCohortName(cohort);
                         });
                     }
@@ -617,7 +585,7 @@ function PublicationPathTree({
         return crumbs;
     }, [currentFolder, findActiveRoot, rootEntries]);
 
-    if (rootEntries.length === 0) return <div className="publication-path-tree-empty">{emptyMessage}</div>;
+    if (rootEntries.length === 0) return <Box sx={treeSx.emptyMessage}>{emptyMessage}</Box>;
 
     const resolveDirectDownloadUrl = (item: DownloadEntry) => {
         if (publicationId) return undefined;
@@ -632,19 +600,7 @@ function PublicationPathTree({
         const directUrl = resolveDirectDownloadUrl(item);
         if (directUrl) return directUrl;
         if (!publicationId) throw new Error('No download URL is available.');
-        const response = await axiosInstance.get<{ url: string }>(
-            `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3download`,
-            {
-                signal,
-                params: {
-                    pubId: publicationId,
-                    ...(groupId ? { groupId } : { groupIdx: groupIndex }),
-                    key: item.key,
-                },
-            }
-        );
-        if (!response.data.url) throw new Error('No download URL is available.');
-        return response.data.url;
+        return signedPublicationDownloadUrl(publicationId, { groupId, groupIndex }, item.key, signal);
     };
 
     const copyPath = async (item: DownloadEntry) => {
@@ -724,20 +680,22 @@ function PublicationPathTree({
     };
 
     const pathActions = (item: BrowserItem) => (
-        <span className="pub2-path-browser-actions">
-            <button
+        <Box component="span" sx={treeSx.actions}>
+            <Box
+                component="button"
                 type="button"
-                className="pub2-path-browser-download"
+                sx={treeSx.download}
                 onClick={() => void copyPath(item)}
                 title={`Copy ${item.isFolder ? 'folder' : 'file'} path: ${item.name}`}
                 aria-label={`Copy ${item.isFolder ? 'folder' : 'file'} path: ${item.name}`}
             >
                 <Copy size={14} />
-            </button>
+            </Box>
             {(publicationId || bucketName || (!item.isFolder && item.url)) && (
-                <button
+                <Box
+                    component="button"
                     type="button"
-                    className="pub2-path-browser-download"
+                    sx={treeSx.download}
                     onClick={() =>
                         void (item.isFolder ? downloadEntries([item], item.name, item.key) : downloadItem(item))
                     }
@@ -750,9 +708,9 @@ function PublicationPathTree({
                     ) : (
                         <Download size={14} />
                     )}
-                </button>
+                </Box>
             )}
-        </span>
+        </Box>
     );
 
     const downloadFeedback = (
@@ -819,23 +777,24 @@ function PublicationPathTree({
                 </DialogActions>
             </Dialog>
             {collectionStatus && (
-                <div className="pub2-path-browser-status" role="status">
+                <Box sx={treeSx.status} role="status">
                     <span>{collectionStatus}</span>
                     {collectionKey !== null && (
-                        <button
+                        <Box
+                            component="button"
                             type="button"
-                            className="pub2-path-browser-nav"
+                            sx={treeSx.statusNav}
                             onClick={() => collectionController.current?.abort()}
                         >
                             Cancel
-                        </button>
+                        </Box>
                     )}
-                </div>
+                </Box>
             )}
             {downloadError && (
-                <div className="pub2-path-browser-warning" role="alert">
+                <Box sx={treeSx.warning} role="alert">
                     {downloadError}
-                </div>
+                </Box>
             )}
         </>
     );
@@ -895,56 +854,61 @@ function PublicationPathTree({
         });
 
         return (
-            <div className="pub2-path-browser pub2-path-browser--subjects">
+            <Box sx={treeSx.root}>
                 {downloadFeedback}
-                <div className="pub2-path-browser-toolbar">
-                    <div className="pub2-path-browser-subject-heading">Datasets grouped by subject</div>
-                </div>
-                <label className="pub2-path-browser-search">
+                <Box sx={treeSx.toolbar}>
+                    <Box sx={treeSx.subjectHeading}>Datasets grouped by subject</Box>
+                </Box>
+                <Box component="label" sx={treeSx.search}>
                     <Search size={14} />
-                    <input
+                    <Box
+                        component="input"
+                        sx={pb.pathBrowserSearchInputSx}
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="Search subjects and datatypes"
                     />
-                </label>
+                </Box>
                 {availableCohorts.length > 1 && (
-                    <div className="pub2-cohort-selector" aria-label="Filter datasets by cohort">
-                        <span className="pub2-cohort-selector-label">Cohorts</span>
+                    <Box sx={treeSx.cohortSelector} aria-label="Filter datasets by cohort">
+                        <Box component="span" sx={treeSx.cohortSelectorLabel}>
+                            Cohorts
+                        </Box>
                         {availableCohorts.map((cohort) => {
                             const isActive = activeCohorts.has(cohort);
                             return (
-                                <button
+                                <Box
+                                    component="button"
                                     key={cohort}
                                     type="button"
-                                    className={`pub2-cohort-chip pub2-cohort-chip--${cohortClassName(cohort)}${isActive ? ' is-on' : ''}`}
+                                    sx={cohortChipSx(cohort, isActive)}
                                     onClick={() => toggleCohort(cohort)}
                                     aria-pressed={isActive}
                                     title={`${isActive ? 'Hide' : 'Show'} ${cohort} files`}
                                 >
                                     {cohort}
-                                </button>
+                                </Box>
                             );
                         })}
-                    </div>
+                    </Box>
                 )}
-                <div className="pub2-path-browser-table">
-                    <div className="pub2-path-browser-header">
+                <Box sx={treeSx.table}>
+                    <Box sx={treeSx.subjectHeader}>
                         <span>Subject / file</span>
                         <span>Dataset type</span>
                         <span>Size</span>
-                    </div>
+                    </Box>
                     {loadingSubjects ? (
-                        <div className="pub2-path-browser-loading">
+                        <Box sx={pb.pathBrowserNoticeSx}>
                             <CircularProgress size={16} color="inherit" />
                             <span>Discovering subjects...</span>
-                        </div>
+                        </Box>
                     ) : visibleSubjects.length === 0 ? (
-                        <div className="pub2-path-browser-empty">
+                        <Box sx={pb.pathBrowserNoticeSx}>
                             {subjectError || 'No dataset folders with subject metadata were found.'}
-                        </div>
+                        </Box>
                     ) : (
-                        visibleSubjects.map(([subject, datasets]) => {
+                        visibleSubjects.map(([subject, datasets], subjectIndex) => {
                             const expanded = !!expandedSubjects[subject];
                             const files = subjectFiles[subject] || [];
                             const datatypes = Array.from(
@@ -964,31 +928,36 @@ function PublicationPathTree({
                                 )
                             );
                             return (
-                                <div className="pub2-subject-tree-group" key={subject}>
-                                    <div className="pub2-path-browser-row pub2-path-browser-subject-row">
-                                        <div className="pub2-path-browser-name">
-                                            <button
+                                <Box sx={subjectIndex > 0 ? treeSx.followingSubjectGroup : undefined} key={subject}>
+                                    <Box sx={treeSx.subjectRow}>
+                                        <Box sx={treeSx.subjectName}>
+                                            <Box
+                                                component="button"
                                                 type="button"
-                                                className="pub2-path-browser-item is-folder"
+                                                sx={treeSx.subjectFolderItem}
                                                 onClick={() => toggleSubject(subject, datasets)}
                                                 aria-expanded={expanded}
                                             >
                                                 {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                                                 <Folder size={14} />
-                                                <span>Subject: {subject}</span>
+                                                <Box component="span" sx={pb.pathBrowserItemLabelSx}>
+                                                    Subject: {subject}
+                                                </Box>
                                                 {cohorts.map((cohort) => (
-                                                    <span
-                                                        className={`pub2-cohort-badge pub2-cohort-badge--${cohortClassName(cohort)}`}
+                                                    <Box
+                                                        component="span"
+                                                        sx={cohortBadgeSx(cohort)}
                                                         key={cohort}
                                                         title={`Cohort: ${cohort}`}
                                                     >
                                                         {cohort}
-                                                    </span>
+                                                    </Box>
                                                 ))}
-                                            </button>
-                                            <button
+                                            </Box>
+                                            <Box
+                                                component="button"
                                                 type="button"
-                                                className="pub2-path-browser-download"
+                                                sx={treeSx.download}
                                                 title={`Download subject ${subject}`}
                                                 aria-label={`Download subject ${subject}`}
                                                 disabled={collectionKey !== null}
@@ -1005,82 +974,83 @@ function PublicationPathTree({
                                                 ) : (
                                                     <Download size={14} />
                                                 )}
-                                            </button>
-                                        </div>
-                                        <span className="pub2-path-browser-datatype-list">
+                                            </Box>
+                                        </Box>
+                                        <Box component="span" sx={treeSx.datatypeList}>
                                             {datatypes.map((datatype) => (
-                                                <span
-                                                    className={`pub2-path-browser-datatype pub2-path-browser-datatype--${datatypeTone(datatype)}`}
+                                                <Box
+                                                    component="span"
+                                                    sx={datatypePillSx(datatype)}
                                                     key={datatype}
                                                     title={datatypeTitle(datatype)}
                                                 >
                                                     {datatypeLabel(datatype)}
-                                                </span>
+                                                </Box>
                                             ))}
-                                        </span>
-                                        <span className="pub2-path-browser-subject-count">
+                                        </Box>
+                                        <Box component="span" sx={treeSx.subjectCount}>
                                             {files.length > 0
                                                 ? formatCount(files.length, 'file')
                                                 : formatCount(datasets.length, 'dataset')}
-                                        </span>
-                                    </div>
+                                        </Box>
+                                    </Box>
                                     {expanded &&
                                         (loadingSubjectFiles[subject] ? (
-                                            <div className="pub2-path-browser-loading pub2-path-browser-subject-child">
+                                            <Box sx={treeSx.subjectChildNotice}>
                                                 <CircularProgress size={16} color="inherit" />
                                                 <span>Loading files...</span>
-                                            </div>
+                                            </Box>
                                         ) : files.length === 0 ? (
-                                            <div className="pub2-path-browser-empty pub2-path-browser-subject-child">
-                                                No files found.
-                                            </div>
+                                            <Box sx={treeSx.subjectChildNotice}>No files found.</Box>
                                         ) : (
                                             files.map((file) => {
                                                 return (
-                                                    <div
-                                                        className="pub2-path-browser-row pub2-path-browser-subject-child"
-                                                        key={file.key}
-                                                    >
-                                                        <div className="pub2-path-browser-name">
-                                                            <span className="pub2-path-browser-item">
+                                                    <Box sx={treeSx.subjectChildRow} key={file.key}>
+                                                        <Box sx={treeSx.subjectName}>
+                                                            <Box component="span" sx={pb.pathBrowserItemSx}>
                                                                 <File size={14} />
-                                                                <span title={file.key}>{file.name}</span>
-                                                            </span>
+                                                                <Box
+                                                                    component="span"
+                                                                    title={file.key}
+                                                                    sx={pb.pathBrowserItemLabelSx}
+                                                                >
+                                                                    {file.name}
+                                                                </Box>
+                                                            </Box>
                                                             {pathActions(file)}
-                                                        </div>
-                                                        <span className="pub2-path-browser-datatype-cell">
+                                                        </Box>
+                                                        <Box component="span" sx={treeSx.datatypeCell}>
                                                             {file.datatype ? (
-                                                                <span
-                                                                    className={`pub2-path-browser-datatype pub2-path-browser-datatype--${datatypeTone(file.datatype)}`}
+                                                                <Box
+                                                                    component="span"
+                                                                    sx={datatypePillSx(file.datatype)}
                                                                     title={datatypeTitle(
                                                                         file.datatype,
                                                                         file.datatypeTags
                                                                     )}
                                                                 >
                                                                     {datatypeLabel(file.datatype)}
-                                                                </span>
+                                                                </Box>
                                                             ) : (
-                                                                <span className="pub2-path-browser-datatype-empty">
+                                                                <Box component="span" sx={treeSx.datatypeEmpty}>
                                                                     Unknown
-                                                                </span>
+                                                                </Box>
                                                             )}
-                                                        </span>
-                                                        <span className="pub2-path-browser-file-size">
+                                                        </Box>
+                                                        <Box component="span" sx={treeSx.subjectCount}>
                                                             {formatSize(file.size)}
-                                                        </span>
-                                                    </div>
+                                                        </Box>
+                                                    </Box>
                                                 );
                                             })
                                         ))}
-                                </div>
+                                </Box>
                             );
                         })
                     )}
-                </div>
-                {subjectError && visibleSubjects.length > 0 && (
-                    <div className="pub2-path-browser-warning">{subjectError}</div>
-                )}
-            </div>
+                </Box>
+                {subjectError && visibleSubjects.length > 0 && <Box sx={treeSx.warning}>{subjectError}</Box>}
+            </Box>
         );
     }
 
@@ -1100,34 +1070,36 @@ function PublicationPathTree({
     };
 
     return (
-        <div className="pub2-path-browser">
+        <Box sx={treeSx.root}>
             {downloadFeedback}
-            <div className="pub2-path-browser-toolbar">
-                <button type="button" className="pub2-path-browser-nav" onClick={handleGoUp} disabled={!canGoUp}>
+            <Box sx={treeSx.toolbar}>
+                <Box component="button" type="button" sx={pb.pathBrowserNavSx} onClick={handleGoUp} disabled={!canGoUp}>
                     Up
-                </button>
-                <div className="pub2-path-browser-crumbs">
-                    <button type="button" className="pub2-path-browser-crumb" onClick={() => setCurrentFolder('')}>
+                </Box>
+                <Box sx={pb.pathBrowserCrumbsSx}>
+                    <Box component="button" type="button" sx={crumbSx} onClick={() => setCurrentFolder('')}>
                         Shared
-                    </button>
+                    </Box>
                     {breadcrumbs.map((crumb) => (
-                        <button
+                        <Box
+                            component="button"
                             key={`${crumb.path}-${crumb.label}`}
                             type="button"
-                            className="pub2-path-browser-crumb"
+                            sx={crumbSx}
                             onClick={() => setCurrentFolder(crumb.path)}
                         >
                             {crumb.label}
-                        </button>
+                        </Box>
                     ))}
-                </div>
-            </div>
+                </Box>
+            </Box>
             {(subjectLabel || currentFolder) && (
-                <div className="pub2-path-browser-bulk-actions">
+                <Box sx={treeSx.bulkActions}>
                     {subjectLabel && (publicationId || bucketName) && (
-                        <button
+                        <Box
+                            component="button"
                             type="button"
-                            className="pub2-path-browser-nav"
+                            sx={treeSx.bulkNav}
                             disabled={collectionKey !== null}
                             onClick={() =>
                                 void downloadEntries(rootEntries, `subject-${subjectLabel}`, 'selected-subject')
@@ -1139,7 +1111,7 @@ function PublicationPathTree({
                                 <Download size={14} />
                             )}
                             Download subject {subjectLabel}
-                        </button>
+                        </Box>
                     )}
                     {currentFolder &&
                         pathActions({
@@ -1148,56 +1120,61 @@ function PublicationPathTree({
                             isFolder: true,
                             isFile: false,
                         })}
-                </div>
+                </Box>
             )}
-            <label className="pub2-path-browser-search">
+            <Box component="label" sx={treeSx.search}>
                 <Search size={14} />
-                <input
+                <Box
+                    component="input"
+                    sx={pb.pathBrowserSearchInputSx}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search files and folders"
                 />
-            </label>
-            <div className="pub2-path-browser-table">
-                <div className="pub2-path-browser-header">
+            </Box>
+            <Box sx={treeSx.table}>
+                <Box sx={treeSx.header}>
                     <span>Name</span>
                     <span>Size</span>
-                </div>
+                </Box>
                 {isLoading ? (
-                    <div className="pub2-path-browser-loading">
+                    <Box sx={pb.pathBrowserNoticeSx}>
                         <CircularProgress size={16} color="inherit" />
                         <span>Loading objects...</span>
-                    </div>
+                    </Box>
                 ) : error ? (
-                    <div className="pub2-path-browser-empty">{error}</div>
+                    <Box sx={pb.pathBrowserNoticeSx}>{error}</Box>
                 ) : visibleItems.length === 0 ? (
-                    <div className="pub2-path-browser-empty">No files found in this location.</div>
+                    <Box sx={pb.pathBrowserNoticeSx}>No files found in this location.</Box>
                 ) : (
-                    visibleItems.map((item) => {
+                    visibleItems.map((item, itemIndex) => {
                         return (
-                            <div key={item.key} className="pub2-path-browser-row">
-                                <div className="pub2-path-browser-name">
-                                    <button
+                            <Box key={item.key} sx={itemIndex > 0 ? treeSx.followingRow : treeSx.row}>
+                                <Box sx={pb.pathBrowserNameSx}>
+                                    <Box
+                                        component="button"
                                         type="button"
-                                        className={`pub2-path-browser-item${item.isFolder ? ' is-folder' : ''}`}
+                                        sx={item.isFolder ? pb.pathBrowserFolderItemSx : pb.pathBrowserItemSx}
                                         onClick={() => {
                                             if (item.isFolder) setCurrentFolder(item.key);
                                         }}
                                     >
                                         {item.isFolder ? <Folder size={14} /> : <File size={14} />}
-                                        <span>{item.name}</span>
-                                    </button>
+                                        <Box component="span" sx={pb.pathBrowserItemLabelSx}>
+                                            {item.name}
+                                        </Box>
+                                    </Box>
                                     {pathActions(item)}
-                                </div>
-                                <span className="pub2-path-browser-meta">
+                                </Box>
+                                <Box component="span" sx={pb.pathBrowserMetaSx}>
                                     {item.isFile ? formatSize(item.size) : ''}
-                                </span>
-                            </div>
+                                </Box>
+                            </Box>
                         );
                     })
                 )}
-            </div>
-        </div>
+            </Box>
+        </Box>
     );
 }
 

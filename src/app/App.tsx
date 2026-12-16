@@ -1,4 +1,3 @@
-import './App.css';
 import AppRoutes from './AppRoutes';
 import { Box, CssBaseline, IconButton, ThemeProvider, useMediaQuery } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

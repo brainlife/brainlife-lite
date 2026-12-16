@@ -1,6 +1,5 @@
 import awsLogo from '@/assets/aws.png';
 import Breadcrumbs from '@/ui/Breadcrumbs';
-import DisplayLicenseInfo from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo';
 import { useAuth } from '@/app/AuthContext';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
@@ -15,9 +14,7 @@ import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import {
     Calendar,
     ChevronDown,
-    ChevronRight,
     ChevronUp,
-    Copy,
     Expand,
     ExternalLink,
     FileImage,
@@ -26,16 +23,12 @@ import {
 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
 import PublicationPathTree from './PublicationPathTree';
-import '../PublicationPage.pub2.css';
-
-interface IDataSourceSummary {
-    path?: string;
-    dataset_description?: {
-        Name?: string;
-    };
-}
+import * as hero from './PublicationPageHero.consts';
+import * as styles from './PublicationPagePub2.consts';
+import PublicationPageFooter from './PublicationPageFooter';
+import PublicationPipelineAppCard from './PublicationPipelineAppCard';
 
 interface PublicationPagePub2Props {
     publication: IPublicationDetail | null | undefined;
@@ -45,7 +38,6 @@ interface PublicationPagePub2Props {
 }
 
 function PublicationPagePub2({ publication, project, publicationId, resolvedProjectId }: PublicationPagePub2Props) {
-    const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString();
@@ -60,7 +52,6 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
     const [activeSubjectView, setActiveSubjectView] = useState(0);
     const [usageNotesExpanded, setUsageNotesExpanded] = useState(false);
     const [activeVizTab, setActiveVizTab] = useState<'images' | `viewer-${number}`>('images');
-    const [relatedPaperLimit, setRelatedPaperLimit] = useState(3);
     const [activatedViewerTabs, setActivatedViewerTabs] = useState<Record<string, boolean>>({});
     const [ivizActivated, setIvizActivated] = useState<Record<string, boolean>>({});
     const [activePlaylistVideoIndex, setActivePlaylistVideoIndex] = useState(0);
@@ -86,7 +77,6 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
         setIvizActivated({});
         setActivePlaylistVideoIndex(0);
         setPlaylistVideoError(false);
-        setRelatedPaperLimit(3);
     }, [publication?._id]);
 
     useEffect(() => {
@@ -139,19 +129,6 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
         return parts.join(' ').trim();
     }, [groupedAuthors, publication?.create_date, publication?.doi, publication?.name]);
 
-    const sortedRelatedPapers = useMemo(
-        () =>
-            [...(publication?.relatedPapers || [])].sort(
-                (left, right) => (right.citationCount || 0) - (left.citationCount || 0)
-            ),
-        [publication?.relatedPapers]
-    );
-
-    const dataSources = useMemo<IDataSourceSummary[]>(() => {
-        if (typeof project === 'string') return [];
-        return (project?.importedDLDatasets || []) as IDataSourceSummary[];
-    }, [project]);
-
     const currentSubject = currentGroup?.subjects?.[activeSubjectView];
     const hasSubjectPaths = !!currentGroup?.subjects?.some((subject) => (subject.paths || []).length > 0);
     const groupPaths = hasSubjectPaths ? currentSubject?.paths || [] : currentGroup?.selectedPaths || [];
@@ -201,13 +178,14 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
     }, [activeGroupTab, currentGroup, hasImageVisualizations, viewerLinks]);
 
     return (
-        <Box className="project-publication-pub2" sx={{ fontFamily: (theme) => theme.typography.fontFamily }}>
-            {!!publication?.removed && <Box className="pub-removed-alert">This publication has been removed</Box>}
+        <Box sx={{ ...hero.pageRootSx, fontFamily: (theme) => theme.typography.fontFamily }}>
+            {!!publication?.removed && <Box sx={styles.removedAlertSx}>This publication has been removed</Box>}
 
-            <Box className="org-hero">
+            <Box sx={styles.heroCoverSx}>
                 {heroBannerUrl && (
-                    <img
-                        className="org-hero-bg"
+                    <Box
+                        component="img"
+                        sx={hero.heroBackgroundImageSx}
                         src={heroBannerUrl}
                         alt=""
                         referrerPolicy="no-referrer"
@@ -216,12 +194,12 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                     />
                 )}
                 <Box
-                    className="org-hero-overlay"
+                    sx={hero.heroOverlaySx}
                     style={{ background: getHeroOverlayGradient(publication?.heroGradient, !!heroBannerUrl) }}
                 />
 
-                <Box className="hero-nav">
-                    <Box className="hero-nav-inner">
+                <Box sx={hero.heroNavSx}>
+                    <Box sx={hero.heroNavInnerSx}>
                         <Breadcrumbs
                             breadcrumbs={[
                                 {
@@ -251,51 +229,64 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                     </Box>
                 </Box>
 
-                <Box className="hero-body">
-                    <Box className="hero-body-inner">
-                        <Box className="org-title-block">
-                            <h1 className="org-name">{publication?.name}</h1>
-                            {!!publication?.desc && <p className="org-subtitle">{publication.desc}</p>}
-                            <Box className="org-meta-badges">
+                <Box sx={hero.heroBodySx}>
+                    <Box sx={hero.heroBodyInnerSx}>
+                        <Box sx={hero.heroTitleBlockSx}>
+                            <Box component="h1" sx={hero.heroNameSx}>
+                                {publication?.name}
+                            </Box>
+                            {!!publication?.desc && (
+                                <Box component="p" sx={hero.heroSubtitleSx}>
+                                    {publication.desc}
+                                </Box>
+                            )}
+                            <Box sx={hero.heroBadgesSx}>
                                 {!!publication?.doi && (
-                                    <a
-                                        className="meta-badge meta-badge-doi"
+                                    <Box
+                                        component="a"
+                                        sx={hero.metaBadgeDoiSx}
                                         href={`https://doi.org/${publication.doi}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
                                         <LinkIcon size={13} />
                                         {publication.doi}
-                                    </a>
+                                    </Box>
                                 )}
                                 {!!publication?.create_date && (
-                                    <span className="meta-badge">
+                                    <Box component="span" sx={hero.metaBadgeSx}>
                                         <Calendar size={13} />
                                         Published {date}
-                                    </span>
+                                    </Box>
                                 )}
-                                {!!publication?.license && <span className="meta-badge">{publication.license}</span>}
-                                <a
+                                {!!publication?.license && (
+                                    <Box component="span" sx={hero.metaBadgeSx}>
+                                        {publication.license}
+                                    </Box>
+                                )}
+                                <Box
+                                    component="a"
                                     href="https://registry.opendata.aws/apex/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="meta-badge meta-badge-aws"
+                                    sx={hero.metaBadgeAwsSx}
                                 >
-                                    Powered by <img src={awsLogo} alt="AWS" className="aws-logo-img" />
-                                </a>
+                                    Powered by <Box component="img" src={awsLogo} alt="AWS" sx={hero.awsLogoSx} />
+                                </Box>
                                 {(publication?.tags || []).map((topic, index) => (
-                                    <span className="meta-badge meta-badge-topic" key={`${topic}-${index}`}>
+                                    <Box component="span" sx={hero.metaBadgeTopicSx} key={`${topic}-${index}`}>
                                         {topic}
-                                    </span>
+                                    </Box>
                                 ))}
                                 {(publication?.ontologyTopics || []).map((topic, index) => (
-                                    <span
-                                        className="meta-badge meta-badge-ontology"
+                                    <Box
+                                        component="span"
+                                        sx={hero.metaBadgeOntologySx}
                                         key={`${topic.id}-${index}`}
                                         title={`${topic.ontology ? `[${topic.ontology}] ` : ''}${topic.description || ''}`}
                                     >
                                         {topic.label}
-                                    </span>
+                                    </Box>
                                 ))}
                             </Box>
                         </Box>
@@ -303,12 +294,12 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                 </Box>
 
                 {!!groups.length && (
-                    <Box className="org-tabs">
-                        <Box className="org-tabs-inner">
+                    <Box sx={hero.heroTabsSx}>
+                        <Box sx={hero.heroTabsInnerSx}>
                             {groups.map((group, index) => (
                                 <Box
                                     key={`${group.name || 'group'}-${index}`}
-                                    className={`org-tab${index === activeGroupTab ? ' active' : ''}`}
+                                    sx={[styles.orgTabSx, index === activeGroupTab && styles.orgTabActiveSx]}
                                     onClick={() => setActiveGroupTab(index)}
                                 >
                                     {group.name || `Group ${index + 1}`}
@@ -319,116 +310,165 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                 )}
             </Box>
 
-            <Box className="org-content">
-                <Box className="org-content-inner">
+            <Box sx={hero.contentSx}>
+                <Box sx={hero.contentInnerSx}>
                     {!groups.length ? (
-                        <Box className="content-section">
+                        <Box sx={hero.contentSectionSx}>
                             <Typography color="text.secondary">
                                 No groups have been added to this publication yet.
                             </Typography>
                         </Box>
                     ) : currentGroup ? (
-                        <Box className="group-content">
+                        <Box sx={hero.contentGroupSx}>
                             {(currentGroup.desc || currentGroup.readme) && (
-                                <section className="content-section">
-                                    <div className="section-header">
-                                        <h3 className="section-title">About this dataset</h3>
-                                    </div>
-                                    {currentGroup.desc && <p className="description-text">{currentGroup.desc}</p>}
+                                <Box component="section" sx={hero.contentSectionSx}>
+                                    <Box sx={hero.contentSectionHeaderSx}>
+                                        <Box component="h3" sx={styles.sectionTitleSx}>
+                                            About this dataset
+                                        </Box>
+                                    </Box>
+                                    {currentGroup.desc && (
+                                        <Box component="p" sx={styles.descriptionTextSx}>
+                                            {currentGroup.desc}
+                                        </Box>
+                                    )}
                                     {currentGroup.readme && (
                                         <>
-                                            <div className={`readme-block${readmeExpanded ? '' : ' collapsed'}`}>
+                                            <Box
+                                                sx={[
+                                                    styles.readmeBlockSx,
+                                                    readmeExpanded && styles.readmeBlockExpandedSx,
+                                                ]}
+                                            >
                                                 <Markdown markdown={currentGroup.readme || ''} />
-                                            </div>
-                                            <div className="read-more-toggle">
-                                                <span
-                                                    className="read-more-btn"
+                                                <Box
+                                                    aria-hidden="true"
+                                                    component="span"
+                                                    sx={[
+                                                        styles.readmeFadeSx,
+                                                        readmeExpanded && styles.readmeFadeExpandedSx,
+                                                    ]}
+                                                />
+                                            </Box>
+                                            <Box sx={styles.readMoreToggleSx}>
+                                                <Box
+                                                    component="span"
+                                                    sx={styles.readMoreButtonSx}
                                                     onClick={() => setReadmeExpanded((prev) => !prev)}
                                                 >
                                                     {readmeExpanded ? 'Collapse' : 'Read More'}
-                                                </span>
-                                            </div>
+                                                </Box>
+                                            </Box>
                                         </>
                                     )}
-                                </section>
+                                </Box>
                             )}
 
-                            <section className="content-section">
-                                <div className="section-header">
-                                    <h3 className="section-title">Authors &amp; Affiliations</h3>
-                                </div>
+                            <Box component="section" sx={hero.contentSectionSx}>
+                                <Box sx={hero.contentSectionHeaderSx}>
+                                    <Box component="h3" sx={styles.sectionTitleSx}>
+                                        Authors &amp; Affiliations
+                                    </Box>
+                                </Box>
                                 {currentGroup.authors && currentGroup.authors.length > 0 ? (
                                     <>
-                                        <div className="authors-inline">
+                                        <Box sx={styles.authorsInlineSx}>
                                             {currentGroup.authors.map((author, index) => {
                                                 const name =
                                                     typeof author === 'string' ? author : author?.name || 'Unknown';
                                                 const aff = typeof author === 'string' ? [] : author.aff || [];
                                                 return (
                                                     <span key={`${name}-${index}`}>
-                                                        {index > 0 && <span className="author-sep">, </span>}
-                                                        <span className="author-name">{name}</span>
+                                                        {index > 0 && (
+                                                            <Box component="span" sx={styles.authorSeparatorSx}>
+                                                                ,{' '}
+                                                            </Box>
+                                                        )}
+                                                        <Box component="span" sx={styles.authorNameSx}>
+                                                            {name}
+                                                        </Box>
                                                         {!!aff.length && (
-                                                            <sup className="author-aff-sup">
+                                                            <Box component="sup" sx={styles.authorAffiliationSx}>
                                                                 {aff.map((item) => item + 1).join(',')}
-                                                            </sup>
+                                                            </Box>
                                                         )}
                                                     </span>
                                                 );
                                             })}
-                                        </div>
+                                        </Box>
                                         {!!currentGroup.affiliations?.length && (
-                                            <ol className="affiliations-key">
+                                            <Box component="ol" sx={styles.affiliationsKeySx}>
                                                 {currentGroup.affiliations.map((affiliation, index) => (
                                                     <li key={`${affiliation}-${index}`}>{affiliation}</li>
                                                 ))}
-                                            </ol>
+                                            </Box>
                                         )}
                                     </>
                                 ) : (
-                                    <div className="authors-inline">
+                                    <Box sx={styles.authorsInlineSx}>
                                         {(publication?.authors || []).map((author, index) => (
                                             <span key={`${renderContactLabel(author)}-${index}`}>
-                                                {index > 0 && <span className="author-sep">, </span>}
-                                                <span className="author-name">{renderContactLabel(author)}</span>
+                                                {index > 0 && (
+                                                    <Box component="span" sx={styles.authorSeparatorSx}>
+                                                        ,{' '}
+                                                    </Box>
+                                                )}
+                                                <Box component="span" sx={styles.authorNameSx}>
+                                                    {renderContactLabel(author)}
+                                                </Box>
                                             </span>
                                         ))}
-                                    </div>
+                                    </Box>
                                 )}
                                 {!!publication?.contributors?.length && (
-                                    <div className="contributors-row">
-                                        <span className="contributors-label">Contributors:</span>
+                                    <Box sx={styles.contributorsRowSx}>
+                                        <Box component="span" sx={styles.contributorsLabelSx}>
+                                            Contributors:
+                                        </Box>
                                         {publication.contributors.map((contributor, index) => (
                                             <span key={`${renderContactLabel(contributor)}-${index}`}>
-                                                {index > 0 && <span className="separator"> · </span>}
+                                                {index > 0 && (
+                                                    <Box component="span" sx={styles.contributorSeparatorSx}>
+                                                        {' '}
+                                                        ·{' '}
+                                                    </Box>
+                                                )}
                                                 {renderContactLabel(contributor)}
                                             </span>
                                         ))}
-                                    </div>
+                                    </Box>
                                 )}
-                            </section>
+                            </Box>
 
-                            <section className="content-section filetree-section">
-                                <div className="section-header">
-                                    <h3 className="section-title">Dataset Files</h3>
+                            <Box component="section" sx={hero.contentSectionSx}>
+                                <Box sx={hero.contentSectionHeaderSx}>
+                                    <Box component="h3" sx={styles.sectionTitleSx}>
+                                        Dataset Files
+                                    </Box>
                                     {!!currentGroup.name && (
-                                        <small className="section-subtitle">{currentGroup.name}</small>
+                                        <Box component="small" sx={styles.sectionSubtitleSx}>
+                                            {currentGroup.name}
+                                        </Box>
                                     )}
-                                </div>
+                                </Box>
 
                                 {hasSubjectPaths && !!currentGroup.subjects?.length && (
-                                    <div className="subject-selector">
+                                    <Box sx={styles.subjectSelectorSx}>
                                         {currentGroup.subjects.map((subject, index) => (
-                                            <button
+                                            <Box
+                                                component="button"
                                                 key={`${subject.label || 'subject'}-${index}`}
                                                 type="button"
-                                                className={`subject-selector-btn${index === activeSubjectView ? ' is-active' : ''}`}
+                                                sx={[
+                                                    styles.subjectButtonSx,
+                                                    index === activeSubjectView && styles.selectedPillSx,
+                                                ]}
                                                 onClick={() => setActiveSubjectView(index)}
                                             >
                                                 {subject.label || `Subject ${index + 1}`}
-                                            </button>
+                                            </Box>
                                         ))}
-                                    </div>
+                                    </Box>
                                 )}
 
                                 <PublicationPathTree
@@ -451,36 +491,43 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                 />
 
                                 {!!currentGroup.usageNotes && (
-                                    <div className="usage-notes-section">
-                                        <button
+                                    <Box sx={styles.usageNotesSectionSx}>
+                                        <Box
+                                            component="button"
                                             type="button"
-                                            className="usage-notes-toggle"
+                                            sx={styles.usageNotesToggleSx}
                                             onClick={() => setUsageNotesExpanded((prev) => !prev)}
                                         >
                                             How to Use the Data
                                             {usageNotesExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                                        </button>
+                                        </Box>
                                         {usageNotesExpanded && (
-                                            <div className="usage-notes-body">
-                                                <pre className="usage-notes-pre">{currentGroup.usageNotes}</pre>
-                                            </div>
+                                            <Box sx={styles.usageNotesBodySx}>
+                                                <Box component="pre" sx={styles.usageNotesPreSx}>
+                                                    {currentGroup.usageNotes}
+                                                </Box>
+                                            </Box>
                                         )}
-                                    </div>
+                                    </Box>
                                 )}
-                            </section>
+                            </Box>
 
                             {playlistVideos.length > 0 && (
-                                <section className="content-section">
-                                    <div className="section-header">
-                                        <h3 className="section-title">Movies</h3>
-                                    </div>
-                                    <div className="video-playlist-pane">
+                                <Box component="section" sx={hero.contentSectionSx}>
+                                    <Box sx={hero.contentSectionHeaderSx}>
+                                        <Box component="h3" sx={styles.sectionTitleSx}>
+                                            Movies
+                                        </Box>
+                                    </Box>
+                                    <Box sx={styles.videoPlaylistPaneSx}>
                                         {playlistVideoError ? (
-                                            <div className="video-playlist-error">
+                                            <Box sx={styles.videoPlaylistErrorSx}>
                                                 <span>This video format could not be played in your browser.</span>
                                                 {playlistVideos.length > 1 && (
-                                                    <button
+                                                    <Box
+                                                        component="button"
                                                         type="button"
+                                                        sx={styles.videoPlaylistButtonSx}
                                                         onClick={() => {
                                                             setActivePlaylistVideoIndex(
                                                                 (activePlaylistVideoIndex + 1) % playlistVideos.length
@@ -489,13 +536,14 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                                         }}
                                                     >
                                                         Skip to next
-                                                    </button>
+                                                    </Box>
                                                 )}
-                                            </div>
+                                            </Box>
                                         ) : (
-                                            <video
+                                            <Box
+                                                component="video"
                                                 key={`${activeGroupTab}-${activePlaylistVideoIndex}`}
-                                                className="video-playlist-player"
+                                                sx={styles.videoPlaylistPlayerSx}
                                                 autoPlay
                                                 controls
                                                 muted
@@ -509,54 +557,69 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                                 onError={() => setPlaylistVideoError(true)}
                                             >
                                                 <source src={playlistVideos[activePlaylistVideoIndex]?.url} />
-                                            </video>
+                                            </Box>
                                         )}
                                         {playlistVideos.length > 1 && (
-                                            <div className="video-playlist-controls">
+                                            <Box sx={styles.videoPlaylistControlsSx}>
                                                 {playlistVideos.map((movie, index) => (
-                                                    <button
+                                                    <Box
+                                                        component="button"
                                                         key={`${movie.url}-${index}`}
                                                         type="button"
-                                                        className={`video-playlist-btn${index === activePlaylistVideoIndex ? ' is-active' : ''}`}
+                                                        sx={[
+                                                            styles.videoPlaylistButtonSx,
+                                                            index === activePlaylistVideoIndex &&
+                                                                styles.videoPlaylistButtonActiveSx,
+                                                        ]}
                                                         onClick={() => {
                                                             setActivePlaylistVideoIndex(index);
                                                             setPlaylistVideoError(false);
                                                         }}
                                                     >
                                                         {movie.title || `Movie ${index + 1}`}
-                                                    </button>
+                                                    </Box>
                                                 ))}
-                                            </div>
+                                            </Box>
                                         )}
-                                    </div>
-                                </section>
+                                    </Box>
+                                </Box>
                             )}
 
                             {hasVizContent && (
-                                <section className="content-section">
-                                    <div className="section-header">
-                                        <h3 className="section-title">Visualizations</h3>
-                                    </div>
+                                <Box component="section" sx={hero.contentSectionSx}>
+                                    <Box sx={hero.contentSectionHeaderSx}>
+                                        <Box component="h3" sx={styles.sectionTitleSx}>
+                                            Visualizations
+                                        </Box>
+                                    </Box>
 
-                                    <div className="viz-tab-strip">
+                                    <Box sx={styles.vizTabStripSx}>
                                         {hasImageVisualizations && (
-                                            <button
+                                            <Box
+                                                component="button"
                                                 type="button"
-                                                className={`viz-tab-btn${activeVizTab === 'images' ? ' is-active' : ''}`}
+                                                sx={[
+                                                    styles.vizTabButtonSx,
+                                                    activeVizTab === 'images' && styles.selectedPillSx,
+                                                ]}
                                                 onClick={() => setActiveVizTab('images')}
                                             >
                                                 <FileImage size={14} />
                                                 Images
-                                            </button>
+                                            </Box>
                                         )}
                                         {viewerLinks.map((viewerLink) => {
                                             const tabId = `viewer-${viewerLink.index}` as const;
                                             const activationKey = `${activeGroupTab}-${viewerLink.index}`;
                                             return (
-                                                <button
+                                                <Box
+                                                    component="button"
                                                     key={`${viewerLink.title || 'viewer'}-${viewerLink.index}`}
                                                     type="button"
-                                                    className={`viz-tab-btn${activeVizTab === tabId ? ' is-active' : ''}`}
+                                                    sx={[
+                                                        styles.vizTabButtonSx,
+                                                        activeVizTab === tabId && styles.selectedPillSx,
+                                                    ]}
                                                     onClick={() => {
                                                         setActiveVizTab(tabId);
                                                         setActivatedViewerTabs((prev) => ({
@@ -567,31 +630,34 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                                 >
                                                     <Globe size={14} />
                                                     {viewerLink.title || `Vis ${viewerLink.index + 1}`}
-                                                </button>
+                                                </Box>
                                             );
                                         })}
-                                    </div>
+                                    </Box>
 
                                     {activeVizTab === 'images' && hasImageVisualizations && (
-                                        <div className="viz-grid">
+                                        <Box sx={styles.vizGridSx}>
                                             {(currentGroup.visualizations || [])
                                                 .filter((visualization) => visualization.url)
                                                 .map((visualization, index) => (
-                                                    <div
-                                                        className="viz-card"
+                                                    <Box
+                                                        sx={styles.vizCardSx}
                                                         key={`${visualization.url || 'viz'}-${index}`}
                                                     >
-                                                        <img
+                                                        <Box
+                                                            component="img"
                                                             src={visualization.url}
                                                             alt={visualization.caption || `Visualization ${index + 1}`}
-                                                            className="viz-img"
+                                                            sx={styles.vizImageSx}
                                                         />
                                                         {!!visualization.caption && (
-                                                            <p className="viz-caption">{visualization.caption}</p>
+                                                            <Box component="p" sx={styles.vizCaptionSx}>
+                                                                {visualization.caption}
+                                                            </Box>
                                                         )}
-                                                    </div>
+                                                    </Box>
                                                 ))}
-                                        </div>
+                                        </Box>
                                     )}
 
                                     {viewerLinks.map((viewerLink) => {
@@ -602,43 +668,50 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                         if (!isActivated) return null;
 
                                         return (
-                                            <div
-                                                className={`viewer-link-pane${isActive ? '' : ' viewer-link-pane--hidden'}`}
+                                            <Box
+                                                sx={[
+                                                    styles.viewerLinkPaneSx,
+                                                    !isActive && styles.viewerLinkPaneHiddenSx,
+                                                ]}
                                                 key={`${viewerLink.url}-${viewerLink.index}`}
                                             >
-                                                <iframe
+                                                <Box
+                                                    component="iframe"
                                                     src={viewerLink.url}
-                                                    className="viewer-link-iframe"
+                                                    sx={styles.viewerLinkIframeSx}
                                                     title={viewerLink.title || `Viewer ${viewerLink.index + 1}`}
                                                     allowFullScreen
                                                     sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
                                                 />
-                                                <div className="viewer-link-bar">
-                                                    <span className="viewer-link-title">
+                                                <Box sx={styles.viewerLinkBarSx}>
+                                                    <Box component="span" sx={styles.viewerLinkTitleSx}>
                                                         {viewerLink.title || `Viewer ${viewerLink.index + 1}`}
-                                                    </span>
-                                                    <a
+                                                    </Box>
+                                                    <Box
+                                                        component="a"
                                                         href={viewerLink.url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="viewer-link-open"
+                                                        sx={styles.viewerLinkOpenSx}
                                                     >
                                                         <ExternalLink size={14} />
                                                         <span>Open in new tab</span>
-                                                    </a>
-                                                </div>
-                                            </div>
+                                                    </Box>
+                                                </Box>
+                                            </Box>
                                         );
                                     })}
-                                </section>
+                                </Box>
                             )}
 
                             {hasInteractiveVisualizations && (
-                                <section className="content-section">
-                                    <div className="section-header">
-                                        <h3 className="section-title">Interactive Visualizations</h3>
-                                    </div>
-                                    <div className="iviz-gallery">
+                                <Box component="section" sx={hero.contentSectionSx}>
+                                    <Box sx={hero.contentSectionHeaderSx}>
+                                        <Box component="h3" sx={styles.sectionTitleSx}>
+                                            Interactive Visualizations
+                                        </Box>
+                                    </Box>
+                                    <Box sx={styles.ivizGallerySx}>
                                         {(currentGroup.interactiveVisualizations || []).map((visualization, index) => {
                                             if (!visualization.viewer) return null;
                                             const activationKey = `${activeGroupTab}-${index}`;
@@ -653,30 +726,33 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                             )}/${encodeURIComponent(groupRef)}/${index}`;
 
                                             return (
-                                                <div className="iviz-card" key={`${viewerHref}-${index}`}>
-                                                    <div className="iviz-card-header">
+                                                <Box sx={styles.ivizCardSx} key={`${viewerHref}-${index}`}>
+                                                    <Box sx={styles.ivizCardHeaderSx}>
                                                         {!!visualization.viewer && (
-                                                            <span className="iviz-badge">{visualization.viewer}</span>
+                                                            <Box component="span" sx={styles.ivizBadgeSx}>
+                                                                {visualization.viewer}
+                                                            </Box>
                                                         )}
                                                         {!!visualization.datatype && (
-                                                            <span className="iviz-datatype">
+                                                            <Box component="span" sx={styles.ivizDatatypeSx}>
                                                                 {visualization.datatype}
-                                                            </span>
+                                                            </Box>
                                                         )}
-                                                        <a
-                                                            className="iviz-fullscreen-link"
+                                                        <Box
+                                                            component="a"
+                                                            sx={styles.ivizFullscreenLinkSx}
                                                             href={viewerHref}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                             title="Open in full screen"
                                                         >
                                                             <Expand size={14} />
-                                                        </a>
-                                                    </div>
+                                                        </Box>
+                                                    </Box>
 
                                                     {!isActivated ? (
-                                                        <div
-                                                            className={`iviz-thumbnail${visualization.thumbnail ? ' iviz-thumbnail--has-image' : ''}`}
+                                                        <Box
+                                                            sx={styles.ivizThumbnailSx}
                                                             style={
                                                                 visualization.thumbnail
                                                                     ? {
@@ -692,292 +768,108 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                                                             }
                                                             title="Click to load viewer"
                                                         >
-                                                            <div className="iviz-thumbnail-overlay">
-                                                                <span className="iviz-thumbnail-label">
+                                                            <Box
+                                                                sx={[
+                                                                    styles.ivizThumbnailOverlaySx,
+                                                                    !!visualization.thumbnail &&
+                                                                        styles.ivizThumbnailOverlayWithImageSx,
+                                                                ]}
+                                                            >
+                                                                <Box component="span" sx={styles.ivizThumbnailLabelSx}>
                                                                     Click to load viewer
-                                                                </span>
-                                                            </div>
-                                                        </div>
+                                                                </Box>
+                                                            </Box>
+                                                        </Box>
                                                     ) : (
-                                                        <div className="iviz-iframe">
+                                                        <Box sx={styles.ivizFrameSx}>
                                                             <PublicationVisualizationViewer
                                                                 publicationId={publication?._id || ''}
                                                                 groupRef={groupRef}
                                                                 visualizationIndex={index}
                                                             />
-                                                        </div>
+                                                        </Box>
                                                     )}
 
                                                     {!!visualization.caption && (
-                                                        <p className="iviz-caption">{visualization.caption}</p>
+                                                        <Box component="p" sx={styles.ivizCaptionSx}>
+                                                            {visualization.caption}
+                                                        </Box>
                                                     )}
-                                                </div>
+                                                </Box>
                                             );
                                         })}
-                                    </div>
-                                </section>
+                                    </Box>
+                                </Box>
                             )}
 
                             {!!currentGroup.apps?.length && (
-                                <section className="content-section">
-                                    <div className="section-header">
-                                        <h3 className="section-title">Dataset Pipelines</h3>
-                                    </div>
-                                    <div className="pipeline-apps-grid">
+                                <Box component="section" sx={hero.contentSectionSx}>
+                                    <Box sx={hero.contentSectionHeaderSx}>
+                                        <Box component="h3" sx={styles.sectionTitleSx}>
+                                            Dataset Pipelines
+                                        </Box>
+                                    </Box>
+                                    <Box sx={styles.pipelineAppsGridSx}>
                                         {currentGroup.apps.map((app, index) => {
                                             if (!app || typeof app === 'string') return null;
-                                            return (
-                                                <a
-                                                    key={`${app._id}-${index}`}
-                                                    href={`/apps/${app._id}`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="pipeline-app-card"
-                                                >
-                                                    {app.avatar ? (
-                                                        <img
-                                                            src={app.avatar}
-                                                            alt={app.name}
-                                                            className="pipeline-app-avatar"
-                                                        />
-                                                    ) : (
-                                                        <div className="pipeline-app-avatar pipeline-app-avatar-fallback">
-                                                            {app.name?.slice(0, 1) || 'A'}
-                                                        </div>
-                                                    )}
-                                                    <div className="pipeline-app-meta">
-                                                        <div className="pipeline-app-name">{app.name}</div>
-                                                        {!!(app.desc_override || app.desc) && (
-                                                            <div className="pipeline-app-desc">
-                                                                {(app.desc_override || app.desc).slice(0, 120)}
-                                                                {(app.desc_override || app.desc).length > 120
-                                                                    ? '…'
-                                                                    : ''}
-                                                            </div>
-                                                        )}
-                                                        {!!app.doi && <div className="pipeline-app-doi">{app.doi}</div>}
-                                                    </div>
-                                                    <ExternalLink size={14} className="pipeline-app-link-icon" />
-                                                </a>
-                                            );
+                                            return <PublicationPipelineAppCard key={`${app._id}-${index}`} app={app} />;
                                         })}
-                                    </div>
-                                </section>
+                                    </Box>
+                                </Box>
                             )}
 
                             {!!currentGroup.resources?.length && (
-                                <section className="content-section">
-                                    <div className="section-header">
-                                        <h3 className="section-title">Assets</h3>
-                                    </div>
-                                    <ul className="resources-list">
+                                <Box component="section" sx={hero.contentSectionSx}>
+                                    <Box sx={hero.contentSectionHeaderSx}>
+                                        <Box component="h3" sx={styles.sectionTitleSx}>
+                                            Assets
+                                        </Box>
+                                    </Box>
+                                    <Box component="ul" sx={styles.resourcesListSx}>
                                         {currentGroup.resources.map((resource, index) => (
                                             <li key={`${resource.label || 'resource'}-${index}`}>
-                                                <a
-                                                    className="resource-link"
+                                                <Box
+                                                    component="a"
+                                                    sx={styles.resourceLinkSx}
                                                     href={resource.url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                 >
                                                     <ExternalLink size={14} />
                                                     {resource.label || resource.url || `Asset ${index + 1}`}
-                                                </a>
+                                                </Box>
                                             </li>
                                         ))}
-                                    </ul>
-                                </section>
+                                    </Box>
+                                </Box>
                             )}
 
                             {!!(publication?.releases || []).length && (
-                                <section className="content-section">
-                                    <div className="section-header">
-                                        <h3 className="section-title">Legacy Releases</h3>
-                                    </div>
+                                <Box component="section" sx={hero.contentSectionSx}>
+                                    <Box sx={hero.contentSectionHeaderSx}>
+                                        <Box component="h3" sx={styles.sectionTitleSx}>
+                                            Legacy Releases
+                                        </Box>
+                                    </Box>
                                     <Box>
                                         {(publication?.releases || []).map((release) => (
                                             <PublicationPageRelease key={release._id} {...release} />
                                         ))}
                                     </Box>
-                                </section>
+                                </Box>
                             )}
                         </Box>
                     ) : null}
                 </Box>
             </Box>
-
-            {!!project && (
-                <Box className="pub-project-section">
-                    <Box className="pub-project-inner">
-                        <div className="footer-section">
-                            <h5 className="footer-section-title">Project</h5>
-                            <div
-                                className="project-card"
-                                role="button"
-                                tabIndex={0}
-                                onClick={() => {
-                                    navigate(`/projects/${project._id}`);
-                                }}
-                                onKeyDown={(event) => {
-                                    if (event.key === 'Enter' || event.key === ' ') {
-                                        event.preventDefault();
-                                        navigate(`/projects/${project._id}`);
-                                    }
-                                }}
-                            >
-                                {project.avatar && (
-                                    <img src={project.avatar} alt={project.name} className="project-avatar" />
-                                )}
-                                <div className="project-card-body">
-                                    <div className="project-card-name">{project.name}</div>
-                                    {project.desc && <div className="project-card-desc">{project.desc}</div>}
-                                </div>
-                                <div className="project-card-chevron">
-                                    <ChevronRight size={16} />
-                                </div>
-                            </div>
-                        </div>
-                    </Box>
-                </Box>
-            )}
-
-            <Box className="pub-footer">
-                <Box className="pub-footer-inner">
-                    <div className="pub-footer-grid">
-                        <div className="citation-license-row">
-                            <div className="footer-section">
-                                <h5 className="footer-section-title">How to Cite</h5>
-                                {apaCitation ? (
-                                    <div className="apa-citation-block">
-                                        <p className="apa-citation-text">{apaCitation}</p>
-                                        <Button
-                                            size="small"
-                                            variant="outlined"
-                                            startIcon={<Copy size={14} />}
-                                            onClick={() => void handleCopyCitation()}
-                                        >
-                                            Copy
-                                        </Button>
-                                    </div>
-                                ) : (
-                                    <Typography variant="body2" color="text.secondary">
-                                        No citation available.
-                                    </Typography>
-                                )}
-                            </div>
-
-                            {publication?.license && (
-                                <div className="footer-section">
-                                    <h5 className="footer-section-title">License</h5>
-                                    <DisplayLicenseInfo licenseId={publication.license} />
-                                </div>
-                            )}
-                        </div>
-
-                        <div>
-                            {!!publication?.ontologyTopics?.length && (
-                                <div className="footer-section">
-                                    <h5 className="footer-section-title">Topics &amp; Ontology Tags</h5>
-                                    <p className="ontology-topics-description">
-                                        Structured topics describing this publication&apos;s content, methods, and
-                                        scope.
-                                    </p>
-                                    <div className="ontology-topics-grid">
-                                        {publication.ontologyTopics.map((topic, index) => {
-                                            const topicContent = (
-                                                <>
-                                                    {topic.category && (
-                                                        <span className="ontology-topic-category">
-                                                            {topic.category}
-                                                        </span>
-                                                    )}
-                                                    <span className="ontology-topic-label">{topic.label}</span>
-                                                </>
-                                            );
-                                            const topicKey = `${topic.id}-${index}`;
-                                            const topicTitle = topic.description || topic.ontology || topic.label;
-                                            return /^https?:\/\//i.test(topic.iri || '') ? (
-                                                <a
-                                                    className="ontology-topic-pill"
-                                                    href={topic.iri}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    title={topicTitle}
-                                                    key={topicKey}
-                                                >
-                                                    {topicContent}
-                                                    <ExternalLink size={12} aria-hidden="true" />
-                                                </a>
-                                            ) : (
-                                                <span className="ontology-topic-pill" title={topicTitle} key={topicKey}>
-                                                    {topicContent}
-                                                </span>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-
-                            {!!dataSources.length && (
-                                <div className="footer-section">
-                                    <h5 className="footer-section-title">Data Sources</h5>
-                                    {dataSources.map((source, index) => (
-                                        <div className="datasource-item" key={`${source?.path || 'source'}-${index}`}>
-                                            <strong>{source?.path}</strong>
-                                            <br />
-                                            <small>{source?.dataset_description?.Name}</small>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-
-                            {!!sortedRelatedPapers.length && (
-                                <div className="footer-section">
-                                    <h5 className="footer-section-title">Related Articles</h5>
-                                    {sortedRelatedPapers.slice(0, relatedPaperLimit).map((paper, index) => (
-                                        <div
-                                            className="datasource-item"
-                                            key={`${paper._id || paper.doi || 'paper'}-${index}`}
-                                        >
-                                            <strong>{paper.title}</strong>
-                                            <br />
-                                            <small>{paper.venue}</small>
-                                            {!!paper.doi && (
-                                                <>
-                                                    <br />
-                                                    <a
-                                                        href={`https://doi.org/${paper.doi}`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                    >
-                                                        DOI: {paper.doi}
-                                                    </a>
-                                                </>
-                                            )}
-                                        </div>
-                                    ))}
-                                    {relatedPaperLimit < sortedRelatedPapers.length && (
-                                        <Button
-                                            sx={{ mt: 1 }}
-                                            size="small"
-                                            variant="outlined"
-                                            onClick={() => setRelatedPaperLimit(sortedRelatedPapers.length)}
-                                        >
-                                            Show More Related Articles
-                                        </Button>
-                                    )}
-                                </div>
-                            )}
-
-                            {!!publication?.readme && !currentGroup?.readme && (
-                                <div className="footer-section">
-                                    <h5 className="footer-section-title">Publication Readme</h5>
-                                    <Markdown markdown={publication.readme} />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </Box>
-            </Box>
+            <PublicationPageFooter
+                key={publication?._id}
+                publication={publication}
+                project={project}
+                apaCitation={apaCitation}
+                hasGroupReadme={!!currentGroup?.readme}
+                onCopyCitation={handleCopyCitation}
+            />
         </Box>
     );
 }

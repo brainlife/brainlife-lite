@@ -1,3 +1,4 @@
+import { Box } from '@mui/material';
 import { useLayoutEffect, useState } from 'react';
 
 interface PrfViewerProps {
@@ -59,8 +60,9 @@ export default function PrfViewer({ dataBaseUrl }: PrfViewerProps) {
     if (!ready) return null;
 
     return (
-        <iframe
-            className="publication-prf-viewer"
+        <Box
+            component="iframe"
+            sx={{ display: 'block', width: '100%', height: '100%', minHeight: 500, border: 0, background: '#000' }}
             srcDoc={LEGACY_PRF_VIEWER_DOCUMENT}
             title="pRF viewer"
             allowFullScreen

@@ -23,10 +23,11 @@ import {
     ToggleButtonGroup,
 } from '@mui/material';
 import { Check, ChevronDown, Layers } from 'lucide-react';
-import api from '@/app/axios.config';
 import { isAxiosError } from 'axios';
 import { IDataset } from '@/domains/dataset/Dataset.model';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { projectQueries } from '@/domains/project/projectQueries';
+import { taskQueries } from '@/domains/task/taskQueries';
 import { stopReviewTask } from '@/domains/task/viewerTask';
 import { launchCombo } from '@/features/ProjectData/compatibleViewerLaunch';
 import {
@@ -46,7 +47,6 @@ import {
     validateScene,
     sceneSize,
     formatBytes,
-    WorkerPreflight,
 } from '@/features/ProjectData/compatibleViewerScene';
 
 export default function CompatibleViewerDialog({
@@ -91,33 +91,9 @@ export default function CompatibleViewerDialog({
     useEffect(() => () => controller.current?.abort(), []);
 
     const related = useQuery({
-        queryKey: ['combo-datasets', viewer, projectId, group],
-        queryFn: async ({ signal }) => {
-            const subject = group;
-            const datasets: IDataset[] = [];
-            let count = Infinity;
-            while (datasets.length < count) {
-                const { data } = await api.get<{ datasets: IDataset[]; count: number }>(
-                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
-                    {
-                        signal,
-                        params: {
-                            find: JSON.stringify({ project: projectId, removed: false, 'meta.subject': subject }),
-                            populate: JSON.stringify([{ path: 'datatype' }]),
-                            select: '_id datatype tags datatype_tags desc meta status storage storage_config project removed',
-                            sort: '_id',
-                            limit: 100,
-                            skip: datasets.length,
-                        },
-                    }
-                );
-                if (!data.datasets.length) break;
-                datasets.push(...data.datasets);
-                count = data.count;
-            }
-            return datasets.filter((dataset) => (isItk ? ITKSNAP_TYPES : COMBO_TYPES).includes(datatypeName(dataset)));
-        },
-        enabled: !!group,
+        ...datasetQueries.subjectDatasets(projectId, group),
+        select: (datasets) =>
+            datasets.filter((dataset) => (isItk ? ITKSNAP_TYPES : COMBO_TYPES).includes(datatypeName(dataset))),
     });
     const datasets = useMemo(
         () => [
@@ -134,15 +110,7 @@ export default function CompatibleViewerDialog({
     // Newly selected datasets load independently; datatype metadata can arrive separately.
     const inventories = useQueries({
         queries: selected.map((dataset) => ({
-            queryKey: ['combo-file-inventory', projectId, dataset._id, dataset.storage],
-            queryFn: async ({ signal }: { signal: AbortSignal }) => {
-                if (!['s3fs', 's3fs-embargo', 'copy'].includes(dataset.storage || '')) return null;
-                const { data } = await api.get<{ files: { name: string; size?: number }[] }>(
-                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${encodeURIComponent(dataset._id!)}/mrview-files`,
-                    { signal, params: { projectId } }
-                );
-                return data.files;
-            },
+            ...datasetQueries.viewerFiles(projectId, dataset),
             placeholderData: undefined,
         })),
     });
@@ -179,30 +147,10 @@ export default function CompatibleViewerDialog({
         showTensorOnStart,
     };
     const size = sceneSize(scene.layers);
-    const worker = useQuery<WorkerPreflight | null>({
-        queryKey: ['mrview-preflight', taskId],
-        enabled: !!taskId,
+    const worker = useQuery({
+        ...taskQueries.viewerPreflight(taskId),
         retry: false,
         refetchInterval: (query) => (query.state.data?.state === 'ready' || query.state.error ? false : 3000),
-        queryFn: async ({ signal }): Promise<WorkerPreflight | null> => {
-            try {
-                return (
-                    await api.get<WorkerPreflight>(
-                        `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${encodeURIComponent(taskId)}/mrview-preflight.json`,
-                        { signal }
-                    )
-                ).data;
-            } catch (reason) {
-                if (
-                    isAxiosError(reason) &&
-                    ([404, 409, 503].includes(reason.response?.status || 0) ||
-                        (reason.response?.status === 500 &&
-                            /ENOENT|no such file/i.test(JSON.stringify(reason.response.data))))
-                )
-                    return null;
-                throw reason;
-            }
-        },
     });
     let problem =
         new Set(initialDatasets.map(subjectKey)).size !== 1

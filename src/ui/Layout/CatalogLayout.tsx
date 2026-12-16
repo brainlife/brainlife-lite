@@ -2,6 +2,7 @@ import { Alert, Box, Stack, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 import Page from './Page';
 import PageSection from './PageSection';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function CatalogLayout({
     title,
@@ -33,10 +34,10 @@ function CatalogLayout({
                 // one line on every catalog page, so the filters start at the same height (full text on hover)
                 description == null ? undefined : (
                     <Typography
+                        sx={lineClampSx(1)}
                         variant="body1"
                         component="div"
                         color="text.secondary"
-                        className="line-clamp-1"
                         title={typeof description === 'string' ? description : undefined}
                     >
                         {description}

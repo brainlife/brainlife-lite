@@ -7,7 +7,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@tanstack/react-query')>()),
     useQuery: () => ({ data: undefined }),
 }));
-vi.mock('@/domains/dataset/VisualizeDatatypeButton', () => ({ default: () => null }));
+vi.mock('@/domains/datasetViewer/VisualizeDatatypeButton', () => ({ default: () => null }));
 
 const context = {
     row: { original: { _id: 'dataset-1', datatype: 'datatype-1' }, getIsGrouped: () => false },
