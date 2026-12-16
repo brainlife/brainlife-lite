@@ -24,7 +24,7 @@ import {
 import { useHeatmapImages } from '@/domains/validation/useHeatmapImages';
 import { useTeamDistributions } from '@/domains/validation/useTeamDistributions';
 import { useElementWidth } from '@/lib/useElementWidth';
-import HeatmapTable, { HeatmapCell } from '@/ui/Charts/HeatmapTable';
+import HeatmapTable, { HeatmapCell } from '@/ui/HeatmapTable';
 
 export default function BenchmarkHeatmap({
     rows,
@@ -158,6 +158,7 @@ export default function BenchmarkHeatmap({
                     </Stack>
                     <HeatmapTable
                         ariaLabel={`${label} by benchmark image`}
+                        nameHeader="Team / method"
                         nameWidth={nameWidth}
                         columns={images}
                         rows={visible.map((row) => ({ id: row.id, name: row.team }))}

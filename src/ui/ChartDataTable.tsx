@@ -12,11 +12,17 @@ export type ChartDataRow = {
 
 export default function ChartDataTable({
     ariaLabel,
+    nameHeader,
+    emptyText,
+    getCompareLabel,
     rows,
     onToggle,
     onOpen,
 }: {
     ariaLabel: string;
+    nameHeader: string;
+    emptyText: string;
+    getCompareLabel: (name: string) => string;
     rows: ChartDataRow[];
     onToggle: (id: string) => void;
     onOpen: (id: string) => void;
@@ -44,7 +50,7 @@ export default function ChartDataTable({
                                 Compare
                             </Box>
                         </TableCell>
-                        <TableCell>Team</TableCell>
+                        <TableCell>{nameHeader}</TableCell>
                         <TableCell align="right" sx={{ width: 58 }}>
                             Mean
                         </TableCell>
@@ -65,7 +71,7 @@ export default function ChartDataTable({
                                     checked={row.checked}
                                     disabled={row.checkDisabled}
                                     onChange={() => onToggle(row.id)}
-                                    inputProps={{ 'aria-label': `Compare ${row.name}` }}
+                                    inputProps={{ 'aria-label': getCompareLabel(row.name) }}
                                     sx={{ p: 0.25 }}
                                 />
                             </TableCell>
@@ -95,7 +101,7 @@ export default function ChartDataTable({
                     ))}
                     {!rows.length && (
                         <TableRow>
-                            <TableCell colSpan={5}>No matching teams.</TableCell>
+                            <TableCell colSpan={5}>{emptyText}</TableCell>
                         </TableRow>
                     )}
                 </TableBody>

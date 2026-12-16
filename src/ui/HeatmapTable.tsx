@@ -5,6 +5,7 @@ type CellColor = { backgroundColor: string; color: string };
 
 export default function HeatmapTable({
     ariaLabel,
+    nameHeader,
     nameWidth,
     columns,
     rows,
@@ -17,6 +18,7 @@ export default function HeatmapTable({
     onCellSelect,
 }: {
     ariaLabel: string;
+    nameHeader: string;
     nameWidth: number;
     columns: { id: string; label: string }[];
     rows: { id: string; name: string }[];
@@ -47,7 +49,7 @@ export default function HeatmapTable({
             </colgroup>
             <TableHead>
                 <TableRow>
-                    <TableCell>Team / method</TableCell>
+                    <TableCell>{nameHeader}</TableCell>
                     {columns.map((column) => (
                         <TableCell key={column.id} align="center" scope="col">
                             {column.label}

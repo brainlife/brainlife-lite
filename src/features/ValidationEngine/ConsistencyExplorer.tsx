@@ -16,8 +16,8 @@ import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validatio
 import { engineFilterSx, metricDirection, metricLabel } from '@/domains/validation/enginePresentation';
 import { consistencyChartModel, consistencyPoints } from '@/domains/validation/consistencyData';
 import { usePagedSearch } from '@/lib/usePagedSearch';
-import ChartDataTable from '@/ui/Charts/ChartDataTable';
-import ScoreHistogram from '@/ui/Charts/ScoreHistogram';
+import ChartDataTable from '@/ui/ChartDataTable';
+import ScoreHistogram from '@/ui/ScoreHistogram';
 import { chartColors } from '@/app/theme';
 
 const colors = chartColors;
@@ -110,6 +110,7 @@ export default function ConsistencyExplorer({
                     maxCount={maxBin}
                     caption={`Teams per score interval · ${points.length} scored teams`}
                     ariaLabel={`Distribution of ${points.length} team-average ${label} scores in ten equal intervals from 0 to 1`}
+                    getBinTitle={(bin) => `${bin.label}: ${bin.count} teams`}
                     footnote="Each team contributes one mean; this is not a distribution of individual image scores. Intervals include their lower bound; the final interval includes 1.0."
                     markers={selected.map((point) => ({
                         id: point.row.id,
@@ -256,6 +257,9 @@ export default function ConsistencyExplorer({
                         />
                         <ChartDataTable
                             ariaLabel={`${label} consistency chart data`}
+                            nameHeader="Team"
+                            emptyText="No matching teams."
+                            getCompareLabel={(name) => `Compare ${name}`}
                             rows={shown.map((point) => ({
                                 id: point.row.id,
                                 name: point.row.team,

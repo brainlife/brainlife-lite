@@ -14,13 +14,20 @@ import {
 import { useAuth } from '@/app/AuthContext';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
 import { metricLabel } from '@/domains/validation/enginePresentation';
-import { distributionChartRows, distributionGuideParagraphs } from '@/domains/validation/distributionData';
+import { distributionChartRows } from '@/domains/validation/distributionData';
 import { useTeamDistributions } from '@/domains/validation/useTeamDistributions';
 import { useElementWidth } from '@/lib/useElementWidth';
-import DotBoxPlot from '@/ui/Charts/DotBoxPlot';
-import InfoDialog from '@/ui/Charts/InfoDialog';
-import PinnableColumnLabels from '@/ui/Charts/PinnableColumnLabels';
+import DotBoxPlot from '@/ui/DotBoxPlot';
+import InfoDialog from '@/ui/InfoDialog';
+import PinnableColumnLabels from '@/ui/PinnableColumnLabels';
 import { appPrimary, brandColors } from '@/app/theme';
+
+const distributionGuideParagraphs = [
+    'Each dot is one image’s score. Every image has equal weight. The diamond shows their mean; the line inside the box shows their median.',
+    'The box contains the middle 50% of scores. Whiskers reach the outer scores within 1.5 times that box’s range. Hollow dots mark scores beyond the whiskers.',
+    'Whiskers show spread, not standard deviation or confidence intervals. The leaderboard ranks by mean; the diamond matches it when the same image scores are available.',
+    'Missing scores are omitted, never replaced with zero. With fewer than four scores, only dots and the mean are shown. Use the pin buttons to compare up to five teams.',
+];
 
 export default function ScoreDistributions({
     rows,
@@ -158,6 +165,10 @@ export default function ScoreDistributions({
                                 limitReached: !pinned && selected.length >= 5,
                             };
                         })}
+                        limitReachedTooltip="Unpin a team to compare another (maximum 5)"
+                        unpinTooltip="Unpin team"
+                        pinTooltip="Pin team for comparison"
+                        getPinAriaLabel={(name, pinned) => `${pinned ? 'Unpin' : 'Pin'} ${name} for comparison`}
                         onInspect={(id) => onOpen(findTeam(id))}
                         onPinToggle={(id) => onSelect(findTeam(id))}
                     />

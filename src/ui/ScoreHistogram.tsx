@@ -8,6 +8,7 @@ export default function ScoreHistogram({
     caption,
     ariaLabel,
     footnote,
+    getBinTitle,
     markers,
     onMarkerClick,
 }: {
@@ -16,6 +17,7 @@ export default function ScoreHistogram({
     caption: string;
     ariaLabel: string;
     footnote: string;
+    getBinTitle: (bin: { label: string; count: number }) => string;
     markers: HistogramMarker[];
     onMarkerClick: (id: string) => void;
 }) {
@@ -36,7 +38,7 @@ export default function ScoreHistogram({
                 }}
             >
                 {bins.map((bin, index) => (
-                    <Tooltip key={bin.label} title={`${bin.label}: ${bin.count} teams`}>
+                    <Tooltip key={bin.label} title={getBinTitle(bin)}>
                         <Box sx={{ minWidth: 0, display: 'flex', justifyContent: 'flex-end', flexDirection: 'column' }}>
                             <Typography fontSize=".68rem" textAlign="center" color="text.secondary">
                                 {bin.count || ''}

@@ -14,10 +14,18 @@ export type PinnableColumn = {
 
 export default function PinnableColumnLabels({
     columns,
+    limitReachedTooltip,
+    unpinTooltip,
+    pinTooltip,
+    getPinAriaLabel,
     onInspect,
     onPinToggle,
 }: {
     columns: PinnableColumn[];
+    limitReachedTooltip: string;
+    unpinTooltip: string;
+    pinTooltip: string;
+    getPinAriaLabel: (name: string, pinned: boolean) => string;
     onInspect: (id: string) => void;
     onPinToggle: (id: string) => void;
 }) {
@@ -53,19 +61,11 @@ export default function PinnableColumnLabels({
                     <Typography variant="caption" color="text.secondary">
                         {caption}
                     </Typography>
-                    <Tooltip
-                        title={
-                            limitReached
-                                ? 'Unpin a team to compare another (maximum 5)'
-                                : pinned
-                                  ? 'Unpin team'
-                                  : 'Pin team for comparison'
-                        }
-                    >
+                    <Tooltip title={limitReached ? limitReachedTooltip : pinned ? unpinTooltip : pinTooltip}>
                         <span>
                             <IconButton
                                 size="small"
-                                aria-label={`${pinned ? 'Unpin' : 'Pin'} ${name} for comparison`}
+                                aria-label={getPinAriaLabel(name, pinned)}
                                 aria-pressed={pinned}
                                 disabled={limitReached}
                                 onClick={() => onPinToggle(id)}
