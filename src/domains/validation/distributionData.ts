@@ -1,4 +1,10 @@
-import { CaseScore, MetricGroup, MetricSummary } from '@/domains/validation/validationEngine';
+import {
+    BenchmarkDistributions,
+    Batch,
+    CaseScore,
+    MetricGroup,
+    MetricSummary,
+} from '@/domains/validation/validationEngine';
 
 // Linear interpolation at (n - 1) * p (R type 7), using each image once.
 function quantile(sorted: number[], p: number) {
@@ -61,3 +67,32 @@ export function distributionCaseLabels(cases: CaseScore[], benchmarkCases?: { id
         })
     );
 }
+
+// One row per visible team, joining its warehouse case scores to the shared labels and the leaderboard summary.
+export function distributionChartRows(
+    visible: Batch[],
+    distributions: BenchmarkDistributions | undefined,
+    group: MetricGroup,
+    metric: string
+) {
+    return visible.map((row) => {
+        const entry = distributions?.rows.find((item) => item.batchId === row.id);
+        const data = entry ? imageDistribution(entry.cases, group, metric) : undefined;
+        return {
+            row,
+            labels: distributionCaseLabels(entry?.cases || [], distributions?.benchmarkCases),
+            matchesSummary: data ? distributionMatchesSummary(data, row.summary?.[group]?.[metric]) : false,
+            expected: entry?.expectedCaseCount ?? row.fileCount,
+            data,
+        };
+    });
+}
+
+export type DistributionChartRow = ReturnType<typeof distributionChartRows>[number];
+
+export const distributionGuideParagraphs = [
+    'Each dot is one image’s score. Every image has equal weight. The diamond shows their mean; the line inside the box shows their median.',
+    'The box contains the middle 50% of scores. Whiskers reach the outer scores within 1.5 times that box’s range. Hollow dots mark scores beyond the whiskers.',
+    'Whiskers show spread, not standard deviation or confidence intervals. The leaderboard ranks by mean; the diamond matches it when the same image scores are available.',
+    'Missing scores are omitted, never replaced with zero. With fewer than four scores, only dots and the mean are shown. Use the pin buttons to compare up to five teams.',
+];
