@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IApp } from '@/domains/app/App.model';
-import { fillMonthlyUsage, sortAppsByName } from './App.helpers';
+import { fillMonthlyUsage, getAppsListPath, isAppAdmin, sortAppsByName } from './App.helpers';
 
 describe('fillMonthlyUsage', () => {
     const now = new Date('2024-04-15T12:00:00Z');
@@ -52,5 +52,28 @@ describe('sortAppsByName', () => {
         ];
 
         expect(sortAppsByName(apps).map((app) => app._id)).toEqual(['1', '4', '2', '3']);
+    });
+});
+
+describe('isAppAdmin', () => {
+    it('returns true when the user is listed as an admin', () => {
+        expect(isAppAdmin(buildApp({ admins: ['user-2'] }), 'user-2')).toBe(true);
+    });
+
+    it('returns false when the user is not an admin', () => {
+        expect(isAppAdmin(buildApp({ admins: ['user-2'] }), 'user-1')).toBe(false);
+        expect(isAppAdmin(buildApp({ admins: [] }), 'user-1')).toBe(false);
+    });
+});
+
+describe('getAppsListPath', () => {
+    it('returns the my apps list when the user is an admin of the app', () => {
+        expect(getAppsListPath(buildApp({ user_id: 'user-1' }), 'user-1')).toBe('/apps?scope=public');
+        expect(getAppsListPath(buildApp({ admins: ['user-2'] }), 'user-2')).toBe('/apps?scope=mine');
+    });
+
+    it('returns the public apps list otherwise', () => {
+        expect(getAppsListPath(buildApp({ user_id: 'user-1' }), 'user-3')).toBe('/apps?scope=public');
+        expect(getAppsListPath(undefined, 'user-1')).toBe('/apps?scope=public');
     });
 });

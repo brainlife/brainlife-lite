@@ -1,6 +1,6 @@
 import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
-import { getDatatypeMapEntry, isRawDatatype } from '@/features/Apps/AppSettings.helpers';
-import { IAppEditInput } from '@/features/Apps/AppSettings.types';
+import { getDatatypeMapEntry, isRawDatatype } from '@/domains/app/AppEditDraft.helpers';
+import { IAppEditInput } from '@/domains/app/AppEditDraft.model';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import {

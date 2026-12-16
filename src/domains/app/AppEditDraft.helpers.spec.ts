@@ -1,5 +1,5 @@
-import { convertAppToEditDraft, serializeEditDraft, validateEditDraft } from '@/features/Apps/AppSettings.helpers';
-import { IAppEditDraft } from '@/features/Apps/AppSettings.types';
+import { convertAppToEditDraft, serializeEditDraft, validateEditDraft } from '@/domains/app/AppEditDraft.helpers';
+import { IAppEditDraft } from '@/domains/app/AppEditDraft.model';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';

@@ -4,7 +4,7 @@ import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
 import UsersSelector from '@/domains/user/UsersSelector';
-import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
+import { AppEditApi } from '@/features/AppSettings/hooks/useAppEdit';
 import useDeleteAppById from '@/domains/app/useDeleteAppById';
 import { userQueries } from '@/domains/user/userQueries';
 import { getId } from '@/lib/mongoId';

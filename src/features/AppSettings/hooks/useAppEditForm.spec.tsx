@@ -1,5 +1,5 @@
-import { convertAppToEditDraft, createNewAppEditDraft } from '@/features/Apps/AppSettings.helpers';
-import useAppEdit, { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
+import { convertAppToEditDraft, createNewAppEditDraft } from '@/domains/app/AppEditDraft.helpers';
+import useAppEdit, { AppEditApi } from '@/features/AppSettings/hooks/useAppEdit';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
 import { act, renderHook, waitFor } from '@testing-library/react';

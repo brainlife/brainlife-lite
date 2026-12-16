@@ -10,8 +10,8 @@ import {
     serializeEditDraft,
     sortConfigParamsByOrder,
     validateEditDraft,
-} from '@/features/Apps/AppSettings.helpers';
-import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/features/Apps/AppSettings.types';
+} from '@/domains/app/AppEditDraft.helpers';
+import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/domains/app/AppEditDraft.model';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import useUpdateAppById from '@/domains/app/useUpdateAppById';
 import { IDataType } from '@/domains/datatype/Datatype.model';

@@ -49,8 +49,11 @@ One entry per folder in `src/features`. Each entry names the screen or domain th
 **Admin**:
 The site admin page at `/admin`, with tabs to switch to another user, generate a JWT, manage validation engine teams and subject mappings, and preview MUI. The MUI tab is a gallery of MUI components and theme colors for checking theme changes.
 
+**AppSettings**:
+The app settings form at `/apps/:appId/settings`, where an app's details, inputs, outputs and configuration are edited.
+
 **Apps**:
-The app catalog at `/apps`, one app's page with its overview and processes tabs, and the app settings form.
+The app catalog at `/apps` and one app's page with its overview and processes tabs.
 
 **Assistant**:
 The Skai chat assistant at `/skai`, and the read-only shared conversations at `/skai/shared/:shareToken`.

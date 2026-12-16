@@ -1,4 +1,4 @@
-import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
+import { IAppEditConfigParam } from '@/domains/app/AppEditDraft.model';
 import { Box, FormLabel, Stack, TextField } from '@mui/material';
 import { useId } from 'react';
 import {
