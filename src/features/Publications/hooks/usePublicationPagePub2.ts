@@ -1,18 +1,17 @@
 import { useAuth } from '@/app/AuthContext';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
-import {
-    buildApaCitation,
-    getContactLabel,
-    publicationListsUser,
-    resolveBannerImageUrl,
-} from '@/domains/publication/Publication.helpers';
+import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import type { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { useSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
 import {
+    buildApaCitation,
+    getActivationKey,
+    getContactLabel,
     getGroupPaths,
     getPlaylistVideos,
     getViewerLinks,
+    publicationListsUser,
     type VizTabId,
 } from '../components/PublicationPagePub2.helpers';
 
@@ -36,7 +35,7 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
     const [activePlaylistVideoIndex, setActivePlaylistVideoIndex] = useState(0);
     const [playlistVideoError, setPlaylistVideoError] = useState(false);
 
-    const date = useMemo(() => {
+    const formattedCreateDate = useMemo(() => {
         return new Date(publication?.create_date || '').toLocaleDateString();
     }, [publication?.create_date]);
 
@@ -100,6 +99,18 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
         }
     };
 
+    const handleReadmeToggle = () => setReadmeExpanded((prev) => !prev);
+    const handleUsageNotesToggle = () => setUsageNotesExpanded((prev) => !prev);
+    const handlePlaylistVideoSelect = (index: number) => {
+        setActivePlaylistVideoIndex(index);
+        setPlaylistVideoError(false);
+    };
+    const handlePlaylistVideoError = () => setPlaylistVideoError(true);
+    const handleViewerTabActivate = (activationKey: string) =>
+        setActivatedViewerTabs((prev) => ({ ...prev, [activationKey]: true }));
+    const handleInteractiveViewerActivate = (activationKey: string) =>
+        setIvizActivated((prev) => ({ ...prev, [activationKey]: true }));
+
     useEffect(() => {
         if (!currentGroup) return;
 
@@ -113,7 +124,7 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
             setActiveVizTab(firstViewerTab);
             setActivatedViewerTabs((prev) => ({
                 ...prev,
-                [`${activeGroupTab}-${viewerLinks[0].index}`]: true,
+                [getActivationKey(activeGroupTab, viewerLinks[0].index)]: true,
             }));
             return;
         }
@@ -125,30 +136,30 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
         isOwner,
         publicationsListPath,
         canEdit,
-        date,
+        formattedCreateDate,
         groups,
         currentGroup,
         heroBannerUrl,
         apaCitation,
         handleCopyCitation,
         activeGroupTab,
-        setActiveGroupTab,
+        handleGroupTabSelect: setActiveGroupTab,
         readmeExpanded,
-        setReadmeExpanded,
+        handleReadmeToggle,
         activeSubjectView,
-        setActiveSubjectView,
+        handleSubjectSelect: setActiveSubjectView,
         usageNotesExpanded,
-        setUsageNotesExpanded,
+        handleUsageNotesToggle,
         activeVizTab,
-        setActiveVizTab,
+        handleVizTabSelect: setActiveVizTab,
         activatedViewerTabs,
-        setActivatedViewerTabs,
+        handleViewerTabActivate,
         ivizActivated,
-        setIvizActivated,
+        handleInteractiveViewerActivate,
         activePlaylistVideoIndex,
-        setActivePlaylistVideoIndex,
+        handlePlaylistVideoSelect,
         playlistVideoError,
-        setPlaylistVideoError,
+        handlePlaylistVideoError,
         currentSubject,
         hasSubjectPaths,
         groupPaths,

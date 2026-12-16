@@ -1,12 +1,10 @@
-import { IPublicationDetail, IPublicationDetailGroup } from '@/domains/publication/Publication.model';
+import { IPublicationDetailGroup } from '@/domains/publication/Publication.model';
 import { Box } from '@mui/material';
-import { Expand, ExternalLink } from 'lucide-react';
-import PublicationPageRelease from '@features/Publications/components/PublicationPageRelease';
-import PublicationVisualizationViewer from '@features/Publications/components/PublicationVisualizationViewer';
+import { Expand } from 'lucide-react';
+import PublicationVisualizationViewer from './PublicationVisualizationViewer';
 import * as hero from './PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
-import { isViewerLoadedOnPageOpen } from './PublicationPagePub2.helpers';
-import PublicationPipelineAppCard from './PublicationPipelineAppCard';
+import { getActivationKey, isViewerActivated } from './PublicationPagePub2.helpers';
 
 interface InteractiveVisualizationsProps {
     publicationId: string | undefined;
@@ -16,7 +14,7 @@ interface InteractiveVisualizationsProps {
     onViewerActivate: (activationKey: string) => void;
 }
 
-export function PublicationPagePub2InteractiveVisualizations({
+function PublicationPagePub2InteractiveVisualizations({
     publicationId,
     currentGroup,
     activeGroupTab,
@@ -33,8 +31,8 @@ export function PublicationPagePub2InteractiveVisualizations({
             <Box sx={styles.ivizGallerySx}>
                 {(currentGroup.interactiveVisualizations || []).map((visualization, index) => {
                     if (!visualization.viewer) return null;
-                    const activationKey = `${activeGroupTab}-${index}`;
-                    const isActivated = isViewerLoadedOnPageOpen(visualization, ivizActivated[activationKey] === true);
+                    const activationKey = getActivationKey(activeGroupTab, index);
+                    const isActivated = isViewerActivated(visualization, ivizActivated[activationKey] === true);
                     const groupRef = currentGroup._id || String(activeGroupTab);
                     const viewerHref = `/pub-view/${encodeURIComponent(publicationId || '')}/${encodeURIComponent(
                         groupRef
@@ -110,68 +108,4 @@ export function PublicationPagePub2InteractiveVisualizations({
     );
 }
 
-export function PublicationPagePub2PipelinesAndAssets({ currentGroup }: { currentGroup: IPublicationDetailGroup }) {
-    return (
-        <>
-            {!!currentGroup.apps?.length && (
-                <Box component="section" sx={hero.contentSectionSx}>
-                    <Box sx={hero.contentSectionHeaderSx}>
-                        <Box component="h3" sx={styles.sectionTitleSx}>
-                            Dataset Pipelines
-                        </Box>
-                    </Box>
-                    <Box sx={styles.pipelineAppsGridSx}>
-                        {currentGroup.apps.map((app, index) => {
-                            if (!app || typeof app === 'string') return null;
-                            return <PublicationPipelineAppCard key={`${app._id}-${index}`} app={app} />;
-                        })}
-                    </Box>
-                </Box>
-            )}
-
-            {!!currentGroup.resources?.length && (
-                <Box component="section" sx={hero.contentSectionSx}>
-                    <Box sx={hero.contentSectionHeaderSx}>
-                        <Box component="h3" sx={styles.sectionTitleSx}>
-                            Assets
-                        </Box>
-                    </Box>
-                    <Box component="ul" sx={styles.resourcesListSx}>
-                        {currentGroup.resources.map((resource, index) => (
-                            <li key={`${resource.label || 'resource'}-${index}`}>
-                                <Box
-                                    component="a"
-                                    sx={styles.resourceLinkSx}
-                                    href={resource.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <ExternalLink size={14} />
-                                    {resource.label || resource.url || `Asset ${index + 1}`}
-                                </Box>
-                            </li>
-                        ))}
-                    </Box>
-                </Box>
-            )}
-        </>
-    );
-}
-
-export function PublicationPagePub2LegacyReleases({ releases }: { releases: IPublicationDetail['releases'] }) {
-    if (!releases?.length) return null;
-    return (
-        <Box component="section" sx={hero.contentSectionSx}>
-            <Box sx={hero.contentSectionHeaderSx}>
-                <Box component="h3" sx={styles.sectionTitleSx}>
-                    Legacy Releases
-                </Box>
-            </Box>
-            <Box>
-                {releases.map((release) => (
-                    <PublicationPageRelease key={release._id} {...release} />
-                ))}
-            </Box>
-        </Box>
-    );
-}
+export default PublicationPagePub2InteractiveVisualizations;

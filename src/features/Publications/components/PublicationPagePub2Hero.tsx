@@ -16,7 +16,7 @@ interface PublicationPagePub2HeroProps {
     isOwner: boolean;
     publicationsListPath: string;
     canEdit: boolean;
-    date: string;
+    formattedCreateDate: string;
     groups: IPublicationDetailGroup[];
     activeGroupTab: number;
     onGroupTabSelect: (index: number) => void;
@@ -29,7 +29,7 @@ function PublicationPagePub2Hero({
     isOwner,
     publicationsListPath,
     canEdit,
-    date,
+    formattedCreateDate,
     groups,
     activeGroupTab,
     onGroupTabSelect,
@@ -110,7 +110,7 @@ function PublicationPagePub2Hero({
                             {!!publication?.create_date && (
                                 <Box component="span" sx={hero.metaBadgeSx}>
                                     <Calendar size={13} />
-                                    Published {date}
+                                    Published {formattedCreateDate}
                                 </Box>
                             )}
                             {!!publication?.license && (

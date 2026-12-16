@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { ExternalLink, FileImage, Globe } from 'lucide-react';
 import * as hero from './PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
-import { getViewerLinks, VizTabId } from './PublicationPagePub2.helpers';
+import { getActivationKey, getViewerLinks, VizTabId } from './PublicationPagePub2.helpers';
 
 interface PublicationPagePub2VisualizationsProps {
     currentGroup: IPublicationDetailGroup;
@@ -56,7 +56,7 @@ function PublicationPagePub2Visualizations({
                             sx={[styles.vizTabButtonSx, activeVizTab === tabId && styles.selectedPillSx]}
                             onClick={() => {
                                 onVizTabSelect(tabId);
-                                onViewerTabActivate(`${activeGroupTab}-${viewerLink.index}`);
+                                onViewerTabActivate(getActivationKey(activeGroupTab, viewerLink.index));
                             }}
                         >
                             <Globe size={14} />
@@ -90,7 +90,7 @@ function PublicationPagePub2Visualizations({
 
             {viewerLinks.map((viewerLink) => {
                 const tabId = `viewer-${viewerLink.index}` as const;
-                const activationKey = `${activeGroupTab}-${viewerLink.index}`;
+                const activationKey = getActivationKey(activeGroupTab, viewerLink.index);
                 const isActive = activeVizTab === tabId;
                 const isActivated = activatedViewerTabs[activationKey] === true || isActive;
                 if (!isActivated) return null;

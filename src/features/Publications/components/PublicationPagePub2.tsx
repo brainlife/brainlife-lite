@@ -7,11 +7,9 @@ import * as styles from './PublicationPagePub2.consts';
 import PublicationPageFooter from './PublicationPageFooter';
 import PublicationPagePub2DatasetFiles from './PublicationPagePub2DatasetFiles';
 import PublicationPagePub2Hero from './PublicationPagePub2Hero';
-import {
-    PublicationPagePub2InteractiveVisualizations,
-    PublicationPagePub2LegacyReleases,
-    PublicationPagePub2PipelinesAndAssets,
-} from './PublicationPagePub2Extras';
+import PublicationPagePub2InteractiveVisualizations from './PublicationPagePub2InteractiveVisualizations';
+import PublicationPagePub2LegacyReleases from './PublicationPagePub2LegacyReleases';
+import PublicationPagePub2PipelinesAndAssets from './PublicationPagePub2PipelinesAndAssets';
 import PublicationPagePub2Movies from './PublicationPagePub2Movies';
 import PublicationPagePub2Overview from './PublicationPagePub2Overview';
 import PublicationPagePub2Visualizations from './PublicationPagePub2Visualizations';
@@ -24,8 +22,8 @@ interface PublicationPagePub2Props {
 }
 
 function PublicationPagePub2({ publication, project, publicationId, resolvedProjectId }: PublicationPagePub2Props) {
-    const page = usePublicationPagePub2(publication, resolvedProjectId);
-    const { currentGroup, activeGroupTab } = page;
+    const publicationPage = usePublicationPagePub2(publication, resolvedProjectId);
+    const { currentGroup, activeGroupTab } = publicationPage;
 
     return (
         <Box sx={{ ...hero.pageRootSx, fontFamily: (theme) => theme.typography.fontFamily }}>
@@ -34,19 +32,19 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
             <PublicationPagePub2Hero
                 publication={publication}
                 publicationId={publicationId}
-                heroBannerUrl={page.heroBannerUrl}
-                isOwner={page.isOwner}
-                publicationsListPath={page.publicationsListPath}
-                canEdit={page.canEdit}
-                date={page.date}
-                groups={page.groups}
+                heroBannerUrl={publicationPage.heroBannerUrl}
+                isOwner={publicationPage.isOwner}
+                publicationsListPath={publicationPage.publicationsListPath}
+                canEdit={publicationPage.canEdit}
+                formattedCreateDate={publicationPage.formattedCreateDate}
+                groups={publicationPage.groups}
                 activeGroupTab={activeGroupTab}
-                onGroupTabSelect={page.setActiveGroupTab}
+                onGroupTabSelect={publicationPage.handleGroupTabSelect}
             />
 
             <Box sx={hero.contentSx}>
                 <Box sx={hero.contentInnerSx}>
-                    {!page.groups.length ? (
+                    {!publicationPage.groups.length ? (
                         <Box sx={hero.contentSectionSx}>
                             <Typography color="text.secondary">
                                 No groups have been added to this publication yet.
@@ -57,65 +55,59 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                             <PublicationPagePub2Overview
                                 publication={publication}
                                 currentGroup={currentGroup}
-                                readmeExpanded={page.readmeExpanded}
-                                onReadmeToggle={() => page.setReadmeExpanded((prev) => !prev)}
+                                readmeExpanded={publicationPage.readmeExpanded}
+                                onReadmeToggle={publicationPage.handleReadmeToggle}
                             />
 
                             <PublicationPagePub2DatasetFiles
                                 publicationId={publication?._id}
                                 currentGroup={currentGroup}
                                 activeGroupTab={activeGroupTab}
-                                activeSubjectView={page.activeSubjectView}
-                                hasSubjectPaths={page.hasSubjectPaths}
-                                groupPaths={page.groupPaths}
+                                activeSubjectView={publicationPage.activeSubjectView}
+                                hasSubjectPaths={publicationPage.hasSubjectPaths}
+                                groupPaths={publicationPage.groupPaths}
                                 subjectLabel={
-                                    page.hasSubjectPaths
-                                        ? page.currentSubject?.label || `Subject ${page.activeSubjectView + 1}`
+                                    publicationPage.hasSubjectPaths
+                                        ? publicationPage.currentSubject?.label ||
+                                          `Subject ${publicationPage.activeSubjectView + 1}`
                                         : undefined
                                 }
-                                usageNotesExpanded={page.usageNotesExpanded}
-                                onSubjectSelect={page.setActiveSubjectView}
-                                onUsageNotesToggle={() => page.setUsageNotesExpanded((prev) => !prev)}
+                                usageNotesExpanded={publicationPage.usageNotesExpanded}
+                                onSubjectSelect={publicationPage.handleSubjectSelect}
+                                onUsageNotesToggle={publicationPage.handleUsageNotesToggle}
                             />
 
-                            {page.playlistVideos.length > 0 && (
+                            {publicationPage.playlistVideos.length > 0 && (
                                 <PublicationPagePub2Movies
-                                    playlistVideos={page.playlistVideos}
+                                    playlistVideos={publicationPage.playlistVideos}
                                     activeGroupTab={activeGroupTab}
-                                    activePlaylistVideoIndex={page.activePlaylistVideoIndex}
-                                    playlistVideoError={page.playlistVideoError}
-                                    onPlaylistVideoSelect={(index) => {
-                                        page.setActivePlaylistVideoIndex(index);
-                                        page.setPlaylistVideoError(false);
-                                    }}
-                                    onPlaylistVideoError={() => page.setPlaylistVideoError(true)}
+                                    activePlaylistVideoIndex={publicationPage.activePlaylistVideoIndex}
+                                    playlistVideoError={publicationPage.playlistVideoError}
+                                    onPlaylistVideoSelect={publicationPage.handlePlaylistVideoSelect}
+                                    onPlaylistVideoError={publicationPage.handlePlaylistVideoError}
                                 />
                             )}
 
-                            {page.hasVizContent && (
+                            {publicationPage.hasVizContent && (
                                 <PublicationPagePub2Visualizations
                                     currentGroup={currentGroup}
                                     activeGroupTab={activeGroupTab}
-                                    activeVizTab={page.activeVizTab}
-                                    activatedViewerTabs={page.activatedViewerTabs}
-                                    hasImageVisualizations={page.hasImageVisualizations}
-                                    viewerLinks={page.viewerLinks}
-                                    onVizTabSelect={page.setActiveVizTab}
-                                    onViewerTabActivate={(activationKey) =>
-                                        page.setActivatedViewerTabs((prev) => ({ ...prev, [activationKey]: true }))
-                                    }
+                                    activeVizTab={publicationPage.activeVizTab}
+                                    activatedViewerTabs={publicationPage.activatedViewerTabs}
+                                    hasImageVisualizations={publicationPage.hasImageVisualizations}
+                                    viewerLinks={publicationPage.viewerLinks}
+                                    onVizTabSelect={publicationPage.handleVizTabSelect}
+                                    onViewerTabActivate={publicationPage.handleViewerTabActivate}
                                 />
                             )}
 
-                            {page.hasInteractiveVisualizations && (
+                            {publicationPage.hasInteractiveVisualizations && (
                                 <PublicationPagePub2InteractiveVisualizations
                                     publicationId={publication?._id}
                                     currentGroup={currentGroup}
                                     activeGroupTab={activeGroupTab}
-                                    ivizActivated={page.ivizActivated}
-                                    onViewerActivate={(activationKey) =>
-                                        page.setIvizActivated((prev) => ({ ...prev, [activationKey]: true }))
-                                    }
+                                    ivizActivated={publicationPage.ivizActivated}
+                                    onViewerActivate={publicationPage.handleInteractiveViewerActivate}
                                 />
                             )}
 
@@ -129,9 +121,9 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                 key={publication?._id}
                 publication={publication}
                 project={project}
-                apaCitation={page.apaCitation}
+                apaCitation={publicationPage.apaCitation}
                 hasGroupReadme={!!currentGroup?.readme}
-                onCopyCitation={page.handleCopyCitation}
+                onCopyCitation={publicationPage.handleCopyCitation}
             />
         </Box>
     );

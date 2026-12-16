@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePublicationPagePub2 } from './usePublicationPagePub2';
 
 const { enqueueSnackbar, auth } = vi.hoisted(() => ({
@@ -26,6 +26,8 @@ const publication = {
 } as never;
 
 describe('usePublicationPagePub2', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
     beforeEach(() => {
         enqueueSnackbar.mockReset();
         auth.payload.sub = 'user-1';
@@ -57,8 +59,8 @@ describe('usePublicationPagePub2', () => {
         expect(result.current.activatedViewerTabs).toEqual({ '0-1': true });
         expect(result.current.groupPaths).toEqual(['a']);
 
-        act(() => result.current.setReadmeExpanded(true));
-        act(() => result.current.setActiveGroupTab(1));
+        act(() => result.current.handleReadmeToggle());
+        act(() => result.current.handleGroupTabSelect(1));
 
         expect(result.current.readmeExpanded).toBe(false);
         expect(result.current.activeVizTab).toBe('images');
@@ -72,6 +74,40 @@ describe('usePublicationPagePub2', () => {
         await act(() => result.current.handleCopyCitation());
 
         expect(enqueueSnackbar).toHaveBeenCalledWith('Unable to copy citation to clipboard', { variant: 'error' });
-        vi.unstubAllGlobals();
+    });
+
+    it('toggles the readme and usage notes', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleReadmeToggle());
+        act(() => result.current.handleUsageNotesToggle());
+        expect(result.current.readmeExpanded).toBe(true);
+        expect(result.current.usageNotesExpanded).toBe(true);
+        act(() => result.current.handleReadmeToggle());
+        expect(result.current.readmeExpanded).toBe(false);
+    });
+
+    it('selects a subject and a viz tab', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleSubjectSelect(2));
+        act(() => result.current.handleVizTabSelect('images'));
+        expect(result.current.activeSubjectView).toBe(2);
+        expect(result.current.activeVizTab).toBe('images');
+    });
+
+    it('clears the playlist error when a video is chosen', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handlePlaylistVideoError());
+        expect(result.current.playlistVideoError).toBe(true);
+        act(() => result.current.handlePlaylistVideoSelect(1));
+        expect(result.current.activePlaylistVideoIndex).toBe(1);
+        expect(result.current.playlistVideoError).toBe(false);
+    });
+
+    it('remembers which viewer tabs and interactive viewers were activated', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleViewerTabActivate('0-3'));
+        act(() => result.current.handleInteractiveViewerActivate('0-4'));
+        expect(result.current.activatedViewerTabs['0-3']).toBe(true);
+        expect(result.current.ivizActivated).toEqual({ '0-4': true });
     });
 });
