@@ -63,6 +63,22 @@ describe('config params', () => {
         expect(next.configParams[3]).toMatchObject({ pid: 8, type: 'boolean', _order: 4 });
     });
 
+    it('numbers the first param added to an empty list as 2', () => {
+        const next = addConfigParamToDraft({ ...buildDraft(), configParams: [] }, 'string');
+        expect(next.configParams).toHaveLength(1);
+        expect(next.configParams[0]._order).toBe(2);
+    });
+
+    it('moves params that have no order yet by their position', () => {
+        const unordered = () => {
+            const draft = buildDraft();
+            draft.configParams = draft.configParams.map((param) => ({ ...param, _order: undefined }));
+            return draft;
+        };
+        expect(moveConfigParamInDraft(unordered(), 2, 'up').configParams.map((p) => p.pid)).toEqual([2, 1, 3]);
+        expect(moveConfigParamInDraft(unordered(), 1, 'down').configParams.map((p) => p.pid)).toEqual([2, 1, 3]);
+    });
+
     it('updates and removes a param by pid', () => {
         const updated = updateConfigParamInDraft(buildDraft(), 2, { desc: 'hi' });
         expect(updated.configParams[1].desc).toBe('hi');

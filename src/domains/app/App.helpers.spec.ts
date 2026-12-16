@@ -64,6 +64,10 @@ describe('isAppAdmin', () => {
         expect(isAppAdmin(buildApp({ admins: ['user-2'] }), 'user-1')).toBe(false);
         expect(isAppAdmin(buildApp({ admins: [] }), 'user-1')).toBe(false);
     });
+
+    it('returns false when there is no user id', () => {
+        expect(isAppAdmin(buildApp({ admins: ['user-2'] }), undefined)).toBe(false);
+    });
 });
 
 describe('getAppsListPath', () => {

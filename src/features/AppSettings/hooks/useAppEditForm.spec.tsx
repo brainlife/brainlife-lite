@@ -284,6 +284,22 @@ describe('useAppEdit', () => {
             expect(getApi(hook).draft.app._id).not.toBe('app-1');
             expect(getApi(hook).isDirty).toBe(false);
         });
+
+        it('starts a fresh new-app draft when isNew becomes true even though an app is passed', async () => {
+            const app = buildSampleApp();
+            const hook = renderHook(({ isNew }) => useAppEdit(app, { isNew }), { initialProps: { isNew: false } });
+            await waitFor(() => {
+                expect(hook.result.current).not.toBeNull();
+            });
+            expect(getApi(hook).draft.app._id).toBe('app-1');
+
+            act(() => {
+                hook.rerender({ isNew: true });
+            });
+
+            expect(getApi(hook).draft.app).toMatchObject({ name: '', github: '', admins: [] });
+            expect(getApi(hook).draft.app._id).not.toBe('app-1');
+        });
     });
 
     describe('app fields', () => {
