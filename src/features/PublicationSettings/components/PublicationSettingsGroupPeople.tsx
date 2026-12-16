@@ -18,7 +18,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { memo } from 'react';
 import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
 import { moveItem, publicationGroupSectionPropsAreEqual, updateAt } from './PublicationSettingsGroups.helpers';
-import './PublicationSettingsGroups.css';
+import * as groupStyles from './PublicationSettingsGroups.consts';
 
 type GroupFormState = ReturnType<typeof usePublicationSettingsGroupForm>;
 
@@ -48,9 +48,9 @@ function PublicationSettingsGroupPeople({
                     <FormHelperText sx={{ mx: 0 }}>Institutions shown with the authors.</FormHelperText>
                 </Box>
                 <Box>
-                    <div className="pub2-affiliation-list">
+                    <Box sx={groupStyles.affiliationListSx}>
                         {(group.affiliations || []).map((affiliation, affiliationIndex) => (
-                            <div key={affiliationIndex} className="pub2-affiliation-row">
+                            <Box key={affiliationIndex} sx={groupStyles.affiliationRowSx}>
                                 <TextField
                                     size="small"
                                     fullWidth
@@ -59,6 +59,7 @@ function PublicationSettingsGroupPeople({
                                         htmlInput: {
                                             'aria-label': `Affiliation ${affiliationIndex + 1}`,
                                             title: affiliation,
+                                            style: groupStyles.affiliationInputStyle,
                                         },
                                     }}
                                     onChange={(e) => {
@@ -103,9 +104,9 @@ function PublicationSettingsGroupPeople({
                                 >
                                     <Trash2 size={16} />
                                 </IconButton>
-                            </div>
+                            </Box>
                         ))}
-                    </div>
+                    </Box>
                     <Button
                         size="small"
                         variant="contained"
@@ -125,14 +126,14 @@ function PublicationSettingsGroupPeople({
                     <FormHelperText sx={{ mx: 0 }}>Select one or more affiliations for each author.</FormHelperText>
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
-                    <div className={(group.authors || []).length > 0 ? 'pub2-author-list' : undefined}>
+                    <Box sx={(group.authors || []).length > 0 ? groupStyles.authorListSx : undefined}>
                         {(group.authors || []).length > 0 && (
-                            <div className="pub2-author-list-header" aria-hidden="true">
+                            <Box sx={groupStyles.authorListHeaderSx} aria-hidden="true">
                                 <span />
                                 <span>Name</span>
                                 <span>Affiliations</span>
                                 <span />
-                            </div>
+                            </Box>
                         )}
                         {(group.authors || []).map((author, authorIndex) => {
                             const normalized: IPublicationGroupAuthor =
@@ -149,11 +150,12 @@ function PublicationSettingsGroupPeople({
                                       : `${selectedAffiliationNames.length} affiliations`;
                             const authorLabel = normalized.name?.trim() || `author ${authorIndex + 1}`;
                             return (
-                                <div className="pub2-author-row" key={authorIndex}>
-                                    <div className="pub2-author-move-buttons">
-                                        <button
+                                <Box sx={groupStyles.authorRowSx} key={authorIndex}>
+                                    <Box sx={groupStyles.authorMoveButtonsSx}>
+                                        <Box
+                                            component="button"
                                             type="button"
-                                            className="pub2-icon-btn"
+                                            sx={groupStyles.authorIconButtonSx}
                                             aria-label={`Move ${authorLabel} up`}
                                             onClick={() =>
                                                 updateGroup(groupIndex, {
@@ -163,10 +165,11 @@ function PublicationSettingsGroupPeople({
                                             disabled={authorIndex === 0}
                                         >
                                             <ChevronUp size={14} />
-                                        </button>
-                                        <button
+                                        </Box>
+                                        <Box
+                                            component="button"
                                             type="button"
-                                            className="pub2-icon-btn"
+                                            sx={groupStyles.authorIconButtonSx}
                                             aria-label={`Move ${authorLabel} down`}
                                             onClick={() =>
                                                 updateGroup(groupIndex, {
@@ -176,8 +179,8 @@ function PublicationSettingsGroupPeople({
                                             disabled={authorIndex === (group.authors || []).length - 1}
                                         >
                                             <ChevronDown size={14} />
-                                        </button>
-                                    </div>
+                                        </Box>
+                                    </Box>
                                     <TextField
                                         size="small"
                                         fullWidth
@@ -197,13 +200,12 @@ function PublicationSettingsGroupPeople({
                                                 authors,
                                             });
                                         }}
-                                        sx={{ minWidth: 0 }}
+                                        sx={groupStyles.authorNameFieldSx}
                                     />
                                     <Button
                                         variant="outlined"
                                         size="small"
                                         endIcon={<ChevronDown size={14} />}
-                                        className="pub2-author-affiliation-button"
                                         aria-label={`Affiliations for ${authorLabel}`}
                                         aria-haspopup="true"
                                         aria-expanded={affiliationMenuKey === `${groupIndex}-${authorIndex}`}
@@ -213,15 +215,11 @@ function PublicationSettingsGroupPeople({
                                             setAffiliationMenuAnchor(event.currentTarget);
                                             setAffiliationMenuKey(`${groupIndex}-${authorIndex}`);
                                         }}
-                                        sx={{
-                                            width: '100%',
-                                            minWidth: 0,
-                                            justifyContent: 'space-between',
-                                            textTransform: 'none',
-                                            fontWeight: 500,
-                                        }}
+                                        sx={groupStyles.authorAffiliationButtonSx}
                                     >
-                                        <span className="pub2-author-affiliation-summary">{affiliationSummary}</span>
+                                        <Box component="span" sx={groupStyles.authorAffiliationSummarySx}>
+                                            {affiliationSummary}
+                                        </Box>
                                     </Button>
                                     <Menu
                                         anchorEl={affiliationMenuAnchor}
@@ -307,7 +305,7 @@ function PublicationSettingsGroupPeople({
                                         })}
                                     </Menu>
                                     <IconButton
-                                        className="pub2-author-remove"
+                                        sx={groupStyles.authorRemoveSx}
                                         aria-label={`Remove ${authorLabel}`}
                                         size="small"
                                         color="error"
@@ -321,10 +319,10 @@ function PublicationSettingsGroupPeople({
                                     >
                                         <Trash2 size={16} />
                                     </IconButton>
-                                </div>
+                                </Box>
                             );
                         })}
-                    </div>
+                    </Box>
                     <Button
                         size="small"
                         variant="contained"

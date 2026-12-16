@@ -4,7 +4,7 @@ import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
 import Datatype from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
-import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
+import VisualizeDatatypeButton from '@/domains/datasetViewer/VisualizeDatatypeButton';
 import { useSnackbar } from 'notistack';
 import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
