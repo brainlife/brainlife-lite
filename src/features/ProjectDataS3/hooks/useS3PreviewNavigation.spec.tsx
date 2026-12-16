@@ -70,21 +70,26 @@ it('goes back to the initial file when reopened', () => {
     expect(result.current.currentFileIndex).toBe(0);
 });
 
-it('shows loading again and clears the error after previous, next, a thumbnail click or a reopen', () => {
+it('shows loading again and clears the error after previous, next, a thumbnail click, a reopen or new files', () => {
     const { result, rerender, onClose } = setup();
     const markLoadedWithError = () => {
         act(() => result.current.setIframeLoading(false));
         act(() => result.current.setIframeError('bad'));
     };
+    // rerender wraps itself in act, so each step commits on its own
     const actions = [
-        () => result.current.handlePreviousFile(),
-        () => result.current.handleNextFile(),
-        () => result.current.handleThumbnailSelect(0),
+        () => act(() => result.current.handlePreviousFile()),
+        () => act(() => result.current.handleNextFile()),
+        () => act(() => result.current.handleThumbnailSelect(0)),
+        () => {
+            rerender({ isOpen: false, files, initialFileIndex: 1, onClose });
+            rerender({ isOpen: true, files, initialFileIndex: 1, onClose });
+        },
         () => rerender({ isOpen: true, files: [...files], initialFileIndex: 1, onClose }),
     ];
     for (const action of actions) {
         markLoadedWithError();
-        act(action);
+        action();
         expect(result.current.iframeLoading).toBe(true);
         expect(result.current.iframeError).toBeNull();
     }
