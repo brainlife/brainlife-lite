@@ -55,6 +55,7 @@ export default function ConsistencyExplorer({
     );
     const colorFor = (id: string) => colors[Math.max(0, selectedIds.indexOf(id)) % colors.length];
     const label = metricLabel(metric);
+    const rowFor = (id: string) => points.find((point) => point.row.id === id)!.row;
     const axisDirection = metricDirection(metric) === 'lower' ? 'left' : 'right';
     const scoreDescription = (id: string) => {
         const point = points.find((candidate) => candidate.row.id === id);
@@ -119,7 +120,7 @@ export default function ConsistencyExplorer({
                         position: point.mean,
                         color: colorFor(point.row.id),
                     }))}
-                    onMarkerClick={(id) => onOpen(points.find((point) => point.row.id === id)!.row)}
+                    onMarkerClick={(id) => onOpen(rowFor(id))}
                 />
             ) : (
                 <>
@@ -269,8 +270,8 @@ export default function ConsistencyExplorer({
                                 checked: selectedIds.includes(point.row.id),
                                 checkDisabled: selectedIds.length >= 5 && !selectedIds.includes(point.row.id),
                             }))}
-                            onToggle={(id) => onSelect(points.find((point) => point.row.id === id)!.row)}
-                            onOpen={(id) => onOpen(points.find((point) => point.row.id === id)!.row)}
+                            onToggle={(id) => onSelect(rowFor(id))}
+                            onOpen={(id) => onOpen(rowFor(id))}
                         />
                         <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.5}>
                             <Typography variant="caption" color="text.secondary">
