@@ -24,6 +24,8 @@ import {
 } from './datasetViewer.helpers';
 import { NEUROSIFT_OPTION, TIFF_OPTION } from './datasetViewer.consts';
 import type { DatasetViewerFrameState } from './useDatasetViewerFrames';
+import { ZARR_VECTORS_UI } from '@/domains/dataset/zarrVectors.utils';
+import { generateOmeZarrNeuroglancerUrl } from '@/lib/neuroglancer.utils';
 
 const datatype = (name: string, uis: object[] = []) => ({ _id: `${name}-id`, name, uis }) as IDataset['datatype'];
 const makeDataset = (overrides: Partial<IDataset>) => ({ project: 'project', ...overrides }) as IDataset;
@@ -387,9 +389,321 @@ describe('OME-Zarr frame display', () => {
         expect(next.a.reloadToken).toBe(3);
     });
 
+    it('rebuilds the whole frame with the new path and a reload token that starts at 1', () => {
+        const display = { ...omeZarrFrame.omeZarr!.display, channelIndex: 1 };
+        expect(updateOmeZarrFrameDisplay({ a: omeZarrFrame }, 'a', { channelIndex: 1 })).toEqual({
+            a: {
+                ...omeZarrFrame,
+                path: generateOmeZarrNeuroglancerUrl(omeZarrFrame.omeZarr!.source, {
+                    metadata: omeZarrFrame.omeZarr!.metadata,
+                    display,
+                }),
+                omeZarr: { ...omeZarrFrame.omeZarr, display },
+                reloadToken: 1,
+            },
+        });
+        expect(resetOmeZarrFrameContrast({ a: omeZarrFrame }, 'a')).toEqual({
+            a: {
+                ...omeZarrFrame,
+                path: generateOmeZarrNeuroglancerUrl(omeZarrFrame.omeZarr!.source, {
+                    metadata: omeZarrFrame.omeZarr!.metadata,
+                    display: omeZarrFrame.omeZarr!.display,
+                }),
+                reloadToken: 1,
+            },
+        });
+    });
+
     it('leaves frames without OME-Zarr untouched', () => {
         const frames = { a: { loading: false, error: null } };
         expect(updateOmeZarrFrameDisplay(frames, 'a', { mode: 'composite' })).toBe(frames);
         expect(resetOmeZarrFrameContrast(frames, 'a')).toBe(frames);
+    });
+});
+
+const optionsFor = (dataset: IDataset) =>
+    buildVisualizerOptions({ dataset, datasetDatatypeId: undefined, outputDatatype: undefined, runConfigs: undefined });
+const neuroglancerLayers = (path: string | null | undefined) =>
+    JSON.parse(decodeURIComponent(path!.split('#!')[1])).layers as { name: string; type: string; source: string }[];
+
+describe('buildVisualizerOptions defaults and storage checks', () => {
+    it('adds the Neurosift and JSON logos only to options without an avatar', () => {
+        const options = optionsFor(
+            makeDataset({
+                storage: 's3fs',
+                datatype: datatype('report/json', [
+                    { ui: 'neurosift' },
+                    { ui: 'json', avatar: 'custom-json.svg' },
+                    { ui: 'papaya' },
+                ]),
+            })
+        );
+        expect(options.map((option) => option.avatar)).toEqual([NEUROSIFT_OPTION.avatar, 'custom-json.svg', undefined]);
+        expect(options[0].ui).toBe('neurosift');
+    });
+
+    it('drops a datatype Zarr Vectors viewer and adds the built-in one only for Zarr Vectors data', () => {
+        const zarrViewer = { _id: 'zv', ui: ZARR_VECTORS_UI, name: 'Datatype Zarr Vectors' };
+        expect(
+            optionsFor(
+                makeDataset({ storage: 's3fs', datatype: datatype('neuro/t1w', [zarrViewer, { ui: 'papaya' }]) })
+            ).map((option) => option.ui)
+        ).toEqual(['papaya']);
+        const zarrOptions = optionsFor(
+            makeDataset({
+                storage: 's3fs',
+                datatype: datatype('neuro/track/zarr-vectors', [zarrViewer, { ui: 'papaya' }]),
+            })
+        );
+        expect(zarrOptions.map((option) => option.name)).toEqual([undefined, 'Neuroglancer (Zarr Vectors)']);
+    });
+
+    it('reuses a datatype Neurosift option for external NWB', () => {
+        const neurosift = { ui: 'neurosift', name: 'Custom Neurosift', avatar: 'custom.png' };
+        expect(
+            optionsFor(
+                makeDataset({ storage: 'external', datatype: datatype('neuro/nwb', [{ ui: 'papaya' }, neurosift]) })
+            )
+        ).toEqual([neurosift]);
+    });
+
+    it("uses the datatype's Niivue avatar for external OME-Zarr, with a default", () => {
+        const withAvatar = optionsFor(
+            makeDataset({
+                storage: 'external',
+                datatype: datatype('neuro/ome-zarr', [
+                    { ui: 'papaya', avatar: 'papaya.png' },
+                    { ui: 'niivue', avatar: 'niivue.png' },
+                ]),
+            })
+        );
+        expect(withAvatar.map((option) => [option.ui, option.avatar])).toEqual([['niivue', 'niivue.png']]);
+        const withoutAvatar = optionsFor(
+            makeDataset({
+                storage: 'external',
+                datatype: datatype('neuro/ome-zarr', [{ ui: 'papaya', avatar: 'p.png' }]),
+            })
+        );
+        expect(withoutAvatar[0].avatar).toBe('https://avatars.githubusercontent.com/u/80818499');
+    });
+
+    it('keeps the datatype viewers for archived NWB, OME-Zarr, TIFF and mask data', () => {
+        const uis = [{ ui: 'papaya' }];
+        for (const name of ['neuro/nwb', 'neuro/ome-zarr', 'neuro/tiff', 'neuro/mask']) {
+            expect(
+                optionsFor(makeDataset({ storage: 's3fs', datatype: datatype(name, uis) })).map((option) => option.ui)
+            ).toEqual(['papaya']);
+        }
+    });
+
+    it('does not add a second Niivue option for external masks that already have one', () => {
+        const options = optionsFor(
+            makeDataset({
+                storage: 'external',
+                datatype: datatype('neuro/mask', [{ ui: 'niivue', name: 'Mine' }, { ui: 'papaya' }]),
+            })
+        );
+        expect(options.map((option) => option.name ?? option.ui)).toEqual(['Mine', 'papaya']);
+    });
+});
+
+describe('findCompatibleDatasets fallback', () => {
+    it('returns the selected dataset when nothing in the pool matches it', () => {
+        const selected = makeDataset({
+            _id: 'a',
+            datatype: 't1' as never,
+            meta: { subject: '01' },
+        } as Partial<IDataset>);
+        const other = makeDataset({ _id: 'b', datatype: 'dwi' as never, meta: { subject: '01' } } as Partial<IDataset>);
+        expect(findCompatibleDatasets([other], selected)).toEqual([selected]);
+    });
+});
+
+describe('buildBossDBOverlayPath channels', () => {
+    const channel = (id: string, config: object, extra: object = {}) =>
+        makeDataset({
+            _id: id,
+            storage: 'external',
+            storage_config: { provider: 'bossdb', ...config },
+            ...extra,
+        } as unknown as Partial<IDataset>);
+    const imageChannel = bossDBChannel('a', 'em', 'image');
+
+    it('rejects the overlay when any channel lacks a collection, experiment or cloud path, or is not BossDB', () => {
+        const complete = { collection: 'col', experiment: 'exp', channel: 'seg' };
+        const access = { cloudpath: 's3://bossdb/col/exp/seg' };
+        expect(
+            buildBossDBOverlayPath([imageChannel, channel('b', { locator: { ...complete, collection: 1 }, access })])
+        ).toBeNull();
+        expect(
+            buildBossDBOverlayPath([imageChannel, channel('b', { locator: { ...complete, experiment: 1 }, access })])
+        ).toBeNull();
+        expect(buildBossDBOverlayPath([imageChannel, channel('b', { locator: complete, access: {} })])).toBeNull();
+        expect(
+            buildBossDBOverlayPath([imageChannel, channel('b', { locator: complete, access }, { storage: 's3fs' })])
+        ).toBeNull();
+        expect(
+            buildBossDBOverlayPath([
+                imageChannel,
+                makeDataset({
+                    _id: 'b',
+                    storage: 'external',
+                    storage_config: { provider: 'url', locator: complete, access },
+                } as never),
+            ])
+        ).toBeNull();
+    });
+
+    it('rejects channels that share a missing collection or experiment', () => {
+        const access = (name: string) => ({ cloudpath: `s3://bossdb/col/exp/${name}` });
+        const pair = (locator: object) => [
+            channel('a', { locator: { ...locator, channel: 'em' }, access: access('em'), channel: { type: 'image' } }),
+            channel('b', {
+                locator: { ...locator, channel: 'seg' },
+                access: access('seg'),
+                channel: { type: 'image' },
+            }),
+        ];
+        expect(buildBossDBOverlayPath(pair({ experiment: 'exp' }))).toBeNull();
+        expect(buildBossDBOverlayPath(pair({ collection: 'col' }))).toBeNull();
+        expect(buildBossDBOverlayPath(pair({ collection: 'col', experiment: 'exp' }))).toContain('neuroglancer');
+    });
+
+    it('names layers by channel, description or a default and types them by channel type or first tag', () => {
+        const access = (name: string) => ({ cloudpath: `s3://bossdb/col/exp/${name}` });
+        const path = buildBossDBOverlayPath([
+            imageChannel,
+            channel(
+                'b',
+                {
+                    locator: { collection: 'col', experiment: 'exp' },
+                    access: access('b'),
+                    channel: { type: 'Annotation' },
+                },
+                { desc: 'Labels' }
+            ),
+            channel(
+                'c',
+                { locator: { collection: 'col', experiment: 'exp' }, access: access('c') },
+                { datatype_tags: ['segmentation'] }
+            ),
+            channel('d', { locator: { collection: 'col', experiment: 'exp', channel: 'raw' }, access: access('d') }),
+        ]);
+        expect(neuroglancerLayers(path).map((layer) => [layer.name, layer.type])).toEqual([
+            ['em', 'image'],
+            ['Labels', 'segmentation'],
+            ['BossDB channel', 'segmentation'],
+            ['raw', 'image'],
+        ]);
+    });
+});
+
+describe('resolveNeurosiftUrl branches', () => {
+    const nwb = (storage_config: object, storage = 'external') =>
+        makeDataset({ storage, datatype: datatype('neuro/nwb'), storage_config } as unknown as Partial<IDataset>);
+    const accessUrl = { url: 'https://files.example/a.nwb' };
+    const neurosiftFor = (url: string) => `https://neurosift.app/?p=/nwb&url=${encodeURIComponent(url)}`;
+
+    it('returns null for archived NWB and external non-NWB data', () => {
+        expect(resolveNeurosiftUrl(nwb({ provider: 'url', access: accessUrl }, 's3fs'))).toBeNull();
+        expect(
+            resolveNeurosiftUrl(
+                makeDataset({
+                    storage: 'external',
+                    datatype: datatype('neuro/t1w'),
+                    storage_config: { access: accessUrl },
+                } as never)
+            )
+        ).toBeNull();
+    });
+
+    it('uses an https access URL and rejects a plain http one', () => {
+        expect(resolveNeurosiftUrl(nwb({ provider: 'url', access: accessUrl }))).toBe(
+            neurosiftFor('https://files.example/a.nwb')
+        );
+        expect(() =>
+            resolveNeurosiftUrl(nwb({ provider: 'url', access: { url: 'http://files.example/a.nwb' } }))
+        ).toThrow('This NWB reference does not have a usable provider URL');
+    });
+
+    it('builds DANDI and EMBER asset URLs only for their provider and a string asset id', () => {
+        expect(resolveNeurosiftUrl(nwb({ provider: 'ember', locator: { asset_id: 'x' } }))).toBe(
+            neurosiftFor('https://api-dandi.emberarchive.org/api/assets/x/download/')
+        );
+        expect(resolveNeurosiftUrl(nwb({ provider: 'url', locator: { asset_id: 'x' }, access: accessUrl }))).toBe(
+            neurosiftFor('https://files.example/a.nwb')
+        );
+        expect(resolveNeurosiftUrl(nwb({ provider: 'dandi', locator: { asset_id: 5 }, access: accessUrl }))).toBe(
+            neurosiftFor('https://files.example/a.nwb')
+        );
+        expect(resolveNeurosiftUrl(nwb({ provider: 'ember', locator: { asset_id: 5 }, access: accessUrl }))).toBe(
+            neurosiftFor('https://files.example/a.nwb')
+        );
+    });
+});
+
+describe('resolveBossDBNeuroglancerUrl branches', () => {
+    const bossDB = (extra: object = {}, config: object = {}) =>
+        makeDataset({
+            storage: 'external',
+            datatype: datatype('neuro/bossdb'),
+            storage_config: { provider: 'bossdb', access: { cloudpath: 's3://bossdb/a/b/em' }, ...config },
+            ...extra,
+        } as unknown as Partial<IDataset>);
+
+    it('returns null for archived data, other providers and other datatypes', () => {
+        expect(resolveBossDBNeuroglancerUrl(bossDB({ storage: 's3fs' }))).toBeNull();
+        expect(resolveBossDBNeuroglancerUrl(bossDB({}, { provider: 'url' }))).toBeNull();
+        expect(resolveBossDBNeuroglancerUrl(bossDB({ datatype: datatype('neuro/ome-zarr') }))).toBeNull();
+    });
+
+    it('uses a segmentation layer for annotation or segmentation channels in any case', () => {
+        const layerType = (type?: string) =>
+            neuroglancerLayers(resolveBossDBNeuroglancerUrl(bossDB({}, { channel: { type } }))?.path)[0].type;
+        expect(layerType('Segmentation')).toBe('segmentation');
+        expect(layerType('annotation')).toBe('segmentation');
+        expect(layerType('image')).toBe('image');
+        expect(layerType(undefined)).toBe('image');
+    });
+
+    it('names the layer by channel, description or a default', () => {
+        const layerName = (extra: object, config: object) =>
+            neuroglancerLayers(resolveBossDBNeuroglancerUrl(bossDB(extra, config))?.path)[0].name;
+        expect(layerName({ desc: 'Desc' }, { locator: { channel: 'em' } })).toBe('em');
+        expect(layerName({ desc: 'Desc' }, { locator: { channel: 3 } })).toBe('Desc');
+        expect(layerName({}, {})).toBe('BossDB channel');
+    });
+});
+
+describe('remaining layout and path helpers', () => {
+    const labelled = makeDataset({ _id: 'a', datatype: datatype('neuro/t1w'), meta: { subject: '01' } } as never);
+
+    it('only says comparing for more than one panel', () => {
+        const base = { title: 'Niivue', bossDBOverlayPath: null, selectedDataset: labelled };
+        expect(buildModalTitle({ ...base, panelCount: 1, selectedDatasetsForView: [] })).toBe('Niivue');
+        expect(buildModalTitle({ ...base, panelCount: 2, selectedDatasetsForView: [labelled] })).toBe(
+            'Niivue - Comparing 2 datasets'
+        );
+    });
+
+    it('leaves the subdir out of a viewer path when there is none', () => {
+        vi.stubEnv('VITE_LEGACY_UI_URL', 'https://legacy.example');
+        const path = buildViewerPath({ _id: 'task' } as ITask, { name: 'neuro/t1w' } as never, undefined, undefined, {
+            _id: 'papaya',
+            ui: 'papaya',
+        });
+        expect(path.split('#')[0]).toBe(`https://legacy.example/view/task/papaya/${btoa('neuro/t1w')}`);
+    });
+
+    it('lists a frame as rendered for each kind of activity', () => {
+        const frames: Record<string, DatasetViewerFrameState> = {
+            path: { path: 'https://viewer', loading: false, error: null },
+            niivue: { directNiiVue: { fileUrl: 'u', fileName: 'f' }, loading: false, error: null },
+            tiff: { directTiff: { fileUrl: 'u', fileName: 'f' }, loading: false, error: null },
+            json: { directJson: [], loading: false, error: null },
+            aws: { directAws: { taskId: 't', mode: 'html' }, loading: false, error: null },
+            idle: { loading: false, error: null },
+        };
+        expect(listRenderedDatasetIds({}, frames, [])).toEqual(['path', 'niivue', 'tiff', 'json', 'aws']);
     });
 });
