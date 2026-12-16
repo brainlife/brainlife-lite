@@ -1,14 +1,8 @@
 import { useAuth } from '@/app/AuthContext';
 import {
-    buildInputFilesFromDatatype,
     convertAppToEditDraft,
-    createDefaultConfigParam,
-    createDefaultInput,
-    createDefaultOutput,
     createNewAppEditDraft,
-    getNextPid,
     serializeEditDraft,
-    sortConfigParamsByOrder,
     validateEditDraft,
 } from '@/domains/app/AppEditDraft.helpers';
 import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/domains/app/AppEditDraft.model';
@@ -20,6 +14,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+    addMaintainerToDraft,
+    DraftUpdater,
+    removeMaintainerFromDraft,
+    setAppField,
+} from '@/features/AppSettings/AppSettings.helpers';
+import useAppEditConfigParams from './useAppEditConfigParams';
+import useAppEditInputs from './useAppEditInputs';
+import useAppEditOutputs from './useAppEditOutputs';
 
 export type AppEditApi = {
     draft: IAppEditDraft;
@@ -75,42 +78,23 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
         setIsDirty(false);
     }
 
-    const updateDraft = useCallback((updater: (current: IAppEditDraft) => IAppEditDraft) => {
+    const updateDraft = useCallback((updater: DraftUpdater) => {
         setIsDirty(true);
         setDraft((current) => (current ? updater(current) : current));
     }, []);
 
     const updateAppField = useCallback<AppEditApi['updateAppField']>(
-        (field, value) => {
-            updateDraft((current) => ({
-                ...current,
-                app: { ...current.app, [field]: value },
-            }));
-        },
+        (field, value) => updateDraft((current) => setAppField(current, field, value)),
         [updateDraft]
     );
 
     const addMaintainer = useCallback(
-        (userSub: string) => {
-            updateDraft((current) => {
-                const admins = new Set(current.app.admins || []);
-                admins.add(userSub);
-                return { ...current, app: { ...current.app, admins: Array.from(admins) } };
-            });
-        },
+        (userSub: string) => updateDraft((current) => addMaintainerToDraft(current, userSub)),
         [updateDraft]
     );
 
     const removeMaintainer = useCallback(
-        (userSub: string) => {
-            updateDraft((current) => ({
-                ...current,
-                app: {
-                    ...current.app,
-                    admins: (current.app.admins || []).filter((adminId) => adminId !== userSub),
-                },
-            }));
-        },
+        (userSub: string) => updateDraft((current) => removeMaintainerFromDraft(current, userSub)),
         [updateDraft]
     );
 
@@ -121,221 +105,9 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
         [updateAppField]
     );
 
-    const addConfigParam = useCallback(
-        (type: IAppEditConfigParam['type']) => {
-            updateDraft((current) => {
-                const configParams = [...current.configParams];
-                const maxOrder = configParams.reduce((max, param) => Math.max(max, param._order || 0), 1);
-                configParams.push(createDefaultConfigParam(type, maxOrder, getNextPid(current)));
-                sortConfigParamsByOrder(configParams);
-                return { ...current, configParams };
-            });
-        },
-        [updateDraft]
-    );
-
-    const updateConfigParam = useCallback(
-        (pid: number, updates: Partial<IAppEditConfigParam>) => {
-            updateDraft((current) => ({
-                ...current,
-                configParams: current.configParams.map((param) =>
-                    param.pid === pid ? { ...param, ...updates } : param
-                ),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const removeConfigParam = useCallback(
-        (pid: number) => {
-            updateDraft((current) => ({
-                ...current,
-                configParams: current.configParams.filter((param) => param.pid !== pid),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const moveConfigParamUp = useCallback(
-        (pid: number) => {
-            updateDraft((current) => {
-                const index = current.configParams.findIndex((param) => param.pid === pid);
-                if (index <= 0) return current;
-                const configParams = [...current.configParams];
-                const currentOrder = configParams[index]._order || index + 1;
-                const previousOrder = configParams[index - 1]._order || index;
-                configParams[index] = { ...configParams[index], _order: previousOrder };
-                configParams[index - 1] = { ...configParams[index - 1], _order: currentOrder };
-                sortConfigParamsByOrder(configParams);
-                return { ...current, configParams };
-            });
-        },
-        [updateDraft]
-    );
-
-    const moveConfigParamDown = useCallback(
-        (pid: number) => {
-            updateDraft((current) => {
-                const index = current.configParams.findIndex((param) => param.pid === pid);
-                if (index < 0 || index >= current.configParams.length - 1) return current;
-                const configParams = [...current.configParams];
-                const currentOrder = configParams[index]._order || index + 1;
-                const nextOrder = configParams[index + 1]._order || index + 2;
-                configParams[index] = { ...configParams[index], _order: nextOrder };
-                configParams[index + 1] = { ...configParams[index + 1], _order: currentOrder };
-                sortConfigParamsByOrder(configParams);
-                return { ...current, configParams };
-            });
-        },
-        [updateDraft]
-    );
-
-    const addInput = useCallback(() => {
-        updateDraft((current) => ({
-            ...current,
-            inputs: [...current.inputs, createDefaultInput(getNextPid(current))],
-        }));
-    }, [updateDraft]);
-
-    const updateInput = useCallback(
-        (pid: number, updates: Partial<IAppEditInput>) => {
-            updateDraft((current) => ({
-                ...current,
-                inputs: current.inputs.map((input) => (input.pid === pid ? { ...input, ...updates } : input)),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const removeInput = useCallback(
-        (pid: number) => {
-            updateDraft((current) => ({
-                ...current,
-                inputs: current.inputs.filter((input) => input.pid !== pid),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const swapInputs = useCallback(
-        (firstPid: number, secondPid: number) => {
-            updateDraft((current) => {
-                const inputs = [...current.inputs];
-                const firstIndex = inputs.findIndex((input) => input.pid === firstPid);
-                const secondIndex = inputs.findIndex((input) => input.pid === secondPid);
-                if (firstIndex < 0 || secondIndex < 0) return current;
-                [inputs[firstIndex], inputs[secondIndex]] = [inputs[secondIndex], inputs[firstIndex]];
-                return { ...current, inputs };
-            });
-        },
-        [updateDraft]
-    );
-
-    const setInputDatatype = useCallback(
-        (pid: number, datatype: IDataType | null) => {
-            updateDraft((current) => ({
-                ...current,
-                inputs: current.inputs.map((input) => {
-                    if (input.pid !== pid) return input;
-                    return {
-                        ...input,
-                        datatype: datatype ?? undefined,
-                        files: datatype ? buildInputFilesFromDatatype(datatype) : [],
-                        datatype_tags: [],
-                    };
-                }),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const addInputFile = useCallback(
-        (inputPid: number, fileId?: string) => {
-            updateDraft((current) => ({
-                ...current,
-                inputs: current.inputs.map((input) =>
-                    input.pid === inputPid
-                        ? {
-                              ...input,
-                              files: [...input.files, { id: fileId || '', file_id: fileId || '' }],
-                          }
-                        : input
-                ),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const removeInputFile = useCallback(
-        (inputPid: number, fileIndex: number) => {
-            updateDraft((current) => ({
-                ...current,
-                inputs: current.inputs.map((input) =>
-                    input.pid === inputPid
-                        ? { ...input, files: input.files.filter((_, index) => index !== fileIndex) }
-                        : input
-                ),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const updateInputFile = useCallback(
-        (inputPid: number, fileIndex: number, updates: Partial<IAppEditInput['files'][number]>) => {
-            updateDraft((current) => ({
-                ...current,
-                inputs: current.inputs.map((input) => {
-                    if (input.pid !== inputPid) return input;
-                    const files = input.files.map((file, index) =>
-                        index === fileIndex ? { ...file, ...updates } : file
-                    );
-                    return { ...input, files };
-                }),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const addOutput = useCallback(() => {
-        updateDraft((current) => ({
-            ...current,
-            outputs: [...current.outputs, createDefaultOutput(getNextPid(current))],
-        }));
-    }, [updateDraft]);
-
-    const updateOutput = useCallback(
-        (pid: number, updates: Partial<IAppEditOutput>) => {
-            updateDraft((current) => ({
-                ...current,
-                outputs: current.outputs.map((output) => (output.pid === pid ? { ...output, ...updates } : output)),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const removeOutput = useCallback(
-        (pid: number) => {
-            updateDraft((current) => ({
-                ...current,
-                outputs: current.outputs.filter((output) => output.pid !== pid),
-            }));
-        },
-        [updateDraft]
-    );
-
-    const swapOutputs = useCallback(
-        (firstPid: number, secondPid: number) => {
-            updateDraft((current) => {
-                const outputs = [...current.outputs];
-                const firstIndex = outputs.findIndex((output) => output.pid === firstPid);
-                const secondIndex = outputs.findIndex((output) => output.pid === secondPid);
-                if (firstIndex < 0 || secondIndex < 0) return current;
-                [outputs[firstIndex], outputs[secondIndex]] = [outputs[secondIndex], outputs[firstIndex]];
-                return { ...current, outputs };
-            });
-        },
-        [updateDraft]
-    );
+    const configParamActions = useAppEditConfigParams(updateDraft);
+    const inputActions = useAppEditInputs(updateDraft);
+    const outputActions = useAppEditOutputs(updateDraft);
 
     const handleCancel = useCallback(() => {
         navigate(-1);
@@ -369,23 +141,9 @@ function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEdit
         addMaintainer,
         removeMaintainer,
         setProjects,
-        addConfigParam,
-        updateConfigParam,
-        removeConfigParam,
-        moveConfigParamUp,
-        moveConfigParamDown,
-        addInput,
-        updateInput,
-        removeInput,
-        swapInputs,
-        setInputDatatype,
-        addInputFile,
-        removeInputFile,
-        updateInputFile,
-        addOutput,
-        updateOutput,
-        removeOutput,
-        swapOutputs,
+        ...configParamActions,
+        ...inputActions,
+        ...outputActions,
         handleCancel,
         handleSubmit,
         isSubmitting,
