@@ -1,29 +1,30 @@
 import ImageInspectButton from './components/ImageInspectButton';
-import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import {
     Alert,
     Box,
     Button,
-    ButtonBase,
     Checkbox,
     FormControlLabel,
     Pagination,
     Skeleton,
     Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableRow,
-    Tooltip,
     Typography,
     useMediaQuery,
 } from '@mui/material';
 import { useAuth } from '@/app/AuthContext';
-import { Batch, engineApi, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
+import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
 import { metricLabel, metricDirection } from '@/domains/validation/enginePresentation';
-import { benchmarkImageScore, heatmapColor, heatmapGradient } from '@/domains/validation/heatmapData';
+import {
+    benchmarkImageScore,
+    hasUnmatchedScores,
+    heatmapColor,
+    heatmapGradient,
+} from '@/domains/validation/heatmapData';
+import { useHeatmapImages } from '@/domains/validation/useHeatmapImages';
+import { useTeamDistributions } from '@/domains/validation/useTeamDistributions';
+import { useElementWidth } from '@/lib/useElementWidth';
+import HeatmapTable, { HeatmapCell } from '@/ui/Charts/HeatmapTable';
 
 export default function BenchmarkHeatmap({
     rows,
@@ -42,57 +43,34 @@ export default function BenchmarkHeatmap({
 }) {
     const { auth } = useAuth();
     const mobile = useMediaQuery('(max-width:600px)');
-    const [pinnedOnly, setPinnedOnly] = useState(false);
-    const [page, setPage] = useState(1);
-    const [imagePage, setImagePage] = useState(0);
-    const [focus, setFocus] = useState<{ batchId: string; imageId: string } | null>(null);
-    const source = pinnedOnly && selected.length ? selected : rows;
+    const [focus, setFocus] = useState<HeatmapCell | null>(null);
     const pageSize = mobile ? 5 : 10;
-    const pages = Math.max(1, Math.ceil(source.length / pageSize));
-    const current = Math.min(page, pages);
-    const sourceKey = source.map((row) => row.id).join(',');
-    useEffect(() => {
-        setPage(1);
-    }, [sourceKey, pageSize]);
-    const visible = source.slice((current - 1) * pageSize, current * pageSize);
-    const ids = visible.map((row) => row.id);
-    const query = useQuery({
-        queryKey: ['validation-engine', 'distributions', auth.payload.sub, comparisonKey, ids],
-        queryFn: ({ signal }) => engineApi.distributions(comparisonKey, ids, signal),
-        enabled: !!comparisonKey && !!ids.length,
-        retry: false,
-        staleTime: 60000,
+    const { pinnedOnly, setPinnedOnly, setPage, source, pages, currentPage, visible, query } = useTeamDistributions({
+        rows,
+        selected,
+        comparisonKey,
+        pageSize,
+        userId: auth.payload.sub,
     });
-    const holder = useRef<HTMLDivElement>(null);
-    const [width, setWidth] = useState(0);
-    useEffect(() => {
-        if (!holder.current) return;
-        const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-        observer.observe(holder.current);
-        return () => observer.disconnect();
-    }, []);
+    const { ref: holder, width } = useElementWidth<HTMLDivElement>();
     const manifest = query.data?.benchmarkCases || [];
     const nameWidth = mobile ? 108 : 180;
-    const columns = Math.max(1, Math.min(12, Math.floor((width - nameWidth) / 58)));
-    const imagePages = Math.max(1, Math.ceil(manifest.length / columns));
-    const currentImagePage = Math.min(imagePage, imagePages - 1);
-    useEffect(() => {
-        setImagePage(0);
-    }, [comparisonKey, columns]);
-    const images = manifest.slice(currentImagePage * columns, (currentImagePage + 1) * columns);
-    const score = (batchId: string, imageId: string) =>
+    const { images, columns, imagePages, currentImagePage, setImagePage } = useHeatmapImages(
+        manifest,
+        comparisonKey,
+        width,
+        nameWidth
+    );
+    const score = ({ rowId, columnId }: HeatmapCell) =>
         benchmarkImageScore(
-            query.data?.rows.find((row) => row.batchId === batchId)?.cases || [],
-            imageId,
+            query.data?.rows.find((row) => row.batchId === rowId)?.cases || [],
+            columnId,
             group,
             metric
         );
-    const selectedRow = visible.find((row) => row.id === focus?.batchId);
-    const selectedImage = images.find((image) => image.id === focus?.imageId);
-    const selectedScore = selectedRow && selectedImage ? score(selectedRow.id, selectedImage.id) : undefined;
-    const unmatched = query.data?.rows.some((row) =>
-        row.cases.some((item) => !manifest.some((image) => image.id === item.benchmarkCaseId))
-    );
+    const selectedRow = visible.find((row) => row.id === focus?.rowId);
+    const selectedImage = images.find((image) => image.id === focus?.columnId);
+    const selectedScore = focus && selectedRow && selectedImage ? score(focus) : undefined;
     const label = metricLabel(metric);
     return (
         <Box
@@ -178,120 +156,19 @@ export default function BenchmarkHeatmap({
                             </Stack>
                         )}
                     </Stack>
-                    <Table
-                        size="small"
-                        aria-label={`${label} by benchmark image`}
-                        sx={{
-                            tableLayout: 'fixed',
-                            width: '100%',
-                            '& td, & th': { p: 0.4, borderBottom: 'none' },
-                            '& th': { fontSize: '.7rem', color: 'text.secondary' },
-                        }}
-                    >
-                        <colgroup>
-                            <col style={{ width: nameWidth }} />
-                            {images.map((image) => (
-                                <col key={image.id} />
-                            ))}
-                        </colgroup>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell>Team / method</TableCell>
-                                {images.map((image) => (
-                                    <TableCell key={image.id} align="center" scope="col">
-                                        {image.label}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {visible.map((row) => (
-                                <TableRow key={row.id}>
-                                    <TableCell component="th" scope="row">
-                                        <Tooltip title={row.team}>
-                                            <Button
-                                                size="small"
-                                                onClick={() => onOpen(row)}
-                                                sx={{
-                                                    maxWidth: '100%',
-                                                    minWidth: 0,
-                                                    justifyContent: 'flex-start',
-                                                    fontSize: '.75rem',
-                                                    fontWeight: 600,
-                                                    textTransform: 'none',
-                                                    textAlign: 'left',
-                                                }}
-                                            >
-                                                <Box
-                                                    component="span"
-                                                    sx={{
-                                                        overflow: 'hidden',
-                                                        textOverflow: 'ellipsis',
-                                                        whiteSpace: 'nowrap',
-                                                    }}
-                                                >
-                                                    {row.team}
-                                                </Box>
-                                            </Button>
-                                        </Tooltip>
-                                    </TableCell>
-                                    {images.map((image) => {
-                                        const value = score(row.id, image.id);
-                                        const active = focus?.batchId === row.id && focus?.imageId === image.id;
-                                        return (
-                                            <TableCell key={image.id} align="center">
-                                                <Tooltip
-                                                    title={`${row.team} · ${image.label} · ${label} ${formatMetric(value)}`}
-                                                >
-                                                    <Box>
-                                                        <ButtonBase
-                                                            disabled={value === undefined}
-                                                            onClick={() =>
-                                                                setFocus({ batchId: row.id, imageId: image.id })
-                                                            }
-                                                            aria-pressed={active}
-                                                            aria-label={`${row.team}, ${image.label}, ${label} ${value === undefined ? 'No score' : formatMetric(value)}`}
-                                                            sx={(theme) => {
-                                                                const outline = `2px solid var(--mui-palette-text-primary)`;
-                                                                return {
-                                                                    width: '100%',
-                                                                    minHeight: 44,
-                                                                    fontSize: '.75rem',
-                                                                    fontVariantNumeric: 'tabular-nums',
-                                                                    borderRadius: 0.5,
-                                                                    ...(value === undefined
-                                                                        ? {
-                                                                              backgroundColor:
-                                                                                  'var(--mui-palette-surfaceMuted)',
-                                                                              color: 'var(--mui-palette-text-disabled)',
-                                                                          }
-                                                                        : {
-                                                                              ...heatmapColor(value),
-                                                                              ...theme.applyStyles(
-                                                                                  'dark',
-                                                                                  heatmapColor(value, 'dark')
-                                                                              ),
-                                                                          }),
-                                                                    outline: active ? outline : undefined,
-                                                                    outlineOffset: 1,
-                                                                    '&.Mui-focusVisible': { outline, outlineOffset: 1 },
-                                                                    '&:hover': {
-                                                                        boxShadow: 'inset 0 0 0 2px currentColor',
-                                                                    },
-                                                                };
-                                                            }}
-                                                        >
-                                                            {value === undefined ? '—' : value.toFixed(3)}
-                                                        </ButtonBase>
-                                                    </Box>
-                                                </Tooltip>
-                                            </TableCell>
-                                        );
-                                    })}
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                    <HeatmapTable
+                        ariaLabel={`${label} by benchmark image`}
+                        nameWidth={nameWidth}
+                        columns={images}
+                        rows={visible.map((row) => ({ id: row.id, name: row.team }))}
+                        valueLabel={label}
+                        getValue={score}
+                        formatValue={formatMetric}
+                        getColor={heatmapColor}
+                        active={focus}
+                        onRowOpen={(id) => onOpen(visible.find((row) => row.id === id)!)}
+                        onCellSelect={setFocus}
+                    />
                     <Stack
                         direction={{ xs: 'column', sm: 'row' }}
                         justifyContent="space-between"
@@ -319,14 +196,14 @@ export default function BenchmarkHeatmap({
                         </Stack>
                         <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap">
                             <Typography variant="caption" color="text.secondary">
-                                {(current - 1) * pageSize + 1}–{Math.min(current * pageSize, source.length)} of{' '}
+                                {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, source.length)} of{' '}
                                 {source.length} teams ·{' '}
                                 {pinnedOnly && selected.length ? 'Pinned selection' : 'Leaderboard order'}
                             </Typography>
                             {pages > 1 && (
                                 <Pagination
                                     count={pages}
-                                    page={current}
+                                    page={currentPage}
                                     onChange={(_, value) => setPage(value)}
                                     size="small"
                                     siblingCount={0}
@@ -336,7 +213,7 @@ export default function BenchmarkHeatmap({
                             )}
                         </Stack>
                     </Stack>
-                    {unmatched && (
+                    {hasUnmatchedScores(query.data) && (
                         <Typography variant="caption" color="text.secondary" display="block" mt={1}>
                             Some scores could not be matched reliably to benchmark images and are omitted from this
                             heatmap.
