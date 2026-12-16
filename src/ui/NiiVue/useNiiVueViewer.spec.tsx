@@ -1,5 +1,5 @@
 import { act, render, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useNiiVueViewer } from './useNiiVueViewer';
 
 const niivueMocks = vi.hoisted(() => ({
@@ -62,6 +62,10 @@ describe('useNiiVueViewer', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         niivueMocks.attachToCanvas.mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
     it('stops loading once the volume is attached and loaded', async () => {

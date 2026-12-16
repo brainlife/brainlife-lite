@@ -164,6 +164,7 @@ describe('useAwsBatchTask', () => {
                 client.clear();
                 const { result, unmount } = renderRunning(jobStatus);
                 await waitFor(() => expect(result.current.details?.status).toBe(jobStatus));
+                await waitFor(() => expect(result.current.logs.stream).not.toBe(''));
                 expect(result.current.streaming).toBe(false);
                 unmount();
             }
