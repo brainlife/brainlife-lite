@@ -3,42 +3,20 @@ import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import UsersSelector from '@/domains/user/UsersSelector';
 import { mergeOntologyTopics, ontologyTopicMatches } from '@/features/PublicationSettings/ontologyTopics';
-import { FUNDING_SOURCES } from '@/features/PublicationSettings/publication.consts';
-import { getPublicationDetailsFieldErrors } from '@/features/PublicationSettings/publicationDetails.helpers';
-import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
-import { IFunding, IPublicationContact, IPublicationDetail } from '@/domains/publication/Publication.model';
 import {
-    Autocomplete,
-    Box,
-    Button,
-    FormHelperText,
-    FormLabel,
-    IconButton,
-    Link,
-    MenuItem,
-    Stack,
-    TextField,
-} from '@mui/material';
+    contactIdsFor,
+    getPublicationDetailsFieldErrors,
+    profilesForContacts,
+} from '@/features/PublicationSettings/publicationDetails.helpers';
+import { userQueries } from '@/domains/user/userQueries';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
+import { Autocomplete, Box, FormHelperText, FormLabel, Link, MenuItem, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
 import { useId, useMemo } from 'react';
+import PublicationSettingsFundingSources from './PublicationSettingsFundingSources';
 
 const MARKDOWN_DOCS_URL =
     'https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax';
-
-function profilesForContacts(
-    contacts: IPublicationContact[] | undefined,
-    profiles: IBrainlifeLiteProfile[] | undefined
-): IBrainlifeLiteProfile[] {
-    const profilesBySub = new Map(
-        (profiles ?? []).flatMap((profile) => (profile.sub == null ? [] : [[profile.sub, profile] as const]))
-    );
-    return (contacts ?? []).flatMap((contact) => {
-        if (contact.sub == null) return [];
-        const profile = profilesBySub.get(contact.sub);
-        return [profile ?? (contact as IBrainlifeLiteProfile)];
-    });
-}
 
 function PublicationSettingsDetails({
     publication,
@@ -47,13 +25,10 @@ function PublicationSettingsDetails({
     publication: IPublicationDetail;
     onPublicationChange: (publication: IPublicationDetail) => void;
 }) {
-    const contactIds = useMemo(() => {
-        const ids = new Set<string>();
-        for (const contact of [...(publication.authors ?? []), ...(publication.contributors ?? [])]) {
-            if (contact.sub != null) ids.add(String(contact.sub));
-        }
-        return [...ids];
-    }, [publication.authors, publication.contributors]);
+    const contactIds = useMemo(
+        () => contactIdsFor(publication.authors, publication.contributors),
+        [publication.authors, publication.contributors]
+    );
     const { data: usersData, isLoading: usersAreLoading } = useQuery(userQueries.byIds.ids(contactIds, false));
     const selectedAuthors = useMemo(
         () => profilesForContacts(publication.authors, usersData?.profiles),
@@ -81,14 +56,6 @@ function PublicationSettingsDetails({
 
     const updatePublication = (patch: Partial<IPublicationDetail>) => {
         onPublicationChange({ ...publication, ...patch });
-    };
-
-    const updateFunding = (index: number, update: Partial<IFunding>) => {
-        updatePublication({
-            fundings: fundings.map((funding, fundingIndex) =>
-                fundingIndex === index ? { ...funding, ...update } : funding
-            ),
-        });
     };
 
     return (
@@ -242,62 +209,10 @@ function PublicationSettingsDetails({
                             </MenuItem>
                         ))}
                     </TextField>
-                    <Box>
-                        <FormLabel>Funding sources</FormLabel>
-                        <FormHelperText sx={{ mx: 0 }}>Grants, awards, and sponsors.</FormHelperText>
-                    </Box>
-                    <Stack spacing={1}>
-                        <Button
-                            size="medium"
-                            variant="contained"
-                            disableElevation
-                            startIcon={<Plus size={16} />}
-                            onClick={() => updatePublication({ fundings: [...fundings, { funder: '', id: '' }] })}
-                            sx={{ alignSelf: 'flex-start' }}
-                        >
-                            Funding source
-                        </Button>
-                        {fundings.map((funding, index) => (
-                            <Stack key={funding._id || index} direction="row" spacing={1} alignItems="flex-start">
-                                <TextField
-                                    select
-                                    fullWidth
-                                    size="medium"
-                                    label="Funder"
-                                    value={funding.funder || ''}
-                                    onChange={(event) => updateFunding(index, { funder: event.target.value })}
-                                >
-                                    <MenuItem value="">Select a funder</MenuItem>
-                                    {funding.funder && !FUNDING_SOURCES.includes(funding.funder) ? (
-                                        <MenuItem value={funding.funder}>{funding.funder}</MenuItem>
-                                    ) : null}
-                                    {FUNDING_SOURCES.map((fundingSource) => (
-                                        <MenuItem key={fundingSource} value={fundingSource}>
-                                            {fundingSource}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
-                                <TextField
-                                    fullWidth
-                                    size="medium"
-                                    label="Grant ID"
-                                    value={funding.id || ''}
-                                    onChange={(event) => updateFunding(index, { id: event.target.value })}
-                                />
-                                <IconButton
-                                    aria-label="Remove funding source"
-                                    color="error"
-                                    onClick={() =>
-                                        updatePublication({
-                                            fundings: fundings.filter((_, fundingIndex) => fundingIndex !== index),
-                                        })
-                                    }
-                                >
-                                    <Trash2 size={16} />
-                                </IconButton>
-                            </Stack>
-                        ))}
-                    </Stack>
+                    <PublicationSettingsFundingSources
+                        fundings={fundings}
+                        onFundingsChange={(nextFundings) => updatePublication({ fundings: nextFundings })}
+                    />
                 </PageSection>
             </EditFormSection>
         </>

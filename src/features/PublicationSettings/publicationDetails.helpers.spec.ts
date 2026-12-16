@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPublicationDetailsFieldErrors } from './publicationDetails.helpers';
+import { contactIdsFor, getPublicationDetailsFieldErrors, profilesForContacts } from './publicationDetails.helpers';
 
 describe('getPublicationDetailsFieldErrors', () => {
     it('requires a title, subtitle, and at least one author', () => {
@@ -22,5 +22,32 @@ describe('getPublicationDetailsFieldErrors', () => {
             subtitle: '',
             authors: '',
         });
+    });
+});
+
+describe('contactIdsFor', () => {
+    it('collects unique subs from authors and contributors and skips missing ones', () => {
+        expect(
+            contactIdsFor(
+                [{ sub: 1, fullname: 'A' }, { fullname: 'B' }],
+                [
+                    { sub: 1, fullname: 'A' },
+                    { sub: 2, fullname: 'C' },
+                ]
+            )
+        ).toEqual(['1', '2']);
+        expect(contactIdsFor()).toEqual([]);
+    });
+});
+
+describe('profilesForContacts', () => {
+    it('prefers a loaded profile, falls back to the contact, and skips contacts without a sub', () => {
+        const profile = { sub: 1, fullname: 'Loaded' };
+        const result = profilesForContacts(
+            [{ sub: 1, fullname: 'Old' }, { sub: 2, fullname: 'Fallback' }, { fullname: 'None' }],
+            [profile as never]
+        );
+        expect(result.map((entry) => entry.fullname)).toEqual(['Loaded', 'Fallback']);
+        expect(profilesForContacts(undefined, undefined)).toEqual([]);
     });
 });
