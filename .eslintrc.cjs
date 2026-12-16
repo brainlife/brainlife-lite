@@ -49,15 +49,7 @@ const grandfatheredLongFiles = [
     'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 
-const grandfatheredCssImportFiles = [
-    'src/features/PublicationSettings/PublicationSettings.tsx',
-    'src/features/Publications/components/PublicationPagePub2.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupData.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMedia.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroups.tsx',
-];
+const grandfatheredCssImportFiles = ['src/features/Publications/components/PublicationPagePub2.tsx'];
 
 const defaultAxiosMessage =
     'Use the shared client from @/app/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/app/axios.config instead.';

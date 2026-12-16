@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import PublicationSettingsGroupForm from './PublicationSettingsGroupForm';
 import { emptyGroup, moveItem, normalizePublication } from './PublicationSettingsGroups.helpers';
 import PublicationSettingsGroupTabs from './PublicationSettingsGroupTabs';
-import './PublicationSettingsGroups.css';
+import { groupEditorSectionSx, groupEditorSx } from './PublicationSettingsGroups.consts';
 
 interface PublicationSettingsGroupsProps {
     publication: IPublicationDetail;
@@ -98,8 +98,8 @@ function PublicationSettingsGroups({
             description="People, data, and media associated with this publication organized by group."
             showDivider={false}
         >
-            <Stack spacing={6} alignItems="stretch" className="pub2-editor">
-                <Box className="pub2-editor-section pub2-editor-section--groups">
+            <Stack spacing={6} alignItems="stretch" sx={groupEditorSx}>
+                <Box sx={groupEditorSectionSx}>
                     <Stack spacing={2}>
                         {!externalGroupNavigation && (
                             <PublicationSettingsGroupTabs
