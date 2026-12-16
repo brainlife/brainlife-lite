@@ -4,6 +4,7 @@ import { NodeProps } from 'reactflow';
 import Datatype from '@/domains/datatype/Datatype';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import DatasetProvenanceGraphNodeFrame from './DatasetProvenanceGraphNodeFrame';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function DatasetProvenanceGraphNodeDataset({ data, id, selected }: NodeProps<IProvenanceFlowchartNodeData>) {
     const nodeData = data.node as IProvDatasetNode;
@@ -28,7 +29,7 @@ function DatasetProvenanceGraphNodeDataset({ data, id, selected }: NodeProps<IPr
             <Typography variant="caption" sx={{ color: 'black' }}>
                 DATASET
             </Typography>
-            <Typography sx={{ wordBreak: 'break-word', color: 'black' }} variant="body2" className="line-clamp-4">
+            <Typography sx={{ wordBreak: 'break-word', color: 'black', ...lineClampSx(4) }} variant="body2">
                 {storageMethod === 'copy' && `(copy)`}
             </Typography>
         </DatasetProvenanceGraphNodeFrame>

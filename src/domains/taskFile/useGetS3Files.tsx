@@ -1,6 +1,5 @@
 import axiosInstance from '@/app/axios.config';
 import { useMutation } from '@tanstack/react-query';
-import { useSnackbar } from 'notistack';
 
 interface IS3Folder {
     Name: string;
@@ -24,8 +23,6 @@ interface IS3Response {
 }
 
 function useGetS3Files() {
-    const { enqueueSnackbar } = useSnackbar();
-
     return useMutation({
         mutationFn: async ({
             projectId,
@@ -46,13 +43,6 @@ function useGetS3Files() {
                 }
             );
             return res.data;
-        },
-        onError: (error) => {
-            enqueueSnackbar({
-                message: 'There was an error fetching the requested files',
-                variant: 'error',
-            });
-            console.error(error);
         },
     });
 }

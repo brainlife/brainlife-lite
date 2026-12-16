@@ -1,6 +1,21 @@
 import axiosInstance from '@/app/axios.config';
 import { IPublication, IPublicationDetail } from './Publication.model';
+import { buildVisualizationDataUrl, buildVisualizationListUrl } from './Publication.helpers';
 import { QueryKey, UseQueryOptions, queryOptions } from '@tanstack/react-query';
+
+export interface IPublicationVisualizationFile {
+    name?: string;
+    filename?: string;
+    size?: number;
+}
+
+export interface IImageManifest {
+    images?: Array<{
+        filename?: string;
+        name?: string;
+        desc?: string;
+    }>;
+}
 
 export interface IPublicationsResponse {
     count: number;
@@ -134,6 +149,47 @@ export const publicationQueries = {
                     }
                 );
                 return res.data;
+            },
+        }),
+    visualizationFiles: (publicationId: string, groupRef: string, visualizationIndex: number) =>
+        queryOptions({
+            queryKey: ['publication-visualization-files', publicationId, groupRef, visualizationIndex],
+            queryFn: async () => {
+                const response = await axiosInstance.get<{ files?: IPublicationVisualizationFile[] }>(
+                    buildVisualizationListUrl(publicationId, groupRef, visualizationIndex)
+                );
+                return response.data.files || [];
+            },
+        }),
+    visualizationImages: (
+        publicationId: string,
+        groupRef: string,
+        visualizationIndex: number,
+        manifestFilename: string
+    ) =>
+        queryOptions({
+            queryKey: ['publication-visualization-images', publicationId, groupRef, visualizationIndex],
+            queryFn: async () => {
+                const response = await axiosInstance.get<IImageManifest>(
+                    buildVisualizationDataUrl(publicationId, groupRef, visualizationIndex, manifestFilename)
+                );
+                return response.data.images || [];
+            },
+        }),
+    visualizationZarrPointer: (
+        publicationId: string,
+        groupRef: string,
+        visualizationIndex: number,
+        pointerFilename: string
+    ) =>
+        queryOptions({
+            queryKey: ['publication-visualization-zarr', publicationId, groupRef, visualizationIndex, pointerFilename],
+            queryFn: async () => {
+                const response = await axiosInstance.get<string>(
+                    buildVisualizationDataUrl(publicationId, groupRef, visualizationIndex, pointerFilename),
+                    { responseType: 'text' }
+                );
+                return response.data.trim();
             },
         }),
 };

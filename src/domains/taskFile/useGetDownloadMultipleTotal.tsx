@@ -1,6 +1,5 @@
 import axiosInstance from '@/app/axios.config';
 import { useMutation } from '@tanstack/react-query';
-import type { S3Item } from '../s3.helpers';
 
 function useGetDownloadMultipleTotal() {
     return useMutation({
@@ -11,7 +10,7 @@ function useGetDownloadMultipleTotal() {
         }: {
             projectId: string;
             currentPrefix: string;
-            items: S3Item[];
+            items: { name: string }[];
         }) => {
             const itemPaths = items.map((item) => item.name);
 

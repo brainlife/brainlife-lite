@@ -7,7 +7,7 @@ import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model
 import { ProcessEditorInventoryDataItem } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';
 
 vi.mock('@/app/AuthContext', () => ({
-    useAuth: () => ({ auth: { jwt: 'token', payload: { sub: 'user-1' } } }),
+    useAuth: () => ({ auth: { jwt: 'token', payload: { sub: 'user-1' } }, refreshJwt: vi.fn() }),
 }));
 
 describe('ProcessEditorInventoryDataItem viewer', () => {

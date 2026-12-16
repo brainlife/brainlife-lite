@@ -1,5 +1,6 @@
 import { Box, BoxProps, IconButton, Typography, TypographyProps } from '@mui/material';
 import { XIcon } from 'lucide-react';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function DatatypeChip({
     tag,
@@ -33,8 +34,12 @@ function DatatypeChip({
                 {...typographyProps}
                 variant="caption"
                 component="span"
-                sx={{ fontSize: `${chipStyle.fontSize}px`, wordBreak: 'break-word', ...typographyProps?.sx }}
-                className="line-clamp-1"
+                sx={{
+                    fontSize: `${chipStyle.fontSize}px`,
+                    wordBreak: 'break-word',
+                    ...typographyProps?.sx,
+                    ...lineClampSx(1),
+                }}
             >
                 {tag}
                 {onDelete && (

@@ -1,7 +1,6 @@
 import axiosInstance from '@/app/axios.config';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useMutation } from '@tanstack/react-query';
-import type { S3Item } from '../s3.helpers';
 
 export interface S3InspectionSuggestion {
     datatype: IDataType;
@@ -53,7 +52,11 @@ export interface S3InspectionResponse {
 }
 
 export default function useInspectS3Selection() {
-    return useMutation<S3InspectionResponse, Error, { projectId: string; items: S3Item[] }>({
+    return useMutation<
+        S3InspectionResponse,
+        Error,
+        { projectId: string; items: { path: string; type: 'file' | 'folder' }[] }
+    >({
         mutationFn: async ({ projectId, items }) => {
             const response = await axiosInstance.post<S3InspectionResponse>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}files/${projectId}/inspect-selection`,

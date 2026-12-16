@@ -1,12 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import api from '@/app/axios.config';
+import { describe, expect, it, vi } from 'vitest';
 import {
     canUseValidationEngine,
+    engineApi,
     filenameIssue,
     formatSummary,
     formatMetric,
     matchingGroundTruth,
     parseFilename,
 } from './validationEngine';
+
+vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn(), put: vi.fn() } }));
 
 describe('CONNECTS submission matching', () => {
     it('restricts access to admins and engine teams', () => {
@@ -89,5 +93,15 @@ describe('anonymous batch filenames and scores', () => {
         expect(formatSummary({ mean: 0, std: 0, n: 2 })).toBe('0.0000 ± 0.0000');
         expect(formatSummary({ mean: null, std: null, n: 0 })).toBe('—');
         expect(formatSummary()).toBe('—');
+    });
+});
+
+describe('engine team role', () => {
+    it("reads and sets one user's engine team role through the auth service", async () => {
+        vi.mocked(api.get).mockResolvedValue({ data: { enabled: true } });
+        await expect(engineApi.teamRole('42')).resolves.toEqual({ enabled: true });
+        expect(api.get).toHaveBeenCalledWith(expect.stringMatching(/engine-teams\/42$/));
+        await engineApi.setTeamRole('42', false);
+        expect(api.put).toHaveBeenCalledWith(expect.stringMatching(/engine-teams\/42$/), { enabled: false });
     });
 });
