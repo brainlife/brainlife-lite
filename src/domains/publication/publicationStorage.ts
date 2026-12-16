@@ -1,4 +1,5 @@
 import axiosInstance from '@/app/axios.config';
+import { parseS3Level, type S3Level } from './publicationStorage.helpers';
 
 /** Names a publication group by id, or by its index for groups saved before ids existed. */
 export type PublicationGroupRef = { groupId?: string; groupIndex?: number };
@@ -58,4 +59,58 @@ export async function signedPublicationDownloadUrl(
     );
     if (!response.data.url) throw new Error('No download URL is available.');
     return response.data.url;
+}
+
+export interface LoadPublicationS3LevelOptions {
+    publicationId?: string;
+    bucketName?: string;
+    group: PublicationGroupRef;
+    prefix: string;
+    signal?: AbortSignal;
+}
+
+/** Lists every page of one S3 level, from the publication API or, without a publication id, the public bucket. */
+export async function loadPublicationS3Level({
+    publicationId,
+    bucketName,
+    group,
+    prefix,
+    signal,
+}: LoadPublicationS3LevelOptions): Promise<S3Level> {
+    const result: S3Level = { folders: [], files: [] };
+    let continuationToken: string | undefined;
+    const seenTokens = new Set<string>();
+    do {
+        let level: S3Level;
+        if (publicationId) {
+            const listing = await listPublicationS3Level(publicationId, group, prefix, continuationToken, signal);
+            level = {
+                ...listing,
+                folders: (listing.folders || []).map((folder) => ({
+                    ...folder,
+                    isFile: false,
+                    isFolder: true,
+                })),
+                files: (listing.files || []).map((file) => ({
+                    ...file,
+                    isFile: true,
+                    isFolder: false,
+                })),
+            };
+        } else {
+            if (!bucketName) return { folders: [], files: [] };
+            const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(prefix)}&delimiter=/${continuationToken ? `&continuation-token=${encodeURIComponent(continuationToken)}` : ''}`;
+            const response = await fetch(url, { signal });
+            if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
+            level = parseS3Level(await response.text(), prefix);
+        }
+        result.folders.push(...level.folders);
+        result.files.push(...level.files);
+        continuationToken = level.isTruncated ? level.nextContinuationToken : undefined;
+        if (level.isTruncated && (!continuationToken || seenTokens.has(continuationToken))) {
+            throw new Error('The file listing is incomplete. Please try again.');
+        }
+        if (continuationToken) seenTokens.add(continuationToken);
+    } while (continuationToken);
+    return result;
 }
