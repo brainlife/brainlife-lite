@@ -51,11 +51,15 @@ const batch = (files: Submission[] = []): Batch => ({
     comparisonKey: '',
 });
 
-function setup(options: { batches?: Batch[]; onSubmitted?: (batch: Batch) => void } = {}) {
+function setup(
+    options: { batches?: Batch[]; config?: EngineConfig | null; onSubmitted?: (batch: Batch) => void } = {}
+) {
+    const engineConfig = options.config === null ? undefined : options.config ?? config;
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const onSubmitted = options.onSubmitted ?? vi.fn();
     const hook = renderHook(
-        ({ batches }: { batches?: Batch[] }) => useValidationSubmission({ account: 7, config, batches, onSubmitted }),
+        ({ batches }: { batches?: Batch[] }) =>
+            useValidationSubmission({ account: 7, config: engineConfig, batches, onSubmitted }),
         {
             initialProps: { batches: options.batches },
             wrapper: ({ children }: PropsWithChildren) => (
@@ -64,6 +68,14 @@ function setup(options: { batches?: Batch[]; onSubmitted?: (batch: Batch) => voi
         }
     );
     return { ...hook, client, onSubmitted };
+}
+
+function deferred<T>() {
+    let resolve!: (value: T) => void;
+    const promise = new Promise<T>((done) => {
+        resolve = done;
+    });
+    return { promise, resolve };
 }
 
 async function fillTeam(result: ReturnType<typeof setup>['result']) {
@@ -293,5 +305,172 @@ describe('useValidationSubmission', () => {
         await act(() => result.current.start());
         const [first, second] = api.createBatch.mock.calls.map((call) => call[1]);
         expect(second).toBe(first);
+    });
+
+    it('starts with an empty, unconfirmed draft', () => {
+        const { result } = setup();
+        expect(result.current.team).toBe('');
+        expect(result.current.description).toBe('');
+        expect(result.current.step).toBe(0);
+        expect(result.current.confirmed).toBe(false);
+        expect(result.current.busy).toBe(false);
+        expect(result.current.locked).toBe(false);
+        expect(result.current.error).toBe('');
+    });
+
+    it('works while the config is still loading and batches load before any submission', () => {
+        const { result } = setup({ config: null, batches: [batch([row()])] });
+        expect(result.current.current).toBeUndefined();
+        expect(result.current.maskType).toBeUndefined();
+        act(() => result.current.addFiles(fileList(image())));
+        expect(result.current.entries[0].datatype).toBe('');
+        expect(result.current.filesReady).toBe(false);
+        expect(api.review).not.toHaveBeenCalled();
+    });
+
+    it('picks the supported mask datatype', () => {
+        const { result } = setup({
+            config: {
+                ...config,
+                datatypes: [
+                    { id: 'old', name: 'neuro/mask', label: 'Old', supported: false, groundTruthDatatypes: [] },
+                    { id: 'other', name: 'neuro/other', label: 'Other', supported: true, groundTruthDatatypes: [] },
+                    ...config.datatypes,
+                ],
+            },
+        });
+        expect(result.current.maskType?.id).toBe('mask');
+    });
+
+    it('stores each chosen file as a local source', () => {
+        const { result } = setup();
+        const chosen = image();
+        act(() => result.current.addFiles(fileList(chosen)));
+        expect(result.current.entries[0].source).toEqual({ provider: 'local', filename: NAME, size: chosen.size });
+    });
+
+    it('does not review a list that mixes good and bad filenames', async () => {
+        const { result } = setup();
+        await fillTeam(result);
+        act(() => result.current.addFiles(fileList(image(), image('mask.nii.gz'))));
+        expect(result.current.entries).toHaveLength(2);
+        expect(api.review).not.toHaveBeenCalled();
+    });
+
+    it('allows a new team and skips the access check for a blank name', async () => {
+        api.teamAccess.mockResolvedValue({ status: 'new' });
+        const { result } = setup();
+        act(() => result.current.setTeam('   '));
+        expect(result.current.teamAccess.fetchStatus).toBe('idle');
+        expect(api.teamAccess).not.toHaveBeenCalled();
+        expect(result.current.accessAllowed).toBe(false);
+        act(() => result.current.setTeam('Team'));
+        expect(result.current.accessAllowed).toBe(false);
+        await waitFor(() => expect(result.current.teamAccess.data?.status).toBe('new'));
+        expect(result.current.accessAllowed).toBe(true);
+    });
+
+    it('requests access for the trimmed team name and checks access again', async () => {
+        api.teamAccess.mockResolvedValue({ status: 'required' });
+        api.requestTeamAccess.mockResolvedValue(undefined as never);
+        const { result } = setup();
+        act(() => result.current.setTeam(' Team '));
+        await waitFor(() => expect(result.current.teamAccess.data?.status).toBe('required'));
+        const checks = api.teamAccess.mock.calls.length;
+        api.teamAccess.mockResolvedValue({ status: 'pending' });
+        act(() => result.current.requestTeamAccess());
+        await waitFor(() => expect(result.current.teamAccess.data?.status).toBe('pending'));
+        expect(api.requestTeamAccess).toHaveBeenCalledWith('Team');
+        expect(api.teamAccess.mock.calls.length).toBeGreaterThan(checks);
+    });
+
+    it('is busy and locked while the batch is created, and clears an old error', async () => {
+        const pending = deferred<Batch>();
+        api.createBatch.mockReturnValue(pending.promise);
+        const { result } = setup();
+        act(() => result.current.setError('Old error'));
+        let started!: Promise<void>;
+        act(() => {
+            started = result.current.start();
+        });
+        expect(result.current.busy).toBe(true);
+        expect(result.current.locked).toBe(true);
+        expect(result.current.error).toBe('');
+        await act(async () => {
+            pending.resolve(batch());
+            await started;
+        });
+        expect(result.current.busy).toBe(false);
+    });
+
+    it('refreshes the batch list after creating a batch and after each upload', async () => {
+        api.createBatch.mockResolvedValue(batch([row()]));
+        const { result, client } = setup();
+        const invalidate = vi.spyOn(client, 'invalidateQueries');
+        act(() => result.current.addFiles(fileList(image())));
+        await act(() => result.current.start());
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: ['validation-engine', 'batches', 7] });
+        await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(2));
+        expect(invalidate).toHaveBeenLastCalledWith({ queryKey: ['validation-engine', 'batches', 7] });
+    });
+
+    it('uploads each waiting row with its own file and skips the rest', async () => {
+        const second = 'sub-02_stain-PV_seg-White_desc-pred_SPIM.nii.gz';
+        const rows = [
+            row({ id: 'a' }),
+            row({ id: 'b', filename: second }),
+            row({ id: 'c', filename: 'sub-03_stain-PV_seg-White_desc-pred_SPIM.nii.gz' }),
+            row({ id: 'd', status: 'queued' }),
+        ];
+        api.createBatch.mockResolvedValue(batch(rows));
+        const { result } = setup();
+        act(() => result.current.addFiles(fileList(image(), image(second))));
+        const [first, other] = result.current.entries.map((entry) => entry.file);
+        await act(() => result.current.start());
+        await waitFor(() => expect(api.completeUpload).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(result.current.busy).toBe(false));
+        const uploads = api.upload.mock.calls.map(([id, , file]) => [id, file]);
+        expect(uploads).toEqual(
+            expect.arrayContaining([
+                ['a', first],
+                ['b', other],
+            ])
+        );
+        expect(uploads).toHaveLength(2);
+        expect(result.current.canResume(rows[2])).toBe(true);
+    });
+
+    it('follows the loaded copy of the submitted batch among others', async () => {
+        api.createBatch.mockResolvedValue(batch());
+        const { result, rerender } = setup();
+        await act(() => result.current.start());
+        const loaded = { ...batch(), status: 'complete' };
+        rerender({ batches: [{ ...batch(), id: 'other' }, loaded] });
+        expect(result.current.current).toBe(loaded);
+    });
+
+    it('shows upload progress and stays busy until the upload finishes', async () => {
+        api.createBatch.mockResolvedValue(batch([row({ status: 'queued' })]));
+        const done = deferred<void>();
+        api.upload.mockImplementation(async (_id, _kind, _file, progress) => progress(40));
+        api.completeUpload.mockReturnValue(done.promise as never);
+        const { result } = setup();
+        await act(() => result.current.start());
+        act(() => result.current.resumeUpload(row(), [image()]));
+        expect(result.current.busy).toBe(true);
+        await waitFor(() => expect(result.current.progress['row-1']).toBe(40));
+        await act(async () => done.resolve());
+        await waitFor(() => expect(result.current.progress['row-1']).toBe(100));
+        expect(result.current.busy).toBe(false);
+    });
+
+    it('does not upload label.json for a row that needs no label', async () => {
+        api.createBatch.mockResolvedValue(batch([row({ status: 'queued' })]));
+        const { result } = setup();
+        await act(() => result.current.start());
+        act(() => result.current.resumeUpload(row(), [image(), new File(['{}'], 'label.json')]));
+        await waitFor(() => expect(api.completeUpload).toHaveBeenCalledWith('row-1'));
+        expect(api.upload).toHaveBeenCalledTimes(1);
+        expect(api.upload).toHaveBeenCalledWith('row-1', 'image', expect.any(File), expect.any(Function));
     });
 });

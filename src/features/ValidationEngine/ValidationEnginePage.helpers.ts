@@ -1,5 +1,4 @@
 import { Batch, EngineConfig, filenameIssue, parseFilename, Submission } from '@/domains/validation/validationEngine';
-import { evaluationStatus } from '@/domains/validation/enginePresentation';
 import type { SubmissionEntry } from './hooks/useValidationSubmission';
 
 const PREDICTION_EXTENSION = /\.nii\.gz$/;
@@ -160,14 +159,4 @@ export function completedBatchKey(batches: Batch[]) {
         .map((batch) => batch.id)
         .sort()
         .join(',');
-}
-
-export function countActivity(batches: Batch[], uploadErrors: Record<string, string>) {
-    return batches.reduce(
-        (counts, batch) => {
-            counts[evaluationStatus(batch, uploadErrors).kind]++;
-            return counts;
-        },
-        { active: 0, attention: 0, complete: 0 }
-    );
 }

@@ -4,7 +4,6 @@ import {
     areFilesReady,
     canContinue,
     completedBatchKey,
-    countActivity,
     duplicateNameKeys,
     entryAlias,
     hasDuplicateComparisons,
@@ -64,6 +63,12 @@ describe('duplicateNameKeys', () => {
 });
 
 describe('hasDuplicateComparisons', () => {
+    it('finds one duplicate pair among other entries', () => {
+        const other = 'sub-01_stain-PV_seg-White_method-B_desc-pred_SPIM.nii.gz';
+        const unique = 'sub-02_stain-PV_seg-White_desc-pred_SPIM.nii.gz';
+        expect(hasDuplicateComparisons([entry(NAME), entry(other), entry(unique)])).toBe(true);
+    });
+
     it('is true when two entries share subject, stain, crop, modality and datatype', () => {
         const other = 'sub-01_stain-PV_seg-White_method-B_desc-pred_SPIM.nii.gz';
         expect(hasDuplicateComparisons([entry(NAME), entry(other)])).toBe(true);
@@ -84,6 +89,12 @@ describe('hasDuplicateComparisons', () => {
 });
 
 describe('pickPredictionImages', () => {
+    it('skips a file whose name only contains .nii.gz', () => {
+        const pick = pickPredictionImages([file('a.nii.gz'), file('a.nii.gz.txt')]);
+        expect(pick.images?.map((image) => image.name)).toEqual(['a.nii.gz']);
+        expect(pick.message).toMatch(/^1 other file/);
+    });
+
     it('keeps only .nii.gz files, sorted by name, and counts skipped files', () => {
         const pick = pickPredictionImages([file('b.nii.gz'), file('notes.txt'), file('.DS_Store'), file('a.nii.gz')]);
         expect(pick.images?.map((image) => image.name)).toEqual(['a.nii.gz', 'b.nii.gz']);
@@ -143,6 +154,23 @@ describe('areFilesReady', () => {
 
     it('is true when the service, team and every file are ready', () => {
         expect(areFilesReady(ready)).toBe(true);
+    });
+
+    it('checks every file and every review result, not just one', () => {
+        const second = `sub-02/${NAME.replace('sub-01', 'sub-02')}`;
+        const both: ReviewState = { ...review, data: { complete: true, results: [{ valid: true }, { valid: true }] } };
+        expect(areFilesReady({ ...ready, entries: [entry(name), entry(second)], review: both })).toBe(true);
+        const mixed: ReviewState = {
+            ...review,
+            data: { complete: true, results: [{ valid: true }, { valid: false }] },
+        };
+        expect(areFilesReady({ ...ready, entries: [entry(name), entry(second)], review: mixed })).toBe(false);
+        expect(areFilesReady({ ...ready, entries: [entry(name), entry(second, second, 'other')], review: both })).toBe(
+            false
+        );
+        expect(areFilesReady({ ...ready, entries: [entry(name), entry('sub-02/mask.nii.gz')], review: both })).toBe(
+            false
+        );
     });
 
     it.each([
@@ -226,6 +254,12 @@ describe('modalFooterHint', () => {
         );
         expect(modalFooterHint(false, 'evaluation', batch('a', { status: 'complete' }))).toMatch(/results are saved/);
         expect(modalFooterHint(false, 'evaluation', batch('a'))).toMatch(/check back for updates/);
+        expect(modalFooterHint(false, 'evaluation', batch('a', { files: [row({ status: 'queued' })] }))).toMatch(
+            /check back for updates/
+        );
+        expect(modalFooterHint(false, 'evaluation', batch('a', { files: [row({ status: 'queued' }), row()] }))).toMatch(
+            /finish any pending uploads/
+        );
         expect(modalFooterHint(false, 'evaluation')).toMatch(/check back for updates/);
     });
 });
@@ -250,12 +284,5 @@ describe('completedBatchKey', () => {
         const batches = [batch('b', { status: 'complete' }), batch('c'), batch('a', { status: 'complete' })];
         expect(completedBatchKey(batches)).toBe('a,b');
         expect(completedBatchKey([batch('c')])).toBe('');
-    });
-});
-
-describe('countActivity', () => {
-    it('counts batches by their evaluation status', () => {
-        const batches = [batch('a', { status: 'complete' }), batch('b', { status: 'failed' }), batch('c')];
-        expect(countActivity(batches, {})).toEqual({ active: 1, attention: 1, complete: 1 });
     });
 });

@@ -15,14 +15,14 @@ import { Clock3 } from 'lucide-react';
 import Tabs from '@/ui/Tabs';
 import { useAuth } from '@/app/AuthContext';
 import { Batch, engineError } from '@/domains/validation/validationEngine';
-import { ActivityScope, activityRows } from '@/domains/validation/dashboardData';
+import { ActivityScope, activityCounts, activityRows } from '@/domains/validation/dashboardData';
 import { SubmissionInstructionsModal } from './SubmissionGuide';
 import EngineLeaderboard from './EngineLeaderboard';
 import EvaluationHistory from './EvaluationHistory';
 import EvaluationOverview from './EvaluationOverview';
 import ValidationEngineIntro from './ValidationEngineIntro';
 import SubmissionModal, { ModalContent } from './SubmissionModal';
-import { countActivity, withSubmittedBatch } from './ValidationEnginePage.helpers';
+import { withSubmittedBatch } from './ValidationEnginePage.helpers';
 import { useLeaderboardRefresh, useValidationEngineData } from './hooks/useValidationEngineData';
 import { useValidationSubmission } from './hooks/useValidationSubmission';
 
@@ -76,7 +76,7 @@ export default function ValidationEnginePage() {
     const allBatches = withSubmittedBatch(batches.data, submission.submitted);
     const viewedBatch = allBatches.find((batch) => batch.id === viewingId);
     useLeaderboardRefresh(account, allBatches);
-    const activityCounts = countActivity(allBatches, uploadErrors);
+    const activeCount = activityCounts(allBatches, uploadErrors).active;
     const exploreActivity = (status: string, day = '') => {
         setStatusFilter(status);
         setActivityScope((scope) => ({ ...scope, day }));
@@ -163,7 +163,7 @@ export default function ValidationEnginePage() {
                                         alignItems="center"
                                     >
                                         Your evaluations
-                                        {!batches.isLoading && !batches.isError && activityCounts.active > 0 && (
+                                        {!batches.isLoading && !batches.isError && activeCount > 0 && (
                                             <Box
                                                 component="span"
                                                 sx={{
@@ -179,7 +179,7 @@ export default function ValidationEnginePage() {
                                                 }}
                                             >
                                                 <Clock3 size={12} />
-                                                {activityCounts.active} active
+                                                {activeCount} active
                                             </Box>
                                         )}
                                     </Stack>
