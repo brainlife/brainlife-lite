@@ -61,7 +61,7 @@ export function updateRuleWithInputs(
     return rule;
 }
 
-export type RuleMatchFilters = {
+export type RuleMatchFilterSet = {
     globalSubject: string | undefined;
     globalSession: string | undefined;
     perInput: { inputId: string; subject: string | undefined; session: string | undefined }[];
@@ -71,7 +71,7 @@ export type RuleMatchFilters = {
 export function getRuleMatchFilters(
     rule: Pick<IRule, 'subject_match' | 'session_match' | 'input_subject' | 'input_session'>,
     app: Pick<IApp, 'inputs'> | undefined | null
-): RuleMatchFilters | null {
+): RuleMatchFilterSet | null {
     const perInput = (app?.inputs ?? []).flatMap((input) => {
         const inputId = input.id || '';
         const subject = rule.input_subject?.[inputId] || undefined;

@@ -117,7 +117,7 @@ function PipelineAppNodeModalAutomation({
     const { mutate: updateRule, isPending: updateRuleIsPending } = useUpdateRuleById();
     const { enqueueSnackbar } = useSnackbar();
 
-    const updateIsActive = (isActive: boolean) => {
+    const handleActiveToggle = (isActive: boolean) => {
         if (!rule._id) return;
         updateRule(
             {
@@ -171,7 +171,7 @@ function PipelineAppNodeModalAutomation({
                                 size="small"
                                 color="info"
                                 checked={!!rule.active}
-                                onChange={(event) => updateIsActive(event.target.checked)}
+                                onChange={(event) => handleActiveToggle(event.target.checked)}
                             />
                         }
                         label={rule.active ? 'Active' : 'Inactive'}
