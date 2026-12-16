@@ -1,5 +1,6 @@
 import { Batch } from './validationEngine';
 import { evaluationStatus } from './enginePresentation';
+import { isFileDone } from './evaluationProgress.helpers';
 
 export function deriveEvaluationHistory(
     batches: Batch[],
@@ -22,4 +23,12 @@ export function deriveEvaluationHistory(
         { all: ordered.length, active: 0, attention: 0, complete: 0 }
     );
     return { matching, counts, rows: matching.slice(0, limit) };
+}
+
+export function deriveHistoryRow(batch: Batch, uploadErrors: Record<string, string>) {
+    return {
+        status: evaluationStatus(batch, uploadErrors),
+        done: batch.files?.filter(isFileDone).length || 0,
+        score: batch.status === 'complete' ? batch.summary?.raw?.dice : undefined,
+    };
 }

@@ -1,4 +1,4 @@
-import { Batch } from './validationEngine';
+import { Batch, Submission } from './validationEngine';
 
 export const fileLabels: Record<string, string> = {
     provisioning: 'Getting ready',
@@ -12,6 +12,9 @@ export const fileLabels: Record<string, string> = {
     failed: 'Needs attention',
     needs_attention: 'Needs attention',
 };
+
+export const isFileDone = (file: Submission) =>
+    ['complete', 'archiving'].includes(file.status) || !!file.storageRecovery;
 
 export function phaseOf(batch: Batch) {
     if (batch.status === 'complete') return 4;
@@ -35,7 +38,7 @@ type ActivityInput = {
 
 export function deriveActivity({ batch, busy, progress, uploadErrors }: ActivityInput) {
     const files = batch?.files || [];
-    const done = files.filter((file) => ['complete', 'archiving'].includes(file.status) || file.storageRecovery).length;
+    const done = files.filter(isFileDone).length;
     const issues = files.filter((file) => ['failed', 'needs_attention'].includes(file.status) || uploadErrors[file.id]);
     const waiting = files.filter((file) => file.status === 'awaiting_upload').length;
     const failed =
@@ -115,6 +118,14 @@ export function deriveActivity({ batch, busy, progress, uploadErrors }: Activity
         title,
         subtitle,
     };
+}
+
+export function filterActivityFiles(files: Submission[], issues: Submission[], issuesOnly: boolean, search: string) {
+    return files.filter(
+        (file) =>
+            (!issuesOnly || issues.some((issue) => issue.id === file.id)) &&
+            file.filename.toLowerCase().includes(search.toLowerCase())
+    );
 }
 
 export type EvaluationActivityView = ReturnType<typeof deriveActivity>;

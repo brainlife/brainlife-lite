@@ -1,7 +1,8 @@
 import { Button, IconButton, Stack, TableCell, TableRow, Typography } from '@mui/material';
 import { CheckCheck, ChevronRight, CircleAlert, Clock3 } from 'lucide-react';
 import { Batch, formatMetric } from '@/domains/validation/validationEngine';
-import { evaluationStatus, scoreValue } from '@/domains/validation/enginePresentation';
+import { scoreValue } from '@/domains/validation/enginePresentation';
+import { deriveHistoryRow } from '@/domains/validation/evaluationHistory.helpers';
 import ImageInspectButton from './ImageInspectButton';
 
 export default function EvaluationHistoryRow({
@@ -13,14 +14,10 @@ export default function EvaluationHistoryRow({
     uploadErrors: Record<string, string>;
     onOpen: (id: string) => void;
 }) {
-    const status = evaluationStatus(batch, uploadErrors);
+    const { status, done, score } = deriveHistoryRow(batch, uploadErrors);
     const Icon = status.kind === 'complete' ? CheckCheck : status.kind === 'attention' ? CircleAlert : Clock3;
-    const done =
-        batch.files?.filter((file) => ['complete', 'archiving'].includes(file.status) || file.storageRecovery).length ||
-        0;
-    const score = batch.status === 'complete' ? batch.summary?.raw?.dice : undefined;
     return (
-        <TableRow key={batch.id} hover>
+        <TableRow hover>
             <TableCell component="th" scope="row" sx={{ minWidth: 0 }}>
                 <Button
                     onClick={() => onOpen(batch.id)}

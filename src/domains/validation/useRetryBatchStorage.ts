@@ -21,3 +21,5 @@ export function useRetryBatchStorage(batch?: Batch) {
     };
     return { retryingId, retryError, retryStorage };
 }
+
+export type RetryBatchStorage = ReturnType<typeof useRetryBatchStorage>;

@@ -2,7 +2,7 @@ import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { Check, CheckCheck, CircleAlert, FolderCheck, Layers3, Settings, Upload } from 'lucide-react';
 import { Batch } from '@/domains/validation/validationEngine';
 import type { EvaluationActivityView } from '@/domains/validation/evaluationProgress.helpers';
-import type { useRetryBatchStorage } from '@/domains/validation/useRetryBatchStorage';
+import type { RetryBatchStorage } from '@/domains/validation/useRetryBatchStorage';
 
 const phases = [
     { label: 'Upload', icon: Upload },
@@ -26,7 +26,7 @@ export default function ActivityStatus({
     batch?: Batch;
     view: EvaluationActivityView;
     busy: boolean;
-    retry: ReturnType<typeof useRetryBatchStorage>;
+    retry: RetryBatchStorage;
 }) {
     const { failed, complete, waiting, storageStopped, phase, title, subtitle } = view;
     const { retryingId, retryError, retryStorage } = retry;

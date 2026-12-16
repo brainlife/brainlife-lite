@@ -14,9 +14,9 @@ import {
 import { X } from 'lucide-react';
 import { ReactNode } from 'react';
 import { Batch, Submission } from '@/domains/validation/validationEngine';
-import { fileLabels } from '@/domains/validation/evaluationProgress.helpers';
+import { fileLabels, filterActivityFiles } from '@/domains/validation/evaluationProgress.helpers';
 import type { EvaluationActivityView } from '@/domains/validation/evaluationProgress.helpers';
-import type { useRetryBatchStorage } from '@/domains/validation/useRetryBatchStorage';
+import type { RetryBatchStorage } from '@/domains/validation/useRetryBatchStorage';
 
 export default function ActivityFilesDrawer({
     open,
@@ -38,7 +38,7 @@ export default function ActivityFilesDrawer({
     batch?: Batch;
     view: EvaluationActivityView;
     busy: boolean;
-    retry: ReturnType<typeof useRetryBatchStorage>;
+    retry: RetryBatchStorage;
     progress: Record<string, number>;
     uploadErrors: Record<string, string>;
     resume: (file: Submission) => ReactNode;
@@ -49,11 +49,7 @@ export default function ActivityFilesDrawer({
 }) {
     const { files, issues, done, failed, storageStopped } = view;
     const { retryingId, retryError, retryStorage } = retry;
-    const visible = files.filter(
-        (file) =>
-            (!issuesOnly || issues.some((issue) => issue.id === file.id)) &&
-            file.filename.toLowerCase().includes(search.toLowerCase())
-    );
+    const visible = filterActivityFiles(files, issues, issuesOnly, search);
     return (
         <Drawer
             sx={{ zIndex: (theme) => theme.zIndex.modal + 1 }}
