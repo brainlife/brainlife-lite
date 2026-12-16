@@ -54,6 +54,22 @@ describe('getPublicationReleaseNameError', () => {
         );
     });
 
+    it('rejects a duplicate that differs only by case', () => {
+        expect(getPublicationReleaseNameError([{ name: 'Foo' }, { name: 'foo' }], 0)).toBe(
+            'Release name already exists'
+        );
+    });
+
+    it('trims the name of the other release before comparing', () => {
+        expect(getPublicationReleaseNameError([{ name: '  foo  ' }, { name: 'foo' }], 1)).toBe(
+            'Release name already exists'
+        );
+    });
+
+    it('ignores another release that has no name', () => {
+        expect(getPublicationReleaseNameError([{}, { name: 'foo' }], 1)).toBe('');
+    });
+
     it('allows a unique name', () => {
         expect(getPublicationReleaseNameError([{ name: 'Release 1' }, { name: 'Release 2' }], 1)).toBe('');
     });

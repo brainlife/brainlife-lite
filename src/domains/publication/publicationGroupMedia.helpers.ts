@@ -13,6 +13,13 @@ const COHORT_ORDER = ['HCP', 'CamCAN', 'PING'];
 
 export type NonInteractiveMediaType = 'viewer-link' | 'image' | 'video' | 'asset';
 
+export const EMPTY_MEDIA_ITEMS = {
+    'viewer-link': { title: '', url: '' } as IPublicationGroupViewerLink,
+    image: { url: '', caption: '' } as IPublicationGroupVisualization,
+    video: { title: '', url: '' } as IPublicationGroupVideo,
+    asset: { label: '', url: '' } as IPublicationGroupResource,
+};
+
 export function canPublishInteractiveDataset(dataset: InteractiveDataset) {
     return (
         !!dataset.storage_config?.bucket ||
@@ -155,23 +162,12 @@ export function buildMediaItemPatch(
 ): Partial<IPublicationGroup> {
     switch (mediaType) {
         case 'viewer-link':
-            return {
-                viewerLinks: [...(group.viewerLinks || []), { title: '', url: '' } as IPublicationGroupViewerLink],
-            };
+            return { viewerLinks: [...(group.viewerLinks || []), { ...EMPTY_MEDIA_ITEMS['viewer-link'] }] };
         case 'image':
-            return {
-                visualizations: [
-                    ...(group.visualizations || []),
-                    { url: '', caption: '' } as IPublicationGroupVisualization,
-                ],
-            };
+            return { visualizations: [...(group.visualizations || []), { ...EMPTY_MEDIA_ITEMS.image }] };
         case 'video':
-            return {
-                videoPlaylist: [...(group.videoPlaylist || []), { title: '', url: '' } as IPublicationGroupVideo],
-            };
+            return { videoPlaylist: [...(group.videoPlaylist || []), { ...EMPTY_MEDIA_ITEMS.video }] };
         case 'asset':
-            return {
-                resources: [...(group.resources || []), { label: '', url: '' } as IPublicationGroupResource],
-            };
+            return { resources: [...(group.resources || []), { ...EMPTY_MEDIA_ITEMS.asset }] };
     }
 }

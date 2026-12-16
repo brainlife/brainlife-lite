@@ -1,13 +1,8 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import { Box, Button, FormHelperText, FormLabel, Grid, Stack, TextField } from '@mui/material';
-import {
-    IPublicationGroup,
-    IPublicationGroupResource,
-    IPublicationGroupVideo,
-    IPublicationGroupViewerLink,
-    IPublicationGroupVisualization,
-} from '@/domains/publication/Publication.model';
+import { IPublicationGroup } from '@/domains/publication/Publication.model';
+import { EMPTY_MEDIA_ITEMS } from '@/domains/publication/publicationGroupMedia.helpers';
 import { Plus } from 'lucide-react';
 import { memo } from 'react';
 import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
@@ -134,7 +129,7 @@ function PublicationSettingsGroupMedia({
                         rowAlignItems="stretch"
                         removeLabel="Remove visualization"
                         addLabel="Add Image"
-                        emptyItem={{ url: '', caption: '' } as IPublicationGroupVisualization}
+                        emptyItem={EMPTY_MEDIA_ITEMS.image}
                         onChange={(visualizations) => updateGroup(groupIndex, { visualizations })}
                     />
                     <PublicationSettingsGroupMediaInteractive
@@ -169,7 +164,7 @@ function PublicationSettingsGroupMedia({
                         rowAlignItems="center"
                         removeLabel="Remove viewer link"
                         addLabel="Add External Link"
-                        emptyItem={{ title: '', url: '' } as IPublicationGroupViewerLink}
+                        emptyItem={EMPTY_MEDIA_ITEMS['viewer-link']}
                         onChange={(viewerLinks) => updateGroup(groupIndex, { viewerLinks })}
                     />
 
@@ -184,7 +179,7 @@ function PublicationSettingsGroupMedia({
                         rowAlignItems="flex-start"
                         removeLabel="Remove movie"
                         addLabel="Add Video"
-                        emptyItem={{ title: '', url: '' } as IPublicationGroupVideo}
+                        emptyItem={EMPTY_MEDIA_ITEMS.video}
                         footerCaption="Movies play in order and loop. MP4 with H.264 has the broadest browser support."
                         onChange={(videoPlaylist) => updateGroup(groupIndex, { videoPlaylist })}
                     />
@@ -200,7 +195,7 @@ function PublicationSettingsGroupMedia({
                         rowAlignItems="center"
                         removeLabel="Remove resource"
                         addLabel="Add Link / Asset"
-                        emptyItem={{ label: '', url: '' } as IPublicationGroupResource}
+                        emptyItem={EMPTY_MEDIA_ITEMS.asset}
                         onChange={(resources) => updateGroup(groupIndex, { resources })}
                     />
                 </Stack>

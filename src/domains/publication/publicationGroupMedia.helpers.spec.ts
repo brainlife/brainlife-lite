@@ -6,6 +6,7 @@ import {
     buildInteractiveVisualization,
     buildMediaItemPatch,
     canPublishInteractiveDataset,
+    EMPTY_MEDIA_ITEMS,
     groupDatasetsByDatatype,
     mergeDatasetsById,
     needsNiivueRegistry,
@@ -154,6 +155,15 @@ describe('resolveInteractiveStorage', () => {
         ).toEqual({ s3bucket: 'vb', s3prefix: 'vp' });
     });
 
+    it('falls through when the viz preview has a bucket but no prefix', () => {
+        expect(
+            resolveInteractiveStorage(
+                dataset({ viz_preview: { bucket: 'vb' }, storage_config: { bucket: 'sb', prefix: 'sp' } }),
+                group()
+            )
+        ).toEqual({ s3bucket: 'sb', s3prefix: 'sp' });
+    });
+
     it('uses the storage config bucket, with an empty prefix by default', () => {
         expect(resolveInteractiveStorage(dataset({ storage_config: { bucket: 'sb', prefix: 'sp' } }), group())).toEqual(
             {
@@ -231,5 +241,41 @@ describe('buildMediaItemPatch', () => {
 
     it('appends an empty link asset', () => {
         expect(buildMediaItemPatch(group(), 'asset')).toEqual({ resources: [{ label: '', url: '' }] });
+    });
+});
+
+describe('buildMediaItemPatch keeps existing items', () => {
+    it('keeps existing images when adding one', () => {
+        const existing = { url: 'u', caption: 'c' } as never;
+        expect(buildMediaItemPatch(group({ visualizations: [existing] }), 'image')).toEqual({
+            visualizations: [existing, { url: '', caption: '' }],
+        });
+    });
+
+    it('keeps existing assets when adding one', () => {
+        const existing = { label: 'l', url: 'u' } as never;
+        expect(buildMediaItemPatch(group({ resources: [existing] }), 'asset')).toEqual({
+            resources: [existing, { label: '', url: '' }],
+        });
+    });
+});
+
+describe('EMPTY_MEDIA_ITEMS', () => {
+    it('is never shared with the rows added to a group', () => {
+        const first = buildMediaItemPatch(group(), 'image').visualizations?.[0];
+        const second = buildMediaItemPatch(group(), 'image').visualizations?.[0];
+        expect(first).not.toBe(EMPTY_MEDIA_ITEMS.image);
+        expect(first).not.toBe(second);
+        expect(first).toEqual(EMPTY_MEDIA_ITEMS.image);
+    });
+
+    it.each([
+        ['viewer-link', 'viewerLinks'],
+        ['video', 'videoPlaylist'],
+        ['asset', 'resources'],
+    ] as const)('does not share the %s row', (mediaType, field) => {
+        const added = (buildMediaItemPatch(group(), mediaType)[field] as unknown[])[0];
+        expect(added).not.toBe(EMPTY_MEDIA_ITEMS[mediaType]);
+        expect(added).toEqual(EMPTY_MEDIA_ITEMS[mediaType]);
     });
 });

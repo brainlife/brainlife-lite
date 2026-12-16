@@ -40,6 +40,10 @@ function PublicationSettingsGroupInteractivePicker({
     interactiveViewerOptionsForGroup,
     addInteractiveViewerFromDataset,
 }: PublicationSettingsGroupInteractivePickerProps) {
+    const datatypeId = interactiveDatasetDatatypeId(
+        interactiveDatasetById.get(interactiveAddDatasetIdByGroup[groupIndex])
+    );
+    const viewerOptions = interactiveViewerOptionsForGroup(groupIndex);
     return (
         <Box sx={{ ...groupStyles.mediaHelpCardSx, mb: 3 }}>
             <Grid container spacing={3}>
@@ -95,23 +99,15 @@ function PublicationSettingsGroupInteractivePicker({
                         <Typography variant="body2" sx={{ mb: 1 }}>
                             2. Select Viewer
                         </Typography>
-                        {interactiveDatatypeLoadingById.get(
-                            interactiveDatasetDatatypeId(
-                                interactiveDatasetById.get(interactiveAddDatasetIdByGroup[groupIndex])
-                            )
-                        ) ? (
+                        {interactiveDatatypeLoadingById.get(datatypeId) ? (
                             <Typography variant="body2" color="text.secondary">
                                 Loading viewers...
                             </Typography>
-                        ) : interactiveDatatypeErrorById.get(
-                              interactiveDatasetDatatypeId(
-                                  interactiveDatasetById.get(interactiveAddDatasetIdByGroup[groupIndex])
-                              )
-                          ) ? (
+                        ) : interactiveDatatypeErrorById.get(datatypeId) ? (
                             <Alert severity="error">Viewers could not be loaded for this datatype.</Alert>
-                        ) : interactiveViewerOptionsForGroup(groupIndex).length > 0 ? (
+                        ) : viewerOptions.length > 0 ? (
                             <Box sx={groupStyles.interactiveViewerOptionsSx}>
-                                {interactiveViewerOptionsForGroup(groupIndex).map((ui) => (
+                                {viewerOptions.map((ui) => (
                                     <PublicationSettingsGroupViewerOption
                                         key={ui._id || ui.ui}
                                         viewer={ui}
