@@ -11,6 +11,7 @@ function EditFormContainer({
     isSubmitting,
     submitDisabled = false,
     submitLabel = 'Save Changes',
+    hideFooter = false,
 }: {
     nav?: ReactNode;
     tabs?: ReactNode;
@@ -20,6 +21,7 @@ function EditFormContainer({
     isSubmitting: boolean;
     submitDisabled?: boolean;
     submitLabel?: string;
+    hideFooter?: boolean;
 }) {
     return (
         <Box sx={{ display: 'flex', flex: 1, flexDirection: 'column', gap: 2 }}>
@@ -76,13 +78,15 @@ function EditFormContainer({
                     {children}
                 </Box>
             </Box>
-            <EditFormFooter
-                onCancel={onCancel}
-                onSubmit={onSubmit}
-                isSubmitting={isSubmitting}
-                submitDisabled={submitDisabled}
-                submitLabel={submitLabel}
-            />
+            {!hideFooter && (
+                <EditFormFooter
+                    onCancel={onCancel}
+                    onSubmit={onSubmit}
+                    isSubmitting={isSubmitting}
+                    submitDisabled={submitDisabled}
+                    submitLabel={submitLabel}
+                />
+            )}
         </Box>
     );
 }
