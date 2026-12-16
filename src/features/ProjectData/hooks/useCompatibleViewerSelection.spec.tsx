@@ -195,7 +195,11 @@ describe('useCompatibleViewerSelection', () => {
 
     it('keeps earlier file toggles when a base file is chosen', async () => {
         const view = setup([tensor, tract]);
-        await waitFor(() => expect(view.result.current.availableFiles.length).toBeGreaterThan(0));
+        await waitFor(() =>
+            expect(view.result.current.availableFiles.map((file) => file.path)).toEqual(
+                expect.arrayContaining(['track.tck', 'rd.nii.gz'])
+            )
+        );
         const track = view.result.current.availableFiles.find((file) => file.path === 'track.tck')!;
         const baseFile = view.result.current.availableFiles.find((file) => file.path === 'rd.nii.gz')!;
         expect(view.result.current.isLayerEnabled(track)).toBe(true);
