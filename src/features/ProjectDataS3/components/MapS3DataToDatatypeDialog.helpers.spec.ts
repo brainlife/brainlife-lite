@@ -78,6 +78,11 @@ describe('initialMapping', () => {
         expect(initialMapping(anatomy, items)).toEqual({ t1: 'x.txt', mask: 'y.txt', dir: '' });
     });
 
+    it('matches a datatype filename written in capitals', () => {
+        const datatype: IDataType = { files: [{ id: 't1', filename: 'T1.NII.GZ', required: true }] };
+        expect(initialMapping(datatype, [file('a.txt'), file('data/t1.nii.gz')])).toEqual({ t1: 'data/t1.nii.gz' });
+    });
+
     it('accepts an extension written without a dot', () => {
         const datatype: IDataType = { files: [{ id: 'img', ext: 'tif', required: true }] };
         expect(initialMapping(datatype, [file('a.txt'), file('b.tif')])).toEqual({ img: 'b.tif' });

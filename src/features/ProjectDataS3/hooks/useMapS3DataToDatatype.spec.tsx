@@ -101,6 +101,42 @@ it('resets the form each time it opens', async () => {
     expect([result.current.subject, result.current.session, result.current.description]).toEqual(['', '', '']);
 });
 
+it('clears the old error and inspection results when it opens again', async () => {
+    inspectSelection.mockResolvedValueOnce({
+        items: [{ path: 'data/t1.nii.gz', kind: 'object', confidence: 0, evidence: [], suggestions: [] }],
+    });
+    registerDatasets.mockRejectedValue({ response: { data: { message: 'no access' } } });
+    const { result, rerender } = render();
+    await waitFor(() => expect(result.current.inspection).toHaveLength(1));
+    act(() => result.current.handleDatatypeChange(single));
+    await act(() => result.current.handleRegister());
+    expect(result.current.error).toBe('no access');
+
+    inspectSelection.mockReturnValue(new Promise(() => undefined));
+    rerender({ open: false, projectId: 'proj', items, onRegistered: vi.fn() });
+    rerender({ open: true, projectId: 'proj', items, onRegistered: vi.fn() });
+
+    expect(result.current.error).toBe('');
+    expect(result.current.inspection).toEqual([]);
+});
+
+it('clears the success count and inspection warning when it opens again', async () => {
+    inspectSelection.mockRejectedValueOnce(new Error('down'));
+    registerDatasets.mockResolvedValue({ count: 1 });
+    const { result, rerender } = render();
+    await waitFor(() => expect(result.current.inspectionError).not.toBe(''));
+    act(() => result.current.handleDatatypeChange(single));
+    await act(() => result.current.handleRegister());
+    expect(result.current.registeredCount).toBe(1);
+
+    inspectSelection.mockReturnValue(new Promise(() => undefined));
+    rerender({ open: false, projectId: 'proj', items, onRegistered: vi.fn() });
+    rerender({ open: true, projectId: 'proj', items, onRegistered: vi.fn() });
+
+    expect(result.current.registeredCount).toBeNull();
+    expect(result.current.inspectionError).toBe('');
+});
+
 it('remaps the files and clears the error when the datatype changes', async () => {
     const { result } = render();
     await waitFor(() => expect(inspectSelection).toHaveBeenCalled());
