@@ -59,6 +59,7 @@ import AdminRouteGuard from './AdminRouteGuard';
 import ValidationEngineRouteGuard from './ValidationEngineRouteGuard';
 import ValidationEnginePage from '@/features/ValidationEngine/ValidationEnginePage';
 import AuthRouteGuard from './AuthRouteGuard';
+import OrganizationPage from '@/features/Organization/OrganizationPage';
 import ProjectAgreementsGuard from './ProjectAgreementsGuard';
 import ProjectRouteGuard from './ProjectRouteGuard';
 import PublicDatasetsAggregatePage from '@/features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
@@ -122,6 +123,15 @@ function AppRoutes() {
                 <Route index element={<ResourceOverview />} />
                 <Route path="processes" element={<ResourceProcesses />} />
             </Route>
+
+            <Route
+                path="/organizations/:organizationId"
+                element={
+                    <AuthRouteGuard>
+                        <OrganizationPage />
+                    </AuthRouteGuard>
+                }
+            />
 
             <Route path="/public-datasets" element={<PublicDatasetsAggregatePage />} />
             <Route path="/public-datasets/library" element={<CollectionsSearchPage />} />
