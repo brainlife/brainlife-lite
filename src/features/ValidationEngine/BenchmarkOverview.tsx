@@ -2,9 +2,7 @@ import { useState } from 'react';
 import {
     Box,
     Button,
-    ButtonBase,
     Chip,
-    Skeleton,
     Stack,
     Tab,
     Tabs,
@@ -16,7 +14,10 @@ import {
     Typography,
 } from '@mui/material';
 import { Batch, formatMetric, METRICS, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricLabel, metricTabsSx, rankedBatches, scoreValue } from '@/domains/validation/enginePresentation';
+import { metricLabel, metricTabsSx, scoreValue } from '@/domains/validation/enginePresentation';
+import { bestScoreSummary, imageCountLabel } from '@/domains/validation/benchmarkOverview.helpers';
+import { useBenchmarkSelection } from '@/domains/validation/useBenchmarkSelection';
+import MetricCardGrid from '@/ui/Charts/MetricCardGrid';
 import ConsistencyExplorer from './ConsistencyExplorer';
 import BenchmarkHistory from './BenchmarkHistory';
 import ScoreDistributions from './ScoreDistributions';
@@ -51,27 +52,9 @@ export default function BenchmarkOverview({
     comparisonKey: string;
     search: string;
 }) {
-    const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [view, setView] = useState('distribution');
-    const eligible = rows.filter((row) => row.comparisonKey && !row.leaderboardHidden && row.status === 'complete');
-    const selected = scopeRows.filter(
-        (row) => !row.leaderboardHidden && row.status === 'complete' && selectedIds.includes(row.id)
-    );
-    const validSelectedIds = selected.map((row) => row.id);
-    const select = (row: Batch) =>
-        setSelectedIds((ids) =>
-            ids.includes(row.id)
-                ? ids.filter((id) => id !== row.id)
-                : validSelectedIds.length < 5
-                  ? [...validSelectedIds, row.id]
-                  : ids
-        );
-    const counts = eligible.map((row) => row.fileCount).filter((n) => n > 0);
-    const imageCount = counts.length
-        ? Math.min(...counts) === Math.max(...counts)
-            ? String(counts[0])
-            : `${Math.min(...counts)}–${Math.max(...counts)}`
-        : '—';
+    const { eligible, selected, validSelectedIds, select, clearSelection } = useBenchmarkSelection(rows, scopeRows);
+    const imageCount = imageCountLabel(eligible);
     return (
         <>
             <Stack
@@ -90,83 +73,28 @@ export default function BenchmarkOverview({
                     One comparison set · Equal image weighting
                 </Typography>
             </Stack>
-            <Box
-                component="section"
-                aria-label="Choose a metric"
-                sx={{
-                    display: 'grid',
-                    gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' },
-                    gap: 1,
-                    mb: 2,
-                }}
-            >
-                {Object.entries(descriptions).map(([key, description]) => {
-                    const best = rankedBatches(eligible, group, key)[0];
-                    const value = scoreValue(best?.summary?.[group]?.[key]);
-                    const ties =
-                        value === undefined
-                            ? 0
-                            : eligible.filter((row) => scoreValue(row.summary?.[group]?.[key]) === value).length;
-                    return (
-                        <ButtonBase
-                            key={key}
-                            onClick={() => onMetricChange(key)}
-                            aria-label={`Rank by ${metricLabel(key)}`}
-                            aria-pressed={metric === key}
-                            sx={{
-                                display: 'block',
-                                textAlign: 'left',
-                                minWidth: 0,
-                                p: 1.5,
-                                backgroundColor: metric === key ? 'surfaceMutedHover' : 'surfaceMuted',
-                                borderRadius: 2,
-                                border: metric === key ? '1px solid' : 'none',
-                                borderColor: metric === key ? 'primary.main' : 'transparent',
-                                '&.Mui-focusVisible': {
-                                    outline: '2px solid var(--mui-palette-primary-main)',
-                                    outlineOffset: 2,
-                                },
-                                '&:hover': { bgcolor: 'action.hover' },
-                            }}
-                        >
-                            <Typography fontSize=".82rem" fontWeight={650}>
-                                {metricLabel(key)}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary" display="block" sx={{ minHeight: 35 }}>
-                                {description}
-                            </Typography>
-                            {loading ? (
-                                <Skeleton width={75} height={28} />
-                            ) : (
-                                <Typography
-                                    fontSize="1.2rem"
-                                    fontWeight={650}
-                                    sx={{ fontVariantNumeric: 'tabular-nums' }}
-                                >
-                                    {unavailable ? '—' : formatMetric(value)}{' '}
-                                    <Box
-                                        component="span"
-                                        sx={{ fontSize: '.68rem', color: 'text.secondary', fontWeight: 400 }}
-                                    >
-                                        best mean
-                                    </Box>
-                                </Typography>
-                            )}
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                display="block"
-                                noWrap
-                                title={best?.team}
-                            >
-                                {value !== undefined && !unavailable
-                                    ? `${best.team}${ties > 1 ? ` · ${ties} teams tied` : ''}`
-                                    : 'No score yet'}
-                            </Typography>
-                        </ButtonBase>
-                    );
+            <MetricCardGrid
+                ariaLabel="Choose a metric"
+                loading={loading}
+                valueNote="best mean"
+                onSelect={onMetricChange}
+                cards={Object.entries(descriptions).map(([key, description]) => {
+                    const { best, value, ties } = bestScoreSummary(eligible, group, key);
+                    return {
+                        id: key,
+                        title: metricLabel(key),
+                        description,
+                        ariaLabel: `Rank by ${metricLabel(key)}`,
+                        valueText: unavailable ? '—' : formatMetric(value),
+                        captionText:
+                            value !== undefined && !unavailable
+                                ? `${best.team}${ties > 1 ? ` · ${ties} teams tied` : ''}`
+                                : 'No score yet',
+                        captionTitle: best?.team,
+                        active: metric === key,
+                    };
                 })}
-            </Box>
+            />
             {metric === 'accuracy' && (
                 <Typography variant="caption" color="text.secondary" display="block" mb={1}>
                     Accuracy includes background voxels. High accuracy alone may hide missed target structures; inspect
@@ -256,7 +184,7 @@ export default function BenchmarkOverview({
                             {selected.length}/5 pinned
                         </Typography>
                         {!!selected.length && (
-                            <Button size="small" onClick={() => setSelectedIds([])}>
+                            <Button size="small" onClick={clearSelection}>
                                 Clear selection
                             </Button>
                         )}
