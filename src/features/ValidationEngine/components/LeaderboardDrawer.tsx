@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
     Alert,
@@ -18,38 +18,38 @@ import { Batch, engineError, MetricGroup } from '@/domains/validation/validation
 import MetricResults from '../MetricResults';
 
 export default function LeaderboardDrawer({
-    opened,
+    openedBatch,
     open,
     group,
     batches,
     isAdmin,
+    visibilityError,
+    onVisibilityErrorChange,
     onVisibilityChange,
     onClose,
 }: {
-    opened?: Batch;
+    openedBatch?: Batch;
     open: boolean;
     group: MetricGroup;
     batches: Batch[];
     isAdmin: boolean;
+    visibilityError?: string;
+    onVisibilityErrorChange: (message?: string) => void;
     onVisibilityChange?: (id: string, hidden: boolean) => Promise<void>;
     onClose: () => void;
 }) {
     const [confirmHide, setConfirmHide] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [visibilityError, setVisibilityError] = useState<string>();
-    useEffect(() => {
-        if (open) setVisibilityError(undefined);
-    }, [open, opened?.id]);
-    const changeVisibility = async (id: string, hidden: boolean) => {
+    const handleVisibilityChange = async (id: string, hidden: boolean) => {
         if (!onVisibilityChange || saving) return;
         setSaving(true);
-        setVisibilityError(undefined);
+        onVisibilityErrorChange(undefined);
         try {
             await onVisibilityChange(id, hidden);
             setConfirmHide(false);
             onClose();
         } catch (error) {
-            setVisibilityError(engineError(error));
+            onVisibilityErrorChange(engineError(error));
         } finally {
             setSaving(false);
         }
@@ -58,7 +58,7 @@ export default function LeaderboardDrawer({
         <>
             <Drawer
                 anchor="right"
-                open={!!opened && open}
+                open={!!openedBatch && open}
                 onClose={() => onClose()}
                 PaperProps={{
                     role: 'dialog',
@@ -82,7 +82,7 @@ export default function LeaderboardDrawer({
                 >
                     <Box minWidth={0}>
                         <Typography variant="overline" color="text.secondary" fontSize=".65rem" letterSpacing=".12em">
-                            {opened && !batches.some((row) => row.id === opened.id)
+                            {openedBatch && !batches.some((row) => row.id === openedBatch.id)
                                 ? 'Historical submission results'
                                 : 'Submission results'}
                         </Typography>
@@ -93,11 +93,12 @@ export default function LeaderboardDrawer({
                             fontWeight={700}
                             sx={{ overflowWrap: 'anywhere' }}
                         >
-                            {opened?.team}
+                            {openedBatch?.team}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
-                            {opened?.fileCount} images ·{' '}
-                            {opened && new Date(opened.completedAt || opened.createdAt).toLocaleDateString()}
+                            {openedBatch?.fileCount} images ·{' '}
+                            {openedBatch &&
+                                new Date(openedBatch.completedAt || openedBatch.createdAt).toLocaleDateString()}
                         </Typography>
                     </Box>
                     <IconButton aria-label="Close team results" onClick={() => onClose()}>
@@ -113,16 +114,18 @@ export default function LeaderboardDrawer({
                         color="text.secondary"
                         sx={{ mb: 3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
                     >
-                        {opened?.description || 'No method description provided.'}
+                        {openedBatch?.description || 'No method description provided.'}
                     </Typography>
-                    {opened && (
+                    {openedBatch && (
                         <Box sx={{ mb: 2, pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
                             <Typography variant="caption" color="text.secondary" display="block">
-                                Submitted {new Date(opened.createdAt).toLocaleString()}
+                                Submitted {new Date(openedBatch.createdAt).toLocaleString()}
                             </Typography>
                             <Typography variant="caption" color="text.secondary" display="block">
                                 Completed{' '}
-                                {opened.completedAt ? new Date(opened.completedAt).toLocaleString() : 'Not recorded'}
+                                {openedBatch.completedAt
+                                    ? new Date(openedBatch.completedAt).toLocaleString()
+                                    : 'Not recorded'}
                             </Typography>
                             <Typography
                                 variant="caption"
@@ -130,45 +133,51 @@ export default function LeaderboardDrawer({
                                 display="block"
                                 sx={{ overflowWrap: 'anywhere' }}
                             >
-                                Comparison set: {opened.comparisonKey || 'Unspecified'}
+                                Comparison set: {openedBatch.comparisonKey || 'Unspecified'}
                             </Typography>
                             <Typography variant="caption" color="text.secondary" display="block">
                                 Rankings use the current configured benchmark and workflow versions.
                             </Typography>
                         </Box>
                     )}
-                    {opened && <MetricResults key={`${opened.id}-${group}`} batch={opened} initialGroup={group} />}
-                    {isAdmin && opened && batches.some((row) => row.id === opened.id) && onVisibilityChange && (
-                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-                            {opened.leaderboardHidden && (
-                                <Alert severity="info" sx={{ mb: 1 }}>
-                                    This result is hidden from the leaderboard.
-                                </Alert>
-                            )}
-                            <Button
-                                startIcon={opened.leaderboardHidden ? <Eye size={16} /> : <EyeOff size={16} />}
-                                disabled={saving}
-                                onClick={() => {
-                                    setVisibilityError(undefined);
-                                    if (opened.leaderboardHidden) void changeVisibility(opened.id, false);
-                                    else setConfirmHide(true);
-                                }}
-                            >
-                                {saving
-                                    ? 'Saving…'
-                                    : opened.leaderboardHidden
-                                      ? 'Restore to leaderboard'
-                                      : 'Hide from leaderboard'}
-                            </Button>
-                            {visibilityError && !confirmHide && <Alert severity="error">{visibilityError}</Alert>}
-                        </Box>
+                    {openedBatch && (
+                        <MetricResults key={`${openedBatch.id}-${group}`} batch={openedBatch} initialGroup={group} />
                     )}
+                    {isAdmin &&
+                        openedBatch &&
+                        batches.some((row) => row.id === openedBatch.id) &&
+                        onVisibilityChange && (
+                            <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+                                {openedBatch.leaderboardHidden && (
+                                    <Alert severity="info" sx={{ mb: 1 }}>
+                                        This result is hidden from the leaderboard.
+                                    </Alert>
+                                )}
+                                <Button
+                                    startIcon={openedBatch.leaderboardHidden ? <Eye size={16} /> : <EyeOff size={16} />}
+                                    disabled={saving}
+                                    onClick={() => {
+                                        onVisibilityErrorChange(undefined);
+                                        if (openedBatch.leaderboardHidden)
+                                            void handleVisibilityChange(openedBatch.id, false);
+                                        else setConfirmHide(true);
+                                    }}
+                                >
+                                    {saving
+                                        ? 'Saving…'
+                                        : openedBatch.leaderboardHidden
+                                          ? 'Restore to leaderboard'
+                                          : 'Hide from leaderboard'}
+                                </Button>
+                                {visibilityError && !confirmHide && <Alert severity="error">{visibilityError}</Alert>}
+                            </Box>
+                        )}
                 </Box>
-                {opened?.projectId && (
+                {openedBatch?.projectId && (
                     <Box sx={{ px: 3, py: 2, borderTop: '1px solid', borderColor: 'divider' }}>
                         <Button
                             component={RouterLink}
-                            to={`/projects/${opened.projectId}/data`}
+                            to={`/projects/${openedBatch.projectId}/data`}
                             endIcon={<ArrowUpRight size={16} />}
                         >
                             Open team project
@@ -177,13 +186,13 @@ export default function LeaderboardDrawer({
                 )}
             </Drawer>
             <Dialog
-                open={confirmHide && !!opened}
+                open={confirmHide && !!openedBatch}
                 onClose={() => !saving && setConfirmHide(false)}
                 maxWidth="xs"
                 fullWidth
                 aria-labelledby="hide-result-title"
             >
-                <DialogTitle id="hide-result-title">Hide {opened?.team} from the leaderboard?</DialogTitle>
+                <DialogTitle id="hide-result-title">Hide {openedBatch?.team} from the leaderboard?</DialogTitle>
                 <DialogContent>
                     <Typography variant="body2">
                         This submission’s scores will be hidden. Its projects and evaluation history stay available.
@@ -205,7 +214,7 @@ export default function LeaderboardDrawer({
                     <Button
                         variant="contained"
                         disabled={saving}
-                        onClick={() => opened && void changeVisibility(opened.id, true)}
+                        onClick={() => openedBatch && void handleVisibilityChange(openedBatch.id, true)}
                     >
                         {saving ? 'Saving…' : 'Hide result'}
                     </Button>

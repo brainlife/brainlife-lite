@@ -53,6 +53,7 @@ export default function EngineLeaderboard({
     const [historyDetails, setHistoryDetails] = useState<Batch>();
     const [detailsOpen, setDetailsOpen] = useState(false);
     const [showHidden, setShowHidden] = useState(false);
+    const [visibilityError, setVisibilityError] = useState<string>();
     const { listed, sets, selectedSet, sameSet, shown, keys, columns } = deriveLeaderboard({
         batches,
         isAdmin,
@@ -64,10 +65,11 @@ export default function EngineLeaderboard({
     });
     const opened =
         batches.find((batch) => batch.id === details) || (historyDetails?.id === details ? historyDetails : undefined);
-    const open = (batch: Batch) => {
+    const handleBatchOpen = (batch: Batch) => {
         setDetails(batch.id);
         setHistoryDetails(batch);
         setDetailsOpen(true);
+        setVisibilityError(undefined);
     };
     return (
         <Box component="section" aria-label="Leaderboard" sx={{ minWidth: 0 }}>
@@ -221,7 +223,7 @@ export default function EngineLeaderboard({
                 metric={sort}
                 loading={loading}
                 unavailable={!!error && !batches.length}
-                onOpen={open}
+                onOpen={handleBatchOpen}
             />
             <Typography component="h3" fontSize=".9rem" fontWeight={650} mb={1.25}>
                 Leaderboard results
@@ -237,7 +239,7 @@ export default function EngineLeaderboard({
                 selectedSet={selectedSet}
                 selectedId={detailsOpen ? details : undefined}
                 rank={(batch) => batchRank(batch, sameSet, group, sort)}
-                onOpen={open}
+                onOpen={handleBatchOpen}
                 onSearchClear={() => setSearch('')}
             />
             <Typography
@@ -253,11 +255,13 @@ export default function EngineLeaderboard({
                 scores are rounded. Incomplete submissions don’t replace previous results.
             </Typography>
             <LeaderboardDrawer
-                opened={opened}
+                openedBatch={opened}
                 open={detailsOpen}
                 group={group}
                 batches={batches}
                 isAdmin={isAdmin}
+                visibilityError={visibilityError}
+                onVisibilityErrorChange={setVisibilityError}
                 onVisibilityChange={onVisibilityChange}
                 onClose={() => setDetailsOpen(false)}
             />
