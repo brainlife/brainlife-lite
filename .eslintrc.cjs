@@ -35,7 +35,6 @@ const grandfatheredLongFiles = [
     'src/features/ValidationEngine/BenchmarkHeatmap.tsx',
     'src/features/ValidationEngine/BenchmarkOverview.tsx',
     'src/features/ValidationEngine/ConsistencyExplorer.tsx',
-    'src/features/ValidationEngine/EngineLeaderboard.tsx',
     'src/features/ValidationEngine/EvaluationActivity.tsx',
     'src/features/ValidationEngine/EvaluationHistory.tsx',
     'src/features/ValidationEngine/ScoreDistributions.tsx',
