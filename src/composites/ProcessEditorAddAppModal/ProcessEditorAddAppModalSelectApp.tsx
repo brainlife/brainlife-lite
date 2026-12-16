@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { getIncompatibleAppIds } from './ProcessEditorAddAppModal.utils';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function ProcessEditorAddAppModalSelectApp({
     userId,
@@ -91,8 +92,7 @@ function ProcessEditorAddAppModalSelectApp({
                     onClick={() => void handleSelectApp()}
                     disabled={!selectedApp}
                     loading={isPending}
-                    sx={{ width: '400px' }}
-                    className="line-clamp-1"
+                    sx={{ width: '400px', ...lineClampSx(1) }}
                 >
                     {selectedApp ? `Continue with ${selectedApp.name}` : 'Select App'}
                 </Button>

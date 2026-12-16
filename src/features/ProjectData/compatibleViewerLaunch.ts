@@ -1,7 +1,9 @@
-import api from '@/app/axios.config';
-import { isAxiosError } from 'axios';
-import { ITask } from '@/domains/instance/Instance.model';
-import { waitForViewer } from '@/domains/task/viewerTask';
+import {
+    authorizeViewerManifest,
+    createViewerInstance,
+    submitViewerTask,
+    waitForViewer,
+} from '@/domains/task/viewerTask';
 import { ComboViewer, viewerName, MrViewScene, validateScene } from './compatibleViewerScene';
 
 export async function launchCombo(options: {
@@ -17,40 +19,26 @@ export async function launchCombo(options: {
     const name = viewerName(viewer);
     validateScene(options.scene, viewer);
     const { signal, onProgress, onTask } = options;
-    const amaretti = import.meta.env.VITE_AMARETTI_API_URL;
     onProgress(
         viewer === 'itksnap'
             ? 'Checking access, file sizes, and segmentation compatibility…'
             : 'Checking project access and selected file sizes…'
     );
-    const { data: authorized } = await api
-        .post<{
-            groupId: number | null;
-            totalBytes: number;
-            warnings?: string[];
-            session: { id: string; token: string; expiresAt: number };
-        }>(
-            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/mrview/manifest`,
-            {
-                viewer,
-                projectId: options.projectId,
-                showTensorOnStart: options.scene.showTensorOnStart ?? true,
-                layers: options.scene.layers.map(({ datasetId, path, role }) => ({ datasetId, path, role })),
-            },
-            { signal }
-        )
-        .catch((reason: unknown) => {
-            if (isAxiosError(reason) && typeof reason.response?.data?.message === 'string') {
-                throw new Error(reason.response.data.message);
-            }
-            throw reason;
-        });
+    const authorized = await authorizeViewerManifest(
+        {
+            viewer,
+            projectId: options.projectId,
+            showTensorOnStart: options.scene.showTensorOnStart ?? true,
+            layers: options.scene.layers.map(({ datasetId, path, role }) => ({ datasetId, path, role })),
+        },
+        { signal }
+    );
     signal.throwIfAborted();
     options.onWarnings?.(authorized.warnings || []);
     onProgress(`Preparing ${name} session…`);
     // Let Amaretti choose the user's own execution group for a public project.
     // Project read permission never confers membership of its compute group.
-    const { data: instance } = await api.post<{ _id: string }>(`${amaretti}instance`, {
+    const instance = await createViewerInstance({
         name: `Combined ${name}`,
         ...(authorized.groupId == null ? {} : { group_id: authorized.groupId }),
         // Viewer compute is not an analysis process. Project process lists use
@@ -61,7 +49,7 @@ export async function launchCombo(options: {
     signal.throwIfAborted();
     onProgress('Preparing selected files on the viewer worker…');
     // Retain the returned ID even if the UI cancels while task creation is in flight.
-    const { data: taskResponse } = await api.post<{ task: ITask }>(`${amaretti}task`, {
+    const taskResponse = await submitViewerTask({
         instance_id: instance._id,
         name: `brainlife.${viewer}-combo`,
         service: 'brainlife/abcd-novnc',

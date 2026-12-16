@@ -1,6 +1,10 @@
-import { Checkbox, CircularProgress } from '@mui/material';
-import { File, Folder, Search, X } from 'lucide-react';
+import { Box, Checkbox, CircularProgress } from '@mui/material';
+import { File, Folder, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as pathSx from '@/ui/pathBrowser.consts';
+import * as s3Sx from './PublicS3PathBrowser.consts';
+import { flashingRowSx } from './PublicS3PathBrowser.flash';
+import PublicS3SelectedPaths from './PublicS3SelectedPaths';
 
 interface PublicS3Object {
     key: string;
@@ -188,116 +192,110 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
     };
 
     return (
-        <div className="pub2-path-browser">
-            <div className="pub2-path-browser-toolbar">
-                <button type="button" className="pub2-path-browser-nav" onClick={navigateUp} disabled={!canNavigateUp}>
+        <Box sx={s3Sx.root}>
+            <Box sx={s3Sx.toolbar}>
+                <Box
+                    component="button"
+                    type="button"
+                    sx={pathSx.pathBrowserNavSx}
+                    onClick={navigateUp}
+                    disabled={!canNavigateUp}
+                >
                     Up
-                </button>
-                <div className="pub2-path-browser-crumbs">
+                </Box>
+                <Box sx={pathSx.pathBrowserCrumbsSx}>
                     {breadcrumbs.map((crumb, index) => (
-                        <button
+                        <Box
+                            component="button"
                             key={`${crumb.path}-${index}`}
                             type="button"
-                            className="pub2-path-browser-crumb"
+                            sx={pathSx.pathBrowserCrumbSx}
                             onClick={() => setCurrentPath(crumb.path)}
                         >
                             {crumb.label}
-                        </button>
+                        </Box>
                     ))}
-                </div>
-            </div>
+                </Box>
+            </Box>
 
             {selectedPaths.length > 0 && (
-                <div className="pub2-path-browser-summary">
-                    <span className="pub2-path-browser-summary-label">Selected paths</span>
-                    <div className="pub2-path-browser-summary-chips">
-                        {[...selectedPaths]
-                            .sort((left, right) => left.localeCompare(right))
-                            .map((path) => (
-                                <span className="pub2-path-browser-summary-chip" key={path} title={path}>
-                                    <button
-                                        type="button"
-                                        onClick={() => jumpToPath(path)}
-                                        title={`Show ${path} in tree`}
-                                    >
-                                        {relativePath(path)}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="pub2-path-browser-summary-remove"
-                                        onClick={() => togglePath(path)}
-                                        title={`Remove ${path}`}
-                                        aria-label={`Remove ${path}`}
-                                    >
-                                        <X size={12} />
-                                    </button>
-                                </span>
-                            ))}
-                    </div>
-                </div>
+                <PublicS3SelectedPaths
+                    selectedPaths={selectedPaths}
+                    getLabel={relativePath}
+                    onPathJump={jumpToPath}
+                    onPathRemove={togglePath}
+                />
             )}
 
-            <label className="pub2-path-browser-search">
+            <Box component="label" sx={s3Sx.search}>
                 <Search size={14} />
-                <input
+                <Box
+                    component="input"
+                    sx={pathSx.pathBrowserSearchInputSx}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search files and folders"
                 />
-            </label>
+            </Box>
 
-            <div className="pub2-path-browser-table pub2-path-browser-table--limited">
-                <div className="pub2-path-browser-header">
+            <Box sx={s3Sx.table}>
+                <Box sx={s3Sx.header}>
                     <span>Name</span>
                     <span>Modified</span>
-                </div>
+                </Box>
                 {isLoading ? (
-                    <div className="pub2-path-browser-loading">
+                    <Box sx={pathSx.pathBrowserNoticeSx}>
                         <CircularProgress size={16} />
                         <span>Loading objects...</span>
-                    </div>
+                    </Box>
                 ) : error ? (
-                    <div className="pub2-path-browser-empty">{error}</div>
+                    <Box sx={pathSx.pathBrowserNoticeSx}>{error}</Box>
                 ) : filteredItems.length === 0 ? (
-                    <div className="pub2-path-browser-empty">No files found in this prefix.</div>
+                    <Box sx={pathSx.pathBrowserNoticeSx}>No files found in this prefix.</Box>
                 ) : (
                     filteredItems.map((item) => {
                         const absolutePath = `${currentPath}${item.key}${item.isFolder ? '/' : ''}`;
                         return (
-                            <div
+                            <Box
                                 key={absolutePath}
-                                ref={(element) => {
+                                ref={(element: HTMLDivElement | null) => {
                                     if (element) rowRefs.current.set(absolutePath, element);
                                     else rowRefs.current.delete(absolutePath);
                                 }}
-                                className={`pub2-path-browser-row${flashPath === absolutePath ? ' is-flashing' : ''}`}
+                                sx={flashPath === absolutePath ? flashingRowSx : s3Sx.row}
+                                data-testid="path-browser-row"
                             >
-                                <div className="pub2-path-browser-name">
+                                <Box sx={pathSx.pathBrowserNameSx}>
                                     <Checkbox
                                         size="small"
                                         checked={selectedPaths.includes(absolutePath)}
                                         onChange={() => togglePath(absolutePath)}
                                         slotProps={{ input: { 'aria-label': item.key } }}
                                     />
-                                    <button
+                                    <Box
+                                        component="button"
                                         type="button"
-                                        className={`pub2-path-browser-item${item.isFolder ? ' is-folder' : ''}`}
+                                        sx={item.isFolder ? pathSx.pathBrowserFolderItemSx : pathSx.pathBrowserItemSx}
                                         onClick={() => {
                                             if (item.isFolder) setCurrentPath(absolutePath);
                                             else togglePath(absolutePath);
                                         }}
                                     >
                                         {item.isFolder ? <Folder size={14} /> : <File size={14} />}
-                                        <span>{item.key}</span>
-                                    </button>
-                                </div>
-                                <span className="pub2-path-browser-meta">{formatDate(item.lastModified)}</span>
-                            </div>
+                                        <Box component="span" sx={pathSx.pathBrowserItemLabelSx}>
+                                            {item.key}
+                                        </Box>
+                                    </Box>
+                                </Box>
+                                <Box component="span" sx={pathSx.pathBrowserMetaSx}>
+                                    {formatDate(item.lastModified)}
+                                </Box>
+                            </Box>
                         );
                     })
                 )}
-            </div>
-        </div>
+            </Box>
+        </Box>
     );
 }
 

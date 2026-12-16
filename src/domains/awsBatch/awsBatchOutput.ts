@@ -1,4 +1,5 @@
 import axiosInstance from '@/app/axios.config';
+import type { ITaskFile } from '@/domains/taskFile/taskFileQueries';
 const api = (taskId: string, endpoint: string) => `${import.meta.env.VITE_AMARETTI_API_URL}task/${taskId}/${endpoint}`;
 export async function signedTaskFile(taskId: string, path: string, signal?: AbortSignal) {
     const { data } = await axiosInstance.get<{ url: string }>(api(taskId, 's3download'), {
@@ -8,6 +9,15 @@ export async function signedTaskFile(taskId: string, path: string, signal?: Abor
     });
     if (!data.url || !/^https:\/\//.test(data.url)) throw new Error('No secure download URL was returned.');
     return data.url;
+}
+
+export async function listTaskS3Files(taskId: string, path: string, signal: AbortSignal) {
+    const { data } = await axiosInstance.get<{ files: ITaskFile[] }>(api(taskId, 's3ls'), {
+        params: { p: path },
+        signal,
+        timeout: 20000,
+    });
+    return data.files || [];
 }
 
 // Resolve static report links against the task folder, never the frontend origin.

@@ -1,5 +1,6 @@
 import { Box, Button, Paper } from '@mui/material';
 import { ReactNode } from 'react';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function Tabs<T extends string | number>({
     tabs,
@@ -19,8 +20,8 @@ function Tabs<T extends string | number>({
     return (
         <Paper
             elevation={0}
-            className={scrollable ? 'sleek-scrollbar' : undefined}
             sx={{
+                ...(scrollable ? sleekScrollbarSx : {}),
                 display: 'flex',
                 flexWrap: scrollable ? 'nowrap' : 'wrap',
                 width: '100%',

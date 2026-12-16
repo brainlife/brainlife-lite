@@ -5,7 +5,8 @@ import { stagedTractSource } from '@/lib/stagedTract.utils';
 import { stagedNiftiSource } from '@/lib/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import useStageData from '@/domains/dataset/useStageData';
-import axiosInstance from '@/app/axios.config';
+import { listDatasetVizFiles } from '@/domains/dataset/datasetVizFiles';
+import { listViewerTaskFiles } from '@/domains/task/viewerTask';
 import useCreateInstance from '@/domains/instance/useCreateInstance';
 import useGetDataTypeById from '@/domains/datatype/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/domains/dataset/useGetStagedTaskByDatasetIdImperative';
@@ -564,10 +565,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             return null;
         }
 
-        const response = await axiosInstance.get<{ files: { name: string; size?: number }[] }>(
-            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${targetDataset._id}/viz-list`
-        );
-        const files = response.data.files || [];
+        const files = await listDatasetVizFiles(targetDataset._id);
         const lowerName = (name: string) => name.toLowerCase();
         const isMeshViewer =
             option.ui === 'tractview' ||
@@ -795,13 +793,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (['neuro/track/tck', 'neuro/tcks'].includes(datatype?.name || '')) {
             return stagedTractSource({
                 ...options,
-                listFiles: async (path) => {
-                    const response = await axiosInstance.get(`${options.apiUrl}task/ls/${task._id}`, {
-                        params: { p: path },
-                        timeout: 20000,
-                    });
-                    return response.data.files || [];
-                },
+                listFiles: (path) => listViewerTaskFiles(options.taskId, path),
             });
         }
         return stagedNiftiSource(options);
@@ -953,10 +945,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
 
         if (option.ui === JSON_VIEWER_UI && ['s3fs', 's3fs-embargo'].includes(targetDataset.storage || '')) {
-            const response = await axiosInstance.get<{ files: { name: string }[] }>(
-                `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${targetDataset._id}/viz-list`
-            );
-            const names = [...new Set((response.data.files || []).map((file) => file.name).filter(isJsonViewerFile))];
+            const vizFiles = await listDatasetVizFiles(targetDataset._id!);
+            const names = [...new Set(vizFiles.map((file) => file.name).filter(isJsonViewerFile))];
             return {
                 directJson: names.map((name) => ({ name, url: buildDirectVizFileUrl(targetDataset._id!, name) })),
             };

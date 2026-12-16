@@ -11,6 +11,7 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const GROUPS = [3, 2, 3, 2] as const;
 const TEXT_COLUMN_COUNT = 5;
@@ -82,8 +83,7 @@ function DataTableLoadingSkeleton({ showAddDataAction = false }: { showAddDataAc
             <TableContainer
                 component={Paper}
                 elevation={0}
-                className="sleek-scrollbar"
-                sx={{ maxHeight: 'calc(100vh - 317px)', overflow: 'auto', px: 2, borderRadius: 1 }}
+                sx={{ ...sleekScrollbarSx, maxHeight: 'calc(100vh - 317px)', overflow: 'auto', px: 2, borderRadius: 1 }}
             >
                 <Table size="small" stickyHeader>
                     <TableHead>

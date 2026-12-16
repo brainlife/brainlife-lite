@@ -4,6 +4,7 @@ import { IApp } from '@/domains/app/App.model';
 import { Box, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 const POPULAR_APP_COUNT = 6;
 
@@ -61,11 +62,11 @@ function PopularAppCard({
                         }}
                     />
                     <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-                        <Typography variant="body2" color="primary" className="line-clamp-1">
+                        <Typography sx={lineClampSx(1)} variant="body2" color="primary">
                             {app.name}
                         </Typography>
                         {description && (
-                            <Typography variant="data" color="text.secondary" className="line-clamp-2">
+                            <Typography sx={lineClampSx(2)} variant="data" color="text.secondary">
                                 {description}
                             </Typography>
                         )}

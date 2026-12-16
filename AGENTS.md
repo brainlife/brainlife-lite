@@ -77,6 +77,8 @@ Take the first rule that fits:
 4. About two or more entities at once (moves or links one into another, or shows one through another), shared by two or more features: `composites/`. A component that renders another domain's component is in this group.
 5. A hook that makes sense without the screen: a domain. A hook that shapes one screen's flow: its feature.
 
+`composites/` is a last resort. Before adding to it, put the component in the feature that uses it. Add it to `composites/` only when leaving it out would mean copying a large block of code into several features; "two features might use this someday" is not enough. `npm run lint` fails on any top-level entry in `src/composites/` that is not in `compositesAllowlist` in `.eslintrc.cjs`. A pull request that adds an entry gives it a one-line reason in a comment and explains the choice in its description, so a reviewer can push back.
+
 Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. `ui/` has no cap. Lint does not check this; review does.
 
 Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps` and `features/Datatypes`. `features/Publications` is at 30. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
@@ -226,7 +228,16 @@ Get to green by fixing code. Keep the checks as strong as you found them:
 
 ### Labels and review
 
-A reviewer reads every agent pull request before it merges. The reviewer labels it `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`.
+Every pull request gets a review deadline, posted as a comment on the PR that names the reviewers and the date and time (with time zone). A reviewer reads the pull request before it merges. If nobody has reviewed it by the deadline, an organization admin may merge it without a review, using the admin bypass of the `main` ruleset.
+
+Before the deadline, a reviewer can stop that in two ways:
+
+-   **Ask for changes.** The pull request does not merge until the changes are made and reviewed, or until a new deadline is posted after the changes.
+-   **Ask for more time** in a comment, with a reason. The deadline moves by 1 to 3 days, at most once. The new deadline is posted on the PR.
+
+A pull request merged this way says so in a comment. Its author fixes anything a later review finds in a follow-up pull request.
+
+The reviewer labels a reviewed pull request `ready-to-merge` when it is good, `agent-changes-requested` when the agent must fix something, and `ready-for-human` when a person has to take it over. When you push to a PR labelled `agent-changes-requested`, address every review comment. Label meanings are in `docs/agents/triage-labels.md`.
 
 ### Reverting a merged PR and the production build
 

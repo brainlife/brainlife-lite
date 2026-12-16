@@ -1,5 +1,5 @@
 import Breadcrumbs, { IBreadcrumbItem } from '@/ui/Breadcrumbs';
-import useGetS3Files from '@/features/ProjectDataS3/hooks/useGetS3Files';
+import useGetS3Files from '@/domains/taskFile/useGetS3Files';
 import { projectQueries } from '@/domains/project/projectQueries';
 import {
     Box,
@@ -24,8 +24,8 @@ import MapS3DataToDatatypeDialog from './components/MapS3DataToDatatypeDialog';
 import S3ProjectDataViewSwitch from '@/domains/project/S3ProjectDataViewSwitch';
 import S3SelectionReferences from './components/S3SelectionReferences';
 import { getFileExtension, getFilenameFromContentDisposition, getS3Url, saveBlob, type S3Item } from './s3.helpers';
-import useDownloadMultipleFiles from './hooks/useDownloadMultipleFiles';
-import useDownloadSingleFile from './hooks/useDownloadSingleFile';
+import useDownloadMultipleFiles from '@/domains/taskFile/useDownloadMultipleFiles';
+import useDownloadSingleFile from '@/domains/taskFile/useDownloadSingleFile';
 
 function ProjectDataS3() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -131,6 +131,11 @@ function ProjectDataS3() {
                 setContinuationToken(res.nextContinuationToken || null);
                 updateBreadcrumbs(prefix);
             } catch (error) {
+                enqueueSnackbar({
+                    message: 'There was an error fetching the requested files',
+                    variant: 'error',
+                });
+                console.error(error);
                 console.error('Error loading files:', error);
                 enqueueSnackbar('Error loading files', {
                     variant: 'error',

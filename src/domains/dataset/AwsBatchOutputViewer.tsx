@@ -1,11 +1,9 @@
-import { prepareTaskHtml, signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
+import { listTaskS3Files, prepareTaskHtml, signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
-import axiosInstance from '@/app/axios.config';
 import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
 
 export type AwsBatchOutputSource = { taskId: string; subdir?: string; entry?: string; mode: 'html' | 'raw' };
-const api = (taskId: string, endpoint: string) => `${import.meta.env.VITE_AMARETTI_API_URL}task/${taskId}/${endpoint}`;
 export default function AwsBatchOutputViewer({ source }: { source: AwsBatchOutputSource }) {
     const [path, setPath] = useState(source.subdir || '');
     const [revision, setRevision] = useState(0);
@@ -41,12 +39,8 @@ export default function AwsBatchOutputViewer({ source }: { source: AwsBatchOutpu
                     );
                     if (!cancelled) setHtml(result);
                 } else {
-                    const { data } = await axiosInstance.get<{ files: ITaskFile[] }>(api(source.taskId, 's3ls'), {
-                        params: { p: path },
-                        signal: controller.signal,
-                        timeout: 20000,
-                    });
-                    if (!cancelled) setFiles(data.files || []);
+                    const files = await listTaskS3Files(source.taskId, path, controller.signal);
+                    if (!cancelled) setFiles(files);
                 }
             } catch {
                 if (!cancelled)

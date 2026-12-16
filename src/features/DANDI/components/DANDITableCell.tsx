@@ -1,6 +1,7 @@
 import { Box, Tooltip, Typography } from '@mui/material';
 import type { DANDITableCellContext } from '../hooks/useDANDITableState';
 import { SUBJECT_SESSION_COLUMN_ID, directoryFromPath } from '@/domains/dandi/useDANDITableState.helpers';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function DANDITableCell({ row, getValue, column }: DANDITableCellContext) {
     if (column.id === SUBJECT_SESSION_COLUMN_ID) {
@@ -31,7 +32,7 @@ function DANDITableCell({ row, getValue, column }: DANDITableCellContext) {
                     },
                 }}
             >
-                <Typography variant="body2" sx={{ fontSize: '10px' }} className="line-clamp-1">
+                <Typography variant="body2" sx={{ fontSize: '10px', ...lineClampSx(1) }}>
                     {getValue<string>()}
                 </Typography>
             </Tooltip>
