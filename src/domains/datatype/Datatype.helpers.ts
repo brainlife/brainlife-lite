@@ -12,6 +12,8 @@ export function countFullyFittingItems(itemWidths: number[], availableWidth: num
 }
 
 interface VisibleCountInput {
+    tagTotal: number;
+    annotationTotal: number;
     availableWidth: number;
     tagWidths: number[];
     annotationWidths: number[];
@@ -22,6 +24,8 @@ interface VisibleCountInput {
 }
 
 export function computeVisibleCounts({
+    tagTotal,
+    annotationTotal,
     availableWidth,
     tagWidths,
     annotationWidths,
@@ -38,7 +42,7 @@ export function computeVisibleCounts({
 
     // Everything fits — don't minify.
     if (totalNaturalWidth <= availableWidth) {
-        return { tagCount: tagWidths.length, annotationCount: annotationWidths.length };
+        return { tagCount: tagTotal, annotationCount: annotationTotal };
     }
 
     // Tags get first claim on the full width; annotations use whatever is leftover (may all collapse to +N).

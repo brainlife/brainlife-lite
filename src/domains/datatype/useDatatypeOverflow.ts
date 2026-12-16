@@ -58,6 +58,8 @@ export function useDatatypeOverflow({
                     : 0);
 
             const { tagCount, annotationCount } = computeVisibleCounts({
+                tagTotal: datatypeTags.length,
+                annotationTotal: annotations.length,
                 availableWidth,
                 tagWidths,
                 annotationWidths,

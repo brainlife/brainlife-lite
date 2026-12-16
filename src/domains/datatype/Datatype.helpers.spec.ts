@@ -17,6 +17,8 @@ describe('countFullyFittingItems', () => {
 
 describe('computeVisibleCounts', () => {
     const base = {
+        tagTotal: 2,
+        annotationTotal: 2,
         availableWidth: 100,
         tagWidths: [40, 40],
         annotationWidths: [30, 30],
@@ -40,9 +42,28 @@ describe('computeVisibleCounts', () => {
         expect(computeVisibleCounts({ ...base, availableWidth: 140 })).toEqual({ tagCount: 2, annotationCount: 1 });
     });
 
+    it('returns the real item counts when the measured nodes are fewer than the items', () => {
+        expect(
+            computeVisibleCounts({
+                ...base,
+                availableWidth: 500,
+                tagWidths: [40],
+                annotationWidths: [30],
+                tagTotal: 2,
+                annotationTotal: 2,
+            })
+        ).toEqual({ tagCount: 2, annotationCount: 2 });
+    });
+
     it('ignores annotations when there are none', () => {
         expect(
-            computeVisibleCounts({ ...base, hasAnnotations: false, annotationWidths: [], availableWidth: 60 })
+            computeVisibleCounts({
+                ...base,
+                hasAnnotations: false,
+                annotationTotal: 0,
+                annotationWidths: [],
+                availableWidth: 60,
+            })
         ).toEqual({
             tagCount: 1,
             annotationCount: 0,

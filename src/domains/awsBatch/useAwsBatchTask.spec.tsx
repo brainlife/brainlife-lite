@@ -61,11 +61,21 @@ describe('useAwsBatchTask', () => {
         expect(result.current.feedback).toBe('Copy failed. Use Download loaded logs instead.');
     });
 
-    it('clears details and notifies the parent when the run was invalidated', async () => {
+    it('clears details when the run was invalidated', () => {
         const { result } = renderTaskHook({ runInvalidated: true });
         expect(result.current.invalid).toBe(true);
         expect(result.current.details).toBeUndefined();
         expect(mocks.get).not.toHaveBeenCalled();
+    });
+
+    it('notifies the parent when the logs report a newer run', async () => {
+        const onRunInvalidated = vi.fn();
+        mocks.get.mockRejectedValue({
+            response: { status: 409, data: { message: 'Refresh the task for its newer run.' } },
+        });
+        const { result } = renderTaskHook({ onRunInvalidated });
+        await waitFor(() => expect(result.current.logs.runChanged).toBe(true));
+        expect(onRunInvalidated).toHaveBeenCalled();
     });
 
     it('toggles pause only through the handler', async () => {
