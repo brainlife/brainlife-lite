@@ -28,4 +28,27 @@ describe('getRuleMatchFilters', () => {
             perInput: [{ inputId: 'anat', subject: 'sub-1', session: 'ses-1' }],
         });
     });
+
+    it('does not return null when only one kind of filter is set', () => {
+        expect(getRuleMatchFilters({ input_subject: { anat: 'sub-1' } }, app)).toEqual({
+            globalSubject: undefined,
+            globalSession: undefined,
+            perInput: [{ inputId: 'anat', subject: 'sub-1', session: undefined }],
+        });
+        expect(getRuleMatchFilters({ input_session: { dwi: 'ses-1' } }, app)).toEqual({
+            globalSubject: undefined,
+            globalSession: undefined,
+            perInput: [{ inputId: 'dwi', subject: undefined, session: 'ses-1' }],
+        });
+        expect(getRuleMatchFilters({ subject_match: 'sub-1' }, null)).toEqual({
+            globalSubject: 'sub-1',
+            globalSession: undefined,
+            perInput: [],
+        });
+        expect(getRuleMatchFilters({ session_match: 'ses-1' }, null)).toEqual({
+            globalSubject: undefined,
+            globalSession: 'ses-1',
+            perInput: [],
+        });
+    });
 });

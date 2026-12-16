@@ -401,4 +401,16 @@ describe('findRuleGroupId', () => {
         expect(findRuleGroupId(pipelines, undefined)).toBeUndefined();
         expect(findRuleGroupId(undefined, 'inGroup')).toBeUndefined();
     });
+
+    it('returns undefined without a rule id even when a group holds an item with no rule id', () => {
+        const withBareItem = { items: [{ type: 'group', id: 'g1', items: [{ type: 'rule' }] }] } as IProjectPipeline;
+        expect(findRuleGroupId(withBareItem, undefined)).toBeUndefined();
+    });
+
+    it('returns undefined when the first group does not hold the rule and has an id', () => {
+        const noMatch: IProjectPipeline = {
+            items: [{ type: 'group', id: 'g1', items: [{ type: 'rule', ruleId: 'other' }] }],
+        };
+        expect(findRuleGroupId(noMatch, 'inGroup')).toBeUndefined();
+    });
 });
