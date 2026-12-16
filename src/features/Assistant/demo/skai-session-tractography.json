@@ -109,7 +109,7 @@
                         "tool_result": null,
                         "considered_tools": null,
                         "iteration": 1,
-                        "start_time": 1786457418.322810,
+                        "start_time": 1786457418.32281,
                         "elapsed_time": 0.201772
                     },
                     {
@@ -169,7 +169,7 @@
                         "tool_result": null,
                         "considered_tools": null,
                         "iteration": 2,
-                        "start_time": 1786457424.312950,
+                        "start_time": 1786457424.31295,
                         "elapsed_time": 0.913406
                     },
                     {
@@ -194,7 +194,7 @@
                         "considered_tools": null,
                         "iteration": 2,
                         "start_time": 1786457426.502773,
-                        "elapsed_time": 0.845190
+                        "elapsed_time": 0.84519
                     },
                     {
                         "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0016",
@@ -334,7 +334,7 @@
                         "tool_result": null,
                         "considered_tools": null,
                         "iteration": 5,
-                        "start_time": 1786457441.712530,
+                        "start_time": 1786457441.71253,
                         "elapsed_time": 2.377908
                     },
                     {

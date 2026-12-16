@@ -1,8 +1,8 @@
 import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ChatContent from '@/domains/assistant/ChatContent';
 import FormPrompt from '@/domains/assistant/FormPrompt';
 import PanelArea from './components/PanelArea';
@@ -11,11 +11,12 @@ import TaskStatusBar from '@/domains/assistant/TaskStatusBar';
 import { useAssistantContext } from '@/domains/assistant/AssistantContext';
 import { IForm } from '@/domains/assistant/Assistant.model';
 import useChatComposer from '@/domains/assistant/useChatComposer';
-import { useSnackbar } from 'notistack';
+import useResizableSplit from '@/lib/useResizableSplit';
+import useAssistantActions from './useAssistantActions';
+import useHistoryModal from './useHistoryModal';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function Assistant() {
-    const { enqueueSnackbar } = useSnackbar();
     const {
         startNewChat,
         loadSession,
@@ -37,96 +38,20 @@ function Assistant() {
     const navigate = useNavigate();
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
         useChatComposer({ location, navigate });
-    // /skai?history opens the conversation list, as the dashboard's History link does
-    const [searchParams, setSearchParams] = useSearchParams();
-    const [modalOpen, setModalOpen] = useState(() => searchParams.has('history'));
-    const closeModal = () => {
-        setModalOpen(false);
-        if (searchParams.has('history')) {
-            setSearchParams(
-                (params) => {
-                    params.delete('history');
-                    return params;
-                },
-                { replace: true }
-            );
-        }
-    };
-
-    // Resizable split between chat and panel area
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [chatWidthPct, setChatWidthPct] = useState(60);
-    const isDividerDragging = useRef(false);
-    const dividerStartX = useRef(0);
-    const dividerStartPct = useRef(60);
-
-    const handleDividerMouseDown = useCallback(
-        (e: React.MouseEvent) => {
-            isDividerDragging.current = true;
-            dividerStartX.current = e.clientX;
-            dividerStartPct.current = chatWidthPct;
-            e.preventDefault();
-        },
-        [chatWidthPct]
-    );
-
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            if (!isDividerDragging.current || !containerRef.current) return;
-            const rect = containerRef.current.getBoundingClientRect();
-            const newPct = ((e.clientX - rect.left) / rect.width) * 100;
-            setChatWidthPct(Math.max(20, Math.min(80, newPct)));
-        };
-
-        const handleMouseUp = () => {
-            isDividerDragging.current = false;
-        };
-
-        window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('mouseup', handleMouseUp);
-
-        return () => {
-            window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('mouseup', handleMouseUp);
-        };
-    }, []);
-
-    const handleShare = async () => {
-        if (!currentSessionId || messages.length === 0) {
-            enqueueSnackbar('Start a conversation to share it', { variant: 'info' });
-            return;
-        }
-        try {
-            const token = await shareSession();
-            if (!token) throw new Error('No share token in response');
-            const url = `${window.location.origin}/skai/shared/${token}`;
-            if (window.isSecureContext) {
-                await navigator.clipboard.writeText(url);
-                enqueueSnackbar('Share link copied to clipboard', { variant: 'success' });
-            } else {
-                enqueueSnackbar(`Share link: ${url}`, { variant: 'info' });
-            }
-        } catch (error) {
-            console.error(error);
-            enqueueSnackbar('Could not create share link', { variant: 'error' });
-        }
-    };
-
-    const handleNewChat = async () => {
-        try {
-            await startNewChat();
-        } catch (error) {
-            console.error(error);
-            enqueueSnackbar('There was an error', { variant: 'error' });
-        }
-    };
-
-    const handleSessionDelete = (id: string) => {
-        deleteSession(id).catch((error: unknown) => {
-            console.error(error);
-            enqueueSnackbar('Could not delete conversation', { variant: 'error' });
-        });
-    };
+    const { modalOpen, openModal, closeModal } = useHistoryModal();
+    const {
+        containerRef,
+        firstPanePct: chatWidthPct,
+        isDragging: isDividerDragging,
+        handleDividerMouseDown,
+    } = useResizableSplit(60);
+    const { handleShare, handleNewChat, handleSessionDelete } = useAssistantActions({
+        startNewChat,
+        deleteSession,
+        shareSession,
+        currentSessionId,
+        messageCount: messages.length,
+    });
 
     const bottomRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -184,7 +109,7 @@ function Assistant() {
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="Conversations" placement="bottom">
-                            <IconButton size="small" onClick={() => setModalOpen(true)}>
+                            <IconButton size="small" onClick={openModal}>
                                 <History size={18} />
                             </IconButton>
                         </Tooltip>
