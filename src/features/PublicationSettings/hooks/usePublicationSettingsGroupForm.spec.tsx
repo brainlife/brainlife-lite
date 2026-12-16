@@ -116,6 +116,8 @@ describe('usePublicationSettingsGroupForm', () => {
             viewer: 'niivue',
             dataset_id: 'dataset-1',
             datatype: 'neuro/anat/t1w',
+            s3bucket: 'brainlife',
+            s3prefix: 'archive/project-1/dataset-1/',
         });
         expect(result.current.interactiveAddOpenByGroup[0]).toBe(false);
         expect(result.current.interactiveAddDatasetIdByGroup[0]).toBe('');
@@ -147,6 +149,13 @@ describe('usePublicationSettingsGroupForm', () => {
             const { result } = renderWithActiveSubject(1);
             act(() => result.current.removeSubject(0, 1));
             expect(result.current.activeSubjectIndex).toBe(1);
+        });
+
+        it('moves the active tab to the new last subject when the last subject is removed', () => {
+            const { result } = renderWithActiveSubject(3);
+            act(() => result.current.removeSubject(0, 3));
+            expect(result.current.activeSubjectIndex).toBe(2);
+            expect(result.current.activeSubject?.label).toBe('c');
         });
 
         it('keeps the active tab when a subject after it is removed', () => {

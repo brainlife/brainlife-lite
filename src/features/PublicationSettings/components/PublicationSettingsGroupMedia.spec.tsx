@@ -15,10 +15,36 @@ vi.mock('@/app/axios.config', () => ({
     default: { get: vi.fn().mockResolvedValue({ data: { datasets: [], datatypes: [], counts: {} } }) },
 }));
 
+// One stable updateGroup, as PublicationSettingsGroupForm provides, so only the memo's group fields decide re-renders.
+const updateGroup = vi.fn();
+
 function MediaHarness({ group }: { group: IPublicationGroup }) {
     const publication = { _id: 'p', project: 'project-1', groups: [group] } as unknown as IPublicationDetail;
-    const form = usePublicationSettingsGroupForm(publication, 0, vi.fn());
-    return <PublicationSettingsGroupMedia {...form} groupIndex={0} updateGroup={vi.fn()} />;
+    const form = usePublicationSettingsGroupForm(publication, 0, updateGroup);
+    return (
+        <PublicationSettingsGroupMedia
+            groupIndex={0}
+            updateGroup={updateGroup}
+            group={form.group}
+            mediaDraftTypeByGroup={form.mediaDraftTypeByGroup}
+            setMediaDraftTypeByGroup={form.setMediaDraftTypeByGroup}
+            addMediaItem={form.addMediaItem}
+            interactiveAddOpenByGroup={form.interactiveAddOpenByGroup}
+            setInteractiveAddOpenByGroup={form.setInteractiveAddOpenByGroup}
+            interactiveAddDatasetIdByGroup={form.interactiveAddDatasetIdByGroup}
+            setInteractiveAddDatasetIdByGroup={form.setInteractiveAddDatasetIdByGroup}
+            interactiveDatasetsQuery={form.interactiveDatasetsQuery}
+            interactiveDatasetsByDatatype={form.interactiveDatasetsByDatatype}
+            availableInteractiveDatasets={form.availableInteractiveDatasets}
+            onInteractiveDatasetChosen={form.onInteractiveDatasetChosen}
+            interactiveDatatypeLoadingById={form.interactiveDatatypeLoadingById}
+            interactiveDatatypeErrorById={form.interactiveDatatypeErrorById}
+            interactiveDatasetById={form.interactiveDatasetById}
+            interactiveViewerOptionsForGroup={form.interactiveViewerOptionsForGroup}
+            addInteractiveViewerFromDataset={form.addInteractiveViewerFromDataset}
+            savedInteractiveDatasetsQuery={form.savedInteractiveDatasetsQuery}
+        />
+    );
 }
 
 function renderMedia(group: Partial<IPublicationGroup>) {
