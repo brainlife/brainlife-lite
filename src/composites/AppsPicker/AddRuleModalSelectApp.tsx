@@ -1,5 +1,4 @@
-import { useAuth } from '@/app/AuthContext';
-import AppsPicker from '@/composites/AppsPicker/AppsPicker';
+import AppsPicker from './AppsPicker';
 import useGetAppByIdImperative from '@/domains/app/useGetAppByIdImperative';
 import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent } from '@mui/material';
@@ -7,8 +6,16 @@ import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { lineClampSx } from '@/ui/sx.helpers';
 
-function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
-    const { auth } = useAuth();
+/** Pick an App from the catalog and load it in full; userId is the signed-in user, whose own Apps are listed too. */
+function AddRuleModalSelectApp({
+    userId,
+    onNext,
+    onClose,
+}: {
+    userId: string | undefined;
+    onNext: (app: IApp) => void;
+    onClose: () => void;
+}) {
     const { mutateAsync, isPending } = useGetAppByIdImperative();
     const { enqueueSnackbar } = useSnackbar();
     const [selectedApp, setSelectedApp] = useState<IApp>();
@@ -41,11 +48,7 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
                     padding: 0,
                 }}
             >
-                <AppsPicker
-                    userId={auth.payload.sub?.toString()}
-                    selectedAppId={selectedApp?._id}
-                    onSelectApp={setSelectedApp}
-                />
+                <AppsPicker userId={userId} selectedAppId={selectedApp?._id} onSelectApp={setSelectedApp} />
             </DialogContent>
             <DialogActions
                 sx={{

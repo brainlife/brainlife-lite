@@ -4,6 +4,7 @@ import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay
 import { statusColors } from '@/domains/task/Task.consts';
 import type {
     IOrganizationMetrics,
+    IPipelineStepStatus,
     IOrganizationSummaryRow,
     OrganizationKind,
 } from '@/domains/organization/organizationQueries';
@@ -41,6 +42,24 @@ export function sessionShares(sessions: IOrganizationMetrics['sessions']): Share
         { label: 'flagged', value: sessions.flagged, color: chartColors[2] },
         { label: 'rejected', value: sessions.rejected, color: statusColors.failure },
     ]);
+}
+
+/** A pipeline step's tasks as a bar: done, running, waiting, failed. */
+export function stepShares(step: IPipelineStepStatus): Share[] {
+    return shares([
+        { label: 'done', value: step.done, color: statusColors.success },
+        { label: 'running', value: step.running, color: statusColors.running },
+        { label: 'waiting', value: step.waiting, color: QUEUED_COLOR },
+        { label: 'failed', value: step.failed, color: statusColors.failure },
+    ]);
+}
+
+/** "120 done · 3 running · 2 failed"; "nothing to process yet" before the first task */
+export function stepText(step: IPipelineStepStatus): string {
+    const parts = (['done', 'running', 'waiting', 'failed'] as const)
+        .filter((k) => step[k] > 0)
+        .map((k) => `${n(step[k])} ${k}`);
+    return parts.length ? parts.join(' · ') : 'nothing to process yet';
 }
 
 /** "12 sessions · 1 flagged", or "no sessions yet" */
@@ -155,6 +174,16 @@ export function attentionItems(rows: IOrganizationSummaryRow[]): AttentionItem[]
             reasons.push({
                 severity: 'warning',
                 text: `${n(row.sessions.flagged)} flagged ${row.sessions.flagged === 1 ? 'session' : 'sessions'} to review`,
+            });
+        }
+        const failedSteps = (row.pipelines ?? []).reduce(
+            (sum, pl) => sum + pl.steps.reduce((t, st) => t + st.failed, 0),
+            0
+        );
+        if (failedSteps) {
+            reasons.push({
+                severity: 'error',
+                text: `${n(failedSteps)} failed standard pipeline ${failedSteps === 1 ? 'task' : 'tasks'}`,
             });
         }
         if (row.visit_types.older) {

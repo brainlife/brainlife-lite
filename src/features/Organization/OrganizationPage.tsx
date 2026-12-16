@@ -17,8 +17,10 @@ import { protocolQueries } from '@/domains/protocol/protocolQueries';
 import { isStaleSignInError } from '@/lib/queryRetry';
 import OrganizationOverview from './components/OrganizationOverview';
 import OrganizationProtocols from './components/OrganizationProtocols';
+import OrganizationPipelines from './components/OrganizationPipelines';
+import { standardPipelineQueries } from '@/domains/pipeline/standardPipelineQueries';
 
-type OrganizationTab = 'overview' | 'protocols';
+type OrganizationTab = 'overview' | 'protocols' | 'pipelines';
 
 function OrganizationPage() {
     const { organizationId = '' } = useParams<{ organizationId: string }>();
@@ -31,6 +33,8 @@ function OrganizationPage() {
     const path = useQuery(organizationQueries.path(organizationId));
     // the overview is for the organization's own administrators (directors) and staff (managers); warehouse refuses everyone else
     const summary = useQuery(organizationQueries.summary(organizationId));
+    // directors, managers and members of projects in scope see the standard pipelines; warehouse refuses others
+    const pipelines = useQuery(standardPipelineQueries.list(organizationId));
     const { auth } = useAuth();
     const userId = auth.payload.id === undefined ? undefined : String(auth.payload.id);
     const status = (error as { response?: { status?: number } } | null)?.response?.status;
@@ -82,13 +86,16 @@ function OrganizationPage() {
     // only a refusal hides the overview; other errors keep the tab and show them inside it
     const summaryStatus = (summary.error as { response?: { status?: number } } | null)?.response?.status;
     const hasOverview = summaryStatus !== 401 && summaryStatus !== 403;
+    const pipelinesStatus = (pipelines.error as { response?: { status?: number } } | null)?.response?.status;
+    const hasPipelines = pipelinesStatus !== 401 && pipelinesStatus !== 403;
     const tab: OrganizationTab =
-        chosenTab === 'overview' && !hasOverview
+        (chosenTab === 'overview' && !hasOverview) || (chosenTab === 'pipelines' && !hasPipelines)
             ? 'protocols'
             : chosenTab ?? (summary.isSuccess ? 'overview' : 'protocols');
     const tabs = [
         ...(hasOverview ? [{ label: 'Overview', value: 'overview' as const }] : []),
         { label: 'Protocols', value: 'protocols' as const },
+        ...(hasPipelines ? [{ label: 'Pipelines', value: 'pipelines' as const }] : []),
     ];
     const center = path.data?.find((level) => level.kind === 'center' && level.id !== organization.id);
     const centerName = center?.name ?? parent.data?.name ?? 'its imaging center';
@@ -146,6 +153,8 @@ function OrganizationPage() {
                         protocolCount={data.protocols.filter((p) => p.scope === organization.kind).length}
                         onProtocolsOpen={() => setChosenTab('protocols')}
                     />
+                ) : tab === 'pipelines' ? (
+                    <OrganizationPipelines organizationId={organization.id} kind={organization.kind} />
                 ) : (
                     <OrganizationProtocols
                         organizationId={organization.id}
