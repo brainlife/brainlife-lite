@@ -62,6 +62,7 @@ import AuthRouteGuard from './AuthRouteGuard';
 import OrganizationPage from '@/features/Organization/OrganizationPage';
 import OrganizationsPage from '@/features/Organization/OrganizationsPage';
 import ProtocolEditPage from '@/features/Organization/ProtocolEditPage';
+import ProtocolProjectsPage from '@/features/Organization/ProtocolProjectsPage';
 import ProtocolCheckPage from '@/features/Project/ProtocolCheckPage';
 import ProjectAgreementsGuard from './ProjectAgreementsGuard';
 import ProjectRouteGuard from './ProjectRouteGuard';
@@ -132,6 +133,14 @@ function AppRoutes() {
                 element={
                     <AuthRouteGuard>
                         <OrganizationsPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/organizations/:organizationId/protocols/:protocolId/projects"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolProjectsPage />
                     </AuthRouteGuard>
                 }
             />

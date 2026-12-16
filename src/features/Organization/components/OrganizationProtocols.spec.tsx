@@ -40,6 +40,7 @@ function setup(props: Partial<React.ComponentProps<typeof OrganizationProtocols>
                         }
                     />
                     <Route path="/organizations/o1/protocols/:id" element={<EditPageProbe />} />
+                    <Route path="/organizations/o1/protocols/:id/projects" element={<div>projects page</div>} />
                 </Routes>
             </MemoryRouter>
         </QueryClientProvider>
@@ -52,6 +53,22 @@ describe('OrganizationProtocols', () => {
         vi.mocked(axiosInstance.put).mockReset();
         vi.stubEnv('VITE_WAREHOUSE_API_URL', 'https://wh.test/');
         vi.stubEnv('VITE_DICOMPARE_URL', '/dicompare/');
+    });
+
+    it('summarizes the projects using a protocol and links to their list', async () => {
+        setup({
+            protocols: [
+                row({ usage: { projects: 12, older: 4, flagged: 2, hidden: 8 } }),
+                row({ _id: 'p2', name: 'Unused' }),
+            ],
+        });
+        expect(screen.getByText('Not used by any project yet')).toBeTruthy();
+        fireEvent.click(
+            screen.getByText(
+                "Used by 12 projects · 4 on an older version · 2 with flagged sessions · +8 private projects you can't see"
+            )
+        );
+        expect(await screen.findByText('projects page')).toBeTruthy();
     });
 
     it('creates an empty protocol and goes to its edit page', async () => {

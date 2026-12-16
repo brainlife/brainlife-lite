@@ -38,3 +38,8 @@ export function projectEditBreadcrumbs(args: {
         { name: `${protocol.name} v${protocol.current_version}` },
     ];
 }
+
+/** center › lab › Protocols › <protocol> v<n> › Projects */
+export function projectsBreadcrumbs(args: Parameters<typeof editBreadcrumbs>[0]): IBreadcrumbItem[] {
+    return [...editBreadcrumbs(args), { name: 'Projects' }];
+}
