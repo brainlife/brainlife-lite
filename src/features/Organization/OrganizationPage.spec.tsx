@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { AxiosError } from 'axios';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -88,7 +88,7 @@ it("shows the viewer's role in the lab and in its center", async () => {
         };
     });
     setup();
-    expect(await screen.findByText('You: lab member · center administrator')).toBeInTheDocument();
+    expect(await screen.findByText('You: lab member · center director')).toBeInTheDocument();
 });
 
 it('shows a platform administrator without a role as such', async () => {
@@ -122,7 +122,7 @@ it('shows the center role on a lab page when the lab lookup is refused', async (
         };
     });
     setup();
-    expect(await screen.findByText('You: center administrator')).toBeInTheDocument();
+    expect(await screen.findByText('You: center director')).toBeInTheDocument();
 });
 
 it('shows the sign-in message when auth answers a stale token with 500', async () => {
@@ -231,4 +231,36 @@ it('shows the sign-in message when the summary is refused for a stale token', as
     });
     setup();
     expect(await screen.findByText(/Your sign-in has expired/)).toBeInTheDocument();
+});
+
+it('shows where the lab sits, with names from warehouse, and what the page covers', async () => {
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.endsWith('/summary')) throw refused(401, 'not allowed to read this summary');
+        if (url.endsWith('organization/c1')) throw refused(403, 'Forbidden');
+        if (url.endsWith('/path')) {
+            return {
+                data: {
+                    path: [
+                        { id: 'c1', name: 'UT Imaging Center', kind: 'center', can_open: false },
+                        { id: 'l1', name: 'Lab', kind: 'lab', can_open: true },
+                    ],
+                },
+            };
+        }
+        return {
+            data: {
+                organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: 'c1' },
+                can_edit: false,
+                protocols: [],
+            },
+        };
+    });
+    setup();
+    const trail = await screen.findByRole('navigation', { name: 'Where you are' });
+    expect(within(trail).getByRole('link', { name: 'Organizations' })).toHaveAttribute('href', '/organizations');
+    expect(within(trail).queryByRole('link', { name: 'UT Imaging Center' })).toBeNull();
+    expect(screen.getAllByText('UT Imaging Center').length).toBeGreaterThan(1);
+    expect(screen.getByText('Part of')).toBeInTheDocument();
+    expect(screen.getByText('Lab-wide view')).toBeInTheDocument();
+    expect(screen.queryByText('Parent organization')).toBeNull();
 });

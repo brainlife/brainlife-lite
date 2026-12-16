@@ -4,6 +4,7 @@ import {
     projectEditBreadcrumbs,
     projectsBreadcrumbs,
     protocolEditPath,
+    protocolTrailTail,
 } from './ProtocolEditPage.helpers';
 
 const protocol = { name: 'Prisma', current_version: 2 };
@@ -53,4 +54,13 @@ it('ends the projects page breadcrumbs with Projects', () => {
             protocol: { name: '3T', current_version: 2 },
         }).map((b) => b.name)
     ).toEqual(['Center', 'Lab', 'Protocols', '3T v2', 'Projects']);
+});
+
+it('follows the center › lab trail with Protocols and the protocol, then Projects', () => {
+    const protocol = { _id: 'p1', name: 'Aging', current_version: 3 };
+    expect(protocolTrailTail('l1', protocol)).toEqual([
+        { name: 'Protocols', path: '/organizations/l1' },
+        { name: 'Aging v3', path: '/organizations/l1/protocols/p1' },
+    ]);
+    expect(protocolTrailTail('l1', protocol, true).map((i) => i.name)).toEqual(['Protocols', 'Aging v3', 'Projects']);
 });

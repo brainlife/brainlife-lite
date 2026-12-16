@@ -30,18 +30,20 @@ beforeEach(() => {
     vi.mocked(axiosInstance.get).mockReset();
 });
 
-it('groups organizations into Centers and Labs with links to each', async () => {
+it('lists each center with its labs under it, and other labs on their own', async () => {
     vi.mocked(axiosInstance.get).mockResolvedValue({
         data: [
             { _id: 'l1', name: 'Pestilli lab', kind: 'lab', parent: 'c1' },
             { _id: 'c1', name: 'Imaging center', kind: 'center' },
+            { _id: 'l2', name: 'Other lab', kind: 'lab', parent: 'c9' },
         ],
     });
     setup();
-    const centers = await screen.findByRole('region', { name: 'Centers' });
+    const centers = await screen.findByRole('region', { name: 'Imaging centers and their labs' });
     expect(within(centers).getByRole('link', { name: 'Imaging center' })).toHaveAttribute('href', '/organizations/c1');
+    expect(within(centers).getByRole('link', { name: 'Pestilli lab' })).toHaveAttribute('href', '/organizations/l1');
     const labs = screen.getByRole('region', { name: 'Labs' });
-    expect(within(labs).getByRole('link', { name: 'Pestilli lab' })).toHaveAttribute('href', '/organizations/l1');
+    expect(within(labs).getByRole('link', { name: 'Other lab' })).toHaveAttribute('href', '/organizations/l2');
 });
 
 it('says so when the user belongs to no organization', async () => {
@@ -72,7 +74,7 @@ it("shows the viewer's role on each row, platform administrators without a role 
         ],
     });
     setup();
-    expect(await screen.findByText('You: center administrator')).toBeInTheDocument();
+    expect(await screen.findByText('You: center director')).toBeInTheDocument();
     expect(screen.getByText('You: lab member')).toBeInTheDocument();
     expect(screen.getByText('You: platform administrator')).toBeInTheDocument();
 });

@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { Alert, Chip, CircularProgress, Link, Stack } from '@mui/material';
+import { Alert, Chip, CircularProgress, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import EntityHeader from '@/ui/Layout/EntityHeader';
+import { LevelChip, LevelIcon } from '@/domains/organization/OrganizationLevel';
+import OrganizationTrail from '@/domains/organization/OrganizationTrail';
 import Page from '@/ui/Layout/Page';
 import Tabs from '@/ui/Tabs';
 import SignInExpiredAlert from '@/ui/SignInExpiredAlert';
 import { useAuth } from '@/app/AuthContext';
 import { isPlatformAdmin, redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
+import { scopeText, trailItems } from '@/domains/organization/organizationPath';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { organizationRole, roleWords } from '@/domains/organization/organizationRoles';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
@@ -24,6 +27,8 @@ function OrganizationPage() {
     const parentId = data?.organization.parent;
     const parent = useQuery(organizationQueries.detail(parentId));
     const self = useQuery(organizationQueries.detail(organizationId));
+    // names of the center and lab from warehouse: a lab's people may not look the center up in auth
+    const path = useQuery(organizationQueries.path(organizationId));
     // the overview is for the organization's own administrators (directors) and staff (managers); warehouse refuses everyone else
     const summary = useQuery(organizationQueries.summary(organizationId));
     const { auth } = useAuth();
@@ -85,25 +90,53 @@ function OrganizationPage() {
         ...(hasOverview ? [{ label: 'Overview', value: 'overview' as const }] : []),
         { label: 'Protocols', value: 'protocols' as const },
     ];
+    const center = path.data?.find((level) => level.kind === 'center' && level.id !== organization.id);
+    const centerName = center?.name ?? parent.data?.name ?? 'its imaging center';
+    const labCount = summary.data
+        ? summary.data.rows.filter((row) => row.kind === 'lab').length
+        : self.data?.children?.length;
     return (
         <Page>
             <Stack spacing={2}>
+                {path.data ? <OrganizationTrail items={trailItems(path.data)} /> : null}
                 <EntityHeader
                     title={organization.name}
                     titlePrefix={
                         <>
-                            <Chip size="small" label={organization.kind} />
+                            <LevelChip kind={organization.kind} />
                             {roleText ? (
                                 <Chip size="small" color="primary" variant="outlined" label={roleText} />
                             ) : null}
                         </>
                     }
                 >
-                    {organization.parent ? (
-                        <Link component={RouterLink} to={`/organizations/${organization.parent}`} variant="body2">
-                            {parent.data?.name ?? 'Parent organization'}
-                        </Link>
-                    ) : null}
+                    <Stack spacing={0.25}>
+                        {organization.parent ? (
+                            <Stack direction="row" spacing={0.5} alignItems="center">
+                                <Typography variant="body2" color="text.secondary">
+                                    Part of
+                                </Typography>
+                                <LevelIcon kind="center" />
+                                {center?.can_open === false ? (
+                                    <Typography variant="body2">{centerName}</Typography>
+                                ) : (
+                                    <Link
+                                        component={RouterLink}
+                                        to={`/organizations/${organization.parent}`}
+                                        variant="body2"
+                                    >
+                                        {centerName}
+                                    </Link>
+                                )}
+                            </Stack>
+                        ) : null}
+                        <Typography variant="body2" color="text.secondary">
+                            {scopeText(organization.kind, {
+                                labs: labCount,
+                                projects: summary.data?.totals.projects,
+                            })}
+                        </Typography>
+                    </Stack>
                 </EntityHeader>
                 <Tabs tabs={tabs} value={tab} onChange={setChosenTab} />
                 {tab === 'overview' ? (

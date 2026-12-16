@@ -5,7 +5,8 @@ export type OrganizationRoles =
 
 const ORDER: OrganizationRole[] = ['admin', 'staff', 'member'];
 const PLURAL: Record<OrganizationRole, string> = { admin: 'admins', staff: 'staffs', member: 'members' };
-const WORD: Record<OrganizationRole, string> = { admin: 'administrator', staff: 'staff', member: 'member' };
+// a lab's or center's admin role is its director, the staff role its manager
+const WORD: Record<OrganizationRole, string> = { admin: 'director', staff: 'manager', member: 'member' };
 
 function holds(roles: OrganizationRoles | undefined, role: OrganizationRole, userId: string): boolean {
     if (!roles) return false;
@@ -26,12 +27,12 @@ export function organizationRole(
     return ORDER.find((role) => holds(organization.roles, role, userId)) ?? null;
 }
 
-/** "center administrator", "lab member"; null when the viewer has no role and is not a platform administrator. */
+/** "center director", "lab manager", "lab member"; null when the viewer has no role and is not a platform administrator. */
 export function roleWords(kind: 'lab' | 'center', role: OrganizationRole | null): string | null {
     return role ? `${kind} ${WORD[role]}` : null;
 }
 
-/** "You: lab administrator", or "You: platform administrator" for a platform admin without a role. */
+/** "You: lab director", or "You: platform administrator" for a platform admin without a role. */
 export function roleLabel(
     kind: 'lab' | 'center',
     role: OrganizationRole | null,

@@ -1,3 +1,4 @@
+import { LevelChip } from '@/domains/organization/OrganizationLevel';
 import { useState } from 'react';
 import { Alert, Button, Chip, Link, Paper, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
@@ -66,6 +67,9 @@ function OrganizationProtocols({ organizationId, kind, canEdit, protocols }: Pro
                                 {row.name}
                             </Typography>
                             <Chip size="small" label={`v${row.current_version}`} />
+                            {kind === 'lab' && row.scope === 'center' ? (
+                                <LevelChip kind="center" label="Center protocol" />
+                            ) : null}
                             {based ? (
                                 <Typography variant="body2" color="text.secondary">
                                     {based}

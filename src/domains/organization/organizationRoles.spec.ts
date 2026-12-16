@@ -24,11 +24,11 @@ it('takes the strongest role', () => {
 });
 
 it('words roles by kind', () => {
-    expect(roleWords('center', 'admin')).toBe('center administrator');
+    expect(roleWords('center', 'admin')).toBe('center director');
     expect(roleWords('lab', 'member')).toBe('lab member');
     expect(roleWords('center', null)).toBeNull();
-    expect(roleLabel('center', 'staff', false)).toBe('You: center staff');
-    expect(roleLabel('lab', 'admin', true)).toBe('You: lab administrator');
+    expect(roleLabel('center', 'staff', false)).toBe('You: center manager');
+    expect(roleLabel('lab', 'admin', true)).toBe('You: lab director');
     expect(roleLabel('lab', null, true)).toBe('You: platform administrator');
     expect(roleLabel('lab', null, false)).toBeNull();
 });
