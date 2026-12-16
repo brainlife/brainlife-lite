@@ -59,10 +59,42 @@ describe('useDatasetViewerSidebarListbox', () => {
 
     it('jumps to the last and first enabled items with End and Home', () => {
         const { view, nodes } = setup(items);
-        act(() => view.result.current.handleListboxKeyDown(keyEvent('End')));
+        const end = keyEvent('End');
+        act(() => view.result.current.handleListboxKeyDown(end));
+        expect(end.preventDefault).toHaveBeenCalled();
         expect(view.result.current.activeOptionIndex).toBe(2);
         expect(nodes[2].focus).toHaveBeenCalled();
-        act(() => view.result.current.handleListboxKeyDown(keyEvent('Home')));
+        const home = keyEvent('Home');
+        act(() => view.result.current.handleListboxKeyDown(home));
+        expect(home.preventDefault).toHaveBeenCalled();
+        expect(view.result.current.activeOptionIndex).toBe(0);
+    });
+
+    it('focuses item 0 with End when it is the only enabled item', () => {
+        const { view, nodes } = setup([makeItem('a'), makeItem('b', true)]);
+        act(() => view.result.current.handleListboxKeyDown(keyEvent('End')));
+        expect(nodes[0].focus).toHaveBeenCalled();
+    });
+
+    it('does not throw when the target option has no ref', () => {
+        const view = renderHook(() => useDatasetViewerSidebarListbox(items, vi.fn()));
+        expect(() => act(() => view.result.current.handleListboxKeyDown(keyEvent('ArrowDown')))).not.toThrow();
+        expect(view.result.current.activeOptionIndex).toBe(0);
+    });
+
+    it('ignores keys when the list is empty', () => {
+        const onToggleDataset = vi.fn();
+        const view = renderHook(() => useDatasetViewerSidebarListbox([], onToggleDataset));
+        const event = keyEvent('Enter');
+        expect(() => act(() => view.result.current.handleListboxKeyDown(event))).not.toThrow();
+        expect(event.preventDefault).not.toHaveBeenCalled();
+        expect(onToggleDataset).not.toHaveBeenCalled();
+    });
+
+    it('resets the active index to 0 when the list is emptied', () => {
+        const { view } = setup(items);
+        act(() => view.result.current.setActiveOptionIndex(2));
+        view.rerender({ list: [] });
         expect(view.result.current.activeOptionIndex).toBe(0);
     });
 

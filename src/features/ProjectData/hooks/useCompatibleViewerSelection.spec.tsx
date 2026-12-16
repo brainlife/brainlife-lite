@@ -23,27 +23,35 @@ const tract = dataset('left-arcuate', 'neuro/track/tck');
 const extraTensor = dataset('tensor-two', 'neuro/tensor');
 const mask = dataset('mask-extra', 'neuro/mask');
 
-function mockApi() {
+const dwi = dataset('diffusion', 'neuro/dwi');
+
+function mockApi(overrides: Record<string, string[]> = {}) {
     vi.mocked(api.get).mockImplementation(async (url) => {
-        if (url.endsWith('/mrview-files'))
+        if (url.endsWith('/mrview-files')) {
+            const id = Object.keys(overrides).find((key) => url.includes(key));
             return {
                 data: {
-                    files: (url.includes('anatomy')
-                        ? ['t1.nii.gz']
-                        : url.includes('tensor')
-                          ? ['fa.nii.gz', 'rd.nii.gz']
-                          : url.includes('mask')
-                            ? ['mask.nii.gz']
-                            : ['track.tck']
+                    files: (id
+                        ? overrides[id]
+                        : url.includes('anatomy')
+                          ? ['t1.nii.gz']
+                          : url.includes('tensor')
+                            ? ['fa.nii.gz', 'rd.nii.gz']
+                            : url.includes('mask')
+                              ? ['mask.nii.gz']
+                              : url.includes('diffusion')
+                                ? ['dwi.nii.gz']
+                                : ['track.tck']
                     ).map((name) => ({ name, size: 1024 })),
                 },
             } as never;
+        }
         return { data: { datasets: [t1, tensor, tract, extraTensor, mask], count: 5 } } as never;
     });
 }
 
-function setup(initialDatasets: IDataset[], viewer: 'mrview' | 'itksnap' = 'mrview') {
-    mockApi();
+function setup(initialDatasets: IDataset[], viewer: 'mrview' | 'itksnap' = 'mrview', installMock = mockApi) {
+    installMock();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
@@ -137,5 +145,63 @@ describe('useCompatibleViewerSelection', () => {
     it('reports a problem for a selection with a second subject', () => {
         const view = setup([t1, dataset('other', 'neuro/dwi', '02')]);
         expect(view.result.current.problem).toBe('Choose datasets from exactly one subject.');
+    });
+
+    it('gives the base role to the chosen base and overlay to other base candidates', async () => {
+        const view = setup([t1, dwi]);
+        expect(view.result.current.selectedRole(t1)).toBe('base');
+        expect(view.result.current.selectedRole(dwi)).toBe('overlay');
+        act(() => view.result.current.onBaseChange('diffusion'));
+        expect(view.result.current.selectedRole(dwi)).toBe('base');
+        expect(view.result.current.selectedRole(t1)).toBe('overlay');
+        await waitFor(() => expect(view.result.current.files.isFetching).toBe(false));
+    });
+
+    it('keeps the base dataset selected even when it is not in the chosen list', async () => {
+        const view = setup([t1, tensor, tract]);
+        await settled(view);
+        act(() => view.result.current.onDatasetToggle('anatomy', false));
+        expect(view.result.current.chosen).not.toContain('anatomy');
+        await waitFor(() => expect(view.result.current.files.isFetching).toBe(false));
+        expect(view.result.current.availableFiles.map((file) => file.path)).toContain('t1.nii.gz');
+    });
+
+    it('exposes a failed file inventory and withholds the empty-files problem', async () => {
+        const view = setup([t1, tensor, tract], 'mrview', () => {
+            vi.mocked(api.get).mockImplementation(async (url) => {
+                if (url.endsWith('/mrview-files')) throw new Error('inventory down');
+                return { data: { datasets: [t1, tensor, tract], count: 3 } } as never;
+            });
+        });
+        await waitFor(() => expect(view.result.current.files.isError).toBe(true));
+        expect((view.result.current.files.error as Error).message).toBe('inventory down');
+        expect(view.result.current.availableFiles).toEqual([]);
+        expect(view.result.current.problem).toBe('');
+    });
+
+    it('reports missing files once settled but not while refetching', async () => {
+        const view = setup([tensor, tract], 'mrview', () => mockApi({ 'tensor-one': [] }));
+        await waitFor(() => expect(view.result.current.problem).toContain('No supported image files'));
+        const releases: (() => void)[] = [];
+        vi.mocked(api.get).mockImplementation(
+            () => new Promise((resolve) => releases.push(() => resolve({ data: { files: [] } } as never)))
+        );
+        act(() => void view.result.current.files.refetch());
+        await waitFor(() => expect(view.result.current.files.isFetching).toBe(true));
+        expect(view.result.current.problem).toBe('');
+        releases.forEach((release) => release());
+        await waitFor(() => expect(view.result.current.files.isFetching).toBe(false));
+    });
+
+    it('keeps earlier file toggles when a base file is chosen', async () => {
+        const view = setup([tensor, tract]);
+        await waitFor(() => expect(view.result.current.availableFiles.length).toBeGreaterThan(0));
+        const track = view.result.current.availableFiles.find((file) => file.path === 'track.tck')!;
+        const baseFile = view.result.current.availableFiles.find((file) => file.path === 'rd.nii.gz')!;
+        expect(view.result.current.isLayerEnabled(track)).toBe(true);
+        act(() => view.result.current.onFileToggle(layerKey(track), false));
+        act(() => view.result.current.onBaseFileChange(layerKey(baseFile)));
+        expect(view.result.current.isLayerEnabled(track)).toBe(false);
+        expect(view.result.current.isLayerEnabled(baseFile)).toBe(true);
     });
 });

@@ -8,6 +8,7 @@ import {
     findFirstEnabledIndex,
     findLastEnabledIndex,
     findNextEnabledIndex,
+    getDatasetDetailRows,
     getDatasetLabel,
     getDatasetThumbnail,
 } from './DatasetViewerSidebar.helpers';
@@ -89,6 +90,12 @@ describe('buildDatasetSidebarItems', () => {
         expect(second.comparisonCode).toBeUndefined();
     });
 
+    it('attaches the detail rows for each dataset', () => {
+        const [first] = buildDatasetSidebarItems(datasets, [], 2);
+        expect(first.details).toEqual(getDatasetDetailRows(datasets[0]));
+        expect(first.details).toContainEqual({ label: 'Subject', value: 'one' });
+    });
+
     it('disables unselected items once the maximum is reached', () => {
         const [first, second] = buildDatasetSidebarItems(datasets, ['a'], 1);
         expect(first.isSelectionDisabled).toBe(false);
@@ -110,6 +117,10 @@ describe('filterAvailableDatasetItems', () => {
 
     it('matches the label case-insensitively after trimming', () => {
         expect(filterAvailableDatasetItems(items, ' SUB-2 ').map((item) => item.id)).toEqual(['b']);
+    });
+
+    it('matches a mixed-case label against a lowercase search', () => {
+        expect(filterAvailableDatasetItems(items, 'sub-1').map((item) => item.id)).toEqual(['a']);
     });
 });
 
@@ -141,5 +152,12 @@ describe('enabled index helpers', () => {
         expect(clampActiveOptionIndex(items, 3)).toBe(3);
         expect(clampActiveOptionIndex(items, 0)).toBe(1);
         expect(clampActiveOptionIndex([items[0], items[2]], 1)).toBe(1);
+    });
+
+    it('treats index 0 as a valid first and last enabled item', () => {
+        const edge = [makeItem('a'), makeItem('b', { isSelectionDisabled: true })];
+        expect(findLastEnabledIndex(edge)).toBe(0);
+        expect(findFirstEnabledIndex(edge)).toBe(0);
+        expect(clampActiveOptionIndex(edge, 1)).toBe(0);
     });
 });

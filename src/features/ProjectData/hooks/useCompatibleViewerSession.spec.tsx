@@ -14,8 +14,10 @@ vi.mock('@/domains/task/viewerTask', () => ({ stopReviewTask: vi.fn() }));
 
 const scene: MrViewScene = { version: 1, layers: [] };
 
+let client: QueryClient;
+
 function setup(hasProject = true) {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
@@ -125,5 +127,93 @@ describe('useCompatibleViewerSession', () => {
         act(() => void view.result.current.launch(scene, ''));
         view.unmount();
         expect(signal?.aborted).toBe(true);
+    });
+
+    it('is busy and locked while a launch is in flight and ignores a second launch', async () => {
+        vi.mocked(launchCombo).mockImplementation(() => new Promise(() => undefined));
+        const view = setup();
+        act(() => void view.result.current.launch(scene, ''));
+        expect(view.result.current.busy).toBe(true);
+        expect(view.result.current.locked).toBe(true);
+        await act(async () => view.result.current.launch(scene, ''));
+        expect(launchCombo).toHaveBeenCalledTimes(1);
+    });
+
+    it('clears the previous error and warnings when a new launch starts', async () => {
+        vi.mocked(launchCombo)
+            .mockImplementationOnce(async (options) => {
+                options.onWarnings?.(['careful']);
+                throw new Error('boom');
+            })
+            .mockImplementationOnce(() => new Promise(() => undefined));
+        const view = setup();
+        await act(async () => view.result.current.launch(scene, ''));
+        expect(view.result.current.error).toBe('boom');
+        expect(view.result.current.compatibilityWarnings).toEqual(['careful']);
+        act(() => void view.result.current.launch(scene, ''));
+        expect(view.result.current.error).toBe('');
+        expect(view.result.current.compatibilityWarnings).toEqual([]);
+    });
+
+    it('polls the preflight every 3 seconds until it is ready or fails', async () => {
+        vi.mocked(launchCombo).mockImplementation(async (options) => {
+            options.onTask?.('task-1');
+            return { url: 'u' } as never;
+        });
+        const view = setup();
+        await act(async () => view.result.current.launch(scene, ''));
+        const options = client.getQueryCache().find({ queryKey: ['mrview-preflight', 'task-1'] })!.observers[0]
+            .options as unknown as {
+            retry: unknown;
+            refetchInterval: (query: unknown) => number | false;
+        };
+        const query = (data: unknown, error: unknown = null) => ({ state: { data, error } });
+        expect(options.retry).toBe(false);
+        expect(options.refetchInterval(query(undefined))).toBe(3000);
+        expect(options.refetchInterval(query({ state: 'starting' }))).toBe(3000);
+        expect(options.refetchInterval(query({ state: 'ready' }))).toBe(false);
+        expect(options.refetchInterval(query(undefined, new Error('x')))).toBe(false);
+    });
+
+    it('ignores a second stop while one is in flight', async () => {
+        vi.mocked(launchCombo).mockImplementation(async (options) => {
+            options.onTask?.('task-1');
+            return { url: 'u' } as never;
+        });
+        vi.mocked(stopReviewTask).mockImplementation(() => new Promise(() => undefined));
+        const view = setup();
+        await act(async () => view.result.current.launch(scene, ''));
+        act(() => void view.result.current.stop());
+        expect(view.result.current.stopping).toBe(true);
+        await act(async () => view.result.current.stop());
+        expect(stopReviewTask).toHaveBeenCalledTimes(1);
+    });
+
+    it('aborts an in-flight launch when stopping', async () => {
+        let signal: AbortSignal | undefined;
+        vi.mocked(launchCombo).mockImplementation(async (options) => {
+            signal = options.signal;
+            options.onTask?.('task-1');
+            return new Promise(() => undefined);
+        });
+        vi.mocked(stopReviewTask).mockResolvedValue(undefined as never);
+        const view = setup();
+        act(() => void view.result.current.launch(scene, ''));
+        await waitFor(() => expect(view.result.current.taskId).toBe('task-1'));
+        expect(signal?.aborted).toBe(false);
+        await act(async () => view.result.current.stop());
+        expect(signal?.aborted).toBe(true);
+    });
+
+    it('shows the message of an Error thrown while stopping', async () => {
+        vi.mocked(launchCombo).mockImplementation(async (options) => {
+            options.onTask?.('task-1');
+            return { url: 'u' } as never;
+        });
+        vi.mocked(stopReviewTask).mockRejectedValue(new Error('x'));
+        const view = setup();
+        await act(async () => view.result.current.launch(scene, ''));
+        await act(async () => view.result.current.stop());
+        expect(view.result.current.error).toBe('x');
     });
 });
