@@ -89,10 +89,3 @@ export function distributionChartRows(
 }
 
 export type DistributionChartRow = ReturnType<typeof distributionChartRows>[number];
-
-export const distributionGuideParagraphs = [
-    'Each dot is one image’s score. Every image has equal weight. The diamond shows their mean; the line inside the box shows their median.',
-    'The box contains the middle 50% of scores. Whiskers reach the outer scores within 1.5 times that box’s range. Hollow dots mark scores beyond the whiskers.',
-    'Whiskers show spread, not standard deviation or confidence intervals. The leaderboard ranks by mean; the diamond matches it when the same image scores are available.',
-    'Missing scores are omitted, never replaced with zero. With fewer than four scores, only dots and the mean are shown. Use the pin buttons to compare up to five teams.',
-];

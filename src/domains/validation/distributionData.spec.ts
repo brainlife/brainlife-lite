@@ -1,5 +1,5 @@
 import { BenchmarkDistributions, Batch } from './validationEngine';
-import { distributionChartRows, distributionGuideParagraphs, imageDistribution } from './distributionData';
+import { distributionChartRows, imageDistribution } from './distributionData';
 
 const metrics = (value: number | null) => ({ raw: { dice: value } });
 const batch = (id: string, fileCount: number, mean?: number, n = 4) =>
@@ -74,11 +74,5 @@ describe('distributionChartRows', () => {
         const rows = distributionChartRows([batch('a', 2), batch('b', 3)], undefined, 'raw', 'dice');
         expect(rows.map((item) => item.expected)).toEqual([2, 3]);
         expect(rows.every((item) => !item.data)).toBe(true);
-    });
-});
-
-describe('distributionGuideParagraphs', () => {
-    it('keeps the four reading-guide paragraphs', () => {
-        expect(distributionGuideParagraphs).toHaveLength(4);
     });
 });
