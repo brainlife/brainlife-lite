@@ -7,8 +7,8 @@ import { getHeroOverlayGradient } from '../heroGradient.utils';
 import { Settings } from '@mui/icons-material';
 import { Box, Button, Typography } from '@mui/material';
 import Markdown from '@/ui/Markdown/Markdown';
-import PublicationPageRelease from '@features/Publications/components/PublicationPageRelease';
-import PublicationVisualizationViewer from '@features/Publications/components/PublicationVisualizationViewer';
+import PublicationPageRelease from '@features/PublicationPage/components/PublicationPageRelease';
+import PublicationVisualizationViewer from '@features/PublicationPage/components/PublicationVisualizationViewer';
 import { IProject } from '@/domains/project/Project.model';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import {

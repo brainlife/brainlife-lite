@@ -1,4 +1,4 @@
-import { getHeroOverlayGradient } from '@/features/Publications/heroGradient.utils';
+import { getHeroOverlayGradient } from '@/features/PublicationPage/heroGradient.utils';
 import { Box, Skeleton, Stack } from '@mui/material';
 import {
     contentGroupSx,
