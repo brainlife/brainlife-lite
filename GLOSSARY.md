@@ -90,6 +90,10 @@ The not-found page at `/notfound` and the not-allowed page at `/notallowed`.
 The signed-in user's home page at `/dashboard`, with stat tiles, cards for projects, apps, resources, datatypes and recent runs, and the Skai side panel.
 _Avoid_: confusing with the stat tiles and cards on ProjectOverview, which show one project.
 
+**Organization**:
+The page for one center or lab at `/organizations/:organizationId`, with its header (name, kind, parent) and a Protocols tab that lists the organization's imaging protocols and opens them in the protocol viewer.
+_Avoid_: confusing with Project, which belongs to a lab.
+
 **Project**:
 The page for one project at `/projects/:projectId`, with its header and tabs, and the project settings page at `/projects/:projectId/settings`. Each tab's content belongs to its own Project feature.
 _Avoid_: confusing with Projects, the project list.

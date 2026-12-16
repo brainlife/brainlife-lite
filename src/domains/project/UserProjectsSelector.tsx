@@ -21,7 +21,7 @@ function UserProjectsSelector({
     const totalProjects = [...(data?.iOwn || []), ...(data?.adminOf || []), ...(data?.memberOf || [])];
     const filteredProjects = totalProjects.filter(
         (project) =>
-            project._id !== omitProjectFromOptions && project.name.toLowerCase().includes(searchedValue.toLowerCase())
+            project._id !== omitProjectFromOptions && project.name?.toLowerCase().includes(searchedValue.toLowerCase())
     );
 
     if (isLoading) {
