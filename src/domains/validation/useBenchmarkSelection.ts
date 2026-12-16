@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Batch } from './validationEngine';
-import { isEligibleForComparison, togglePinnedTeam } from './benchmarkOverview.helpers';
+import { isEligibleForComparison, togglePinnedTeam } from './benchmarkComparison.helpers';
 
 // Pinned teams stay pinned while the filters change, but only teams still in scope are used.
 export function useBenchmarkSelection(rows: Batch[], scopeRows: Batch[]) {

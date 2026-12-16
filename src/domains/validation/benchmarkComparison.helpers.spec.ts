@@ -4,7 +4,7 @@ import {
     imageCountLabel,
     isEligibleForComparison,
     togglePinnedTeam,
-} from './benchmarkOverview.helpers';
+} from './benchmarkComparison.helpers';
 import { Batch } from './validationEngine';
 
 const batch = (overrides: Partial<Batch>) => ({ id: 'b', team: 'b', status: 'complete', ...overrides }) as Batch;
