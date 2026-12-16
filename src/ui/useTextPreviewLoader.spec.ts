@@ -20,6 +20,21 @@ describe('loadPreviewFromUrl', () => {
         });
     });
 
+    it('rejects a body over the limit even without a content-length header', async () => {
+        stubFetch({
+            ok: true,
+            headers: new Headers({ 'content-type': 'text/plain' }),
+            arrayBuffer: async () => new Uint8Array(1024 * 1024 + 1).fill(97).buffer,
+        });
+        await expect(loadPreviewFromUrl('/big')).rejects.toThrow('Preview limited to files smaller than');
+        stubFetch({
+            ok: true,
+            headers: new Headers({ 'content-type': 'text/plain' }),
+            arrayBuffer: async () => new Uint8Array(1024 * 1024).fill(97).buffer,
+        });
+        await expect(loadPreviewFromUrl('/edge')).resolves.toMatchObject({ byteLength: 1024 * 1024 });
+    });
+
     it('rejects failed, oversized and binary responses', async () => {
         stubFetch({ ok: false, status: 500 });
         await expect(loadPreviewFromUrl('/a')).rejects.toThrow('Failed to load preview (500)');
@@ -35,7 +50,7 @@ describe('loadPreviewFromUrl', () => {
 });
 
 describe('useTextPreviewLoader', () => {
-    const base = { open: true, fileName: 'a.txt', sourceUrl: null, allowJsonFormatting: true };
+    const base = { open: true, fileName: 'a.txt', sourceUrl: null as string | null, allowJsonFormatting: true };
 
     it('uses supplied content without fetching', async () => {
         const fetchSpy = vi.fn();
@@ -62,5 +77,36 @@ describe('useTextPreviewLoader', () => {
         act(() => rerender({ ...base, open: false, preview: { content: 'x' } }));
         await waitFor(() => expect(result.current.content).toBe(''));
         expect(result.current.hasSource).toBe(false);
+    });
+
+    it('does not fetch when open without a source', () => {
+        const fetchSpy = vi.fn();
+        vi.stubGlobal('fetch', fetchSpy);
+        const { result } = renderHook(() => useTextPreviewLoader(base));
+        expect(result.current.hasSource).toBe(false);
+        expect(result.current.loading).toBe(false);
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('uses the supplied content type', async () => {
+        const { result } = renderHook(() =>
+            useTextPreviewLoader({
+                ...base,
+                preview: { content: '{"a":1}', contentType: 'application/json', byteLength: 99 },
+            })
+        );
+        await waitFor(() => expect(result.current.contentType).toBe('application/json'));
+        expect(result.current.contentBytes).toBe(99);
+    });
+
+    it('clears the previous content when a later load fails', async () => {
+        stubFetch({ ok: false, status: 500 });
+        const { result, rerender } = renderHook((props) => useTextPreviewLoader(props), {
+            initialProps: { ...base, preview: { content: 'old' } as { content: string } | undefined },
+        });
+        await waitFor(() => expect(result.current.content).toBe('old'));
+        rerender({ ...base, sourceUrl: '/bad', preview: undefined });
+        await waitFor(() => expect(result.current.error).toBe('Failed to load preview (500)'));
+        expect(result.current.content).toBe('');
     });
 });

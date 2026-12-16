@@ -2,9 +2,11 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDatatypeOverflow } from './useDatatypeOverflow';
 
+let rootWidth = 150;
 const widths: Record<string, number> = { 'data-measure-tag': 40, 'data-measure-annotation': 30 };
 
 beforeEach(() => {
+    rootWidth = 150;
     vi.stubGlobal(
         'ResizeObserver',
         class {
@@ -16,7 +18,7 @@ beforeEach(() => {
         const key = Object.keys(widths).find((attribute) => this.hasAttribute(attribute));
         return key ? widths[key] : 10;
     });
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => rootWidth);
 });
 afterEach(() => {
     cleanup();
@@ -59,5 +61,11 @@ describe('useDatatypeOverflow', () => {
     it('collapses tags that do not fit in the measured width', async () => {
         render(<Harness tags={['a', 'b', 'c', 'd']} annotations={[]} />);
         await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('2/0'));
+    });
+
+    it('collapses annotations that do not fit while keeping the ones that do', async () => {
+        rootWidth = 95;
+        render(<Harness tags={[]} annotations={['x', 'y', 'z']} />);
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('0/1'));
     });
 });

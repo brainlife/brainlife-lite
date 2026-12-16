@@ -32,4 +32,13 @@ describe('useTextPreviewSearch', () => {
         rerender({ ...base, hasSource: false });
         expect(result.current.searchQuery).toBe('');
     });
+
+    it('resets the active match to the first one when the query changes', () => {
+        const { result } = renderHook(() => useTextPreviewSearch(base));
+        act(() => result.current.setSearchQuery('cat'));
+        act(() => result.current.handleNextMatch());
+        expect(result.current.activeMatchIndex).toBe(1);
+        act(() => result.current.setSearchQuery('Cat'));
+        expect(result.current.activeMatchIndex).toBe(0);
+    });
 });

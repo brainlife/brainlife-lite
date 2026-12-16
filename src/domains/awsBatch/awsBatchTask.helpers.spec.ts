@@ -22,6 +22,14 @@ describe('awsBatchTask helpers', () => {
         expect(formatLogEvents([{ timestamp: 0, message: 'hi' } as never])).toBe('[1970-01-01T00:00:00.000Z] hi');
     });
 
+    it('joins several log events with newlines', () => {
+        const events = [
+            { timestamp: 0, message: 'a' },
+            { timestamp: 1000, message: 'b' },
+        ] as never[];
+        expect(formatLogEvents(events)).toBe('[1970-01-01T00:00:00.000Z] a\n[1970-01-01T00:00:01.000Z] b');
+    });
+
     it('picks copy feedback for excerpts and loaded logs', () => {
         expect(getCopyFeedback(true, true)).toBe('Log excerpt copied.');
         expect(getCopyFeedback(false, true)).toBe('Loaded logs copied.');

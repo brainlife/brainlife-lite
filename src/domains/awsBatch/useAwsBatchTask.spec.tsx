@@ -84,4 +84,146 @@ describe('useAwsBatchTask', () => {
         act(() => result.current.handlePauseToggle());
         expect(result.current.paused).toBe(true);
     });
+
+    describe('saved log', () => {
+        const logTarget = { path: 'output/recon.log', text: 'fault', line: 1, offset: 0 };
+        const savedLog = {
+            path: logTarget.path,
+            text: 'fault\nnext',
+            offset: 0,
+            size: 10,
+            truncated: false,
+            binary: false,
+        };
+        const mockSavedLog = () =>
+            mocks.get.mockImplementation((url: string) => {
+                if (url.includes('/s3preview')) return Promise.resolve({ data: savedLog });
+                if (url.includes('/awslogs')) {
+                    return Promise.resolve({ data: { events: [{ timestamp: 0, message: 'cloud' }], nextToken: 'x' } });
+                }
+                return Promise.resolve({ data: { status: 'FAILED' } });
+            });
+        const openSavedLog = async () => {
+            mockSavedLog();
+            const view = renderTaskHook({ logTarget });
+            await waitFor(() => expect(view.result.current.focusedLog.data).toBeDefined());
+            return view.result;
+        };
+
+        it('copies and downloads the saved excerpt with matching feedback', async () => {
+            const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'));
+            Object.assign(navigator, { clipboard: { writeText } });
+            const result = await openSavedLog();
+            await act(() => result.current.handleLogCopy());
+            expect(writeText).toHaveBeenCalledWith('fault\nnext');
+            expect(result.current.feedback).toBe('Log excerpt copied.');
+            await act(() => result.current.handleLogCopy());
+            expect(result.current.feedback).toBe('Copy failed. Use Download log instead.');
+            act(() => result.current.handleLogDownload());
+            expect(mocks.downloadFile).toHaveBeenCalledWith(
+                'aws-batch-job.log',
+                'fault\nnext',
+                'text/plain;charset=utf-8'
+            );
+        });
+
+        it('stops following while a saved log is open and resumes on going back', async () => {
+            const result = await openSavedLog();
+            expect(result.current.follow).toBe(false);
+            expect(result.current.expanded).toBe(true);
+            act(() => result.current.handleBackToCloudWatch());
+            expect(result.current.follow).toBe(true);
+            expect(result.current.feedback).toBe('');
+            expect(result.current.focusedLog.target).toBeUndefined();
+        });
+    });
+
+    describe('streaming and polling', () => {
+        const runningTask = { ...task, status: ETaskStatus.RUNNING };
+        const mockRunning = (jobStatus: string) =>
+            mocks.get.mockImplementation((url: string) =>
+                Promise.resolve({
+                    data: url.includes('/awslogs')
+                        ? { events: [{ timestamp: 0, message: 'x' }], nextToken: 't', logStreamName: 'stream' }
+                        : { status: jobStatus },
+                })
+            );
+        const renderRunning = (jobStatus: string) => {
+            mockRunning(jobStatus);
+            return renderTaskHook({ task: runningTask });
+        };
+
+        it('streams while the task runs and a log stream exists', async () => {
+            const { result } = renderRunning('RUNNING');
+            await waitFor(() => expect(result.current.details?.status).toBe('RUNNING'));
+            await waitFor(() => expect(result.current.streaming).toBe(true));
+        });
+
+        it('does not stream once the AWS job reports SUCCEEDED or FAILED', async () => {
+            for (const jobStatus of ['SUCCEEDED', 'FAILED']) {
+                client.clear();
+                const { result, unmount } = renderRunning(jobStatus);
+                await waitFor(() => expect(result.current.details?.status).toBe(jobStatus));
+                expect(result.current.streaming).toBe(false);
+                unmount();
+            }
+        });
+
+        it('does not stream without a log stream or for a finished task', async () => {
+            mocks.get.mockImplementation((url: string) =>
+                Promise.resolve({
+                    data: url.includes('/awslogs') ? { events: [], nextToken: 't' } : { status: 'RUNNING' },
+                })
+            );
+            const noStream = renderTaskHook({ task: runningTask });
+            await waitFor(() => expect(noStream.result.current.details?.status).toBe('RUNNING'));
+            expect(noStream.result.current.streaming).toBe(false);
+            noStream.unmount();
+            const { result } = renderTaskHook();
+            await waitFor(() => expect(result.current.logs.phase).not.toBe('loading'));
+            expect(result.current.streaming).toBe(false);
+        });
+
+        it('keeps showing the stream controls while paused after a log error', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            try {
+                let logCalls = 0;
+                mocks.get.mockImplementation((url: string) => {
+                    if (!url.includes('/awslogs')) return Promise.resolve({ data: { status: 'RUNNING' } });
+                    logCalls += 1;
+                    return logCalls === 1
+                        ? Promise.resolve({
+                              data: { events: [{ timestamp: 0, message: 'x' }], nextToken: 't', logStreamName: 's' },
+                          })
+                        : Promise.reject({ response: { status: 500, data: { message: 'down' } } });
+                });
+                const { result } = renderTaskHook({ task: runningTask });
+                await waitFor(() => expect(result.current.logs.stream).toBe('s'));
+                await act(() => vi.advanceTimersByTimeAsync(6000));
+                await waitFor(() => expect(result.current.logs.phase).toBe('error'));
+                expect(result.current.streaming).toBe(false);
+                act(() => result.current.handlePauseToggle());
+                expect(result.current.streaming).toBe(true);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('keeps the stream available while paused and stops polling logs', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            try {
+                const { result } = renderRunning('RUNNING');
+                await waitFor(() => expect(result.current.streaming).toBe(true));
+                act(() => result.current.handlePauseToggle());
+                expect(result.current.paused).toBe(true);
+                expect(result.current.streaming).toBe(true);
+                const logCalls = () => mocks.get.mock.calls.filter(([url]) => String(url).includes('/awslogs')).length;
+                const before = logCalls();
+                await act(() => vi.advanceTimersByTimeAsync(12000));
+                expect(logCalls()).toBe(before);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+    });
 });

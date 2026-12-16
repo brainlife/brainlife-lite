@@ -101,4 +101,64 @@ describe('useNiiVueViewer', () => {
         expect(result.current.selectedMeshUrls).toEqual([]);
         expect(niivueMocks.removeMesh).toHaveBeenCalledWith(0);
     });
+
+    describe('tract loading', () => {
+        const twoTracts = [
+            { url: '/a.tck', name: 'a.tck' },
+            { url: '/b.tck', name: 'b.tck' },
+        ];
+        const renderTracts = async (inputMeshSources = twoTracts) => {
+            niivueMocks.addMesh.mockResolvedValue(undefined);
+            const view = renderViewerHook({ ...baseParams, inputMeshSources });
+            await waitFor(() => expect(view.result.current.loading).toBe(false));
+            return view.result;
+        };
+
+        it('rolls back the selection on a load error and allows a retry', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => undefined);
+            const result = await renderTracts();
+            niivueMocks.addMesh.mockRejectedValueOnce(new Error('network'));
+            await act(() => result.current.handleMeshLoad(result.current.meshSources[1]));
+            expect(result.current.meshError).toBe('Failed to load b.tck');
+            expect(result.current.selectedMeshUrls).toEqual(['/a.tck']);
+            expect(result.current.loadingMeshUrls).toEqual([]);
+            await act(() => result.current.handleMeshLoad(result.current.meshSources[1]));
+            expect(niivueMocks.addMesh).toHaveBeenCalledTimes(3);
+            expect(result.current.meshError).toBeNull();
+            expect(result.current.selectedMeshUrls).toEqual(['/a.tck', '/b.tck']);
+        });
+
+        it('loads the same tract only once, in flight or after it finished', async () => {
+            const result = await renderTracts();
+            const second = result.current.meshSources[1];
+            await act(async () => {
+                await Promise.all([result.current.handleMeshLoad(second), result.current.handleMeshLoad(second)]);
+            });
+            expect(niivueMocks.addMesh).toHaveBeenCalledTimes(2);
+            await act(() => result.current.handleMeshLoad(second));
+            expect(niivueMocks.addMesh).toHaveBeenCalledTimes(2);
+        });
+
+        it('loads a tract again after it was unloaded', async () => {
+            const result = await renderTracts();
+            const second = result.current.meshSources[1];
+            await act(() => result.current.handleMeshLoad(second));
+            act(() => result.current.handleMeshUnload(second));
+            expect(result.current.selectedMeshUrls).toEqual(['/a.tck']);
+            await act(() => result.current.handleMeshLoad(second));
+            expect(niivueMocks.addMesh).toHaveBeenCalledTimes(3);
+        });
+
+        it('asks before loading more than ten tracts and loads none when declined', async () => {
+            const many = Array.from({ length: 11 }, (_, index) => ({ url: `/t${index}.tck`, name: `t${index}.tck` }));
+            const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+            const result = await renderTracts(many);
+            await act(() => result.current.handleAllMeshesLoad());
+            expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Load all 11 tracts?'));
+            expect(niivueMocks.addMesh).toHaveBeenCalledTimes(1);
+            confirm.mockReturnValue(true);
+            await act(() => result.current.handleAllMeshesLoad());
+            expect(niivueMocks.addMesh).toHaveBeenCalledTimes(11);
+        });
+    });
 });

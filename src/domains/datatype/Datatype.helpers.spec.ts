@@ -69,4 +69,33 @@ describe('computeVisibleCounts', () => {
             annotationCount: 0,
         });
     });
+
+    // A narrow trailing tag is smaller than the overflow marker, so only the fits-everything branch keeps both tags.
+    const narrowTail = {
+        ...base,
+        hasAnnotations: false,
+        tagTotal: 2,
+        annotationTotal: 0,
+        tagWidths: [40, 5],
+        annotationWidths: [],
+        tagOverflowWidth: 28,
+    };
+
+    it('treats an exact fit as fitting', () => {
+        expect(computeVisibleCounts({ ...narrowTail, availableWidth: 45 })).toEqual({
+            tagCount: 2,
+            annotationCount: 0,
+        });
+        expect(computeVisibleCounts({ ...narrowTail, availableWidth: 44 })).toEqual({
+            tagCount: 0,
+            annotationCount: 0,
+        });
+    });
+
+    it('leaves chrome width out of the fit check when there are no annotations', () => {
+        expect(computeVisibleCounts({ ...narrowTail, chromeWidth: 100, availableWidth: 45 })).toEqual({
+            tagCount: 2,
+            annotationCount: 0,
+        });
+    });
 });
