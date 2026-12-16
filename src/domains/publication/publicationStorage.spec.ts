@@ -91,6 +91,12 @@ describe('loadPublicationS3Level', () => {
         vi.unstubAllGlobals();
     });
 
+    it('does not follow a continuation token when the listing is not truncated', async () => {
+        vi.mocked(axiosInstance.get).mockResolvedValue({ data: { nextContinuationToken: 't' } });
+        await loadPublicationS3Level({ publicationId: 'pub', group: {}, prefix: 'p/' });
+        expect(axiosInstance.get).toHaveBeenCalledTimes(1);
+    });
+
     it('returns an empty level when there is no publication and no bucket', async () => {
         await expect(loadPublicationS3Level({ group: {}, prefix: 'p/' })).resolves.toEqual({ folders: [], files: [] });
     });

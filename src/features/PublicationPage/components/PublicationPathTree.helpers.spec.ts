@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { COHORT_TONE_SX, DATATYPE_TONE_SX, activeCohortChip, cohortChip, datatype } from './PublicationPathTree.consts';
 import {
+    COHORT_TONE_SX,
+    DATATYPE_TONE_SX,
+    activeCohortChip,
+    cohortBadge,
+    cohortChip,
+    datatype,
+} from './PublicationPathTree.consts';
+import {
+    cohortBadgeSx,
     cohortChipSx,
     cohortToneSx,
     datatypeLabel,
@@ -118,6 +126,17 @@ describe('cohortChipSx', () => {
     });
 });
 
+describe('cohortBadgeSx', () => {
+    it('lays the cohort tone over the base badge', () => {
+        expect(cohortBadgeSx('PING')).toEqual({ ...cohortBadge, ...COHORT_TONE_SX.ping });
+        expect(cohortBadgeSx('PING').color).toBe('var(--mui-palette-error-main)');
+    });
+
+    it('keeps the plain badge for a cohort without a tone', () => {
+        expect(cohortBadgeSx('ADNI')).toEqual(cohortBadge);
+    });
+});
+
 describe('datatypePillSx', () => {
     it('lays the datatype tone over the base pill', () => {
         expect(datatypePillSx('neuro/dwi')).toEqual({ ...datatype, ...DATATYPE_TONE_SX.diffusion });
@@ -149,6 +168,10 @@ describe('formatSize and formatCount', () => {
         [Number.NaN, ''],
         [0, '0 B'],
         [512, '512.0 B'],
+        [1000, '1000.0 B'],
+        [1023, '1023.0 B'],
+        [10 * 1024, '10.0 KB'],
+        [9.5 * 1024, '9.50 KB'],
         [1024, '1.00 KB'],
         [15 * 1024 * 1024, '15.0 MB'],
         [1024 ** 5 * 2, '2048.0 TB'],
@@ -176,6 +199,10 @@ describe('subject helpers', () => {
         expect(subjectCohorts(datasets, { a: 'PING', b: 'HCP', c: 'PING' })).toEqual(['HCP', 'PING']);
     });
 
+    it('leaves out datasets that have no cohort when listing the cohorts of a subject', () => {
+        expect(subjectCohorts(datasets, { a: 'PING' })).toEqual(['PING']);
+    });
+
     describe('filterSubjectsBySearch', () => {
         const grouped: Array<[string, ReturnType<typeof dataset>[]]> = [
             ['01', [dataset('a')]],
@@ -185,6 +212,17 @@ describe('subject helpers', () => {
             a: { datatype: 'neuro/dwi', datatype_tags: ['Preprocessed'] },
             b: { datatype: 'neuro/anat' },
         } as never;
+
+        it('ignores case in the subject name', () => {
+            const named: Array<[string, ReturnType<typeof dataset>[]]> = [['Sub-A', [dataset('a')]]];
+            expect(filterSubjectsBySearch(named, metadata, 'sub-a')).toEqual(named);
+        });
+
+        it('keeps a subject when only one of its datasets matches', () => {
+            const shared: Array<[string, ReturnType<typeof dataset>[]]> = [['01', [dataset('a'), dataset('b')]]];
+            expect(filterSubjectsBySearch(shared, metadata, 'dwi')).toEqual(shared);
+            expect(filterSubjectsBySearch(shared, metadata, 'anat')).toEqual(shared);
+        });
 
         it('keeps everything for a blank search', () => {
             expect(filterSubjectsBySearch(grouped, metadata, '  ')).toEqual(grouped);

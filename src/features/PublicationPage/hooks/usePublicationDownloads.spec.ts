@@ -96,6 +96,49 @@ describe('usePublicationDownloads', () => {
             await act(() => result.current.downloadItem(file));
             expect(result.current.downloadError).toBe('This file could not be downloaded. Please try again.');
         });
+
+        it('signs the url for a publication even when the entry has its own url and a bucket is set', async () => {
+            vi.mocked(signedPublicationDownloadUrl).mockResolvedValue('https://signed/f');
+            const { result } = renderHook(() => usePublicationDownloads({ ...publicationOptions, bucketName: 'bkt' }));
+            await act(() => result.current.downloadItem({ ...file, url: 'https://x/f' }));
+            expect(signedPublicationDownloadUrl).toHaveBeenCalledTimes(1);
+            expect(window.open).toHaveBeenCalledWith('https://signed/f', '_blank', 'noopener');
+        });
+
+        it('does not add the root prefix twice to a key that already has it', async () => {
+            const { result } = renderHook(() =>
+                usePublicationDownloads({ bucketName: 'bkt', rootPrefix: 'root', loadLevel })
+            );
+            await act(() => result.current.downloadItem({ ...file, key: 'root/project/a.txt' }));
+            expect(window.open).toHaveBeenCalledWith(
+                'https://bkt.s3.amazonaws.com/root/project/a.txt',
+                '_blank',
+                'noopener,noreferrer'
+            );
+        });
+
+        it('marks the file as downloading while its url loads', async () => {
+            let resolveUrl: (url: string) => void = () => {};
+            vi.mocked(signedPublicationDownloadUrl).mockReturnValue(new Promise((resolve) => (resolveUrl = resolve)));
+            const { result } = renderHook(() => usePublicationDownloads(publicationOptions));
+            let download: Promise<void> = Promise.resolve();
+            act(() => {
+                download = result.current.downloadItem(file);
+            });
+            expect(result.current.downloadingKeys.has(file.key)).toBe(true);
+            await act(async () => {
+                resolveUrl('https://signed/f');
+                await download;
+            });
+            expect(result.current.downloadingKeys.has(file.key)).toBe(false);
+        });
+
+        it('uses the generic message when the server message is not text', async () => {
+            vi.mocked(signedPublicationDownloadUrl).mockRejectedValueOnce({ response: { data: { message: 42 } } });
+            const { result } = renderHook(() => usePublicationDownloads(publicationOptions));
+            await act(() => result.current.downloadItem(file));
+            expect(result.current.downloadError).toBe('This file could not be downloaded. Please try again.');
+        });
     });
 
     describe('downloadEntries', () => {
@@ -205,6 +248,150 @@ describe('usePublicationDownloads', () => {
             await waitFor(() => expect(result.current.collectionKey).toBe('k'));
             act(() => result.current.downloadEntries([entry], 'other', 'k2'));
             expect(downloadCollection).toHaveBeenCalledTimes(1);
+        });
+
+        describe('getUrl handed to the download', () => {
+            const getUrlFor = async (options: Parameters<typeof usePublicationDownloads>[0]) => {
+                const { result } = renderHook(() => usePublicationDownloads(options));
+                act(() => result.current.downloadEntries([entry], 'data', 'k'));
+                await waitFor(() => expect(downloadCollection).toHaveBeenCalled());
+                return vi.mocked(downloadCollection).mock.calls[0][0].getUrl;
+            };
+
+            it('gives the public bucket url', async () => {
+                const getUrl = await getUrlFor({ bucketName: 'bkt', rootPrefix: 'root', loadLevel });
+                await expect(getUrl(file, new AbortController().signal)).resolves.toBe(
+                    'https://bkt.s3.amazonaws.com/root/project/a.txt'
+                );
+            });
+
+            it('gives the signed url for a publication', async () => {
+                vi.mocked(signedPublicationDownloadUrl).mockResolvedValue('https://signed/f');
+                const getUrl = await getUrlFor(publicationOptions);
+                const signal = new AbortController().signal;
+                await expect(getUrl(file, signal)).resolves.toBe('https://signed/f');
+                expect(signedPublicationDownloadUrl).toHaveBeenCalledWith(
+                    'pub',
+                    { groupId: 'g', groupIndex: 2 },
+                    file.key,
+                    signal
+                );
+            });
+
+            it('fails when there is no publication and no bucket', async () => {
+                const getUrl = await getUrlFor({ loadLevel });
+                await expect(getUrl(file, new AbortController().signal)).rejects.toThrow(
+                    'No download URL is available.'
+                );
+                expect(signedPublicationDownloadUrl).not.toHaveBeenCalled();
+            });
+        });
+
+        it('lets a second download start once the first has finished', async () => {
+            const { result } = renderHook(() => usePublicationDownloads(publicationOptions));
+            act(() => result.current.downloadEntries([entry], 'data', 'k'));
+            await waitFor(() => expect(result.current.collectionKey).toBeNull());
+            act(() => result.current.downloadEntries([entry], 'other', 'k2'));
+            await waitFor(() => expect(downloadCollection).toHaveBeenCalledTimes(2));
+        });
+
+        describe('with a folder picker', () => {
+            let resolvePicker: (directory: FileSystemDirectoryHandle) => void;
+            let rejectPicker: (reason: unknown) => void;
+            let picker: ReturnType<typeof vi.fn>;
+
+            const startFolderDownload = () => {
+                const rendered = renderHook(() => usePublicationDownloads(publicationOptions));
+                act(() => rendered.result.current.downloadEntries([entry], 'data', 'k'));
+                act(() => rendered.result.current.startPendingDownload('folder'));
+                return rendered.result;
+            };
+
+            beforeEach(() => {
+                picker = vi.fn(
+                    () =>
+                        new Promise<FileSystemDirectoryHandle>((resolve, reject) => {
+                            resolvePicker = resolve;
+                            rejectPicker = reject;
+                        })
+                );
+                vi.mocked(getDirectoryPicker).mockReturnValue(picker as never);
+            });
+
+            it('ignores a second start while the first is waiting on the picker', async () => {
+                const result = startFolderDownload();
+                await waitFor(() => expect(picker).toHaveBeenCalledTimes(1));
+                act(() => result.current.startPendingDownload('folder'));
+                expect(picker).toHaveBeenCalledTimes(1);
+            });
+
+            it('never opens the picker for a ZIP', async () => {
+                const { result } = renderHook(() => usePublicationDownloads(publicationOptions));
+                act(() => result.current.downloadEntries([entry], 'data', 'k'));
+                act(() => result.current.startPendingDownload('zip'));
+                await waitFor(() => expect(downloadCollection).toHaveBeenCalled());
+                expect(picker).not.toHaveBeenCalled();
+                expect(downloadCollection).toHaveBeenCalledWith(expect.objectContaining({ directory: undefined }));
+            });
+
+            it('stops when the download is cancelled while the picker is open', async () => {
+                const result = startFolderDownload();
+                await waitFor(() => expect(picker).toHaveBeenCalled());
+                act(() => result.current.cancelDownload());
+                await act(async () => resolvePicker({} as FileSystemDirectoryHandle));
+                expect(downloadCollection).not.toHaveBeenCalled();
+                expect(result.current.collectionStatus).toBe('Download cancelled.');
+            });
+
+            it('shows cancelled, not the picker error, when the picker rejects after a cancel', async () => {
+                const result = startFolderDownload();
+                await waitFor(() => expect(picker).toHaveBeenCalled());
+                act(() => result.current.cancelDownload());
+                await act(async () => rejectPicker(new DOMException('x', 'AbortError')));
+                expect(result.current.pickerError).toBe('');
+                expect(result.current.collectionStatus).toBe('Download cancelled.');
+            });
+
+            it('says a cancelled folder download kept the files already saved', async () => {
+                picker.mockResolvedValue({});
+                vi.mocked(downloadCollection).mockImplementation(
+                    ({ signal }) =>
+                        new Promise((_resolve, reject) =>
+                            signal.addEventListener('abort', () => reject(new DOMException('x', 'AbortError')))
+                        )
+                );
+                const result = startFolderDownload();
+                await waitFor(() => expect(downloadCollection).toHaveBeenCalled());
+                act(() => result.current.cancelDownload());
+                await waitFor(() =>
+                    expect(result.current.collectionStatus).toBe(
+                        'Download cancelled. Files already saved remain in the destination folder.'
+                    )
+                );
+            });
+        });
+
+        it('counts an abort as cancelled even when the error is not an AbortError', async () => {
+            vi.mocked(downloadCollection).mockImplementation(
+                ({ signal }) =>
+                    new Promise((_resolve, reject) =>
+                        signal.addEventListener('abort', () => reject(new Error('stopped')))
+                    )
+            );
+            const { result } = renderHook(() => usePublicationDownloads(publicationOptions));
+            act(() => result.current.downloadEntries([entry], 'data', 'k'));
+            await waitFor(() => expect(result.current.collectionKey).toBe('k'));
+            act(() => result.current.cancelDownload());
+            await waitFor(() => expect(result.current.collectionStatus).toBe('Download cancelled.'));
+            expect(result.current.downloadError).toBeNull();
+        });
+
+        it('counts an AbortError as cancelled even when this download was not aborted', async () => {
+            vi.mocked(downloadCollection).mockRejectedValue(new DOMException('x', 'AbortError'));
+            const { result } = renderHook(() => usePublicationDownloads(publicationOptions));
+            act(() => result.current.downloadEntries([entry], 'data', 'k'));
+            await waitFor(() => expect(result.current.collectionStatus).toBe('Download cancelled.'));
+            expect(result.current.downloadError).toBeNull();
         });
     });
 });

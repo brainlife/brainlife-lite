@@ -91,6 +91,13 @@ describe('coerceRootEntry', () => {
         });
     });
 
+    it('prefers path over key and downloadUrl over download_url', () => {
+        expect(coerceRootEntry({ path: 'p/a.txt', key: 'q/b.txt' })?.key).toBe('p/a.txt');
+        expect(
+            coerceRootEntry({ key: 'a.txt', downloadUrl: 'https://x/camel', download_url: 'https://x/snake' })?.url
+        ).toBe('https://x/camel');
+    });
+
     it('ignores a url that is not http', () => {
         expect(coerceRootEntry({ key: 'a.txt', url: 'ftp://x' })?.url).toBeUndefined();
         expect(coerceRootEntry({ key: 'a.txt', url: 'https://x' })?.url).toBe('https://x');
@@ -105,6 +112,14 @@ describe('buildRootEntries', () => {
     it('drops invalid and repeated paths, listing folders before files by name', () => {
         const entries = buildRootEntries(['b/', 'z.txt', 'a/', 'b', null, 'a.txt']);
         expect(entries.map((entry) => entry.key)).toEqual(['a/', 'b/', 'a.txt', 'z.txt']);
+    });
+
+    it('keeps the first entry when a key repeats', () => {
+        const entries = buildRootEntries([
+            { key: 'b/', name: 'First' },
+            { key: 'b/', name: 'Second' },
+        ]);
+        expect(entries.map((entry) => entry.name)).toEqual(['First']);
     });
 });
 

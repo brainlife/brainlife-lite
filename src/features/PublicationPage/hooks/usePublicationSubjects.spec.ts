@@ -97,6 +97,7 @@ describe('usePublicationSubjects', () => {
         });
         const calls = loadLevel.mock.calls.length;
         act(() => result.current.handleSubjectToggle('02', datasets));
+        expect(result.current.expandedSubjects['02']).toBe(false);
         act(() => result.current.handleSubjectToggle('02', datasets));
         expect(loadLevel.mock.calls.length).toBe(calls);
         expect(result.current.loadingSubjectFiles['02']).toBe(false);
@@ -138,5 +139,104 @@ describe('usePublicationSubjects', () => {
         act(() => result.current.handleCohortToggle('PING'));
         rerender({ ...baseOptions, cohortRestrict: true, allowedCohorts: ['hcp', 'ping'] });
         expect([...result.current.activeCohorts]).toEqual(['HCP', 'PING']);
+    });
+
+    it('puts a re-enabled cohort back in its sorted place', async () => {
+        const { result } = renderHook(() => usePublicationSubjects(baseOptions));
+        await waitFor(() => expect(result.current.availableCohorts).toHaveLength(2));
+        act(() => result.current.handleCohortToggle('HCP'));
+        act(() => result.current.handleCohortToggle('HCP'));
+        expect([...result.current.activeCohorts]).toEqual(['HCP', 'PING']);
+    });
+
+    it('spells the cohorts from the cohort endpoint the standard way', async () => {
+        vi.mocked(fetchDatasetCohortsByIds).mockResolvedValue({ [datasetTwo]: 'ping' });
+        const { result } = renderHook(() => usePublicationSubjects(baseOptions));
+        await waitFor(() => expect(result.current.cohortMap[datasetTwo]).toBe('PING'));
+    });
+
+    it('sorts subject names by number', async () => {
+        vi.mocked(fetchDatasetMetadataByIds).mockResolvedValue({
+            [datasetOne]: { subject: '10' },
+            [datasetTwo]: { subject: '2' },
+        } as never);
+        const { result } = renderHook(() => usePublicationSubjects(baseOptions));
+        await waitFor(() => expect(result.current.datasetsBySubject).toHaveLength(2));
+        expect(result.current.datasetsBySubject.map(([subject]) => subject)).toEqual(['2', '10']);
+    });
+
+    it('hides datasets with no cohort when the cohorts are restricted', async () => {
+        vi.mocked(fetchDatasetMetadataByIds).mockResolvedValue({
+            [datasetOne]: { subject: '02' },
+            [datasetTwo]: { subject: '01' },
+        } as never);
+        const options = { ...baseOptions, cohortRestrict: true, allowedCohorts: ['PING'] };
+        const { result } = renderHook(() => usePublicationSubjects(options));
+        await waitFor(() => expect(result.current.availableCohorts).toEqual(['PING']));
+        expect(result.current.datasetsBySubject.map(([subject]) => subject)).toEqual(['01']);
+    });
+
+    it('lists a subject file with no datatype after the ones that have one', async () => {
+        vi.mocked(fetchDatasetMetadataByIds).mockResolvedValue({
+            [datasetOne]: { subject: '01', datatype: 'neuro/anat/t1w' },
+            [datasetTwo]: { subject: '01' },
+        } as never);
+        const { result } = renderHook(() => usePublicationSubjects(baseOptions));
+        await waitFor(() => expect(result.current.datasetsBySubject).toHaveLength(1));
+        act(() => result.current.handleSubjectToggle('01', result.current.datasetsBySubject[0][1]));
+        await waitFor(() => expect(result.current.subjectFiles['01']).toBeDefined());
+        expect(result.current.subjectFiles['01'].map((entry) => entry.name)).toEqual(['a.nii', 'z.nii', 'b.nii']);
+    });
+
+    describe('finding dataset folders', () => {
+        it('stops at a dataset folder instead of listing inside it', async () => {
+            const { result } = renderHook(() => usePublicationSubjects(baseOptions));
+            await waitFor(() => expect(result.current.datasetsBySubject).toHaveLength(2));
+            expect(loadLevel.mock.calls).toEqual([['project/']]);
+        });
+
+        it('does not walk a root entry that is a file', async () => {
+            const fileRoot = [{ name: datasetOne, key: `project/${datasetOne}`, isFolder: false }];
+            const { result } = renderHook(() => usePublicationSubjects({ ...baseOptions, rootEntries: fileRoot }));
+            await waitFor(() => expect(result.current.loadingSubjects).toBe(false));
+            await waitFor(() => expect(fetchDatasetMetadataByIds).not.toHaveBeenCalled());
+            expect(result.current.datasetsBySubject).toEqual([]);
+        });
+
+        it('looks three folders down and no further', async () => {
+            const nested: Record<string, S3Level> = {
+                'project/': { folders: [folder('project/a/')], files: [] },
+                'project/a/': { folders: [folder('project/a/b/')], files: [] },
+                'project/a/b/': {
+                    folders: [folder(`project/a/b/${datasetOne}/`), folder('project/a/b/c/')],
+                    files: [],
+                },
+                'project/a/b/c/': { folders: [folder(`project/a/b/c/${datasetTwo}/`)], files: [] },
+            };
+            const nestedLoadLevel = vi.fn(async (prefix: string) => nested[prefix]);
+            const { result } = renderHook(() => usePublicationSubjects({ ...baseOptions, loadLevel: nestedLoadLevel }));
+            await waitFor(() => expect(result.current.datasetsBySubject).toHaveLength(1));
+            expect(result.current.datasetsBySubject[0][1].map((dataset) => dataset.datasetId)).toEqual([datasetOne]);
+            expect(nestedLoadLevel.mock.calls.map(([prefix]) => prefix)).toEqual([
+                'project/',
+                'project/a/',
+                'project/a/b/',
+            ]);
+        });
+
+        it('keeps the datasets found so far when a later folder fails to list', async () => {
+            const partial: Record<string, S3Level> = {
+                'project/': { folders: [folder(`project/${datasetOne}/`), folder('project/x/')], files: [] },
+            };
+            const partialLoadLevel = vi.fn(async (prefix: string) => {
+                if (!partial[prefix]) throw new Error('listing failed');
+                return partial[prefix];
+            });
+            const { result } = renderHook(() =>
+                usePublicationSubjects({ ...baseOptions, loadLevel: partialLoadLevel })
+            );
+            await waitFor(() => expect(result.current.subjectError).toBe('listing failed'));
+            expect(result.current.datasetsBySubject.flatMap(([, datasets]) => datasets)).toHaveLength(1);
+        });
     });
 });

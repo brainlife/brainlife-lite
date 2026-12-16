@@ -97,4 +97,93 @@ describe('usePublicationS3Browser', () => {
         await result.current.loadLevel('project/', signal);
         expect(loadPublicationS3Level).toHaveBeenCalledWith(expect.objectContaining({ prefix: 'project/', signal }));
     });
+
+    it('lists the group at index 0 when no index is given', async () => {
+        const { result } = renderHook(() =>
+            usePublicationS3Browser({ paths, publicationId: 'pub', groupId: 'g', isBrowsingDisabled: false })
+        );
+        await result.current.loadLevel('project/');
+        expect(loadPublicationS3Level).toHaveBeenCalledWith(
+            expect.objectContaining({ group: { groupId: 'g', groupIndex: 0 } })
+        );
+    });
+
+    it('does not treat a file root as a folder to browse', async () => {
+        vi.mocked(loadPublicationS3Level).mockResolvedValue({
+            folders: [],
+            files: [item('data.txt/x.txt', false)],
+        });
+        const fileRootOptions = { ...baseOptions, paths: ['data.txt'] };
+        const { result } = renderHook(() => usePublicationS3Browser(fileRootOptions));
+        act(() => result.current.setCurrentFolder('data.txt/'));
+        await waitFor(() => expect(loadPublicationS3Level).toHaveBeenCalled());
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(result.current.items).toEqual([]);
+        expect(result.current.breadcrumbs).toEqual([]);
+    });
+
+    it('clears the items when browsing gets disabled', async () => {
+        const { result, rerender } = renderHook((props) => usePublicationS3Browser(props), {
+            initialProps: baseOptions,
+        });
+        act(() => result.current.setCurrentFolder('project/'));
+        await waitFor(() => expect(result.current.items).not.toEqual([]));
+        rerender({ ...baseOptions, isBrowsingDisabled: true });
+        await waitFor(() => expect(result.current.items).toEqual([]));
+    });
+
+    it('sorts folders and files by name, folders first', async () => {
+        vi.mocked(loadPublicationS3Level).mockResolvedValue({
+            folders: [item('project/z/', true), item('project/b/', true)],
+            files: [item('project/y.txt', false), item('project/c.txt', false)],
+        });
+        const { result } = renderHook(() => usePublicationS3Browser(baseOptions));
+        act(() => result.current.setCurrentFolder('project/'));
+        await waitFor(() =>
+            expect(result.current.items.map((entry) => entry.key)).toEqual([
+                'project/b/',
+                'project/z/',
+                'project/c.txt',
+                'project/y.txt',
+            ])
+        );
+    });
+
+    it('ignores a slow answer for a folder that is no longer open', async () => {
+        let resolveStale: (level: { folders: never[]; files: ReturnType<typeof item>[] }) => void = () => {};
+        vi.mocked(loadPublicationS3Level)
+            .mockImplementationOnce(() => new Promise((resolve) => (resolveStale = resolve)))
+            .mockResolvedValueOnce({ folders: [], files: [item('other/new.txt', false)] });
+        const { result } = renderHook(() => usePublicationS3Browser(baseOptions));
+        act(() => result.current.setCurrentFolder('project/'));
+        await waitFor(() => expect(loadPublicationS3Level).toHaveBeenCalledTimes(1));
+        act(() => result.current.setCurrentFolder('other/'));
+        await waitFor(() => expect(result.current.items.map((entry) => entry.key)).toEqual(['other/new.txt']));
+        await act(async () => resolveStale({ folders: [], files: [item('project/old.txt', false)] }));
+        expect(result.current.items.map((entry) => entry.key)).toEqual(['other/new.txt']);
+    });
+
+    it('clears the items of the previous folder when the next one fails', async () => {
+        vi.mocked(loadPublicationS3Level)
+            .mockResolvedValueOnce({ folders: [], files: [item('project/a.txt', false)] })
+            .mockRejectedValueOnce(new Error('boom'));
+        const { result } = renderHook(() => usePublicationS3Browser(baseOptions));
+        act(() => result.current.setCurrentFolder('project/'));
+        await waitFor(() => expect(result.current.items).toHaveLength(1));
+        act(() => result.current.setCurrentFolder('project/b/'));
+        await waitFor(() => expect(result.current.error).toBe('boom'));
+        expect(result.current.items).toEqual([]);
+    });
+
+    it('clears an earlier error when the next folder loads', async () => {
+        vi.mocked(loadPublicationS3Level)
+            .mockRejectedValueOnce(new Error('boom'))
+            .mockResolvedValueOnce({ folders: [], files: [item('project/a.txt', false)] });
+        const { result } = renderHook(() => usePublicationS3Browser(baseOptions));
+        act(() => result.current.setCurrentFolder('project/'));
+        await waitFor(() => expect(result.current.error).toBe('boom'));
+        act(() => result.current.setCurrentFolder('project/b/'));
+        await waitFor(() => expect(result.current.items).toHaveLength(1));
+        expect(result.current.error).toBeNull();
+    });
 });
