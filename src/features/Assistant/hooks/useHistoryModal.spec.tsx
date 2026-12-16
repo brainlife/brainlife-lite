@@ -1,12 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
-import { MemoryRouter, useSearchParams } from 'react-router-dom';
+import { MemoryRouter, useNavigationType, useSearchParams } from 'react-router-dom';
 import useHistoryModal from './useHistoryModal';
 
 function setup(url: string) {
     return renderHook(
         () => {
             const [searchParams] = useSearchParams();
-            return { ...useHistoryModal(), search: searchParams.toString() };
+            return { ...useHistoryModal(), search: searchParams.toString(), navigationType: useNavigationType() };
         },
         { wrapper: ({ children }) => <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter> }
     );
@@ -23,6 +23,12 @@ describe('useHistoryModal', () => {
         act(() => result.current.closeModal());
         expect(result.current.modalOpen).toBe(false);
         expect(result.current.search).toBe('other=1');
+    });
+
+    it('replaces the history entry instead of adding one when closing', () => {
+        const { result } = setup('/skai?history');
+        act(() => result.current.closeModal());
+        expect(result.current.navigationType).toBe('REPLACE');
     });
 
     it('opens on request', () => {

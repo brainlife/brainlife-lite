@@ -36,6 +36,22 @@ describe('useResizableSplit', () => {
         expect(result.current.firstPanePct).toBe(20);
     });
 
+    it('prevents the default mouse down behavior', () => {
+        const result = setup();
+        const preventDefault = vi.fn();
+        act(() => result.current.handleDividerMouseDown({ clientX: 700, preventDefault } as never));
+        expect(preventDefault).toHaveBeenCalled();
+    });
+
+    it('removes its window listeners on unmount', () => {
+        const removeSpy = vi.spyOn(window, 'removeEventListener');
+        const { unmount } = renderHook(() => useResizableSplit(60));
+        unmount();
+        expect(removeSpy).toHaveBeenCalledWith('mousemove', expect.any(Function));
+        expect(removeSpy).toHaveBeenCalledWith('mouseup', expect.any(Function));
+        removeSpy.mockRestore();
+    });
+
     it('ignores mouse moves when no drag started', () => {
         const result = setup();
         fireEvent.mouseMove(window, { clientX: 300 });

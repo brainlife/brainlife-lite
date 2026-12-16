@@ -1721,19 +1721,27 @@
                 "segments": [
                     {
                         "text": "Here are videos from the publication **Center for Mesoscale Connectomics**, organized by dataset category:\n\n| Dataset Group | Description | Videos | Citation |\n|---------------|-------------|--------|----------|\n| **dMRI** | Ultra-High-Resolution Diffusion MRI in Macaque | - TDI Axial  \n- TDI Coronal  \n- TDI Sagittal |",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     },
                     {
                         "text": "|\n| **PS-OCT** | Polarization-Sensitive OCT Dataset for Whole Macaque Brains | - PS-OCT High-Res Subject M |",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     },
                     {
                         "text": "|\n| **Axonal** | 3D organization of individual axons in white matter | - Fig 3B PO11 S4  \n- Fig 3C PO11 S6  \n- Fig 3D PO11 S3  \n- Fig 3E PO11 S5  \n- Fig 3F PO5 S2  \n- Fig 3G PO12 S7  \n- Fig 3H PO6 S2  \n- Fig3B-H combined |",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     },
                     {
                         "text": "|\n\nYou can find these videos available from the Center for Mesoscale Connectomics datasets linked as shown above.",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     }
                 ],
                 "sources": [
@@ -1750,7 +1758,9 @@
                         "success": true
                     }
                 ],
-                "cited_ids": ["E1"]
+                "cited_ids": [
+                    "E1"
+                ]
             }
         },
         {
@@ -3697,23 +3707,33 @@
                 "segments": [
                     {
                         "text": "The publication titled **\"Center for Mesoscale Connectomics\"** aims to build an accurate, fine-grained wiring diagram of the brain by using multiple imaging and neuroanatomical methods across nonhuman primates and humans. The initial focus is on connections between the frontal and parietal lobes, with the eventual goal of mapping connections across the whole brain.",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     },
                     {
                         "text": "Several dataset groups related to this publication provide videos illustrating different imaging methods and data types:\n\n| Dataset Group | Description                                                                                          | Sample Video Titles                            | Citation |\n|---------------|--------------------------------------------------------------------------------------------------|-----------------------------------------------|----------|\n| **dMRI**      | Ultra-High-Resolution Diffusion MRI in Macaque                                                   | \"TDI Axial\", \"TDI Coronal\", \"TDI Sagittal\"   |",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     },
                     {
                         "text": "|\n| **PS-OCT**    | Polarization-Sensitive OCT Dataset for Whole Macaque Brains                                      | \"PS-OCT High-Res Subject M\"                    |",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     },
                     {
                         "text": "|\n| **Axonal**    | Histological and imaging pipeline optimized for post-mortem human white-matter showing 3D axon trajectories of large projection axons | Multiple videos titled from \"Fig 3B PO11 S4\" through \"Fig3B-H combined\" |",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     },
                     {
                         "text": "|\n\nThese videos are accessible and provide visual data supporting the study of mesoscale brain connectivity and detailed axonal architecture.",
-                        "evidence_ids": ["E1"]
+                        "evidence_ids": [
+                            "E1"
+                        ]
                     }
                 ],
                 "sources": [
@@ -3729,7 +3749,9 @@
                         "success": true
                     }
                 ],
-                "cited_ids": ["E1"]
+                "cited_ids": [
+                    "E1"
+                ]
             }
         },
         {

@@ -21,6 +21,14 @@ function setup(overrides: Partial<Parameters<typeof useAssistantActions>[0]> = {
     return { input, result };
 }
 
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+    if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
+    else delete (navigator as { clipboard?: unknown }).clipboard;
+});
+
 beforeEach(() => {
     mockEnqueueSnackbar.mockReset();
     vi.spyOn(console, 'error').mockImplementation(() => undefined);

@@ -11,9 +11,9 @@ import TaskStatusBar from '@/domains/assistant/TaskStatusBar';
 import { useAssistantContext } from '@/domains/assistant/AssistantContext';
 import { IForm } from '@/domains/assistant/Assistant.model';
 import useChatComposer from '@/domains/assistant/useChatComposer';
-import useResizableSplit from '@/lib/useResizableSplit';
-import useAssistantActions from './useAssistantActions';
-import useHistoryModal from './useHistoryModal';
+import useResizableSplit from './hooks/useResizableSplit';
+import useAssistantActions from './hooks/useAssistantActions';
+import useHistoryModal from './hooks/useHistoryModal';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function Assistant() {
