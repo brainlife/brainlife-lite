@@ -59,4 +59,42 @@ describe('useDiscoveredReview', () => {
         unmount();
         expect(signal.aborted).toBe(true);
     });
+
+    it('uses the fallback message when the failure is not an Error', async () => {
+        vi.mocked(discoverSubmissions).mockRejectedValue('nope');
+        const { result } = renderHook(() => useDiscoveredReview(baseConfig));
+        await waitFor(() => expect(result.current.error).toBe('Unable to discover submissions.'));
+    });
+
+    it('ignores a result that arrives after unmount or a config change', async () => {
+        let resolveFirst: (value: typeof found) => void = () => undefined;
+        vi.mocked(discoverSubmissions).mockReturnValueOnce(
+            new Promise((resolve) => {
+                resolveFirst = resolve;
+            })
+        );
+        vi.mocked(discoverSubmissions).mockReturnValueOnce(new Promise(() => undefined));
+        const { result, rerender } = renderHook(({ config }) => useDiscoveredReview(config), {
+            initialProps: { config: baseConfig },
+        });
+        rerender({ config: { ...baseConfig } });
+        await act(async () => resolveFirst(found));
+        expect(result.current.loaded).toBeUndefined();
+    });
+
+    it('ignores a failure that arrives after unmount', async () => {
+        let rejectFirst: (reason: unknown) => void = () => undefined;
+        vi.mocked(discoverSubmissions).mockReturnValueOnce(
+            new Promise((_resolve, reject) => {
+                rejectFirst = reject;
+            })
+        );
+        vi.mocked(discoverSubmissions).mockReturnValueOnce(new Promise(() => undefined));
+        const { result, rerender } = renderHook(({ config }) => useDiscoveredReview(config), {
+            initialProps: { config: baseConfig },
+        });
+        rerender({ config: { ...baseConfig } });
+        await act(async () => rejectFirst(new Error('Late failure')));
+        expect(result.current.error).toBe('');
+    });
 });

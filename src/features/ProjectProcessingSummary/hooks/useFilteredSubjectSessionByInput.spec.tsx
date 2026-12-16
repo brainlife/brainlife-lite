@@ -69,6 +69,11 @@ describe('useFilteredSubjectSessionByInput', () => {
         expect(result.current.subjectSessionCases).toEqual([]);
     });
 
+    it('does not fetch without a project id', () => {
+        renderHook(() => useFilteredSubjectSessionByInput({ ...baseProps, projectId: '' }));
+        expect(queryState.lastOptions?.enabled).toBe(false);
+    });
+
     it('applies the status filter', () => {
         queryState.current = { data: { datasets: [dataset('1', 'sub1')] }, isLoading: false, isError: false };
         const { result } = renderHook(() =>

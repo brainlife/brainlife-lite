@@ -170,6 +170,28 @@ describe('getSubjectSessionInclusionStatus', () => {
         expect(result[0].candidates.numIncluded).toBe(1);
     });
 
+    it('records an excluded first dataset with a zero count, then counts later included ones', () => {
+        const excludedOnly = run([makeDataset('1', 'sub1', undefined, 'dt-t1', [])], { datatypeTagFilters: ['acpc'] });
+        expect(excludedOnly[0].candidates.numIncluded).toBe(0);
+        expect(excludedOnly[0].candidates.subjectSessionCount.map((entry) => entry.included)).toEqual([false]);
+
+        const result = run(
+            [makeDataset('1', 'sub1', undefined, 'dt-t1', []), makeDataset('2', 'sub1', undefined, 'dt-t1', ['acpc'])],
+            { datatypeTagFilters: ['acpc'] }
+        );
+        expect(result[0].candidates.numIncluded).toBe(1);
+        expect(result[0].candidates.subjectSessionCount.map((entry) => entry.included)).toEqual([false, true]);
+    });
+
+    it('keeps a dataset excluded when the datatype tag filter fails even if the tag filters match', () => {
+        const result = run([makeDataset('1', 'sub1', undefined, 'dt-t1', [], ['keep'])], {
+            datatypeTagFilters: ['acpc'],
+            tagFilters: ['keep'],
+        });
+        expect(result[0].candidates.numIncluded).toBe(0);
+        expect(result[0].candidates.subjectSessionCount[0].included).toBe(false);
+    });
+
     it('returns an empty list when datasets are missing', () => {
         expect(run(undefined as unknown as IDatasetWithDatatypeAndUIs[])).toEqual([]);
     });

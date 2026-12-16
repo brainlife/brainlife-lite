@@ -26,6 +26,10 @@ describe('getProjectMembershipRole', () => {
         expect(getProjectMembershipRole(project, sub)).toBe(role);
     });
 
+    it('returns null when signed out, even for a project with no owner', () => {
+        expect(getProjectMembershipRole({} as unknown as IProject, undefined)).toBeNull();
+    });
+
     it('prefers owner over other roles', () => {
         const both = { ...project, admins: ['u1'] } as unknown as IProject;
         expect(getProjectMembershipRole(both, 'u1')).toBe('owner');
@@ -47,6 +51,13 @@ describe('formatProjectDate', () => {
         const formatted = formatProjectDate('2024-03-15T12:00:00Z');
         expect(formatted).toContain('2024');
         expect(formatted).toContain('15');
+        expect(formatted).toBe(
+            new Date('2024-03-15T12:00:00Z').toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+            })
+        );
     });
 });
 
@@ -107,5 +118,15 @@ describe('resolveProjectAppNames', () => {
             ],
         });
         expect(resolveProjectAppNames(stats.apps)).toEqual(['Alpha', 'App 123456', 'App try-id', 'zeta']);
+    });
+
+    it('names an entry that has a task id but no app id from the task', () => {
+        const stats = asStats({
+            apps: [
+                { _id: 'entry-111111', task: { _id: 'task-abcdef', name: 'Task name' } },
+                { _id: 'entry-222222', task: { _id: 'task-fedcba' } },
+            ],
+        });
+        expect(resolveProjectAppNames(stats.apps)).toEqual(['App fedcba', 'Task name']);
     });
 });
