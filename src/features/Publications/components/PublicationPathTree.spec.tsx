@@ -2,13 +2,13 @@ import axiosInstance from '@/app/axios.config';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicationPathTree from './PublicationPathTree';
-import { downloadCollection } from './publicationDownloads';
+import { downloadCollection } from '@/domains/publication/publicationDownloads';
 
 const { enqueueSnackbar } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn() }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
 
-vi.mock('./publicationDownloads', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('./publicationDownloads')>()),
+vi.mock('@/domains/publication/publicationDownloads', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/domains/publication/publicationDownloads')>()),
     downloadCollection: vi.fn(),
 }));
 

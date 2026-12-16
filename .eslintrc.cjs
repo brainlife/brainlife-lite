@@ -23,7 +23,6 @@ const grandfatheredLongFiles = [
     'src/features/PublicationSettings/components/PublicS3PathBrowser.tsx',
     'src/features/Publications/components/PublicationListItem.tsx',
     'src/features/Publications/components/PublicationPagePub2.tsx',
-    'src/features/Publications/components/PublicationPathTree.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsDetails.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupMedia.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',

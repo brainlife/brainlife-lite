@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { COHORT_TONE_SX, DATATYPE_TONE_SX, activeCohortChip, cohortChip, datatype } from './PublicationPathTree.consts';
 import {
-    canonicalCohortName,
     cohortChipSx,
     cohortToneSx,
+    datatypeLabel,
     datatypePillSx,
+    datatypeTitle,
     datatypeToneSx,
+    filterSubjectsBySearch,
+    formatCount,
+    formatSize,
+    subjectCohorts,
+    subjectDatatypes,
 } from './PublicationPathTree.helpers';
 
 describe('datatypeToneSx', () => {
@@ -96,26 +102,6 @@ describe('cohortToneSx', () => {
     });
 });
 
-describe('canonicalCohortName', () => {
-    it('spells known cohorts the standard way and passes others through', () => {
-        expect(canonicalCohortName('cam_can')).toBe('CamCAN');
-        expect(canonicalCohortName('ADNI')).toBe('ADNI');
-    });
-
-    it.each([
-        ['HCP', 'HCP'],
-        ['hcp', 'HCP'],
-        ['PING', 'PING'],
-        ['ping', 'PING'],
-        ['P-ing', 'PING'],
-        ['camcan', 'CamCAN'],
-        ['Cam-CAN', 'CamCAN'],
-        ['cam can', 'CamCAN'],
-    ])('spells %s as %s', (cohort, spelled) => {
-        expect(canonicalCohortName(cohort)).toBe(spelled);
-    });
-});
-
 describe('cohortChipSx', () => {
     it('tones an active chip with its cohort color on top of the active look', () => {
         expect(cohortChipSx('PING', true)).toEqual({ ...activeCohortChip, ...COHORT_TONE_SX.ping });
@@ -140,5 +126,78 @@ describe('datatypePillSx', () => {
 
     it('uses the muted look for an unknown datatype', () => {
         expect(datatypePillSx('neuro/unknown').color).toBe('var(--mui-palette-text-secondary)');
+    });
+});
+
+describe('datatypeLabel and datatypeTitle', () => {
+    it('labels a datatype by its last path segment in capitals', () => {
+        expect(datatypeLabel('neuro/anat/t1w')).toBe('T1W');
+        expect(datatypeLabel('/')).toBe('/');
+    });
+
+    it('titles a datatype with its tags when it has any', () => {
+        expect(datatypeTitle('neuro/dwi')).toBe('Datatype: neuro/dwi');
+        expect(datatypeTitle('neuro/dwi', [])).toBe('Datatype: neuro/dwi');
+        expect(datatypeTitle('neuro/dwi', ['a', 'b'])).toBe('Datatype: neuro/dwi (a, b)');
+    });
+});
+
+describe('formatSize and formatCount', () => {
+    it.each([
+        [undefined, ''],
+        [-1, ''],
+        [Number.NaN, ''],
+        [0, '0 B'],
+        [512, '512.0 B'],
+        [1024, '1.00 KB'],
+        [15 * 1024 * 1024, '15.0 MB'],
+        [1024 ** 5 * 2, '2048.0 TB'],
+    ])('formats %s as %s', (size, text) => {
+        expect(formatSize(size)).toBe(text);
+    });
+
+    it('pluralizes a count', () => {
+        expect(formatCount(1, 'file')).toBe('1 file');
+        expect(formatCount(0, 'file')).toBe('0 files');
+        expect(formatCount(2, 'dataset')).toBe('2 datasets');
+    });
+});
+
+describe('subject helpers', () => {
+    const dataset = (datasetId: string) => ({ datasetId, name: datasetId, key: `${datasetId}/`, isFolder: true });
+    const datasets = [dataset('a'), dataset('b'), dataset('c')];
+
+    it('lists each datatype of a subject once', () => {
+        const metadata = { a: { datatype: 'neuro/dwi' }, b: { datatype: 'neuro/dwi' }, c: {} };
+        expect(subjectDatatypes(datasets, metadata as never)).toEqual(['neuro/dwi']);
+    });
+
+    it('lists the cohorts of a subject once, in cohort order', () => {
+        expect(subjectCohorts(datasets, { a: 'PING', b: 'HCP', c: 'PING' })).toEqual(['HCP', 'PING']);
+    });
+
+    describe('filterSubjectsBySearch', () => {
+        const grouped: Array<[string, ReturnType<typeof dataset>[]]> = [
+            ['01', [dataset('a')]],
+            ['02', [dataset('b')]],
+        ];
+        const metadata = {
+            a: { datatype: 'neuro/dwi', datatype_tags: ['Preprocessed'] },
+            b: { datatype: 'neuro/anat' },
+        } as never;
+
+        it('keeps everything for a blank search', () => {
+            expect(filterSubjectsBySearch(grouped, metadata, '  ')).toEqual(grouped);
+        });
+
+        it.each([
+            ['01', ['01']],
+            ['DWI', ['01']],
+            ['preproc', ['01']],
+            ['b', ['02']],
+            ['missing', []],
+        ])('matches subject, datatype, tag or dataset id for %s', (search, expected) => {
+            expect(filterSubjectsBySearch(grouped, metadata, search).map(([subject]) => subject)).toEqual(expected);
+        });
     });
 });

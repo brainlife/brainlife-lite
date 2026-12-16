@@ -1,12 +1,10 @@
+import type { DatasetMetadata } from '@/domains/dataset/datasetMetadata';
+import {
+    canonicalCohortName,
+    sortCohorts,
+    type SubjectDataset,
+} from '@/domains/publication/publicationStorage.helpers';
 import * as treeSx from './PublicationPathTree.consts';
-
-export function canonicalCohortName(cohort: string): string {
-    const normalized = cohort.replace(/[-_\s]/g, '').toLowerCase();
-    if (normalized === 'hcp') return 'HCP';
-    if (normalized === 'camcan') return 'CamCAN';
-    if (normalized === 'ping') return 'PING';
-    return cohort;
-}
 
 export function cohortToneSx(cohort: string) {
     const tone = canonicalCohortName(cohort)
@@ -37,4 +35,64 @@ export function cohortBadgeSx(cohort: string) {
 
 export function datatypePillSx(datatype: string) {
     return { ...treeSx.datatype, ...datatypeToneSx(datatype) };
+}
+
+export function datatypeLabel(datatype: string): string {
+    return datatype.split('/').filter(Boolean).pop()?.toUpperCase() || datatype.toUpperCase();
+}
+
+export function datatypeTitle(datatype: string, tags?: string[]): string {
+    return `Datatype: ${datatype}${tags?.length ? ` (${tags.join(', ')})` : ''}`;
+}
+
+export function formatSize(size?: number): string {
+    if (typeof size !== 'number' || !Number.isFinite(size) || size < 0) return '';
+    if (size === 0) return '0 B';
+
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const exponent = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1);
+    const value = size / 1024 ** exponent;
+    return `${value.toFixed(value >= 10 ? 1 : 2)} ${units[exponent]}`;
+}
+
+export function formatCount(count: number, singular: string): string {
+    return `${count} ${singular}${count === 1 ? '' : 's'}`;
+}
+
+export function subjectDatatypes(datasets: SubjectDataset[], datasetMetadata: Record<string, DatasetMetadata>) {
+    return Array.from(
+        new Set(datasets.map((dataset) => datasetMetadata[dataset.datasetId]?.datatype).filter(Boolean))
+    ) as string[];
+}
+
+export function subjectCohorts(datasets: SubjectDataset[], cohortMap: Record<string, string>) {
+    return sortCohorts(
+        Array.from(
+            new Set(
+                datasets.map((dataset) => cohortMap[dataset.datasetId]).filter((cohort): cohort is string => !!cohort)
+            )
+        )
+    );
+}
+
+export function filterSubjectsBySearch(
+    datasetsBySubject: Array<[string, SubjectDataset[]]>,
+    datasetMetadata: Record<string, DatasetMetadata>,
+    search: string
+) {
+    const normalizedSearch = search.trim().toLowerCase();
+    return datasetsBySubject.filter(([subject, datasets]) => {
+        if (!normalizedSearch) return true;
+        return (
+            subject.toLowerCase().includes(normalizedSearch) ||
+            datasets.some((dataset) => {
+                const metadata = datasetMetadata[dataset.datasetId];
+                return (
+                    dataset.datasetId.toLowerCase().includes(normalizedSearch) ||
+                    metadata?.datatype?.toLowerCase().includes(normalizedSearch) ||
+                    metadata?.datatype_tags?.some((tag) => tag.toLowerCase().includes(normalizedSearch))
+                );
+            })
+        );
+    });
 }
