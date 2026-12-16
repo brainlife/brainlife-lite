@@ -25,7 +25,7 @@ import {
 import { NEUROSIFT_OPTION, TIFF_OPTION } from './datasetViewer.consts';
 import type { DatasetViewerFrameState } from './useDatasetViewerFrames';
 import { ZARR_VECTORS_UI } from '@/domains/dataset/zarrVectors.utils';
-import { generateOmeZarrNeuroglancerUrl } from '@/lib/neuroglancer.utils';
+import { generateOmeZarrNeuroglancerUrl } from '@/lib/omeZarrNeuroglancer.utils';
 
 const datatype = (name: string, uis: object[] = []) => ({ _id: `${name}-id`, name, uis }) as IDataset['datatype'];
 const makeDataset = (overrides: Partial<IDataset>) => ({ project: 'project', ...overrides }) as IDataset;
