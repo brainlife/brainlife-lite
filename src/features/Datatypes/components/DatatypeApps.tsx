@@ -1,11 +1,11 @@
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
-import { CHIP_STYLES } from '@/components/DatatypeNext';
-import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
-import InputDebounced from '@/components/InputDebounced';
+import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
+import { CHIP_STYLES } from '@/domains/datatype/Datatype';
+import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
+import InputDebounced from '@/ui/InputDebounced';
 import { DatatypeAppRole, getDatatypeAppRole } from '@/features/Datatypes/DatatypePage.helpers';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp, IDataType } from '@/models/App.model';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { appQueries } from '@/domains/app/appQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import {
     Alert,
     Box,
@@ -24,6 +24,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { ReactNode, useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { lineClampSx, sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const roleLabel: Record<DatatypeAppRole, string> = {
     input: 'Apps that take this datatype as input',
@@ -204,7 +205,7 @@ function DatatypeApps({ datatypeId }: { datatypeId: string }) {
                     No apps match your filters.
                 </Typography>
             ) : (
-                <Box sx={{ maxHeight: 360, overflow: 'auto' }} className="sleek-scrollbar">
+                <Box sx={{ ...sleekScrollbarSx, maxHeight: 360, overflow: 'auto' }}>
                     <Stack spacing={0.75}>
                         {matchingApps.map(({ app }) => (
                             <Box
@@ -240,7 +241,7 @@ function DatatypeApps({ datatypeId }: { datatypeId: string }) {
                                         </Typography>
                                     </Box>
                                     {(app.desc_override || app.desc) && (
-                                        <Typography variant="caption" color="text.secondary" className="line-clamp-2">
+                                        <Typography sx={lineClampSx(2)} variant="caption" color="text.secondary">
                                             {app.desc_override || app.desc}
                                         </Typography>
                                     )}

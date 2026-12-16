@@ -1,16 +1,35 @@
+import { useAuth } from '@/app/AuthContext';
 import awsLogo from '@/assets/aws.png';
-import Breadcrumbs, { IBreadcrumbItem } from '@/components/Breadcrumbs';
-import { resolveBannerImageUrl } from '@/features/Publications/bannerImage.utils';
+import Breadcrumbs, { IBreadcrumbItem } from '@/ui/Breadcrumbs';
+import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import { getHeroOverlayGradient } from '@/features/Publications/heroGradient.utils';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { IPublicationDetail } from '@/models/Publication.model';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
+import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Settings } from '@mui/icons-material';
 import { Box, Button } from '@mui/material';
 import { Calendar, Link as LinkIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import '../PublicationPage.pub2.css';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/mongoId';
+import {
+    awsLogoSx,
+    heroBackgroundImageSx,
+    heroBadgesSx,
+    heroBodyInnerSx,
+    heroBodySx,
+    heroNameSx,
+    heroNavInnerSx,
+    heroNavSx,
+    heroOverlaySx,
+    heroSubtitleSx,
+    heroSx,
+    heroTitleBlockSx,
+    metaBadgeAwsSx,
+    metaBadgeDoiSx,
+    metaBadgeOntologySx,
+    metaBadgeSx,
+    metaBadgeTopicSx,
+} from './PublicationPageHero.consts';
 
 function PublicationPageHeader({
     publication,
@@ -21,7 +40,8 @@ function PublicationPageHeader({
     editPath?: string;
     breadcrumbs: IBreadcrumbItem[];
 }) {
-    const { canEdit } = useProjectPrivileges(getId(publication?.project));
+    const { auth } = useAuth();
+    const { canEdit } = useProjectPrivileges(getId(publication?.project), auth.payload.sub?.toString());
     const heroBannerUrl = useMemo(() => resolveBannerImageUrl(publication?.bannerImage), [publication?.bannerImage]);
     const publishedDate = useMemo(() => {
         if (!publication?.create_date) return undefined;
@@ -31,10 +51,11 @@ function PublicationPageHeader({
     }, [publication?.create_date]);
 
     return (
-        <Box className="org-hero">
+        <Box sx={heroSx}>
             {heroBannerUrl && (
-                <img
-                    className="org-hero-bg"
+                <Box
+                    component="img"
+                    sx={heroBackgroundImageSx}
                     src={heroBannerUrl}
                     alt=""
                     referrerPolicy="no-referrer"
@@ -43,12 +64,12 @@ function PublicationPageHeader({
                 />
             )}
             <Box
-                className="org-hero-overlay"
+                sx={heroOverlaySx}
                 style={{ background: getHeroOverlayGradient(publication?.heroGradient, !!heroBannerUrl) }}
             />
 
-            <Box className="hero-nav">
-                <Box className="hero-nav-inner">
+            <Box sx={heroNavSx}>
+                <Box sx={heroNavInnerSx}>
                     <Breadcrumbs
                         breadcrumbs={breadcrumbs}
                         sx={{
@@ -72,51 +93,64 @@ function PublicationPageHeader({
                 </Box>
             </Box>
 
-            <Box className="hero-body">
-                <Box className="hero-body-inner">
-                    <Box className="org-title-block">
-                        <h1 className="org-name">{publication?.name || 'Untitled publication'}</h1>
-                        {!!publication?.desc && <p className="org-subtitle">{publication.desc}</p>}
-                        <Box className="org-meta-badges">
+            <Box sx={heroBodySx}>
+                <Box sx={heroBodyInnerSx}>
+                    <Box sx={heroTitleBlockSx}>
+                        <Box component="h1" sx={heroNameSx}>
+                            {publication?.name || 'Untitled publication'}
+                        </Box>
+                        {!!publication?.desc && (
+                            <Box component="p" sx={heroSubtitleSx}>
+                                {publication.desc}
+                            </Box>
+                        )}
+                        <Box sx={heroBadgesSx}>
                             {!!publication?.doi && (
-                                <a
-                                    className="meta-badge meta-badge-doi"
+                                <Box
+                                    component="a"
+                                    sx={metaBadgeDoiSx}
                                     href={`https://doi.org/${publication.doi}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
                                     <LinkIcon size={13} />
                                     {publication.doi}
-                                </a>
+                                </Box>
                             )}
                             {publishedDate && (
-                                <span className="meta-badge">
+                                <Box component="span" sx={metaBadgeSx}>
                                     <Calendar size={13} />
                                     Published {publishedDate}
-                                </span>
+                                </Box>
                             )}
-                            {!!publication?.license && <span className="meta-badge">{publication.license}</span>}
-                            <a
+                            {!!publication?.license && (
+                                <Box component="span" sx={metaBadgeSx}>
+                                    {publication.license}
+                                </Box>
+                            )}
+                            <Box
+                                component="a"
                                 href="https://registry.opendata.aws/apex/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="meta-badge meta-badge-aws"
+                                sx={metaBadgeAwsSx}
                             >
-                                Powered by <img src={awsLogo} alt="AWS" className="aws-logo-img" />
-                            </a>
+                                Powered by <Box component="img" src={awsLogo} alt="AWS" sx={awsLogoSx} />
+                            </Box>
                             {(publication?.tags || []).map((topic) => (
-                                <span className="meta-badge meta-badge-topic" key={topic}>
+                                <Box component="span" sx={metaBadgeTopicSx} key={topic}>
                                     {topic}
-                                </span>
+                                </Box>
                             ))}
                             {(publication?.ontologyTopics || []).map((topic, index) => (
-                                <span
-                                    className="meta-badge meta-badge-ontology"
+                                <Box
+                                    component="span"
+                                    sx={metaBadgeOntologySx}
                                     key={`${topic.id}-${index}`}
                                     title={`${topic.ontology ? `[${topic.ontology}] ` : ''}${topic.description || ''}`}
                                 >
                                     {topic.label}
-                                </span>
+                                </Box>
                             ))}
                         </Box>
                     </Box>

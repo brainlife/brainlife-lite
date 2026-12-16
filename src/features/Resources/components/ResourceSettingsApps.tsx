@@ -1,7 +1,7 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
-import { appQueries } from '@/hooks/appQueries';
-import { IResource } from '@/models/Resource.model';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
+import { appQueries } from '@/domains/app/appQueries';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Autocomplete, InputAdornment, Stack, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';

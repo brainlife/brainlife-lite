@@ -1,6 +1,6 @@
-import FormInput from '@/components/FormInput';
-import { projectQueries } from '@/hooks/projectQueries';
-import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import FormInput from '@/ui/FormInput';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';

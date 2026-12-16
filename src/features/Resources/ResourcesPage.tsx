@@ -1,4 +1,4 @@
-import ScopePage from '@/components/Layout/ScopePage';
+import ScopePage from '@/app/ScopePage';
 import MyResources from './components/MyResources';
 import PublicResources from './components/PublicResources';
 

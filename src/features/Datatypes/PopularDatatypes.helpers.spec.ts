@@ -1,4 +1,5 @@
-import { IApp, IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 import { describe, expect, it } from 'vitest';
 import { collectRequiredIoDatatypes } from './PopularDatatypes.helpers';
 
@@ -74,13 +75,6 @@ describe('collectRequiredIoDatatypes', () => {
 
         const datatypes = collectRequiredIoDatatypes(apps);
 
-        expect(datatypes.map((datatype) => datatype._id)).toEqual([
-            'dt-0',
-            'dt-1',
-            'dt-2',
-            'dt-3',
-            'dt-4',
-            'dt-5',
-        ]);
+        expect(datatypes.map((datatype) => datatype._id)).toEqual(['dt-0', 'dt-1', 'dt-2', 'dt-3', 'dt-4', 'dt-5']);
     });
 });

@@ -1,23 +1,18 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import InputDebounced from '@/components/InputDebounced';
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
-import { useAuth } from '@/contexts/AuthContext';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { userQueries } from '@/hooks/userQueries';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import InputDebounced from '@/ui/InputDebounced';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
+import { useAuth } from '@/app/AuthContext';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { Button, InputAdornment, Link, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Plus, Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-    canCreateResource,
-    getAdministratedResources,
-    getMyResources,
-    getSharedResources,
-    RESOURCE_REGISTRATION_DOCS_URL,
-} from '../ResourcesPage.helpers';
+import { canCreateResource, RESOURCE_REGISTRATION_DOCS_URL } from '../ResourcesPage.helpers';
+import { getAdministratedResources, getMyResources, getSharedResources } from '@/domains/resource/Resource.helpers';
 import { useMyResourcesFilter } from '../hooks/useResourcesFilter';
 import MyResourcesFilters from './MyResourcesFilters';
 import NewResourceModal from './NewResourceModal';

@@ -1,9 +1,9 @@
-import Page from '@/components/Layout/Page';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import EditFormContainer from '@/components/Layout/EditFormContainer';
-import useEditFormSection from '@/components/Layout/useEditFormSection';
-import Tabs from '@/components/Tabs';
-import { useAuth } from '@/contexts/AuthContext';
+import Page from '@/ui/Layout/Page';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import EditFormContainer from '@/ui/Layout/EditFormContainer';
+import useEditFormSection from '@/ui/Layout/useEditFormSection';
+import Tabs from '@/ui/Tabs';
+import { useAuth } from '@/app/AuthContext';
 import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeSettingsAccess from '@/features/Datatypes/components/DatatypeSettingsAccess';
 import DatatypeSettingsDetails from '@/features/Datatypes/components/DatatypeSettingsDetails';
@@ -11,7 +11,7 @@ import DatatypeSettingsDevelopment from '@/features/Datatypes/components/Datatyp
 import DatatypeSettingsExport from '@/features/Datatypes/components/DatatypeSettingsExport';
 import DatatypeSettingsVisualizers from '@/features/Datatypes/components/DatatypeSettingsVisualizers';
 import useDatatypeEdit from '@/features/Datatypes/hooks/useDatatypeEdit';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Button, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';

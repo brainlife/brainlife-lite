@@ -1,6 +1,6 @@
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
-import PageSection from '@/components/Layout/PageSection';
-import { IResource } from '@/models/Resource.model';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
+import PageSection from '@/ui/Layout/PageSection';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Stack, Typography } from '@mui/material';
 
 function ResourceSectionPeople({ resource }: { resource: IResource }) {

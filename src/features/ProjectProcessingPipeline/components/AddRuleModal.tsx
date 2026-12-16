@@ -1,4 +1,6 @@
-import { IApp } from '@/models/App.model';
+import { useAuth } from '@/app/AuthContext';
+import AddRuleModalSelectApp from '@/composites/AppsPicker/AddRuleModalSelectApp';
+import { IApp } from '@/domains/app/App.model';
 import {
     Box,
     Dialog,
@@ -17,7 +19,6 @@ import { forwardRef } from 'react';
 import useAddRuleForm from '../hooks/useAddRuleForm';
 import { steps, TWizardStep } from './AddRuleModal.types';
 import AddRuleModalConfigure from './AddRuleModalConfigure';
-import AddRuleModalSelectApp from './AddRuleModalSelectApp';
 
 const Transition = forwardRef(function Transition(
     props: TransitionProps & {
@@ -29,6 +30,7 @@ const Transition = forwardRef(function Transition(
 });
 
 function AddRuleModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+    const { auth } = useAuth();
     const {
         currentStep,
         currentStepIndex,
@@ -85,7 +87,11 @@ function AddRuleModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
                     </Paper>
                 </DialogTitle>
                 {currentStep === TWizardStep.SELECT_APP ? (
-                    <AddRuleModalSelectApp onClose={handleClose} onNext={handleAppSelected} />
+                    <AddRuleModalSelectApp
+                        userId={auth.payload.sub?.toString()}
+                        onClose={handleClose}
+                        onNext={handleAppSelected}
+                    />
                 ) : (
                     <AddRuleModalConfigure
                         formik={formik}

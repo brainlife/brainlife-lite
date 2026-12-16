@@ -4,13 +4,13 @@ import { render, screen } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import themeMui from '@/themeMui';
-import { IPublication } from '@models/Publication.model';
+import theme from '@/app/theme';
+import { IPublication } from '@/domains/publication/Publication.model';
 import PublicPublications from './PublicPublications';
 
 const axiosGetMock = vi.hoisted(() => vi.fn());
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: axiosGetMock,
         interceptors: {
@@ -40,7 +40,7 @@ function renderPublicPublications() {
         return (
             <QueryClientProvider client={queryClient}>
                 <MemoryRouter initialEntries={['/publications?scope=public']}>
-                    <ThemeProvider theme={themeMui}>{children}</ThemeProvider>
+                    <ThemeProvider theme={theme}>{children}</ThemeProvider>
                 </MemoryRouter>
             </QueryClientProvider>
         );

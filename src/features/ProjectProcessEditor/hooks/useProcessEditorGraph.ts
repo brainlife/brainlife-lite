@@ -1,10 +1,10 @@
-import { ITask } from '@/models/Instance.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { useEffect, useMemo, useState } from 'react';
 import { Edge, Node } from 'reactflow';
-import type { IProcessEditorEdgeData, ProcessGraph } from '../processEditor.types';
+import type { IProcessEditorEdgeData, ProcessGraph } from '@/domains/instance/ProcessGraph.model';
 import { processGraphToCanvas } from './useProcessEditorGraph.canvas';
-import { buildProcessGraph } from './useProcessEditorGraph.graph';
-import useProcessEditorSetup from './useProcessEditorSetup';
+import { buildProcessGraph } from '@/domains/instance/useProcessEditorGraph.graph';
+import useProcessEditorSetup from '@/domains/instance/useProcessEditorSetup';
 
 function useProcessEditorGraph(instanceId: string | undefined): {
     graph: ProcessGraph;

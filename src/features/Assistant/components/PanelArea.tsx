@@ -1,6 +1,7 @@
 import { Stack } from '@mui/material';
-import { IPanel } from '../contexts/AssistantContext.types';
+import { IPanel } from '@/domains/assistant/Assistant.model';
 import Panel from './Panel';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 interface PanelAreaProps {
     panels: IPanel[];
@@ -10,7 +11,7 @@ interface PanelAreaProps {
 
 function PanelArea({ panels, onClosePanel, focusedPanel }: PanelAreaProps) {
     return (
-        <Stack className="sleek-scrollbar" sx={{ height: '100%', overflow: 'auto' }}>
+        <Stack sx={{ ...sleekScrollbarSx, height: '100%', overflow: 'auto' }}>
             {panels.map((panel) => (
                 <Panel key={panel.id} panel={panel} onClose={onClosePanel} focusedPanel={focusedPanel} />
             ))}

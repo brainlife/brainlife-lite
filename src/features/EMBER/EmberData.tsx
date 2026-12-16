@@ -1,6 +1,6 @@
-import InputDebounced from '@/components/InputDebounced';
-import PaginationBar from '@/components/PaginationBar';
-import { emberQueries } from '@/hooks/emberQueries';
+import InputDebounced from '@/ui/InputDebounced';
+import PaginationBar from '@/ui/PaginationBar';
+import { emberQueries } from '@/domains/ember/emberQueries';
 import {
     Box,
     FormControl,
@@ -23,6 +23,7 @@ import EmberTableHead from './components/EmberTableHead';
 import { useEmberNavigation } from './contexts/EmberNavigationContext';
 import { EMBER_FILE_TYPE_OPTIONS, EMBER_PAGE_SIZE_OPTIONS } from './contexts/EmberNavigationContext.defs';
 import useEmberTableState from './hooks/useEmberTableState';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function EmberData() {
     const { identifier, dataTableFilters, updateDataTableFilter } = useEmberNavigation();
@@ -128,8 +129,8 @@ function EmberData() {
                 <TableContainer
                     component={Paper}
                     elevation={0}
-                    className="sleek-scrollbar"
                     sx={{
+                        ...sleekScrollbarSx,
                         maxHeight: 'calc(100vh - 284px)',
                         overflow: 'auto',
                         opacity: isFetching && !isLoading ? 0.6 : 1,

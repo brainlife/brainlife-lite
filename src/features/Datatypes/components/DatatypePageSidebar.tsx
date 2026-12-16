@@ -1,13 +1,14 @@
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
-import PageSection from '@/components/Layout/PageSection';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
+import PageSection from '@/ui/Layout/PageSection';
 import {
     getSampleDatasetLabel,
     getSampleDatasetPath,
     getVisualizerLabel,
 } from '@/features/Datatypes/DatatypePage.helpers';
+import DatatypeAtAGlance from '@/features/Datatypes/components/DatatypeAtAGlance';
 import DatatypeUploadHints from '@/features/Datatypes/components/DatatypeUploadHints';
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { IDataType } from '@/models/App.model';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
@@ -26,6 +27,8 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
 
     return (
         <Stack spacing={2}>
+            <DatatypeAtAGlance datatype={datatype} />
+
             <PageSection title="Maintainers">
                 {maintainerIds.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">

@@ -1,5 +1,5 @@
-import { appQueries } from '@/hooks/appQueries';
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
+import { appQueries } from '@/domains/app/appQueries';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import { Autocomplete, Box, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, useEffect } from 'react';

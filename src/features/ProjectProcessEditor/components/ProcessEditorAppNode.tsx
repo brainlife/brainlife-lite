@@ -1,9 +1,9 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
-import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
-import type { IProcessEditorAppNodeData } from '@/features/ProjectProcessEditor/processEditor.types';
-import { appQueries } from '@/hooks/appQueries';
-import useTaskStatusColor from '@/hooks/useTaskStatusColor';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
+import PipelineAppNodeIO from '@/composites/PipelineAppNodeIO';
+import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/domains/instance/useProcessEditorGraph.defs';
+import type { IProcessEditorAppNodeData } from '@/domains/instance/ProcessGraph.model';
+import { appQueries } from '@/domains/app/appQueries';
+import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
 import { Box, Icon, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';

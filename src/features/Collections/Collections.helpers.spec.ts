@@ -1,11 +1,6 @@
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { describe, expect, it } from 'vitest';
-import {
-    collectionGroupKey,
-    filterAndSortCollections,
-    latestCollectionsGroupedByKey,
-    paginateItems,
-} from './Collections.helpers';
+import { collectionGroupKey, filterAndSortCollections, latestCollectionsGroupedByKey } from './Collections.helpers';
 
 function collection(overrides: Partial<ICollection> & Pick<ICollection, '_id' | 'path'>): ICollection {
     return {
@@ -76,11 +71,5 @@ describe('filterAndSortCollections', () => {
         expect(filterAndSortCollections(collections, '', '-created').map((item) => item._id)).toEqual(['new', 'old']);
         expect(filterAndSortCollections(collections, '', 'name').map((item) => item._id)).toEqual(['old', 'new']);
         expect(filterAndSortCollections(collections, '', 'subjects').map((item) => item._id)).toEqual(['old', 'new']);
-    });
-});
-
-describe('paginateItems', () => {
-    it('returns the requested page', () => {
-        expect(paginateItems(['a', 'b', 'c'], 1, 2)).toEqual(['c']);
     });
 });

@@ -1,7 +1,7 @@
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IResource } from '@/models/Resource.model';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
+import { IResource } from '@/domains/resource/Resource.model';
 import { useMemo, useState } from 'react';
-import { isResourceAdmin, isResourceOwner } from '../ResourcesPage.helpers';
+import { isResourceAdmin, isResourceOwner } from '@/domains/resource/Resource.helpers';
 
 export type ResourceListStatus = 'healthy' | 'failed' | 'inactive' | 'unknown';
 export type ResourceStatusFilter = ResourceListStatus | '';

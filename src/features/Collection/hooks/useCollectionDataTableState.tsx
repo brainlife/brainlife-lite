@@ -1,7 +1,7 @@
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import useGetDatasetsForCollection from '@/hooks/useGetDatasetsForCollection';
-import { ICollectionDataset } from '@/models/Dataset.model';
+import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import useGetDatasetsForCollection from '@/domains/collection/useGetDatasetsForCollection';
+import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,
@@ -14,7 +14,7 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo } from 'react';
-import { paginateItems } from '@/features/Collections/Collections.helpers';
+import { paginateItems } from '@/lib/paginateItems';
 import {
     SUBJECT_SESSION_COLUMN_ID,
     filterCollectionDatasets,

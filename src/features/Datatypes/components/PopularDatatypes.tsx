@@ -1,11 +1,12 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import { appQueries } from '@/hooks/appQueries';
-import { IDataType } from '@/models/App.model';
+import Datatype from '@/domains/datatype/Datatype';
+import { appQueries } from '@/domains/app/appQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { collectRequiredIoDatatypes, POPULAR_DATATYPE_COUNT } from '../PopularDatatypes.helpers';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 const POPULAR_APP_FETCH_LIMIT = 20;
 
@@ -26,7 +27,7 @@ function PopularDatatypeCard({ datatype }: { datatype: IDataType }) {
             }}
         >
             <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-                <DatatypeNext
+                <Datatype
                     name={datatype.name || ''}
                     useShortName
                     datatypeTags={[]}
@@ -36,7 +37,7 @@ function PopularDatatypeCard({ datatype }: { datatype: IDataType }) {
                     supportsValidation={!!datatype.validator}
                 />
                 {datatype.desc && (
-                    <Typography variant="body2" color="text.secondary" className="line-clamp-2">
+                    <Typography sx={lineClampSx(2)} variant="body2" color="text.secondary">
                         {datatype.desc}
                     </Typography>
                 )}

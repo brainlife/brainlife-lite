@@ -1,9 +1,10 @@
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { getUserLabel } from '@/components/selectors/UsersSelector';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
-import { IProject } from '@/models/Project.model';
-import { IResource } from '@/models/Resource.model';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
+import { getUserLabel } from '@/domains/user/UsersSelector.helpers';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
+import { IProject } from '@/domains/project/Project.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_MY_PROJECTS_FILTERS, IMyProjectsFilters } from './useSearchMyProjects';
 import {

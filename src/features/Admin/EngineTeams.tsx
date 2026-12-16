@@ -2,10 +2,9 @@ import EngineSubjectMapping from './EngineSubjectMapping';
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, Divider, Stack, Typography } from '@mui/material';
-import api from '@/axios.config';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { UserSearchField } from './UserSearchField';
-import { engineApi, engineError } from '@/features/ValidationEngine/validationEngine';
+import { engineApi, engineError } from '@/domains/validation/validationEngine';
 
 export default function EngineTeams() {
     const requests = useQuery({
@@ -21,14 +20,13 @@ export default function EngineTeams() {
         },
     });
     const [user, setUser] = useState<IBrainlifeLiteProfile | null>(null);
-    const endpoint = `${import.meta.env.VITE_AUTH_API_URL}engine-teams/${user?.sub}`;
     const role = useQuery({
         queryKey: ['engine-team-role', user?.sub],
-        queryFn: async () => (await api.get<{ enabled: boolean }>(endpoint)).data,
+        queryFn: () => engineApi.teamRole(`${user?.sub}`),
         enabled: !!user?.sub,
     });
     const change = useMutation({
-        mutationFn: async (enabled: boolean) => api.put(endpoint, { enabled }),
+        mutationFn: async (enabled: boolean) => engineApi.setTeamRole(`${user?.sub}`, enabled),
         onSuccess: () => {
             void role.refetch();
         },

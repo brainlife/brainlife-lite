@@ -1,9 +1,9 @@
-import EntityHeader from '@/components/Layout/EntityHeader';
-import { IResource } from '@/models/Resource.model';
+import EntityHeader from '@/ui/Layout/EntityHeader';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Chip, Stack, Typography } from '@mui/material';
 import { Calendar, CheckCircle2, Clock, Cpu, Lock, Play, XCircle } from 'lucide-react';
 import { isPrivateResource, resolveResourceAvatar } from '../ResourcesPage.helpers';
-import BrandAvatar from '@/components/BrandAvatar';
+import BrandAvatar from '@/ui/BrandAvatar';
 
 function ResourcePageHeader({
     resource,

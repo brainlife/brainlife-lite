@@ -1,7 +1,7 @@
-import { useAuth } from '@/contexts/AuthContext';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { IApp } from '@/models/App.model';
-import { IResource } from '@/models/Resource.model';
+import { useAuth } from '@/app/AuthContext';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { IApp } from '@/domains/app/App.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Alert, Box, Chip, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Hourglass, ThumbsUp } from 'lucide-react';

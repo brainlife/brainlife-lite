@@ -1,5 +1,5 @@
-import { bossDBQueries } from '@/hooks/bossDBQueries';
-import { IBossDBProject } from '@/models/BossDB.model';
+import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
+import { IBossDBProject } from '@/domains/bossDB/BossDB.model';
 import { Box, Chip, ChipProps } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Scale } from 'lucide-react';

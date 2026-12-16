@@ -1,4 +1,4 @@
-import { IProject } from '@models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Box, Paper } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';

@@ -1,14 +1,14 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import EntityHeader from '@/components/Layout/EntityHeader';
-import { IDataType } from '@/models/App.model';
-import { Chip } from '@mui/material';
-import { Calendar } from 'lucide-react';
+import Datatype from '@/domains/datatype/Datatype';
+import EntityHeader from '@/ui/Layout/EntityHeader';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { Chip, Stack } from '@mui/material';
+import { Calendar, Tag } from 'lucide-react';
 
 function DatatypePageHeader({ datatype }: { datatype: IDataType }) {
     return (
         <EntityHeader
             title={
-                <DatatypeNext
+                <Datatype
                     name={datatype.name || 'Untitled datatype'}
                     size="xl"
                     fullWidth={false}
@@ -18,15 +18,26 @@ function DatatypePageHeader({ datatype }: { datatype: IDataType }) {
             }
             description={datatype.desc || 'No description'}
         >
-            {datatype.create_date ? (
-                <Chip
-                    size="small"
-                    variant="outlined"
-                    icon={<Calendar size={14} />}
-                    label={`Created: ${new Date(datatype.create_date).toLocaleDateString()}`}
-                    sx={{ borderRadius: '14px', py: 0.5, px: 1, height: 'auto', alignSelf: 'flex-start' }}
-                />
-            ) : null}
+            <Stack direction="row" spacing={1} sx={{ alignSelf: 'flex-start' }}>
+                {datatype.create_date ? (
+                    <Chip
+                        size="small"
+                        variant="outlined"
+                        icon={<Calendar size={14} />}
+                        label={`Created: ${new Date(datatype.create_date).toLocaleDateString()}`}
+                        sx={{ borderRadius: '14px', py: 0.5, px: 1, height: 'auto' }}
+                    />
+                ) : null}
+                {datatype.version ? (
+                    <Chip
+                        size="small"
+                        variant="outlined"
+                        icon={<Tag size={14} />}
+                        label={`Version ${datatype.version}`}
+                        sx={{ borderRadius: '14px', py: 0.5, px: 1, height: 'auto' }}
+                    />
+                ) : null}
+            </Stack>
         </EntityHeader>
     );
 }

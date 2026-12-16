@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
 import { Download } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import { engineApi } from './validationEngine';
+import { useAuth } from '@/app/AuthContext';
+import { engineApi } from '@/domains/validation/validationEngine';
 
 export default function InputImagesDownload({ compact = false }: { compact?: boolean }) {
     const { auth } = useAuth();

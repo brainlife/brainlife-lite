@@ -14,13 +14,14 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { assistantQueries } from '@/features/Assistant/hooks/assistantQueries';
+import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import { useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { ReadOnlyAssistantProvider } from '../contexts/AssistantContext';
-import { IChatSessionSummary } from '../contexts/AssistantContext.types';
-import ChatContent from './ChatContent';
+import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
+import { IChatSessionSummary } from '@/domains/assistant/Assistant.model';
+import ChatContent from '@/domains/assistant/ChatContent';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function formatDate(dateStr?: string): string {
     if (!dateStr) return '';
@@ -108,7 +109,7 @@ function SessionModal({
                     </Typography>
                     <Divider />
 
-                    <Box sx={{ flex: 1, overflowY: 'auto', py: 0.5 }} className="sleek-scrollbar">
+                    <Box sx={{ ...sleekScrollbarSx, flex: 1, overflowY: 'auto', py: 0.5 }}>
                         {sessionsLoading && (
                             <Stack alignItems="center" sx={{ pt: 3 }}>
                                 <CircularProgress size={20} />
@@ -220,7 +221,7 @@ function SessionModal({
                     )}
 
                     {selectedId && !previewLoading && preview && (
-                        <Box sx={{ flex: 1, overflowY: 'auto' }} className="sleek-scrollbar">
+                        <Box sx={{ ...sleekScrollbarSx, flex: 1, overflowY: 'auto' }}>
                             {visibleMessages.length === 0 ? (
                                 <Stack alignItems="center" justifyContent="center" sx={{ height: '100%' }}>
                                     <Typography variant="body2" color="text.secondary">

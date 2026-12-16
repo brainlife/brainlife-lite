@@ -1,6 +1,6 @@
-import PageSection from '@/components/Layout/PageSection';
-import { bossDBQueries } from '@/hooks/bossDBQueries';
-import { IBossDBProject } from '@/models/BossDB.model';
+import PageSection from '@/ui/Layout/PageSection';
+import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
+import { IBossDBProject } from '@/domains/bossDB/BossDB.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 

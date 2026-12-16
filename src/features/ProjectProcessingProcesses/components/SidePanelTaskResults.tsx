@@ -1,7 +1,7 @@
-import Product from '@/components/Product';
-import type { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
-import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
-import { ITask } from '@/models/Instance.model';
+import Product from '@/domains/task/Product';
+import type { ProcessGraph, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
+import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';

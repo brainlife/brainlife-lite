@@ -1,6 +1,6 @@
-import BaseModal from '@/components/Layout/BaseModal';
-import { taskQueries } from '@/hooks/taskQueries';
-import useUpdateTaskById from '@hooks/useUpdateTaskById';
+import BaseModal from '@/ui/Layout/BaseModal';
+import { taskQueries } from '@/domains/task/taskQueries';
+import useUpdateTaskById from '@/domains/task/useUpdateTaskById';
 import { Alert, Button, Skeleton, Stack, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';

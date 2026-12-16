@@ -1,16 +1,17 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
-import OverviewLayout from '@/components/Layout/OverviewLayout';
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
-import Markdown from '@/components/Markdown/Markdown';
-import { useAuth } from '@/contexts/AuthContext';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import OverviewLayout from '@/ui/Layout/OverviewLayout';
+import Page from '@/ui/Layout/Page';
+import PageSection from '@/ui/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
+import { useAuth } from '@/app/AuthContext';
 import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeApps from '@/features/Datatypes/components/DatatypeApps';
 import DatatypeFiles from '@/features/Datatypes/components/DatatypeFiles';
 import DatatypeOfficialTags from '@/features/Datatypes/components/DatatypeOfficialTags';
 import DatatypePageHeader from '@/features/Datatypes/components/DatatypePageHeader';
 import DatatypePageSidebar from '@/features/Datatypes/components/DatatypePageSidebar';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import DatatypeSchema from '@/features/Datatypes/components/DatatypeSchema';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Settings } from '@mui/icons-material';
 import { Alert, Box, Button, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -132,6 +133,8 @@ function DatatypePage() {
                             >
                                 <DatatypeApps datatypeId={datatype._id || ''} />
                             </PageSection>
+
+                            <DatatypeSchema datatype={datatype} />
                         </>
                     }
                     sidebar={<DatatypePageSidebar datatype={datatype} />}

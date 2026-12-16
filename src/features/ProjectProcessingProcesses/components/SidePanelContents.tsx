@@ -1,9 +1,9 @@
-import { buildProcessGraph } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.graph';
-import useProcessEditorSetup from '@/features/ProjectProcessEditor/hooks/useProcessEditorSetup';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import CreateProcessModal from '@/features/ProjectProcessingPipeline/components/CreateProcessModal';
-import { instanceQueries } from '@/hooks/instanceQueries';
-import useUpdateInstanceById from '@/hooks/useUpdateInstanceById';
+import { buildProcessGraph } from '@/domains/instance/useProcessEditorGraph.graph';
+import useProcessEditorSetup from '@/domains/instance/useProcessEditorSetup';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
+import CreateProcessModal from '@/domains/instance/CreateProcessModal';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
+import useUpdateInstanceById from '@/domains/instance/useUpdateInstanceById';
 import { Box, CircularProgress, IconButton, Stack, Stepper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Pencil, XIcon } from 'lucide-react';

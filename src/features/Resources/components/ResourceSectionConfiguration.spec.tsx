@@ -1,10 +1,10 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ReactNode } from 'react';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import ResourceSectionConfiguration from './ResourceSectionConfiguration';
 
-vi.mock('@/components/Layout/PageSection', () => ({
+vi.mock('@/ui/Layout/PageSection', () => ({
     default: ({ children }: { children: ReactNode }) => <section>{children}</section>,
 }));
 

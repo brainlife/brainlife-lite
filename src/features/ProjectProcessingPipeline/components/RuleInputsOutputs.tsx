@@ -1,6 +1,7 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import { IAppWithInputOutputDatatypes, IDataType } from '@/models/App.model';
-import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/models/Pipeline.model';
+import Datatype from '@/domains/datatype/Datatype';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
+import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import { Box, Typography } from '@mui/material';
 
 function RuleInputsOutputs({
@@ -33,10 +34,9 @@ function RuleInputsOutputs({
                             const inputAnnotations = rule?.input_tags?.[input?.id || ''] || [];
                             const extraDatatypeTags = rule?.extra_datatype_tags?.[input?.id || ''] || [];
                             return (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Box key={input.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Typography variant="caption">{input.id}</Typography>
-                                    <DatatypeNext
-                                        key={input.id}
+                                    <Datatype
                                         size="sm"
                                         datatypeTags={[...(input.datatype_tags ?? []), ...extraDatatypeTags]}
                                         name={(input.datatype as IDataType)?.name || ''}
@@ -70,10 +70,9 @@ function RuleInputsOutputs({
                         const outputTags = rule?.output_tags?.[output?.id || ''] || [];
 
                         return (
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <Box key={output.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                 <Typography variant="caption">{output.id}</Typography>
-                                <DatatypeNext
-                                    key={output.id}
+                                <Datatype
                                     size="sm"
                                     datatypeTags={output.datatype_tags || []}
                                     datatypeTagsPassInputId={output.datatype_tags_pass || undefined}

@@ -1,16 +1,16 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { RuleWithApp } from '@/hooks/ruleQueries';
-import useDeleteRuleById from '@/hooks/useDeleteRuleById';
-import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import { RuleWithApp } from '@/domains/rule/ruleQueries';
+import useDeleteRuleById from '@/domains/rule/useDeleteRuleById';
+import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';
 import {
     canReorderPipelineItem,
     moveRuleInPipeline,
     reorderPipelineItem,
     type MoveRuleTarget,
     type PipelineReorderTarget,
-} from '@/hooks/useUpdateProjectPipelines.helpers';
-import { IProjectPipeline } from '@/models/Pipeline.model';
+} from '@/domains/rule/useUpdateProjectPipelines.helpers';
+import { IProjectPipeline } from '@/domains/rule/Pipeline.model';
 import {
     Box,
     Chip,
@@ -38,7 +38,7 @@ import {
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import type { PipelineGraphNode } from '../pipeline.types';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 
@@ -87,6 +87,7 @@ function PipelineAutomationsListItem({
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
     const isHiddenOnCanvas = !graphViewSettings.showInactiveAutomations && !node.active;
+    const managed = !!rule?.managed;
 
     const reorderTarget: PipelineReorderTarget =
         groupPipelineItemIndex != null
@@ -264,17 +265,22 @@ function PipelineAutomationsListItem({
                         <ListIcon size={16} style={{ marginRight: 8 }} />
                         View Automation
                     </MenuItem>
-                    <MenuItem onClick={handleEditRule}>
-                        <Pencil size={16} style={{ marginRight: 8 }} />
-                        Edit
-                    </MenuItem>
-                    <MenuItem
-                        onClick={(event) => setMoveMenuAnchor(event.currentTarget)}
-                        disabled={updatePipelinesIsPending}
-                    >
-                        <ArrowLeftRight size={16} style={{ marginRight: 8 }} />
-                        Switch Group
-                    </MenuItem>
+                    {/* a standard pipeline's copy: the lab or center changes it, not the project */}
+                    {!managed && (
+                        <MenuItem onClick={handleEditRule}>
+                            <Pencil size={16} style={{ marginRight: 8 }} />
+                            Edit
+                        </MenuItem>
+                    )}
+                    {!managed && (
+                        <MenuItem
+                            onClick={(event) => setMoveMenuAnchor(event.currentTarget)}
+                            disabled={updatePipelinesIsPending}
+                        >
+                            <ArrowLeftRight size={16} style={{ marginRight: 8 }} />
+                            Switch Group
+                        </MenuItem>
+                    )}
                     <MenuItem onClick={() => handleReorder('up')} disabled={!canMoveUp || updatePipelinesIsPending}>
                         <ArrowUp size={16} style={{ marginRight: 8 }} />
                         Move up
@@ -283,16 +289,18 @@ function PipelineAutomationsListItem({
                         <ArrowDown size={16} style={{ marginRight: 8 }} />
                         Move down
                     </MenuItem>
-                    <MenuItem
-                        onClick={() => {
-                            setDeleteDialogOpen(true);
-                            closeMenus();
-                        }}
-                        sx={{ color: 'error.main' }}
-                    >
-                        <Trash2 size={16} style={{ marginRight: 8 }} />
-                        Delete
-                    </MenuItem>
+                    {!managed && (
+                        <MenuItem
+                            onClick={() => {
+                                setDeleteDialogOpen(true);
+                                closeMenus();
+                            }}
+                            sx={{ color: 'error.main' }}
+                        >
+                            <Trash2 size={16} style={{ marginRight: 8 }} />
+                            Delete
+                        </MenuItem>
+                    )}
                 </Menu>
             )}
 

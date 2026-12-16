@@ -1,7 +1,8 @@
-import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
+import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
 import { getDatatypeMapEntry, isRawDatatype } from '@/features/Apps/AppSettings.helpers';
-import { IAppEditInput, IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { IDataType } from '@/models/App.model';
+import { IAppEditInput } from '@/features/Apps/AppSettings.types';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import {
     Alert,
     Box,
@@ -19,7 +20,7 @@ import {
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import DatatypeTagEditor from './DatatypeTagEditor';
-import SelectDatatype from './SelectDatatype';
+import SelectDatatype from '@/domains/datatype/SelectDatatype';
 
 function AppSettingsInputCard({
     input,

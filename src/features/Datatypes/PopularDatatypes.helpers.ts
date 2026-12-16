@@ -1,4 +1,5 @@
-import { IApp, IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
 
 export const POPULAR_DATATYPE_COUNT = 6;
 

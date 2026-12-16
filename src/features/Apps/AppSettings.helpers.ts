@@ -1,23 +1,24 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
-    IDatatypesMap,
     IAppEditConfigParam,
     IAppEditDraft,
     IAppEditInput,
     IAppEditInputFile,
     IAppEditOutput,
 } from '@/features/Apps/AppSettings.types';
-import { IApp, IAppConfig, IDataType } from '@/models/App.model';
-import { getId } from '@/utils/common';
+import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp, IAppConfig } from '@/domains/app/App.model';
+import { getId } from '@/lib/mongoId';
 import { v4 as uuidv4 } from 'uuid';
 
-let nextPid = 1;
-function createPid() {
-    return nextPid++;
+export function getNextPid(draft: IAppEditDraft): number {
+    const pids = [...draft.configParams, ...draft.inputs, ...draft.outputs].map((row) => row.pid);
+    return Math.max(0, ...pids) + 1;
 }
 
 export function convertAppToEditDraft(app: IApp): IAppEditDraft {
-    nextPid = 1;
+    let lastPid = 0;
+    const createPid = () => ++lastPid;
     const inputIdToInputFiles: Record<string, IAppEditInputFile[]> = {};
     const configParams: IAppEditConfigParam[] = [];
 
@@ -291,11 +292,13 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
     }
 
     for (const param of configParams) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid is destructured out to leave the draft-only field off the serialized app; the config has no ignoreRestSiblings
         const { pid: _paramPid, ...paramData } = param;
         config[param.id] = { ...paramData };
     }
 
     const serializedInputs = inputs.map((input) => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files are destructured out to leave the draft-only fields off the serialized app; the config has no ignoreRestSiblings
         const { pid: _inputPid, files: _inputFiles, ...rest } = input;
         return {
             ...rest,
@@ -309,6 +312,7 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
             parsedFiles = JSON.parse(output.files);
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files are destructured out to leave the draft-only fields off the serialized app; the config has no ignoreRestSiblings
         const { pid: _outputPid, files: _outputFilesJson, ...outputRest } = output;
         return {
             ...outputRest,
@@ -328,7 +332,11 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
     };
 }
 
-export function createDefaultConfigParam(type: IAppEditConfigParam['type'], maxOrder: number): IAppEditConfigParam {
+export function createDefaultConfigParam(
+    type: IAppEditConfigParam['type'],
+    maxOrder: number,
+    pid: number
+): IAppEditConfigParam {
     const param: IAppEditConfigParam = {
         id: '',
         type,
@@ -337,7 +345,7 @@ export function createDefaultConfigParam(type: IAppEditConfigParam['type'], maxO
         desc: '',
         default: '',
         _order: maxOrder + 1,
-        pid: createPid(),
+        pid,
     };
 
     switch (type) {
@@ -357,9 +365,9 @@ export function createDefaultConfigParam(type: IAppEditConfigParam['type'], maxO
     return param;
 }
 
-export function createDefaultInput(): IAppEditInput {
+export function createDefaultInput(pid: number): IAppEditInput {
     return {
-        pid: createPid(),
+        pid,
         id: '',
         datatype: undefined,
         datatype_tags: [],
@@ -369,9 +377,9 @@ export function createDefaultInput(): IAppEditInput {
     };
 }
 
-export function createDefaultOutput(): IAppEditOutput {
+export function createDefaultOutput(pid: number): IAppEditOutput {
     return {
-        pid: createPid(),
+        pid,
         id: '',
         datatype: undefined,
         datatype_tags: [],
@@ -381,7 +389,6 @@ export function createDefaultOutput(): IAppEditOutput {
 }
 
 export function createNewAppEditDraft(): IAppEditDraft {
-    nextPid = 1;
     return {
         app: {
             _id: uuidv4(),

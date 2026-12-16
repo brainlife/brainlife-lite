@@ -1,4 +1,4 @@
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useDatatypeEdit, { DatatypeEditApi } from './useDatatypeEdit';
 
@@ -14,7 +14,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/useUpdateDatatype', () => ({
+vi.mock('@/domains/datatype/useUpdateDatatype', () => ({
     default: () => ({ mutate: mockUpdateDatatype, isPending: false }),
 }));
 

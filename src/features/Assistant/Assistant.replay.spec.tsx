@@ -4,16 +4,17 @@ import { SnackbarProvider } from 'notistack';
 import { useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Assistant from './Assistant';
-import { ReadOnlyAssistantProvider } from './contexts/AssistantContext';
+import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
 import {
     EMessageType,
     EReactPhase,
+    IClientTool,
     IMessage,
     IPanel,
     IPlanMessageContent,
     IReasoningMessageContent,
     ITaskStatus,
-} from './contexts/AssistantContext.types';
+} from '@/domains/assistant/Assistant.model';
 import { IReplayApi, replaySession } from './demo';
 // any downloaded skai-session-*.json drops in here — assertions derive from its content
 import demoSessionJson from './demo/default.json';
@@ -21,13 +22,13 @@ import tractographySessionJson from './demo/skai-session-tractography.json';
 
 // plotly can't render in jsdom (and crashes at import time); the point here is the
 // conversation flow, so stub the chart.
-vi.mock('@/components/Plotly', () => ({
+vi.mock('@/ui/Plotly', () => ({
     default: () => <div data-testid="plot" />,
 }));
 
-// ROUTE panels mount @/AppRoutes inside the panel; the real one drags the whole app
+// ROUTE panels mount @/app/AppRoutes inside the panel; the real one drags the whole app
 // into jsdom (see NavigatorPanel.spec) — probe with a stub route instead.
-vi.mock('@/AppRoutes', () => ({
+vi.mock('@/app/AppRoutes', () => ({
     default: () => (
         <Routes>
             <Route path="/projects/:projectId/overview" element={<div>project-page-ok</div>} />
@@ -49,8 +50,9 @@ const fragmentOf = (md: string) =>
 // panels arrive via CLIENT_TOOL messages or ui_add_panel actions inside reasoning steps
 const expectedPanelTitles = new Set<string>();
 for (const m of history) {
-    if (m.type === EMessageType.CLIENT_TOOL && m.content.tool === 'ui_add_panel' && m.content.arguments?.title) {
-        expectedPanelTitles.add(m.content.arguments.title);
+    const clientTool = m.content as IClientTool;
+    if (m.type === EMessageType.CLIENT_TOOL && clientTool.tool === 'ui_add_panel' && clientTool.arguments?.title) {
+        expectedPanelTitles.add(clientTool.arguments.title as string);
     }
     if (m.type === EMessageType.REASONING) {
         for (const s of (m.content as IReasoningMessageContent).steps ?? []) {
@@ -109,7 +111,7 @@ describe('Assistant session replay', () => {
 
         for (const message of history) {
             if (message.type === EMessageType.TEXT && message.author !== 'AGENT') {
-                expect(screen.getByText(message.content)).toBeInTheDocument();
+                expect(screen.getByText(message.content as string)).toBeInTheDocument();
             } else if (message.type === EMessageType.TEXT) {
                 // agent markdown renders across elements; match a distinctive plain word
                 const fragment = fragmentOf(String(message.content));

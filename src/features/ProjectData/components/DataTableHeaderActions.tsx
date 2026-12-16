@@ -1,19 +1,20 @@
-import CompatibleViewerDialog from '@/features/CompatibleViewer/CompatibleViewerDialog';
-import { ComboViewer, isCompatibleSelection } from '@/features/CompatibleViewer/scene';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataset } from '@/models/Dataset.model';
+import { useAuth } from '@/app/AuthContext';
+import CompatibleViewerDialog from './CompatibleViewerDialog';
+import { ComboViewer, isCompatibleSelection } from '@/features/ProjectData/compatibleViewerScene';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
-import useDeleteDatasets from '@/hooks/useDeleteDatasets';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import CopyDatasetsToProjectButton from '@/composites/CopyDatasetsToProjectButton';
+import useDeleteDatasets from '@/domains/dataset/useDeleteDatasets';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { Box, Button, Menu, MenuItem, Tooltip } from '@mui/material';
 import { ChevronDown, Layers, Play, Trash, X } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import type { DataTableInstance, DataTableRowInstance } from '../hooks/useDataTableState';
-import DataTableActionAddToProcessDialog from './DataTableActionAddToProcessDialog';
+import type { DataTableInstance, DataTableRowInstance } from '@/composites/DataTable/useDataTableState';
+import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 
 function DataTableHeaderActions({
     selectedItems,
@@ -24,7 +25,8 @@ function DataTableHeaderActions({
 }) {
     const { mutate, isPending } = useDeleteDatasets();
     const { projectId } = useParams<{ projectId: string }>();
-    const { canEdit } = useProjectPrivileges(projectId);
+    const { auth, refreshJwt } = useAuth();
+    const { canEdit } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [addToProcessIsOpen, setAddToProcessIsOpen] = useState(false);
 
@@ -187,7 +189,11 @@ function DataTableHeaderActions({
                                 </Button>
                             </Tooltip>
                         )}
-                        <CopyDatasetsToProjectButton datasetIds={selectedDatasetIds}>
+                        <CopyDatasetsToProjectButton
+                            datasetIds={selectedDatasetIds}
+                            userId={auth.payload.sub?.toString()}
+                            refreshJwt={refreshJwt}
+                        >
                             Copy ({selectedItems.length})
                         </CopyDatasetsToProjectButton>
                         {canEdit && (

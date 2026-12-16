@@ -1,6 +1,6 @@
-import PageSection from '@/components/Layout/PageSection';
-import { IDataType } from '@/models/App.model';
-import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
+import PageSection from '@/ui/Layout/PageSection';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { normalizeDatatypeTagList } from '@/domains/datatype/datatypeCompatibility';
 import { Box, Link, Stack, Typography } from '@mui/material';
 
 const sidecarExample = `{

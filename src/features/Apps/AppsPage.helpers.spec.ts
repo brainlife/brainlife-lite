@@ -1,6 +1,6 @@
-import { IApp } from '@/models/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { describe, expect, it } from 'vitest';
-import { getAppsListPath, isAppAdmin, sortAppsByName } from './AppsPage.helpers';
+import { getAppsListPath, isAppAdmin } from './AppsPage.helpers';
 
 function buildApp(overrides: Partial<IApp> = {}): IApp {
     return {
@@ -33,18 +33,5 @@ describe('getAppsListPath', () => {
     it('returns the public apps list otherwise', () => {
         expect(getAppsListPath(buildApp({ user_id: 'user-1' }), 'user-3')).toBe('/apps?scope=public');
         expect(getAppsListPath(undefined, 'user-1')).toBe('/apps?scope=public');
-    });
-});
-
-describe('sortAppsByName', () => {
-    it('sorts active apps before removed and deprecated apps, then by name', () => {
-        const apps = [
-            buildApp({ _id: '3', name: 'Zeta', removed: true }),
-            buildApp({ _id: '2', name: 'Beta', deprecated_by: 'app-9' }),
-            buildApp({ _id: '1', name: 'alpha' }),
-            buildApp({ _id: '4', name: 'Gamma' }),
-        ];
-
-        expect(sortAppsByName(apps).map((app) => app._id)).toEqual(['1', '4', '2', '3']);
     });
 });

@@ -1,13 +1,15 @@
-import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
-import DatatypeNext from '@/components/DatatypeNext';
-import DataStatusIcon from '@/components/DataStatusIcon';
-import DisplayValidatorResult from '@/components/DisplayValidatorResult';
-import TaskStatus from '@/components/TaskStatus';
-import SidePanelTaskActions from '@/features/ProjectProcessingProcesses/components/SidePanelTaskActions';
-import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { formatSubjectSession } from '@/utils/common';
-import { isStagingTask } from '@/utils/Task.helpers';
+import { useAuth } from '@/app/AuthContext';
+import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
+import Datatype from '@/domains/datatype/Datatype';
+import DataStatusIcon from '@/composites/DataStatusIcon';
+import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
+import TaskStatus from '@/domains/task/TaskStatus';
+import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
+import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
+import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';
+import { isStagingTask } from '@/domains/task/Task.helpers';
 import {
     Accordion,
     AccordionDetails,
@@ -21,7 +23,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
-import type { IProcessEditorDataNodeData } from '../processEditor.types';
+import type { IProcessEditorDataNodeData } from '@/domains/instance/ProcessGraph.model';
 
 function DenseAccordion({
     title,
@@ -87,6 +89,7 @@ function ProcessEditorNodeModalData({
     tasksById: Map<string, ITask>;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
+    const { auth, refreshJwt } = useAuth();
     const producerTask = tasksById.get(data.producerTaskId);
     const validatorTask = data.validatorTaskId ? tasksById.get(data.validatorTaskId) : undefined;
     const archiveTask = data.archiveTaskId ? tasksById.get(data.archiveTaskId) : undefined;
@@ -127,7 +130,7 @@ function ProcessEditorNodeModalData({
                             archiveStatus={data.archiveStatus}
                         />
                         <Box sx={{ pl: 1 }}>
-                            <DatatypeNext
+                            <Datatype
                                 name={data.datatype?.name || 'Data'}
                                 datatypeTags={data.datatypeTags}
                                 annotations={data.annotations}
@@ -150,8 +153,15 @@ function ProcessEditorNodeModalData({
                     <Typography color="error">Could not find the task that produced this data</Typography>
                 ) : isInputOrStaging ? (
                     <Stack spacing={2}>
-                        <SidePanelTaskActions datasetId={data.datasetId} task={producerTask} output={data.output} />
-                        {isStagingTask(producerTask) && <SidePanelTaskRun appTask={producerTask} />}
+                        <SidePanelTaskActions
+                            datasetId={data.datasetId}
+                            task={producerTask}
+                            output={data.output}
+                            userId={auth.payload.sub?.toString()}
+                            token={auth.jwt}
+                            refreshJwt={refreshJwt}
+                        />
+                        {isStagingTask(producerTask) && <SidePanelTaskRun appTask={producerTask} token={auth.jwt} />}
                     </Stack>
                 ) : (
                     <Stack>
@@ -161,6 +171,9 @@ function ProcessEditorNodeModalData({
                                     datasetId={data.datasetId}
                                     task={producerTask}
                                     output={data.output}
+                                    userId={auth.payload.sub?.toString()}
+                                    token={auth.jwt}
+                                    refreshJwt={refreshJwt}
                                     archive={{
                                         projectId,
                                         outputId: validatorTask
@@ -183,6 +196,7 @@ function ProcessEditorNodeModalData({
                             {validatorTask && (
                                 <SecondaryTaskAccordion title="Validation" task={validatorTask} defaultExpanded={true}>
                                     <DisplayValidatorResult
+                                        token={auth.jwt}
                                         outputId={data.output.id}
                                         outputDatatype={data.output.datatype}
                                         validatorTask={validatorTask}

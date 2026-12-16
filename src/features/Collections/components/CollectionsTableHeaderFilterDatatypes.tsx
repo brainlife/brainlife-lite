@@ -1,7 +1,7 @@
-import Datatype from '@/components/Datatype';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataType } from '@/models/App.model';
-import { ICollection } from '@/models/Collection.model';
+import Datatype from '@/domains/datatype/Datatype';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Column, Table } from '@tanstack/react-table';
@@ -54,13 +54,7 @@ function CollectionsTableHeaderFilterDatatypes({
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>
-                            <Datatype
-                                name={option?.name || ''}
-                                useShortName
-                                displayMode="single-line-ellipses"
-                                datatypeTags={[]}
-                                annotations={[]}
-                            />
+                            <Datatype name={option?.name || ''} useShortName />
                         </Box>
                     );
                 }}

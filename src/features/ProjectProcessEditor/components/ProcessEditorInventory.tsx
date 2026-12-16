@@ -3,14 +3,10 @@ import {
     ProcessEditorInventoryDataItem,
 } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';
 import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.canvas';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import type {
-    ProcessGraph,
-    ProcessGraphAppNode,
-    ProcessGraphDataNode,
-} from '@/features/ProjectProcessEditor/processEditor.types';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp } from '@/models/App.model';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
+import type { ProcessGraph, ProcessGraphAppNode, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Divider, IconButton, InputAdornment, List, TextField, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';

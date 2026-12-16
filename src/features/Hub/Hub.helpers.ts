@@ -1,20 +1,8 @@
-import { GroupMonthlyRunsRow, TaskHistoryItem } from '@/hooks/taskQueries';
-import { ETaskStatus } from '@/models/Instance.model';
-import { IProject } from '@/models/Project.model';
-import { getId } from '@/utils/common';
-
-type UserProjectBuckets = { iOwn: IProject[]; adminOf: IProject[]; memberOf: IProject[]; guestOf: IProject[] };
-
-/** All of the user's projects once, most recently updated first. */
-export function flattenUserProjects(buckets: UserProjectBuckets | undefined): IProject[] {
-    if (!buckets) return [];
-    const byId = new Map<string, IProject>();
-    for (const project of [...buckets.iOwn, ...buckets.adminOf, ...buckets.memberOf, ...buckets.guestOf]) {
-        if (project._id && !byId.has(project._id)) byId.set(project._id, project);
-    }
-    const updated = (project: IProject) => new Date(project.update_date || project.create_date || 0).valueOf();
-    return [...byId.values()].sort((a, b) => updated(b) - updated(a));
-}
+import { IProject } from '@/domains/project/Project.model';
+import { summarizeComputeByResource } from '@/domains/resource/Resource.helpers';
+import type { FailureGroup } from '@/domains/task/TaskRuns.helpers';
+import { MS_PER_HOUR } from '@/lib/durations';
+import { timeAgo } from '@/lib/timeAgo';
 
 export interface ProjectTotals {
     projects: number;
@@ -23,8 +11,6 @@ export interface ProjectTotals {
     subjects: number;
     computeHours: number;
 }
-
-const MS_PER_HOUR = 3_600_000;
 
 /** Sums of project stats. Compute hours are all-time walltime across all members' runs. */
 export function summarizeProjects(projects: IProject[]): ProjectTotals {
@@ -37,210 +23,6 @@ export function summarizeProjects(projects: IProject[]): ProjectTotals {
             totals.computeHours += (resource.total_walltime ?? 0) / MS_PER_HOUR;
     }
     return totals;
-}
-
-export interface DatatypeTotal {
-    datatypeId: string;
-    size: number;
-    count: number;
-    subjects: number;
-    projects: number;
-}
-
-/** Size, dataset count and subjects per datatype across projects, largest first. */
-export function summarizeDatatypes(projects: IProject[]): DatatypeTotal[] {
-    const byType = new Map<string, DatatypeTotal>();
-    for (const project of projects) {
-        for (const detail of project.stats?.datasets?.datatypes_detail ?? []) {
-            const datatypeId = getId(detail.type);
-            if (!datatypeId) continue;
-            const total = byType.get(datatypeId) ?? { datatypeId, size: 0, count: 0, subjects: 0, projects: 0 };
-            total.size += detail.size ?? 0;
-            total.count += detail.count ?? 0;
-            total.subjects += detail.subject_count ?? 0;
-            total.projects += 1;
-            byType.set(datatypeId, total);
-        }
-    }
-    return [...byType.values()].sort((a, b) => b.size - a.size || b.count - a.count);
-}
-
-export interface ResourceComputeTotal {
-    resourceId: string;
-    name: string;
-    hours: number;
-    runs: number;
-}
-
-/** Walltime hours and run counts per resource across projects (all time), most used first. */
-export function summarizeComputeByResource(projects: IProject[]): ResourceComputeTotal[] {
-    const byResource = new Map<string, ResourceComputeTotal>();
-    for (const project of projects) {
-        for (const resource of project.stats?.resources ?? []) {
-            const resourceId = resource.resource_id ?? resource.name;
-            if (!resourceId) continue;
-            const total = byResource.get(resourceId) ?? {
-                resourceId,
-                name: resource.name ?? resourceId,
-                hours: 0,
-                runs: 0,
-            };
-            total.hours += (resource.total_walltime ?? 0) / MS_PER_HOUR;
-            total.runs += resource.count ?? 0;
-            byResource.set(resourceId, total);
-        }
-    }
-    return [...byResource.values()].sort((a, b) => b.hours - a.hours);
-}
-
-const MS_PER_DAY = 86_400_000;
-
-function monthKey(date: Date) {
-    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
-}
-
-function time(date: string | undefined) {
-    const value = date ? new Date(date).valueOf() : NaN;
-    return Number.isNaN(value) ? undefined : value;
-}
-
-/** When a task ended (finished or failed), or undefined while it is still requested or running. */
-function endTime(task: TaskHistoryItem) {
-    if (task.status === ETaskStatus.FINISHED) return time(task.finish_date);
-    if (task.status === ETaskStatus.FAILED) return time(task.fail_date);
-    return undefined;
-}
-
-export interface MonthlyRuns {
-    month: string; // YYYY-MM (UTC)
-    finished: number;
-    failed: number;
-    running: number; // requested or running now; only on the current month
-}
-
-/** Finished / failed runs per calendar month (by end date) for the last `months` months, oldest first. */
-export function monthlyRuns(tasks: TaskHistoryItem[], now: Date, months = 12): MonthlyRuns[] {
-    const rows = Array.from({ length: months }, (_, index) => ({
-        month: monthKey(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (months - 1 - index), 1))),
-        finished: 0,
-        failed: 0,
-        running: 0,
-    }));
-    const byMonth = new Map(rows.map((row) => [row.month, row]));
-    for (const task of tasks) {
-        if (task.status === ETaskStatus.REQUESTED || task.status === ETaskStatus.RUNNING) {
-            rows[rows.length - 1].running += 1;
-            continue;
-        }
-        const ended = endTime(task);
-        const row = ended === undefined ? undefined : byMonth.get(monthKey(new Date(ended)));
-        if (!row) continue;
-        if (task.status === ETaskStatus.FINISHED) row.finished += 1;
-        else row.failed += 1;
-    }
-    return rows;
-}
-
-/**
- * Monthly runs from amaretti's weekly counts (`saved`, which cover runs that ended before `computedDate`) plus the
- * runs in `recent` that ended since then, and those still requested or running.
- */
-export function monthlyRunsWithSaved(
-    saved: GroupMonthlyRunsRow[],
-    computedDate: string,
-    recent: TaskHistoryItem[],
-    now: Date,
-    months = 12
-): MonthlyRuns[] {
-    const after = new Date(computedDate).valueOf();
-    const rows = monthlyRuns(
-        recent.filter((task) => {
-            const ended = endTime(task);
-            return ended === undefined || ended >= after;
-        }),
-        now,
-        months
-    );
-    const byMonth = new Map(rows.map((row) => [row.month, row]));
-    for (const { month, finished, failed } of saved) {
-        const row = byMonth.get(month);
-        if (!row) continue;
-        row.finished += finished;
-        row.failed += failed;
-    }
-    return rows;
-}
-
-export interface WindowSummary {
-    finished: number;
-    failed: number;
-    successRate: number | null; // percent, null without runs
-    computeHours: number; // Σ(end − start) of runs that ended in the window
-    previousRuns: number; // finished + failed in the window before
-    previousComputeHours: number;
-    dailyRuns: number[]; // runs ended per day, oldest first
-    dailyHours: number[];
-}
-
-/** Runs and compute hours that ended in the last `days` days, compared with the `days` before. */
-export function windowSummary(tasks: TaskHistoryItem[], now: Date, days = 30): WindowSummary {
-    const end = now.valueOf();
-    const start = end - days * MS_PER_DAY;
-    const previousStart = start - days * MS_PER_DAY;
-    const summary: WindowSummary = {
-        finished: 0,
-        failed: 0,
-        successRate: null,
-        computeHours: 0,
-        previousRuns: 0,
-        previousComputeHours: 0,
-        dailyRuns: Array(days).fill(0),
-        dailyHours: Array(days).fill(0),
-    };
-    for (const task of tasks) {
-        const ended = endTime(task);
-        if (ended === undefined || ended > end || ended < previousStart) continue;
-        const started = time(task.start_date);
-        const hours = started !== undefined && started <= ended ? (ended - started) / MS_PER_HOUR : 0;
-        if (ended < start) {
-            summary.previousRuns += 1;
-            summary.previousComputeHours += hours;
-            continue;
-        }
-        if (task.status === ETaskStatus.FINISHED) summary.finished += 1;
-        else summary.failed += 1;
-        summary.computeHours += hours;
-        const day = Math.min(days - 1, Math.floor((ended - start) / MS_PER_DAY));
-        summary.dailyRuns[day] += 1;
-        summary.dailyHours[day] += hours;
-    }
-    const runs = summary.finished + summary.failed;
-    summary.successRate = runs ? (summary.finished / runs) * 100 : null;
-    return summary;
-}
-
-export interface FailureGroup {
-    service: string;
-    groupId: number | undefined;
-    count: number;
-    lastFailed: string;
-}
-
-/** Failed runs in the last `days` days grouped by app (service) and project, most recent first. */
-export function recentFailures(tasks: TaskHistoryItem[], now: Date, days = 7): FailureGroup[] {
-    const since = now.valueOf() - days * MS_PER_DAY;
-    const groups = new Map<string, FailureGroup>();
-    for (const task of tasks) {
-        if (task.status !== ETaskStatus.FAILED || !task.service) continue;
-        const failed = time(task.fail_date);
-        if (failed === undefined || failed < since) continue;
-        const key = `${task.service}|${task._group_id}`;
-        const group = groups.get(key) ?? { service: task.service, groupId: task._group_id, count: 0, lastFailed: '' };
-        group.count += 1;
-        if (!group.lastFailed || failed > new Date(group.lastFailed).valueOf()) group.lastFailed = task.fail_date!;
-        groups.set(key, group);
-    }
-    return [...groups.values()].sort((a, b) => new Date(b.lastFailed).valueOf() - new Date(a.lastFailed).valueOf());
 }
 
 /** Projects with a data agreement the user has not accepted yet (only where they are a member or guest). */
@@ -261,4 +43,84 @@ export function downResources<T extends { _id?: string; status?: string; active?
     return resources.filter(
         (resource) => resource._id && usedIds.has(resource._id) && resource.active !== false && resource.status !== 'ok'
     );
+}
+
+export type AttentionSeverity = 'error' | 'warning' | 'info';
+export interface AttentionItem {
+    key: string;
+    severity: AttentionSeverity;
+    title: string;
+    detail: string;
+    action: string;
+    to: string;
+}
+
+/** What the user can act on now, in this order: failed runs, data agreements to accept, resources that are down. */
+export function attentionItems({
+    projects,
+    memberProjects,
+    failures,
+    apps,
+    userAgreements,
+    resources,
+    now,
+    projectScoped = false,
+}: {
+    projects: IProject[];
+    memberProjects: IProject[]; // where the user is a member or guest
+    failures: FailureGroup[];
+    apps: { github?: string; name?: string }[];
+    userAgreements: Record<string, boolean | undefined>;
+    resources: { _id?: string; name?: string; status?: string; active?: boolean; lastok_date?: string }[];
+    now: Date;
+    projectScoped?: boolean;
+}): AttentionItem[] {
+    const projectByGroup = new Map(projects.map((project) => [project.group_id, project]));
+    const appName = (service: string) => apps.find((app) => app.github === service)?.name ?? service.split('/').pop();
+    const failed = failures.map((failure) => {
+        const project = failure.groupId === undefined ? undefined : projectByGroup.get(failure.groupId);
+        return {
+            key: `fail-${failure.service}-${failure.groupId}`,
+            severity: 'error' as const,
+            title: `${appName(failure.service)} failed ${failure.count} time${failure.count === 1 ? '' : 's'}`,
+            detail: projectScoped
+                ? timeAgo(failure.lastFailed, now.valueOf())
+                : `${project?.name ?? 'Project'} · ${timeAgo(failure.lastFailed, now.valueOf())}`,
+            action: 'Open',
+            to: project ? `/projects/${project._id}/processing/processes` : '/projects?scope=mine',
+        };
+    });
+    const agreements = projectsWithUnacceptedAgreements(memberProjects, userAgreements).map((project) => ({
+        key: `agreement-${project._id}`,
+        severity: 'warning' as const,
+        title: 'Data agreement not accepted',
+        detail: projectScoped
+            ? 'Required to access this project’s data'
+            : `${project.name} · required to access its data`,
+        action: 'Review',
+        to: `/projects/${project._id}`,
+    }));
+    const usedIds = new Set(summarizeComputeByResource(projects).map((total) => total.resourceId));
+    const down = downResources(resources, usedIds).map((resource) => ({
+        key: `resource-${resource._id}`,
+        severity: 'error' as const,
+        title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
+        detail: resource.lastok_date
+            ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}`
+            : projectScoped
+              ? 'Used by this project'
+              : 'Used by your projects',
+        action: 'Details',
+        to: `/resources/${resource._id}`,
+    }));
+    return [...failed, ...agreements, ...down];
+}
+
+/** Questions offered under the SKAI bar: the latest failure first, then general ones. */
+export function skaiSuggestions(latestFailedApp: string | undefined): string[] {
+    return [
+        latestFailedApp ? `Why did ${latestFailedApp} fail this week?` : 'Did any of my runs fail this week?',
+        'Summarize my runs this month',
+        'Which datatypes take the most space in my projects?',
+    ];
 }

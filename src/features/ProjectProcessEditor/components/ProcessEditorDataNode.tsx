@@ -1,10 +1,10 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
-import DataStatusIcon from '@/components/DataStatusIcon';
-import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
-import type { IProcessEditorDataNodeData } from '@/features/ProjectProcessEditor/processEditor.types';
-import { ETaskStatus } from '@/models/Instance.model';
-import { formatSubjectSession } from '@/utils/common';
+import Datatype from '@/domains/datatype/Datatype';
+import { legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
+import DataStatusIcon from '@/composites/DataStatusIcon';
+import { DATA_NODE_HEIGHT, DATA_NODE_WIDTH } from '@/domains/instance/useProcessEditorGraph.defs';
+import type { IProcessEditorDataNodeData } from '@/domains/instance/ProcessGraph.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';
 import { Box, Stack, Typography } from '@mui/material';
 import { useEffect } from 'react';
 import { NodeProps, useUpdateNodeInternals } from 'reactflow';
@@ -78,7 +78,7 @@ function ProcessEditorDataNode(props: NodeProps<IProcessEditorDataNodeData>) {
                             validateStatus={data.validatorStatus}
                         />
                     </Stack>
-                    <DatatypeNext
+                    <Datatype
                         size="md"
                         name={datatypeName}
                         datatypeTags={data.datatypeTags}

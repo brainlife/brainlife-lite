@@ -1,4 +1,5 @@
-import { IResource } from '@/models/Resource.model';
+import type { IResourceTestResponse } from '@/domains/resource/useTestResource';
+import { IResource } from '@/domains/resource/Resource.model';
 import maingearAvatar from '@/assets/resource-maingear-f131.png';
 import bridgesAvatar from '@/assets/resource-bridges.jpg';
 import ramAvatar from '@/assets/resource-ram.png';
@@ -21,65 +22,8 @@ export function resolveResourceAvatar(avatar: string | undefined): string | unde
     return restoredResourceAvatars.get(avatar ?? '') ?? avatar;
 }
 
-function sortResourcesByActiveThenName(resources: IResource[]): IResource[] {
-    return [...resources].sort((left, right) => {
-        if (left.active !== right.active) {
-            return left.active ? -1 : 1;
-        }
-        return (left.name ?? '').localeCompare(right.name ?? '', undefined, { sensitivity: 'base' });
-    });
-}
-export function isPublicResource(resource: IResource): boolean {
-    return resource.gids?.includes(1) ?? false;
-}
-
 export function isPrivateResource(resource: IResource): boolean {
     return (resource.gids?.length ?? 0) === 0;
-}
-
-export function isResourceOwner(resource: IResource, userId: string | undefined): boolean {
-    if (!userId) return false;
-    return resource.user_id === `${userId}`;
-}
-
-export function isResourceAdmin(resource: IResource, userId: string | undefined): boolean {
-    if (!userId) return false;
-    return resource.admins?.includes(`${userId}`) ?? false;
-}
-
-export function getPublicResources(resources: IResource[] | undefined): IResource[] {
-    return sortResourcesByActiveThenName((resources ?? []).filter(isPublicResource));
-}
-
-export function getMyResources(resources: IResource[] | undefined, userId: string | undefined): IResource[] {
-    if (!userId) return [];
-
-    return sortResourcesByActiveThenName(
-        (resources ?? []).filter((resource) => !isPublicResource(resource) && isResourceOwner(resource, userId))
-    );
-}
-
-export function getAdministratedResources(resources: IResource[] | undefined, userId: string | undefined): IResource[] {
-    if (!userId) return [];
-
-    return sortResourcesByActiveThenName(
-        (resources ?? []).filter(
-            (resource) =>
-                !isPublicResource(resource) && !isResourceOwner(resource, userId) && isResourceAdmin(resource, userId)
-        )
-    );
-}
-
-// Note: The backend already filters out resources so we only see resources that we have some access to (based on the logged in user's sub)
-export function getSharedResources(resources: IResource[] | undefined, userId: string | undefined): IResource[] {
-    if (!userId) return [];
-
-    return sortResourcesByActiveThenName(
-        (resources ?? []).filter(
-            (resource) =>
-                !isPublicResource(resource) && !isResourceOwner(resource, userId) && !isResourceAdmin(resource, userId)
-        )
-    );
 }
 
 export function canCreateResource(amarettiScopes: string[] | undefined): boolean {
@@ -89,4 +33,18 @@ export function canCreateResource(amarettiScopes: string[] | undefined): boolean
 export function formatResourceLastChecked(lastokDate: string | undefined): string {
     if (!lastokDate) return 'Never';
     return new Date(lastokDate).toLocaleString();
+}
+
+export interface IResourceTestToast {
+    message: string;
+    variant: 'success' | 'warning' | 'error';
+}
+
+export function getResourceTestResultToast(result: IResourceTestResponse): IResourceTestToast {
+    if (result.status === 'ok') return { message: 'Resource test passed', variant: 'success' };
+    return { message: result.status_msg ?? 'Resource test failed', variant: 'warning' };
+}
+
+export function getResourceTestErrorToast(serverMessage: string | undefined): IResourceTestToast {
+    return { message: serverMessage ?? 'Resource test failed', variant: 'error' };
 }

@@ -1,7 +1,7 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import RecentJobListItem from '@/components/RecentJobListItem';
-import { taskQueries } from '@/hooks/taskQueries';
-import { userQueries } from '@/hooks/userQueries';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import RecentJobListItem from '@/composites/RecentJobListItem';
+import { taskQueries } from '@/domains/task/taskQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { Box, Button, Divider, List, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';

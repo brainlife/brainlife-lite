@@ -1,8 +1,8 @@
-import PageSection from '@/components/Layout/PageSection';
-import InputDebounced from '@/components/InputDebounced';
-import { projectQueries } from '@/hooks/projectQueries';
-import { IProject } from '@/models/Project.model';
-import { IResource } from '@/models/Resource.model';
+import PageSection from '@/ui/Layout/PageSection';
+import InputDebounced from '@/ui/InputDebounced';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { IProject } from '@/domains/project/Project.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import {
     Alert,
     AlertTitle,
@@ -23,6 +23,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Folder, Globe, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function ResourceProjectListItem({ project }: { project: Pick<IProject, 'name' | '_id'> }) {
     return (
@@ -136,7 +137,7 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
 
             {!isLoading && filteredProjects.length > 0 && (
                 <>
-                    <List disablePadding sx={{ maxHeight: 300, overflow: 'auto' }} className="sleek-scrollbar">
+                    <List disablePadding sx={{ ...sleekScrollbarSx, maxHeight: 300, overflow: 'auto' }}>
                         {filteredProjects.map((project) => (
                             <Box key={project._id} sx={{ pb: 1, pr: 1 }}>
                                 <ResourceProjectListItem project={project} />
@@ -155,8 +156,7 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
                         direction="row"
                         flexWrap="wrap"
                         gap={1}
-                        sx={{ maxHeight: 200, overflow: 'auto' }}
-                        className="sleek-scrollbar"
+                        sx={{ ...sleekScrollbarSx, maxHeight: 200, overflow: 'auto' }}
                     >
                         {filteredPrivateGroupIds.map((groupId) => (
                             <Chip key={groupId} size="small" label={`Private group ${groupId}`} />

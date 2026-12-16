@@ -1,12 +1,12 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
-import UsersSelector from '@/components/selectors/UsersSelector';
-import { useAuth } from '@/contexts/AuthContext';
-import useDeleteResource from '@/hooks/useDeleteResource';
-import { userQueries } from '@/hooks/userQueries';
-import { IResource } from '@/models/Resource.model';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
+import UsersSelector from '@/domains/user/UsersSelector';
+import { useAuth } from '@/app/AuthContext';
+import useDeleteResource from '@/domains/resource/useDeleteResource';
+import { userQueries } from '@/domains/user/userQueries';
+import { IResource } from '@/domains/resource/Resource.model';
 import {
     Box,
     Button,

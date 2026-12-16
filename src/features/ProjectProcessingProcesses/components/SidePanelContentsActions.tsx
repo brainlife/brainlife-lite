@@ -1,10 +1,11 @@
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
-import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
-import { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import useDeleteInstance from '@/hooks/useDeleteInstance';
-import { IInstance, ITask } from '@/models/Instance.model';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import AddDataModal from '@/composites/AddDataModal';
+import ProcessEditorAddAppModal from '@/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal';
+import { ProcessGraph, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
+import { useAuth } from '@/app/AuthContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
+import useDeleteInstance from '@/domains/instance/useDeleteInstance';
+import { IInstance, ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Stack } from '@mui/material';
 import { Database, EditIcon, LayoutGrid, PlusIcon, Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
@@ -23,6 +24,7 @@ function SidePanelContentsActions({
 }) {
     const instanceId = instance?._id;
     const { goToProcessEditor, closeProcessesSidePanel } = useProjectProcessingNavigation();
+    const { auth, refreshJwt } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: deleteInstance, isPending: deleteIsPending } = useDeleteInstance();
 
@@ -138,9 +140,18 @@ function SidePanelContentsActions({
                     onClose={() => setAddAppOpen(false)}
                     dataNodes={dataNodes}
                     tasksById={tasksById}
+                    userId={auth.payload.sub?.toString()}
+                    onAdded={goToProcessEditor}
                 />
             )}
-            <AddDataModal instanceId={instanceId || ''} isOpen={addDataOpen} onClose={() => setAddDataOpen(false)} />
+            <AddDataModal
+                instanceId={instanceId || ''}
+                isOpen={addDataOpen}
+                onClose={() => setAddDataOpen(false)}
+                userId={auth.payload.sub?.toString()}
+                token={auth.jwt}
+                refreshJwt={refreshJwt}
+            />
             <ConfirmationDialog
                 isOpen={deleteOpen}
                 isLoading={deleteIsPending}

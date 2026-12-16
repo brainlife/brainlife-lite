@@ -1,4 +1,4 @@
-import { IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
+import { IDandiVersionDetails, IDandiset } from '@/domains/dandi/Dandi.model';
 import { Box, Chip, ChipProps } from '@mui/material';
 import { Scale, Star } from 'lucide-react';
 import { ReactElement } from 'react';

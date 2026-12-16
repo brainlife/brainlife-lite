@@ -1,5 +1,4 @@
-import '@/components/BaseConfigTable/BaseConfigTable.styles.css';
-import { IApp, IAppConfig } from '@/models/App.model';
+import { IApp, IAppConfig } from '@/domains/app/App.model';
 import {
     Accordion,
     AccordionDetails,

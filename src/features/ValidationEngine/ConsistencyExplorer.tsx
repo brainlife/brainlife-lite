@@ -20,10 +20,10 @@ import {
 } from '@mui/material';
 import { ScatterChart, ScatterSeries } from '@mui/x-charts/ScatterChart';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { Batch, formatMetric, MetricGroup } from './validationEngine';
-import { engineFilterSx, metricDirection, metricLabel } from './enginePresentation';
-import { consistencyPoints, teamMeanBins } from './consistencyData';
-import { chartColors } from '@/themeMui';
+import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
+import { engineFilterSx, metricDirection, metricLabel } from '@/domains/validation/enginePresentation';
+import { consistencyPoints, teamMeanBins } from '@/domains/validation/consistencyData';
+import { chartColors } from '@/app/theme';
 
 const colors = chartColors;
 const PAGE_SIZE = 10;

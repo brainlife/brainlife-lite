@@ -1,4 +1,4 @@
-import type { ProcessEditorNodeHandle } from '../processEditor.types';
+import type { ProcessEditorNodeHandle } from '@/domains/instance/ProcessGraph.model';
 import { Box } from '@mui/material';
 import { Handle, Position } from 'reactflow';
 

@@ -1,11 +1,11 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
-import Page from '@/components/Layout/Page';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import Page from '@/ui/Layout/Page';
 import {
     CollectionNavigationProvider,
     useCollectionNavigation,
-} from '@/features/Collections/contexts/CollectionNavigationContext';
-import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
-import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
+} from '@/features/Collection/contexts/CollectionNavigationContext';
+import { usePublicDatasetBreadcrumb } from '@/app/publicDatasetNavigation';
+import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { SyntheticEvent } from 'react';
 import { Outlet } from 'react-router-dom';

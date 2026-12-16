@@ -6,8 +6,8 @@ import {
     toDatatypeUpdateBody,
     validateDatatypeEditDraft,
 } from '@/features/Datatypes/DatatypeSettings.helpers';
-import useUpdateDatatype from '@/hooks/useUpdateDatatype';
-import { IDataType } from '@/models/App.model';
+import useUpdateDatatype from '@/domains/datatype/useUpdateDatatype';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -44,7 +44,7 @@ function useDatatypeEdit(datatype: IDataType | undefined): DatatypeEditApi | nul
         setDraft(next);
         setIsDirty(false);
         // Reset only when the saved datatype changes, not on every refetch of the same version.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- depending on `datatype` itself would discard the user's unsaved draft on every refetch
     }, [datatype?._id, datatype?.__v]);
 
     const updateDraft = useCallback((updates: Partial<DatatypeEditDraft>) => {

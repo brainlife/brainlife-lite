@@ -1,6 +1,6 @@
-import Page from '@/components/Layout/Page';
-import PaginationBar from '@/components/PaginationBar';
-import { emberQueries } from '@/hooks/emberQueries';
+import Page from '@/ui/Layout/Page';
+import PaginationBar from '@/ui/PaginationBar';
+import { emberQueries } from '@/domains/ember/emberQueries';
 import {
     Alert,
     Box,
@@ -17,7 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import EMBERPageListItem from './components/EMBERPageListItem';
 import { EmberNavigationProvider, EmberOrdering, useEmberNavigation } from './contexts/EmberNavigationContext';
 import { EMBER_SEARCH_PAGE_SIZE_OPTIONS, EMBER_SORT_OPTIONS } from './contexts/EmberNavigationContext.defs';
-import InputDebounced from '@/components/InputDebounced';
+import InputDebounced from '@/ui/InputDebounced';
 
 function EmberLoadingSkeleton() {
     return (

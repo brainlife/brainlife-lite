@@ -1,5 +1,5 @@
-import { ICollection } from '@/models/Collection.model';
-import { CollectionOrdering } from './contexts/CollectionNavigationContext.defs';
+import { ICollection } from '@/domains/collection/Collection.model';
+import { CollectionOrdering } from './contexts/CollectionsNavigationContext.defs';
 
 // We need to remove the version number from the path and group by a common prefix key
 export function collectionGroupKey(path: string | undefined): string {
@@ -83,9 +83,4 @@ export function filterAndSortCollections(
         }
         return compareText(left.path || '', right.path || '') * direction;
     });
-}
-
-export function paginateItems<T>(items: T[], pageIndex: number, pageSize: number): T[] {
-    const start = Math.max(0, pageIndex) * pageSize;
-    return items.slice(start, start + pageSize);
 }

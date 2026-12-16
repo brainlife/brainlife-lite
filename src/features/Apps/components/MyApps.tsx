@@ -1,19 +1,19 @@
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
-import { useAuth } from '@/contexts/AuthContext';
-import { sortAppsByName } from '@/features/Apps/AppsPage.helpers';
-import { appQueries } from '@/hooks/appQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
+import { useAuth } from '@/app/AuthContext';
+import { sortAppsByName } from '@/domains/app/App.helpers';
+import { appQueries } from '@/domains/app/appQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Alert, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import useAppsFilter from '../hooks/useAppsFilter';
-import AppsListFilters from './AppsListFilters';
-import AppsPageListView from './AppsPageListView';
-import AppsPageSkeleton from './AppsPageSkeleton';
+import useAppsFilter from '@/domains/app/useAppsFilter';
+import AppsListFilters from '@/composites/AppsPicker/AppsListFilters';
+import AppsPageListView from '@/composites/AppsPicker/AppsPageListView';
+import AppsPageSkeleton from '@/domains/app/AppsPageSkeleton';
 import NewAppModal from './NewAppModal';
 
 function MyApps() {

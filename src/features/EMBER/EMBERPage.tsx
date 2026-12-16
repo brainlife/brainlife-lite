@@ -1,7 +1,7 @@
-import Page from '@/components/Layout/Page';
-import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import { emberQueries } from '@/hooks/emberQueries';
+import Page from '@/ui/Layout/Page';
+import { usePublicDatasetBreadcrumb } from '@/app/publicDatasetNavigation';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import { emberQueries } from '@/domains/ember/emberQueries';
 import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { SyntheticEvent } from 'react';

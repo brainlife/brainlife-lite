@@ -1,14 +1,15 @@
 import { EMPTY_PUBLICATION_FILTERS, IPublicationFilters } from '@/features/Publications/hooks/useSearchPublications';
-import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
-import themeMui from '@/themeMui';
+import { IBrainlifeLiteProfile, userQueries } from '@/domains/user/userQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IApp } from '@/domains/app/App.model';
+import theme from '@/app/theme';
 import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicationFilters from './PublicationFilters';
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: vi.fn(() => Promise.resolve({ data: {} })),
         interceptors: {
@@ -40,7 +41,7 @@ function renderFilters(filters: IPublicationFilters = EMPTY_PUBLICATION_FILTERS)
 
     return render(
         <QueryClientProvider client={queryClient}>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <PublicationFilters
                     filters={filters}
                     filterOptions={{ datatypes: [t1, fmri], apps: [alphaApp, betaApp], tags: ['neuro'] }}

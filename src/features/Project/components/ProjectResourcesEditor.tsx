@@ -1,8 +1,9 @@
-import { useAuth } from '@/contexts/AuthContext';
-import { isPublicResource, isResourceAdmin, isResourceOwner } from '@/features/Resources/ResourcesPage.helpers';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import useUpdateResource from '@/hooks/useUpdateResource';
-import { IResource } from '@/models/Resource.model';
+import { useAuth } from '@/app/AuthContext';
+import { isResourceAdmin, isResourceOwner } from '@/domains/resource/Resource.helpers';
+import { isPublicResource } from '@/domains/resource/Resource.helpers';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import useUpdateResource from '@/domains/resource/useUpdateResource';
+import { IResource } from '@/domains/resource/Resource.model';
 import {
     Autocomplete,
     Avatar,

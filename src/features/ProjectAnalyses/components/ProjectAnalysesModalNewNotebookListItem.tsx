@@ -1,6 +1,6 @@
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
-import Datatype from '@/components/Datatype';
-import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
+import Datatype from '@/domains/datatype/Datatype';
+import { IGAArchive, IPublication, IPublicationRelease } from '@/domains/publication/Publication.model';
 import { Box, Radio, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
@@ -106,8 +106,6 @@ function ProjectAnalysesModalNewNotebookListItem({
                                 <Datatype
                                     name={datatype?.name || ''}
                                     datatypeTags={datatype_tags || []}
-                                    annotations={[]}
-                                    displayMode="single-line-all"
                                     supportsGroupAnalysis={datatype?.groupAnalysis || false}
                                 />
                             </Stack>

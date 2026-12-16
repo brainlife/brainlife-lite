@@ -1,24 +1,27 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReactNode } from 'react';
-import { IDandiAsset } from '@/models/Dandi.model';
-import { IProject } from '@/models/Project.model';
+import { IDandiAsset } from '@/domains/dandi/Dandi.model';
+import { IProject } from '@/domains/project/Project.model';
 import DANDITableActions from './DANDITableActions';
 
 const register = vi.hoisted(() => vi.fn());
-vi.mock('@/hooks/useRegisterVirtualDatasets', () => ({
+vi.mock('@/app/AuthContext', () => ({
+    useAuth: () => ({ auth: { jwt: 'token', payload: { sub: 'user-1' } }, refreshJwt: vi.fn() }),
+}));
+vi.mock('@/domains/dataset/useRegisterVirtualDatasets', () => ({
     useRegisterVirtualDatasets: () => ({ mutateAsync: register, isPending: false }),
 }));
 vi.mock('./DANDIDownloadDialog', () => ({ default: () => null }));
 vi.mock('notistack', () => ({ enqueueSnackbar: vi.fn() }));
-vi.mock('@/hooks/useCreateProject', () => ({
+vi.mock('@/domains/project/useCreateProject', () => ({
     default: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('react-router-dom', async () => {
     const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
     return { ...actual, useNavigate: () => vi.fn() };
 });
-vi.mock('@/components/CopyToProjectForm', () => ({
+vi.mock('@/domains/project/CopyToProjectForm', () => ({
     default: ({
         title,
         actions,
@@ -36,7 +39,12 @@ vi.mock('@/components/CopyToProjectForm', () => ({
                       onSubmit: () => onCopyToExistingProject({ _id: 'project' } as IProject),
                   })
                 : actions}
-            <button type="button" onClick={() => onCopyToExistingProject({ _id: 'project' } as IProject)}>
+            <button
+                type="button"
+                onClick={() => {
+                    void onCopyToExistingProject({ _id: 'project' } as IProject);
+                }}
+            >
                 Confirm project
             </button>
         </div>

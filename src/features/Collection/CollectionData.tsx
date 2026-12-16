@@ -1,9 +1,9 @@
-import InputDebounced from '@/components/InputDebounced';
-import PaginationBar from '@/components/PaginationBar';
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
-import { COLLECTION_PAGE_SIZE_OPTIONS } from '@/features/Collections/contexts/CollectionNavigationContext.defs';
-import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
-import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
+import InputDebounced from '@/ui/InputDebounced';
+import PaginationBar from '@/ui/PaginationBar';
+import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
+import { COLLECTION_PAGE_SIZE_OPTIONS } from './contexts/CollectionNavigationContext.defs';
+import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
+import useGetDataladCollectionVersions from '@/domains/collection/useGetDataladCollectionVersions';
 import {
     Box,
     FormControl,
@@ -24,7 +24,8 @@ import CollectionDataTableBody from './components/CollectionDataTableBody';
 import CollectionDataTableHead from './components/CollectionDataTableHead';
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
 import useCollectionDataTableState from './hooks/useCollectionDataTableState';
-import DatatypeNext from '@/components/DatatypeNext';
+import Datatype from '@/domains/datatype/Datatype';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function CollectionData() {
     const { collectionId, dataTableFilters, updateDataTableFilter, goToVersion } = useCollectionNavigation();
@@ -105,7 +106,7 @@ function CollectionData() {
                                     '& .MuiTypography-root': { lineHeight: 1 },
                                 }}
                             >
-                                <DatatypeNext name={option.label} useShortName datatypeTags={[]} annotations={[]} />
+                                <Datatype name={option.label} useShortName datatypeTags={[]} annotations={[]} />
                             </MenuItem>
                         ))}
                     </Select>
@@ -139,8 +140,8 @@ function CollectionData() {
                 <TableContainer
                     component={Paper}
                     elevation={0}
-                    className="sleek-scrollbar"
                     sx={{
+                        ...sleekScrollbarSx,
                         maxHeight: 'calc(100vh - 284px)',
                         overflow: 'auto',
                         opacity: isFetching && !isLoading ? 0.6 : 1,

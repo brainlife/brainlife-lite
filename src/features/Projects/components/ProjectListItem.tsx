@@ -1,17 +1,16 @@
-import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
-import { CHIP_STYLES } from '@/components/DatatypeNext';
-import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
-import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
-import PageSectionListItem from '@/components/Layout/PageSectionListItem';
-import OverflowItems from '@/components/OverflowItems';
-import { useAuth } from '@/contexts/AuthContext';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { IDataType } from '@/models/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
-import { getId } from '@/utils/common';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { IProject, IProjectInstanceStat } from '@models/Project.model';
+import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
+import { CHIP_STYLES } from '@/domains/datatype/Datatype';
+import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
+import DonutChart, { IDonutChartSegment } from './DonutChart';
+import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
+import OverflowItems from '@/ui/OverflowItems';
+import { useAuth } from '@/app/AuthContext';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { getChartColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { getId } from '@/lib/mongoId';
+import { IProject, IProjectInstanceStat } from '@/domains/project/Project.model';
 import { Avatar, Box, Chip, Stack, Tooltip, Typography, useMediaQuery } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -31,6 +30,7 @@ import {
 } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { memo, ReactElement, ReactNode, useMemo } from 'react';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 const appChipSx = {
     height: 20,
@@ -267,15 +267,15 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                                     wordBreak: 'break-word',
                                     minWidth: 0,
                                     textAlign: 'left',
+                                    ...lineClampSx(1),
                                 }}
-                                className="line-clamp-1"
                             >
                                 {name}
                             </Typography>
                         </Box>
 
                         {desc && (
-                            <Typography variant="caption" color="text.secondary" className="line-clamp-1">
+                            <Typography sx={lineClampSx(1)} variant="caption" color="text.secondary">
                                 {desc}
                             </Typography>
                         )}

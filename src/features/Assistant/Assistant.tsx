@@ -2,15 +2,17 @@ import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import ChatContent from './components/ChatContent';
-import FormPrompt from './components/FormPrompt';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import ChatContent from '@/domains/assistant/ChatContent';
+import FormPrompt from '@/domains/assistant/FormPrompt';
 import PanelArea from './components/PanelArea';
 import SessionModal from './components/SessionModal';
-import TaskStatusBar from './components/TaskStatusBar';
-import { useAssistantContext } from './contexts/AssistantContext';
-import { IForm } from './contexts/AssistantContext.types';
-import useChatComposer from './hooks/useChatComposer';
+import TaskStatusBar from '@/domains/assistant/TaskStatusBar';
+import { useAssistantContext } from '@/domains/assistant/AssistantContext';
+import { IForm } from '@/domains/assistant/Assistant.model';
+import useChatComposer from '@/domains/assistant/useChatComposer';
 import { useSnackbar } from 'notistack';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function Assistant() {
     const { enqueueSnackbar } = useSnackbar();
@@ -31,9 +33,25 @@ function Assistant() {
         currentSessionId,
         shareSession,
     } = useAssistantContext();
+    const location = useLocation();
+    const navigate = useNavigate();
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
-        useChatComposer();
-    const [modalOpen, setModalOpen] = useState(false);
+        useChatComposer({ location, navigate });
+    // /skai?history opens the conversation list, as the dashboard's History link does
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [modalOpen, setModalOpen] = useState(() => searchParams.has('history'));
+    const closeModal = () => {
+        setModalOpen(false);
+        if (searchParams.has('history')) {
+            setSearchParams(
+                (params) => {
+                    params.delete('history');
+                    return params;
+                },
+                { replace: true }
+            );
+        }
+    };
 
     // Resizable split between chat and panel area
     const containerRef = useRef<HTMLDivElement>(null);
@@ -103,6 +121,13 @@ function Assistant() {
         }
     };
 
+    const handleSessionDelete = (id: string) => {
+        deleteSession(id).catch((error: unknown) => {
+            console.error(error);
+            enqueueSnackbar('Could not delete conversation', { variant: 'error' });
+        });
+    };
+
     const bottomRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (bottomRef.current) {
@@ -154,7 +179,7 @@ function Assistant() {
                         sx={{ px: 1, pt: 1, flexShrink: 0 }}
                     >
                         <Tooltip title="Share conversation" placement="bottom">
-                            <IconButton size="small" onClick={handleShare}>
+                            <IconButton size="small" onClick={() => void handleShare()}>
                                 <Share2 size={18} />
                             </IconButton>
                         </Tooltip>
@@ -167,7 +192,7 @@ function Assistant() {
 
                     {/* Messages scroll area */}
                     <Box sx={{ flexGrow: 1, overflow: 'hidden', p: '2rem', pt: '1rem', boxSizing: 'border-box' }}>
-                        <Box sx={{ overflow: 'auto', height: '100%' }} className="sleek-scrollbar">
+                        <Box sx={{ ...sleekScrollbarSx, overflow: 'auto', height: '100%' }}>
                             {messages.length === 0 && (
                                 <Stack
                                     spacing={2}
@@ -220,7 +245,7 @@ function Assistant() {
                                 multiline
                                 maxRows={4}
                                 slotProps={{
-                                    htmlInput: { className: 'sleek-scrollbar' },
+                                    htmlInput: { sx: sleekScrollbarSx },
                                     input: {
                                         sx: {
                                             borderRadius: '24px',
@@ -234,7 +259,7 @@ function Assistant() {
                                                     </IconButton>
                                                 </Tooltip>
                                                 <Tooltip title="New chat" placement="top">
-                                                    <IconButton color="inherit" onClick={handleNewChat}>
+                                                    <IconButton color="inherit" onClick={() => void handleNewChat()}>
                                                         <CirclePlus />
                                                     </IconButton>
                                                 </Tooltip>
@@ -281,12 +306,12 @@ function Assistant() {
 
             <SessionModal
                 open={modalOpen}
-                onClose={() => setModalOpen(false)}
+                onClose={closeModal}
                 sessions={sessions}
                 sessionsLoading={sessionsLoading}
                 currentSessionId={currentSessionId}
-                onLoadSession={loadSession}
-                onDeleteSession={deleteSession}
+                onLoadSession={(id) => void loadSession(id)}
+                onDeleteSession={handleSessionDelete}
             />
         </>
     );

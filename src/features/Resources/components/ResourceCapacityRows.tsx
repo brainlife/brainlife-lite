@@ -1,30 +1,11 @@
-import axiosInstance from '@/axios.config';
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { TableCell, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
-interface ComputeEnvironment {
-    name: string;
-    arn: string;
-    computeResources: { maxvCpus?: number } | null;
-}
-
 export default function ResourceCapacityRows({ resource }: { resource: IResource }) {
     const configuredEnvironment = resource.aws_config?.batch_compute_environment;
-    const capacity = useQuery({
-        queryKey: ['resources', resource._id, 'batch-capacity', resource.aws_config?.batch_queue],
-        queryFn: async ({ signal }) =>
-            (
-                await axiosInstance.get<{ environments: ComputeEnvironment[] }>(
-                    `${import.meta.env.VITE_AMARETTI_API_URL}resource/${resource._id}/batch/compute-environment`,
-                    { signal }
-                )
-            ).data,
-        enabled: resource.resource_type === 'aws_batch' && !!resource._id,
-        staleTime: 30000,
-        refetchInterval: 60000,
-        retry: false,
-    });
+    const capacity = useQuery(resourceQueries.batchCapacity(resource));
     const environments = capacity.data?.environments ?? [];
     // Do not guess or sum capacity when a queue has multiple environments.
     const environment = configuredEnvironment

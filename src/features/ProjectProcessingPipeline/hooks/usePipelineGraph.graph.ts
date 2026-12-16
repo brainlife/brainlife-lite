@@ -1,8 +1,9 @@
-import { IApp } from '@/models/App.model';
-import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem, IRule } from '@/models/Pipeline.model';
-import { isCanvasSafeGroupId } from '@/hooks/useUpdateProjectPipelines.helpers';
-import { getId } from '@/utils/common';
-import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
+import { IApp } from '@/domains/app/App.model';
+import { IRule } from '@/domains/rule/Rule.model';
+import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from '@/domains/rule/Pipeline.model';
+import { isCanvasSafeGroupId } from '@/domains/rule/useUpdateProjectPipelines.helpers';
+import { getId } from '@/lib/mongoId';
+import { datatypesAreCompatible, tagsMatch } from '@/domains/datatype/datatypeCompatibility';
 import { v4 as uuid } from 'uuid';
 import type {
     PipelineGraph,
@@ -92,6 +93,7 @@ function organizeRulesIntoGroups(
             ruleIds: [],
             pipelineItemIndex,
             color: group.color,
+            ...(group.locked ? { locked: true, pipelineId: group.pipeline } : {}),
         };
         groupDrafts.push(groupDraft);
 

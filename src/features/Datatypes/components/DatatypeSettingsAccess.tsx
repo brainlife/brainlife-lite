@@ -1,8 +1,8 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
-import UsersSelector from '@/components/selectors/UsersSelector';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
+import UsersSelector from '@/domains/user/UsersSelector';
 import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
-import { userQueries } from '@/hooks/userQueries';
+import { userQueries } from '@/domains/user/userQueries';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 

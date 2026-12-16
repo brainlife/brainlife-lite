@@ -1,10 +1,12 @@
-import { fillMonthlyUsage, getViolinPath, toMonthlyUsageCsv } from '@/features/Apps/AppPage.helpers';
-import { appQueries } from '@/hooks/appQueries';
-import { IApp } from '@/models/App.model';
+import { getViolinPath, toMonthlyUsageCsv } from '@/features/Apps/AppPage.helpers';
+import { fillMonthlyUsage } from '@/domains/app/App.helpers';
+import { appQueries } from '@/domains/app/appQueries';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { KeyboardEvent, useMemo, useState } from 'react';
+import { downloadFile } from '@/lib/downloadFile';
 
 const WIDTH = 240;
 const GUTTER = 34; // year labels
@@ -18,15 +20,6 @@ function formatMonth(month: string) {
         year: 'numeric',
         timeZone: 'UTC',
     });
-}
-
-function downloadCsv(filename: string, content: string) {
-    const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
 }
 
 /** Runs per month as a vertical violin: newest month at the top, oldest at the bottom. */
@@ -78,7 +71,11 @@ function AppUsage({ app }: { app: IApp }) {
                     size="small"
                     startIcon={<Download size={14} />}
                     onClick={() =>
-                        downloadCsv(`${app.github?.replace('/', '_') ?? app._id}-usage.csv`, toMonthlyUsageCsv(months))
+                        downloadFile(
+                            `${app.github?.replace('/', '_') ?? app._id}-usage.csv`,
+                            toMonthlyUsageCsv(months),
+                            'text/csv;charset=utf-8'
+                        )
                     }
                     sx={{ textTransform: 'none', flexShrink: 0 }}
                 >

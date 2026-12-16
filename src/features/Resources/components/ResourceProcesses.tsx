@@ -1,10 +1,10 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import PageSection from '@/components/Layout/PageSection';
-import RecentJobListItem from '@/components/RecentJobListItem';
-import { IProjectLite, projectQueries } from '@/hooks/projectQueries';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { userQueries } from '@/hooks/userQueries';
-import { ETaskStatus } from '@/models/Instance.model';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import PageSection from '@/ui/Layout/PageSection';
+import RecentJobListItem from '@/composites/RecentJobListItem';
+import { IProjectLite, projectQueries } from '@/domains/project/projectQueries';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { userQueries } from '@/domains/user/userQueries';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { Box, Divider, List, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

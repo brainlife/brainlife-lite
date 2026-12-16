@@ -1,4 +1,4 @@
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Box, Chip } from '@mui/material';
 import { BrainCog, Calendar, Hash, PersonStanding, Server } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';

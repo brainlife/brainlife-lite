@@ -1,4 +1,4 @@
-import { IResource } from '@/models/Resource.model';
+import { IResource } from '@/domains/resource/Resource.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useResourceEdit, { ResourceEditApi } from './useResourceEdit';
 
@@ -14,7 +14,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
-vi.mock('@/hooks/useUpdateResource', () => ({
+vi.mock('@/domains/resource/useUpdateResource', () => ({
     default: () => ({ mutate: mockUpdateResource, isPending: false }),
 }));
 
@@ -90,6 +90,88 @@ describe('useResourceEdit', () => {
                 expect(getApi(hook).draft._id).toBe('resource-2');
                 expect(getApi(hook).draft.name).toBe('Replacement Resource');
             });
+        });
+
+        it('re-initializes draft when resource version changes', async () => {
+            const hook = await renderReadyForm(buildResource({ __v: 1 }));
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+            expect(getApi(hook).draft.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+
+            act(() => {
+                hook.rerender({ currentResource: buildResource({ __v: 2, name: 'Saved Resource' }) });
+            });
+
+            expect(getApi(hook).draft.__v).toBe(2);
+            expect(getApi(hook).draft.name).toBe('Saved Resource');
+            expect(getApi(hook).isDirty).toBe(false);
+        });
+
+        it('keeps local edits and dirty state when a refetch returns the same id and version', async () => {
+            const hook = await renderReadyForm(buildResource({ __v: 1 }));
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+
+            act(() => {
+                hook.rerender({ currentResource: buildResource({ __v: 1, name: 'Changed on server' }) });
+            });
+
+            expect(getApi(hook).draft.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+        });
+
+        it('resets dirty state when resource id changes', async () => {
+            const hook = await renderReadyForm(buildResource());
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+            expect(getApi(hook).isDirty).toBe(true);
+
+            act(() => {
+                hook.rerender({ currentResource: buildResource({ _id: 'resource-2', name: 'Replacement Resource' }) });
+            });
+
+            expect(getApi(hook).draft.name).toBe('Replacement Resource');
+            expect(getApi(hook).isDirty).toBe(false);
+        });
+
+        it('keeps the existing draft when resource becomes undefined', async () => {
+            const hook = await renderReadyForm(buildResource());
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+
+            act(() => {
+                hook.rerender({ currentResource: undefined });
+            });
+
+            expect(getApi(hook).draft.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+        });
+
+        it('keeps local edits when the same resource returns after being undefined', async () => {
+            const hook = await renderReadyForm(buildResource({ __v: 1 }));
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+
+            act(() => {
+                hook.rerender({ currentResource: undefined });
+            });
+            act(() => {
+                hook.rerender({ currentResource: buildResource({ __v: 1, name: 'Changed on server' }) });
+            });
+
+            expect(getApi(hook).draft.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
         });
     });
 

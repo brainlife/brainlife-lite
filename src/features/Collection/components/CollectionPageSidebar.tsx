@@ -1,9 +1,9 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import PageSection from '@/components/Layout/PageSection';
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
-import { ICollection } from '@/models/Collection.model';
+import Datatype from '@/domains/datatype/Datatype';
+import PageSection from '@/ui/Layout/PageSection';
+import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import useGetDataladCollectionVersions from '@/domains/collection/useGetDataladCollectionVersions';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
@@ -93,7 +93,7 @@ function CollectionPageSidebar({ collection }: { collection: ICollection }) {
                                     >
                                         <Box sx={{ minWidth: 0 }}>
                                             {datatype?.name ? (
-                                                <DatatypeNext
+                                                <Datatype
                                                     name={datatype.name}
                                                     useShortName
                                                     supportsGroupAnalysis={!!datatype.groupAnalysis}

@@ -1,4 +1,4 @@
-import { ICollectionDataset } from '@/models/Dataset.model';
+import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { Box, Typography } from '@mui/material';
 import { HeaderContext } from '@tanstack/react-table';
 

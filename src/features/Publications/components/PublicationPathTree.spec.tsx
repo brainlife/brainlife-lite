@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axiosInstance from '@/app/axios.config';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicationPathTree from './PublicationPathTree';
@@ -12,13 +12,26 @@ vi.mock('./publicationDownloads', async (importOriginal) => ({
     downloadCollection: vi.fn(),
 }));
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: vi.fn(),
         post: vi.fn(),
     },
 }));
 
+function emotionRulesFor(element: Element) {
+    const emotionClass = Array.from(element.classList).find((name) => name.startsWith('css-')) ?? '';
+    const css = Array.from(document.querySelectorAll('style[data-emotion]'))
+        .map((style) => style.textContent)
+        .join('')
+        .replace(/\s+/g, '');
+    return css
+        .split('}')
+        .filter((rule) => rule.includes(`.${emotionClass}{`))
+        .join('}');
+}
+
+const DIVIDER_TOP = 'border-top:1px solid var(--mui-palette-divider);'.replace(/\s+/g, '');
 const datasetOne = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const datasetTwo = 'bbbbbbbbbbbbbbbbbbbbbbbb';
 
@@ -152,8 +165,8 @@ describe('PublicationPathTree subject view', () => {
             />
         );
 
-        expect(await screen.findByText('CSD')).toHaveClass('pub2-path-browser-datatype--diffusion');
-        expect(screen.getByText('PEAKS')).toHaveClass('pub2-path-browser-datatype--diffusion');
+        expect(emotionRulesFor(await screen.findByText('CSD'))).toContain('color:var(--mui-palette-primary-main);');
+        expect(emotionRulesFor(screen.getByText('PEAKS'))).toContain('color:var(--mui-palette-primary-main);');
     });
 
     it('keeps discovered datasets visible when metadata cannot be loaded', async () => {
@@ -436,5 +449,95 @@ describe('PublicationPathTree subject view', () => {
                 params: { pubId: 'pub', groupIdx: 0, prefix: 'project/', continuationToken: 'next' },
             })
         );
+    });
+});
+
+describe('PublicationPathTree row styles', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mockLevels();
+    });
+
+    it('draws a top border on every flat row except the first, and bolds folders but not files', () => {
+        render(
+            <PublicationPathTree
+                paths={[folder('first/'), folder('second/'), file('notes.txt', 10)]}
+                publicationId="pub"
+            />
+        );
+
+        const rowOf = (name: string) => screen.getByRole('button', { name }).parentElement?.parentElement as Element;
+        expect(emotionRulesFor(rowOf('first'))).not.toContain(DIVIDER_TOP);
+        expect(emotionRulesFor(rowOf('second'))).toContain(DIVIDER_TOP);
+
+        expect(emotionRulesFor(screen.getByRole('button', { name: 'first' }))).toContain('font-weight:600;');
+        expect(emotionRulesFor(screen.getByText('notes.txt').closest('button') as Element)).not.toContain(
+            'font-weight'
+        );
+    });
+
+    describe('with two subjects and two cohorts', () => {
+        beforeEach(() => {
+            vi.mocked(axiosInstance.post).mockImplementation(async (url) => {
+                if (url.endsWith('dataset/meta-by-ids')) {
+                    return {
+                        data: {
+                            byDataset: {
+                                [datasetOne]: { subject: '01', datatype: 'neuro/anat/t1w', cohort: 'HCP' },
+                                [datasetTwo]: { subject: '02', datatype: 'neuro/dwi', cohort: 'PING' },
+                            },
+                        },
+                    } as never;
+                }
+                return { data: { byDataset: {} } } as never;
+            });
+        });
+
+        const renderBySubject = () =>
+            render(
+                <PublicationPathTree
+                    paths={[folder('project/')]}
+                    publicationId="pub"
+                    groupId="group-id"
+                    groupBySubject
+                />
+            );
+
+        it('draws a top border on every subject group except the first', async () => {
+            renderBySubject();
+            await screen.findByRole('button', { name: /Subject: 01/ });
+
+            const groupOf = (name: RegExp) =>
+                screen.getByRole('button', { name }).parentElement?.parentElement?.parentElement as Element;
+            const first = groupOf(/Subject: 01/);
+            const second = groupOf(/Subject: 02/);
+            expect(emotionRulesFor(first)).not.toContain(DIVIDER_TOP);
+            expect(emotionRulesFor(second)).toContain(DIVIDER_TOP);
+        });
+
+        it('draws a top border on child file rows of an expanded subject', async () => {
+            renderBySubject();
+            fireEvent.click(await screen.findByRole('button', { name: /Subject: 01/ }));
+
+            const fileRow = (await screen.findByText('t1.nii.gz')).parentElement?.parentElement
+                ?.parentElement as Element;
+            expect(emotionRulesFor(fileRow)).toContain(DIVIDER_TOP);
+        });
+
+        it('tones an active cohort chip and leaves an inactive one dim and untoned', async () => {
+            renderBySubject();
+
+            const hcp = await screen.findByRole('button', { name: 'HCP' });
+            const ping = screen.getByRole('button', { name: 'PING' });
+            expect(emotionRulesFor(ping)).toContain('color:var(--mui-palette-error-main);');
+            expect(emotionRulesFor(ping)).toContain('opacity:1;');
+
+            fireEvent.click(ping);
+
+            expect(ping).toHaveAttribute('aria-pressed', 'false');
+            expect(emotionRulesFor(ping)).toContain('opacity:0.5;');
+            expect(emotionRulesFor(ping)).not.toContain('color:var(--mui-palette-error-main);');
+            expect(emotionRulesFor(hcp)).toContain('color:var(--mui-palette-primary-main);');
+        });
     });
 });

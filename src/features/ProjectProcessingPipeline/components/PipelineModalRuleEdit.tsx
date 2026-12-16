@@ -1,13 +1,13 @@
-import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
-import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
-import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
+import type { IConfigureAppConfig } from '@/domains/app/App.model';
+import { appConfigsAsList } from '@/domains/app/App.helpers';
+import { buildRule } from '@/domains/rule/Rule.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
-import { ruleQueries } from '@/hooks/ruleQueries';
-import useUpdateRuleById from '@/hooks/useUpdateRuleById';
-import { IApp } from '@/models/App.model';
-import { ITaskConfig } from '@/models/Instance.model';
-import { IRule } from '@/models/Pipeline.model';
-import { composeOutputTag } from '@/utils/Rule.utils';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
+import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
+import { IApp } from '@/domains/app/App.model';
+import { ITaskConfig } from '@/domains/instance/Instance.model';
+import { IRule, IRuleInputControl } from '@/domains/rule/Rule.model';
+import { composeOutputTag } from '@/domains/rule/Rule.utils';
 import { Box, Button, Stack, Tab, Tabs, TextField } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { Formik } from 'formik';
@@ -15,7 +15,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { IRuleInputControl, IRuleModalConfigureState, IRuleOutputControl, TWizardStep } from './AddRuleModal.types';
+import { IRuleModalConfigureState, IRuleOutputControl, TWizardStep } from './AddRuleModal.types';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
@@ -231,7 +231,15 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                 onSubmit={handleSubmit}
             >
                 {(formikProps) => (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1, bgcolor: 'surfaceMuted' }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            minHeight: 0,
+                            flex: 1,
+                            bgcolor: 'surfaceMuted',
+                        }}
+                    >
                         <Box sx={{ overflow: 'auto', px: 2, py: 4, maxHeight: '55vh' }}>
                             {currentStep === TWizardStep.CONFIGURE_SETTINGS ? (
                                 <AddRuleModalConfigureSettings {...formikProps} selectedApp={app} />

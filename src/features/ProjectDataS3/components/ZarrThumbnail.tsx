@@ -1,6 +1,6 @@
 import { useState, useEffect, memo } from 'react';
 import { Box, Typography, Skeleton } from '@mui/material';
-import { generateZarrNeuroglancerUrl } from '@/utils/neuroglancer.utils';
+import { generateZarrNeuroglancerUrl } from '@/lib/neuroglancer.utils';
 
 interface ZarrThumbnailProps {
     src: string;
@@ -149,7 +149,7 @@ async function generateZarrThumbnail(_neuroglancerUrl: string, zarrSrc: string):
         if (response.ok) {
             return previewImageUrl;
         }
-    } catch (error) {
+    } catch {
         console.debug('No preview image found for Zarr slice:', previewImageUrl);
     }
 

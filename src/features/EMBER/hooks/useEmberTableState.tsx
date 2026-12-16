@@ -1,5 +1,5 @@
-import { emberQueries } from '@/hooks/emberQueries';
-import { IDandiAsset } from '@/models/Dandi.model';
+import { emberQueries } from '@/domains/ember/emberQueries';
+import { IDandiAsset } from '@/domains/dandi/Dandi.model';
 import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,
@@ -13,13 +13,9 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
-import { Box, MenuItem, Select, Typography } from '@mui/material';
-import {
-    canRegisterDandiAsset,
-    DANDI_NIFTI_DATATYPES,
-    suggestedDandiDatatype,
-} from '@/features/DANDI/dandiDatatypeMapping';
+import { canRegisterDandiAsset, suggestedDandiDatatype } from '@/domains/dandi/dandiDatatypeMapping';
 import EmberTableCell from '../components/EmberTableCell';
+import { createEmberDatatypeCell } from '../components/EmberDatatypeCell';
 import EmberTableHeader from '../components/EmberTableHeader';
 import { EmberTableSelectCell } from '../components/EmberTableSelect';
 import { useEmberNavigation } from '../contexts/EmberNavigationContext';
@@ -118,35 +114,7 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
                 id: 'Datatype',
                 size: 250,
                 header: EmberTableHeader,
-                cell: (context) => {
-                    const asset = context.row.original;
-                    if (!asset.path.toLowerCase().endsWith('.nii.gz')) return <EmberTableCell {...context} />;
-                    return (
-                        <Box onClick={(event) => event.stopPropagation()}>
-                            <Typography variant="caption" color="text.secondary">
-                                nii.gz
-                            </Typography>
-                            <Select
-                                size="small"
-                                fullWidth
-                                displayEmpty
-                                value={assetDatatypes[asset.asset_id] || ''}
-                                inputProps={{ 'aria-label': `Datatype for ${asset.path.split('/').pop()}` }}
-                                onChange={(event) => {
-                                    const value = event.target.value;
-                                    setAssetDatatypes((previous) => ({ ...previous, [asset.asset_id]: value }));
-                                }}
-                            >
-                                <MenuItem value="">Choose datatype</MenuItem>
-                                {DANDI_NIFTI_DATATYPES.map((datatype) => (
-                                    <MenuItem key={datatype.id} value={datatype.id}>
-                                        {datatype.name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </Box>
-                    );
-                },
+                cell: createEmberDatatypeCell(assetDatatypes, setAssetDatatypes),
             }),
             columnHelper.accessor((row) => row.path.split('/').pop() || row.path, {
                 id: 'Asset',

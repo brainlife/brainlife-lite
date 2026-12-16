@@ -20,11 +20,15 @@ import {
 } from '@mui/material';
 import PushPinIcon from '@mui/icons-material/PushPin';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
-import { useAuth } from '@/contexts/AuthContext';
-import { Batch, engineApi, formatMetric, MetricGroup } from './validationEngine';
-import { metricLabel } from './enginePresentation';
-import { distributionCaseLabels, distributionMatchesSummary, imageDistribution } from './distributionData';
-import { appPrimary, brandColors } from '@/themeMui';
+import { useAuth } from '@/app/AuthContext';
+import { Batch, engineApi, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
+import { metricLabel } from '@/domains/validation/enginePresentation';
+import {
+    distributionCaseLabels,
+    distributionMatchesSummary,
+    imageDistribution,
+} from '@/domains/validation/distributionData';
+import { appPrimary, brandColors } from '@/app/theme';
 
 export default function ScoreDistributions({
     rows,

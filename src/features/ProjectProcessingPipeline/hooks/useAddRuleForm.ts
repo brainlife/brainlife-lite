@@ -1,19 +1,19 @@
-import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
-import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
-import { projectQueries } from '@/hooks/projectQueries';
-import { ruleQueries } from '@/hooks/ruleQueries';
-import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
-import { IApp } from '@/models/App.model';
-import { ITaskConfig } from '@/models/Instance.model';
-import { IRule } from '@/models/Pipeline.model';
-import { composeOutputTag } from '@/utils/Rule.utils';
+import { appConfigsAsList } from '@/domains/app/App.helpers';
+import { buildRule } from '@/domains/rule/Rule.helpers';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { ruleQueries } from '@/domains/rule/ruleQueries';
+import useCreatePipelineRule from '@/domains/rule/useCreatePipelineRule';
+import { IApp } from '@/domains/app/App.model';
+import { ITaskConfig } from '@/domains/instance/Instance.model';
+import { IRule } from '@/domains/rule/Rule.model';
+import { composeOutputTag } from '@/domains/rule/Rule.utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { FormikErrors, useFormik } from 'formik';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, steps, TWizardStep } from '../components/AddRuleModal.types';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 
 export const emptyRuleFormValues: IRuleModalConfigureState = {
     appConfigs: [],

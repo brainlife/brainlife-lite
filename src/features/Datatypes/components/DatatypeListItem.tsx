@@ -1,8 +1,8 @@
-import AvatarGroup from '@/components/Avatar/AvatarGroup';
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import DatatypeNext from '@/components/DatatypeNext';
-import PageSectionListItem from '@/components/Layout/PageSectionListItem';
-import { IDataType } from '@/models/App.model';
+import AvatarGroup from '@/domains/user/AvatarGroup';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import Datatype from '@/domains/datatype/Datatype';
+import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Stack, Typography } from '@mui/material';
 
 function DatatypeListItem({
@@ -19,7 +19,7 @@ function DatatypeListItem({
     return (
         <PageSectionListItem to={datatype._id ? `/datatypes/${datatype._id}` : undefined}>
             <Stack sx={{ minWidth: 0 }}>
-                <DatatypeNext
+                <Datatype
                     name={datatype.name || ''}
                     useShortName
                     datatypeTags={[]}

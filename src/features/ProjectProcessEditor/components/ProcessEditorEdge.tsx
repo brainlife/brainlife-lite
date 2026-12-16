@@ -1,18 +1,14 @@
-import { PROCESS_EDITOR_APP_NODE_TYPE } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
-import {
-    buildOrthogonalPoints,
-    buildRoundedOrthogonalPath,
-    pointAlongPolyline,
-} from '@/features/ProjectProcessingPipeline/components/PipelineEdge.helpers';
-import { ETaskStatus } from '@/models/Instance.model';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { PROCESS_EDITOR_APP_NODE_TYPE } from '@/domains/instance/useProcessEditorGraph.defs';
+import { buildOrthogonalPoints, buildRoundedOrthogonalPath, pointAlongPolyline } from '@/lib/orthogonalPath';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { formatDatatypeToShortName } from '@/domains/datatype/datatypeDisplay';
 import { Chip } from '@mui/material';
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps, useStore } from 'reactflow';
 import type {
     IProcessEditorAppNodeData,
     IProcessEditorDataNodeData,
     IProcessEditorEdgeData,
-} from '../processEditor.types';
+} from '@/domains/instance/ProcessGraph.model';
 
 const EDGE_CORNER_RADIUS = 28;
 

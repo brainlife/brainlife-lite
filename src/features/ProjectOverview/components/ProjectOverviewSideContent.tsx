@@ -1,8 +1,9 @@
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { projectQueries } from '@/hooks/projectQueries';
-import useDeleteProjectById from '@/hooks/useDeleteProjectById';
-import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import { useAuth } from '@/app/AuthContext';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
+import ConfirmationDialog from '@/ui/ConfirmationDialog';
+import { projectQueries } from '@/domains/project/projectQueries';
+import useDeleteProjectById from '@/domains/project/useDeleteProjectById';
+import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { Box, Button, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { TrashIcon } from 'lucide-react';
@@ -28,11 +29,12 @@ function ProjectOverviewSideContent({
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
-    const { isAdmin } = useProjectPrivileges(projectId);
+    const { auth } = useAuth();
+    const { isAdmin } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
     const [confirmationDialogIsOpen, setConfirmationDialogIsOpen] = useState(false);
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { mutate: deleteProject, isPending } = useDeleteProjectById();
+    const { mutate: deleteProject, isPending } = useDeleteProjectById(auth.payload.sub?.toString());
 
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {

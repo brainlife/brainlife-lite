@@ -1,9 +1,9 @@
-import Datatype from '@/components/Datatype';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IRuleLogGroup } from '@/hooks/useGetRuleLog';
-import { IApp } from '@/models/App.model';
-import { IRule } from '@/models/Pipeline.model';
-import { getId } from '@/utils/common';
+import Datatype from '@/domains/datatype/Datatype';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IRuleLogGroup } from '@/domains/rule/useGetRuleLog';
+import { IApp } from '@/domains/app/App.model';
+import { IRule } from '@/domains/rule/Rule.model';
+import { getId } from '@/lib/mongoId';
 import { Box, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
@@ -52,13 +52,12 @@ function PipelineAppNodeModalSummaryWaiting({ groups, rule }: { groups: IRuleLog
                                                         </Typography>
                                                         <Datatype
                                                             name={datatype?.name || ''}
+                                                            fullWidth={false}
                                                             useShortName
-                                                            displayMode="single-line-all"
                                                             size="md"
                                                             supportsGroupAnalysis={!!datatype?.groupAnalysis}
                                                             supportsValidation={!!datatype?.validator}
                                                             datatypeTags={input.datatypeTags}
-                                                            annotations={[]}
                                                         />
                                                     </Box>
                                                 );

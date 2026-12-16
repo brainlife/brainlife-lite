@@ -1,16 +1,32 @@
-import PageSection from '@/components/Layout/PageSection';
-import { useAuth } from '@/contexts/AuthContext';
-import useTestResource from '@/hooks/useTestResource';
-import { IResource } from '@/models/Resource.model';
+import PageSection from '@/ui/Layout/PageSection';
+import { useAuth } from '@/app/AuthContext';
+import useTestResource from '@/domains/resource/useTestResource';
+import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { AlertTriangle, CheckCircle2, Radar } from 'lucide-react';
-import { formatResourceLastChecked, isResourceAdmin, isResourceOwner } from '../ResourcesPage.helpers';
+import { useSnackbar } from 'notistack';
+import {
+    formatResourceLastChecked,
+    getResourceTestErrorToast,
+    getResourceTestResultToast,
+} from '../ResourcesPage.helpers';
+import { isResourceAdmin, isResourceOwner } from '@/domains/resource/Resource.helpers';
 
 function ResourceSectionStatus({ resource }: { resource: IResource }) {
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString();
     const canTestResource = isResourceOwner(resource, userId) || isResourceAdmin(resource, userId);
-    const { mutate: testResource, isPending: isTesting } = useTestResource(resource._id);
+    const { enqueueSnackbar } = useSnackbar();
+    const { mutate: testResource, isPending: isTesting } = useTestResource(resource._id, {
+        onSuccess: (result) => {
+            const { message, variant } = getResourceTestResultToast(result);
+            enqueueSnackbar(message, { variant });
+        },
+        onError: (error) => {
+            const { message, variant } = getResourceTestErrorToast(error.response?.data?.message);
+            enqueueSnackbar(message, { variant });
+        },
+    });
 
     const statusChip = (() => {
         if (!resource.active) {

@@ -4,7 +4,7 @@ import { SnackbarProvider } from 'notistack';
 import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import Assistant from './Assistant';
-import { IAssistantContext, ReadOnlyAssistantProvider } from './contexts/AssistantContext';
+import { IAssistantContext, ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
 import {
     EInputType,
     EMessageType,
@@ -12,12 +12,12 @@ import {
     IMessage,
     ITaskStatus,
     SkaiLocationState,
-} from './contexts/AssistantContext.types';
-import { buildDandiTokenForm } from './hooks/useAssistant.helpers';
+} from '@/domains/assistant/Assistant.model';
+import { buildDandiTokenForm } from '@/domains/assistant/useAssistant.helpers';
 
 // plotly can't load in jsdom, and the navigator panel drags in the whole app; neither is the point here
-vi.mock('@/components/Plotly', () => ({ default: () => null }));
-vi.mock('./components/NavigatorPanel', () => ({ default: () => null }));
+vi.mock('@/ui/Plotly', () => ({ default: () => null }));
+vi.mock('@/app/NavigatorPanel', () => ({ default: () => null }));
 
 const PLACEHOLDER = 'Type your message here...';
 const FORM_PLACEHOLDER = 'Answer the form above to continue...';
@@ -44,7 +44,7 @@ beforeAll(() => {
     Element.prototype.scrollIntoView = vi.fn();
 });
 
-function setup(overrides: Partial<IAssistantContext> = {}, prompt?: Partial<SkaiLocationState>) {
+function setup(overrides: Partial<IAssistantContext> = {}, prompt?: Partial<SkaiLocationState>, search = '') {
     const sendMessage = vi.fn();
     const updateMessage = vi.fn();
     const client = new QueryClient();
@@ -53,7 +53,7 @@ function setup(overrides: Partial<IAssistantContext> = {}, prompt?: Partial<Skai
         <StrictMode>
             <QueryClientProvider client={client}>
                 <SnackbarProvider>
-                    <MemoryRouter initialEntries={[{ pathname: '/skai', state: prompt }]}>
+                    <MemoryRouter initialEntries={[{ pathname: '/skai', search, state: prompt }]}>
                         <ReadOnlyAssistantProvider overrides={{ ...overrides, messages, sendMessage, updateMessage }}>
                             <Assistant />
                         </ReadOnlyAssistantProvider>
@@ -375,6 +375,23 @@ describe('starting a new chat', () => {
     });
 });
 
+describe('deleting a conversation', () => {
+    it('reports a failure', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+        setup({
+            sessions: [{ id: 's1', name: 'Earlier chat', user: 'user-1' }],
+            deleteSession: () => Promise.reject(new Error('500')),
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+        fireEvent.mouseEnter(screen.getByText('Earlier chat').closest<HTMLElement>('[role="button"]')!);
+        fireEvent.click(screen.getByRole('button', { name: /^Delete \(Shift/ }), { shiftKey: true });
+
+        expect(await screen.findByText('Could not delete conversation')).toBeInTheDocument();
+        consoleError.mockRestore();
+    });
+});
+
 describe('page states', () => {
     it('shows only a spinner while the first load is running', () => {
         setup({ isLoading: true });
@@ -400,6 +417,12 @@ describe('page states', () => {
         expect(screen.queryByText('Earlier chat')).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+
+        expect(screen.getByText('Earlier chat')).toBeInTheDocument();
+    });
+
+    it('opens the conversation list when linked with ?history', () => {
+        setup({ sessions: [{ id: 's1', name: 'Earlier chat', user: 'user-1' }] }, undefined, '?history');
 
         expect(screen.getByText('Earlier chat')).toBeInTheDocument();
     });

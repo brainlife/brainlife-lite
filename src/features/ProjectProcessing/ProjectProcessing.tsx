@@ -1,16 +1,16 @@
-import Tabs from '@/components/Tabs';
+import Tabs from '@/ui/Tabs';
 import {
     ProjectProcessingNavigationProvider,
     useProjectProcessingNavigation,
     type ProcessingView,
-} from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { usesS3Storage } from '@/utils/Project.helpers';
+} from '@/app/ProjectProcessingNavigationContext';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { usesS3Storage } from '@/domains/project/Project.helpers';
 import { Box, CircularProgress, Link as MuiLink, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, InfoIcon } from 'lucide-react';
-import ProcessesListIcon from '@/components/ProcessesListIcon';
+import ProcessesListIcon from '@/ui/ProcessesListIcon';
 import { ReactNode } from 'react';
 import { Link, Outlet, useParams } from 'react-router-dom';
 

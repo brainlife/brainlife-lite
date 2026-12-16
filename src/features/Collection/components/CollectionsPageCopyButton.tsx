@@ -1,14 +1,15 @@
-import CopyToProjectForm from '@/components/CopyToProjectForm';
-import Datatype from '@/components/Datatype';
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
-import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
-import useCreateProject from '@/hooks/useCreateProject';
-import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
-import { IDataType } from '@/models/App.model';
-import { IProject } from '@/models/Project.model';
+import { useAuth } from '@/app/AuthContext';
+import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
+import Datatype from '@/domains/datatype/Datatype';
+import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
+import { buildDataPath } from '@/domains/dataset/Dataset.helpers';
+import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import useCopyCollectionToProject from '@/domains/collection/useCopyCollectionToProject';
+import useCreateProject from '@/domains/project/useCreateProject';
+import useGetDataladCollectionById from '@/domains/collection/useGetDataladCollectionById';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { IProject } from '@/domains/project/Project.model';
 import { Box, Button, Checkbox, CircularProgress, Popover, Typography } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
@@ -22,7 +23,11 @@ function CollectionsPageCopyButton() {
     const { data: currentVersion } = useGetDataladCollectionById(collectionId);
     const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
     const { mutateAsync: copyCollection, isPending: copyIsPending } = useCopyCollectionToProject();
-    const { mutateAsync: createProject, isPending: createIsPending } = useCreateProject();
+    const { auth, refreshJwt } = useAuth();
+    const { mutateAsync: createProject, isPending: createIsPending } = useCreateProject({
+        userId: auth.payload.sub?.toString(),
+        refreshJwt,
+    });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
@@ -144,9 +149,6 @@ function CollectionsPageCopyButton() {
                                     <Datatype
                                         name={datatype?.name || ''}
                                         supportsGroupAnalysis={!!datatype?.groupAnalysis}
-                                        datatypeTags={[]}
-                                        annotations={[]}
-                                        displayMode="single-line-all"
                                     />
                                 </Box>
                                 <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
@@ -158,6 +160,7 @@ function CollectionsPageCopyButton() {
                         {selectedDatatypes.length > 0 && (
                             <Box sx={{ mt: 2 }}>
                                 <CopyToProjectForm
+                                    userId={auth.payload.sub?.toString()}
                                     pending={isPending}
                                     defaultMode="new"
                                     defaultDescription={`Imported from ${currentVersion?.path}`}

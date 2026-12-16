@@ -1,7 +1,7 @@
-import TableHeaderFilter from '@/components/Table/TableHeaderFilter';
-import TableHeaderFilterAutocomplete from '@/components/Table/TableHeaderFilterAutocomplete';
-import TableHeaderFilterText from '@/components/Table/TableHeaderFilterText';
-import { ICollection } from '@/models/Collection.model';
+import TableHeaderFilter from '@/ui/Table/TableHeaderFilter';
+import TableHeaderFilterAutocomplete from '@/ui/Table/TableHeaderFilterAutocomplete';
+import TableHeaderFilterText from '@/ui/Table/TableHeaderFilterText';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box } from '@mui/material';
 import { Column, Table } from '@tanstack/react-table';
 import CollectionsTableHeaderFilterDatatypes from './CollectionsTableHeaderFilterDatatypes';

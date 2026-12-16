@@ -1,0 +1,23 @@
+import axiosInstance from '@/app/axios.config';
+import { appQueries } from './appQueries';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+
+function useDeleteAppById(userId: string | undefined) {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, AxiosError, string>({
+        mutationFn: async (appId) => {
+            await axiosInstance.delete(`${import.meta.env.VITE_WAREHOUSE_API_URL}app/${appId}`);
+        },
+        onSuccess: (_, appId) => {
+            if (!userId) throw new Error('User ID is required');
+
+            queryClient.removeQueries({ queryKey: appQueries.detail(appId).queryKey });
+            queryClient.invalidateQueries({ queryKey: appQueries.list().queryKey });
+            queryClient.invalidateQueries({ queryKey: appQueries.byUserId(userId).queryKey });
+        },
+    });
+}
+
+export default useDeleteAppById;

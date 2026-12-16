@@ -1,7 +1,7 @@
-import AvatarProfile from '@/components/Avatar/AvatarProfile';
-import AvatarProfileList from '@/components/Avatar/AvatarProfileList';
-import PageSection from '@/components/Layout/PageSection';
-import { IApp } from '@/models/App.model';
+import AvatarProfile from '@/domains/user/AvatarProfile';
+import AvatarProfileList from '@/domains/user/AvatarProfileList';
+import PageSection from '@/ui/Layout/PageSection';
+import { IApp } from '@/domains/app/App.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import AppComputingResources from './AppComputingResources';
 import AppConfigurations from './AppConfigurations';

@@ -1,5 +1,5 @@
-import EntityHeader from '@/components/Layout/EntityHeader';
-import { IBossDBProject } from '@/models/BossDB.model';
+import EntityHeader from '@/ui/Layout/EntityHeader';
+import { IBossDBProject } from '@/domains/bossDB/BossDB.model';
 import { Avatar } from '@mui/material';
 import BossDBPageStatsBar from './BossDBPageStatsBar';
 

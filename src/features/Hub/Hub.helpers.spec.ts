@@ -1,16 +1,11 @@
-import { IProject } from '@/models/Project.model';
+import { IProject } from '@/domains/project/Project.model';
 import { describe, expect, it } from 'vitest';
 import {
+    attentionItems,
     downResources,
-    flattenUserProjects,
-    monthlyRuns,
-    monthlyRunsWithSaved,
     projectsWithUnacceptedAgreements,
-    recentFailures,
-    summarizeComputeByResource,
-    summarizeDatatypes,
+    skaiSuggestions,
     summarizeProjects,
-    windowSummary,
 } from './Hub.helpers';
 
 const project = (overrides: Partial<IProject> & { _id: string }): IProject =>
@@ -57,15 +52,6 @@ const ping = project({
     },
 });
 
-describe('flattenUserProjects', () => {
-    it('lists each project once, newest first', () => {
-        expect(
-            flattenUserProjects({ iOwn: [hcp], adminOf: [ping, hcp], memberOf: [], guestOf: [] }).map((p) => p._id)
-        ).toEqual(['ping', 'hcp']);
-        expect(flattenUserProjects(undefined)).toEqual([]);
-    });
-});
-
 describe('summarizeProjects', () => {
     it('sums sizes, datasets, subjects and walltime hours', () => {
         expect(summarizeProjects([hcp, ping])).toEqual({
@@ -75,84 +61,6 @@ describe('summarizeProjects', () => {
             subjects: 7,
             computeHours: 4,
         });
-    });
-});
-
-describe('summarizeDatatypes', () => {
-    it('merges datatypes across projects, largest first, whether type is an id or an object', () => {
-        expect(summarizeDatatypes([hcp, ping])).toEqual([
-            { datatypeId: 'dwi', size: 110, count: 6, subjects: 7, projects: 2 },
-            { datatypeId: 't1w', size: 40, count: 6, subjects: 5, projects: 1 },
-        ]);
-    });
-});
-
-describe('summarizeComputeByResource', () => {
-    it('sums hours and runs per resource, most used first', () => {
-        expect(summarizeComputeByResource([hcp, ping])).toEqual([
-            { resourceId: 'quartz', name: 'quartz', hours: 3, runs: 5 },
-            { resourceId: 'aws', name: 'AWS', hours: 1, runs: 1 },
-        ]);
-    });
-});
-
-describe('task history helpers', () => {
-    const now = new Date('2026-11-24T12:00:00Z');
-    const task = (status: string, fields: Record<string, unknown>) =>
-        ({
-            _id: Math.random().toString(),
-            status,
-            service: 'brainlife/app-freesurfer',
-            _group_id: 7,
-            ...fields,
-        }) as never;
-    const tasks = [
-        task('finished', { start_date: '2026-11-20T10:00:00Z', finish_date: '2026-11-20T12:00:00Z' }),
-        task('failed', { start_date: '2026-11-23T10:00:00Z', fail_date: '2026-11-23T11:00:00Z' }),
-        task('finished', { start_date: '2026-10-10T00:00:00Z', finish_date: '2026-10-10T03:00:00Z' }),
-        task('running', { start_date: '2026-11-24T10:00:00Z' }),
-        task('finished', { finish_date: '2025-01-01T00:00:00Z' }),
-    ];
-
-    it('monthlyRuns counts finished / failed by end month and running on the current month', () => {
-        const months = monthlyRuns(tasks, now, 3);
-        expect(months).toEqual([
-            { month: '2026-09', finished: 0, failed: 0, running: 0 },
-            { month: '2026-10', finished: 1, failed: 0, running: 0 },
-            { month: '2026-11', finished: 1, failed: 1, running: 1 },
-        ]);
-    });
-
-    it('monthlyRunsWithSaved adds the weekly counts to the runs that ended after they were computed', () => {
-        const saved = [
-            { group_id: 7, month: '2026-10', finished: 40, failed: 2 },
-            { group_id: 8, month: '2026-11', finished: 5, failed: 0 },
-            { group_id: 7, month: '2025-01', finished: 9, failed: 9 }, // outside the window
-        ];
-        // counted on Nov 21: the Nov 20 run is already in `saved`, the Nov 23 failure and the running task are not
-        const months = monthlyRunsWithSaved(saved, '2026-11-21T02:00:00Z', tasks, now, 3);
-        expect(months).toEqual([
-            { month: '2026-09', finished: 0, failed: 0, running: 0 },
-            { month: '2026-10', finished: 40, failed: 2, running: 0 },
-            { month: '2026-11', finished: 5, failed: 1, running: 1 },
-        ]);
-    });
-
-    it('windowSummary compares the last 30 days with the 30 before', () => {
-        const summary = windowSummary(tasks, now, 30);
-        expect(summary.finished).toBe(1);
-        expect(summary.failed).toBe(1);
-        expect(summary.successRate).toBe(50);
-        expect(summary.computeHours).toBe(3);
-        expect(summary.previousRuns).toBe(1);
-        expect(summary.previousComputeHours).toBe(3);
-        expect(summary.dailyRuns.reduce((a, b) => a + b, 0)).toBe(2);
-    });
-
-    it('recentFailures groups failed runs by app and project in the last week', () => {
-        expect(recentFailures(tasks, now, 7)).toEqual([
-            { service: 'brainlife/app-freesurfer', groupId: 7, count: 1, lastFailed: '2026-11-23T11:00:00Z' },
-        ]);
     });
 });
 
@@ -174,5 +82,87 @@ describe('attention helpers', () => {
             { _id: 'other', status: 'failed', active: true },
         ];
         expect(downResources(resources, new Set(['quartz', 'osg', 'old'])).map((r) => r._id)).toEqual(['osg']);
+    });
+});
+
+describe('attentionItems', () => {
+    const now = new Date('2026-11-30T12:00:00Z');
+    const withAgreement = project({ _id: 'shared', name: 'Shared', agreements: [{ _id: 'agr1' }] } as never);
+    const used = project({
+        _id: 'used',
+        name: 'Used',
+        group_id: 7,
+        stats: {
+            datasets: {},
+            apps: [],
+            resources: [{ resource_id: 'r1', name: 'Cluster', total_walltime: 1, count: 1 }],
+        },
+    } as never);
+
+    it('lists failed runs, then agreements to accept, then resources that are down', () => {
+        const items = attentionItems({
+            projects: [used],
+            memberProjects: [withAgreement],
+            failures: [{ service: 'org/app', groupId: 7, count: 2, lastFailed: '2026-11-30T09:00:00Z' }],
+            apps: [{ github: 'org/app', name: 'My App' }],
+            userAgreements: {},
+            resources: [{ _id: 'r1', name: 'Cluster', status: 'failed', lastok_date: '2026-11-28T12:00:00Z' }],
+            now,
+        });
+        expect(items.map((item) => [item.severity, item.title, item.detail, item.to])).toEqual([
+            ['error', 'My App failed 2 times', 'Used · 3 h ago', '/projects/used/processing/processes'],
+            ['warning', 'Data agreement not accepted', 'Shared · required to access its data', '/projects/shared'],
+            ['error', 'Resource Cluster is failed', 'Last OK 2 days ago', '/resources/r1'],
+        ]);
+    });
+
+    it('leaves the project name out on a project dashboard', () => {
+        const items = attentionItems({
+            projects: [used],
+            memberProjects: [used],
+            failures: [{ service: 'org/app', groupId: 7, count: 1, lastFailed: '2026-11-30T09:00:00Z' }],
+            apps: [{ github: 'org/app', name: 'My App' }],
+            userAgreements: {},
+            resources: [{ _id: 'r1', name: 'Cluster', status: 'failed' }],
+            now,
+            projectScoped: true,
+        });
+        expect(items.map((item) => item.detail)).toEqual(['3 h ago', 'Used by this project']);
+    });
+
+    it('names an unknown app by its repository and is empty when nothing needs attention', () => {
+        const [failure] = attentionItems({
+            projects: [],
+            memberProjects: [],
+            failures: [{ service: 'org/unknown', groupId: undefined, count: 1, lastFailed: '2026-11-30T11:50:00Z' }],
+            apps: [],
+            userAgreements: {},
+            resources: [],
+            now,
+        });
+        expect(failure).toMatchObject({
+            title: 'unknown failed 1 time',
+            detail: 'Project · just now',
+            to: '/projects?scope=mine',
+        });
+        expect(
+            attentionItems({
+                projects: [],
+                memberProjects: [],
+                failures: [],
+                apps: [],
+                userAgreements: {},
+                resources: [],
+                now,
+            })
+        ).toEqual([]);
+    });
+});
+
+describe('skaiSuggestions', () => {
+    it('asks about the latest failed app first, or about failures in general', () => {
+        expect(skaiSuggestions('Align T1 to ACPC')[0]).toBe('Why did Align T1 to ACPC fail this week?');
+        expect(skaiSuggestions(undefined)[0]).toBe('Did any of my runs fail this week?');
+        expect(skaiSuggestions(undefined)).toHaveLength(3);
     });
 });

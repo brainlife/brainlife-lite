@@ -1,6 +1,6 @@
-import InputDebounced from '@/components/InputDebounced';
-import UsersSelector from '@/components/selectors/UsersSelector';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import InputDebounced from '@/ui/InputDebounced';
+import UsersSelector from '@/domains/user/UsersSelector';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
 import { Box, Checkbox, FormControlLabel, InputAdornment, Stack, Typography } from '@mui/material';
 import { Search } from 'lucide-react';
 

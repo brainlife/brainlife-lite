@@ -1,6 +1,6 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import PageSectionList from '@/components/Layout/PageSectionList';
-import { IResource } from '@/models/Resource.model';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import PageSectionList from '@/ui/Layout/PageSectionList';
+import { IResource } from '@/domains/resource/Resource.model';
 import Box from '@mui/material/Box';
 import { ReactNode } from 'react';
 import ResourcesPageListItem from './ResourcesPageListItem';

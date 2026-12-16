@@ -1,4 +1,4 @@
-import { ICollection } from '@/models/Collection.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, TableCell, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table } from '@tanstack/react-table';
 

@@ -4,15 +4,15 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import themeMui from '@/themeMui';
-import { IPublication } from '@models/Publication.model';
+import theme from '@/app/theme';
+import { IPublication } from '@/domains/publication/Publication.model';
 import MyPublications from './MyPublications';
 
 const axiosGetMock = vi.hoisted(() => vi.fn());
 
 const authState = vi.hoisted(() => ({ sub: 101 as number | undefined }));
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => ({
         auth: {
             jwt: 'token',
@@ -26,7 +26,7 @@ vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: vi.fn() }),
 }));
 
-vi.mock('@/axios.config', () => ({
+vi.mock('@/app/axios.config', () => ({
     default: {
         get: axiosGetMock,
         interceptors: {
@@ -98,7 +98,7 @@ function renderMyPublications(initialEntry = '/publications?scope=mine') {
         return (
             <QueryClientProvider client={queryClient}>
                 <MemoryRouter initialEntries={[initialEntry]}>
-                    <ThemeProvider theme={themeMui}>{children}</ThemeProvider>
+                    <ThemeProvider theme={theme}>{children}</ThemeProvider>
                 </MemoryRouter>
             </QueryClientProvider>
         );

@@ -1,10 +1,10 @@
-import axiosInstance from '@/axios.config';
-import Page from '@/components/Layout/Page';
-import PageSection from '@/components/Layout/PageSection';
-import Tabs from '@/components/Tabs';
-import { useAuth } from '@/contexts/AuthContext';
-import MuiPreviewPage from '@/features/MuiPreview/MuiPreviewPage';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import Page from '@/ui/Layout/Page';
+import PageSection from '@/ui/Layout/PageSection';
+import Tabs from '@/ui/Tabs';
+import { useAuth } from '@/app/AuthContext';
+import MuiPreviewPage from '@/features/Admin/components/MuiPreviewPage';
+import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
+import { fetchUserJwt } from '@/domains/user/userJwt';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Alert, Button, Divider, IconButton, InputAdornment, Stack, TextField } from '@mui/material';
 import { useSnackbar } from 'notistack';
@@ -41,10 +41,7 @@ function AdminPage() {
 
         setIsSwitchingUser(true);
         try {
-            const response = await axiosInstance.get<{ jwt: string }>(
-                `${import.meta.env.VITE_AUTH_API_URL}jwt/${user.sub}`
-            );
-            beginSwitchUser(response.data.jwt);
+            beginSwitchUser(await fetchUserJwt(user.sub));
             window.location.href = '/';
         } catch {
             enqueueSnackbar('Failed to switch user', { variant: 'error' });
@@ -79,10 +76,7 @@ function AdminPage() {
         setIsGenerating(true);
         setGeneratedJwt('');
         try {
-            const response = await axiosInstance.get<{ jwt: string }>(
-                `${import.meta.env.VITE_AUTH_API_URL}jwt/${jwtUser.sub}?ttl=${encodeURIComponent(trimmedTtl)}`
-            );
-            setGeneratedJwt(response.data.jwt);
+            setGeneratedJwt(await fetchUserJwt(jwtUser.sub, trimmedTtl));
         } catch {
             enqueueSnackbar('Failed to generate JWT', { variant: 'error' });
         } finally {

@@ -1,4 +1,4 @@
-import { IDataType } from '@/models/App.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { act, renderHook } from '@testing-library/react';
 import useDatatypesFilter from './useDatatypesFilter';
 

@@ -2,7 +2,7 @@ import { ThemeProvider } from '@mui/material';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import themeMui from '@/themeMui';
+import theme from '@/app/theme';
 import ProjectPublications from './ProjectPublications';
 
 const { queryState } = vi.hoisted(() => ({
@@ -18,14 +18,14 @@ const { queryState } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('@/hooks/publicationQueries', () => ({ publicationQueries: { byProjectId: vi.fn() } }));
+vi.mock('@/domains/publication/publicationQueries', () => ({ publicationQueries: { byProjectId: vi.fn() } }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => queryState }));
 vi.mock('./components/NewPublicationModal', () => ({ default: () => null }));
 
 function renderTab() {
     return render(
         <MemoryRouter>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <ProjectPublications />
             </ThemeProvider>
         </MemoryRouter>

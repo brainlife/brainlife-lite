@@ -1,6 +1,6 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { Box, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import AppSettingsInputCard from './AppSettingsInputCard';

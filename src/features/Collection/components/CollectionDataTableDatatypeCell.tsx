@@ -1,6 +1,6 @@
-import Datatype from '@/components/Datatype';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { ICollectionDataset } from '@/models/Dataset.model';
+import Datatype from '@/domains/datatype/Datatype';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
 import { CellContext } from '@tanstack/react-table';
 
@@ -21,8 +21,6 @@ function CollectionDataTableDatatypeCell({ getValue }: CellContext<ICollectionDa
             supportsGroupAnalysis={datatype.groupAnalysis ?? false}
             datatypeTags={datatypeTags}
             useShortName
-            annotations={[]}
-            displayMode="single-line-all"
         />
     );
 }

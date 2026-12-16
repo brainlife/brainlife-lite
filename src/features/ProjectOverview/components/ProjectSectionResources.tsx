@@ -1,7 +1,7 @@
-import PageSection from '@/components/Layout/PageSection';
-import { useAuth } from '@/contexts/AuthContext';
-import { resourceQueries } from '@/hooks/resourceQueries';
-import { IProject } from '@/models/Project.model';
+import PageSection from '@/ui/Layout/PageSection';
+import { useAuth } from '@/app/AuthContext';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { IProject } from '@/domains/project/Project.model';
 import {
     Alert,
     Avatar,
@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Cloud, Globe, Lock } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function ProjectSectionResources({ project }: { project: IProject }) {
     const { auth } = useAuth();
@@ -81,7 +82,7 @@ function ProjectSectionResources({ project }: { project: IProject }) {
                     )}
 
                     {isAuthenticated && !isLoading && !isError && privateResources.length > 0 && (
-                        <List disablePadding sx={{ maxHeight: 260, overflow: 'auto' }} className="sleek-scrollbar">
+                        <List disablePadding sx={{ ...sleekScrollbarSx, maxHeight: 260, overflow: 'auto' }}>
                             {privateResources.map((resource) => (
                                 <ListItem
                                     key={resource._id}

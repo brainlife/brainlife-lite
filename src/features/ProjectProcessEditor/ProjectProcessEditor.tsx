@@ -3,14 +3,14 @@ import ProcessEditorFlowchart from '@/features/ProjectProcessEditor/components/P
 import ProcessEditorInventory from '@/features/ProjectProcessEditor/components/ProcessEditorInventory';
 import ProcessEditorNodeModal from '@/features/ProjectProcessEditor/components/ProcessEditorNodeModal';
 import useProcessEditorGraph from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import { instanceQueries } from '@/hooks/instanceQueries';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
+import { instanceQueries } from '@/domains/instance/instanceQueries';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Edge, Node, ReactFlowProvider } from 'reactflow';
-import type { IProcessEditorEdgeData, ProcessGraphDataNode } from './processEditor.types';
+import type { IProcessEditorEdgeData, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 
 function ProjectProcessEditor() {
     const { instanceId } = useParams<{ projectId: string; instanceId: string }>();

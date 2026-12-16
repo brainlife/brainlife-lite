@@ -1,4 +1,4 @@
-import { dandiQueries } from '@/hooks/dandiQueries';
+import { dandiQueries } from '@/domains/dandi/dandiQueries';
 import { Box, Button, Grid, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';

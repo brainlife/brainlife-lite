@@ -1,5 +1,5 @@
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import AddRuleModalGlobalSubjectSessionFilter from '@/features/ProjectProcessingPipeline/components/AddRuleModalGlobalSubjectSessionFilter';
 import { Link, Typography } from '@mui/material';
 import { FormikProps } from 'formik';
@@ -10,13 +10,13 @@ import AddRuleModalConfigureInput from './AddRuleModalConfigureInput';
 function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRuleModalConfigureState>) {
     const updateSubjectFilter = useCallback(
         (newValue: string) => {
-            setFieldValue('globalInputSubjectFilter', newValue);
+            void setFieldValue('globalInputSubjectFilter', newValue);
         },
         [setFieldValue]
     );
     const updateSessionFilter = useCallback(
         (newValue: string) => {
-            setFieldValue('globalInputSessionFilter', newValue);
+            void setFieldValue('globalInputSessionFilter', newValue);
         },
         [setFieldValue]
     );

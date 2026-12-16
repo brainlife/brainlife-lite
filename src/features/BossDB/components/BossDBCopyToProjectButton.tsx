@@ -1,9 +1,10 @@
-import CopyToProjectForm from '@/components/CopyToProjectForm';
-import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
-import useCreateProject from '@/hooks/useCreateProject';
-import { IProject } from '@/models/Project.model';
+import { useAuth } from '@/app/AuthContext';
+import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
+import { getCopyErrorMessage } from '@/domains/dataset/Dataset.helpers';
+import { useRegisterVirtualDatasets } from '@/domains/dataset/useRegisterVirtualDatasets';
+import useCreateProject from '@/domains/project/useCreateProject';
+import { IProject } from '@/domains/project/Project.model';
 import { Button, Popover, Tooltip } from '@mui/material';
-import axios from 'axios';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
@@ -13,7 +14,11 @@ import type { BossDBSelectedChannel } from '../hooks/useBossDBTableState';
 function BossDBCopyToProjectButton({ selectedChannels }: { selectedChannels: BossDBSelectedChannel[] }) {
     const navigate = useNavigate();
     const registerVirtualDatasets = useRegisterVirtualDatasets();
-    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject();
+    const { auth, refreshJwt } = useAuth();
+    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject({
+        userId: auth.payload.sub?.toString(),
+        refreshJwt,
+    });
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const isPending = createProjectIsPending || registerVirtualDatasets.isPending;
     const missingCollection = selectedChannels.some((item) => !item.collection);
@@ -21,15 +26,6 @@ function BossDBCopyToProjectButton({ selectedChannels }: { selectedChannels: Bos
     const handleClose = () => {
         if (isPending) return;
         setAnchorEl(null);
-    };
-
-    const showCopyError = (error: unknown) => {
-        const response = axios.isAxiosError<{ message?: string; errors?: string[] }>(error)
-            ? error.response?.data
-            : undefined;
-        enqueueSnackbar(response?.message || response?.errors?.join(', ') || 'There was an error adding data', {
-            variant: 'error',
-        });
     };
 
     const registerChannels = async (projectToCopyTo: string, createdProject: boolean) => {
@@ -62,7 +58,7 @@ function BossDBCopyToProjectButton({ selectedChannels }: { selectedChannels: Bos
             if (!newProject._id) return;
             await registerChannels(newProject._id, true);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 
@@ -70,7 +66,7 @@ function BossDBCopyToProjectButton({ selectedChannels }: { selectedChannels: Bos
         try {
             await registerChannels(project._id, false);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 
@@ -96,6 +92,7 @@ function BossDBCopyToProjectButton({ selectedChannels }: { selectedChannels: Bos
                 transformOrigin={{ vertical: 'top', horizontal: 'left' }}
             >
                 <CopyToProjectForm
+                    userId={auth.payload.sub?.toString()}
                     pending={isPending}
                     pendingLabel={createProjectIsPending ? 'Creating...' : 'Adding...'}
                     onCancel={handleClose}

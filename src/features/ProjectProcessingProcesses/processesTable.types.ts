@@ -1,4 +1,6 @@
-import { ETaskStatus, IInstance } from '@/models/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { IInstance } from '@/domains/instance/Instance.model';
+import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 
 export type ProcessesTableAppPreview = {
     name: string;
@@ -12,14 +14,6 @@ export type ProcessesTableRow = {
     instance: IInstance;
     apps: ProcessesTableAppPreview[];
     appNames: string[];
-};
-
-/** Filter UI state mapped to Amaretti instance/task find params. */
-export type ProcessesTableFiltersState = {
-    status?: string;
-    process?: string;
-    app?: string;
-    // resource?: string;
 };
 
 export type ProcessesTableFilterOptions = {

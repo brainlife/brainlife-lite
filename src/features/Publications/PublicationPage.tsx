@@ -1,7 +1,7 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
-import { projectQueries } from '@/hooks/projectQueries';
-import { publicationQueries } from '@/hooks/publicationQueries';
-import { resolveBannerImageUrl } from './bannerImage.utils';
+import pageStyles from '@/ui/Layout/Page.styles';
+import { projectQueries } from '@/domains/project/projectQueries';
+import { publicationQueries } from '@/domains/publication/publicationQueries';
+import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import PublicationPageBasic from '@/features/Publications/components/PublicationPageBasic';
 import PublicationPagePub2 from '@features/Publications/components/PublicationPagePub2';
 import PublicationPageSkeleton from '@features/Publications/components/PublicationPageSkeleton';
@@ -9,7 +9,7 @@ import { Alert, Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getId } from '@/utils/common';
+import { getId } from '@/lib/mongoId';
 
 function PublicationPage() {
     const { publicationId } = useParams<{ publicationId: string }>();
@@ -52,7 +52,7 @@ function PublicationPage() {
 
     if ((!!publicationProjectId && getProjectIsError) || getPublicationIsError) {
         return (
-            <Box margin={AppRoutesStyles.margin} padding={AppRoutesStyles.padding}>
+            <Box margin={pageStyles.margin} padding={pageStyles.padding}>
                 <Alert severity="error">There was an error loading the publication, please try again.</Alert>
             </Box>
         );

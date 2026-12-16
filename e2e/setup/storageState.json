@@ -1,0 +1,14 @@
+{
+    "cookies": [],
+    "origins": [
+        {
+            "origin": "http://localhost:5173",
+            "localStorage": [
+                {
+                    "name": "jwt",
+                    "value": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJlMmUtdGVzdCIsInN1YiI6MSwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsInNjb3BlcyI6eyJicmFpbmxpZmUiOlsidXNlciJdfSwiZ2lkcyI6W10sInByb2ZpbGUiOnsidXNlcm5hbWUiOiJlMmUtdGVzdC11c2VyIiwiZW1haWwiOiJlMmVAZXhhbXBsZS5pbnZhbGlkIiwiZnVsbG5hbWUiOiJFMkUgVGVzdCBVc2VyIn19."
+                }
+            ]
+        }
+    ]
+}

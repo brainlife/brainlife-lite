@@ -1,8 +1,10 @@
-import CopyToProjectForm from '@/components/CopyToProjectForm';
-import useCreateProject from '@/hooks/useCreateProject';
-import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
-import { IDandiAsset } from '@/models/Dandi.model';
-import { IProject } from '@/models/Project.model';
+import { useAuth } from '@/app/AuthContext';
+import CopyToProjectForm from '@/domains/project/CopyToProjectForm';
+import { getCopyErrorMessage } from '@/domains/dataset/Dataset.helpers';
+import useCreateProject from '@/domains/project/useCreateProject';
+import { useRegisterVirtualDatasets } from '@/domains/dataset/useRegisterVirtualDatasets';
+import { IDandiAsset } from '@/domains/dandi/Dandi.model';
+import { IProject } from '@/domains/project/Project.model';
 import {
     Box,
     Button,
@@ -15,7 +17,6 @@ import {
     Stepper,
     Typography,
 } from '@mui/material';
-import axios from 'axios';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useRef, useState } from 'react';
@@ -26,7 +27,7 @@ import {
     isDandiNiftiDatatype,
     mappingsAreComplete,
     suggestedDandiDatatype,
-} from '../dandiDatatypeMapping';
+} from '@/domains/dandi/dandiDatatypeMapping';
 import DANDICopyMappingTable from './DANDICopyMappingTable';
 
 const steps = ['Datatypes', 'Project'];
@@ -44,7 +45,11 @@ function DANDICopyToProject({
 }) {
     const navigate = useNavigate();
     const registerVirtualDatasets = useRegisterVirtualDatasets();
-    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject();
+    const { auth, refreshJwt } = useAuth();
+    const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject({
+        userId: auth.payload.sub?.toString(),
+        refreshJwt,
+    });
     const [open, setOpen] = useState(false);
     const mappingNeeded = useRef(false);
     const [step, setStep] = useState(0);
@@ -82,15 +87,6 @@ function DANDICopyToProject({
         setOpen(true);
     };
 
-    const showCopyError = (error: unknown) => {
-        const response = axios.isAxiosError<{ message?: string; errors?: string[] }>(error)
-            ? error.response?.data
-            : undefined;
-        enqueueSnackbar(response?.message || response?.errors?.join(', ') || 'There was an error adding data', {
-            variant: 'error',
-        });
-    };
-
     const register = async (projectToCopyTo: string, createdProject: boolean) => {
         const result = await registerVirtualDatasets.mutateAsync({
             provider: 'dandi',
@@ -121,7 +117,7 @@ function DANDICopyToProject({
             if (!newProject._id) return;
             await register(newProject._id, true);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 
@@ -129,7 +125,7 @@ function DANDICopyToProject({
         try {
             await register(project._id, false);
         } catch (error) {
-            showCopyError(error);
+            enqueueSnackbar(getCopyErrorMessage(error), { variant: 'error' });
         }
     };
 
@@ -178,6 +174,7 @@ function DANDICopyToProject({
                         />
                     ) : (
                         <CopyToProjectForm
+                            userId={auth.payload.sub?.toString()}
                             pending={isPending}
                             pendingLabel={createProjectIsPending ? 'Creating...' : 'Adding...'}
                             title={

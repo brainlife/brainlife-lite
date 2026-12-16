@@ -1,7 +1,7 @@
-import Page from '@/components/Layout/Page';
-import InputDebounced from '@/components/InputDebounced';
-import PaginationBar from '@/components/PaginationBar';
-import { bossDBQueries } from '@/hooks/bossDBQueries';
+import Page from '@/ui/Layout/Page';
+import InputDebounced from '@/ui/InputDebounced';
+import PaginationBar from '@/ui/PaginationBar';
+import { bossDBQueries } from '@/domains/bossDB/bossDBQueries';
 import {
     Alert,
     Box,

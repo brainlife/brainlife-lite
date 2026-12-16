@@ -1,9 +1,9 @@
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import CatalogLayout from '@/components/Layout/CatalogLayout';
-import { formatResultCount } from '@/components/Layout/formatResultCount';
-import PageSectionList from '@/components/Layout/PageSectionList';
-import { userQueries } from '@/hooks/userQueries';
-import { IDataType } from '@/models/App.model';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import CatalogLayout from '@/ui/Layout/CatalogLayout';
+import { formatResultCount } from '@/ui/Layout/formatResultCount';
+import PageSectionList from '@/ui/Layout/PageSectionList';
+import { userQueries } from '@/domains/user/userQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Alert } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ReactNode, useMemo } from 'react';

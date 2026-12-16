@@ -1,7 +1,7 @@
-import Datatype from '@/components/Datatype';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataType } from '@/models/App.model';
-import { ICollection } from '@/models/Collection.model';
+import Datatype from '@/domains/datatype/Datatype';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import { IDataType } from '@/domains/datatype/Datatype.model';
+import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { CellContext } from '@tanstack/react-table';
@@ -17,18 +17,20 @@ export function CollectionsTableDatatypes({ getValue }: CellContext<ICollection,
                     datatype = datatypesMap.get(datatypeId)?.datatype ?? datatypeId;
                 }
 
-                if (typeof datatype === 'string') return <Typography variant="body2">{datatype}</Typography>;
+                if (typeof datatype === 'string')
+                    return (
+                        <Typography key={datatypeId} variant="body2">
+                            {datatype}
+                        </Typography>
+                    );
 
                 return (
                     <Box key={datatypeId}>
                         <Datatype
                             name={datatype.name || ''}
-                            datatypeTags={[]}
                             useShortName
-                            annotations={[]}
                             supportsGroupAnalysis={datatype.groupAnalysis || false}
                             supportsValidation={!!datatype.validator || false}
-                            displayMode="single-line-all"
                         />
                     </Box>
                 );

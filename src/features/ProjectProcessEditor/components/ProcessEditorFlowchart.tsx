@@ -5,12 +5,11 @@ import {
     PROCESS_EDITOR_APP_NODE_TYPE,
     PROCESS_EDITOR_DATA_NODE_TYPE,
     PROCESS_EDITOR_EDGE_TYPE,
-} from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
+} from '@/domains/instance/useProcessEditorGraph.defs';
 import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.canvas';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
-import usePipelineGraphHover from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraphHover';
-import type { IProcessEditorEdgeData } from '@/features/ProjectProcessEditor/processEditor.types';
-import '@components/Flowchart/Flowchart.styles.css';
+import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
+import useGraphHover from '@/lib/useGraphHover';
+import type { IProcessEditorEdgeData } from '@/domains/instance/ProcessGraph.model';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -26,6 +25,7 @@ import ReactFlow, {
     NodeChange,
     useReactFlow,
 } from 'reactflow';
+// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 
 const nodeTypes = {
@@ -59,10 +59,7 @@ function ProcessEditorFlowchart({
         () => nodes.map((node) => ({ ...node, selected: node.id === processEditorNodeId })),
         [nodes, processEditorNodeId]
     );
-    const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = usePipelineGraphHover(
-        selectedNodes,
-        edges
-    );
+    const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = useGraphHover(selectedNodes, edges);
 
     const topologySignature = useMemo(() => nodes.map((node) => node.id).join('|'), [nodes]);
     useEffect(() => {
@@ -72,7 +69,7 @@ function ProcessEditorFlowchart({
             fitView({ duration: 500 });
         }, 100);
         return () => window.clearTimeout(timeoutId);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `nodes` and `processEditorNodeId` are deliberately omitted so only a change in the set of node ids (topologySignature) refits the view
     }, [fitView, topologySignature]);
 
     useEffect(() => {

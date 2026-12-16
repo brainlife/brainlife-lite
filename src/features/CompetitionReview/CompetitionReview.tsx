@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, CircularProgress, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
-import { projectQueries } from '@/hooks/projectQueries';
+import { projectQueries } from '@/domains/project/projectQueries';
 import {
     assessmentImages,
     buildScene,
@@ -17,7 +17,8 @@ import {
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { blindReview } from './blindReview';
 import { discoverSubmissions } from './discoverSubmissions';
-import { launchReview, stopReviewTask, waitForViewer } from './launchReview';
+import { stopReviewTask, waitForViewer } from '@/domains/task/viewerTask';
+import { launchReview } from './launchReview';
 
 export default function CompetitionReview() {
     const { projectId = '' } = useParams();
@@ -297,16 +298,16 @@ function ReviewPage({ config: sourceConfig, groupId }: { config: ReviewConfig; g
                     {selectionError && <Alert severity="warning">{selectionError}</Alert>}
                     {error && <Alert severity="error">{error}</Alert>}
                     <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <Button variant="contained" disabled={locked || !!selectionError} onClick={launch}>
+                        <Button variant="contained" disabled={locked || !!selectionError} onClick={() => void launch()}>
                             Open review in FSLeyes
                         </Button>
                         {!!taskId && (
-                            <Button onClick={stop} disabled={stopping}>
+                            <Button onClick={() => void stop()} disabled={stopping}>
                                 {stopping ? 'Stopping…' : 'Stop session'}
                             </Button>
                         )}
                         {!!taskId && !busy && !url && !!error && pair?.reference.url && (
-                            <Button onClick={reconnect} disabled={stopping}>
+                            <Button onClick={() => void reconnect()} disabled={stopping}>
                                 Retry connection
                             </Button>
                         )}

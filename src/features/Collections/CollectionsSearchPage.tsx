@@ -1,10 +1,10 @@
-import Page from '@/components/Layout/Page';
-import DatatypeNext from '@/components/DatatypeNext';
-import InputDebounced from '@/components/InputDebounced';
-import PaginationBar from '@/components/PaginationBar';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
-import useGetDataladCollections from '@/hooks/useGetDataladCollections';
-import { IDataType } from '@/models/App.model';
+import Page from '@/ui/Layout/Page';
+import Datatype from '@/domains/datatype/Datatype';
+import InputDebounced from '@/ui/InputDebounced';
+import PaginationBar from '@/ui/PaginationBar';
+import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
+import useGetDataladCollections from '@/domains/collection/useGetDataladCollections';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import {
     Alert,
     Autocomplete,
@@ -21,17 +21,15 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
-import { filterAndSortCollections, latestCollectionsGroupedByKey, paginateItems } from './Collections.helpers';
+import { paginateItems } from '@/lib/paginateItems';
+import { filterAndSortCollections, latestCollectionsGroupedByKey } from './Collections.helpers';
 import CollectionsPageListItem from './components/CollectionsPageListItem';
-import {
-    CollectionNavigationProvider,
-    CollectionOrdering,
-    useCollectionNavigation,
-} from './contexts/CollectionNavigationContext';
+import { CollectionsNavigationProvider, useCollectionsNavigation } from './contexts/CollectionsNavigationContext';
 import {
     COLLECTION_SEARCH_PAGE_SIZE_OPTIONS,
+    CollectionOrdering,
     COLLECTION_SORT_OPTIONS,
-} from './contexts/CollectionNavigationContext.defs';
+} from './contexts/CollectionsNavigationContext.defs';
 
 function CollectionsLoadingSkeleton() {
     return (
@@ -53,7 +51,7 @@ function CollectionsLoadingSkeleton() {
 }
 
 function CollectionsSearchPageContent() {
-    const { searchRequest, updateSearchRequest } = useCollectionNavigation();
+    const { searchRequest, updateSearchRequest } = useCollectionsNavigation();
     const { data, isLoading, isError, isFetching } = useGetDataladCollections();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
 
@@ -164,7 +162,7 @@ function CollectionsSearchPageContent() {
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" {...optionProps}>
-                            <DatatypeNext
+                            <Datatype
                                 name={option.name || ''}
                                 useShortName
                                 supportsGroupAnalysis={!!option.groupAnalysis}
@@ -269,9 +267,9 @@ function CollectionsSearchPageContent() {
 
 function CollectionsSearchPage() {
     return (
-        <CollectionNavigationProvider>
+        <CollectionsNavigationProvider>
             <CollectionsSearchPageContent />
-        </CollectionNavigationProvider>
+        </CollectionsNavigationProvider>
     );
 }
 

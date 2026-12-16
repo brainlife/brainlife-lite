@@ -1,10 +1,5 @@
-import { IPublicationGroupInteractiveVisualization } from '@/models/Publication.model';
-
-export interface IPublicationVisualizationFile {
-    name?: string;
-    filename?: string;
-    size?: number;
-}
+import { IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
+import type { IPublicationVisualizationFile } from '@/domains/publication/publicationQueries';
 
 const volumeFiles: Record<string, { key: string; filename: string }> = {
     'neuro/anat/t1w': { key: 't1', filename: 't1.nii.gz' },
@@ -29,29 +24,6 @@ export function resolveVolumeFilename(visualization: IPublicationGroupInteractiv
     if (configured) return visualization.files?.[configured.key] || configured.filename;
 
     return visualization.files?.volume || visualization.files?.file || Object.values(visualization.files || {})[0];
-}
-
-export function buildVisualizationApiUrl(path: string) {
-    const apiBase = import.meta.env.VITE_WAREHOUSE_API_URL || '/api/warehouse/';
-    return `${apiBase.replace(/\/*$/, '/')}${path.replace(/^\/*/, '')}`;
-}
-
-export function buildVisualizationDataUrl(
-    publicationId: string,
-    groupRef: string,
-    visualizationIndex: number,
-    filename: string
-) {
-    const encodedFilename = filename.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    return buildVisualizationApiUrl(
-        `pub/${encodeURIComponent(publicationId)}/viz-data/${encodeURIComponent(groupRef)}/${visualizationIndex}/${encodedFilename}`
-    );
-}
-
-export function buildVisualizationListUrl(publicationId: string, groupRef: string, visualizationIndex: number) {
-    return buildVisualizationApiUrl(
-        `pub/${encodeURIComponent(publicationId)}/viz-data-list/${encodeURIComponent(groupRef)}/${visualizationIndex}`
-    );
 }
 
 export function getListedFileName(file: IPublicationVisualizationFile) {

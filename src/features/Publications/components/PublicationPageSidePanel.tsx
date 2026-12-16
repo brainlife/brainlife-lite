@@ -1,5 +1,5 @@
 import { Box, Tab, Tabs, Typography } from '@mui/material';
-import { IPublicationRelease } from '@models/Publication.model';
+import { IPublicationRelease } from '@/domains/publication/Publication.model';
 import React, { useMemo } from 'react';
 
 export enum EPublicationTab {
@@ -30,15 +30,15 @@ function PublicationPageSidePanel({
     return (
         <Box sx={{ width: 240, minWidth: 240, ml: 2, mt: 1 }}>
             <Box sx={{ position: 'sticky', top: 32, maxHeight: 'calc(100vh - 4rem)', overflowY: 'auto' }}>
-                <Tabs
-                    orientation="vertical"
-                    value={tabValue}
-                    sx={{ borderRight: 1, borderColor: 'divider' }}
-                >
+                <Tabs orientation="vertical" value={tabValue} sx={{ borderRight: 1, borderColor: 'divider' }}>
                     <Tab
                         value={0}
                         label={
-                            <Typography variant="subtitle2" fontWeight="bold" sx={{ textTransform: 'none', width: '100%', textAlign: 'left' }}>
+                            <Typography
+                                variant="subtitle2"
+                                fontWeight="bold"
+                                sx={{ textTransform: 'none', width: '100%', textAlign: 'left' }}
+                            >
                                 Publication
                             </Typography>
                         }
@@ -52,7 +52,12 @@ function PublicationPageSidePanel({
                                 <Tab
                                     value={baseVal}
                                     label={
-                                        <Typography variant="subtitle2" fontWeight="bold" color="primary.main" sx={{ textTransform: 'none', width: '100%', textAlign: 'left' }}>
+                                        <Typography
+                                            variant="subtitle2"
+                                            fontWeight="bold"
+                                            color="primary.main"
+                                            sx={{ textTransform: 'none', width: '100%', textAlign: 'left' }}
+                                        >
                                             {name}
                                         </Typography>
                                     }
@@ -62,7 +67,11 @@ function PublicationPageSidePanel({
                                 <Tab
                                     value={baseVal + 1}
                                     label={
-                                        <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}>
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}
+                                        >
                                             Data
                                         </Typography>
                                     }
@@ -72,7 +81,11 @@ function PublicationPageSidePanel({
                                 <Tab
                                     value={baseVal + 2}
                                     label={
-                                        <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}>
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}
+                                        >
                                             Preprocessing
                                         </Typography>
                                     }
@@ -82,7 +95,11 @@ function PublicationPageSidePanel({
                                 <Tab
                                     value={baseVal + 3}
                                     label={
-                                        <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}>
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}
+                                        >
                                             Analysis
                                         </Typography>
                                     }

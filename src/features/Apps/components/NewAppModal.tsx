@@ -1,8 +1,8 @@
-import BaseModal from '@/components/Layout/BaseModal';
-import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
-import { useAuth } from '@/contexts/AuthContext';
+import BaseModal from '@/ui/Layout/BaseModal';
+import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
+import { useAuth } from '@/app/AuthContext';
 import { createNewAppEditDraft, serializeEditDraft } from '@/features/Apps/AppSettings.helpers';
-import useCreateApp from '@/hooks/useCreateApp';
+import useCreateApp from '@/domains/app/useCreateApp';
 import { Alert, Box, Button, Link, Stack, TextField, Typography } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';
@@ -23,7 +23,7 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
 
     const navigate = useNavigate();
     const { auth } = useAuth();
-    const { mutate: createApp, isPending } = useCreateApp();
+    const { mutate: createApp, isPending } = useCreateApp(auth.payload.sub?.toString());
 
     const isNameError = name.trim().length === 0;
     const trimmedGithub = github.trim();

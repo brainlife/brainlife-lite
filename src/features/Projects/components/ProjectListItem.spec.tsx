@@ -1,13 +1,13 @@
 import projectsAdminsApiResponse from '@/../tests/Projects/fixtures/projectsAdminsApiResponse';
 import TestingBrowserRouterWrapper from '@/../tests/utils/TestingBrowserRouterWrapper';
-import themeMui from '@/themeMui';
+import theme from '@/app/theme';
 import ProjectListItem from '@features/Projects/components/ProjectListItem';
 import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 
-vi.mock('@/hooks/datatypeQueries', () => ({
+vi.mock('@/domains/datatype/datatypeQueries', () => ({
     datatypeQueries: {
         datatypeMap: () => ({
             queryKey: ['datatypes', 'map'],
@@ -16,12 +16,12 @@ vi.mock('@/hooks/datatypeQueries', () => ({
     },
 }));
 
-vi.mock('@/contexts/AuthContext', () => ({
+vi.mock('@/app/AuthContext', () => ({
     useAuth: () => ({ auth: { payload: { sub: 2 } } }),
 }));
 
 // ApexCharts needs ResizeObserver / DOM APIs that jsdom lacks
-vi.mock('@/components/DonutChart', () => ({
+vi.mock('./DonutChart', () => ({
     __esModule: true,
     default: () => null,
     buildStatusSegments: () => [],
@@ -38,7 +38,7 @@ function TestWrapper({ children }: PropsWithChildren) {
 
     return (
         <QueryClientProvider client={queryClient}>
-            <ThemeProvider theme={themeMui}>
+            <ThemeProvider theme={theme}>
                 <TestingBrowserRouterWrapper>{children}</TestingBrowserRouterWrapper>
             </ThemeProvider>
         </QueryClientProvider>
@@ -47,7 +47,8 @@ function TestWrapper({ children }: PropsWithChildren) {
 
 describe('ProjectListItem', () => {
     it('should render', () => {
-        render(<ProjectListItem {...project} />, { wrapper: TestWrapper });
+        const { container } = render(<ProjectListItem {...project} />, { wrapper: TestWrapper });
+        expect(container).not.toBeEmptyDOMElement();
     });
 
     it('should show the project name', () => {

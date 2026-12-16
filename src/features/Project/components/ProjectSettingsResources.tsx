@@ -1,6 +1,6 @@
-import { EditFormCheckboxField } from '@/components/Layout/EditFormField';
-import EditFormSection from '@/components/Layout/EditFormSection';
-import PageSection from '@/components/Layout/PageSection';
+import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
+import EditFormSection from '@/ui/Layout/EditFormSection';
+import PageSection from '@/ui/Layout/PageSection';
 import ProjectResourcesEditor from '@/features/Project/components/ProjectResourcesEditor';
 import { ProjectEditFormApi } from '@/features/Project/hooks/useProjectEdit';
 import { Alert } from '@mui/material';

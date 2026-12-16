@@ -1,0 +1,78 @@
+import { Box, Button, Paper } from '@mui/material';
+import { ReactNode } from 'react';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
+
+function Tabs<T extends string | number>({
+    tabs,
+    value,
+    onChange,
+    variant = 'default',
+    scrollable = false,
+}: {
+    tabs: readonly { id?: string; label: ReactNode; value: T; actions?: ReactNode }[];
+    value: T;
+    onChange: (value: T) => void;
+    variant?: 'default' | 'dense';
+    scrollable?: boolean;
+}) {
+    const isDense = variant === 'dense';
+
+    return (
+        <Paper
+            elevation={0}
+            sx={{
+                ...(scrollable ? sleekScrollbarSx : {}),
+                display: 'flex',
+                flexWrap: scrollable ? 'nowrap' : 'wrap',
+                width: '100%',
+                maxWidth: scrollable ? '100%' : undefined,
+                minWidth: scrollable ? 0 : undefined,
+                overflowX: scrollable ? 'auto' : undefined,
+                borderRadius: 1.5,
+                p: isDense ? 0.75 : 0.5,
+                gap: isDense ? 0.5 : 1,
+            }}
+        >
+            {tabs.map((tab) => {
+                const isSelected = tab.value === value;
+                return (
+                    <Box
+                        key={tab.value}
+                        sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            flexShrink: scrollable ? 0 : undefined,
+                            borderRadius: 1,
+                            color: isSelected ? 'primary.main' : 'text.secondary',
+                            bgcolor: isSelected ? 'surfaceMutedHover' : 'transparent',
+                            '&:hover': { bgcolor: isSelected ? 'surfaceMutedHover' : 'surfaceMuted' },
+                        }}
+                    >
+                        <Button
+                            id={tab.id}
+                            size={isDense ? 'small' : 'medium'}
+                            onClick={() => onChange(tab.value)}
+                            sx={{
+                                textTransform: 'none',
+                                borderRadius: 1,
+                                ...(isDense ? { px: 1.25, py: 0.25 } : {}),
+                                fontSize: isDense ? '0.7rem' : '0.8rem',
+                                color: 'inherit',
+                                bgcolor: 'transparent',
+                                '&:hover': { bgcolor: 'transparent' },
+                                minWidth: 0,
+                                whiteSpace: scrollable ? 'nowrap' : undefined,
+                                ...(tab.actions ? { pr: 0.5 } : {}),
+                            }}
+                        >
+                            {tab.label}
+                        </Button>
+                        {tab.actions}
+                    </Box>
+                );
+            })}
+        </Paper>
+    );
+}
+
+export default Tabs;
