@@ -34,7 +34,6 @@ const grandfatheredLongFiles = [
     'src/features/ValidationEngine/ConsistencyExplorer.tsx',
     'src/features/ValidationEngine/ScoreDistributions.tsx',
     'src/lib/neuroglancer.utils.ts',
-    'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 
 const defaultAxiosMessage =
