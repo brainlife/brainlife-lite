@@ -2,12 +2,12 @@ import { LICENSE_OPTIONS } from '@/ui/DisplayLicenseInfo/DisplayLicenseInfo.type
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import UsersSelector from '@/domains/user/UsersSelector';
-import { mergeOntologyTopics, ontologyTopicMatches } from '@/features/PublicationSettings/ontologyTopics';
+import { mergeOntologyTopics, ontologyTopicMatches } from '@/domains/publication/ontologyTopics';
 import {
     contactIdsFor,
     getPublicationDetailsFieldErrors,
     profilesForContacts,
-} from '@/features/PublicationSettings/publicationDetails.helpers';
+} from '@/domains/publication/publicationDetails.helpers';
 import { userQueries } from '@/domains/user/userQueries';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Autocomplete, Box, FormHelperText, FormLabel, Link, MenuItem, TextField } from '@mui/material';

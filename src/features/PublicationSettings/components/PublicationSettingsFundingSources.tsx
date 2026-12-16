@@ -1,5 +1,5 @@
 import { IFunding } from '@/domains/publication/Publication.model';
-import { FUNDING_SOURCES } from '@/features/PublicationSettings/publication.consts';
+import { FUNDING_SOURCES } from '@/domains/publication/publication.consts';
 import { Box, Button, FormHelperText, FormLabel, IconButton, MenuItem, Stack, TextField } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';
 
