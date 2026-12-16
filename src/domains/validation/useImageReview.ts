@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '@/app/AuthContext';
-import { validationImageQueries } from '@/domains/validation/validationImageQueries';
-import type { ReviewMetricGroup, ReviewOverlay } from '@/domains/validation/ValidationImageReview.model';
-export function useImageReview(initialBatch: string, initialImage?: string, initialGroup: ReviewMetricGroup = 'raw') {
-    const { auth } = useAuth();
-    const user = `${auth.payload.sub}:${auth.payload.scopes?.warehouse?.includes('admin') ? 'admin' : 'team'}`;
+import { validationImageQueries } from './validationImageQueries';
+import type { ReviewMetricGroup, ReviewOverlay } from './ValidationImageReview.model';
+export function useImageReview(
+    payload: { sub: string; scopes?: { warehouse?: string[] } },
+    initialBatch: string,
+    initialImage?: string,
+    initialGroup: ReviewMetricGroup = 'raw'
+) {
+    const user = `${payload.sub}:${payload.scopes?.warehouse?.includes('admin') ? 'admin' : 'team'}`;
     const [batchId, setBatchId] = useState(initialBatch);
     const [imageId, setImageId] = useState(initialImage);
     const [subject, setSubject] = useState('all');

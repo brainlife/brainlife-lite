@@ -19,9 +19,9 @@ import {
 } from '@mui/material';
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
 import { useState } from 'react';
-import type { Batch, MetricGroup } from '@/domains/validation/validationEngine';
-import { formatMetric } from '@/domains/validation/validationEngine';
-import { useImageReview } from '../hooks/useImageReview';
+import { type Batch, formatMetric, type MetricGroup } from '@/domains/validation/validationEngine';
+import { useImageReview } from '@/domains/validation/useImageReview';
+import { useAuth } from '@/app/AuthContext';
 import ReviewVolume from './ReviewVolume';
 import ScoringModeHelp from '../ScoringModeHelp';
 export default function ImageReviewDrawer({
@@ -37,7 +37,7 @@ export default function ImageReviewDrawer({
     teams?: Batch[];
     onClose: () => void;
 }) {
-    const review = useImageReview(batch.id, imageId, group);
+    const review = useImageReview(useAuth().auth.payload, batch.id, imageId, group);
     const [expanded, setExpanded] = useState(false);
     const { manifest, selected, images, volumes } = review;
     const index = images.findIndex((image) => image.id === selected?.id);
