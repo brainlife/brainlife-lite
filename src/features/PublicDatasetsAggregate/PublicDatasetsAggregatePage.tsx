@@ -10,7 +10,6 @@ import PublicDatasetsAggregateFilters from './components/PublicDatasetsAggregate
 import useGetPublicDatasets, { PublicDatasetSource, SOURCE_LABELS } from './hooks/useGetPublicDatasets';
 import usePublicDatasetKeywords from './hooks/usePublicDatasetKeywords';
 import { useRestoreDatasetSearch } from '@/app/publicDatasetNavigation';
-
 import { filterDatasetsBySearch, getDatatypeOptions, getPageWindow } from './PublicDatasetsAggregatePage.helpers';
 
 const PAGE_SIZES = [10, 20, 50, 100];
