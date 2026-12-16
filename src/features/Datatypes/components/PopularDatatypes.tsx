@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { collectRequiredIoDatatypes, POPULAR_DATATYPE_COUNT } from '../PopularDatatypes.helpers';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 const POPULAR_APP_FETCH_LIMIT = 20;
 
@@ -36,7 +37,7 @@ function PopularDatatypeCard({ datatype }: { datatype: IDataType }) {
                     supportsValidation={!!datatype.validator}
                 />
                 {datatype.desc && (
-                    <Typography variant="body2" color="text.secondary" className="line-clamp-2">
+                    <Typography sx={lineClampSx(2)} variant="body2" color="text.secondary">
                         {datatype.desc}
                     </Typography>
                 )}

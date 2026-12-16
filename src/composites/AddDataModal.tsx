@@ -35,7 +35,21 @@ const Transition = forwardRef(function Transition(
     return <Slide direction="up" ref={ref} {...props} />;
 });
 
-function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isOpen: boolean; onClose: () => void }) {
+function AddDataModal({
+    instanceId,
+    isOpen,
+    onClose,
+    userId,
+    token,
+    refreshJwt,
+}: {
+    instanceId: string;
+    isOpen: boolean;
+    onClose: () => void;
+    userId: string | undefined;
+    token: string | undefined;
+    refreshJwt: () => Promise<unknown>;
+}) {
     const { projectId } = useParams<{ projectId: string }>();
     const { enqueueSnackbar } = useSnackbar();
     const { mutateAsync, isPending } = useStageData();
@@ -134,6 +148,9 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                                 open={!!openedDatasetModal}
                                 onClose={() => setOpenedDatasetModal(undefined)}
                                 datasetId={openedDatasetModal}
+                                userId={userId}
+                                token={token}
+                                refreshJwt={refreshJwt}
                             />
                             <DataTable
                                 filters={filters}

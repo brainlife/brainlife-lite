@@ -21,6 +21,9 @@ function SidePanelTaskActions({
     task,
     output,
     archive,
+    userId,
+    token,
+    refreshJwt,
 }: {
     datasetId?: string;
     task?: ITask;
@@ -31,6 +34,9 @@ function SidePanelTaskActions({
         taskId?: string;
         desc?: string;
     };
+    userId: string | undefined;
+    token: string | undefined;
+    refreshJwt: () => Promise<unknown>;
 }) {
     const { open, isOpen, close } = useModalState();
     const isFinished = task?.status === ETaskStatus.FINISHED;
@@ -39,7 +45,14 @@ function SidePanelTaskActions({
         <Stack direction="row" spacing={0.5}>
             {datasetId ? (
                 <>
-                    <DatasetModal open={isOpen} onClose={close} datasetId={datasetId} />
+                    <DatasetModal
+                        open={isOpen}
+                        onClose={close}
+                        datasetId={datasetId}
+                        userId={userId}
+                        token={token}
+                        refreshJwt={refreshJwt}
+                    />
                     <Button onClick={open} variant="outlined" size="small" sx={actionButtonSx}>
                         Open Dataset
                     </Button>
@@ -69,6 +82,7 @@ function SidePanelTaskActions({
                         sx={actionButtonSx}
                         taskId={task?._id}
                         output={output}
+                        token={token}
                     >
                         <Download size={12} style={{ marginRight: '4px' }} />
                         Download

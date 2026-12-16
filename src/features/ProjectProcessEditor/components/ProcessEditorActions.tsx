@@ -23,7 +23,7 @@ function ProcessEditorActions({
     tasksById: Map<string, ITask>;
 }) {
     const instanceId = instance._id;
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
     const { goToProcesses, goToProcessEditor } = useProjectProcessingNavigation();
     const { mutate: deleteInstance, isPending: deleteInstanceIsPending } = useDeleteInstance();
@@ -103,6 +103,9 @@ function ProcessEditorActions({
                     instanceId={instanceId || ''}
                     isOpen={addDataModalIsOpen}
                     onClose={() => setAddDataModalIsOpen(false)}
+                    userId={auth.payload.sub?.toString()}
+                    token={auth.jwt}
+                    refreshJwt={refreshJwt}
                 />
                 <ProcessEditorAddAppModal
                     instance={instance}

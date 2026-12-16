@@ -3,6 +3,12 @@ import { ITask } from '@/domains/instance/Instance.model';
 import { IResource } from './Resource.model';
 import { queryOptions } from '@tanstack/react-query';
 
+export interface ComputeEnvironment {
+    name: string;
+    arn: string;
+    computeResources: { maxvCpus?: number } | null;
+}
+
 export interface IResourceBestResponse {
     nomatch?: boolean;
     resource?: IResource;
@@ -162,4 +168,19 @@ export const resourceQueries = {
                 enabled: !!resourceId,
             }),
     },
+    batchCapacity: (resource: Pick<IResource, '_id' | 'resource_type' | 'aws_config'>) =>
+        queryOptions({
+            queryKey: ['resources', resource._id, 'batch-capacity', resource.aws_config?.batch_queue],
+            queryFn: async ({ signal }) =>
+                (
+                    await axiosInstance.get<{ environments: ComputeEnvironment[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource/${resource._id}/batch/compute-environment`,
+                        { signal }
+                    )
+                ).data,
+            enabled: resource.resource_type === 'aws_batch' && !!resource._id,
+            staleTime: 30000,
+            refetchInterval: 60000,
+            retry: false,
+        }),
 };

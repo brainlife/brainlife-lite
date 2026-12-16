@@ -45,6 +45,7 @@ import { getApiErrorMessage } from './ProcessEditorAddAppModal.helpers.error';
 import { validateConfigureSettings, validateSelectInputs } from './ProcessEditorAddAppModal.helpers.validate';
 import { getCompatibleDataNodesForAppInput } from './ProcessEditorAddAppModal.utils';
 import { appConfigsAsList } from '@/domains/app/App.helpers';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const Transition = forwardRef(function Transition(
     props: TransitionProps & {
@@ -255,7 +256,7 @@ function ProcessEditorAddAppModal({
                     />
                 ) : (
                     <>
-                        <DialogContent sx={{ flex: 1, minHeight: 0, padding: 0 }} className="sleek-scrollbar">
+                        <DialogContent sx={{ ...sleekScrollbarSx, flex: 1, minHeight: 0, padding: 0 }}>
                             <Page>
                                 <Stack spacing={2}>
                                     <PageSection>

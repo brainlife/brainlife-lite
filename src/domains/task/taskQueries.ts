@@ -52,6 +52,18 @@ export type ProcessingSummaryStatusTask = Pick<ITask, '_id' | 'status' | 'servic
     config?: Pick<NonNullable<ITask['config']>, '_app'>;
 };
 
+export type WorkerPreflight = {
+    totalBytes: number;
+    downloadBytes: number;
+    mountedBytes: number;
+    cachedBytes: number;
+    availableMemoryBytes: number;
+    diskAvailableBytes: number;
+    warnings: string[];
+    state: 'preparing' | 'ready';
+    completedFiles?: number;
+};
+
 export const taskQueries = {
     all: () => ['tasks'],
     filters: () => [...taskQueries.all(), 'filters'],
@@ -306,5 +318,30 @@ export const taskQueries = {
             enabled: groupIds.length > 0,
             staleTime: 60 * 60 * 1000,
             retry: false,
+        }),
+    /** The viewer worker's preparation report; `null` until the worker has written it. */
+    viewerPreflight: (taskId: string) =>
+        queryOptions({
+            queryKey: ['mrview-preflight', taskId],
+            queryFn: async ({ signal }): Promise<WorkerPreflight | null> => {
+                try {
+                    return (
+                        await axiosInstance.get<WorkerPreflight>(
+                            `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${encodeURIComponent(taskId)}/mrview-preflight.json`,
+                            { signal }
+                        )
+                    ).data;
+                } catch (reason) {
+                    if (
+                        axios.isAxiosError(reason) &&
+                        ([404, 409, 503].includes(reason.response?.status || 0) ||
+                            (reason.response?.status === 500 &&
+                                /ENOENT|no such file/i.test(JSON.stringify(reason.response.data))))
+                    )
+                        return null;
+                    throw reason;
+                }
+            },
+            enabled: !!taskId,
         }),
 };

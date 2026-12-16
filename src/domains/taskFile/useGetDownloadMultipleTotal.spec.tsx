@@ -24,7 +24,7 @@ describe('useGetDownloadMultipleTotal', () => {
         const size = await result.current.mutateAsync({
             projectId: 'project',
             currentPrefix: 'input/',
-            items: [{ name: 'image.nii', path: 'input/image.nii', type: 'file', selected: true }],
+            items: [{ name: 'image.nii' }],
         });
 
         expect(size).toBe(expected);

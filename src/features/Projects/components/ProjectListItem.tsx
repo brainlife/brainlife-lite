@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { memo, ReactElement, ReactNode, useMemo } from 'react';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 const appChipSx = {
     height: 20,
@@ -266,15 +267,15 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                                     wordBreak: 'break-word',
                                     minWidth: 0,
                                     textAlign: 'left',
+                                    ...lineClampSx(1),
                                 }}
-                                className="line-clamp-1"
                             >
                                 {name}
                             </Typography>
                         </Box>
 
                         {desc && (
-                            <Typography variant="caption" color="text.secondary" className="line-clamp-1">
+                            <Typography sx={lineClampSx(1)} variant="caption" color="text.secondary">
                                 {desc}
                             </Typography>
                         )}
