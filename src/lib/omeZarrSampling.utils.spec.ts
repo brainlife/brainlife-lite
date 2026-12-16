@@ -50,6 +50,19 @@ describe('getSampleWindow', () => {
         expect(getSampleWindow(values)).toMatchObject({ start: 2, end: 200 });
     });
 
+    it('pins the score to 32 bins', () => {
+        expect(getSampleWindow(Array.from({ length: 32 }, (_, index) => index))?.score).toBe(5);
+    });
+
+    it('counts values below the trimmed start in the first bin', () => {
+        const values = [-100, ...Array.from({ length: 399 }, (_, index) => (index % 2 ? 10 : 0))];
+        const low = 201 / 400;
+        const high = 199 / 400;
+
+        expect(getSampleWindow(values)).toMatchObject({ start: 0, end: 10 });
+        expect(getSampleWindow(values)?.score).toBeCloseTo(-(low * Math.log2(low) + high * Math.log2(high)), 10);
+    });
+
     it('falls back to the full range when the trimmed range is flat', () => {
         const values = [10, ...new Array(298).fill(5), 0];
 
@@ -89,6 +102,26 @@ describe('sampleOmeZarrChannels', () => {
         expect(array.getChunk).toHaveBeenCalledTimes(8);
         expect(array.getChunk.mock.calls.map(([coordinates]) => coordinates[0])).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
         expect([...samples.keys()]).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    });
+
+    it('keeps using a cached chunk after reading eight', async () => {
+        const data = Array.from({ length: 32 }, (_, index) => index % 16);
+        const array = fakeArray([20, 4, 4], [2, 4, 4], () => ({ data, shape: [2, 4, 4], stride: [16, 4, 1] }));
+
+        const samples = await sampleOmeZarrChannels('https://example.org/s.zarr/', '0', 0, 20);
+
+        expect(array.getChunk).toHaveBeenCalledTimes(8);
+        expect(samples.size).toBe(16);
+    });
+
+    it('samples a channel axis that is not the outermost axis', async () => {
+        const data = Array.from({ length: 16 }, (_, index) => (index % 2 ? 100 + index : index));
+        fakeArray([8, 2], [8, 2], () => ({ data, shape: [8, 2], stride: [2, 1] }));
+
+        const samples = await sampleOmeZarrChannels('https://example.org/s.zarr/', '0', 1, 2);
+
+        expect(samples.get(0)).toMatchObject({ start: 0, end: 14 });
+        expect(samples.get(1)).toMatchObject({ start: 101, end: 115 });
     });
 
     it('samples at most 32 channels', async () => {

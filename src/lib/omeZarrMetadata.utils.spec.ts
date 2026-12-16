@@ -311,6 +311,232 @@ describe('inspectOmeZarrDisplayMetadata', () => {
     });
 });
 
+const axesGroup = (axes: unknown[], shape: number[], extra: Record<string, unknown> = {}) => ({
+    'zarr.json': { attributes: { multiscales: [{ axes, datasets: [{ path: '0' }] }], ...extra } },
+    '0/zarr.json': { shape },
+});
+
+const pyramid = (datasets: Record<string, unknown>[], shapes: Record<string, number[]>) => ({
+    'zarr.json': {
+        attributes: { multiscales: [{ axes: ['y', 'x'], datasets }] },
+        consolidated_metadata: {
+            metadata: Object.fromEntries(Object.entries(shapes).map(([path, shape]) => [path, { shape }])),
+        },
+    },
+});
+
+const scaled = (path: string, scale: number[]) => ({
+    path,
+    coordinateTransformations: [{ type: 'scale', scale }],
+});
+
+describe('inspectOmeZarrDisplayMetadata axes', () => {
+    it('finds upper-case spatial axes and a channel axis named "channel" without types', async () => {
+        serveDocuments(axesGroup([{ name: 'X' }, { name: 'channel' }, { name: 'Y' }], [40, 2, 60]));
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr', { sample: false });
+
+        expect(metadata).toMatchObject({
+            channelAxis: 'channel',
+            channelCount: 2,
+            spatialDimensions: 2,
+            position: [20, 30],
+        });
+    });
+
+    it('finds an upper-case channel axis named "C" without types', async () => {
+        serveDocuments(axesGroup([{ name: 'C' }, { name: 'y' }, { name: 'x' }], [3, 20, 30]));
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr', { sample: false });
+
+        expect(metadata).toMatchObject({ channelAxis: 'C', channelCount: 3, spatialDimensions: 2 });
+    });
+
+    it('uses axis types when names are not x, y, z or c', async () => {
+        serveDocuments({
+            'zarr.json': {
+                attributes: {
+                    multiscales: [
+                        {
+                            axes: [
+                                { name: 'ch', type: 'channel' },
+                                { name: 'row', type: 'space' },
+                                { name: 'col', type: 'space' },
+                            ],
+                            datasets: [scaled('0', [1, 1, 1]), scaled('1', [1, 2, 2])],
+                        },
+                    ],
+                },
+                consolidated_metadata: { metadata: { '0': { shape: [2, 20, 30] }, '1': { shape: [2, 20, 30] } } },
+            },
+        });
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr', { sample: false });
+
+        expect(metadata).toMatchObject({
+            channelAxis: 'ch',
+            spatialDimensions: 2,
+            position: [],
+            invalidScaleLevels: ['1'],
+        });
+    });
+
+    it('skips entries in the metadata that are not objects', async () => {
+        serveDocuments({
+            'zarr.json': {
+                attributes: { multiscales: ['junk', { axes: ['y', 'x'], datasets: [null, { path: '0' }] }] },
+            },
+            '0/zarr.json': { shape: [20, 30] },
+        });
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr', { sample: false });
+
+        expect(metadata).toMatchObject({ axes: ['y', 'x'], shape: [20, 30], primaryArrayPath: '0' });
+    });
+
+    it('does not add a second slash to a store URL that ends with one', async () => {
+        const fetchMock = serveDocuments(axesGroup(['y', 'x'], [20, 30]));
+
+        await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr/', { sample: false });
+
+        expect(fetchMock).toHaveBeenNthCalledWith(1, 'https://example.org/s.zarr/zarr.json', { mode: 'cors' });
+    });
+
+    it('ignores a document served with an error status', async () => {
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+            new Response(JSON.stringify(axesGroup(['y', 'x'], [20, 30])['zarr.json']), { status: 404 })
+        );
+
+        expect(await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr', { sample: false })).toBeNull();
+    });
+});
+
+describe('inspectOmeZarrDisplayMetadata publisher settings', () => {
+    it('reads omero settings at the root of the attributes', async () => {
+        serveDocuments(
+            axesGroup([{ name: 'c', type: 'channel' }, 'y', 'x'], [1, 20, 30], {
+                omero: { channels: [{ label: 'GFP', color: '00FF00' }] },
+            })
+        );
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr');
+
+        expect(metadata?.hasPublisherDisplaySettings).toBe(true);
+        expect(metadata?.channels[0]).toMatchObject({ label: 'GFP', color: '#00ff00' });
+    });
+
+    it('falls back from an eight-digit colour', async () => {
+        serveDocuments(channelGroup({ omero: { channels: [{ color: 'ff0000aa' }, { color: '#0000FF' }] } }, [2, 4, 4]));
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr');
+
+        expect(metadata?.channels.map((channel) => channel.color)).toEqual(['#ff0000', '#0000ff']);
+    });
+
+    it('treats exactly three R, G and B channels as RGB', async () => {
+        serveDocuments(channelGroup({ omero: { channels: [{ label: 'R' }, { label: 'G' }, { label: 'B' }] } }));
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr');
+
+        expect(metadata?.rgbLike).toBe(true);
+        expect(metadata?.channels.map((channel) => channel.active)).toEqual([true, true, true]);
+    });
+
+    it('needs all of R, G and B for RGB', async () => {
+        serveDocuments(
+            channelGroup({ omero: { channels: [{ label: 'red' }, { label: 'green' }, { label: 'cyan' }] } })
+        );
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr');
+
+        expect(metadata?.rgbLike).toBe(false);
+    });
+
+    it('does not sample a scalar volume that has publisher settings', async () => {
+        serveDocuments(axesGroup(['y', 'x'], [20, 30], { omero: { channels: [{ label: 'A' }] } }));
+
+        await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr');
+
+        expect(sampling.scalar).not.toHaveBeenCalled();
+        expect(sampling.channels).not.toHaveBeenCalled();
+    });
+});
+
+describe('inspectOmeZarrDisplayMetadata sampling paths', () => {
+    it('does not sample channels when the first level has no path', async () => {
+        serveDocuments({
+            'zarr.json': {
+                attributes: { multiscales: [{ axes: [{ name: 'c', type: 'channel' }, 'y', 'x'], datasets: [{}] }] },
+            },
+        });
+
+        await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr');
+
+        expect(sampling.channels).not.toHaveBeenCalled();
+    });
+
+    it('does not sample a scalar volume whose smallest level has no path', async () => {
+        serveDocuments({
+            'zarr.json': { attributes: { multiscales: [{ axes: ['y', 'x'], datasets: [{ path: '0' }, {}] }] } },
+            '0/zarr.json': { shape: [20, 30] },
+        });
+
+        await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr');
+
+        expect(sampling.scalar).not.toHaveBeenCalled();
+    });
+});
+
+describe('inspectOmeZarrDisplayMetadata pyramid checks', () => {
+    const levelsFor = async (datasets: Record<string, unknown>[], shapes: Record<string, number[]>) => {
+        serveDocuments(pyramid(datasets, shapes));
+        return (await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr', { sample: false }))
+            ?.invalidScaleLevels;
+    };
+
+    it('allows one pixel of rounding and rejects two', async () => {
+        expect(
+            await levelsFor([scaled('0', [1, 1]), scaled('1', [2, 2]), scaled('2', [4, 4])], {
+                '0': [100, 100],
+                '1': [51, 49],
+                '2': [27, 25],
+            })
+        ).toEqual(['2']);
+    });
+
+    it('trims slashes around level paths and skips levels without one', async () => {
+        expect(
+            await levelsFor([scaled('0', [1, 1]), scaled('/1/', [2, 2]), { path: '' }, {}], {
+                '0': [100, 100],
+                '1': [50, 50],
+            })
+        ).toEqual([]);
+    });
+
+    it('treats a missing base scale as one unit per pixel', async () => {
+        expect(await levelsFor([{ path: '0' }, scaled('1', [2, 2])], { '0': [100, 100], '1': [50, 50] })).toEqual([]);
+    });
+
+    it('ignores a base scale with a zero value', async () => {
+        expect(await levelsFor([scaled('0', [0, 1]), scaled('1', [2, 2])], { '0': [100, 100], '1': [50, 50] })).toEqual(
+            []
+        );
+    });
+
+    it('ignores a translation that is not a number', async () => {
+        const group = channelGroup({});
+        const multiscale = (group['zarr.json'].attributes.ome.multiscales as Record<string, unknown>[])[0];
+        multiscale.datasets = [
+            { path: '0', coordinateTransformations: [{ type: 'translation', translation: ['x', 0, 0] }] },
+        ];
+        serveDocuments(group);
+
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr', { sample: false });
+
+        expect(metadata?.channelOrigin).toBe(0);
+    });
+});
+
 describe('getDefaultOmeZarrDisplaySettings', () => {
     const metadata = (channels: OmeZarrDisplayMetadata['channels']) =>
         ({ channelCount: channels.length, channels }) as OmeZarrDisplayMetadata;

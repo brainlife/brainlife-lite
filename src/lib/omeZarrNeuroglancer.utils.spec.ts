@@ -256,6 +256,14 @@ describe('generateOmeZarrNeuroglancerUrl', () => {
         });
     });
 
+    it('uses the public Neuroglancer host by default', () => {
+        expect(
+            generateOmeZarrNeuroglancerUrl('https://example.org/a.zarr').startsWith(
+                'https://neuroglancer-demo.appspot.com/#!'
+            )
+        ).toBe(true);
+    });
+
     it('uses the host option and adds no position without metadata', () => {
         const viewerUrl = generateOmeZarrNeuroglancerUrl('https://example.org/a.zarr/', { host: 'https://ng.test' });
         const state = stateOf(viewerUrl);
