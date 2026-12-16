@@ -35,7 +35,7 @@ describe('useDatasetViewerFrames', () => {
         expect(result.current.viewerFrames.a).toMatchObject({ path: 'https://viewer', loading: false, error: null });
     });
 
-    it('drops an AWS output source on the next frame update', () => {
+    it("keeps main's behavior: a frame update drops directAws", () => {
         const { result } = renderHook(() => useDatasetViewerFrames('HTML Viewer'));
         act(() =>
             result.current.setViewerFrameState('a', {
