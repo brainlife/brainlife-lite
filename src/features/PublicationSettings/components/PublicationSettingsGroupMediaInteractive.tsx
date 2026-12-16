@@ -13,13 +13,10 @@ import {
 import { IPublicationGroup, IPublicationGroupInteractiveVisualization } from '@/domains/publication/Publication.model';
 import { Plus, Trash2 } from 'lucide-react';
 import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
-import {
-    interactiveDatasetDatatypeId,
-    interactiveDatasetLabel,
-    updateAt,
-    type InteractiveDataset,
-} from './PublicationSettingsGroups.helpers';
-import './PublicationSettingsGroups.css';
+import { interactiveDatasetDatatypeId, interactiveDatasetLabel, updateAt } from './PublicationSettingsGroups.helpers';
+import type { InteractiveDataset } from '@/domains/dataset/datasetQueries';
+import PublicationSettingsGroupViewerOption from './PublicationSettingsGroupViewerOption';
+import * as groupStyles from './PublicationSettingsGroups.consts';
 
 type GroupFormState = ReturnType<typeof usePublicationSettingsGroupForm>;
 
@@ -80,7 +77,7 @@ function PublicationSettingsGroupMediaInteractive({
                     </Typography>
 
                     {interactiveAddOpenByGroup[groupIndex] && (
-                        <Box className="pub2-media-help-card" sx={{ mb: 3 }}>
+                        <Box sx={{ ...groupStyles.mediaHelpCardSx, mb: 3 }}>
                             <Grid container spacing={3}>
                                 <Grid size={12}>
                                     <TextField
@@ -156,24 +153,17 @@ function PublicationSettingsGroupMediaInteractive({
                                                 Viewers could not be loaded for this datatype.
                                             </Alert>
                                         ) : interactiveViewerOptionsForGroup(groupIndex).length > 0 ? (
-                                            <div className="pub2-interactive-viewer-options">
+                                            <Box sx={groupStyles.interactiveViewerOptionsSx}>
                                                 {interactiveViewerOptionsForGroup(groupIndex).map((ui) => (
-                                                    <button
+                                                    <PublicationSettingsGroupViewerOption
                                                         key={ui._id || ui.ui}
-                                                        type="button"
-                                                        className="pub2-interactive-viewer-option"
-                                                        onClick={() =>
+                                                        viewer={ui}
+                                                        onSelect={() =>
                                                             addInteractiveViewerFromDataset(groupIndex, ui.ui || '')
                                                         }
-                                                    >
-                                                        {ui.avatar && <img src={ui.avatar} alt="" />}
-                                                        <span>
-                                                            <strong>{ui.name || ui.ui}</strong>
-                                                            {ui.desc && <small>{ui.desc}</small>}
-                                                        </span>
-                                                    </button>
+                                                    />
                                                 ))}
-                                            </div>
+                                            </Box>
                                         ) : (
                                             <Typography variant="body2" color="text.secondary">
                                                 No web-based viewers available for this datatype.

@@ -1,4 +1,3 @@
-import { useAuth } from '@/app/AuthContext';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import useUpdateDatasetById from '@/domains/dataset/useUpdateDatasetById';
@@ -112,7 +111,18 @@ function BaseDatasetModalDialog({
     );
 }
 
-function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
+function DatasetModal({
+    open,
+    onClose,
+    datasetId,
+    userId,
+    token,
+    refreshJwt,
+}: IDatasetModal & {
+    userId: string | undefined;
+    token: string | undefined;
+    refreshJwt: () => Promise<unknown>;
+}) {
     const { projectId } = useParams<{ projectId: string | undefined }>();
     const { data, isLoading, isError } = useQuery(datasetQueries.detail(datasetId));
     const subjectId = typeof data?.meta?.subject === 'string' ? data.meta.subject : undefined;
@@ -124,12 +134,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
     const [isValidJSON, setIsValidJSON] = useState(true);
     const [isDirty, setIsDirty] = useState(false);
     const { mutate, isPending: updateDatsetIsPending } = useUpdateDatasetById();
-    const { auth } = useAuth();
-    const {
-        isAdmin,
-        isMember,
-        isLoading: projectPrivilegesIsLoading,
-    } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
+    const { isAdmin, isMember, isLoading: projectPrivilegesIsLoading } = useProjectPrivileges(projectId, userId);
     const userCanEdit = (isAdmin || isMember) && !projectPrivilegesIsLoading;
 
     const handleClose = () => {
@@ -377,6 +382,8 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                 </Tabs>
                 <DatasetModalActions
                     dataset={data ?? undefined}
+                    userId={userId}
+                    refreshJwt={refreshJwt}
                     availableDatasets={projectDatasets?.datasets ?? (data ? [data] : [])}
                     canDelete={userCanEdit}
                     onDeleted={handleClose}
@@ -398,6 +405,8 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                 {selectedTab === 0 && (
                     <DatasetModalDetails
                         dataset={data ?? undefined}
+                        canEdit={userCanEdit}
+                        token={token}
                         subject={datasetForm.subject}
                         session={datasetForm.session}
                         annotations={datasetForm.annotations}

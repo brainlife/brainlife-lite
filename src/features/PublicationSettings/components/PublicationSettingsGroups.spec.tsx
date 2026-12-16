@@ -112,6 +112,15 @@ function renderControlledEditor(publicationValue: IPublicationDetail) {
     );
 }
 
+function emotionRulesFor(element: Element) {
+    const classNames = Array.from(element.classList).filter((name) => name.startsWith('css-'));
+    return Array.from(document.querySelectorAll('style'))
+        .flatMap((style) => Array.from(style.sheet?.cssRules ?? []))
+        .map((rule) => rule.cssText)
+        .filter((text) => classNames.some((name) => text.includes(`.${name}`)))
+        .join('\n');
+}
+
 describe('PublicationSettingsGroups interactive viewers', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -219,6 +228,68 @@ describe('PublicationSettingsGroups interactive viewers', () => {
                 ],
             })
         );
+    });
+
+    it('styles the author list only when the group has authors', () => {
+        renderEditor(vi.fn(), {
+            ...publication,
+            groups: [{ name: 'Group 1', affiliations: ['Lab'], authors: [{ name: 'Researcher One', aff: [0] }] }],
+        } as unknown as IPublicationDetail);
+
+        const authorRow = screen.getByDisplayValue('Researcher One').closest('.MuiTextField-root')?.parentElement;
+        const authorList = authorRow?.parentElement as HTMLElement;
+        const listRules = emotionRulesFor(authorList);
+        expect(listRules).toContain('background: var(--mui-palette-surfaceMuted)');
+        expect(listRules).toContain('overflow: hidden');
+        const rowRules = emotionRulesFor(authorRow as HTMLElement);
+        expect(rowRules).toContain('grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1fr) 36px');
+        expect(rowRules).toContain('@media (max-width:768px)');
+        expect(rowRules).toContain('grid-template-columns: minmax(0, 1fr) auto');
+    });
+
+    it('leaves the author container unstyled when the group has no authors', () => {
+        renderEditor(vi.fn(), {
+            ...publication,
+            groups: [{ name: 'Group 1', affiliations: ['Lab'], authors: [] }],
+        } as unknown as IPublicationDetail);
+
+        const addAuthorButton = screen.getByRole('button', { name: /Author/ });
+        const authorContainer = addAuthorButton.previousElementSibling as HTMLElement;
+        expect(emotionRulesFor(authorContainer)).not.toContain('surfaceMuted');
+        expect(screen.queryByText('Name')).not.toBeInTheDocument();
+    });
+
+    it('disables the move buttons at the ends of the author list and truncates long affiliations', () => {
+        renderEditor(vi.fn(), {
+            ...publication,
+            groups: [{ name: 'Group 1', affiliations: ['Lab'], authors: [{ name: 'Only Author', aff: [] }] }],
+        } as unknown as IPublicationDetail);
+
+        const moveUp = screen.getByRole('button', { name: 'Move Only Author up' });
+        const moveDown = screen.getByRole('button', { name: 'Move Only Author down' });
+        expect(moveUp).toBeDisabled();
+        expect(moveDown).toBeDisabled();
+        const moveRules = emotionRulesFor(moveUp);
+        expect(moveRules).toContain(':disabled');
+        expect(moveRules).toContain('opacity: 0.35');
+        expect(moveRules).toContain('cursor: not-allowed');
+        expect(moveRules).toContain(':hover:not(:disabled)');
+
+        const affiliationInput = screen.getByDisplayValue('Lab');
+        expect(affiliationInput).toHaveStyle({ minWidth: '0', textOverflow: 'ellipsis' });
+    });
+
+    it('styles the interactive viewer choices with a hover state', async () => {
+        renderEditor();
+        fireEvent.click(screen.getByRole('button', { name: 'Interactive Viewer' }));
+        const datasetSelect = await screen.findByRole('combobox', { name: '1. Select Dataset' });
+        await waitFor(() => expect(screen.getByRole('option', { name: /subject-1.*dataset-1/ })).toBeInTheDocument());
+        fireEvent.change(datasetSelect, { target: { value: 'dataset-1' } });
+
+        const viewerRules = emotionRulesFor(await screen.findByRole('button', { name: /NiiVue/ }));
+        expect(viewerRules).toContain('background: var(--mui-palette-background-paper)');
+        expect(viewerRules).toContain(':hover');
+        expect(viewerRules).toContain('background: var(--mui-palette-action-hover)');
     });
 
     it('hides unused media sections and reveals the selected type after adding it', () => {

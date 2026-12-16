@@ -1,5 +1,5 @@
 import { appConfigsAsList } from '@/domains/app/App.helpers';
-import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
+import { buildRule } from '@/domains/rule/Rule.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useCreatePipelineRule from '@/domains/rule/useCreatePipelineRule';

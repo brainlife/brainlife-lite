@@ -9,6 +9,7 @@ import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
 import Page from '@/ui/Layout/Page';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function AddRuleModalConfigure({
     formik,
@@ -29,7 +30,7 @@ function AddRuleModalConfigure({
 
     return (
         <>
-            <DialogContent sx={{ flex: 1, minHeight: 0, padding: 0 }} className="sleek-scrollbar">
+            <DialogContent sx={{ ...sleekScrollbarSx, flex: 1, minHeight: 0, padding: 0 }}>
                 <Page>
                     <Stack spacing={2}>
                         <PageSection>

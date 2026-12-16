@@ -42,6 +42,7 @@ export const isNeuroimagingItem = (fileName: string, itemType: 'file' | 'folder'
 
 // Import IProject type for S3 prefix determination
 import { IProject } from '@/domains/project/Project.model';
+import { isTextPreviewableFile } from '@/ui/TextPreviewDialog.helpers';
 
 // Determine S3 prefix based on project configuration
 export const getS3Prefix = (project: IProject | null | undefined): string => {
@@ -178,4 +179,30 @@ export const getS3Url = (
         console.error('Error generating S3 URL:', error, { bucketName, currentPath, fileName });
         return '';
     }
+};
+
+export const isVisualizableItem = (item: S3Item, currentPath: string): boolean => {
+    if (item.type === 'file') {
+        const ext = getFileExtension(item.name).toLowerCase();
+        return VISUALIZABLE_EXTENSIONS.includes(ext);
+    }
+    return isNeuroimagingItem(item.name, item.type, currentPath);
+};
+
+export const isPreviewableItem = (item: S3Item, currentPath: string): boolean => {
+    if (isVisualizableItem(item, currentPath)) return true;
+    return item.type === 'file' && isTextPreviewableFile(item.name);
+};
+
+export const formatS3Date = (date: string) => {
+    if (!date) return '';
+    const parsed = new Date(date);
+    if (isNaN(parsed.getTime())) return '';
+    return parsed.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
 };

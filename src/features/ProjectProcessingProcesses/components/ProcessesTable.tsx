@@ -3,6 +3,7 @@ import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { isProcessesTableColumnVisible, ProcessesTableRow } from '../processesTable.types';
 import ProcessesTableBody from './ProcessesTableBody';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function ProcessesTable({ table }: { table: TanstackTable<ProcessesTableRow> }) {
     const { processesSidePanelInstance } = useProjectProcessingNavigation();
@@ -12,8 +13,8 @@ function ProcessesTable({ table }: { table: TanstackTable<ProcessesTableRow> }) 
         <TableContainer
             component={Paper}
             elevation={0}
-            className="sleek-scrollbar"
             sx={{
+                ...sleekScrollbarSx,
                 width: '100%',
                 borderRadius: 1,
                 px: 2,

@@ -4,6 +4,7 @@ import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import useDashboardDatatypes from './useDashboardDatatypes';
 import useDashboardProjects, { type DashboardScope } from '@/domains/project/useDashboardProjects';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const SHOWN = 6;
 const FILL_MIN_HEIGHT = 200;
@@ -51,8 +52,17 @@ function CardDatatypes({
                     <Box sx={fillHeight ? { flex: 1, minHeight: FILL_MIN_HEIGHT, position: 'relative' } : undefined}>
                         <Stack
                             spacing={1}
-                            className={fillHeight ? 'sleek-scrollbar' : undefined}
-                            sx={fillHeight ? { position: 'absolute', inset: 0, overflowY: 'auto', pr: 0.5 } : undefined}
+                            sx={
+                                fillHeight
+                                    ? {
+                                          ...sleekScrollbarSx,
+                                          position: 'absolute',
+                                          inset: 0,
+                                          overflowY: 'auto',
+                                          pr: 0.5,
+                                      }
+                                    : undefined
+                            }
                         >
                             {shown.map((total) => {
                                 const name = nameOf(total.datatypeId);

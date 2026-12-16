@@ -3,6 +3,7 @@ import TaskStatusIcon from '@/domains/task/TaskStatusIcon';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { Box, Link, ListItem, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 type RecentJobListItemProject = {
     id: string;
@@ -104,7 +105,6 @@ function RecentJobListItem({
                     variant="caption"
                     color={statusMsg ? 'text.secondary' : 'text.disabled'}
                     title={statusMsg || undefined}
-                    className="line-clamp-3"
                     sx={{
                         fontFamily: 'monospace',
                         bgcolor: 'surfaceMuted',
@@ -112,6 +112,7 @@ function RecentJobListItem({
                         p: 0.5,
                         my: 0.5,
                         fontSize: '0.65rem',
+                        ...lineClampSx(3),
                     }}
                 >
                     {statusMsg || 'No status message'}

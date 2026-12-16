@@ -15,6 +15,7 @@ import DataTableFilters from './DataTableFilters';
 import DataTableHead from './DataTableHead';
 import DataTableLoadingSkeleton from './DataTableLoadingSkeleton';
 import type { AddToProcessDialogComponent } from './DataTableAction';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 export interface IDataTableNavigation {
     rowsPerPage?: number;
@@ -97,8 +98,8 @@ function DataTable({
                 component={Paper}
                 elevation={0}
                 {...tableContainerProps}
-                className="sleek-scrollbar"
                 sx={{
+                    ...sleekScrollbarSx,
                     opacity: isFetching ? 0.6 : 1,
                     borderRadius: 1,
                     px: 2,

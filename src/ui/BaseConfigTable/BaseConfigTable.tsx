@@ -1,5 +1,5 @@
 import { Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
-import './BaseConfigTable.styles.css';
+import { getConfigValueColor } from './BaseConfigTable.helpers';
 
 export interface IConfigRow {
     key: string;
@@ -25,15 +25,6 @@ function BaseConfigTable({ configs }: { configs: IConfigRow[] }) {
             <Table size="small">
                 <TableBody>
                     {configs.map((config) => {
-                        const valueClassName =
-                            config.value === '' || config.value === undefined || config.value === null
-                                ? 'empty'
-                                : typeof config.value;
-                        const defaultValueClassName =
-                            config.default === '' || config.default === undefined || config.default === null
-                                ? 'empty'
-                                : typeof config.default;
-
                         return (
                             <TableRow key={config.key} sx={{ fontFamily: 'monospace', fontSize: '10px' }}>
                                 <TableCell sx={{ padding: '4px', fontSize: 'inherit', fontFamily: 'inherit' }}>
@@ -41,8 +32,11 @@ function BaseConfigTable({ configs }: { configs: IConfigRow[] }) {
                                 </TableCell>
                                 <TableCell sx={{ padding: '4px', fontSize: 'inherit', fontFamily: 'inherit' }}>
                                     <Typography
-                                        sx={{ fontSize: 'inherit', fontFamily: 'inherit' }}
-                                        className={valueClassName}
+                                        sx={{
+                                            fontSize: 'inherit',
+                                            fontFamily: 'inherit',
+                                            color: getConfigValueColor(config.value),
+                                        }}
                                     >
                                         {parseValue(config.value)}
                                     </Typography>
@@ -56,8 +50,8 @@ function BaseConfigTable({ configs }: { configs: IConfigRow[] }) {
                                                     fontSize: 'inherit',
                                                     fontFamily: 'inherit',
                                                     display: 'inline',
+                                                    color: getConfigValueColor(config.default),
                                                 }}
-                                                className={defaultValueClassName}
                                             >
                                                 {parseValue(config.default)}
                                             </Typography>
