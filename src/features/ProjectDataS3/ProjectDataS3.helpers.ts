@@ -81,7 +81,7 @@ export const filterAndSortS3Items = (
 export const getNextSortDirection = (current: SortDirection): SortDirection =>
     current === 'desc' ? undefined : current === 'asc' ? 'desc' : 'asc';
 
-export const mapS3ListingToItems = (listing: IS3Response): S3Item[] => [
+export const mapS3ListingToItems = (listing: Pick<IS3Response, 'folders' | 'objects'>): S3Item[] => [
     ...listing.folders.map((folder) => ({
         name: folder.Name,
         path: folder.Prefix,
