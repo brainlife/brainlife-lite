@@ -15,7 +15,15 @@ function LinkThatAcceptsReactRouterDomLink(
     return <MuiLink {...props} />;
 }
 
-function Breadcrumbs({ breadcrumbs, ...props }: { breadcrumbs: IBreadcrumbItem[] } & BreadcrumbsProps) {
+function Breadcrumbs({
+    breadcrumbs,
+    keepCase = false,
+    ...props
+}: {
+    breadcrumbs: IBreadcrumbItem[];
+    /** show the names as written, not title-cased */
+    keepCase?: boolean;
+} & BreadcrumbsProps) {
     return (
         <MuiBreadCrumbs {...props}>
             {breadcrumbs.map((breadcrumb, index) => {
@@ -33,7 +41,7 @@ function Breadcrumbs({ breadcrumbs, ...props }: { breadcrumbs: IBreadcrumbItem[]
                                 overflow: 'hidden',
                                 textWrap: 'nowrap',
                                 textOverflow: 'ellipsis',
-                                textTransform: 'capitalize',
+                                textTransform: keepCase ? 'none' : 'capitalize',
                             }}
                             color="primary"
                         >
@@ -55,7 +63,7 @@ function Breadcrumbs({ breadcrumbs, ...props }: { breadcrumbs: IBreadcrumbItem[]
                                 breadcrumb.onClick();
                             }
                         }}
-                        sx={{ textTransform: 'capitalize' }}
+                        sx={{ textTransform: keepCase ? 'none' : 'capitalize' }}
                         color="primary"
                     >
                         {breadcrumb.name}

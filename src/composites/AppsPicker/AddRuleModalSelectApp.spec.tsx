@@ -4,9 +4,8 @@ import AddRuleModalSelectApp from './AddRuleModalSelectApp';
 
 const { enqueueSnackbar, mutateAsync } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn(), mutateAsync: vi.fn() }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
-vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 7 } } }) }));
 vi.mock('@/domains/app/useGetAppByIdImperative', () => ({ default: () => ({ mutateAsync, isPending: false }) }));
-vi.mock('@/composites/AppsPicker/AppsPicker', () => ({
+vi.mock('./AppsPicker', () => ({
     default: ({ onSelectApp }: { onSelectApp: (app: unknown) => void }) => (
         <button onClick={() => onSelectApp({ _id: 'app-1', name: 'My app' })}>Pick app</button>
     ),
@@ -21,7 +20,7 @@ describe('AddRuleModalSelectApp', () => {
     it('shows an error snackbar when the app cannot be loaded', async () => {
         mutateAsync.mockRejectedValue(new Error('500'));
         const onNext = vi.fn();
-        render(<AddRuleModalSelectApp onNext={onNext} onClose={vi.fn()} />);
+        render(<AddRuleModalSelectApp userId="7" onNext={onNext} onClose={vi.fn()} />);
 
         fireEvent.click(screen.getByText('Pick app'));
         fireEvent.click(screen.getByRole('button', { name: 'Continue with My app' }));
@@ -36,7 +35,7 @@ describe('AddRuleModalSelectApp', () => {
         const app = { _id: 'app-1', name: 'My app' };
         mutateAsync.mockResolvedValue(app);
         const onNext = vi.fn();
-        render(<AddRuleModalSelectApp onNext={onNext} onClose={vi.fn()} />);
+        render(<AddRuleModalSelectApp userId="7" onNext={onNext} onClose={vi.fn()} />);
 
         fireEvent.click(screen.getByText('Pick app'));
         fireEvent.click(screen.getByRole('button', { name: 'Continue with My app' }));
@@ -52,7 +51,7 @@ describe('AddRuleModalSelectApp', () => {
         const onNext = vi.fn(() => {
             throw new Error('next failed');
         });
-        render(<AddRuleModalSelectApp onNext={onNext} onClose={vi.fn()} />);
+        render(<AddRuleModalSelectApp userId="7" onNext={onNext} onClose={vi.fn()} />);
 
         fireEvent.click(screen.getByText('Pick app'));
         fireEvent.click(screen.getByRole('button', { name: 'Continue with My app' }));
