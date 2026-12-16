@@ -1,7 +1,7 @@
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import CopyDatasetsToProjectButton from '@/composites/CopyDatasetsToProjectButton';
 import DownloadDatasetButton from './DownloadDatasetButton';
-import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
+import VisualizeDatatypeButton from '@/domains/datasetViewer/VisualizeDatatypeButton';
 import DataTableActionAddToProcessDialog from '@/domains/instance/DataTableActionAddToProcessDialog';
 import { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import useDeleteDatasets from '@/domains/dataset/useDeleteDatasets';
@@ -16,11 +16,15 @@ const iconButtonSx = { p: 0.5 } as const;
 
 function DatasetModalActions({
     dataset,
+    userId,
+    refreshJwt,
     availableDatasets,
     canDelete,
     onDeleted,
 }: {
     dataset: IDatasetDetail | undefined;
+    userId: string | undefined;
+    refreshJwt: () => Promise<unknown>;
     availableDatasets: IDataset[];
     canDelete: boolean;
     onDeleted: () => void;
@@ -111,6 +115,8 @@ function DatasetModalActions({
 
             <CopyDatasetsToProjectButton
                 datasetIds={datasetId ? [datasetId] : []}
+                userId={userId}
+                refreshJwt={refreshJwt}
                 iconButton
                 disabled={!hasDataset}
                 sx={iconButtonSx}

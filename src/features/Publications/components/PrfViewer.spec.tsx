@@ -19,6 +19,7 @@ describe('PrfViewer', () => {
         expect(legacyWindow.config).toEqual({
             urlbase: `${window.location.origin}/api/warehouse/pub/pub-1/viz-data/group-1/0`,
         });
+        expect(screen.getByTitle('pRF viewer').tagName).toBe('IFRAME');
         expect(screen.getByTitle('pRF viewer')).not.toHaveAttribute('src');
         expect(screen.getByTitle('pRF viewer')).toHaveAttribute(
             'srcdoc',

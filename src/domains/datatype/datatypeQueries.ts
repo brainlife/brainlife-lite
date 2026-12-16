@@ -72,6 +72,19 @@ export const datatypeQueries = {
             },
             enabled: !!datatypeId,
         }),
+    /** One datatype with its visualizers populated (no app count, unlike `detail`). */
+    withVisualizers: (datatypeId: string) =>
+        queryOptions({
+            queryKey: ['pub2-interactive-datatype', datatypeId],
+            queryFn: async () => {
+                const response = await axiosInstance.get<{ datatypes?: IDataType[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`,
+                    { params: { find: JSON.stringify({ _id: datatypeId }), populate: 'uis', limit: 1 } }
+                );
+                return response.data.datatypes?.[0] || null;
+            },
+            staleTime: 10 * 60 * 1000,
+        }),
     visualizers: () =>
         queryOptions({
             queryKey: [...datatypeQueries.all(), 'visualizers'],

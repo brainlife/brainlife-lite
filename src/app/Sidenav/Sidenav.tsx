@@ -1,5 +1,4 @@
 import useBrainlifeLogo from './useBrainlifeLogo';
-import './Sidenav.styles.css';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from './Sidenav.types';
 import SidenavDocsLink from './SidenavDocsLink';
 import SidenavFooter from './SidenavFooter';
@@ -99,7 +98,13 @@ function Sidenav({
                 </IconButton>
             </Box>
 
-            <Box style={{ overflowY: 'auto', overflowX: 'hidden' }} className="sidenav-scrollbar">
+            <Box
+                sx={{
+                    overflowY: 'auto',
+                    overflowX: 'hidden',
+                    scrollbarColor: 'var(--mui-palette-surfaceMutedHover) var(--mui-palette-nav)',
+                }}
+            >
                 <SidenavMain sidenavExpanded={sidenavExpanded} />
             </Box>
 

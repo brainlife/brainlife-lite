@@ -23,6 +23,7 @@ import DANDITableCell from './DANDITableCell';
 import DANDITableHead from './DANDITableHead';
 import DANDITableHeader from './DANDITableHeader';
 import { DANDITableSelectCell } from './DANDITableSelect';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const columnHelper = createColumnHelper<IDandiAsset>();
 const groupingState = [SUBJECT_SESSION_COLUMN_ID];
@@ -225,8 +226,7 @@ function DANDICopyMappingTable({
             <TableContainer
                 component={Paper}
                 elevation={0}
-                className="sleek-scrollbar"
-                sx={{ maxHeight: 360, overflow: 'auto' }}
+                sx={{ ...sleekScrollbarSx, maxHeight: 360, overflow: 'auto' }}
             >
                 <Table size="small" stickyHeader aria-label="Datatype mapping">
                     <DANDITableHead table={table} />

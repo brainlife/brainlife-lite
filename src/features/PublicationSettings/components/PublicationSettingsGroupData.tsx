@@ -18,7 +18,7 @@ import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hook
 import { publicationGroupSectionPropsAreEqual } from './PublicationSettingsGroups.helpers';
 import PublicS3PathBrowser from './PublicS3PathBrowser';
 import PublicationSettingsGroupSubjectTabs from './PublicationSettingsGroupSubjectTabs';
-import './PublicationSettingsGroups.css';
+import * as groupStyles from './PublicationSettingsGroups.consts';
 
 type GroupFormState = ReturnType<typeof usePublicationSettingsGroupForm>;
 
@@ -167,8 +167,8 @@ function PublicationSettingsGroupData({
                             onRemoveSubject={(subjectIndex) => removeSubject(groupIndex, subjectIndex)}
                         />
                         {subjects.length > 0 && activeSubject ? (
-                            <div className="pub2-subject-tabs-wrap">
-                                <div className="pub2-subject-pane-header">
+                            <Box sx={groupStyles.subjectTabsWrapSx}>
+                                <Box sx={groupStyles.subjectPaneHeaderSx}>
                                     <TextField
                                         size="small"
                                         value={activeSubject.label || ''}
@@ -185,13 +185,13 @@ function PublicationSettingsGroupData({
                                         }
                                         sx={{ width: 240 }}
                                     />
-                                    <span className="pub2-subject-path-count">
+                                    <Box component="span" sx={groupStyles.subjectPathCountSx}>
                                         {activeSubject.paths?.length
                                             ? `${activeSubject.paths.length} item(s) selected`
                                             : 'No files selected'}
-                                    </span>
-                                </div>
-                                <div className="pub2-subject-pane-body">
+                                    </Box>
+                                </Box>
+                                <Box sx={groupStyles.subjectPaneBodySx}>
                                     {!!group.s3bucket && !!group.s3prefix ? (
                                         <PublicS3PathBrowser
                                             key={`${groupIndex}-${activeSubjectIndex}`}
@@ -203,9 +203,9 @@ function PublicationSettingsGroupData({
                                             }
                                         />
                                     ) : (
-                                        <div className="pub2-dataset-placeholder">
+                                        <Box sx={groupStyles.datasetPlaceholderSx}>
                                             Set the S3 bucket and prefix to browse public files for this subject.
-                                        </div>
+                                        </Box>
                                     )}
                                     <TextField
                                         fullWidth
@@ -221,8 +221,8 @@ function PublicationSettingsGroupData({
                                         }
                                         sx={{ mt: 3 }}
                                     />
-                                </div>
-                            </div>
+                                </Box>
+                            </Box>
                         ) : (
                             <>
                                 {!!group.s3bucket && !!group.s3prefix ? (
@@ -237,9 +237,9 @@ function PublicationSettingsGroupData({
                                         }
                                     />
                                 ) : (
-                                    <div className="pub2-dataset-placeholder">
+                                    <Box sx={groupStyles.datasetPlaceholderSx}>
                                         Set the S3 bucket and prefix to browse public files for this group.
-                                    </div>
+                                    </Box>
                                 )}
                                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
                                     Select files directly, or add subjects to organize paths into public tabs.

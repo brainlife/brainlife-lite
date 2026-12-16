@@ -24,7 +24,7 @@ function ProjectDataContent() {
     const { filters, updateFilter, clearFilters, selectedDatasetId, closeDataset, openDataset } =
         useProjectDataNavigation();
     const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const { canEdit } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
 
     const handleRowClick = useCallback(
@@ -41,6 +41,9 @@ function ProjectDataContent() {
                 open={!!selectedDatasetId}
                 datasetId={selectedDatasetId ?? undefined}
                 onClose={closeDataset}
+                userId={auth.payload.sub?.toString()}
+                token={auth.jwt}
+                refreshJwt={refreshJwt}
             />
             <DataTable
                 filters={filters}

@@ -1,4 +1,3 @@
-import { useAuth } from '@/app/AuthContext';
 import { datasetQueries, IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Skeleton, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
@@ -8,14 +7,15 @@ import { useQuery } from '@tanstack/react-query';
 
 function DatasetModalDetailsValidation({
     dataset,
+    token,
     unmountOnExit = true,
     variant = 'outlined',
 }: {
     dataset: Pick<IDatasetDetail, '_id' | 'datatype' | 'prov'>;
+    token: string | undefined;
     unmountOnExit?: boolean;
     variant?: 'outlined' | 'elevation';
 }) {
-    const { auth } = useAuth();
     const savedProduct = useQuery(datasetQueries.product(dataset._id));
     const task = dataset.prov?.task;
     const validatorTask = isValidatorService(task?.service ?? '') ? task : undefined;
@@ -48,7 +48,7 @@ function DatasetModalDetailsValidation({
                         <Skeleton height={120} />
                     ) : (
                         <DisplayValidatorResult
-                            token={auth.jwt}
+                            token={token}
                             key={dataset._id}
                             validatorTask={validatorTask}
                             outputId={dataset.prov?.output_id}

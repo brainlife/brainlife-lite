@@ -6,7 +6,6 @@ import DatasetModalDetails from './DatasetModalDetails';
 import DatasetModalDetailsValidation from './DatasetModalDetailsValidation';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'test-token', payload: {} } }) }));
 vi.mock('@/app/axios.config', () => ({ default: { get } }));
 vi.mock('@/ui/Plotly', () => ({ default: () => <div role="img" aria-label="Rendered plot" /> }));
 
@@ -27,7 +26,7 @@ beforeEach(() => {
     get.mockReset();
 });
 
-function renderDataset(element = <DatasetModalDetailsValidation dataset={dataset} />) {
+function renderDataset(element = <DatasetModalDetailsValidation dataset={dataset} token="test-token" />) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(element, {
         wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
@@ -80,7 +79,7 @@ it('uses the validator task product when an older dataset has no saved product a
     expect(screen.getByRole('img', { name: 'Second preview' })).toBeVisible();
     expect(get).toHaveBeenCalledWith(expect.stringContaining('task/product/'), { params: { ids: ['validator'] } });
 
-    rerender(<DatasetModalDetailsValidation dataset={{ ...dataset, _id: 'another-dataset' }} />);
+    rerender(<DatasetModalDetailsValidation dataset={{ ...dataset, _id: 'another-dataset' }} token="test-token" />);
     expect(await screen.findByRole('img', { name: 'Parcellation preview' })).toBeVisible();
     expect(screen.queryByRole('tab', { name: 'Second preview' })).toBeNull();
 });
@@ -105,6 +104,8 @@ it.each([
                 project: ProjectsAdminsApiResponse.projects[0],
                 prov: { task, output_id: 'output' },
             }}
+            canEdit={false}
+            token="test-token"
             annotations={[]}
             subject=""
             session=""
@@ -131,6 +132,7 @@ it('keeps file-backed anatomical slices alongside an embedded product', async ()
                     output_id: 't1',
                 },
             }}
+            token="test-token"
         />
     );
     expect(await screen.findByRole('img', { name: 'Mask preview' })).toBeVisible();

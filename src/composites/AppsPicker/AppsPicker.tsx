@@ -11,6 +11,7 @@ import AppsListFilters from './AppsListFilters';
 import AppsPageListView from './AppsPageListView';
 import AppsPageSkeleton from '@/domains/app/AppsPageSkeleton';
 import PopularApps from '@/domains/app/PopularApps';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function AppsPicker({
     userId,
@@ -43,7 +44,7 @@ function AppsPicker({
     );
 
     return (
-        <Box ref={setScrollElement} sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }} className="sleek-scrollbar">
+        <Box ref={setScrollElement} sx={{ ...sleekScrollbarSx, flex: 1, minHeight: 0, overflowY: 'auto' }}>
             <CatalogLayout
                 error={
                     isError ? 'There was an error loading apps. Please refresh the page or try again later.' : undefined

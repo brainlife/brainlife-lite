@@ -2,7 +2,7 @@ import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import ChatContent from '@/domains/assistant/ChatContent';
 import FormPrompt from '@/domains/assistant/FormPrompt';
 import PanelArea from './components/PanelArea';
@@ -12,6 +12,7 @@ import { useAssistantContext } from '@/domains/assistant/AssistantContext';
 import { IForm } from '@/domains/assistant/Assistant.model';
 import useChatComposer from '@/domains/assistant/useChatComposer';
 import { useSnackbar } from 'notistack';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function Assistant() {
     const { enqueueSnackbar } = useSnackbar();
@@ -32,8 +33,10 @@ function Assistant() {
         currentSessionId,
         shareSession,
     } = useAssistantContext();
+    const location = useLocation();
+    const navigate = useNavigate();
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
-        useChatComposer();
+        useChatComposer({ location, navigate });
     // /skai?history opens the conversation list, as the dashboard's History link does
     const [searchParams, setSearchParams] = useSearchParams();
     const [modalOpen, setModalOpen] = useState(() => searchParams.has('history'));
@@ -189,7 +192,7 @@ function Assistant() {
 
                     {/* Messages scroll area */}
                     <Box sx={{ flexGrow: 1, overflow: 'hidden', p: '2rem', pt: '1rem', boxSizing: 'border-box' }}>
-                        <Box sx={{ overflow: 'auto', height: '100%' }} className="sleek-scrollbar">
+                        <Box sx={{ ...sleekScrollbarSx, overflow: 'auto', height: '100%' }}>
                             {messages.length === 0 && (
                                 <Stack
                                     spacing={2}
@@ -242,7 +245,7 @@ function Assistant() {
                                 multiline
                                 maxRows={4}
                                 slotProps={{
-                                    htmlInput: { className: 'sleek-scrollbar' },
+                                    htmlInput: { sx: sleekScrollbarSx },
                                     input: {
                                         sx: {
                                             borderRadius: '24px',

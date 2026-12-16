@@ -4,7 +4,7 @@ import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
 import Datatype from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
-import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
+import VisualizeDatatypeButton from '@/domains/datasetViewer/VisualizeDatatypeButton';
 import { useSnackbar } from 'notistack';
 import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
@@ -25,6 +25,7 @@ import {
 import { ChevronRight, Download, EllipsisVertical, Eye, ListIcon, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { ProcessGraphAppNode, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function ProcessEditorInventoryAppItem({
     node,
@@ -84,15 +85,14 @@ function ProcessEditorInventoryAppItem({
                         <Typography
                             variant="caption"
                             sx={{
-                                display: 'block',
                                 mt: '4px',
                                 lineHeight: 'normal',
                                 fontSize: 'caption.fontSize',
                                 textOverflow: 'ellipsis',
                                 color: 'text.secondary',
                                 fontFamily: 'monospace',
+                                ...lineClampSx(2),
                             }}
-                            className="line-clamp-2"
                         >
                             {node.status_msg}
                         </Typography>
@@ -127,7 +127,7 @@ function ProcessEditorInventoryDataItem({
     selected: boolean;
     onFocus: () => void;
 }) {
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const downloadTaskFiles = useDownloadTaskFiles(auth.jwt);
     const { enqueueSnackbar } = useSnackbar();
     const { isOpen, open, close } = useModalState();
@@ -268,7 +268,16 @@ function ProcessEditorInventoryDataItem({
                 />
             )}
 
-            {hasDataset && <DatasetModal open={isOpen} onClose={close} datasetId={node.datasetId} />}
+            {hasDataset && (
+                <DatasetModal
+                    open={isOpen}
+                    onClose={close}
+                    datasetId={node.datasetId}
+                    userId={auth.payload.sub?.toString()}
+                    token={auth.jwt}
+                    refreshJwt={refreshJwt}
+                />
+            )}
         </ListItem>
     );
 }
