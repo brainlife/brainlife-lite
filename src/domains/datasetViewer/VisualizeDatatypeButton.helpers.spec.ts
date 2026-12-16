@@ -38,7 +38,7 @@ const bossDBChannel = (id: string, channel: string, type: string, experiment = '
             access: { cloudpath: `s3://bossdb/col/${experiment}/${channel}` },
             channel: { type },
         },
-    } as Partial<IDataset>);
+    } as unknown as Partial<IDataset>);
 
 afterEach(() => {
     vi.unstubAllEnvs();
@@ -70,7 +70,10 @@ describe('buildVisualizerOptions', () => {
 
     it('offers only Neurosift for an external NWB reference', () => {
         const options = buildVisualizerOptions({
-            dataset: makeDataset({ storage: 'external', datatype: datatype('neuro/nwb', [{ ui: 'niivue' }]) }),
+            dataset: makeDataset({
+                storage: 'external',
+                datatype: datatype('neuro/nwb', [{ _id: 'niivue', ui: 'niivue' }]),
+            }),
             datasetDatatypeId: undefined,
             outputDatatype: undefined,
             runConfigs: undefined,
@@ -106,7 +109,10 @@ describe('buildVisualizerOptions', () => {
 
     it('adds a direct Niivue option for external masks without one', () => {
         const options = buildVisualizerOptions({
-            dataset: makeDataset({ storage: 'external', datatype: datatype('neuro/mask', [{ ui: 'papaya' }]) }),
+            dataset: makeDataset({
+                storage: 'external',
+                datatype: datatype('neuro/mask', [{ _id: 'papaya', ui: 'papaya' }]),
+            }),
             datasetDatatypeId: undefined,
             outputDatatype: undefined,
             runConfigs: undefined,
@@ -116,9 +122,21 @@ describe('buildVisualizerOptions', () => {
 });
 
 describe('dataset pool and selection', () => {
-    const t1 = makeDataset({ _id: 'a', datatype: 't1' as never, meta: { subject: '01' } } as Partial<IDataset>);
-    const t1Again = makeDataset({ _id: 'b', datatype: 't1' as never, meta: { subject: '01' } } as Partial<IDataset>);
-    const dwi = makeDataset({ _id: 'c', datatype: 'dwi' as never, meta: { subject: '01' } } as Partial<IDataset>);
+    const t1 = makeDataset({
+        _id: 'a',
+        datatype: 't1' as never,
+        meta: { subject: '01' },
+    } as unknown as Partial<IDataset>);
+    const t1Again = makeDataset({
+        _id: 'b',
+        datatype: 't1' as never,
+        meta: { subject: '01' },
+    } as unknown as Partial<IDataset>);
+    const dwi = makeDataset({
+        _id: 'c',
+        datatype: 'dwi' as never,
+        meta: { subject: '01' },
+    } as unknown as Partial<IDataset>);
 
     it('dedupes the pool by dataset id, keeping the first copy', () => {
         const pool = buildDatasetPool([t1], [{ ...t1, desc: 'later' }, dwi], t1Again);
@@ -250,7 +268,7 @@ describe('viewer URLs', () => {
             { name: 'neuro/t1w' } as never,
             'out',
             { t1: 't1.nii.gz' },
-            { ui: 'papaya' }
+            { _id: 'papaya', ui: 'papaya' }
         );
         const [base, hash] = path.split('#');
         expect(base).toBe(`https://legacy.example/view/task/papaya/${btoa('neuro/t1w')}/out`);
@@ -262,21 +280,27 @@ describe('viewer URLs', () => {
             files: { t1: 't1.nii.gz' },
         });
         expect(
-            buildViewerPath({ _id: 'task' } as ITask, undefined, undefined, undefined, { ui: 'x', docker: true })
+            buildViewerPath({ _id: 'task' } as ITask, undefined, undefined, undefined, {
+                _id: 'x',
+                ui: 'x',
+                docker: true,
+            })
         ).toContain('/novnc/task/x/');
     });
 
     it('returns an AWS output source only for Batch tasks with an html or raw viewer', () => {
         const awsTask = { _id: 'task', aws_job_id: 'job' } as ITask;
-        expect(awsOutputSource(awsTask, 'out', { index: 'report.html' }, { ui: 'html' })).toEqual({
+        expect(awsOutputSource(awsTask, 'out', { index: 'report.html' }, { _id: 'html', ui: 'html' })).toEqual({
             taskId: 'task',
             subdir: 'out',
             mode: 'html',
             entry: 'report.html',
         });
-        expect(awsOutputSource(awsTask, 'out', undefined, { ui: 'raw' })?.entry).toBe('index.html');
-        expect(awsOutputSource(awsTask, 'out', undefined, { ui: 'niivue' })).toBeUndefined();
-        expect(awsOutputSource({ _id: 'task' } as ITask, 'out', undefined, { ui: 'html' })).toBeUndefined();
+        expect(awsOutputSource(awsTask, 'out', undefined, { _id: 'raw', ui: 'raw' })?.entry).toBe('index.html');
+        expect(awsOutputSource(awsTask, 'out', undefined, { _id: 'niivue', ui: 'niivue' })).toBeUndefined();
+        expect(
+            awsOutputSource({ _id: 'task' } as ITask, 'out', undefined, { _id: 'html', ui: 'html' })
+        ).toBeUndefined();
     });
 
     it('builds a Neurosift URL from a DANDI asset with archive context', () => {
@@ -288,7 +312,7 @@ describe('viewer URLs', () => {
                     provider: 'dandi',
                     locator: { asset_id: 'asset 1', dandiset: '000001', version: 'draft' },
                 },
-            } as Partial<IDataset>)
+            } as unknown as Partial<IDataset>)
         );
         expect(url).toBe(
             `https://neurosift.app/?p=/nwb&url=${encodeURIComponent('https://api.dandiarchive.org/api/assets/asset%201/download/')}&dandisetId=000001&dandisetVersion=draft`
@@ -308,7 +332,7 @@ describe('viewer URLs', () => {
                 storage: 'external',
                 datatype: datatype('neuro/bossdb'),
                 storage_config: { provider: 'bossdb', access, locator: { channel: 'em' } },
-            } as Partial<IDataset>);
+            } as unknown as Partial<IDataset>);
         expect(resolveBossDBNeuroglancerUrl(bossDB({ cloudpath: 's3://bossdb/a/b/em' }))?.path).toContain(
             'neuroglancer'
         );

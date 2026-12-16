@@ -49,15 +49,19 @@ describe('resolveDirectNiiVueSource', () => {
     const s3Dataset = (name: string) => makeDataset({ storage: 's3fs', datatype: datatype(name) });
 
     it('skips datasets that are not in project storage or use a docker viewer', async () => {
-        expect(await resolveDirectNiiVueSource(makeDataset({ storage: 'external' }), { ui: 'niivue' })).toBeNull();
-        expect(await resolveDirectNiiVueSource(s3Dataset('neuro/t1w'), { ui: 'niivue', docker: true })).toBeNull();
-        expect(await resolveDirectNiiVueSource(s3Dataset('neuro/t1w'), { ui: 'papaya' })).toBeNull();
+        expect(
+            await resolveDirectNiiVueSource(makeDataset({ storage: 'external' }), { _id: 'niivue', ui: 'niivue' })
+        ).toBeNull();
+        expect(
+            await resolveDirectNiiVueSource(s3Dataset('neuro/t1w'), { _id: 'niivue', ui: 'niivue', docker: true })
+        ).toBeNull();
+        expect(await resolveDirectNiiVueSource(s3Dataset('neuro/t1w'), { _id: 'papaya', ui: 'papaya' })).toBeNull();
         expect(mocks.get).not.toHaveBeenCalled();
     });
 
     it('picks the first volume file', async () => {
         mocks.get.mockResolvedValue({ data: { files: [{ name: 'notes.txt' }, { name: 't1.nii.gz' }] } });
-        expect(await resolveDirectNiiVueSource(s3Dataset('neuro/t1w'), { ui: 'niivue' })).toEqual({
+        expect(await resolveDirectNiiVueSource(s3Dataset('neuro/t1w'), { _id: 'niivue', ui: 'niivue' })).toEqual({
             fileUrl: 'https://warehouse.example/api/dataset/ds/viz-file/t1.nii.gz',
             fileName: 't1.nii.gz',
             isCsd: false,
@@ -68,7 +72,7 @@ describe('resolveDirectNiiVueSource', () => {
         mocks.get.mockResolvedValue({ data: { files: [{ name: 'a.tck', size: 3 }, { name: 't1.nii.gz' }] } });
         const source = await resolveDirectNiiVueSource(
             makeDataset({ storage: 's3fs', datatype: datatype('neuro/tcks'), desc: 'tracts' }),
-            { ui: 'tractview' }
+            { _id: 'tractview', ui: 'tractview' }
         );
         expect(source).toEqual({
             fileUrl: '',
@@ -80,13 +84,13 @@ describe('resolveDirectNiiVueSource', () => {
 
     it('uses the highest CSD order and throws when none is present', async () => {
         mocks.get.mockResolvedValue({ data: { files: [{ name: 'lmax4.nii.gz' }, { name: 'lmax8.nii.gz' }] } });
-        expect((await resolveDirectNiiVueSource(s3Dataset('neuro/csd'), { ui: 'niivue' }))?.fileName).toBe(
-            'lmax8.nii.gz'
-        );
+        expect(
+            (await resolveDirectNiiVueSource(s3Dataset('neuro/csd'), { _id: 'niivue', ui: 'niivue' }))?.fileName
+        ).toBe('lmax8.nii.gz');
         mocks.get.mockResolvedValue({ data: { files: [{ name: 't1.nii.gz' }] } });
-        await expect(resolveDirectNiiVueSource(s3Dataset('neuro/csd'), { ui: 'niivue' })).rejects.toThrow(
-            'No CSD coefficient volume found'
-        );
+        await expect(
+            resolveDirectNiiVueSource(s3Dataset('neuro/csd'), { _id: 'niivue', ui: 'niivue' })
+        ).rejects.toThrow('No CSD coefficient volume found');
     });
 });
 
@@ -97,7 +101,7 @@ describe('S3 project references', () => {
             datatype: datatype(name),
             size: 12,
             storage_config: { provider: 's3-project', project: 'source-project', files, locator },
-        } as Partial<IDataset>);
+        } as unknown as Partial<IDataset>);
 
     it('builds the OME-Zarr store URL from the source project prefix', async () => {
         const deps = makeDeps({
@@ -135,7 +139,7 @@ describe('S3 project references', () => {
 describe('staged task lookup', () => {
     const provenanceDataset = makeDataset({
         prov: { task: { _id: 'original' }, output_id: 'out', subdir: 'prov-subdir' },
-    } as Partial<IDataset>);
+    } as unknown as Partial<IDataset>);
     const originalTask = {
         _id: 'original',
         aws_job_id: 'job',
@@ -215,8 +219,13 @@ describe('task files', () => {
 
     it('builds a staged NiiVue source only for the non-docker niivue viewer', async () => {
         const task = { _id: 'task' } as ITask;
-        expect(await stagedNiiVue(task, datatype('neuro/t1w') as never, 'sub', undefined, { ui: 'papaya' })).toBeNull();
-        const source = await stagedNiiVue(task, datatype('neuro/t1w') as never, 'sub', undefined, { ui: 'niivue' });
+        expect(
+            await stagedNiiVue(task, datatype('neuro/t1w') as never, 'sub', undefined, { _id: 'papaya', ui: 'papaya' })
+        ).toBeNull();
+        const source = await stagedNiiVue(task, datatype('neuro/t1w') as never, 'sub', undefined, {
+            _id: 'niivue',
+            ui: 'niivue',
+        });
         expect(source?.fileName).toBe('t1.nii.gz');
     });
 });
@@ -229,8 +238,8 @@ describe('resolveViewerForDataset', () => {
                 storage: 'external',
                 datatype: datatype('neuro/nwb'),
                 storage_config: { provider: 'url', access: { url: 'https://files.example/a.nwb' } },
-            } as Partial<IDataset>),
-            { ui: 'neurosift' }
+            } as unknown as Partial<IDataset>),
+            { _id: 'neurosift', ui: 'neurosift' }
         );
         expect(viewer.path).toContain('https://neurosift.app/?p=/nwb&url=');
     });
@@ -243,6 +252,7 @@ describe('resolveViewerForDataset', () => {
             }),
         });
         const viewer = await resolveViewerForDataset(deps, makeDataset({ datatype: datatype('neuro/t1w') }), {
+            _id: 'papaya',
             ui: 'papaya',
         });
         expect(viewer.path).toContain('https://legacy.example/view/staged/papaya/');
@@ -257,7 +267,7 @@ describe('resolveViewerForDataset', () => {
                 config: { _outputs: [{ dataset_id: 'ds', subdir: 'ds', files: {} }] },
             }),
         });
-        const viewer = await resolveViewerForDataset(deps, makeDataset({}), { ui: 'html' });
+        const viewer = await resolveViewerForDataset(deps, makeDataset({}), { _id: 'html', ui: 'html' });
         expect(viewer).toEqual({ directAws: { taskId: 'staged', subdir: 'ds', mode: 'html', entry: 'index.html' } });
     });
 
@@ -270,6 +280,7 @@ describe('resolveViewerForDataset', () => {
             getTaskFiles: vi.fn().mockRejectedValue(new Error('removed')),
         });
         const viewer = await resolveViewerForDataset(deps, makeDataset({ datatype: datatype('neuro/t1w') }), {
+            _id: 'papaya',
             ui: 'papaya',
         });
         expect(deps.stage).toHaveBeenCalled();
@@ -278,7 +289,7 @@ describe('resolveViewerForDataset', () => {
 
     it('rejects a dataset without an id', async () => {
         await expect(
-            resolveViewerForDataset(makeDeps(), { project: 'p' } as IDataset, { ui: 'papaya' })
+            resolveViewerForDataset(makeDeps(), { project: 'p' } as IDataset, { _id: 'papaya', ui: 'papaya' })
         ).rejects.toThrow('No dataset id');
     });
 });
