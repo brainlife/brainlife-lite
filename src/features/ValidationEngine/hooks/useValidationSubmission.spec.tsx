@@ -87,7 +87,7 @@ async function fillTeam(result: ReturnType<typeof setup>['result']) {
 }
 
 beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     api.teamAccess.mockResolvedValue({ status: 'approved' });
     api.review.mockResolvedValue({ complete: true, results: [{ filename: NAME, valid: true }] } as never);
     api.upload.mockResolvedValue(undefined as never);
@@ -461,7 +461,7 @@ describe('useValidationSubmission', () => {
         await waitFor(() => expect(result.current.progress['row-1']).toBe(40));
         await act(async () => done.resolve());
         await waitFor(() => expect(result.current.progress['row-1']).toBe(100));
-        expect(result.current.busy).toBe(false);
+        await waitFor(() => expect(result.current.busy).toBe(false));
     });
 
     it('does not upload label.json for a row that needs no label', async () => {
