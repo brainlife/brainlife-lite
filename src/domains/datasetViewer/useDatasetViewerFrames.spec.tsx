@@ -102,4 +102,51 @@ describe('useDatasetViewerFrames', () => {
 
         expect(result.current.displayMenuAnchor).toBeNull();
     });
+
+    it('starts a new frame with loading off and no error', () => {
+        const { result } = renderHook(() => useDatasetViewerFrames('Papaya'));
+
+        act(() => result.current.setViewerFrameState('a', { path: 'https://viewer' }));
+
+        expect(result.current.viewerFrames.a).toEqual({
+            path: 'https://viewer',
+            directNiiVue: undefined,
+            directTiff: undefined,
+            directJson: undefined,
+            omeZarr: undefined,
+            reloadToken: undefined,
+            loading: false,
+            error: null,
+        });
+    });
+
+    it('clears loading when a panel frame loads', () => {
+        const { result } = renderHook(() => useDatasetViewerFrames('Papaya'));
+        act(() => result.current.setViewerFrameState('a', { path: 'https://viewer', loading: true, error: null }));
+
+        act(() => result.current.handlePanelFrameLoad('a'));
+
+        expect(result.current.viewerFrames.a.loading).toBe(false);
+    });
+
+    it('changes no frame from the display menu while the menu has no dataset', () => {
+        const { result } = renderHook(() => useDatasetViewerFrames('Neuroglancer'));
+        const omeZarrFrame = {
+            path: 'https://ng/old',
+            omeZarr: {
+                source: 'https://bucket.s3.amazonaws.com/img.zarr/',
+                metadata,
+                display: { mode: 'single' as const, channelIndex: 0, useRecommendedContrast: false },
+            },
+            loading: false,
+            error: null,
+        };
+        act(() => result.current.setViewerFrameState('null', omeZarrFrame));
+        const framesBefore = result.current.viewerFrames;
+
+        act(() => result.current.handleOmeZarrDisplayChange({ mode: 'composite' }));
+        act(() => result.current.handleOmeZarrContrastReset());
+
+        expect(result.current.viewerFrames).toBe(framesBefore);
+    });
 });
