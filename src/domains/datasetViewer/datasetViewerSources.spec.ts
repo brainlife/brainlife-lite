@@ -2,10 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IDataset } from '@/domains/dataset/Dataset.model';
 import type { ITask } from '@/domains/instance/Instance.model';
 import {
+    generateOmeZarrNeuroglancerUrl,
+    getDefaultOmeZarrDisplaySettings,
+    type OmeZarrDisplayMetadata,
+} from '@/lib/neuroglancer.utils';
+import {
     DatasetViewerSourceDeps,
     isTaskAccessible,
     resolveDirectNiiVueSource,
     resolveDirectTiffSource,
+    resolveOmeZarrNeuroglancerUrl,
     resolveOmeZarrStoreUrl,
     resolveViewerForDataset,
     searchForExistingStagedTask,
@@ -14,12 +20,61 @@ import {
     taskJsonFiles,
 } from './datasetViewerSources';
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), signedTaskFile: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), signedTaskFile: vi.fn(), inspectOmeZarr: vi.fn() }));
+vi.mock('@/lib/neuroglancer.utils', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/lib/neuroglancer.utils')>()),
+    inspectOmeZarrDisplayMetadata: mocks.inspectOmeZarr,
+}));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 vi.mock('@/domains/awsBatch/awsBatchOutput', () => ({ signedTaskFile: mocks.signedTaskFile }));
 
+const omeZarrMetadata: OmeZarrDisplayMetadata = {
+    axes: ['c', 'z', 'y', 'x'],
+    shape: [2, 10, 20, 30],
+    position: [15, 10, 5],
+    primaryArrayPath: '0',
+    multiscaleValid: true,
+    invalidScaleLevels: [],
+    spatialDimensions: 3,
+    channelAxis: 'c',
+    channelOrigin: 0,
+    channelCount: 2,
+    recommendedLayout: 'xy',
+    hasPublisherDisplaySettings: false,
+    rgbLike: false,
+    channels: [
+        { index: 0, label: 'DAPI', color: '#0000ff', active: true },
+        { index: 1, label: 'GFP', color: '#00ff00', active: false },
+    ],
+};
+const omeZarrStoreUrl = 'https://source-bucket.s3.amazonaws.com/pre/img.zarr/';
+
 const datatype = (name: string) => ({ _id: `${name}-id`, name }) as IDataset['datatype'];
 const makeDataset = (overrides: Partial<IDataset>) => ({ _id: 'ds', project: 'project', ...overrides }) as IDataset;
+
+const omeZarrReference = (overrides: object = {}) =>
+    makeDataset({
+        storage: 'external',
+        datatype: datatype('neuro/ome-zarr'),
+        storage_config: {
+            provider: 's3-project',
+            files: [{ kind: 'prefix', source_path: 'img.zarr' }],
+            locator: { bucket: 'source-bucket' },
+            ...overrides,
+        },
+    } as unknown as Partial<IDataset>);
+const bossDBReference = () =>
+    makeDataset({
+        storage: 'external',
+        datatype: datatype('neuro/bossdb'),
+        storage_config: { provider: 'bossdb', access: { cloudpath: 's3://bossdb/a/b/em' }, locator: { channel: 'em' } },
+    } as unknown as Partial<IDataset>);
+const prefixedProjectDeps = () =>
+    makeDeps({
+        queryClient: {
+            fetchQuery: vi.fn().mockResolvedValue({ _id: 'p', storage_config: { prefix: 'pre' } }),
+        } as never,
+    });
 
 function makeDeps(overrides: Partial<DatasetViewerSourceDeps> = {}): DatasetViewerSourceDeps {
     return {
@@ -132,6 +187,34 @@ describe('S3 project references', () => {
             fileUrl: 'https://locator-bucket.s3.amazonaws.com/source-project/dir/img.tif',
             fileName: 'img.tif',
             fileSize: 12,
+        });
+    });
+});
+
+describe('resolveOmeZarrNeuroglancerUrl', () => {
+    it('returns null when the dataset has no OME-Zarr store', async () => {
+        expect(await resolveOmeZarrNeuroglancerUrl(makeDeps(), makeDataset({ storage: 's3fs' }))).toBeNull();
+        expect(mocks.inspectOmeZarr).not.toHaveBeenCalled();
+    });
+
+    it('returns only a path when the store has no display metadata', async () => {
+        mocks.inspectOmeZarr.mockResolvedValue(null);
+
+        const viewer = await resolveOmeZarrNeuroglancerUrl(prefixedProjectDeps(), omeZarrReference());
+
+        expect(mocks.inspectOmeZarr).toHaveBeenCalledWith(omeZarrStoreUrl);
+        expect(viewer).toEqual({ path: generateOmeZarrNeuroglancerUrl(omeZarrStoreUrl) });
+    });
+
+    it('returns a path and the OME-Zarr display state with default settings', async () => {
+        mocks.inspectOmeZarr.mockResolvedValue(omeZarrMetadata);
+        const display = getDefaultOmeZarrDisplaySettings(omeZarrMetadata);
+
+        const viewer = await resolveOmeZarrNeuroglancerUrl(prefixedProjectDeps(), omeZarrReference());
+
+        expect(viewer).toEqual({
+            path: generateOmeZarrNeuroglancerUrl(omeZarrStoreUrl, { metadata: omeZarrMetadata, display }),
+            omeZarr: { source: omeZarrStoreUrl, metadata: omeZarrMetadata, display },
         });
     });
 });
@@ -285,6 +368,35 @@ describe('resolveViewerForDataset', () => {
         });
         expect(deps.stage).toHaveBeenCalled();
         expect(viewer.path).toContain('https://legacy.example/view/staged-task/papaya/');
+    });
+
+    it('opens a BossDB channel in Neuroglancer', async () => {
+        const viewer = await resolveViewerForDataset(makeDeps(), bossDBReference(), {
+            _id: 'neuroglancer',
+            ui: 'neuroglancer',
+        });
+        const state = JSON.parse(decodeURIComponent(viewer.path!.split('#!')[1]));
+        expect(state.layers).toEqual([
+            expect.objectContaining({ type: 'image', name: 'em', source: 'precomputed://s3://bossdb/a/b/em' }),
+        ]);
+        expect(mocks.inspectOmeZarr).not.toHaveBeenCalled();
+    });
+
+    it('opens an OME-Zarr reference in Neuroglancer with its display state', async () => {
+        mocks.inspectOmeZarr.mockResolvedValue(omeZarrMetadata);
+
+        const viewer = await resolveViewerForDataset(prefixedProjectDeps(), omeZarrReference(), {
+            _id: 'zarrview',
+            ui: 'zarrview',
+        });
+
+        expect(viewer.omeZarr?.source).toBe(omeZarrStoreUrl);
+        expect(viewer.path).toBe(
+            generateOmeZarrNeuroglancerUrl(omeZarrStoreUrl, {
+                metadata: omeZarrMetadata,
+                display: getDefaultOmeZarrDisplaySettings(omeZarrMetadata),
+            })
+        );
     });
 
     it('rejects a dataset without an id', async () => {
