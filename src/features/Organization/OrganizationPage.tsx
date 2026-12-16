@@ -12,17 +12,20 @@ import { organizationQueries } from '@/domains/organization/organizationQueries'
 import { organizationRole, roleWords } from '@/domains/organization/organizationRoles';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
 import { isStaleSignInError } from '@/lib/queryRetry';
+import OrganizationOverview from './components/OrganizationOverview';
 import OrganizationProtocols from './components/OrganizationProtocols';
 
-const tabs = [{ label: 'Protocols', value: 'protocols' as const }];
+type OrganizationTab = 'overview' | 'protocols';
 
 function OrganizationPage() {
     const { organizationId = '' } = useParams<{ organizationId: string }>();
-    const [tab, setTab] = useState<'protocols'>('protocols');
+    const [chosenTab, setChosenTab] = useState<OrganizationTab | null>(null);
     const { data, isLoading, error } = useQuery(protocolQueries.byOrganization(organizationId));
     const parentId = data?.organization.parent;
     const parent = useQuery(organizationQueries.detail(parentId));
     const self = useQuery(organizationQueries.detail(organizationId));
+    // the overview is for the organization's own administrators (directors) and staff (managers); warehouse refuses everyone else
+    const summary = useQuery(organizationQueries.summary(organizationId));
     const { auth } = useAuth();
     const userId = auth.payload.id === undefined ? undefined : String(auth.payload.id);
     const status = (error as { response?: { status?: number } } | null)?.response?.status;
@@ -34,7 +37,12 @@ function OrganizationPage() {
             </Page>
         );
     }
-    if (isStaleSignInError(error) || isStaleSignInError(self.error, true) || isStaleSignInError(parent.error, true)) {
+    if (
+        isStaleSignInError(error) ||
+        isStaleSignInError(summary.error) ||
+        isStaleSignInError(self.error, true) ||
+        isStaleSignInError(parent.error, true)
+    ) {
         return (
             <Page>
                 <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />
@@ -66,6 +74,17 @@ function OrganizationPage() {
         : isPlatformAdmin(auth.payload)
           ? 'You: platform administrator'
           : null;
+    // only a refusal hides the overview; other errors keep the tab and show them inside it
+    const summaryStatus = (summary.error as { response?: { status?: number } } | null)?.response?.status;
+    const hasOverview = summaryStatus !== 401 && summaryStatus !== 403;
+    const tab: OrganizationTab =
+        chosenTab === 'overview' && !hasOverview
+            ? 'protocols'
+            : chosenTab ?? (summary.isSuccess ? 'overview' : 'protocols');
+    const tabs = [
+        ...(hasOverview ? [{ label: 'Overview', value: 'overview' as const }] : []),
+        { label: 'Protocols', value: 'protocols' as const },
+    ];
     return (
         <Page>
             <Stack spacing={2}>
@@ -86,13 +105,22 @@ function OrganizationPage() {
                         </Link>
                     ) : null}
                 </EntityHeader>
-                <Tabs tabs={tabs} value={tab} onChange={setTab} />
-                <OrganizationProtocols
-                    organizationId={organization.id}
-                    kind={organization.kind}
-                    canEdit={data.can_edit}
-                    protocols={data.protocols}
-                />
+                <Tabs tabs={tabs} value={tab} onChange={setChosenTab} />
+                {tab === 'overview' ? (
+                    <OrganizationOverview
+                        organizationId={organization.id}
+                        kind={organization.kind}
+                        protocolCount={data.protocols.filter((p) => p.scope === organization.kind).length}
+                        onProtocolsOpen={() => setChosenTab('protocols')}
+                    />
+                ) : (
+                    <OrganizationProtocols
+                        organizationId={organization.id}
+                        kind={organization.kind}
+                        canEdit={data.can_edit}
+                        protocols={data.protocols}
+                    />
+                )}
             </Stack>
         </Page>
     );
