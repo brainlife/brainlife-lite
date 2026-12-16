@@ -74,3 +74,44 @@ it('drops the preview when moving to a non-tiff file and ignores a stale result'
     });
     expect(result.current.tiffPreviewUrl).toBeNull();
 });
+
+it('ignores an error from a decode that was replaced by another file', async () => {
+    let rejectFirst: (e: Error) => void = () => undefined;
+    loadTiffPreviewDataUrl.mockReturnValueOnce(
+        new Promise<string>((_resolve, reject) => {
+            rejectFirst = reject;
+        })
+    );
+    const { result, rerender } = setup(file('a.tif'));
+    rerender({ currentFile: file('b.png'), isOpen: true });
+    await act(async () => {
+        rejectFirst(new Error('stale'));
+        await Promise.resolve();
+    });
+    expect(result.current.iframeError).toBeNull();
+});
+
+it('ignores an error that arrives after the preview was unmounted', async () => {
+    let rejectFirst: (e: Error) => void = () => undefined;
+    const setIframeError = vi.fn();
+    loadTiffPreviewDataUrl.mockReturnValueOnce(
+        new Promise<string>((_resolve, reject) => {
+            rejectFirst = reject;
+        })
+    );
+    const { unmount } = renderHook(() =>
+        useTiffPreview({
+            isOpen: true,
+            currentFile: file('a.tif'),
+            currentFileUrl: 'url',
+            setIframeLoading: vi.fn(),
+            setIframeError,
+        })
+    );
+    unmount();
+    await act(async () => {
+        rejectFirst(new Error('late'));
+        await Promise.resolve();
+    });
+    expect(setIframeError).not.toHaveBeenCalledWith(expect.stringContaining('late'));
+});

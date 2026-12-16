@@ -69,3 +69,23 @@ it('goes back to the initial file when reopened', () => {
     rerender({ isOpen: true, files: [...files], initialFileIndex: 0, onClose });
     expect(result.current.currentFileIndex).toBe(0);
 });
+
+it('shows loading again and clears the error after previous, next, a thumbnail click or a reopen', () => {
+    const { result, rerender, onClose } = setup();
+    const markLoadedWithError = () => {
+        act(() => result.current.setIframeLoading(false));
+        act(() => result.current.setIframeError('bad'));
+    };
+    const actions = [
+        () => result.current.handlePreviousFile(),
+        () => result.current.handleNextFile(),
+        () => result.current.handleThumbnailSelect(0),
+        () => rerender({ isOpen: true, files: [...files], initialFileIndex: 1, onClose }),
+    ];
+    for (const action of actions) {
+        markLoadedWithError();
+        act(action);
+        expect(result.current.iframeLoading).toBe(true);
+        expect(result.current.iframeError).toBeNull();
+    }
+});
