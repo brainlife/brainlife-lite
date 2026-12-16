@@ -64,6 +64,20 @@ describe('useTeamDistributions', () => {
         expect(result.current.currentPage).toBe(1);
     });
 
+    it('has one page and starts on it when there are no teams', () => {
+        const { result } = setup({ rows: [] });
+        expect(result.current.pages).toBe(1);
+        expect(result.current.currentPage).toBe(1);
+    });
+
+    it('shows every team until pinned only is switched on, even with pins present', () => {
+        const { result } = setup({ selected: [rows[3]] });
+        expect(result.current.pinnedOnly).toBe(false);
+        expect(result.current.source.map((row) => row.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
+        act(() => result.current.setPinnedOnly(true));
+        expect(result.current.source.map((row) => row.id)).toEqual(['d']);
+    });
+
     it('does not request anything without a comparison key', () => {
         setup({ comparisonKey: '' });
         expect(distributions).not.toHaveBeenCalled();

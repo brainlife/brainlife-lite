@@ -109,6 +109,20 @@ describe('hasUnmatchedScores', () => {
         expect(hasUnmatchedScores(distributions(null))).toBe(true);
     });
 
+    it('is true when only one of several rows or cases is unmatched', () => {
+        const matched = { caseId: 'c1', benchmarkCaseId: 'b1', metrics: {} };
+        const unmatched = { caseId: 'c2', benchmarkCaseId: 'zzz', metrics: {} };
+        const withRows = (cases: (typeof matched)[][]): BenchmarkDistributions => ({
+            comparisonKey: 'k',
+            benchmarkCases: [{ id: 'b1', label: 'A' }],
+            rows: cases.map((rowCases, index) => ({ batchId: `x${index}`, expectedCaseCount: 1, cases: rowCases })),
+        });
+        expect(hasUnmatchedScores(withRows([[matched], [unmatched]]))).toBe(true);
+        expect(hasUnmatchedScores(withRows([[unmatched], [matched]]))).toBe(true);
+        expect(hasUnmatchedScores(withRows([[matched, unmatched]]))).toBe(true);
+        expect(hasUnmatchedScores(withRows([[unmatched, matched]]))).toBe(true);
+    });
+
     it('is undefined before the distributions load', () => {
         expect(hasUnmatchedScores(undefined)).toBeUndefined();
     });

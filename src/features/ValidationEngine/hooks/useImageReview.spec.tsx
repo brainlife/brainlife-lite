@@ -16,10 +16,16 @@ const image = (id: string, label: string, dice: number, subject = 's1') => ({
     subject,
     stain: 'st',
     target: 't',
-    metrics: { raw: { dice } },
+    metrics: { raw: { dice } } as Record<string, { dice: number }>,
 });
 
-function setup(referenceAllowed = true, group: 'raw' | 'target_informed_neighbor_corrected' = 'raw') {
+const defaultImages = () => [image('i2', 'B', 0.2, 's2'), image('i1', 'A', 0.9), image('i3', 'C', 0.5)];
+
+function setup(
+    referenceAllowed = true,
+    group: 'raw' | 'target_informed_neighbor_corrected' = 'raw',
+    images = defaultImages()
+) {
     get.mockImplementation(async (url: string) => {
         if (url.endsWith('/images')) {
             return {
@@ -27,7 +33,7 @@ function setup(referenceAllowed = true, group: 'raw' | 'target_informed_neighbor
                     batchId: 'b1',
                     team: 'Alpha',
                     referenceAllowed,
-                    images: [image('i2', 'B', 0.2, 's2'), image('i1', 'A', 0.9), image('i3', 'C', 0.5)],
+                    images,
                 },
             };
         }
@@ -90,5 +96,41 @@ describe('useImageReview', () => {
         act(() => result.current.setOverlay('errors'));
         expect(result.current.overlay).toBe('errors');
         await waitFor(() => expect(result.current.volumes.data).toHaveLength(3));
+    });
+
+    it('filters images by stain and by target', async () => {
+        const images = [
+            { ...image('i1', 'A', 0.1), stain: 'x', target: 'p' },
+            { ...image('i2', 'B', 0.2), stain: 'y', target: 'p' },
+            { ...image('i3', 'C', 0.3), stain: 'x', target: 'q' },
+        ];
+        const { result } = setup(true, 'raw', images);
+        await waitFor(() => expect(result.current.images).toHaveLength(3));
+        act(() => result.current.setStain('x'));
+        expect(result.current.images.map((item) => item.id)).toEqual(['i1', 'i3']);
+        act(() => result.current.setTarget('q'));
+        expect(result.current.images.map((item) => item.id)).toEqual(['i3']);
+        act(() => result.current.setStain('all'));
+        act(() => result.current.setTarget('p'));
+        expect(result.current.images.map((item) => item.id)).toEqual(['i1', 'i2']);
+    });
+
+    it('sorts by the dice of the chosen metric group, not the raw dice', async () => {
+        const group = 'target_informed_neighbor_corrected';
+        const images = [
+            { ...image('i1', 'A', 0.1), metrics: { raw: { dice: 0.1 }, [group]: { dice: 0.9 } } },
+            { ...image('i2', 'B', 0.9), metrics: { raw: { dice: 0.9 }, [group]: { dice: 0.1 } } },
+        ];
+        const { result } = setup(true, group, images);
+        await waitFor(() => expect(result.current.images).toHaveLength(2));
+        act(() => result.current.setSort('dice'));
+        expect(result.current.images.map((item) => item.id)).toEqual(['i2', 'i1']);
+    });
+
+    it('loads only the microscopy and prediction volumes in prediction mode, even when the reference is allowed', async () => {
+        const { result } = setup(true);
+        await waitFor(() => expect(result.current.volumes.data).toHaveLength(2));
+        expect(result.current.overlay).toBe('prediction');
+        expect(get.mock.calls.some(([url]) => String(url).endsWith('/reference'))).toBe(false);
     });
 });

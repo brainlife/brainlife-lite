@@ -33,4 +33,23 @@ describe('useBenchmarkSelection', () => {
         rerender({ scope: [rows[1]] });
         expect(result.current.selected).toEqual([]);
     });
+
+    it('does not keep a running team in the selection', () => {
+        const { result } = renderHook(() => useBenchmarkSelection(rows, rows));
+        act(() => result.current.handleTeamPinToggle(rows[3]));
+        expect(result.current.selected).toEqual([]);
+        expect(result.current.validSelectedIds).toEqual([]);
+    });
+
+    it('does not count pins that left the scope toward the five-team limit', () => {
+        const many = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => team(id));
+        const { result, rerender } = renderHook(({ scope }) => useBenchmarkSelection(many, scope), {
+            initialProps: { scope: many.slice(0, 5) },
+        });
+        many.slice(0, 5).forEach((row) => act(() => result.current.handleTeamPinToggle(row)));
+        expect(result.current.validSelectedIds).toHaveLength(5);
+        rerender({ scope: [...many.slice(0, 4), many[5]] });
+        act(() => result.current.handleTeamPinToggle(many[5]));
+        expect(result.current.validSelectedIds).toContain('f');
+    });
 });

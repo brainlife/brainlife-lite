@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Batch } from './validationEngine';
 import { isEligibleForComparison, togglePinnedTeam } from './benchmarkComparison.helpers';
 
-// Pinned teams stay pinned while the filters change, but only teams still in scope are used.
+// Only complete, visible teams in the current scope count as selected. Pinning a new team drops pins hidden by the current filter.
 export function useBenchmarkSelection(rows: Batch[], scopeRows: Batch[]) {
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const eligible = rows.filter(isEligibleForComparison);

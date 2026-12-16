@@ -74,6 +74,17 @@ describe('consistencyChartModel', () => {
         expect(consistencyChartModel(points, []).samePositions).toBe(1);
     });
 
+    it('does not count teams with the same mean but a different SD as overlapping', () => {
+        const model = consistencyChartModel([point('a', 0.5, 0.1), point('b', 0.5, 0.2)], []);
+        expect(model.samePositions).toBe(0);
+    });
+
+    it('bins every team by mean, including teams without an SD', () => {
+        const model = consistencyChartModel(points, []);
+        expect(model.bins.reduce((sum, bin) => sum + bin.count, 0)).toBe(4);
+        expect(model.bins[8].count).toBe(1);
+    });
+
     it('offers the field distribution from twenty scored teams', () => {
         const many = Array.from({ length: 20 }, (_, index) => point(`t${index}`, 0.5, 0.1));
         expect(consistencyChartModel(many, []).distributionAvailable).toBe(true);
