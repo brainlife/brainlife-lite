@@ -64,48 +64,6 @@
     gap: 16px;
 }
 
-.brainlife-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.brainlife-logo-img {
-    height: 26px;
-    width: 26px;
-    object-fit: contain;
-    filter: brightness(0) invert(1);
-}
-
-.brainlife-wordmark {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: 0.03em;
-    font-family: 'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-}
-
-.header-edit-btn {
-    color: rgba(255, 255, 255, 0.85);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 20px;
-    transition: background 0.15s;
-    backdrop-filter: blur(4px);
-    background: rgba(255, 255, 255, 0.08);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.header-edit-btn:hover {
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
-}
-
 .hero-body {
     position: relative;
     z-index: 10;
@@ -426,40 +384,6 @@
     text-align: center;
     font-size: 0.88rem;
     padding: 10px 16px;
-}
-
-.pub2-path-browser {
-    border: 1px solid var(--mui-palette-divider);
-    border-radius: 10px;
-    background: var(--mui-palette-background-paper);
-    overflow: hidden;
-    container-type: inline-size;
-}
-
-.pub2-path-browser-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--mui-palette-divider);
-    background: var(--mui-palette-background-paper);
-}
-
-.pub2-path-browser-table {
-    max-height: 360px;
-    overflow: auto;
-}
-
-.pub2-path-browser-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 120px;
-    gap: 12px;
-    padding: 10px 12px;
-    align-items: center;
-}
-
-.pub2-path-browser-row + .pub2-path-browser-row {
-    border-top: 1px solid var(--mui-palette-divider);
 }
 
 .subject-selector {
@@ -1179,15 +1103,6 @@ a.ontology-topic-pill:hover {
     }
 
     .citation-license-row {
-        grid-template-columns: 1fr;
-    }
-
-    .pub2-path-browser-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .pub2-path-browser-row {
         grid-template-columns: 1fr;
     }
 

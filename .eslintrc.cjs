@@ -51,9 +51,7 @@ const grandfatheredLongFiles = [
 
 const grandfatheredCssImportFiles = [
     'src/features/PublicationSettings/PublicationSettings.tsx',
-    'src/features/Publications/components/PublicationPageHeader.tsx',
     'src/features/Publications/components/PublicationPagePub2.tsx',
-    'src/features/Publications/components/PublicationPageSkeleton.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupData.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupMedia.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
