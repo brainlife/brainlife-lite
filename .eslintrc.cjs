@@ -10,7 +10,6 @@ const grandfatheredLongFiles = [
     'src/ui/TextPreviewDialog.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
     'src/features/Assistant/Assistant.tsx',
-    'src/features/BossDB/BossDBS3Browser.tsx',
     'src/features/CompetitionReview/CompetitionReview.tsx',
     'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
     'src/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal.tsx',
