@@ -11,7 +11,6 @@ const grandfatheredLongFiles = [
     'src/features/BossDB/BossDBS3Browser.tsx',
     'src/features/CompetitionReview/CompetitionReview.tsx',
     'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
-    'src/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModalSummary.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAutomationsList.tsx',
