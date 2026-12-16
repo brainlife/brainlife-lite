@@ -55,6 +55,7 @@ function DatasetModalDetailsValidation({
                             outputDatatype={dataset.datatype?._id}
                             savedProduct={savedProduct.data ?? undefined}
                             skipFollow={false}
+                            outputArchived
                         />
                     )}
                 </AccordionDetails>
