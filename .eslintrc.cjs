@@ -78,17 +78,16 @@ const cssImportRestriction = {
     message: 'Do not add new .css imports; use MUI props, sx or a theme token (AGENTS.md: UI).',
 };
 
-// Options do not merge across overrides: each override sets the full rule, so the grandfather lists and
-// src/domains/** must not overlap (a later override replaces the earlier one). A grandfathered file inside
-// src/domains needs its own override placed after the domains overrides. `true` means restricted.
-const restrictedImports = ({ axios, css, domainLogic = false }) => [
+// Options do not merge across overrides: each override sets the full rule, and a later override replaces an
+// earlier one. `true` means restricted.
+const restrictedImports = ({ axios, domainLogic = false }) => [
     'error',
     {
         paths: [...(axios ? [defaultAxiosImportRestriction] : []), ...styledImportRestrictions],
         patterns: [
             ...(axios ? [defaultAxiosSubpathRestriction] : []),
             styledSubpathRestriction,
-            ...(css ? [cssImportRestriction] : []),
+            cssImportRestriction,
             ...(domainLogic ? [domainLogicRestriction] : []),
         ],
     },
@@ -213,7 +212,7 @@ module.exports = {
         '@eslint-community/eslint-comments/require-description': 'error',
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
         'max-lines': ['error', { max: 600 }],
-        'no-restricted-imports': restrictedImports({ axios: true, css: true }),
+        'no-restricted-imports': restrictedImports({ axios: true }),
     },
     overrides: [
         {
@@ -389,20 +388,20 @@ module.exports = {
         },
         {
             files: ['src/domains/**', 'src/app/axios.config.ts'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false }) },
         },
         {
             // Components in src/domains (PascalCase .tsx files) render, so they may not import the axios package;
             // they call a query or hook from their domain (AGENTS.md: Network requests).
             files: ['src/domains/**/[A-Z]*.tsx'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: true }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: true }) },
         },
         {
             // A domain's hooks, queries, helpers and models never render. Domain components (PascalCase .tsx) may
             // use notistack, so they are not covered here.
             files: ['src/domains/**/*.ts', 'src/domains/**/use*.tsx'],
             excludedFiles: ['**/*.{spec,test}.{ts,tsx}'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true, domainLogic: true }) },
+            rules: { 'no-restricted-imports': restrictedImports({ axios: false, domainLogic: true }) },
         },
         {
             // Helpers and constants take and return plain data. no-restricted-syntax options do not merge, so a
