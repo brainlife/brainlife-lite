@@ -70,4 +70,32 @@ describe('useDatasetModalForm', () => {
         expect(enqueueSnackbar).toHaveBeenCalledWith('Updated dataset', { variant: 'success' });
         expect(result.current.isDirty).toBe(false);
     });
+
+    it('tracks whether the meta JSON is valid and resets it', () => {
+        const { result } = renderHook(() => useDatasetModalForm(dataset, 'p1'));
+        expect(result.current.isValidJSON).toBe(true);
+        act(() => result.current.handleJSONValidate(false));
+        expect(result.current.isValidJSON).toBe(false);
+        act(() => result.current.handleReset());
+        expect(result.current.isValidJSON).toBe(true);
+    });
+
+    it('updates the session and annotations fields', () => {
+        const { result } = renderHook(() => useDatasetModalForm(dataset, 'p1'));
+        act(() => result.current.handleSessionChange('s2'));
+        act(() => result.current.handleAnnotationsChange(['a', 'b']));
+        expect(result.current.datasetForm.session).toBe('s2');
+        expect(result.current.datasetForm.subject).toBe('01');
+        expect(result.current.datasetForm.annotations).toEqual(['a', 'b']);
+        expect(result.current.isDirty).toBe(true);
+    });
+
+    it('shows an error when the save request fails', () => {
+        mutate.mockImplementation((_vars, options) => options.onError());
+        const { result } = renderHook(() => useDatasetModalForm(dataset, 'p1'));
+        act(() => result.current.handleSubjectChange('02'));
+        act(() => result.current.handleSave());
+        expect(enqueueSnackbar).toHaveBeenCalledWith('There was an error', { variant: 'error' });
+        expect(result.current.isDirty).toBe(true);
+    });
 });
