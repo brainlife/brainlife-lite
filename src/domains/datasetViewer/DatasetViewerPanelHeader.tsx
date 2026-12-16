@@ -3,7 +3,7 @@ import { OpenInFull } from '@mui/icons-material';
 import { SlidersHorizontal } from 'lucide-react';
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { getDatasetHeaderLabel } from './DatasetViewerSidebar.helpers';
-import { ComparisonCode } from './VisualizeDatatypeButton.helpers';
+import { ComparisonCode } from './datasetViewer.helpers';
 
 export default function DatasetViewerPanelHeader({
     itemId,

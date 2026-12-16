@@ -25,12 +25,7 @@ import {
     getDefaultOmeZarrDisplaySettings,
     inspectOmeZarrDisplayMetadata,
 } from '@/lib/neuroglancer.utils';
-import {
-    DIRECT_NIIVUE_UIS,
-    MESH_EXTENSIONS,
-    NEUROGLANCER_UI_IDS,
-    VOLUME_EXTENSIONS,
-} from './VisualizeDatatypeButton.consts';
+import { DIRECT_NIIVUE_UIS, MESH_EXTENSIONS, NEUROGLANCER_UI_IDS, VOLUME_EXTENSIONS } from './datasetViewer.consts';
 import {
     awsOutputSource,
     buildDirectVizFileUrl,
@@ -38,7 +33,7 @@ import {
     readStoredJwt,
     resolveBossDBNeuroglancerUrl,
     resolveNeurosiftUrl,
-} from './VisualizeDatatypeButton.helpers';
+} from './datasetViewer.helpers';
 import type { DatasetViewerFrameState } from './useDatasetViewerFrames';
 
 export type ViewerFiles = Record<string, unknown> | null | undefined;

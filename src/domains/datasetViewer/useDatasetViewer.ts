@@ -17,7 +17,7 @@ import { ZARR_VECTORS_UI } from '@/domains/dataset/zarrVectors.utils';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import type { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import { getDatasetId } from './DatasetViewerSidebar.helpers';
-import { MAX_COMPARE_DATASETS } from './VisualizeDatatypeButton.consts';
+import { MAX_COMPARE_DATASETS } from './datasetViewer.consts';
 import {
     awsOutputSource,
     buildBossDBOverlayPath,
@@ -33,7 +33,7 @@ import {
     listRenderedDatasetIds,
     pickSelectedDatasets,
     VisualizeRunConfigs,
-} from './VisualizeDatatypeButton.helpers';
+} from './datasetViewer.helpers';
 import {
     DatasetViewerSourceDeps,
     DirectNiiVueSource,

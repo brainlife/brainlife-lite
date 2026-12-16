@@ -5,7 +5,7 @@ import TiffImageViewer from '@/ui/TiffImageViewer';
 import JsonDatatypeViewer from './JsonDatatypeViewer';
 import AwsBatchOutputViewer from './AwsBatchOutputViewer';
 import DatasetViewerPanelHeader from './DatasetViewerPanelHeader';
-import { ComparisonCode } from './VisualizeDatatypeButton.helpers';
+import { ComparisonCode } from './datasetViewer.helpers';
 import { DatasetViewerFrameState } from './useDatasetViewerFrames';
 
 export default function DatasetViewerPanel({

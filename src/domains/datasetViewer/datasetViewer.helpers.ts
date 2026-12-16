@@ -25,7 +25,7 @@ import {
     NEUROSIFT_BASE_URL,
     NEUROSIFT_OPTION,
     TIFF_OPTION,
-} from './VisualizeDatatypeButton.consts';
+} from './datasetViewer.consts';
 import type { ViewerFiles } from './datasetViewerSources';
 import type { DatasetViewerFrameState } from './useDatasetViewerFrames';
 

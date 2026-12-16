@@ -5,7 +5,7 @@ import AwsBatchOutputViewer from './AwsBatchOutputViewer';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
 import DatasetViewerDialogHeader from './DatasetViewerDialogHeader';
 import DatasetViewerPanel from './DatasetViewerPanel';
-import { MAX_COMPARE_DATASETS } from './VisualizeDatatypeButton.consts';
+import { MAX_COMPARE_DATASETS } from './datasetViewer.consts';
 import { DatasetViewer } from './useDatasetViewer';
 
 export default function DatasetViewerDialog({ viewer }: { viewer: DatasetViewer }) {

@@ -21,8 +21,8 @@ import {
     resolveBossDBNeuroglancerUrl,
     resolveNeurosiftUrl,
     updateOmeZarrFrameDisplay,
-} from './VisualizeDatatypeButton.helpers';
-import { NEUROSIFT_OPTION, TIFF_OPTION } from './VisualizeDatatypeButton.consts';
+} from './datasetViewer.helpers';
+import { NEUROSIFT_OPTION, TIFF_OPTION } from './datasetViewer.consts';
 import type { DatasetViewerFrameState } from './useDatasetViewerFrames';
 
 const datatype = (name: string, uis: object[] = []) => ({ _id: `${name}-id`, name, uis }) as IDataset['datatype'];
