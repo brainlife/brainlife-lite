@@ -77,3 +77,9 @@ describe('reportResultsForDisplay', () => {
         expect(out[1]).toBe(ok);
     });
 });
+
+it('adds embed=1 and the theme last', () => {
+    expect(
+        dicompareEditUrl({ base: '/d/', warehouseUrl: 'https://b.io/w', protocolId: 'p', embed: { theme: 'dark' } })
+    ).toMatch(/&protocol=p&embed=1&theme=dark$/);
+});

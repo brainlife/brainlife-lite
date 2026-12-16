@@ -3,6 +3,7 @@ import { Alert, Box, Button, Chip, Skeleton, Stack, Typography } from '@mui/mate
 import { isAxiosError } from 'axios';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
+import SignInExpiredAlert from '@/ui/SignInExpiredAlert';
 import PageSection from '@/ui/Layout/PageSection';
 import ProtocolViewModal from '@/domains/protocol/ProtocolViewModal';
 import { complianceQueries, IComplianceReportRow } from '@/domains/compliance/complianceQueries';
@@ -10,6 +11,7 @@ import { IProject } from '@/domains/project/Project.model';
 import { protocolQueries } from '@/domains/protocol/protocolQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { useAuth } from '@/app/AuthContext';
+import { isPlatformAdmin, redirectToBrainlifeLogin } from '@/app/AuthContext.helpers';
 import {
     cardMode,
     retryUnlessGone,
@@ -18,6 +20,7 @@ import {
     summaryText,
     visitTypeRows,
 } from './CardProtocolCompliance.helpers';
+import { isStaleSignInError } from '@/lib/queryRetry';
 import ComplianceReportModal, { sessionName } from './ComplianceReportModal';
 
 const PAGE_SIZE = 20;
@@ -25,7 +28,8 @@ const PAGE_SIZE = 20;
 export default function CardProtocolCompliance({ project }: { project: IProject }) {
     const projectId = project._id;
     const { auth } = useAuth();
-    const roles = useProjectPrivileges(projectId, auth.payload.sub?.toString());
+    const privileges = useProjectPrivileges(projectId, auth.payload.sub?.toString());
+    const roles = { ...privileges, isAdmin: privileges.isAdmin || isPlatformAdmin(auth.payload) };
     const entries = project.protocols ?? [];
     const mode = cardMode({ ...roles, hasProtocols: entries.length > 0 });
     const [page, setPage] = useState(0);
@@ -86,11 +90,22 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                             <Button size="small" onClick={() => setViewing(row.label)}>
                                 View
                             </Button>
+                            {roles.isAdmin || roles.isMember ? (
+                                <Button
+                                    size="small"
+                                    component={RouterLink}
+                                    to={`/projects/${projectId}/protocols/${encodeURIComponent(row.label)}/check`}
+                                >
+                                    Check a session
+                                </Button>
+                            ) : null}
                         </Stack>
                     ))}
                 </Stack>
                 {list.isLoading ? (
                     <Skeleton variant="rounded" height={80} />
+                ) : isStaleSignInError(list.error) ? (
+                    <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />
                 ) : list.isError ? (
                     <Alert severity="info">Could not load the compliance reports.</Alert>
                 ) : reports.length === 0 ? (
@@ -171,6 +186,7 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                     version={viewed.version}
                     projectId={projectId}
                     label={viewed.label}
+                    canCheckSessions={roles.isAdmin || roles.isMember}
                     onClose={() => setViewing(null)}
                 />
             )}

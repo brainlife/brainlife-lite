@@ -24,3 +24,14 @@ it('posts the owner and invalidates protocol queries', async () => {
     expect(mocks.post).toHaveBeenCalledWith('https://wh.test/protocol/a%2Fb/copy', { owner });
     expect(spy).toHaveBeenCalledWith({ queryKey: ['protocol'] });
 });
+
+it('sends the new name when given', async () => {
+    const client = new QueryClient();
+    const wrapper = ({ children }: PropsWithChildren) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useCopyProtocol(), { wrapper });
+    const owner = { kind: 'organization' as const, id: 'o1' };
+    await act(() => result.current.mutateAsync({ protocolId: 'p', owner, name: 'Prisma (lab copy)' }));
+    expect(mocks.post).toHaveBeenCalledWith('https://wh.test/protocol/p/copy', { owner, name: 'Prisma (lab copy)' });
+});

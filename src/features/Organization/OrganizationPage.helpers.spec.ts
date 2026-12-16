@@ -29,3 +29,8 @@ it('does not offer Open in dicompare on a center row of a lab page', () => {
     expect(protocolRowActions(row('lab'), { kind: 'lab', canEdit: true }).canOpenInDicompare).toBe(true);
     expect(protocolRowActions(row('lab'), { kind: 'lab', canEdit: false }).canOpenInDicompare).toBe(false);
 });
+it('offers Rename wherever the viewer can edit a row of this organization', () => {
+    expect(protocolRowActions(row('lab'), { kind: 'lab', canEdit: true }).canRename).toBe(true);
+    expect(protocolRowActions(row('lab'), { kind: 'lab', canEdit: false }).canRename).toBe(false);
+    expect(protocolRowActions(row('center'), { kind: 'lab', canEdit: true }).canRename).toBe(false);
+});

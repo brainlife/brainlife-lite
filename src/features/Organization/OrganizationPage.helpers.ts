@@ -10,9 +10,10 @@ export function basedOnLabel(basedOn: IProtocolRow['based_on']): string | null {
 export function protocolRowActions(
     row: IProtocolRow,
     page: { kind: 'lab' | 'center'; canEdit: boolean }
-): { canOpenInDicompare: boolean; canCopyToLab: boolean } {
+): { canOpenInDicompare: boolean; canRename: boolean; canCopyToLab: boolean } {
     return {
         canOpenInDicompare: page.canEdit && row.scope === page.kind,
+        canRename: page.canEdit && row.scope === page.kind,
         canCopyToLab: page.kind === 'lab' && page.canEdit && row.scope === 'center',
     };
 }

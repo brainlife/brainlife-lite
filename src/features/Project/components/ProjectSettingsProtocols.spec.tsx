@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProjectSettingsProtocols from './ProjectSettingsProtocols';
 
@@ -30,7 +31,11 @@ vi.mock('@/features/Project/hooks/useProjectProtocolsEditor', () => ({
 }));
 
 const open = () => {
-    render(<ProjectSettingsProtocols project={{ _id: 'p' } as never} />);
+    render(
+        <MemoryRouter>
+            <ProjectSettingsProtocols project={{ _id: 'p' } as never} />
+        </MemoryRouter>
+    );
     fireEvent.click(screen.getByRole('button', { name: 'View' }));
     return viewModal.mock.calls.at(-1)?.[0];
 };
@@ -48,5 +53,29 @@ describe('ProjectSettingsProtocols View', () => {
         const props = open();
         expect(props.projectId).toBeUndefined();
         expect(props.label).toBeUndefined();
+    });
+});
+
+describe('ProjectSettingsProtocols Check a session', () => {
+    it('links a saved visit type to its check page, and offers none for an unsaved one', () => {
+        editor.saved = true;
+        editor.label = 'Base line';
+        const { unmount } = render(
+            <MemoryRouter>
+                <ProjectSettingsProtocols project={{ _id: 'p' } as never} />
+            </MemoryRouter>
+        );
+        expect(screen.getByRole('link', { name: 'Check a session' })).toHaveAttribute(
+            'href',
+            '/projects/p/protocols/Base%20line/check'
+        );
+        unmount();
+        editor.saved = false;
+        render(
+            <MemoryRouter>
+                <ProjectSettingsProtocols project={{ _id: 'p' } as never} />
+            </MemoryRouter>
+        );
+        expect(screen.queryByRole('link', { name: 'Check a session' })).toBeNull();
     });
 });
