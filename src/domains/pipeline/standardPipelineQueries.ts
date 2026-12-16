@@ -9,12 +9,16 @@ export interface IStandardStep {
     name?: string | null;
     app: string;
     branch?: string;
-    config?: Record<string, unknown>;
-    input_tags?: Record<string, unknown>;
-    output_tags?: Record<string, unknown>;
-    extra_datatype_tags?: Record<string, unknown>;
-    archive?: Record<string, unknown>;
-    input_multicount?: Record<string, unknown>;
+    /** App settings by key; the only thing besides name and branch a saved step may change */
+    config?: Record<string, string | number | boolean>;
+    /** the fields below are keyed by the App's input or output id; warehouse locks them once a step is saved */
+    input_tags?: Record<string, string[]>;
+    output_tags?: Record<string, string[]>;
+    extra_datatype_tags?: Record<string, string[]>;
+    archive?: Record<string, { do?: boolean; desc?: string }>;
+    input_multicount?: Record<string, number | null>;
+    input_subject?: Record<string, string | null>;
+    input_session?: Record<string, string | null>;
 }
 
 /** A lab's or center's standard pipeline: its robot user runs it in every project in scope. */
