@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import {
     Accordion,
     AccordionDetails,
@@ -15,22 +13,13 @@ import {
     Typography,
 } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import { ETaskStatus } from './Task.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
-import { awsBatchQueries } from '@/domains/awsBatch/awsBatchQueries';
-import { useAwsTaskLogTarget } from '@/domains/awsBatch/useAwsTaskLogTarget';
-import {
-    apiError,
-    awsBatchRequestError,
-    isTaskActive,
-    MAX_LOG_EVENTS,
-    useAwsBatchLogs,
-} from '@/domains/awsBatch/useAwsBatchLogs';
-
+import { getJobStatusColor, getLogStatusText } from '@/domains/awsBatch/awsBatchTask.helpers';
+import { apiError, MAX_LOG_EVENTS } from '@/domains/awsBatch/useAwsBatchLogs';
+import { useAwsBatchTask } from '@/domains/awsBatch/useAwsBatchTask';
 import { canRequestAwsTaskData, getTaskDependencyFailure } from '@/domains/task/Task.helpers';
 import AwsBatchLogOutput from './AwsBatchLogOutput';
-import { downloadFile } from '@/lib/downloadFile';
 
 interface Props {
     task: ITask;
@@ -52,98 +41,35 @@ export default function AwsBatchTask(props: Props) {
 }
 
 function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated }: Props) {
-    const [expanded, setExpanded] = useState(true);
-    const [paused, setPaused] = useState(false);
-    const [follow, setFollow] = useState(true);
-    const [feedback, setFeedback] = useState('');
-    const viewport = useRef<HTMLDivElement>(null);
-    const errorLine = useRef<HTMLDivElement>(null);
-    const [showingSavedLog, setShowingSavedLog] = useState(false);
-    useEffect(() => {
-        if (!isTaskActive(task.status)) setPaused(false);
-    }, [task.status]);
-    const logs = useAwsBatchLogs(
-        task._id,
-        task.status,
-        expanded && !paused && !showingSavedLog && !runInvalidated,
-        task.aws_job_id
-    );
-    const focusedLog = useAwsTaskLogTarget(
-        task._id || '',
-        task.aws_job_id || '',
-        logTarget,
-        task.status === ETaskStatus.FAILED && !runInvalidated && !logs.runChanged
-    );
-    const invalid = runInvalidated || logs.runChanged || focusedLog.runChanged;
-    const job = useQuery({
-        ...awsBatchQueries.job(task.resource_id, task.aws_job_id, task.status),
-        enabled: expanded && !paused && !invalid && !!task.resource_id,
-    });
-    useEffect(() => {
-        setShowingSavedLog(!!focusedLog.target);
-        if (focusedLog.target) {
-            setExpanded(true);
-            setFollow(false);
-            setFeedback('');
-        }
-    }, [focusedLog.target]);
-    useEffect(() => {
-        if (logs.runChanged || focusedLog.runChanged) onRunInvalidated?.();
-    }, [logs.runChanged, focusedLog.runChanged, onRunInvalidated]);
-    useEffect(() => {
-        if (focusedLog.data && !invalid) {
-            viewport.current?.focus();
-            errorLine.current?.scrollIntoView?.({ block: 'center' });
-        }
-    }, [focusedLog.data, focusedLog.target, invalid]);
-    useEffect(() => {
-        if (follow && !showingSavedLog && viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight;
-    }, [logs.events, follow, showingSavedLog]);
-    const text = () =>
-        focusedLog.target
-            ? focusedLog.data?.text || ''
-            : logs.events.map((event) => `[${new Date(event.timestamp).toISOString()}] ${event.message}`).join('\n');
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(text());
-            setFeedback(focusedLog.target ? 'Log excerpt copied.' : 'Loaded logs copied.');
-        } catch {
-            setFeedback(
-                focusedLog.target
-                    ? 'Copy failed. Use Download log instead.'
-                    : 'Copy failed. Use Download loaded logs instead.'
-            );
-        }
-    };
-    const download = () => {
-        downloadFile(`aws-batch-${task.aws_job_id}.log`, text(), 'text/plain;charset=utf-8');
-    };
-    const details = invalid || job.error ? undefined : job.data;
-    const jobError = job.error ? awsBatchRequestError(job.error, 'AWS job details') : undefined;
-    const streaming =
-        isTaskActive(task.status) &&
-        !!logs.stream &&
-        !['SUCCEEDED', 'FAILED'].includes(details?.status || '') &&
-        (paused || logs.phase === 'live' || logs.phase === 'loading');
-    const refreshable = !logs.error;
+    const {
+        expanded,
+        setExpanded,
+        paused,
+        follow,
+        setFollow,
+        feedback,
+        viewport,
+        errorLine,
+        logs,
+        focusedLog,
+        invalid,
+        job,
+        details,
+        jobError,
+        streaming,
+        refreshable,
+        handleLogCopy,
+        handleLogDownload,
+        handleBackToCloudWatch,
+        handleRefresh,
+        handlePauseToggle,
+    } = useAwsBatchTask({ task, logTarget, runInvalidated, onRunInvalidated });
     return (
         <Accordion expanded={expanded} onChange={(_, value) => setExpanded(value)} disableGutters variant="outlined">
             <AccordionSummary expandIcon={<ChevronDown />}>
                 <Stack direction="row" spacing={1} alignItems="center">
                     <Typography variant="body2">AWS Batch · CloudWatch logs</Typography>
-                    {details && (
-                        <Chip
-                            size="small"
-                            label={details.status}
-                            color={
-                                details.status === 'FAILED'
-                                    ? 'error'
-                                    : details.status === 'SUCCEEDED'
-                                      ? 'success'
-                                      : 'default'
-                            }
-                        />
-                    )}
+                    {details && <Chip size="small" label={details.status} color={getJobStatusColor(details.status)} />}
                 </Stack>
             </AccordionSummary>
             <AccordionDetails>
@@ -206,18 +132,11 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                                     : ''}
                             </Typography>
                             <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-                                <Button
-                                    size="small"
-                                    onClick={() => {
-                                        focusedLog.close();
-                                        setFollow(true);
-                                        setFeedback('');
-                                    }}
-                                >
+                                <Button size="small" onClick={handleBackToCloudWatch}>
                                     Back to CloudWatch
                                 </Button>
                                 {!!focusedLog.data?.text && !focusedLog.data.binary && (
-                                    <Button size="small" onClick={() => void copy()}>
+                                    <Button size="small" onClick={() => void handleLogCopy()}>
                                         Copy excerpt
                                     </Button>
                                 )}
@@ -268,28 +187,21 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                         <>
                             <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
                                 {streaming && (
-                                    <Button size="small" onClick={() => setPaused((value) => !value)}>
+                                    <Button size="small" onClick={handlePauseToggle}>
                                         {paused ? 'Resume' : 'Pause'}
                                     </Button>
                                 )}
                                 {refreshable && (
-                                    <Button
-                                        size="small"
-                                        disabled={paused}
-                                        onClick={() => {
-                                            if (!logs.error || logs.canRetry) logs.refresh();
-                                            if (!jobError || jobError.retryable) void job.refetch();
-                                        }}
-                                    >
+                                    <Button size="small" disabled={paused} onClick={handleRefresh}>
                                         Refresh
                                     </Button>
                                 )}
                                 {!!logs.events.length && (
                                     <>
-                                        <Button size="small" onClick={() => void copy()}>
+                                        <Button size="small" onClick={() => void handleLogCopy()}>
                                             Copy loaded logs
                                         </Button>
-                                        <Button size="small" onClick={download}>
+                                        <Button size="small" onClick={handleLogDownload}>
                                             Download loaded logs
                                         </Button>
                                     </>
@@ -309,19 +221,7 @@ function AwsBatchRun({ task, logTarget, runInvalidated = false, onRunInvalidated
                             </Stack>
                             {!logs.error && (
                                 <Typography variant="caption" role="status">
-                                    {paused
-                                        ? 'Paused'
-                                        : logs.phase === 'waiting'
-                                          ? 'Waiting for the job’s log stream…'
-                                          : logs.phase === 'loading'
-                                            ? 'Loading logs…'
-                                            : logs.phase === 'live'
-                                              ? 'Live · updates every 5 seconds'
-                                              : logs.phase === 'error'
-                                                ? 'Log updates stopped'
-                                                : logs.events.length
-                                                  ? 'Loaded available logs'
-                                                  : 'No CloudWatch log output is available for this run.'}
+                                    {getLogStatusText(paused, logs.phase, logs.events.length > 0)}
                                 </Typography>
                             )}
                             {logs.phase === 'loading' && !paused && <LinearProgress />}

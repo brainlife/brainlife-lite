@@ -2,7 +2,6 @@ const path = require('path');
 
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
-    'src/domains/task/AwsBatchTask.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
     'src/domains/datasetViewer/DatasetViewerSidebar.tsx',
     'src/domains/datatype/Datatype.tsx',
