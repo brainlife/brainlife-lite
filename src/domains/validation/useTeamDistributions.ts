@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Batch, engineApi } from './validationEngine';
+import { Batch } from './validationEngine';
+import { validationEngineQueries } from './validationEngineQueries';
 
 // The team slice shown by a chart: paged teams plus their per-image distributions.
 export function useTeamDistributions({
@@ -27,12 +28,6 @@ export function useTeamDistributions({
     }, [sourceKey, pageSize]);
     const visible = source.slice((currentPage - 1) * pageSize, currentPage * pageSize);
     const ids = visible.map((row) => row.id);
-    const query = useQuery({
-        queryKey: ['validation-engine', 'distributions', userId, comparisonKey, ids],
-        queryFn: ({ signal }) => engineApi.distributions(comparisonKey, ids, signal),
-        enabled: !!comparisonKey && !!ids.length,
-        retry: false,
-        staleTime: 60000,
-    });
+    const query = useQuery(validationEngineQueries.distributions(userId, comparisonKey, ids));
     return { pinnedOnly, setPinnedOnly, setPage, source, pages, currentPage, visible, query };
 }
