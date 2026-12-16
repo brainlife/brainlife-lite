@@ -2,27 +2,22 @@ import { useMemo, useState } from 'react';
 import {
     Box,
     Button,
-    Checkbox,
     Collapse,
     Skeleton,
     Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
     TextField,
     ToggleButton,
     ToggleButtonGroup,
-    Tooltip,
     Typography,
 } from '@mui/material';
 import { ScatterChart, ScatterSeries } from '@mui/x-charts/ScatterChart';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
 import { engineFilterSx, metricDirection, metricLabel } from '@/domains/validation/enginePresentation';
-import { consistencyPoints, teamMeanBins } from '@/domains/validation/consistencyData';
+import { consistencyChartModel, consistencyPoints } from '@/domains/validation/consistencyData';
+import { usePagedSearch } from '@/lib/usePagedSearch';
+import ChartDataTable from '@/ui/Charts/ChartDataTable';
+import ScoreHistogram from '@/ui/Charts/ScoreHistogram';
 import { chartColors } from '@/app/theme';
 
 const colors = chartColors;
@@ -49,22 +44,15 @@ export default function ConsistencyExplorer({
 }) {
     const [view, setView] = useState<'scatter' | 'distribution'>('scatter');
     const [showData, setShowData] = useState(false);
-    const [search, setSearch] = useState('');
-    const [page, setPage] = useState(0);
     const points = useMemo(() => consistencyPoints(rows, group, metric), [rows, group, metric]);
-    const plotted = points.filter((point) => point.sd !== undefined);
-    const selected = points.filter((point) => selectedIds.includes(point.row.id));
-    const background = plotted.filter((point) => !selectedIds.includes(point.row.id));
-    const distributionAvailable = points.length >= 20;
+    const { plotted, selected, background, distributionAvailable, bins, maxBin, maxSd, samePositions } =
+        consistencyChartModel(points, selectedIds);
     const distribution = distributionAvailable && view === 'distribution';
-    const bins = teamMeanBins(points);
-    const maxBin = Math.max(1, ...bins.map((bin) => bin.count));
-    const maxSd = Math.max(0.05, ...plotted.map((point) => point.sd! * 1.15));
-    const samePositions = plotted.length - new Set(plotted.map((point) => `${point.mean}:${point.sd}`)).size;
-    const searchable = points.filter((point) => point.row.team.toLowerCase().includes(search.toLowerCase().trim()));
-    const lastPage = Math.max(0, Math.ceil(searchable.length / PAGE_SIZE) - 1);
-    const currentPage = Math.min(page, lastPage);
-    const shown = searchable.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+    const { search, setSearch, setPage, matches, shown, currentPage, lastPage } = usePagedSearch(
+        points,
+        (point) => point.row.team,
+        PAGE_SIZE
+    );
     const colorFor = (id: string) => colors[Math.max(0, selectedIds.indexOf(id)) % colors.length];
     const label = metricLabel(metric);
     const axisDirection = metricDirection(metric) === 'lower' ? 'left' : 'right';
@@ -117,86 +105,21 @@ export default function ConsistencyExplorer({
                     </Typography>
                 </Box>
             ) : distribution ? (
-                <Box sx={{ mt: 2 }}>
-                    <Typography variant="caption" color="text.secondary">
-                        Teams per score interval · {points.length} scored teams
-                    </Typography>
-                    <Box
-                        role="img"
-                        aria-label={`Distribution of ${points.length} team-average ${label} scores in ten equal intervals from 0 to 1`}
-                        sx={{
-                            height: 180,
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(10,minmax(0,1fr))',
-                            gap: 0.5,
-                            mt: 1,
-                        }}
-                    >
-                        {bins.map((bin, index) => (
-                            <Tooltip key={bin.label} title={`${bin.label}: ${bin.count} teams`}>
-                                <Box
-                                    sx={{
-                                        minWidth: 0,
-                                        display: 'flex',
-                                        justifyContent: 'flex-end',
-                                        flexDirection: 'column',
-                                    }}
-                                >
-                                    <Typography fontSize=".68rem" textAlign="center" color="text.secondary">
-                                        {bin.count || ''}
-                                    </Typography>
-                                    <Box
-                                        sx={{
-                                            bgcolor: 'text.disabled',
-                                            height: `${(bin.count / maxBin) * 85}%`,
-                                            minHeight: bin.count ? 3 : 0,
-                                            borderRadius: '2px 2px 0 0',
-                                        }}
-                                    />
-                                    <Typography sx={{ fontSize: '.62rem', textAlign: 'center', mt: 0.5 }}>
-                                        {(index / 10).toFixed(1)}
-                                    </Typography>
-                                </Box>
-                            </Tooltip>
-                        ))}
-                    </Box>
-                    <Box
-                        sx={{
-                            height: selected.length ? 28 : 8,
-                            position: 'relative',
-                            mt: 1,
-                            borderTop: '1px solid',
-                            borderColor: 'divider',
-                        }}
-                    >
-                        {selected.map((point) => (
-                            <Tooltip key={point.row.id} title={`${point.row.team}: ${formatMetric(point.mean)}`}>
-                                <Box
-                                    component="button"
-                                    type="button"
-                                    aria-label={`Inspect ${point.row.team} in score distribution`}
-                                    onClick={() => onOpen(point.row)}
-                                    sx={{
-                                        position: 'absolute',
-                                        left: `clamp(7px, ${point.mean * 100}%, calc(100% - 7px))`,
-                                        top: -5,
-                                        transform: 'translateX(-50%)',
-                                        width: 11,
-                                        height: 11,
-                                        borderRadius: '50%',
-                                        border: '2px solid white',
-                                        bgcolor: colorFor(point.row.id),
-                                        cursor: 'pointer',
-                                    }}
-                                />
-                            </Tooltip>
-                        ))}
-                    </Box>
-                    <Typography variant="caption" color="text.secondary">
-                        Each team contributes one mean; this is not a distribution of individual image scores. Intervals
-                        include their lower bound; the final interval includes 1.0.
-                    </Typography>
-                </Box>
+                <ScoreHistogram
+                    bins={bins}
+                    maxCount={maxBin}
+                    caption={`Teams per score interval · ${points.length} scored teams`}
+                    ariaLabel={`Distribution of ${points.length} team-average ${label} scores in ten equal intervals from 0 to 1`}
+                    footnote="Each team contributes one mean; this is not a distribution of individual image scores. Intervals include their lower bound; the final interval includes 1.0."
+                    markers={selected.map((point) => ({
+                        id: point.row.id,
+                        title: `${point.row.team}: ${formatMetric(point.mean)}`,
+                        inspectLabel: `Inspect ${point.row.team} in score distribution`,
+                        position: point.mean,
+                        color: colorFor(point.row.id),
+                    }))}
+                    onMarkerClick={(id) => onOpen(points.find((point) => point.row.id === id)!.row)}
+                />
             ) : (
                 <>
                     <ScatterChart
@@ -328,101 +251,27 @@ export default function ConsistencyExplorer({
                             size="small"
                             label="Find a team in chart data"
                             value={search}
-                            onChange={(event) => {
-                                setSearch(event.target.value);
-                                setPage(0);
-                            }}
+                            onChange={(event) => setSearch(event.target.value)}
                             sx={{ ...engineFilterSx, width: '100%', mt: 1 }}
                         />
-                        <TableContainer>
-                            <Table
-                                size="small"
-                                aria-label={`${label} consistency chart data`}
-                                sx={{ tableLayout: 'fixed', '& th, & td': { px: 0.5, py: 0.75, fontSize: '.72rem' } }}
-                            >
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell sx={{ width: 32 }}>
-                                            <Box
-                                                component="span"
-                                                sx={{
-                                                    position: 'absolute',
-                                                    width: 1,
-                                                    height: 1,
-                                                    overflow: 'hidden',
-                                                    clipPath: 'inset(50%)',
-                                                }}
-                                            >
-                                                Compare
-                                            </Box>
-                                        </TableCell>
-                                        <TableCell>Team</TableCell>
-                                        <TableCell align="right" sx={{ width: 58 }}>
-                                            Mean
-                                        </TableCell>
-                                        <TableCell align="right" sx={{ width: 58 }}>
-                                            SD
-                                        </TableCell>
-                                        <TableCell align="right" sx={{ width: 30 }}>
-                                            n
-                                        </TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {shown.map((point) => (
-                                        <TableRow key={point.row.id} selected={selectedIds.includes(point.row.id)}>
-                                            <TableCell>
-                                                <Checkbox
-                                                    size="small"
-                                                    checked={selectedIds.includes(point.row.id)}
-                                                    disabled={
-                                                        selectedIds.length >= 5 && !selectedIds.includes(point.row.id)
-                                                    }
-                                                    onChange={() => onSelect(point.row)}
-                                                    inputProps={{ 'aria-label': `Compare ${point.row.team}` }}
-                                                    sx={{ p: 0.25 }}
-                                                />
-                                            </TableCell>
-                                            <TableCell>
-                                                <Button
-                                                    onClick={() => onOpen(point.row)}
-                                                    sx={{
-                                                        p: 0,
-                                                        minWidth: 0,
-                                                        maxWidth: '100%',
-                                                        justifyContent: 'flex-start',
-                                                        fontSize: '.72rem',
-                                                    }}
-                                                >
-                                                    <Box
-                                                        component="span"
-                                                        sx={{
-                                                            overflow: 'hidden',
-                                                            textOverflow: 'ellipsis',
-                                                            whiteSpace: 'nowrap',
-                                                        }}
-                                                    >
-                                                        {point.row.team}
-                                                    </Box>
-                                                </Button>
-                                            </TableCell>
-                                            <TableCell align="right">{formatMetric(point.mean)}</TableCell>
-                                            <TableCell align="right">{formatMetric(point.sd)}</TableCell>
-                                            <TableCell align="right">{point.n}</TableCell>
-                                        </TableRow>
-                                    ))}
-                                    {!shown.length && (
-                                        <TableRow>
-                                            <TableCell colSpan={5}>No matching teams.</TableCell>
-                                        </TableRow>
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                        <ChartDataTable
+                            ariaLabel={`${label} consistency chart data`}
+                            rows={shown.map((point) => ({
+                                id: point.row.id,
+                                name: point.row.team,
+                                mean: formatMetric(point.mean),
+                                sd: formatMetric(point.sd),
+                                n: point.n,
+                                checked: selectedIds.includes(point.row.id),
+                                checkDisabled: selectedIds.length >= 5 && !selectedIds.includes(point.row.id),
+                            }))}
+                            onToggle={(id) => onSelect(points.find((point) => point.row.id === id)!.row)}
+                            onOpen={(id) => onOpen(points.find((point) => point.row.id === id)!.row)}
+                        />
                         <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.5}>
                             <Typography variant="caption" color="text.secondary">
-                                {searchable.length ? currentPage * PAGE_SIZE + 1 : 0}–
-                                {Math.min((currentPage + 1) * PAGE_SIZE, searchable.length)} of {searchable.length}
+                                {matches.length ? currentPage * PAGE_SIZE + 1 : 0}–
+                                {Math.min((currentPage + 1) * PAGE_SIZE, matches.length)} of {matches.length}
                             </Typography>
                             <Stack direction="row">
                                 <Button size="small" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>
