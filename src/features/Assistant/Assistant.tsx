@@ -12,6 +12,7 @@ import { useAssistantContext } from '@/domains/assistant/AssistantContext';
 import { IForm } from '@/domains/assistant/Assistant.model';
 import useChatComposer from '@/domains/assistant/useChatComposer';
 import { useSnackbar } from 'notistack';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function Assistant() {
     const { enqueueSnackbar } = useSnackbar();
@@ -191,7 +192,7 @@ function Assistant() {
 
                     {/* Messages scroll area */}
                     <Box sx={{ flexGrow: 1, overflow: 'hidden', p: '2rem', pt: '1rem', boxSizing: 'border-box' }}>
-                        <Box sx={{ overflow: 'auto', height: '100%' }} className="sleek-scrollbar">
+                        <Box sx={{ ...sleekScrollbarSx, overflow: 'auto', height: '100%' }}>
                             {messages.length === 0 && (
                                 <Stack
                                     spacing={2}
@@ -244,7 +245,7 @@ function Assistant() {
                                 multiline
                                 maxRows={4}
                                 slotProps={{
-                                    htmlInput: { className: 'sleek-scrollbar' },
+                                    htmlInput: { sx: sleekScrollbarSx },
                                     input: {
                                         sx: {
                                             borderRadius: '24px',

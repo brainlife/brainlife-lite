@@ -46,25 +46,6 @@ const grandfatheredLongFiles = [
     'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 
-const grandfatheredCssImportFiles = [
-    'src/app/App.tsx',
-    'src/ui/BaseConfigTable/BaseConfigTable.tsx',
-    'src/app/Sidenav/Sidenav.tsx',
-    'src/features/Apps/components/AppConfigurations.tsx',
-    'src/features/PublicationSettings/PublicationSettings.tsx',
-    'src/features/Publications/components/PublicationPageHeader.tsx',
-    'src/features/Publications/components/PublicationPagePub2.tsx',
-    'src/features/Publications/components/PublicationPageSkeleton.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsAppearance.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupData.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMedia.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroups.tsx',
-    'src/features/Publications/components/PublicationVisualizationViewer.tsx',
-    'src/app/main.tsx',
-];
-
 const defaultAxiosMessage =
     'Use the shared client from @/app/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/app/axios.config instead.';
 const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
@@ -407,10 +388,6 @@ module.exports = {
             rules: { 'max-lines': 'off' },
         },
         {
-            files: grandfatheredCssImportFiles,
-            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
-        },
-        {
             files: ['src/domains/**', 'src/app/axios.config.ts'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true }) },
         },
@@ -426,11 +403,6 @@ module.exports = {
             files: ['src/domains/**/*.ts', 'src/domains/**/use*.tsx'],
             excludedFiles: ['**/*.{spec,test}.{ts,tsx}'],
             rules: { 'no-restricted-imports': restrictedImports({ axios: false, css: true, domainLogic: true }) },
-        },
-        {
-            // Grandfathered CSS imports inside src/domains. It must come after the overrides above to replace them.
-            files: ['src/domains/user/AvatarProfile.tsx'],
-            rules: { 'no-restricted-imports': restrictedImports({ axios: true, css: false }) },
         },
         {
             // Helpers and constants take and return plain data. no-restricted-syntax options do not merge, so a

@@ -15,6 +15,7 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Search, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
 
@@ -66,6 +67,7 @@ function ResourceSettingsAppsList({
         <TableContainer
             ref={appsScrollRef}
             sx={{
+                ...sleekScrollbarSx,
                 border: '1px solid',
                 borderColor: 'divider',
                 borderRadius: 1,
@@ -73,7 +75,6 @@ function ResourceSettingsAppsList({
                 overflow: 'auto',
                 overflowAnchor: 'none',
             }}
-            className="sleek-scrollbar"
         >
             <Table size="small" stickyHeader>
                 <TableHead>

@@ -11,6 +11,7 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const LIST_MAX_HEIGHT = 260;
 
@@ -49,8 +50,7 @@ function SummaryNeedsAction({ items, activeRuleCount }: { items: NeedsActionItem
         <Box>
             <Stack
                 divider={<Box sx={{ borderTop: 1, borderColor: 'divider' }} />}
-                className="sleek-scrollbar"
-                sx={{ maxHeight: LIST_MAX_HEIGHT, overflowY: 'auto', pr: 0.5 }}
+                sx={{ ...sleekScrollbarSx, maxHeight: LIST_MAX_HEIGHT, overflowY: 'auto', pr: 0.5 }}
             >
                 {sortedItems.map((item) => {
                     const ruleId = item.rule?._id ?? '';

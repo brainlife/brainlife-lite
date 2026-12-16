@@ -10,7 +10,7 @@ The goal is modular code: one job per file, logic you can test without rendering
 
 Use [Material UI](https://mui.com/) for interface components. Prefer the existing MUI components and their props (`variant`, `color`, `spacing`, `size`, `alignItems`) over custom markup.
 
-Do not add new `.css` files, CSS modules, global classes, or `styled()` components for ordinary layout. A few older screens still have their own stylesheets. Leave those alone unless the task is to change them. New UI uses MUI.
+Do not add new `.css` files, CSS modules, global classes, or `styled()` components for ordinary layout. No screen has its own stylesheet any more, and `npm run lint` fails on a new `.css` import (the `reactflow` style imports are the only exception). New UI uses MUI.
 
 When a MUI prop is not enough, override with a small `sx` object: spacing, display, or a color token. Do not build a stylesheet inside `sx` (long blocks, nested `& .Mui…` selectors, media-query systems, or pseudo-element styling). If the override is getting large, use an existing layout component or a token in the theme instead.
 
@@ -81,7 +81,7 @@ Take the first rule that fits:
 
 Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. `ui/` has no cap. Lint does not check this; review does.
 
-Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps` and `features/Datatypes`. `features/Publications` is at 30. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
+Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps`, `features/Datatypes` and `features/Publications`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
 
 Placement is a review item. These rules may be loosened or tightened as the layout settles.
 

@@ -21,6 +21,7 @@ import BossDBTableHead from './components/BossDBTableHead';
 import { useBossDBNavigation } from './contexts/BossDBNavigationContext';
 import { BOSSDB_PAGE_SIZE_OPTIONS } from './contexts/BossDBNavigationContext.defs';
 import useBossDBTableState from './hooks/useBossDBTableState';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function BossDBData() {
     const { dataTableFilters, updateDataTableFilter } = useBossDBNavigation();
@@ -106,8 +107,8 @@ function BossDBData() {
                 <TableContainer
                     component={Paper}
                     elevation={0}
-                    className="sleek-scrollbar"
                     sx={{
+                        ...sleekScrollbarSx,
                         maxHeight: 'calc(100vh - 284px)',
                         overflow: 'auto',
                         opacity: isFetching && !isLoading ? 0.6 : 1,

@@ -10,6 +10,7 @@ import { ChevronRight, Maximize2, Plus, Send } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useEffect, useRef } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 export const SKAI_PANEL_WIDTH = 440;
 
@@ -76,7 +77,7 @@ function SkaiSidePanel({ onClose }: { onClose: () => void }) {
                 </Tooltip>
             </Stack>
 
-            <Box ref={scrollRef} sx={{ flex: 1, overflowY: 'auto', p: 2 }} className="sleek-scrollbar">
+            <Box ref={scrollRef} sx={{ ...sleekScrollbarSx, flex: 1, overflowY: 'auto', p: 2 }}>
                 {messages.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         Ask about your projects, data or runs.

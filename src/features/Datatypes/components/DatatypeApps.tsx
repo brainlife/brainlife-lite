@@ -24,6 +24,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { ReactNode, useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { lineClampSx, sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const roleLabel: Record<DatatypeAppRole, string> = {
     input: 'Apps that take this datatype as input',
@@ -204,7 +205,7 @@ function DatatypeApps({ datatypeId }: { datatypeId: string }) {
                     No apps match your filters.
                 </Typography>
             ) : (
-                <Box sx={{ maxHeight: 360, overflow: 'auto' }} className="sleek-scrollbar">
+                <Box sx={{ ...sleekScrollbarSx, maxHeight: 360, overflow: 'auto' }}>
                     <Stack spacing={0.75}>
                         {matchingApps.map(({ app }) => (
                             <Box
@@ -240,7 +241,7 @@ function DatatypeApps({ datatypeId }: { datatypeId: string }) {
                                         </Typography>
                                     </Box>
                                     {(app.desc_override || app.desc) && (
-                                        <Typography variant="caption" color="text.secondary" className="line-clamp-2">
+                                        <Typography sx={lineClampSx(2)} variant="caption" color="text.secondary">
                                             {app.desc_override || app.desc}
                                         </Typography>
                                     )}

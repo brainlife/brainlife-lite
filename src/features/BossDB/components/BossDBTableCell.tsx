@@ -2,6 +2,7 @@ import Datatype from '@/domains/datatype/Datatype';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { bossDBDatatypeTag, SUBJECT_SESSION_COLUMN_ID } from '../BossDB.helpers';
 import type { BossDBTableCellContext } from '../hooks/useBossDBTableState';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function BossDBTableCell({ getValue, column, row }: BossDBTableCellContext) {
     if (column.id === 'Datatype') {
@@ -47,7 +48,7 @@ function BossDBTableCell({ getValue, column, row }: BossDBTableCellContext) {
                     },
                 }}
             >
-                <Typography variant="body2" sx={{ fontSize: '10px' }} className="line-clamp-1">
+                <Typography variant="body2" sx={{ fontSize: '10px', ...lineClampSx(1) }}>
                     {name || '—'}
                 </Typography>
             </Tooltip>

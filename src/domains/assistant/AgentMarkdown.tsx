@@ -7,6 +7,7 @@ import type { PluggableList } from 'unified';
 import type { IProvenanceContent, IProvenanceSource } from './Assistant.model';
 import { buildRanges, remarkProvenance } from './provenance';
 import { agentMarkdownComponents, makeLinkRenderer } from './AgentMarkdownComponents';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const urlTransform = (url: string) => (url.startsWith('panel://') ? url : defaultUrlTransform(url));
 
@@ -79,8 +80,8 @@ function SourceCard({ source }: { source: IProvenanceSource }) {
                 <Typography
                     variant="caption"
                     component="pre"
-                    className="sleek-scrollbar"
                     sx={{
+                        ...sleekScrollbarSx,
                         m: 0,
                         mt: 0.5,
                         p: 1,

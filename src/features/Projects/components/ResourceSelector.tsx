@@ -11,6 +11,7 @@ import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import { IResource } from '@/domains/resource/Resource.model';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 import { useMemo } from 'react';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 export function getResourceLabel(resource: IResource): string {
     return resource.name || resource._id || 'Unknown resource';
@@ -104,10 +105,9 @@ function ResourceSelector({
                             </Stack>
                             {resource.config?.desc && (
                                 <Typography
-                                    sx={{ fontSize: 'inherit' }}
+                                    sx={{ fontSize: 'inherit', ...lineClampSx(2) }}
                                     variant="body2"
                                     color="text.secondary"
-                                    className="line-clamp-2"
                                 >
                                     {resource.config.desc}
                                 </Typography>
