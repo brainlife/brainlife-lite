@@ -6,6 +6,9 @@ import { useImageReview } from './useImageReview';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 
+let payload: { sub: string; scopes: { warehouse: string[] } } = { sub: 'u', scopes: { warehouse: [] } };
+vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { payload } }) }));
+
 const get = vi.mocked(api.get);
 const image = (id: string, label: string, dice: number, subject = 's1') => ({
     id,
@@ -33,12 +36,15 @@ function setup(referenceAllowed = true, group: 'raw' | 'target_informed_neighbor
     const wrapper = ({ children }: PropsWithChildren) => (
         <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
     );
-    return renderHook(() => useImageReview({ sub: 'u', scopes: { warehouse: [] } }, 'b1', undefined, group), {
+    return renderHook(() => useImageReview('b1', undefined, group), {
         wrapper,
     });
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+    vi.clearAllMocks();
+    payload = { sub: 'u', scopes: { warehouse: [] } };
+});
 
 describe('useImageReview', () => {
     it('sorts images by label and selects the first one by default', async () => {
@@ -72,8 +78,9 @@ describe('useImageReview', () => {
             <QueryClientProvider client={client}>{children}</QueryClientProvider>
         );
         const client = new QueryClient();
+        payload = { sub: 'u', scopes: { warehouse: ['admin'] } };
         get.mockResolvedValue({ data: { batchId: 'b1', team: 'A', referenceAllowed: false, images: [] } });
-        renderHook(() => useImageReview({ sub: 'u', scopes: { warehouse: ['admin'] } }, 'b1'), { wrapper });
+        renderHook(() => useImageReview('b1'), { wrapper });
         await waitFor(() => expect(client.getQueryData(['validation-image-review', 'u:admin', 'b1'])).toBeTruthy());
     });
 
