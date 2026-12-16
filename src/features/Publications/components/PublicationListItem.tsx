@@ -6,7 +6,6 @@ import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
 import { getAppLabel } from '@/domains/app/AppSelector.helpers';
 import { datatypeQueries } from '@/domains/datatype/datatypeQueries';
 import { IBrainlifeLiteProfile } from '@/domains/user/userQueries';
-import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
 import { IProject } from '@/domains/project/Project.model';
 import { getId } from '@/lib/mongoId';
@@ -14,13 +13,17 @@ import { IPublication } from '@/domains/publication/Publication.model';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, ExternalLink } from 'lucide-react';
-import { ReactNode, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { getPublicationAppIds } from '../hooks/useSearchPublications.helpers';
+import {
+    formatPublicationCreateDate,
+    getPublicationDatatypes,
+    MAX_VISIBLE_APPS,
+    MAX_VISIBLE_DATATYPES,
+    resolvePublicationApps,
+} from './PublicationListItem.helpers';
+import PublicationListItemSideCell from './PublicationListItemSideCell';
 import PublicationProjectAvatar from './PublicationProjectAvatar';
-
-const MAX_VISIBLE_DATATYPES = 8;
-const MAX_VISIBLE_APPS = 3;
 
 const aboveRowLinkSx = {
     position: 'relative',
@@ -58,50 +61,16 @@ function PublicationListItem({
     const project = projectId ? projectsMap.get(projectId) : undefined;
     const publicationRoute = publication._id ? `/publications/${publication._id}` : undefined;
     const authors = publication.authors || [];
-    const datatypes = useMemo(() => {
-        const embeddedDatatypesById = new Map<string, IDataType>();
-
-        (publication.releases || []).forEach((release) => {
-            (release.sets || []).forEach((set) => {
-                if (!set.datatype?._id || embeddedDatatypesById.has(set.datatype._id)) return;
-                embeddedDatatypesById.set(set.datatype._id, set.datatype);
-            });
-        });
-
-        return Array.from(embeddedDatatypesById.entries())
-            .map(([datatypeId, embeddedDatatype]) => datatypesMap?.get(datatypeId)?.datatype ?? embeddedDatatype)
-            .filter((datatype): datatype is IDataType => !!datatype?._id)
-            .sort((left, right) =>
-                (left.name ?? '').localeCompare(right.name ?? '', undefined, { sensitivity: 'base' })
-            );
-    }, [publication.releases, datatypesMap]);
-    const { resolvedApps, privateAppCount } = useMemo(() => {
-        const publicationAppIds = getPublicationAppIds(publication);
-        const apps = publicationAppIds
-            .filter((appId) => appsMap.has(appId))
-            .map((appId) => appsMap.get(appId)!)
-            .sort((left, right) =>
-                getAppLabel(left).localeCompare(getAppLabel(right), undefined, { sensitivity: 'base' })
-            );
-
-        return {
-            resolvedApps: apps,
-            privateAppCount: publicationAppIds.filter((appId) => !appsMap.has(appId)).length,
-        };
-    }, [publication, appsMap]);
+    const datatypes = useMemo(() => getPublicationDatatypes(publication, datatypesMap), [publication, datatypesMap]);
+    const { resolvedApps, privateAppCount } = useMemo(
+        () => resolvePublicationApps(publication, appsMap),
+        [publication, appsMap]
+    );
     const visibleDatatypes = datatypes.slice(0, MAX_VISIBLE_DATATYPES);
     const hiddenDatatypeCount = Math.max(0, datatypes.length - MAX_VISIBLE_DATATYPES);
     const visibleApps = resolvedApps.slice(0, MAX_VISIBLE_APPS);
     const hiddenAppCount = Math.max(0, resolvedApps.length - MAX_VISIBLE_APPS);
-    const createDate = publication.create_date ? new Date(publication.create_date) : undefined;
-    const formattedCreateDate =
-        createDate && !Number.isNaN(createDate.getTime())
-            ? createDate.toLocaleDateString(undefined, {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-              })
-            : 'Date unavailable';
+    const formattedCreateDate = formatPublicationCreateDate(publication.create_date);
 
     return (
         <PageSectionListItem
@@ -233,7 +202,7 @@ function PublicationListItem({
                     </Stack>
                 </Box>
 
-                <SideCell label={datatypes.length > 0 ? 'Datatypes' : undefined}>
+                <PublicationListItemSideCell label={datatypes.length > 0 ? 'Datatypes' : undefined}>
                     {visibleDatatypes.map((datatype) => {
                         const name = datatype.name || datatype._id || 'Datatype';
                         return (
@@ -257,9 +226,11 @@ function PublicationListItem({
                             <Chip label={`+${hiddenDatatypeCount}`} size="small" variant="outlined" sx={sideTagSx} />
                         </Tooltip>
                     )}
-                </SideCell>
+                </PublicationListItemSideCell>
 
-                <SideCell label={resolvedApps.length > 0 || privateAppCount > 0 ? 'Apps' : undefined}>
+                <PublicationListItemSideCell
+                    label={resolvedApps.length > 0 || privateAppCount > 0 ? 'Apps' : undefined}
+                >
                     {visibleApps.map((app) => (
                         <Chip
                             key={app._id}
@@ -292,46 +263,9 @@ function PublicationListItem({
                                 : `${privateAppCount} private app${privateAppCount === 1 ? '' : 's'}`}
                         </Typography>
                     )}
-                </SideCell>
+                </PublicationListItemSideCell>
             </Box>
         </PageSectionListItem>
-    );
-}
-
-function SideCell({ label, children }: { label?: string; children: ReactNode }) {
-    return (
-        <Box
-            sx={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignContent: 'center',
-                alignItems: 'center',
-                alignSelf: 'stretch',
-                gap: 0.4,
-                pb: 0.5,
-                pl: { xs: 6.5, md: 1 },
-                pr: { md: 1 },
-                width: { xs: '100%', md: 150, lg: 180 },
-                flexShrink: 0,
-                overflow: 'hidden',
-            }}
-        >
-            {label && (
-                <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{
-                        display: { xs: 'inline', md: 'none' },
-                        typography: 'caption',
-                        textTransform: 'uppercase',
-                        minWidth: 64,
-                    }}
-                >
-                    {label}
-                </Typography>
-            )}
-            {children}
-        </Box>
     );
 }
 

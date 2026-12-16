@@ -46,3 +46,49 @@ export function buildVisualizationListUrl(publicationId: string, groupRef: strin
         `pub/${encodeURIComponent(publicationId)}/viz-data-list/${encodeURIComponent(groupRef)}/${visualizationIndex}`
     );
 }
+
+export function publicationListsUser(people: unknown[] | undefined, userId: string | undefined): boolean {
+    if (!userId) return false;
+    return (people ?? []).some((person) => {
+        if (typeof person === 'string' || typeof person === 'number') return String(person) === userId;
+        if (!person || typeof person !== 'object' || !('sub' in person)) return false;
+        const sub = person.sub;
+        return (typeof sub === 'string' || typeof sub === 'number') && String(sub) === userId;
+    });
+}
+
+export function getContactLabel(contact: unknown): string {
+    if (!contact) return 'Unknown';
+    if (typeof contact === 'string') return contact;
+    const maybeContact = contact as { fullname?: string; email?: string };
+    return maybeContact.fullname || maybeContact.email || 'Unknown';
+}
+
+export function buildApaCitation({
+    authorNames,
+    createDate,
+    title,
+    doi,
+}: {
+    authorNames: string[];
+    createDate?: string;
+    title?: string;
+    doi?: string;
+}): string {
+    const year = createDate ? new Date(createDate).getFullYear() : 'n.d.';
+
+    let authorStr = '';
+    if (authorNames.length === 1) {
+        authorStr = authorNames[0] || '';
+    } else if (authorNames.length > 1) {
+        authorStr = `${authorNames.slice(0, -1).join(', ')}, & ${authorNames[authorNames.length - 1]}`;
+    }
+
+    const parts = [];
+    if (authorStr) parts.push(authorStr);
+    parts.push(`(${year}).`);
+    parts.push(`${title || ''}.`);
+    if (doi) parts.push(`https://doi.org/${doi}`);
+
+    return parts.join(' ').trim();
+}
