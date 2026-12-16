@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import S3DownloadProgressSnackbar from './S3DownloadProgressSnackbar';
 
@@ -27,4 +27,14 @@ it('shows progress against the total with the percentage', () => {
 it('renders nothing while closed', () => {
     render(<S3DownloadProgressSnackbar open={false} downloadProgress={undefined} onClose={vi.fn()} />);
     expect(screen.queryByText('Downloading')).not.toBeInTheDocument();
+});
+
+it('stays open when the page is clicked but closes on Escape', async () => {
+    const onClose = vi.fn();
+    render(<S3DownloadProgressSnackbar open downloadProgress={undefined} onClose={onClose} />);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.click(document.body);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
 });
