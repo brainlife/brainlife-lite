@@ -26,7 +26,7 @@ export function formatProjectDate(dateString: string | undefined): string | unde
 }
 
 export function resolveProjectDatatypes(
-    stats: IProject['stats'],
+    stats: IProject['stats'] | undefined,
     datatypesMap: IDatatypesMap | undefined
 ): IDataType[] {
     const resolvedById = new Map<string, IDataType>();
@@ -57,7 +57,7 @@ export function resolveProjectDatatypes(
     );
 }
 
-export function resolveProjectAppNames(stats: IProject['stats']): string[] {
+export function resolveProjectAppNames(stats: IProject['stats'] | undefined): string[] {
     const labelsById = new Map<string, string>();
 
     (stats?.apps || []).forEach((entry) => {
