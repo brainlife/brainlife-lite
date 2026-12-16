@@ -58,3 +58,29 @@ it('keeps only one column sorted at a time', () => {
         undefined,
     ]);
 });
+
+it('resets each of the other sorted columns when a column is chosen', () => {
+    const { result } = renderHook(() => useS3ItemFilters(items));
+    const toggles = {
+        size: () => result.current.handleSizeSortToggle(),
+        modified: () => result.current.handleModifiedSortToggle(),
+        name: () => result.current.handleNameSortToggle(),
+    };
+    const sorted = () => ({
+        size: result.current.sortBySize,
+        modified: result.current.sortByModified,
+        name: result.current.sortByName,
+    });
+    for (const previous of Object.keys(toggles) as (keyof typeof toggles)[]) {
+        for (const chosen of Object.keys(toggles) as (keyof typeof toggles)[]) {
+            if (previous === chosen) continue;
+            act(toggles[previous]);
+            expect(sorted()[previous]).toBeDefined();
+            act(toggles[chosen]);
+            expect(sorted()).toEqual({ size: undefined, modified: undefined, name: undefined, [chosen]: 'asc' });
+            act(toggles[chosen]);
+            act(toggles[chosen]);
+            expect(sorted()[chosen]).toBeUndefined();
+        }
+    }
+});

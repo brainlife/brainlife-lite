@@ -105,3 +105,25 @@ it('tells the user when loading fails', async () => {
         preventDuplicate: true,
     });
 });
+
+it('empties the list straight away when a folder is opened or a breadcrumb is clicked', async () => {
+    getS3Files.mockResolvedValue(page(['a.txt']));
+    const { result } = render('/p?path=data/');
+    await waitFor(() => expect(result.current.s3Items).toHaveLength(1));
+    await waitFor(() => expect(result.current.breadcrumbItems).toHaveLength(2));
+
+    getS3Files.mockReturnValue(new Promise(() => undefined));
+    act(() => result.current.handleFolderOpen('data/sub/'));
+    expect(result.current.s3Items).toEqual([]);
+});
+
+it('empties the list straight away on a breadcrumb click', async () => {
+    getS3Files.mockResolvedValue(page(['a.txt']));
+    const { result } = render('/p?path=data/');
+    await waitFor(() => expect(result.current.s3Items).toHaveLength(1));
+    await waitFor(() => expect(result.current.breadcrumbItems).toHaveLength(2));
+
+    getS3Files.mockReturnValue(new Promise(() => undefined));
+    act(() => result.current.breadcrumbItems[0].onClick?.());
+    expect(result.current.s3Items).toEqual([]);
+});
