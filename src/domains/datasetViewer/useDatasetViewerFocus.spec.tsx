@@ -50,4 +50,24 @@ describe('useDatasetViewerFocus', () => {
 
         expect(result.current.focusedDatasetId).toBeNull();
     });
+
+    it('keeps keyboard focus on the new panel toggle when focus moves straight from one panel to another', () => {
+        const toggleA = document.createElement('button');
+        const toggleB = document.createElement('button');
+        document.body.append(toggleA, toggleB);
+        const { result } = renderHook(() => useDatasetViewerFocus(['a', 'b']));
+        act(() => {
+            result.current.handlePanelFocusToggleRef('a', toggleA);
+            result.current.handlePanelFocusToggleRef('b', toggleB);
+        });
+        act(() => result.current.handlePanelFocusToggle('a'));
+
+        toggleB.focus();
+        act(() => result.current.handlePanelFocusToggle('b'));
+
+        expect(result.current.focusedDatasetId).toBe('b');
+        expect(document.activeElement).toBe(toggleB);
+        toggleA.remove();
+        toggleB.remove();
+    });
 });
