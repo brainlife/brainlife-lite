@@ -67,7 +67,7 @@ describe('usePipelineAutomationActions', () => {
 
     it('opens the rule and closes the menus when viewing', () => {
         const { result, onOpen } = setup();
-        act(() => result.current.openMenu(document.createElement('div')));
+        act(() => result.current.handleMenuOpen(document.createElement('div')));
         act(() => result.current.handleViewRule());
         expect(onOpen).toHaveBeenCalled();
         expect(result.current.menuAnchor).toBeNull();
@@ -75,7 +75,7 @@ describe('usePipelineAutomationActions', () => {
 
     it('opens the edit modal and closes the menus when editing', () => {
         const { result } = setup();
-        act(() => result.current.openMenu(document.createElement('div')));
+        act(() => result.current.handleMenuOpen(document.createElement('div')));
         act(() => result.current.handleEditRule());
         expect(mocks.openPipelineModal).toHaveBeenCalledWith('r1', 'edit');
         expect(result.current.menuAnchor).toBeNull();
@@ -84,7 +84,7 @@ describe('usePipelineAutomationActions', () => {
     it('saves the reordered pipeline and closes the menus on success', () => {
         mocks.updatePipelines.mockImplementation((_vars, options) => options.onSuccess());
         const { result } = setup('r1');
-        act(() => result.current.openMenu(document.createElement('div')));
+        act(() => result.current.handleMenuOpen(document.createElement('div')));
         act(() => result.current.handleReorder('down'));
         expect(mocks.updatePipelines.mock.calls[0][0].projectId).toBe('p1');
         expect(mocks.updatePipelines.mock.calls[0][0].pipeline.items[0].ruleId).toBe('r2');
@@ -127,8 +127,8 @@ describe('usePipelineAutomationActions', () => {
 
     it('opens the delete dialog and closes the menus', () => {
         const { result } = setup();
-        act(() => result.current.openMenu(document.createElement('div')));
-        act(() => result.current.openDeleteDialog());
+        act(() => result.current.handleMenuOpen(document.createElement('div')));
+        act(() => result.current.handleDeleteDialogOpen());
         expect(result.current.deleteDialogOpen).toBe(true);
         expect(result.current.menuAnchor).toBeNull();
     });
@@ -136,7 +136,7 @@ describe('usePipelineAutomationActions', () => {
     it('deletes the rule, closes the dialog and the open modal for that rule', () => {
         mocks.deleteRule.mockImplementation((_vars, options) => options.onSuccess());
         const { result } = setup('r1');
-        act(() => result.current.openDeleteDialog());
+        act(() => result.current.handleDeleteDialogOpen());
         act(() => result.current.handleDeleteRule());
         expect(mocks.deleteRule.mock.calls[0][0]).toEqual({ ruleId: 'r1', projectId: 'p1' });
         expect(result.current.deleteDialogOpen).toBe(false);

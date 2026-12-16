@@ -52,7 +52,7 @@ function PipelineAutomationsListItem({
 }) {
     const appName = rule?.app?.name;
     const isNotGrouped = groupPipelineItemIndex == null;
-    const actions = usePipelineAutomationActions({
+    const automationActions = usePipelineAutomationActions({
         ruleId: node.ruleId,
         pipeline,
         groupPipelineItemIndex,
@@ -143,7 +143,7 @@ function PipelineAutomationsListItem({
                             aria-label="Automation settings"
                             onClick={(event) => {
                                 event.stopPropagation();
-                                actions.openMenu(event.currentTarget);
+                                automationActions.handleMenuOpen(event.currentTarget);
                             }}
                             sx={{ flexShrink: 0 }}
                         >
@@ -154,7 +154,7 @@ function PipelineAutomationsListItem({
             </ListItemButton>
 
             <PipelineAutomationsListItemMenus
-                actions={actions}
+                automationActions={automationActions}
                 pipelineGroupOptions={pipelineGroupOptions}
                 managed={!!rule?.managed}
             />

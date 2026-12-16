@@ -1,64 +1,64 @@
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import { Box, Menu, MenuItem, Typography } from '@mui/material';
 import { ArrowDown, ArrowLeftRight, ArrowUp, ListIcon, Pencil, Trash2 } from 'lucide-react';
-import type usePipelineAutomationActions from '../hooks/usePipelineAutomationActions';
+import type { PipelineAutomationActions } from '../hooks/usePipelineAutomationActions';
 import type { PipelineGroupOption } from './PipelineAutomationsListItem';
 
 function PipelineAutomationsListItemMenus({
-    actions,
+    automationActions,
     pipelineGroupOptions,
     managed,
 }: {
-    actions: ReturnType<typeof usePipelineAutomationActions>;
+    automationActions: PipelineAutomationActions;
     pipelineGroupOptions: PipelineGroupOption[];
     /** A standard pipeline's copy: the lab or center changes it, not the project */
     managed: boolean;
 }) {
     return (
         <>
-            {actions.menuAnchor && (
+            {automationActions.menuAnchor && (
                 <Menu
-                    anchorEl={actions.menuAnchor}
+                    anchorEl={automationActions.menuAnchor}
                     open
-                    onClose={actions.closeMenus}
+                    onClose={automationActions.handleMenusClose}
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                     transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                 >
-                    <MenuItem onClick={actions.handleViewRule}>
+                    <MenuItem onClick={automationActions.handleViewRule}>
                         <ListIcon size={16} style={{ marginRight: 8 }} />
                         View Automation
                     </MenuItem>
                     {!managed && (
-                        <MenuItem onClick={actions.handleEditRule}>
+                        <MenuItem onClick={automationActions.handleEditRule}>
                             <Pencil size={16} style={{ marginRight: 8 }} />
                             Edit
                         </MenuItem>
                     )}
                     {!managed && (
                         <MenuItem
-                            onClick={(event) => actions.openMoveMenu(event.currentTarget)}
-                            disabled={actions.updatePipelinesIsPending}
+                            onClick={(event) => automationActions.handleMoveMenuOpen(event.currentTarget)}
+                            disabled={automationActions.updatePipelinesIsPending}
                         >
                             <ArrowLeftRight size={16} style={{ marginRight: 8 }} />
                             Switch Group
                         </MenuItem>
                     )}
                     <MenuItem
-                        onClick={() => actions.handleReorder('up')}
-                        disabled={!actions.canMoveUp || actions.updatePipelinesIsPending}
+                        onClick={() => automationActions.handleReorder('up')}
+                        disabled={!automationActions.canMoveUp || automationActions.updatePipelinesIsPending}
                     >
                         <ArrowUp size={16} style={{ marginRight: 8 }} />
                         Move up
                     </MenuItem>
                     <MenuItem
-                        onClick={() => actions.handleReorder('down')}
-                        disabled={!actions.canMoveDown || actions.updatePipelinesIsPending}
+                        onClick={() => automationActions.handleReorder('down')}
+                        disabled={!automationActions.canMoveDown || automationActions.updatePipelinesIsPending}
                     >
                         <ArrowDown size={16} style={{ marginRight: 8 }} />
                         Move down
                     </MenuItem>
                     {!managed && (
-                        <MenuItem onClick={actions.openDeleteDialog} sx={{ color: 'error.main' }}>
+                        <MenuItem onClick={automationActions.handleDeleteDialogOpen} sx={{ color: 'error.main' }}>
                             <Trash2 size={16} style={{ marginRight: 8 }} />
                             Delete
                         </MenuItem>
@@ -66,43 +66,45 @@ function PipelineAutomationsListItemMenus({
                 </Menu>
             )}
 
-            {actions.moveMenuAnchor && (
+            {automationActions.moveMenuAnchor && (
                 <Menu
-                    anchorEl={actions.moveMenuAnchor}
+                    anchorEl={automationActions.moveMenuAnchor}
                     open
-                    onClose={actions.closeMoveMenu}
+                    onClose={automationActions.handleMoveMenuClose}
                     anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
                     transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                 >
                     {pipelineGroupOptions.map((group) => (
                         <MenuItem
                             key={`${group.itemIndex}:${group.id || group.name}`}
-                            disabled={actions.updatePipelinesIsPending}
-                            onClick={() => actions.handleMoveToGroup({ type: 'group', itemIndex: group.itemIndex })}
+                            disabled={automationActions.updatePipelinesIsPending}
+                            onClick={() =>
+                                automationActions.handleMoveToGroup({ type: 'group', itemIndex: group.itemIndex })
+                            }
                         >
                             {group.name}
                         </MenuItem>
                     ))}
                     <MenuItem
-                        disabled={actions.updatePipelinesIsPending}
-                        onClick={() => actions.handleMoveToGroup({ type: 'ungrouped' })}
+                        disabled={automationActions.updatePipelinesIsPending}
+                        onClick={() => automationActions.handleMoveToGroup({ type: 'ungrouped' })}
                     >
                         Not grouped
                     </MenuItem>
                 </Menu>
             )}
 
-            {actions.deleteDialogOpen && (
+            {automationActions.deleteDialogOpen && (
                 <ConfirmationDialog
                     isOpen
                     onClose={(confirmed) => {
                         if (!confirmed) {
-                            actions.closeDeleteDialog();
+                            automationActions.handleDeleteDialogClose();
                             return;
                         }
-                        actions.handleDeleteRule();
+                        automationActions.handleDeleteRule();
                     }}
-                    isLoading={actions.deleteRuleIsPending}
+                    isLoading={automationActions.deleteRuleIsPending}
                     title="Delete Automation"
                     modalContent={
                         <Box>

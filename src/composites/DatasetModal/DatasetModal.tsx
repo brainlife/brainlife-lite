@@ -66,14 +66,14 @@ function DatasetModal({
         isDirty,
         isValidJSON,
         isSaving,
-        onChangeSubject,
-        onChangeSession,
-        onChangeAnnotations,
-        onChangeDescription,
-        onChangeMeta,
-        onValidateJSON,
-        onSave,
-        onReset,
+        handleSubjectChange,
+        handleSessionChange,
+        handleAnnotationsChange,
+        handleDescriptionChange,
+        handleMetaChange,
+        handleJSONValidate,
+        handleSave,
+        handleReset,
     } = useDatasetModalForm(data, projectId);
 
     const handleClose = () => {
@@ -81,14 +81,16 @@ function DatasetModal({
         onClose();
     };
 
+    const closeButton = (
+        <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={handleClose}>
+            Close
+        </Button>
+    );
+
     const closeActions = (
         <>
             <Divider />
-            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>
-                <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={handleClose}>
-                    Close
-                </Button>
-            </DialogActions>
+            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>{closeButton}</DialogActions>
         </>
     );
 
@@ -96,16 +98,14 @@ function DatasetModal({
         <>
             <Divider />
             <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted', justifyContent: 'space-between' }}>
-                <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={handleClose}>
-                    Close
-                </Button>
+                {closeButton}
                 <Box sx={{ display: 'flex', gap: 1 }}>
                     <Button
                         size="small"
                         color="inherit"
                         sx={{ color: 'text.secondary' }}
                         disabled={!isDirty || !userCanEdit}
-                        onClick={onReset}
+                        onClick={handleReset}
                     >
                         Undo
                     </Button>
@@ -114,7 +114,7 @@ function DatasetModal({
                         variant="contained"
                         disabled={!isDirty || !isValidJSON || datasetForm.subject === '' || !userCanEdit}
                         loading={isSaving}
-                        onClick={onSave}
+                        onClick={handleSave}
                     >
                         Save
                     </Button>
@@ -243,10 +243,10 @@ function DatasetModal({
                         session={datasetForm.session}
                         annotations={datasetForm.annotations}
                         description={datasetForm.description}
-                        onChangeSubject={onChangeSubject}
-                        onChangeSession={onChangeSession}
-                        onChangeAnnotations={onChangeAnnotations}
-                        onChangeDescription={onChangeDescription}
+                        onChangeSubject={handleSubjectChange}
+                        onChangeSession={handleSessionChange}
+                        onChangeAnnotations={handleAnnotationsChange}
+                        onChangeDescription={handleDescriptionChange}
                     />
                 )}
                 {selectedTab === 1 && <DatasetProvenanceGraph dataset={data ?? undefined} />}
@@ -263,9 +263,9 @@ function DatasetModal({
                     >
                         <JSONEditor
                             value={datasetForm.metaWithoutSubjectOrSession}
-                            onValidate={onValidateJSON}
+                            onValidate={handleJSONValidate}
                             disabled={!userCanEdit}
-                            onChange={onChangeMeta}
+                            onChange={handleMetaChange}
                         />
                     </Box>
                 )}

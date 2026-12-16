@@ -41,7 +41,7 @@ function usePipelineAutomationActions({
     const canMoveUp = canReorderPipelineItem(pipeline, reorderTarget, 'up');
     const canMoveDown = canReorderPipelineItem(pipeline, reorderTarget, 'down');
 
-    const closeMenus = () => {
+    const handleMenusClose = () => {
         setMenuAnchor(null);
         setMoveMenuAnchor(null);
     };
@@ -54,7 +54,7 @@ function usePipelineAutomationActions({
             { projectId, pipeline: nextPipeline },
             {
                 onSuccess: () => {
-                    closeMenus();
+                    handleMenusClose();
                 },
                 onError: () => {
                     enqueueSnackbar({ variant: 'error', message: 'There was an error reordering the automation' });
@@ -65,12 +65,12 @@ function usePipelineAutomationActions({
 
     const handleViewRule = () => {
         onOpen();
-        closeMenus();
+        handleMenusClose();
     };
 
     const handleEditRule = () => {
         openPipelineModal(ruleId, 'edit');
-        closeMenus();
+        handleMenusClose();
     };
 
     const handleMoveToGroup = (target: MoveRuleTarget) => {
@@ -80,7 +80,7 @@ function usePipelineAutomationActions({
             {
                 onSuccess: () => {
                     enqueueSnackbar({ variant: 'success', message: 'Automation moved' });
-                    closeMenus();
+                    handleMenusClose();
                 },
                 onError: () => {
                     enqueueSnackbar({ variant: 'error', message: 'There was an error moving the automation' });
@@ -92,7 +92,7 @@ function usePipelineAutomationActions({
     const handleDeleteRule = () => {
         if (!projectId) return;
         deleteRule(
-            { ruleId: ruleId, projectId },
+            { ruleId, projectId },
             {
                 onSuccess: () => {
                     enqueueSnackbar({ variant: 'success', message: 'Automation deleted' });
@@ -114,15 +114,15 @@ function usePipelineAutomationActions({
         canMoveDown,
         updatePipelinesIsPending,
         deleteRuleIsPending,
-        openMenu: setMenuAnchor,
-        closeMenus,
-        closeMoveMenu: () => setMoveMenuAnchor(null),
-        openMoveMenu: setMoveMenuAnchor,
-        openDeleteDialog: () => {
+        handleMenuOpen: setMenuAnchor,
+        handleMenusClose,
+        handleMoveMenuClose: () => setMoveMenuAnchor(null),
+        handleMoveMenuOpen: setMoveMenuAnchor,
+        handleDeleteDialogOpen: () => {
             setDeleteDialogOpen(true);
-            closeMenus();
+            handleMenusClose();
         },
-        closeDeleteDialog: () => setDeleteDialogOpen(false),
+        handleDeleteDialogClose: () => setDeleteDialogOpen(false),
         handleReorder,
         handleViewRule,
         handleEditRule,
@@ -130,5 +130,7 @@ function usePipelineAutomationActions({
         handleDeleteRule,
     };
 }
+
+export type PipelineAutomationActions = ReturnType<typeof usePipelineAutomationActions>;
 
 export default usePipelineAutomationActions;

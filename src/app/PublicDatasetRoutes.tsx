@@ -19,10 +19,10 @@ import PublicDatasetsAggregatePage from '@/features/PublicDatasetsAggregate/Publ
 
 export function publicDatasetRoutes() {
     return [
-        <Route key="/public-datasets" path="/public-datasets" element={<PublicDatasetsAggregatePage />} />,
-        <Route key="/public-datasets/library" path="/public-datasets/library" element={<CollectionsSearchPage />} />,
+        <Route key="public-datasets" path="/public-datasets" element={<PublicDatasetsAggregatePage />} />,
+        <Route key="public-datasets-library" path="/public-datasets/library" element={<CollectionsSearchPage />} />,
         <Route
-            key="/public-datasets/library/:collectionId"
+            key="public-datasets-library-collectionId"
             path="/public-datasets/library/:collectionId"
             element={<CollectionPage />}
         >
@@ -30,27 +30,19 @@ export function publicDatasetRoutes() {
             <Route path="data" element={<CollectionData />} />
             <Route path="info" element={<Navigate replace to=".." />} />
         </Route>,
-        <Route key="/public-datasets/dandi" path="/public-datasets/dandi" element={<DANDISearchPage />} />,
-        <Route
-            key="/public-datasets/dandi/:identifier"
-            path="/public-datasets/dandi/:identifier"
-            element={<DANDIPage />}
-        >
+        <Route key="public-datasets-dandi" path="/public-datasets/dandi" element={<DANDISearchPage />} />,
+        <Route key="public-datasets-dandi-identifier" path="/public-datasets/dandi/:identifier" element={<DANDIPage />}>
             <Route index element={<DANDIOverview />} />
             <Route path="data" element={<DANDIData />} />
         </Route>,
-        <Route key="/public-datasets/ember" path="/public-datasets/ember" element={<EmberSearchPage />} />,
-        <Route
-            key="/public-datasets/ember/:identifier"
-            path="/public-datasets/ember/:identifier"
-            element={<EmberPage />}
-        >
+        <Route key="public-datasets-ember" path="/public-datasets/ember" element={<EmberSearchPage />} />,
+        <Route key="public-datasets-ember-identifier" path="/public-datasets/ember/:identifier" element={<EmberPage />}>
             <Route index element={<EmberOverview />} />
             <Route path="data" element={<EmberData />} />
         </Route>,
-        <Route key="/public-datasets/bossdb" path="/public-datasets/bossdb" element={<BossDBSearchPage />} />,
+        <Route key="public-datasets-bossdb" path="/public-datasets/bossdb" element={<BossDBSearchPage />} />,
         <Route
-            key="/public-datasets/bossdb/:identifier"
+            key="public-datasets-bossdb-identifier"
             path="/public-datasets/bossdb/:identifier"
             element={<BossDBPage />}
         >

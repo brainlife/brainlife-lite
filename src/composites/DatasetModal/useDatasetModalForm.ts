@@ -61,14 +61,15 @@ function useDatasetModalForm(dataset: IDatasetDetail | null | undefined, project
         isDirty,
         isValidJSON,
         isSaving,
-        onChangeSubject: (subject: string) => handleFieldChange({ subject }),
-        onChangeSession: (session: string) => handleFieldChange({ session }),
-        onChangeAnnotations: (annotations: string[]) => handleFieldChange({ annotations }),
-        onChangeDescription: (description: string) => handleFieldChange({ description }),
-        onChangeMeta: (meta: string | undefined) => handleFieldChange({ metaWithoutSubjectOrSession: meta ?? '{}' }),
-        onValidateJSON: setIsValidJSON,
-        onSave: handleSave,
-        onReset: handleInitializeForm,
+        handleSubjectChange: (subject: string) => handleFieldChange({ subject }),
+        handleSessionChange: (session: string) => handleFieldChange({ session }),
+        handleAnnotationsChange: (annotations: string[]) => handleFieldChange({ annotations }),
+        handleDescriptionChange: (description: string) => handleFieldChange({ description }),
+        handleMetaChange: (meta: string | undefined) =>
+            handleFieldChange({ metaWithoutSubjectOrSession: meta ?? '{}' }),
+        handleJSONValidate: setIsValidJSON,
+        handleSave,
+        handleReset: handleInitializeForm,
     };
 }
 
