@@ -18,13 +18,13 @@ import DANDITableCell from '../components/DANDITableCell';
 import DANDITableHeader from '../components/DANDITableHeader';
 import { DANDITableSelectCell } from '../components/DANDITableSelect';
 import { useDANDINavigation } from '../contexts/DANDINavigationContext';
-import { canRegisterDandiAsset } from '../dandiDatatypeMapping';
+import { canRegisterDandiAsset } from '@/domains/dandi/dandiDatatypeMapping';
 import {
     SUBJECT_SESSION_COLUMN_ID,
     fileTypeFromPath,
     globFromFilters,
     subjectSessionLabel,
-} from './useDANDITableState.helpers';
+} from '@/domains/dandi/useDANDITableState.helpers';
 
 export type DANDITableRow = IDandiAsset;
 export type DANDITableInstance = Table<DANDITableRow>;

@@ -1,14 +1,14 @@
-import { legacyBrainlifeStringToColor } from '@/domains/datatype/Datatype.helpers';
-import { CHIP_STYLES } from '@/components/DatatypeNext';
-import DatatypeOutlineChip from '@/components/DatatypeOutlineChip';
-import PageSectionListItem from '@/components/Layout/PageSectionListItem';
-import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
+import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from '@/domains/datatype/datatypeDisplay';
+import { CHIP_STYLES } from '@/domains/datatype/Datatype';
+import DatatypeOutlineChip from '@/domains/datatype/DatatypeOutlineChip';
+import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
 import { Box, Chip, Link, Stack, Tooltip, Typography } from '@mui/material';
 import { ReactNode, memo } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { PublicDataset } from '../hooks/useGetPublicDatasets';
-import { rememberDatasetSearch } from '../publicDatasetNavigation';
+import { rememberDatasetSearch } from '@/app/publicDatasetNavigation';
 import { SOURCE_ICONS } from '../sourceIcons';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 const MAX_VISIBLE_DATATYPES = 8;
 const MAX_VISIBLE_TERMS = 4;
@@ -102,7 +102,7 @@ function PublicDatasetListItem({ dataset, keywords }: { dataset: PublicDataset; 
                             {dataset.name}
                         </Link>
                         {dataset.description && (
-                            <Typography variant="body2" color="text.secondary" className="line-clamp-1">
+                            <Typography sx={lineClampSx(1)} variant="body2" color="text.secondary">
                                 {dataset.description}
                             </Typography>
                         )}

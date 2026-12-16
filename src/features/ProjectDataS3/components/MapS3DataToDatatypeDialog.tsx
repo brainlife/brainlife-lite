@@ -1,11 +1,9 @@
-import SelectDatatype from '@/features/Apps/components/SelectDatatype';
-import { IDataType } from '@/domains/app/App.model';
+import SelectDatatype from '@/domains/datatype/SelectDatatype';
 import {
     Alert,
     Box,
     Button,
     CircularProgress,
-    Chip,
     Dialog,
     DialogActions,
     DialogContent,
@@ -19,11 +17,11 @@ import {
     Typography,
 } from '@mui/material';
 import { Database, DatabaseZap, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import useMapS3DataToDatatype from '../hooks/useMapS3DataToDatatype';
 import type { S3Item } from '../s3.helpers';
-import useInspectS3Selection, { S3InspectionItem } from '../hooks/useInspectS3Selection';
-import useRegisterS3VirtualDatasets, { S3VirtualDatasetInput } from '../hooks/useRegisterS3VirtualDatasets';
+import { getSlotCandidates } from './MapS3DataToDatatypeDialog.helpers';
+import S3InspectionResultCard from './S3InspectionResultCard';
 
 interface Props {
     open: boolean;
@@ -33,121 +31,28 @@ interface Props {
     onRegistered: () => void;
 }
 
-const basename = (path: string) => path.split('/').filter(Boolean).at(-1) || path;
-
-function initialMapping(datatype: IDataType | null, items: S3Item[]) {
-    return Object.fromEntries(
-        (datatype?.files || []).map((slot, index) => {
-            const candidates = items.filter((item) => item.type === (slot.dirname ? 'folder' : 'file'));
-            const expected = (slot.filename || '').toLowerCase();
-            const extension = (slot.ext || '').replace(/^\./, '').toLowerCase();
-            const match = candidates.find((item) => {
-                const name = item.name.toLowerCase();
-                return (expected && name === expected) || (extension && name.endsWith(`.${extension}`));
-            });
-            return [slot.id || '', (match || candidates[index])?.path || ''];
-        })
-    );
-}
-
 export default function MapS3DataToDatatypeDialog({ open, projectId, items, onClose, onRegistered }: Props) {
     const navigate = useNavigate();
-    const { mutateAsync, isPending } = useRegisterS3VirtualDatasets();
-    const { mutateAsync: inspectSelection, isPending: inspectionPending } = useInspectS3Selection();
-    const [datatype, setDatatype] = useState<IDataType | null>(null);
-    const [mapping, setMapping] = useState<Record<string, string>>({});
-    const [subject, setSubject] = useState('');
-    const [session, setSession] = useState('');
-    const [description, setDescription] = useState('');
-    const [error, setError] = useState('');
-    const [registeredCount, setRegisteredCount] = useState<number | null>(null);
-    const [inspection, setInspection] = useState<S3InspectionItem[]>([]);
-    const [inspectionError, setInspectionError] = useState('');
-
-    const files = useMemo(() => items.filter((item) => item.type === 'file'), [items]);
-    const folders = useMemo(() => items.filter((item) => item.type === 'folder'), [items]);
-    const datatypeFiles = datatype?.files || [];
-    const isSingleFileDatatype = datatypeFiles.length === 1;
-
-    useEffect(() => {
-        if (!open) return;
-        setDatatype(null);
-        setMapping({});
-        setSubject('');
-        setSession('');
-        setDescription('');
-        setError('');
-        setRegisteredCount(null);
-        setInspection([]);
-        setInspectionError('');
-        inspectSelection({ projectId, items })
-            .then((result) => {
-                setInspection(result.items);
-                const suggestions = result.items.flatMap((item) => item.suggestions || []);
-                const best = suggestions.sort((a, b) => b.confidence - a.confidence)[0];
-                if (best?.datatype) {
-                    setDatatype(best.datatype);
-                    const suggestedMapping = Object.fromEntries(
-                        Object.entries(best.mapping || {}).map(([id, value]) => [id, value.path])
-                    );
-                    setMapping({ ...initialMapping(best.datatype, items), ...suggestedMapping });
-                }
-            })
-            .catch(() =>
-                setInspectionError('Automatic inspection was unavailable. You can still map the data manually.')
-            );
-    }, [inspectSelection, items, open, projectId]);
-
-    const handleDatatypeChange = (next: IDataType | null) => {
-        setDatatype(next);
-        setMapping(initialMapping(next, items));
-        setError('');
-    };
-
-    const buildDatasets = (): S3VirtualDatasetInput[] => {
-        if (!datatypeFiles.length) return [];
-        if (isSingleFileDatatype) {
-            const slot = datatypeFiles[0];
-            const candidates = slot.dirname ? folders : files;
-            return candidates.map((item) => ({
-                files: [{ id: slot.id || '', path: item.path }],
-                desc: description.trim() || basename(item.path),
-                meta: { subject: subject.trim() || undefined, session: session.trim() || undefined },
-            }));
-        }
-        return [
-            {
-                files: datatypeFiles
-                    .filter((slot) => mapping[slot.id || ''])
-                    .map((slot) => ({ id: slot.id || '', path: mapping[slot.id || ''] })),
-                desc: description.trim() || `${datatype?.name || 'S3'} dataset`,
-                meta: { subject: subject.trim() || undefined, session: session.trim() || undefined },
-            },
-        ];
-    };
-
-    const handleRegister = async () => {
-        if (!datatype?._id) return;
-        const singleSlotCandidates = isSingleFileDatatype && datatypeFiles[0]?.dirname ? folders : files;
-        if (isSingleFileDatatype && singleSlotCandidates.length === 0) {
-            setError(`Select at least one ${datatypeFiles[0]?.dirname ? 'folder' : 'file'} for this datatype.`);
-            return;
-        }
-        const missingRequired = datatypeFiles.find((slot) => slot.required && !mapping[slot.id || '']);
-        if (!isSingleFileDatatype && missingRequired) {
-            setError(`Choose a file or folder for “${missingRequired.id}”.`);
-            return;
-        }
-        try {
-            const result = await mutateAsync({ project: projectId, datatype: datatype._id, datasets: buildDatasets() });
-            setRegisteredCount(result.count);
-            onRegistered();
-        } catch (requestError: unknown) {
-            const details = (requestError as { response?: { data?: { message?: string; errors?: string[] } } }).response
-                ?.data;
-            setError(details?.errors?.join(', ') || details?.message || 'Could not add the selected data.');
-        }
-    };
+    const {
+        datatype,
+        datatypeFiles,
+        mapping,
+        subject,
+        session,
+        description,
+        setSubject,
+        setSession,
+        setDescription,
+        error,
+        registeredCount,
+        inspection,
+        inspectionError,
+        inspectionPending,
+        isPending,
+        handleDatatypeChange,
+        handleSlotMappingChange,
+        handleRegister,
+    } = useMapS3DataToDatatype({ open, projectId, items, onRegistered });
 
     return (
         <Dialog open={open} onClose={isPending ? undefined : onClose} fullWidth maxWidth="sm">
@@ -173,117 +78,7 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                         )}
                         {!!inspectionError && <Alert severity="warning">{inspectionError}</Alert>}
                         {inspection.map((result) => (
-                            <Box
-                                key={result.path}
-                                sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, p: 1.5 }}
-                            >
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.75 }}>
-                                    <Typography variant="subtitle2">
-                                        {result.kind === 'ome-zarr'
-                                            ? 'OME-Zarr'
-                                            : result.kind === 'zarr'
-                                              ? 'Zarr'
-                                              : result.kind === 'object'
-                                                ? 'File'
-                                                : 'Folder'}
-                                    </Typography>
-                                    {result.validation?.ome_zarr?.valid ? (
-                                        <Chip size="small" color="success" label="OME-Zarr" />
-                                    ) : result.validation?.tiff?.valid ? (
-                                        <Chip
-                                            size="small"
-                                            color="success"
-                                            label={result.validation.tiff.kind === 'bigtiff' ? 'BigTIFF' : 'TIFF'}
-                                        />
-                                    ) : result.validation?.tiff ? (
-                                        <Chip size="small" color="warning" label="Invalid TIFF" />
-                                    ) : result.suggestions[0] ? (
-                                        <Chip size="small" color="success" label="Suggested" />
-                                    ) : result.validation?.ome_zarr ? (
-                                        <Chip size="small" color="warning" label="Needs review" />
-                                    ) : null}
-                                </Box>
-                                <Typography variant="body2" noWrap title={result.path}>
-                                    {result.path}
-                                </Typography>
-                                <Box component="details" sx={{ mt: 1 }}>
-                                    <Typography
-                                        component="summary"
-                                        variant="caption"
-                                        color="text.secondary"
-                                        sx={{ cursor: 'pointer', width: 'fit-content' }}
-                                    >
-                                        Details
-                                    </Typography>
-                                    <Box sx={{ mt: 0.75 }}>
-                                        {result.confidence > 0 && (
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                Match: {Math.round(result.confidence * 100)}%
-                                            </Typography>
-                                        )}
-                                        {result.metadata?.zarr_version && (
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                Zarr version: {result.metadata.zarr_version}
-                                            </Typography>
-                                        )}
-                                        {result.metadata?.ome_version && (
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                OME version: {result.metadata.ome_version}
-                                            </Typography>
-                                        )}
-                                        {result.metadata?.image_format && (
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                Format:{' '}
-                                                {result.metadata.image_format === 'bigtiff' ? 'BigTIFF' : 'TIFF'}
-                                                {result.metadata.byte_order
-                                                    ? ` · ${result.metadata.byte_order.replace('-', ' ')}`
-                                                    : ''}
-                                            </Typography>
-                                        )}
-                                        {result.metadata?.axes?.length ? (
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                Axes: {result.metadata.axes.join(', ')}
-                                            </Typography>
-                                        ) : null}
-                                        {!!result.evidence.length && (
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                Found: {result.evidence.join(' · ')}
-                                            </Typography>
-                                        )}
-                                        {result.validation?.ome_zarr && (
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                Metadata checks:{' '}
-                                                {result.validation.ome_zarr.valid ? 'passed' : 'failed'}
-                                            </Typography>
-                                        )}
-                                        {result.validation?.bids && (
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                BIDS: {result.validation.bids.status.replace(/-/g, ' ')}
-                                            </Typography>
-                                        )}
-                                        {result.validation?.ome_zarr?.warnings.map((warning) => (
-                                            <Typography
-                                                key={warning}
-                                                variant="caption"
-                                                color="warning.main"
-                                                display="block"
-                                            >
-                                                {warning}
-                                            </Typography>
-                                        ))}
-                                        {result.validation?.ome_zarr?.errors.map((validationError) => (
-                                            <Typography
-                                                key={validationError}
-                                                variant="caption"
-                                                color="error.main"
-                                                display="block"
-                                            >
-                                                {validationError}
-                                            </Typography>
-                                        ))}
-                                    </Box>
-                                </Box>
-                            </Box>
+                            <S3InspectionResultCard key={result.path} result={result} />
                         ))}
                         <Box>
                             <Typography variant="subtitle2" gutterBottom>
@@ -303,7 +98,7 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                                 </Typography>
                                 <Box sx={{ display: 'grid', gap: 1.5 }}>
                                     {datatypeFiles.map((slot) => {
-                                        const candidates = slot.dirname ? folders : files;
+                                        const candidates = getSlotCandidates(slot, items);
                                         return (
                                             <FormControl key={slot.id} size="small" fullWidth required={slot.required}>
                                                 <InputLabel>
@@ -314,10 +109,7 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                                                     label={`${slot.id}${slot.required ? ' (required)' : ''}`}
                                                     value={mapping[slot.id || ''] || ''}
                                                     onChange={(event) =>
-                                                        setMapping((prev) => ({
-                                                            ...prev,
-                                                            [slot.id || '']: event.target.value,
-                                                        }))
+                                                        handleSlotMappingChange(slot.id || '', event.target.value)
                                                     }
                                                 >
                                                     {!slot.required && (

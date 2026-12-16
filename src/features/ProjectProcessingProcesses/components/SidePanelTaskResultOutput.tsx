@@ -1,16 +1,18 @@
-import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
-import DatatypeNext from '@/components/DatatypeNext';
-import DataStatusIcon from '@/components/DataStatusIcon';
-import TaskStatus from '@/components/TaskStatus';
-import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import { useAuth } from '@/app/AuthContext';
+import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
+import Datatype from '@/domains/datatype/Datatype';
+import DataStatusIcon from '@/composites/DataStatusIcon';
+import TaskStatus from '@/domains/task/TaskStatus';
+import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
-import { ETaskStatus, ITask } from '@/domains/instance/Instance.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { ITask } from '@/domains/instance/Instance.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import DisplayValidatorResult from '../../../components/DisplayValidatorResult';
-import SidePanelTaskActions from './SidePanelTaskActions';
+import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
+import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
 
 function SidePanelTaskResultOutput({
     dataNode,
@@ -21,6 +23,7 @@ function SidePanelTaskResultOutput({
     appTask: ITask;
     tasksById: Map<string, ITask>;
 }) {
+    const { auth, refreshJwt } = useAuth();
     const { projectId } = useParams<{ projectId: string }>();
     const validatorTask = dataNode.validatorTaskId ? tasksById.get(dataNode.validatorTaskId) : undefined;
     const archiveTask = dataNode.archiveTaskId ? tasksById.get(dataNode.archiveTaskId) : undefined;
@@ -67,7 +70,7 @@ function SidePanelTaskResultOutput({
                 component="div"
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, justifyContent: 'space-between' }}>
-                    <DatatypeNext
+                    <Datatype
                         name={dataNode.datatype?.name || ''}
                         datatypeTags={dataNode.datatypeTags}
                         annotations={dataNode.annotations}
@@ -93,6 +96,9 @@ function SidePanelTaskResultOutput({
                             datasetId={dataNode.datasetId}
                             task={appTask}
                             output={dataNode.output}
+                            userId={auth.payload.sub?.toString()}
+                            token={auth.jwt}
+                            refreshJwt={refreshJwt}
                             archive={{
                                 projectId,
                                 outputId: validatorTask ? validatorTask.config?._outputs?.[0]?.id : dataNode.output.id,
@@ -151,6 +157,7 @@ function SidePanelTaskResultOutput({
                                 </AccordionSummary>
                                 <AccordionDetails>
                                     <DisplayValidatorResult
+                                        token={auth.jwt}
                                         outputId={dataNode.output.id}
                                         outputDatatype={dataNode.output.datatype}
                                         validatorTask={validatorTask}

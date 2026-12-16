@@ -1,7 +1,8 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableText from '@/ui/ExpandableText';
 import { Box, List, ListItem, Skeleton, Stack, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 export type ProjectOverviewCitationListItem = {
     key: string;
@@ -44,7 +45,7 @@ function ProjectOverviewAccordionItemCitationsList({
                     {emptyLabel}
                 </Typography>
             ) : (
-                <List disablePadding sx={{ maxHeight: 180, overflow: 'auto' }} className="sleek-scrollbar">
+                <List disablePadding sx={{ ...sleekScrollbarSx, maxHeight: 180, overflow: 'auto' }}>
                     {items.map((item) => (
                         <Box key={item.key} sx={{ pb: 0.25, pr: 0.5 }}>
                             <ListItem

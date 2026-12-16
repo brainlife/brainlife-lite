@@ -1,6 +1,7 @@
-import Page from '@/components/Layout/Page';
-import { reviewConfigs } from '@/features/CompetitionReview/review';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import { useAuth } from '@/app/AuthContext';
+import Page from '@/ui/Layout/Page';
+import Breadcrumbs from '@/ui/Breadcrumbs';
+import ProjectOrganizationTrail from './components/ProjectOrganizationTrail';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
 import { buildProcessesPath } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
@@ -12,16 +13,22 @@ import { useQuery } from '@tanstack/react-query';
 import { Settings } from '@mui/icons-material';
 import { useMemo } from 'react';
 import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
-import Tabs from '@/components/Tabs';
+import Tabs from '@/ui/Tabs';
 
-function ProjectPage() {
+function ProjectPage({ hasCompetitionReview }: { hasCompetitionReview: boolean }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading: projectIsLoading, isError } = useQuery(projectQueries.detail(projectId)); // preload project data for all child pages
     const { pathname } = useLocation();
 
     const navigate = useNavigate();
-    const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember, isGuest } = useProjectPrivileges(projectId);
-    const hasCompetitionReview = !!reviewConfigs[projectId || ''] && (isAdmin || isMember || isGuest);
+    const { auth } = useAuth();
+    const {
+        isAdmin,
+        isLoading: projectPrivilegesIsLoading,
+        isMember,
+        isGuest,
+    } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
+    const showCompetitionReviewTab = hasCompetitionReview && (isAdmin || isMember || isGuest);
     const canAccess = !projectIsLoading && (isAdmin || isMember);
     // preload this so that when we access the project page, we can detect if the accordion should be default open or not
     // if canAccess = false, then isLoading will be false
@@ -39,9 +46,9 @@ function ProjectPage() {
             return 2;
         if (matchPath('/projects/:projectId/analysis', pathname)) return 3;
         if (matchPath('/projects/:projectId/publications', pathname)) return 4;
-        if (hasCompetitionReview && matchPath('/projects/:projectId/competition-review', pathname)) return 5;
+        if (showCompetitionReviewTab && matchPath('/projects/:projectId/competition-review', pathname)) return 5;
         return 0;
-    }, [pathname, hasCompetitionReview]);
+    }, [pathname, showCompetitionReviewTab]);
 
     const isLeanProject = usesS3Storage(data) && data?.type === 'raw';
 
@@ -129,6 +136,7 @@ function ProjectPage() {
 
     const breadcrumbsAndHeader = data ? (
         <>
+            <ProjectOrganizationTrail project={data} />
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
                 {isAdmin && (
@@ -160,7 +168,7 @@ function ProjectPage() {
                                 { label: '3. Processing', value: 2 },
                                 { label: '4. Analysis', value: 3 },
                                 { label: '5. Publications', value: 4 },
-                                ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
+                                ...(showCompetitionReviewTab ? [{ label: 'Competition review', value: 5 }] : []),
                             ]}
                             value={selectedTab}
                             onChange={handleSelectTab}
@@ -183,7 +191,7 @@ function ProjectPage() {
                         { label: '3. Processing', value: 2 },
                         { label: '4. Analysis', value: 3 },
                         { label: '5. Publications', value: 4 },
-                        ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
+                        ...(showCompetitionReviewTab ? [{ label: 'Competition review', value: 5 }] : []),
                     ]}
                     value={selectedTab}
                     onChange={handleSelectTab}

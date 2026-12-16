@@ -1,4 +1,4 @@
-import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { useCollectionNavigation } from '@/features/Collection/contexts/CollectionNavigationContext';
 import { Chip, Paper, Typography } from '@mui/material';
 
 function CollectionVersionListItem({

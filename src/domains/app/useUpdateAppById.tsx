@@ -1,13 +1,11 @@
 import axiosInstance from '@/app/axios.config';
-import { useAuth } from '@/app/AuthContext';
 import { appQueries } from './appQueries';
 import { IApp } from './App.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-function useUpdateAppById() {
+function useUpdateAppById(userId: string | undefined) {
     const queryClient = useQueryClient();
-    const { auth } = useAuth();
 
     return useMutation<IApp, AxiosError, IApp>({
         mutationFn: async (app) => {
@@ -15,7 +13,6 @@ function useUpdateAppById() {
             return res.data;
         },
         onSuccess: (updatedApp) => {
-            const userId = auth.payload.sub?.toString();
             if (!userId) throw new Error('User ID is required');
 
             queryClient.invalidateQueries({ queryKey: appQueries.detail(updatedApp._id).queryKey });

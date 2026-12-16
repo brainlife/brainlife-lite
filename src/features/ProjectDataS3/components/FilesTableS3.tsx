@@ -1,7 +1,6 @@
 import {
     Box,
     Button,
-    Checkbox,
     CircularProgress,
     IconButton,
     Table,
@@ -13,29 +12,31 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
-import { ArrowDown, DatabaseZap, Download, Eye, File, Folder } from 'lucide-react';
-import prettyBytes from 'pretty-bytes';
+import { ArrowDown, Eye } from 'lucide-react';
 import { forwardRef, useCallback, useMemo, useState } from 'react';
 import type { S3Item } from '../s3.helpers';
-import { getFileExtension, getS3Url, VISUALIZABLE_EXTENSIONS, isNeuroimagingItem } from '../s3.helpers';
+import { getS3Url, isVisualizableItem } from '../s3.helpers';
+import FilesTableS3Row from './FilesTableS3Row';
 import S3PreviewModal from './S3PreviewModal';
 import { IProject } from '@/domains/project/Project.model';
-import TextPreviewDialog from '@/components/TextPreviewDialog';
-import { isTextPreviewableFile } from '@/components/TextPreviewDialog.helpers';
+import TextPreviewDialog from '@/ui/TextPreviewDialog';
 
-const isVisualizableItem = (item: S3Item, currentPath: string): boolean => {
-    if (item.type === 'file') {
-        const ext = getFileExtension(item.name).toLowerCase();
-        return VISUALIZABLE_EXTENSIONS.includes(ext);
-    }
-    // Check if it's a visualizable neuroimaging item (like Zarr slice)
-    return isNeuroimagingItem(item.name, item.type, currentPath);
-};
-
-const isPreviewableItem = (item: S3Item, currentPath: string): boolean => {
-    if (isVisualizableItem(item, currentPath)) return true;
-    return item.type === 'file' && isTextPreviewableFile(item.name);
-};
+function SortButton({ direction, onClick }: { direction: 'desc' | 'asc' | undefined; onClick: () => void }) {
+    return (
+        <IconButton sx={{ marginLeft: '4px' }} size="small" onClick={onClick}>
+            <ArrowDown
+                size="18"
+                color={
+                    direction === undefined ? 'var(--mui-palette-secondary-dark)' : 'var(--mui-palette-primary-main)'
+                }
+                style={{
+                    transform: `rotate(${direction === 'desc' ? 180 : 0}deg)`,
+                    transition: 'transform 0.2s ease',
+                }}
+            />
+        </IconButton>
+    );
+}
 
 interface FilesTableS3Props {
     handleUpdateSelection: (item: S3Item) => void;
@@ -97,29 +98,21 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
             [isLoading, onScrollToEnd]
         );
 
-        // Get visualizable files grouped by type
         const visualizableFiles = useMemo(() => {
             return s3Items.filter((item) => isVisualizableItem(item, currentPath || ''));
         }, [s3Items, currentPath]);
 
         const hasVisualizableFiles = visualizableFiles.length > 0;
 
-        const formatDate = (date: string) => {
-            if (!date) return '';
-            const d = new Date(date);
-            if (isNaN(d.getTime())) return '';
-            return d.toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-            });
-        };
+        const handleItemPreview = (item: S3Item) => {
+            if (isVisualizableItem(item, currentPath || '')) {
+                setPreviewFiles([item]);
+                setIsPreviewModalOpen(true);
+                return;
+            }
 
-        const sizeSortRotation = sortBySize === 'desc' ? 180 : 0;
-        const modifiedSortRotation = sortByModified === 'desc' ? 180 : 0;
-        const nameSortRotation = sortByName === 'desc' ? 180 : 0;
+            setTextPreviewFile(item);
+        };
 
         return (
             <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -167,20 +160,7 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
                                 <TableCell sx={{ width: 40 }}></TableCell>
                                 <TableCell sx={{ width: '35%' }}>
                                     Name
-                                    <IconButton sx={{ marginLeft: '4px' }} size="small" onClick={toggleNameSort}>
-                                        <ArrowDown
-                                            size="18"
-                                            color={
-                                                sortByName === undefined
-                                                    ? 'var(--mui-palette-secondary-dark)'
-                                                    : 'var(--mui-palette-primary-main)'
-                                            }
-                                            style={{
-                                                transform: `rotate(${nameSortRotation}deg)`,
-                                                transition: 'transform 0.2s ease',
-                                            }}
-                                        />
-                                    </IconButton>
+                                    <SortButton direction={sortByName} onClick={toggleNameSort} />
                                 </TableCell>
                                 <TableCell sx={{ width: 100, textAlign: 'center' }}>Type</TableCell>
                                 <TableCell
@@ -199,20 +179,7 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
                                         }}
                                     >
                                         Size
-                                        <IconButton sx={{ marginLeft: '4px' }} size="small" onClick={toggleSizeSort}>
-                                            <ArrowDown
-                                                size="18"
-                                                color={
-                                                    sortBySize === undefined
-                                                        ? 'var(--mui-palette-secondary-dark)'
-                                                        : 'var(--mui-palette-primary-main)'
-                                                }
-                                                style={{
-                                                    transform: `rotate(${sizeSortRotation}deg)`,
-                                                    transition: 'transform 0.2s ease',
-                                                }}
-                                            />
-                                        </IconButton>
+                                        <SortButton direction={sortBySize} onClick={toggleSizeSort} />
                                     </Box>
                                 </TableCell>
                                 <TableCell
@@ -231,24 +198,7 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
                                         }}
                                     >
                                         Modified
-                                        <IconButton
-                                            sx={{ marginLeft: '4px' }}
-                                            size="small"
-                                            onClick={toggleModifiedSort}
-                                        >
-                                            <ArrowDown
-                                                size="18"
-                                                color={
-                                                    sortByModified === undefined
-                                                        ? 'var(--mui-palette-secondary-dark)'
-                                                        : 'var(--mui-palette-primary-main)'
-                                                }
-                                                style={{
-                                                    transform: `rotate(${modifiedSortRotation}deg)`,
-                                                    transition: 'transform 0.2s ease',
-                                                }}
-                                            />
-                                        </IconButton>
+                                        <SortButton direction={sortByModified} onClick={toggleModifiedSort} />
                                     </Box>
                                 </TableCell>
                                 <TableCell sx={{ textAlign: 'right' }}>Actions</TableCell>
@@ -256,84 +206,16 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
                         </TableHead>
                         <TableBody>
                             {s3Items.map((item, index) => (
-                                <TableRow key={`${item.path}-${index}`} hover>
-                                    <TableCell>
-                                        <Checkbox
-                                            checked={item.selected}
-                                            onChange={() => handleUpdateSelection(item)}
-                                            size="small"
-                                        />
-                                    </TableCell>
-                                    <TableCell>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                            {item.type === 'folder' ? (
-                                                <Folder size={16} style={{ fill: 'var(--mui-palette-primary-main)' }} />
-                                            ) : (
-                                                <File size={16} style={{ color: 'var(--mui-palette-primary-main)' }} />
-                                            )}
-                                            <Typography
-                                                variant="body2"
-                                                sx={{
-                                                    cursor: 'pointer',
-                                                    color: 'primary.main',
-                                                    '&:hover': { textDecoration: 'underline' },
-                                                    textTransform: 'none',
-                                                }}
-                                                onClick={() => handleClick(item)}
-                                            >
-                                                {item.name}
-                                            </Typography>
-                                        </Box>
-                                    </TableCell>
-                                    <TableCell sx={{ textAlign: 'center' }}>
-                                        {item.type === 'file' && (
-                                            <Typography variant="body2" sx={{ textTransform: 'uppercase' }}>
-                                                {getFileExtension(item.name)}
-                                            </Typography>
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{ textAlign: 'right' }}>
-                                        {item.type === 'file' && item.size && (
-                                            <Typography variant="body2">{prettyBytes(item.size)}</Typography>
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{ textAlign: 'right' }}>
-                                        {item.modified && (
-                                            <Typography variant="body2">{formatDate(item.modified)}</Typography>
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{ textAlign: 'right' }}>
-                                        <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                                            {isPreviewableItem(item, currentPath || '') && (
-                                                <IconButton
-                                                    onClick={() => {
-                                                        if (isVisualizableItem(item, currentPath || '')) {
-                                                            setPreviewFiles([item]);
-                                                            setIsPreviewModalOpen(true);
-                                                            return;
-                                                        }
-
-                                                        setTextPreviewFile(item);
-                                                    }}
-                                                    size="small"
-                                                    title={isTextPreviewableFile(item.name) ? 'Preview' : 'Visualize'}
-                                                >
-                                                    <Eye size={16} />
-                                                </IconButton>
-                                            )}
-                                            <IconButton onClick={() => onClickDownload(item)} title="Download">
-                                                <Download size={16} />
-                                            </IconButton>
-                                            <IconButton
-                                                onClick={() => onUseWithApps(item)}
-                                                size="small"
-                                                title="Use with apps"
-                                            >
-                                                <DatabaseZap size={16} />
-                                            </IconButton>
-                                        </Box>
-                                    </TableCell>
-                                </TableRow>
+                                <FilesTableS3Row
+                                    key={`${item.path}-${index}`}
+                                    item={item}
+                                    currentPath={currentPath}
+                                    onSelect={handleUpdateSelection}
+                                    onNameClick={handleClick}
+                                    onPreview={handleItemPreview}
+                                    onDownload={onClickDownload}
+                                    onUseWithApps={onUseWithApps}
+                                />
                             ))}
                             {isLoading && (
                                 <TableRow>

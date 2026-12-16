@@ -2,6 +2,7 @@ import { colors } from '@mui/material';
 import { grey } from '@mui/material/colors';
 import { createTheme, PaletteColor, Theme } from '@mui/material/styles';
 import { appFontFamily } from './appFont';
+import { statusColors } from '@/domains/task/Task.consts';
 
 declare module '@mui/material/styles' {
     interface TypographyVariants {
@@ -80,13 +81,6 @@ export const appPrimary = '#3d6a92';
 
 // categorical chart series, in order: primary, teal, orange, ochre, gray
 export const chartColors = [appPrimary, brandColors.teal, brandColors.orange, '#c9a94f', '#8f99a5'] as const;
-
-// muted status colors that sit with the site palette (running / success / failure)
-export const statusColors = {
-    running: brandColors.lightBlue,
-    success: '#5fa86b',
-    failure: '#d0494f',
-} as const;
 
 const sharedPalette = {
     surfaceMuted: { dark: '#2a3140', light: grey[50] },
@@ -202,8 +196,12 @@ const Theme = createTheme({
         },
         MuiCssBaseline: {
             styleOverrides: {
+                ':root': { width: '100%' },
                 // Scale every family (monospace, fallbacks) to DM Sans' x-height (0.5) so text looks the same size.
                 body: { fontSizeAdjust: 'ex-height 0.5' },
+                'button, input, textarea, select': { fontFamily: 'inherit' },
+                // Snackbars use the app font. Moved from index.css; notistack sets no font of its own today.
+                '.notistack-MuiContent': { fontFamily: 'inherit !important' },
                 // ReactFlow has no CSS variables, and its light-only defaults glare in dark mode. Here rather than as
                 // props because every graph needs them, and the attribution label has no such props anyway.
                 // Two classes so they beat ReactFlow's stylesheet whichever loads last.
@@ -214,15 +212,6 @@ const Theme = createTheme({
                 '.react-flow .react-flow__minimap-mask': {
                     fill: 'var(--mui-palette-surfaceMutedHover)',
                     fillOpacity: 0.6,
-                },
-                // Thin scrollbar on a transparent track, opted into with className="sleek-scrollbar".
-                '.sleek-scrollbar': {
-                    scrollbarWidth: 'thin',
-                    scrollbarColor: 'var(--mui-palette-divider) transparent',
-                    '&::-webkit-scrollbar': { width: '6px', height: '6px', backgroundColor: 'transparent' },
-                    '&::-webkit-scrollbar-track, &::-webkit-scrollbar-corner': { backgroundColor: 'transparent' },
-                    '&::-webkit-scrollbar-thumb': { borderRadius: '3px' },
-                    '&::-webkit-scrollbar-thumb:hover, &::-webkit-scrollbar-thumb:active': { cursor: 'pointer' },
                 },
             },
         },

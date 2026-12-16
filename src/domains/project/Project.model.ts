@@ -83,6 +83,9 @@ export interface IProjectDataset {
     };
 }
 
+/** One visit type of a project: a label tied to a protocol version. */
+export type IProjectProtocolEntry = { label: string; protocol: string; version: number };
+
 export interface IProject {
     _id: string;
     __v?: number;
@@ -101,6 +104,8 @@ export interface IProject {
         agreement?: string | undefined;
         _id?: string | undefined;
     }[];
+    /** the lab or center the project is filed under */
+    organization?: string | null;
     admins: string[];
     members: string[];
     guests: string[];
@@ -141,4 +146,5 @@ export interface IProject {
         comments?: number;
     };
     pipelines?: IProjectPipeline;
+    protocols?: IProjectProtocolEntry[];
 }

@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { IPanel } from '../contexts/AssistantContext.types';
+import { IPanel } from '@/domains/assistant/Assistant.model';
 import Panel from './Panel';
 
 // plotly can't load in jsdom, and AppRoutes drags in the whole app; the point here is malformed content
-vi.mock('@/components/Plotly', () => ({ default: () => <div data-testid="plot" /> }));
-vi.mock('./NavigatorPanel', () => ({ default: () => null }));
+vi.mock('@/ui/Plotly', () => ({ default: () => <div data-testid="plot" /> }));
+vi.mock('@/app/NavigatorPanel', () => ({ default: () => null }));
 
 const renderPanel = (panel: Partial<IPanel>) =>
     render(<Panel panel={{ id: 'a', title: 'Title', ...panel } as IPanel} onClose={vi.fn()} />);

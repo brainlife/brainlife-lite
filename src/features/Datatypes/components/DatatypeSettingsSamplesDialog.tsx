@@ -1,13 +1,15 @@
-import InputDebounced from '@/components/InputDebounced';
-import SelectUserProject from '@/components/SelectUserProject';
+import { useAuth } from '@/app/AuthContext';
+import InputDebounced from '@/ui/InputDebounced';
+import SelectUserProject from '@/domains/project/SelectUserProject';
 import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogList';
-import useDatasetPagination from '@/features/ProjectData/hooks/useDatasetPagination';
+import useDatasetPagination from '@/domains/dataset/useDatasetPagination';
 import { IProject } from '@/domains/project/Project.model';
-import { formatDatatypeToShortName } from '@/domains/datatype/Datatype.helpers';
-import BaseModal from '@/components/Layout/BaseModal';
+import { formatDatatypeToShortName } from '@/domains/datatype/datatypeDisplay';
+import BaseModal from '@/ui/Layout/BaseModal';
 import { Box, Button, CircularProgress, InputAdornment, Stack, TablePagination, Typography } from '@mui/material';
 import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function DatatypeSettingsSamplesDialog({
     open,
@@ -24,6 +26,7 @@ function DatatypeSettingsSamplesDialog({
     onClose: () => void;
     onAdd: (datasetIds: string[]) => void;
 }) {
+    const { auth } = useAuth();
     const [project, setProject] = useState<IProject | null>(null);
     const [search, setSearch] = useState('');
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -79,6 +82,7 @@ function DatatypeSettingsSamplesDialog({
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <SelectUserProject
+                                userId={auth.payload.sub?.toString()}
                                 size="small"
                                 memberships={['owner', 'admin', 'member', 'guest']}
                                 value={project?._id}
@@ -119,6 +123,7 @@ function DatatypeSettingsSamplesDialog({
 
                     <Box
                         sx={{
+                            ...sleekScrollbarSx,
                             height: 420,
                             overflow: 'auto',
                             border: '1px solid',
@@ -127,7 +132,6 @@ function DatatypeSettingsSamplesDialog({
                             opacity: datasetsFetching && !datasetsLoading ? 0.6 : 1,
                             transition: 'opacity 0.15s ease',
                         }}
-                        className="sleek-scrollbar"
                     >
                         {!project ? (
                             renderEmptyState('Choose a project to browse its datasets.')

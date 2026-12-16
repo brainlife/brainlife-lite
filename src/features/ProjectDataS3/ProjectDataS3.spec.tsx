@@ -17,15 +17,15 @@ vi.mock('@/domains/project/projectQueries', () => ({
     projectQueries: { detail: () => ({}) },
 }));
 
-vi.mock('@/features/ProjectDataS3/hooks/useGetS3Files', () => ({
+vi.mock('@/domains/taskFile/useGetS3Files', () => ({
     default: () => ({ mutateAsync: getS3Files, isPending: false }),
 }));
 
-vi.mock('./hooks/useDownloadMultipleFiles', () => ({
+vi.mock('@/domains/taskFile/useDownloadMultipleFiles', () => ({
     default: () => ({ mutateAsync: vi.fn() }),
 }));
 
-vi.mock('./hooks/useDownloadSingleFile', () => ({
+vi.mock('@/domains/taskFile/useDownloadSingleFile', () => ({
     default: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
@@ -39,9 +39,9 @@ vi.mock('./components/FilesTableS3', () => ({
     ),
 }));
 vi.mock('./components/MapS3DataToDatatypeDialog', () => ({ default: () => null }));
-vi.mock('./components/S3ProjectDataViewSwitch', () => ({ default: () => null }));
+vi.mock('@/domains/project/S3ProjectDataViewSwitch', () => ({ default: () => null }));
 vi.mock('./components/S3SelectionReferences', () => ({ default: () => null }));
-vi.mock('@/components/Breadcrumbs', () => ({ default: () => null }));
+vi.mock('@/ui/Breadcrumbs', () => ({ default: () => null }));
 
 function renderPage() {
     return render(

@@ -1,14 +1,16 @@
-import AvatarBrainlife from '@/components/Avatar/AvatarBrainlife';
-import DatasetModal from '@/components/DatasetModal/DatasetModal';
-import useModalState from '@/components/DatasetModal/usModalState';
-import DatatypeNext from '@/components/DatatypeNext';
-import DataStatusIcon from '@/components/DataStatusIcon';
-import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
+import { useAuth } from '@/app/AuthContext';
+import AvatarBrainlife from '@/ui/AvatarBrainlife';
+import DatasetModal from '@/composites/DatasetModal/DatasetModal';
+import useModalState from '@/lib/useModalState';
+import Datatype from '@/domains/datatype/Datatype';
+import DataStatusIcon from '@/composites/DataStatusIcon';
+import VisualizeDatatypeButton from '@/domains/datasetViewer/VisualizeDatatypeButton';
+import { useSnackbar } from 'notistack';
 import useDownloadTaskFiles from '@/domains/taskFile/useDownloadTaskFiles';
 import useTaskStatusColor from '@/domains/task/useTaskStatusColor';
 import { IApp } from '@/domains/app/App.model';
-import { ETaskStatus } from '@/domains/instance/Instance.model';
-import { formatSubjectSession } from '@/lib/common';
+import { ETaskStatus } from '@/domains/task/Task.model';
+import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';
 import {
     Box,
     IconButton,
@@ -22,7 +24,8 @@ import {
 } from '@mui/material';
 import { ChevronRight, Download, EllipsisVertical, Eye, ListIcon, Search } from 'lucide-react';
 import { useState } from 'react';
-import type { ProcessGraphAppNode, ProcessGraphDataNode } from '../processEditor.types';
+import type { ProcessGraphAppNode, ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
+import { lineClampSx } from '@/ui/sx.helpers';
 
 function ProcessEditorInventoryAppItem({
     node,
@@ -82,15 +85,14 @@ function ProcessEditorInventoryAppItem({
                         <Typography
                             variant="caption"
                             sx={{
-                                display: 'block',
                                 mt: '4px',
                                 lineHeight: 'normal',
                                 fontSize: 'caption.fontSize',
                                 textOverflow: 'ellipsis',
                                 color: 'text.secondary',
                                 fontFamily: 'monospace',
+                                ...lineClampSx(2),
                             }}
-                            className="line-clamp-2"
                         >
                             {node.status_msg}
                         </Typography>
@@ -125,7 +127,9 @@ function ProcessEditorInventoryDataItem({
     selected: boolean;
     onFocus: () => void;
 }) {
-    const downloadTaskFiles = useDownloadTaskFiles();
+    const { auth, refreshJwt } = useAuth();
+    const downloadTaskFiles = useDownloadTaskFiles(auth.jwt);
+    const { enqueueSnackbar } = useSnackbar();
     const { isOpen, open, close } = useModalState();
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
     const [vizMenuAnchor, setVizMenuAnchor] = useState<HTMLElement | null>(null);
@@ -148,7 +152,9 @@ function ProcessEditorInventoryDataItem({
 
     const handleDownload = () => {
         closeMenus();
-        downloadTaskFiles(node.producerTaskId, node.output);
+        if (downloadTaskFiles(node.producerTaskId, node.output)) {
+            enqueueSnackbar({ message: 'Started download', variant: 'info' });
+        }
     };
 
     return (
@@ -169,7 +175,7 @@ function ProcessEditorInventoryDataItem({
                     />
                 </ListItemIcon>
                 <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                    <DatatypeNext
+                    <Datatype
                         name={node.datatype?.name || ''}
                         datatypeTags={node.datatypeTags}
                         useShortName
@@ -262,7 +268,16 @@ function ProcessEditorInventoryDataItem({
                 />
             )}
 
-            {hasDataset && <DatasetModal open={isOpen} onClose={close} datasetId={node.datasetId} />}
+            {hasDataset && (
+                <DatasetModal
+                    open={isOpen}
+                    onClose={close}
+                    datasetId={node.datasetId}
+                    userId={auth.payload.sub?.toString()}
+                    token={auth.jwt}
+                    refreshJwt={refreshJwt}
+                />
+            )}
         </ListItem>
     );
 }

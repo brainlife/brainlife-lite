@@ -1,5 +1,5 @@
-import InputDebounced from '@/components/InputDebounced';
-import PageSection from '@/components/Layout/PageSection';
+import InputDebounced from '@/ui/InputDebounced';
+import PageSection from '@/ui/Layout/PageSection';
 import { IResource } from '@/domains/resource/Resource.model';
 import {
     Avatar,
@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import { ChevronRight, Github, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
 
@@ -160,7 +161,7 @@ function ResourceSectionApps({ resource }: { resource: IResource }) {
                     No matching apps.
                 </Typography>
             ) : (
-                <List disablePadding sx={{ maxHeight: 300, overflow: 'auto' }} className="sleek-scrollbar">
+                <List disablePadding sx={{ ...sleekScrollbarSx, maxHeight: 300, overflow: 'auto' }}>
                     {filteredServices.map((service) => (
                         <Box key={service.name ?? ''} sx={{ pb: 0.5 }}>
                             <ResourceAppListItem service={service} />

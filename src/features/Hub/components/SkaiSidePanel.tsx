@@ -1,15 +1,16 @@
-import { SkaiIcon } from '@/components/SkaiIcon';
-import ChatContent from '@/features/Assistant/components/ChatContent';
-import FormPrompt from '@/features/Assistant/components/FormPrompt';
-import TaskStatusBar from '@/features/Assistant/components/TaskStatusBar';
-import { useAssistantContext } from '@/features/Assistant/contexts/AssistantContext';
-import { IForm } from '@/features/Assistant/contexts/AssistantContext.types';
-import useChatComposer from '@/features/Assistant/hooks/useChatComposer';
+import { SkaiIcon } from '@/ui/SkaiIcon';
+import ChatContent from '@/domains/assistant/ChatContent';
+import FormPrompt from '@/domains/assistant/FormPrompt';
+import TaskStatusBar from '@/domains/assistant/TaskStatusBar';
+import { useAssistantContext } from '@/domains/assistant/AssistantContext';
+import { IForm } from '@/domains/assistant/Assistant.model';
+import useChatComposer from '@/domains/assistant/useChatComposer';
 import { Alert, Box, IconButton, Link, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { ChevronRight, Maximize2, Plus, Send } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useEffect, useRef } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 export const SKAI_PANEL_WIDTH = 440;
 
@@ -18,8 +19,10 @@ function SkaiSidePanel({ onClose }: { onClose: () => void }) {
     const { enqueueSnackbar } = useSnackbar();
     const { messages, panels, sessions, currentSessionId, startNewChat, taskStatuses, dismissTaskStatus, cancelTask } =
         useAssistantContext();
+    const location = useLocation();
+    const navigate = useNavigate();
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
-        useChatComposer();
+        useChatComposer({ location, navigate });
     const title = sessions.find((session) => session.id === currentSessionId)?.name || 'New conversation';
     const fullScreen = currentSessionId ? `/skai/${currentSessionId}` : '/skai';
 
@@ -74,7 +77,7 @@ function SkaiSidePanel({ onClose }: { onClose: () => void }) {
                 </Tooltip>
             </Stack>
 
-            <Box ref={scrollRef} sx={{ flex: 1, overflowY: 'auto', p: 2 }} className="sleek-scrollbar">
+            <Box ref={scrollRef} sx={{ ...sleekScrollbarSx, flex: 1, overflowY: 'auto', p: 2 }}>
                 {messages.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         Ask about your projects, data or runs.

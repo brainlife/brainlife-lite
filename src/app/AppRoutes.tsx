@@ -4,13 +4,13 @@ import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectProcessingPipeline from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
-import ProjectPage from '@features/Project/ProjectPage';
+import ProjectPageRoute from '@/app/ProjectPageRoute';
 import ProjectSettings from '@features/Project/ProjectSettings';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectPublications from '@features/Publications/ProjectPublications';
 import PublicationPage from '@features/Publications/PublicationPage';
-import PublicationSettings from '@features/Publications/PublicationSettings';
+import PublicationSettings from '@/features/PublicationSettings/PublicationSettings';
 import { PublicationVisualizationRoute } from '@features/Publications/components/PublicationVisualizationViewer';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import ScrollLock from './ScrollLock';
@@ -22,7 +22,7 @@ import AppOverview from '@/features/Apps/components/AppOverview';
 import AppProcesses from '@/features/Apps/components/AppProcesses';
 import Assistant from '@/features/Assistant/Assistant';
 import SharedConversation from '@/features/Assistant/SharedConversation';
-import { AssistantProvider } from '@/features/Assistant/contexts/AssistantContext';
+import { AssistantProvider } from '@/domains/assistant/AssistantContext';
 import BossDBData from '@/features/BossDB/BossDBData';
 import BossDBOverview from '@/features/BossDB/BossDBOverview';
 import BossDBPage from '@/features/BossDB/BossDBPage';
@@ -59,6 +59,11 @@ import AdminRouteGuard from './AdminRouteGuard';
 import ValidationEngineRouteGuard from './ValidationEngineRouteGuard';
 import ValidationEnginePage from '@/features/ValidationEngine/ValidationEnginePage';
 import AuthRouteGuard from './AuthRouteGuard';
+import OrganizationPage from '@/features/Organization/OrganizationPage';
+import OrganizationsPage from '@/features/Organization/OrganizationsPage';
+import ProtocolEditPage from '@/features/Organization/ProtocolEditPage';
+import ProtocolProjectsPage from '@/features/Organization/ProtocolProjectsPage';
+import ProtocolCheckPage from '@/features/Project/ProtocolCheckPage';
 import ProjectAgreementsGuard from './ProjectAgreementsGuard';
 import ProjectRouteGuard from './ProjectRouteGuard';
 import PublicDatasetsAggregatePage from '@/features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
@@ -123,6 +128,55 @@ function AppRoutes() {
                 <Route path="processes" element={<ResourceProcesses />} />
             </Route>
 
+            <Route
+                path="/organizations"
+                element={
+                    <AuthRouteGuard>
+                        <OrganizationsPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/organizations/:organizationId/protocols/:protocolId/projects"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolProjectsPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/organizations/:organizationId/protocols/:protocolId"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolEditPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/projects/:projectId/protocols/edit/:protocolId"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolEditPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/projects/:projectId/protocols/:label/check"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolCheckPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/organizations/:organizationId"
+                element={
+                    <AuthRouteGuard>
+                        <OrganizationPage />
+                    </AuthRouteGuard>
+                }
+            />
+
             <Route path="/public-datasets" element={<PublicDatasetsAggregatePage />} />
             <Route path="/public-datasets/library" element={<CollectionsSearchPage />} />
             <Route path="/public-datasets/library/:collectionId" element={<CollectionPage />}>
@@ -178,7 +232,7 @@ function AppRoutes() {
                 element={
                     <AuthRouteGuard>
                         <ScrollLock />
-                        <AssistantProvider>
+                        <AssistantProvider auth={auth}>
                             <Assistant />
                         </AssistantProvider>
                     </AuthRouteGuard>
@@ -208,7 +262,7 @@ function AppRoutes() {
                         listedProjectAccess="all"
                         privateProjectAccess={['admin', 'member', 'guest']}
                     >
-                        <ProjectPage />
+                        <ProjectPageRoute />
                     </ProjectRouteGuard>
                 }
                 children={[

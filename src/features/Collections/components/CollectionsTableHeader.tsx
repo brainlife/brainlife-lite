@@ -1,4 +1,4 @@
-import TableHeaderSort from '@/components/Table/TableHeaderSort';
+import TableHeaderSort from '@/ui/Table/TableHeaderSort';
 import { ICollection } from '@/domains/collection/Collection.model';
 import { Box, Typography } from '@mui/material';
 import { HeaderContext } from '@tanstack/react-table';

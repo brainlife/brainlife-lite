@@ -1,7 +1,7 @@
 import DatatypeSettingsSamplesDialogListItem from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogListItem';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
-import { formatSubjectSession } from '@/lib/common';
+import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';
 import { Box, List, ListSubheader } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

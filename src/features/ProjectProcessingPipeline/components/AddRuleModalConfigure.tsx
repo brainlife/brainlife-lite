@@ -1,5 +1,5 @@
-import DisplayAppSummary from '@/components/DisplayAppSummary';
-import PageSection from '@/components/Layout/PageSection';
+import DisplayAppSummary from '@/composites/DisplayAppSummary';
+import PageSection from '@/ui/Layout/PageSection';
 import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent, Stack } from '@mui/material';
 import { FormikProps } from 'formik';
@@ -8,7 +8,8 @@ import { IRuleModalConfigureState, TWizardStep } from './AddRuleModal.types';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
-import Page from '@/components/Layout/Page';
+import Page from '@/ui/Layout/Page';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function AddRuleModalConfigure({
     formik,
@@ -29,7 +30,7 @@ function AddRuleModalConfigure({
 
     return (
         <>
-            <DialogContent sx={{ flex: 1, minHeight: 0, padding: 0 }} className="sleek-scrollbar">
+            <DialogContent sx={{ ...sleekScrollbarSx, flex: 1, minHeight: 0, padding: 0 }}>
                 <Page>
                     <Stack spacing={2}>
                         <PageSection>

@@ -1,5 +1,5 @@
-import InputDebounced from '@/components/InputDebounced';
-import PaginationBar from '@/components/PaginationBar';
+import InputDebounced from '@/ui/InputDebounced';
+import PaginationBar from '@/ui/PaginationBar';
 import { dandiQueries } from '@/domains/dandi/dandiQueries';
 import {
     Box,
@@ -23,6 +23,7 @@ import DANDITableHead from './components/DANDITableHead';
 import { useDANDINavigation } from './contexts/DANDINavigationContext';
 import { DANDI_FILE_TYPE_OPTIONS, DANDI_PAGE_SIZE_OPTIONS } from './contexts/DANDINavigationContext.defs';
 import useDANDITableState from './hooks/useDANDITableState';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function DANDIData() {
     const { identifier, dataTableFilters, updateDataTableFilter } = useDANDINavigation();
@@ -128,8 +129,8 @@ function DANDIData() {
                 <TableContainer
                     component={Paper}
                     elevation={0}
-                    className="sleek-scrollbar"
                     sx={{
+                        ...sleekScrollbarSx,
                         maxHeight: 'calc(100vh - 284px)',
                         overflow: 'auto',
                         opacity: isFetching && !isLoading ? 0.6 : 1,

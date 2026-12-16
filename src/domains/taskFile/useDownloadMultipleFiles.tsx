@@ -1,0 +1,34 @@
+import axiosInstance from '@/app/axios.config';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosProgressEvent } from 'axios';
+
+function useDownloadMultipleFiles() {
+    return useMutation({
+        mutationFn: async ({
+            projectId,
+            currentPrefix,
+            items,
+            onDownloadProgressCallback,
+        }: {
+            projectId: string;
+            currentPrefix: string;
+            items: { name: string }[];
+            onDownloadProgressCallback: (progress: AxiosProgressEvent) => void;
+        }) => {
+            const itemPaths = items.map((item) => item.name);
+
+            const response = await axiosInstance.get(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}files/${projectId}/download-multiple`,
+                {
+                    params: { prefix: currentPrefix, paths: itemPaths },
+                    responseType: 'blob',
+                    onDownloadProgress: onDownloadProgressCallback,
+                }
+            );
+
+            return response;
+        },
+    });
+}
+
+export default useDownloadMultipleFiles;

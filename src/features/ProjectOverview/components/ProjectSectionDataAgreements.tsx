@@ -1,9 +1,10 @@
-import Markdown from '@/components/Markdown/Markdown';
-import PageSection from '@/components/Layout/PageSection';
+import Markdown from '@/ui/Markdown/Markdown';
+import PageSection from '@/ui/Layout/PageSection';
 import { IProject } from '@/domains/project/Project.model';
 import { Box, FormControl, MenuItem, Select, Typography } from '@mui/material';
 
 import { useMemo, useState } from 'react';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function ProjectSectionDataAgreements({ project }: { project: IProject }) {
     const agreements = useMemo(() => project.agreements ?? [], [project.agreements]);
@@ -46,13 +47,13 @@ function ProjectSectionDataAgreements({ project }: { project: IProject }) {
                     {selectedAgreement?.text ? (
                         <Box
                             sx={{
+                                ...sleekScrollbarSx,
                                 maxHeight: 280,
                                 overflow: 'auto',
                                 bgcolor: 'surfaceMuted',
                                 borderRadius: 2,
                                 p: 1,
                             }}
-                            className="sleek-scrollbar"
                         >
                             <Markdown markdown={selectedAgreement.text} />
                         </Box>

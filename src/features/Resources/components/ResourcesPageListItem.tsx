@@ -1,6 +1,6 @@
-import AvatarGroup from '@/components/Avatar/AvatarGroup';
-import { IAvatarProfileUser } from '@/components/Avatar/AvatarProfile';
-import PageSectionListItem from '@/components/Layout/PageSectionListItem';
+import AvatarGroup from '@/domains/user/AvatarGroup';
+import { IAvatarProfileUser } from '@/domains/user/AvatarProfile';
+import PageSectionListItem from '@/ui/Layout/PageSectionListItem';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
 import { IResource } from '@/domains/resource/Resource.model';
 import { Box, Chip, Skeleton, Stack, Typography } from '@mui/material';
@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Activity, AlertTriangle, CheckCircle2, Cpu, PauseCircle, Radar } from 'lucide-react';
 import { ReactNode } from 'react';
 import { formatResourceLastChecked, resolveResourceAvatar } from '../ResourcesPage.helpers';
-import BrandAvatar from '@/components/BrandAvatar';
+import BrandAvatar from '@/ui/BrandAvatar';
 
 const statusChipSx = {
     borderRadius: '12px',

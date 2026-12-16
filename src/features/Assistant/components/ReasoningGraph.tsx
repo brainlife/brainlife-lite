@@ -4,9 +4,11 @@ import { useMemo, useRef, useState } from 'react';
 import ReactFlow, { Background, Edge, Handle, Node, NodeProps, Position } from 'reactflow';
 // eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
-import { IReasoningStep } from '../contexts/AssistantContext.types';
-import { PHASE_META } from './ReasoningPanel.consts';
-import { buildGraph, NODE_W, phaseMeta } from './ReasoningPanel.helpers';
+import { EReactPhase, IReasoningStep } from '@/domains/assistant/Assistant.model';
+import PhaseIcon from '@/domains/assistant/PhaseIcon';
+import { PHASE_META } from '@/domains/assistant/ReasoningPanel.consts';
+import { phaseMeta } from '@/domains/assistant/ReasoningPanel.helpers';
+import { buildGraph, NODE_W } from './ReasoningGraph.helpers';
 import SectionLabel from './SectionLabel';
 
 function IterationBand({ data }: { data: { iteration: number; width: number; height: number; odd: boolean } }) {
@@ -94,16 +96,16 @@ function GraphLegend() {
         >
             <SectionLabel color="text.disabled">Legend</SectionLabel>
             <Stack spacing={0.75} useFlexGap>
-                {Object.values(PHASE_META).map(({ label, description, color, Icon }) => (
-                    <Box key={label}>
+                {Object.values(EReactPhase).map((phase) => (
+                    <Box key={phase}>
                         <Stack direction="row" spacing={0.5} useFlexGap alignItems="center">
-                            <Icon size={10} strokeWidth={2.25} color={color} />
-                            <Typography variant="caption" fontWeight={700} color={color}>
-                                {label}
+                            <PhaseIcon phase={phase} size={10} color={PHASE_META[phase].color} />
+                            <Typography variant="caption" fontWeight={700} color={PHASE_META[phase].color}>
+                                {PHASE_META[phase].label}
                             </Typography>
                         </Stack>
                         <Typography component="div" variant="caption" color="text.secondary" sx={{ pl: 1.75 }}>
-                            {description}
+                            {PHASE_META[phase].description}
                         </Typography>
                     </Box>
                 ))}

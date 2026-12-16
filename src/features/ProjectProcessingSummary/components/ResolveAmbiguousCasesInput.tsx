@@ -1,18 +1,19 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import Tabs from '@/components/Tabs';
+import Datatype from '@/domains/datatype/Datatype';
+import Tabs from '@/ui/Tabs';
 import FilteredSubjectSessionByInputDisplayTable, {
     getSubjectSessionInclusionStatus,
     getSubjectSessionInputStatus,
     selectSubjectSessionCases,
     SubjectSessionInputStatus,
-} from '@/components/FilteredSubjectSessionByInputDisplayTable';
-import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
+} from './FilteredSubjectSessionByInputDisplayTable';
+import { IRuleInputControl } from '@/domains/rule/Rule.model';
+import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
-import { IApp, IDataType } from '@/domains/app/App.model';
+import { IApp } from '@/domains/app/App.model';
 import { Box, FormControl, Stack, TextField, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
-import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
-import ResolveAmbiguousCasesInputDatatypeTagFilter from './ResolveAmbiguousCasesInputDatatypeTagFilter';
+import ResolveAmbiguousCasesInputAnnotationFilter from '@/domains/dataset/ResolveAmbiguousCasesInputAnnotationFilter';
+import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/domains/dataset/ResolveAmbiguousCasesInputDatatypeTagFilter';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 
 function ResolveAmbiguousCasesInput({
@@ -124,7 +125,7 @@ function ResolveAmbiguousCasesInput({
                         minWidth: 0,
                     }}
                 >
-                    <DatatypeNext
+                    <Datatype
                         name={datatype.name || ''}
                         useShortName
                         size="lg"

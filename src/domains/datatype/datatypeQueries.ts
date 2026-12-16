@@ -1,11 +1,12 @@
 import axiosInstance from '@/app/axios.config';
-import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
-import { normalizeDatatypeTagList } from './Datatype.helpers';
+import { normalizeDatatypeTagList } from './datatypeCompatibility';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDatatypeWithUIs } from '@/domains/dataset/datasetQueries';
-import { IDataType, IDatatypeVisualizerOption } from '@/domains/app/App.model';
-import { getId } from '@/lib/common';
+import { IDataType, IDatatypeVisualizerOption } from './Datatype.model';
+import { getId } from '@/lib/mongoId';
 import { queryOptions } from '@tanstack/react-query';
+
+export type IDatatypesMap = Map<string, { datatype: IDataType; datatypeTags: string[] }>;
 
 const datatypeListSelect = '-readme -bids -samples';
 
@@ -70,6 +71,19 @@ export const datatypeQueries = {
                 return res.data.datatypes?.[0] ?? null;
             },
             enabled: !!datatypeId,
+        }),
+    /** One datatype with its visualizers populated (no app count, unlike `detail`). */
+    withVisualizers: (datatypeId: string) =>
+        queryOptions({
+            queryKey: ['pub2-interactive-datatype', datatypeId],
+            queryFn: async () => {
+                const response = await axiosInstance.get<{ datatypes?: IDataType[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`,
+                    { params: { find: JSON.stringify({ _id: datatypeId }), populate: 'uis', limit: 1 } }
+                );
+                return response.data.datatypes?.[0] || null;
+            },
+            staleTime: 10 * 60 * 1000,
         }),
     visualizers: () =>
         queryOptions({
