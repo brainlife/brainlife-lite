@@ -1,11 +1,11 @@
 import { IDataset } from '@/domains/dataset/Dataset.model';
-import { ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 import { Button, ButtonOwnProps } from '@mui/material';
 import { forwardRef } from 'react';
 import useDatasetViewer from './useDatasetViewer';
 import DatasetViewerDialog from './DatasetViewerDialog';
 import OmeZarrDisplayMenu from './OmeZarrDisplayMenu';
 import VisualizerMenu from './VisualizerMenu';
+import type { VisualizeRunConfigs } from './datasetViewer.helpers';
 
 const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     {
@@ -20,7 +20,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         ...buttonProps
     }: {
         dataset?: IDataset | undefined;
-        runConfigs?: { task?: ITask; output?: ITaskOutput };
+        runConfigs?: VisualizeRunConfigs;
         availableDatasets?: IDataset[];
         openInModal?: boolean;
         menuAnchorEl?: HTMLElement | null;
