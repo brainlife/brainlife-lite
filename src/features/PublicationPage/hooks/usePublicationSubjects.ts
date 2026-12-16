@@ -12,7 +12,7 @@ import {
     type S3Level,
     type SubjectDataset,
     type SubjectFile,
-} from './publicationStorage.helpers';
+} from '@/domains/publication/publicationStorage.helpers';
 
 export interface UsePublicationSubjectsOptions {
     paths: unknown[];
@@ -194,7 +194,7 @@ export function usePublicationSubjects({
                 );
             }
             files.sort((left, right) => {
-                const datatypeOrder = (left.datatype || '￿').localeCompare(right.datatype || '￿');
+                const datatypeOrder = (left.datatype || '\uffff').localeCompare(right.datatype || '\uffff');
                 return datatypeOrder || left.name.localeCompare(right.name);
             });
             setSubjectFiles((current) => ({ ...current, [subject]: files }));
@@ -205,13 +205,13 @@ export function usePublicationSubjects({
         }
     };
 
-    const toggleSubject = (subject: string, datasets: SubjectDataset[]) => {
+    const handleSubjectToggle = (subject: string, datasets: SubjectDataset[]) => {
         const willExpand = !expandedSubjects[subject];
         setExpandedSubjects((current) => ({ ...current, [subject]: willExpand }));
         if (willExpand) void loadFilesForSubject(subject, datasets);
     };
 
-    const toggleCohort = (cohort: string) => {
+    const handleCohortToggle = (cohort: string) => {
         const current = selectedCohorts ?? availableCohorts;
         const next = current.includes(cohort)
             ? current.filter((candidate) => candidate !== cohort)
@@ -232,7 +232,7 @@ export function usePublicationSubjects({
         expandedSubjects,
         subjectFiles,
         loadingSubjectFiles,
-        toggleSubject,
-        toggleCohort,
+        handleSubjectToggle,
+        handleCohortToggle,
     };
 }

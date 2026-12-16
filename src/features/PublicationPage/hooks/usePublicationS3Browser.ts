@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { loadPublicationS3Level } from './publicationStorage';
+import { loadPublicationS3Level } from '@/domains/publication/publicationStorage';
 import {
     buildBreadcrumbs,
     buildRootEntries,
@@ -8,7 +8,7 @@ import {
     parentFolder,
     type BrowserItem,
     type S3Level,
-} from './publicationStorage.helpers';
+} from '@/domains/publication/publicationStorage.helpers';
 
 export interface UsePublicationS3BrowserOptions {
     paths: unknown[];
@@ -95,7 +95,7 @@ export function usePublicationS3Browser({
         [currentFolder, findActiveRootFor, rootEntries]
     );
 
-    const goUp = () => {
+    const handleGoUp = () => {
         setCurrentFolder(parentFolder(currentFolder, findActiveRootFor(currentFolder)));
     };
 
@@ -108,6 +108,6 @@ export function usePublicationS3Browser({
         isLoading,
         error,
         breadcrumbs,
-        goUp,
+        handleGoUp,
     };
 }

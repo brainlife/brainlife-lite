@@ -1,5 +1,5 @@
 import type { SubjectDataset, SubjectFile } from '@/domains/publication/publicationStorage.helpers';
-import type { usePublicationSubjects } from '@/domains/publication/usePublicationSubjects';
+import type { usePublicationSubjects } from '@/features/PublicationPage/hooks/usePublicationSubjects';
 import * as pb from '@/ui/pathBrowser.consts';
 import { Box, CircularProgress } from '@mui/material';
 import { ChevronDown, ChevronRight, Download, File, Folder, Search } from 'lucide-react';
@@ -31,8 +31,8 @@ interface PublicationSubjectListProps {
         | 'expandedSubjects'
         | 'subjectFiles'
         | 'loadingSubjectFiles'
-        | 'toggleSubject'
-        | 'toggleCohort'
+        | 'handleSubjectToggle'
+        | 'handleCohortToggle'
     >;
     search: string;
     onSearchChange: (search: string) => void;
@@ -60,8 +60,8 @@ function PublicationSubjectList({
         expandedSubjects,
         subjectFiles,
         loadingSubjectFiles,
-        toggleSubject: onSubjectToggle,
-        toggleCohort: onCohortToggle,
+        handleSubjectToggle: onSubjectToggle,
+        handleCohortToggle: onCohortToggle,
     } = subjects;
     const visibleSubjects = filterSubjectsBySearch(datasetsBySubject, datasetMetadata, search);
 

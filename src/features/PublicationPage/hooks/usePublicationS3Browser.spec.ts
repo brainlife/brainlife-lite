@@ -1,9 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadPublicationS3Level } from './publicationStorage';
+import { loadPublicationS3Level } from '@/domains/publication/publicationStorage';
 import { usePublicationS3Browser } from './usePublicationS3Browser';
 
-vi.mock('./publicationStorage', () => ({ loadPublicationS3Level: vi.fn() }));
+vi.mock('@/domains/publication/publicationStorage', () => ({ loadPublicationS3Level: vi.fn() }));
 
 const item = (key: string, isFolder: boolean) => ({
     name: key.replace(/\/$/, '').split('/').pop() as string,
@@ -67,9 +67,9 @@ describe('usePublicationS3Browser', () => {
         const { result } = renderHook(() => usePublicationS3Browser(baseOptions));
         act(() => result.current.setCurrentFolder('project/b/'));
         await waitFor(() => expect(result.current.isLoading).toBe(false));
-        act(() => result.current.goUp());
+        act(() => result.current.handleGoUp());
         expect(result.current.currentFolder).toBe('project/');
-        act(() => result.current.goUp());
+        act(() => result.current.handleGoUp());
         expect(result.current.currentFolder).toBe('');
     });
 

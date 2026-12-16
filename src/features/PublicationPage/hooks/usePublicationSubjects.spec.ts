@@ -1,7 +1,7 @@
 import { fetchDatasetCohortsByIds, fetchDatasetMetadataByIds } from '@/domains/dataset/datasetMetadata';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { S3Level } from './publicationStorage.helpers';
+import type { S3Level } from '@/domains/publication/publicationStorage.helpers';
 import { usePublicationSubjects } from './usePublicationSubjects';
 
 vi.mock('@/domains/dataset/datasetMetadata', () => ({
@@ -72,14 +72,14 @@ describe('usePublicationSubjects', () => {
     it('toggles a cohort off and on again and collapses open subjects', async () => {
         const { result } = renderHook(() => usePublicationSubjects(baseOptions));
         await waitFor(() => expect(result.current.availableCohorts).toHaveLength(2));
-        act(() => result.current.toggleSubject('02', result.current.datasetsBySubject[1][1]));
+        act(() => result.current.handleSubjectToggle('02', result.current.datasetsBySubject[1][1]));
         await waitFor(() => expect(result.current.subjectFiles['02']).toBeDefined());
-        act(() => result.current.toggleCohort('PING'));
+        act(() => result.current.handleCohortToggle('PING'));
         expect([...result.current.activeCohorts]).toEqual(['HCP']);
         expect(result.current.datasetsBySubject.map(([subject]) => subject)).toEqual(['02']);
         expect(result.current.expandedSubjects).toEqual({});
         expect(result.current.subjectFiles).toEqual({});
-        act(() => result.current.toggleCohort('PING'));
+        act(() => result.current.handleCohortToggle('PING'));
         expect([...result.current.activeCohorts]).toEqual(['HCP', 'PING']);
     });
 
@@ -87,7 +87,7 @@ describe('usePublicationSubjects', () => {
         const { result } = renderHook(() => usePublicationSubjects(baseOptions));
         await waitFor(() => expect(result.current.datasetsBySubject).toHaveLength(2));
         const datasets = result.current.datasetsBySubject[1][1];
-        act(() => result.current.toggleSubject('02', datasets));
+        act(() => result.current.handleSubjectToggle('02', datasets));
         expect(result.current.expandedSubjects['02']).toBe(true);
         await waitFor(() => expect(result.current.subjectFiles['02']).toBeDefined());
         expect(result.current.subjectFiles['02'].map((entry) => entry.name)).toEqual(['a.nii', 'z.nii']);
@@ -96,8 +96,8 @@ describe('usePublicationSubjects', () => {
             datatype: 'neuro/anat/t1w',
         });
         const calls = loadLevel.mock.calls.length;
-        act(() => result.current.toggleSubject('02', datasets));
-        act(() => result.current.toggleSubject('02', datasets));
+        act(() => result.current.handleSubjectToggle('02', datasets));
+        act(() => result.current.handleSubjectToggle('02', datasets));
         expect(loadLevel.mock.calls.length).toBe(calls);
         expect(result.current.loadingSubjectFiles['02']).toBe(false);
     });
@@ -106,7 +106,7 @@ describe('usePublicationSubjects', () => {
         const { result } = renderHook(() => usePublicationSubjects(baseOptions));
         await waitFor(() => expect(result.current.datasetsBySubject).toHaveLength(2));
         loadLevel.mockRejectedValueOnce(new Error('listing failed'));
-        act(() => result.current.toggleSubject('01', result.current.datasetsBySubject[0][1]));
+        act(() => result.current.handleSubjectToggle('01', result.current.datasetsBySubject[0][1]));
         await waitFor(() => expect(result.current.subjectError).toBe('listing failed'));
     });
 
@@ -123,7 +123,7 @@ describe('usePublicationSubjects', () => {
             initialProps: baseOptions,
         });
         await waitFor(() => expect(result.current.datasetsBySubject).toHaveLength(2));
-        act(() => result.current.toggleSubject('01', result.current.datasetsBySubject[0][1]));
+        act(() => result.current.handleSubjectToggle('01', result.current.datasetsBySubject[0][1]));
         await waitFor(() => expect(result.current.subjectFiles['01']).toBeDefined());
         rerender({ ...baseOptions, paths: ['project/', 'x/'] });
         expect(result.current.expandedSubjects).toEqual({});
@@ -135,7 +135,7 @@ describe('usePublicationSubjects', () => {
             initialProps: baseOptions,
         });
         await waitFor(() => expect(result.current.availableCohorts).toHaveLength(2));
-        act(() => result.current.toggleCohort('PING'));
+        act(() => result.current.handleCohortToggle('PING'));
         rerender({ ...baseOptions, cohortRestrict: true, allowedCohorts: ['hcp', 'ping'] });
         expect([...result.current.activeCohorts]).toEqual(['HCP', 'PING']);
     });

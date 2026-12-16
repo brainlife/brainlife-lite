@@ -5,9 +5,9 @@ import {
     getDirectoryPicker,
     type DownloadEntry,
     type DownloadLevel,
-} from './publicationDownloads';
-import { signedPublicationDownloadUrl } from './publicationStorage';
-import { joinS3Url, normalizePrefix, type BrowserItem } from './publicationStorage.helpers';
+} from '@/domains/publication/publicationDownloads';
+import { signedPublicationDownloadUrl } from '@/domains/publication/publicationStorage';
+import { joinS3Url, normalizePrefix, type BrowserItem } from '@/domains/publication/publicationStorage.helpers';
 
 export interface PendingDownload {
     entries: DownloadEntry[];

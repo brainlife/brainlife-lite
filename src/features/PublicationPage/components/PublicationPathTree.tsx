@@ -1,7 +1,7 @@
 import type { BrowserItem, SubjectDataset } from '@/domains/publication/publicationStorage.helpers';
-import { usePublicationDownloads } from '@/domains/publication/usePublicationDownloads';
-import { usePublicationS3Browser } from '@/domains/publication/usePublicationS3Browser';
-import { usePublicationSubjects } from '@/domains/publication/usePublicationSubjects';
+import { usePublicationDownloads } from '@/features/PublicationPage/hooks/usePublicationDownloads';
+import { usePublicationS3Browser } from '@/features/PublicationPage/hooks/usePublicationS3Browser';
+import { usePublicationSubjects } from '@/features/PublicationPage/hooks/usePublicationSubjects';
 import { Box, CircularProgress } from '@mui/material';
 import { Copy, Download, File, Folder, Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
@@ -184,7 +184,7 @@ function PublicationPathTree({
                     component="button"
                     type="button"
                     sx={pb.pathBrowserNavSx}
-                    onClick={browser.goUp}
+                    onClick={browser.handleGoUp}
                     disabled={!currentFolder}
                 >
                     Up

@@ -1,4 +1,4 @@
-import type { usePublicationDownloads } from '@/domains/publication/usePublicationDownloads';
+import type { usePublicationDownloads } from '@/features/PublicationPage/hooks/usePublicationDownloads';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 import * as treeSx from './PublicationPathTree.consts';
 

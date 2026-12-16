@@ -1,15 +1,15 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { downloadCollection, getDirectoryPicker } from './publicationDownloads';
-import { signedPublicationDownloadUrl } from './publicationStorage';
+import { downloadCollection, getDirectoryPicker } from '@/domains/publication/publicationDownloads';
+import { signedPublicationDownloadUrl } from '@/domains/publication/publicationStorage';
 import { usePublicationDownloads } from './usePublicationDownloads';
 
-vi.mock('./publicationDownloads', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('./publicationDownloads')>()),
+vi.mock('@/domains/publication/publicationDownloads', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/domains/publication/publicationDownloads')>()),
     downloadCollection: vi.fn(),
     getDirectoryPicker: vi.fn(),
 }));
-vi.mock('./publicationStorage', () => ({ signedPublicationDownloadUrl: vi.fn() }));
+vi.mock('@/domains/publication/publicationStorage', () => ({ signedPublicationDownloadUrl: vi.fn() }));
 
 const loadLevel = vi.fn();
 const entry = { key: 'project/data/', isFolder: true };
