@@ -1,6 +1,6 @@
 import { Box, Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
-import { entryAlias } from './ValidationEnginePage.helpers';
-import type { ValidationSubmission } from './hooks/useValidationSubmission';
+import { entryAlias } from '@/domains/validation/validationEngine.helpers';
+import type { ValidationSubmission } from '@/domains/validation/useValidationSubmission';
 
 export default function SubmissionReviewStep({ submission }: { submission: ValidationSubmission }) {
     const { team, description, entries, confirmed, setConfirmed, locked } = submission;

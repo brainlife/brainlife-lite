@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Batch, engineApi } from '@/domains/validation/validationEngine';
-import { completedBatchKey } from '../ValidationEnginePage.helpers';
+import { completedBatchKey } from './validationEngine.helpers';
 
 /** The page's config, batch and leaderboard reads, and the leaderboard visibility change. */
 export function useValidationEngineData(account: number | undefined, isAdmin: boolean) {

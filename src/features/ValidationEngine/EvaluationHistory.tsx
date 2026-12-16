@@ -1,10 +1,8 @@
-import ImageInspectButton from './components/ImageInspectButton';
 import { useState } from 'react';
 import {
     Alert,
     Box,
     Button,
-    IconButton,
     InputAdornment,
     Skeleton,
     Stack,
@@ -16,9 +14,11 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import { CheckCheck, ChevronRight, CircleAlert, Clock3, History, Search } from 'lucide-react';
-import { Batch, formatMetric } from '@/domains/validation/validationEngine';
-import { engineFilterSx, engineTableSx, evaluationStatus, scoreValue } from '@/domains/validation/enginePresentation';
+import { CheckCheck, CircleAlert, Clock3, History, Search } from 'lucide-react';
+import { Batch } from '@/domains/validation/validationEngine';
+import { engineFilterSx, engineTableSx } from '@/domains/validation/enginePresentation';
+import { deriveEvaluationHistory } from '@/domains/validation/evaluationHistory.helpers';
+import EvaluationHistoryRow from './components/EvaluationHistoryRow';
 
 export default function EvaluationHistory({
     batches,
@@ -41,20 +41,7 @@ export default function EvaluationHistory({
 }) {
     const [search, setSearch] = useState('');
     const [limit, setLimit] = useState(10);
-    const ordered = [...batches].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const matching = ordered.filter(
-        (batch) =>
-            (filter === 'all' || evaluationStatus(batch, uploadErrors).kind === filter) &&
-            `${batch.team} ${batch.description}`.toLowerCase().includes(search.trim().toLowerCase())
-    );
-    const counts = ordered.reduce(
-        (result, batch) => {
-            result[evaluationStatus(batch, uploadErrors).kind]++;
-            return result;
-        },
-        { all: ordered.length, active: 0, attention: 0, complete: 0 }
-    );
-    const rows = matching.slice(0, limit);
+    const { matching, counts, rows } = deriveEvaluationHistory(batches, uploadErrors, filter, search, limit);
     return (
         <Box component="section" aria-label="Your evaluations" sx={{ minWidth: 0 }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1} mb={2.5}>
@@ -185,127 +172,14 @@ export default function EvaluationHistory({
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {rows.map((batch) => {
-                            const status = evaluationStatus(batch, uploadErrors);
-                            const Icon =
-                                status.kind === 'complete'
-                                    ? CheckCheck
-                                    : status.kind === 'attention'
-                                      ? CircleAlert
-                                      : Clock3;
-                            const done =
-                                batch.files?.filter(
-                                    (file) => ['complete', 'archiving'].includes(file.status) || file.storageRecovery
-                                ).length || 0;
-                            const score = batch.status === 'complete' ? batch.summary?.raw?.dice : undefined;
-                            return (
-                                <TableRow key={batch.id} hover>
-                                    <TableCell component="th" scope="row" sx={{ minWidth: 0 }}>
-                                        <Button
-                                            onClick={() => onOpen(batch.id)}
-                                            sx={{
-                                                p: 0,
-                                                minWidth: 0,
-                                                textTransform: 'none',
-                                                fontWeight: 650,
-                                                color: 'text.primary',
-                                                textAlign: 'left',
-                                                overflowWrap: 'anywhere',
-                                            }}
-                                        >
-                                            {batch.team}
-                                        </Button>
-                                        <Typography
-                                            variant="caption"
-                                            color="text.secondary"
-                                            sx={{
-                                                display: 'block',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis',
-                                                whiteSpace: 'nowrap',
-                                            }}
-                                        >
-                                            {batch.description || 'No method description'}
-                                        </Typography>
-                                        <Typography variant="caption" color="text.secondary" display="block" mt={0.3}>
-                                            {new Date(batch.createdAt).toLocaleString([], {
-                                                month: 'short',
-                                                day: 'numeric',
-                                                year: 'numeric',
-                                                hour: 'numeric',
-                                                minute: '2-digit',
-                                            })}{' '}
-                                            · {batch.fileCount} files
-                                        </Typography>
-                                        <ImageInspectButton batch={batch} />
-                                        <Stack
-                                            direction="row"
-                                            alignItems="center"
-                                            gap={0.75}
-                                            sx={{ display: { xs: 'flex', sm: 'none' }, color: status.color, mt: 1 }}
-                                        >
-                                            <Icon size={14} />
-                                            <Typography variant="caption" fontWeight={600}>
-                                                {status.label}
-                                            </Typography>
-                                            {status.kind === 'active' && (
-                                                <Typography variant="caption" color="text.secondary">
-                                                    · {done}/{batch.fileCount}
-                                                </Typography>
-                                            )}
-                                        </Stack>
-                                    </TableCell>
-                                    <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
-                                        <Stack
-                                            direction="row"
-                                            alignItems="center"
-                                            gap={0.75}
-                                            sx={{ color: status.color }}
-                                        >
-                                            <Icon size={15} style={{ flexShrink: 0 }} />
-                                            <Typography variant="caption" fontWeight={600}>
-                                                {status.label}
-                                            </Typography>
-                                        </Stack>
-                                        {status.kind === 'active' && (
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                                display="block"
-                                                mt={0.75}
-                                            >
-                                                {done} / {batch.fileCount} evaluated
-                                            </Typography>
-                                        )}
-                                    </TableCell>
-                                    <TableCell
-                                        align="right"
-                                        sx={{
-                                            display: { xs: 'none', md: 'table-cell' },
-                                            fontVariantNumeric: 'tabular-nums',
-                                        }}
-                                    >
-                                        <Typography variant="body2" fontWeight={600}>
-                                            {scoreValue(score) === undefined ? '—' : formatMetric(score?.mean)}
-                                        </Typography>
-                                        {scoreValue(score) !== undefined && (
-                                            <Typography variant="caption" color="text.secondary">
-                                                ± {formatMetric(score?.std)}
-                                            </Typography>
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{ px: '0 !important' }}>
-                                        <IconButton
-                                            size="small"
-                                            aria-label={`Open evaluation for ${batch.team} submitted ${new Date(batch.createdAt).toLocaleString()}`}
-                                            onClick={() => onOpen(batch.id)}
-                                        >
-                                            <ChevronRight size={17} />
-                                        </IconButton>
-                                    </TableCell>
-                                </TableRow>
-                            );
-                        })}
+                        {rows.map((batch) => (
+                            <EvaluationHistoryRow
+                                key={batch.id}
+                                batch={batch}
+                                uploadErrors={uploadErrors}
+                                onOpen={onOpen}
+                            />
+                        ))}
                     </TableBody>
                 </Table>
             )}

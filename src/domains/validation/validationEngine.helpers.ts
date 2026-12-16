@@ -1,5 +1,5 @@
 import { Batch, EngineConfig, filenameIssue, parseFilename, Submission } from '@/domains/validation/validationEngine';
-import type { SubmissionEntry } from './hooks/useValidationSubmission';
+import type { SubmissionEntry } from './useValidationSubmission';
 
 const PREDICTION_EXTENSION = /\.nii\.gz$/;
 

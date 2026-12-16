@@ -15,8 +15,8 @@ import {
 import { ChevronDown, Upload, X } from 'lucide-react';
 import { EngineConfig, engineError, filenameIssue } from '@/domains/validation/validationEngine';
 import SubmissionGuide from './SubmissionGuide';
-import { entryAlias } from './ValidationEnginePage.helpers';
-import type { ValidationSubmission } from './hooks/useValidationSubmission';
+import { entryAlias } from '@/domains/validation/validationEngine.helpers';
+import type { ValidationSubmission } from '@/domains/validation/useValidationSubmission';
 
 type Props = {
     submission: ValidationSubmission;
