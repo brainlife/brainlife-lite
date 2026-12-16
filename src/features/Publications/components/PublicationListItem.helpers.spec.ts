@@ -29,6 +29,26 @@ describe('getPublicationDatatypes', () => {
         );
         expect(result).toEqual([{ _id: 'a', name: 'x' }]);
     });
+
+    it('keeps the first embedded copy of a datatype and skips sets without one', () => {
+        const result = getPublicationDatatypes(
+            publication([
+                { sets: [{}, { datatype: { _id: 'a', name: 'first' } }, { datatype: { _id: 'a', name: 'second' } }] },
+            ]),
+            undefined
+        );
+        expect(result).toEqual([{ _id: 'a', name: 'first' }]);
+    });
+
+    it('treats names that differ only in case as equal when sorting', () => {
+        const result = getPublicationDatatypes(
+            publication([
+                { sets: [{ datatype: { _id: 'upper', name: 'A' } }, { datatype: { _id: 'lower', name: 'a' } }] },
+            ]),
+            undefined
+        );
+        expect(result.map((datatype) => datatype._id)).toEqual(['upper', 'lower']);
+    });
 });
 
 describe('resolvePublicationApps', () => {
@@ -54,5 +74,12 @@ describe('formatPublicationCreateDate', () => {
 
     it('formats a valid date with a short month', () => {
         expect(formatPublicationCreateDate('2024-06-15T12:00:00Z')).toMatch(/2024/);
+        expect(formatPublicationCreateDate('2024-06-15T12:00:00Z')).toBe(
+            new Date('2024-06-15T12:00:00Z').toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+            })
+        );
     });
 });

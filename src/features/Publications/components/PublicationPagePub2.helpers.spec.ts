@@ -47,6 +47,11 @@ describe('getGroupPaths', () => {
         });
         expect(getGroupPaths(undefined, 0)).toEqual({ hasSubjectPaths: false, groupPaths: [] });
     });
+
+    it('uses subject paths, even empty ones, when only some subjects have paths', () => {
+        const group = { subjects: [{ paths: [] }, { paths: ['b'] }], selectedPaths: ['z'] };
+        expect(getGroupPaths(group, 0)).toEqual({ hasSubjectPaths: true, groupPaths: [] });
+    });
 });
 
 describe('isViewerActivated', () => {

@@ -2,13 +2,16 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePublicationPagePub2 } from './usePublicationPagePub2';
 
-const { enqueueSnackbar, auth } = vi.hoisted(() => ({
+const { enqueueSnackbar, auth, projectPrivilegesSpy } = vi.hoisted(() => ({
     enqueueSnackbar: vi.fn(),
     auth: { payload: { sub: 'user-1' as string | undefined } },
+    projectPrivilegesSpy: vi.fn<(...args: unknown[]) => { canEdit: boolean }>(() => ({ canEdit: true })),
 }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }));
 vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth }) }));
-vi.mock('@/domains/project/useProjectPrivileges', () => ({ default: () => ({ canEdit: true }) }));
+vi.mock('@/domains/project/useProjectPrivileges', () => ({
+    default: (...args: unknown[]) => projectPrivilegesSpy(...args),
+}));
 
 const publication = {
     _id: 'pub-1',
@@ -30,6 +33,7 @@ describe('usePublicationPagePub2', () => {
 
     beforeEach(() => {
         enqueueSnackbar.mockReset();
+        projectPrivilegesSpy.mockClear();
         auth.payload.sub = 'user-1';
     });
 
@@ -109,5 +113,112 @@ describe('usePublicationPagePub2', () => {
         act(() => result.current.handleInteractiveViewerActivate('0-4'));
         expect(result.current.activatedViewerTabs['0-3']).toBe(true);
         expect(result.current.ivizActivated).toEqual({ '0-4': true });
+    });
+
+    it('asks for edit rights on the resolved project as the signed-in user', () => {
+        renderHook(() => usePublicationPagePub2(publication, 'project-1'));
+        expect(projectPrivilegesSpy).toHaveBeenCalledWith('project-1', 'user-1');
+    });
+
+    it('treats a contributor or the creator as owner', () => {
+        const asContributor = renderHook(() =>
+            usePublicationPagePub2({ ...(publication as object), contributors: [{ sub: 'user-1' }] } as never)
+        );
+        expect(asContributor.result.current.isOwner).toBe(true);
+        const asCreator = renderHook(() =>
+            usePublicationPagePub2({ ...(publication as object), user_id: 'user-1' } as never)
+        );
+        expect(asCreator.result.current.isOwner).toBe(true);
+    });
+
+    it('adds the year and DOI to the citation and formats the create date', () => {
+        const createDate = '2024-06-15T12:00:00Z';
+        const { result } = renderHook(() =>
+            usePublicationPagePub2({ ...(publication as object), create_date: createDate, doi: '10.1/x' } as never)
+        );
+        expect(result.current.apaCitation).toBe('Ada, & Bo (2024). A study. https://doi.org/10.1/x');
+        expect(result.current.formattedCreateDate).toBe(new Date(createDate).toLocaleDateString());
+    });
+
+    it('works out which kinds of visualization the current group has', () => {
+        const mixedPublication = {
+            _id: 'pub-3',
+            groups: [
+                { name: 'Viewers only', viewerLinks: [{ title: 'v', url: 'https://v' }] },
+                { name: 'Untitled images', visualizations: [{}], interactiveVisualizations: [{ viewer: '' }] },
+                { name: 'Interactive', interactiveVisualizations: [{ viewer: '' }, { viewer: 'neuroglancer' }] },
+            ],
+        };
+        const { result } = renderHook(() => usePublicationPagePub2(mixedPublication as never));
+        expect(result.current.hasVizContent).toBe(true);
+        expect(result.current.hasImageVisualizations).toBe(false);
+
+        act(() => result.current.handleGroupTabSelect(1));
+        expect(result.current.hasVizContent).toBe(false);
+        expect(result.current.hasInteractiveVisualizations).toBe(false);
+
+        act(() => result.current.handleGroupTabSelect(2));
+        expect(result.current.hasInteractiveVisualizations).toBe(true);
+    });
+
+    it('resets page state when a different publication is shown', () => {
+        const otherPublication = {
+            _id: 'pub-2',
+            name: 'Other',
+            groups: [{ name: 'G', visualizations: [{ url: 'x' }] }],
+        };
+        const { result, rerender } = renderHook(({ shown }) => usePublicationPagePub2(shown as never), {
+            initialProps: { shown: publication as unknown },
+        });
+        act(() => result.current.handleReadmeToggle());
+        act(() => result.current.handleViewerTabActivate('0-3'));
+        act(() => result.current.handleInteractiveViewerActivate('0-4'));
+
+        rerender({ shown: otherPublication });
+
+        expect(result.current.readmeExpanded).toBe(false);
+        expect(result.current.activatedViewerTabs).toEqual({});
+        expect(result.current.ivizActivated).toEqual({});
+    });
+
+    it('goes back to the first group when a different publication is shown', () => {
+        const { result, rerender } = renderHook(({ shown }) => usePublicationPagePub2(shown as never), {
+            initialProps: { shown: publication as unknown },
+        });
+        act(() => result.current.handleGroupTabSelect(1));
+
+        rerender({ shown: { ...(publication as object), _id: 'pub-2' } });
+
+        expect(result.current.activeGroupTab).toBe(0);
+    });
+
+    it('resets the subject, usage notes and playlist when the group changes', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleSubjectSelect(2));
+        act(() => result.current.handleUsageNotesToggle());
+        act(() => result.current.handlePlaylistVideoSelect(3));
+
+        act(() => result.current.handleGroupTabSelect(1));
+
+        expect(result.current.activeSubjectView).toBe(0);
+        expect(result.current.usageNotesExpanded).toBe(false);
+        expect(result.current.activePlaylistVideoIndex).toBe(0);
+    });
+
+    it('toggles the usage notes back closed', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleUsageNotesToggle());
+        act(() => result.current.handleUsageNotesToggle());
+        expect(result.current.usageNotesExpanded).toBe(false);
+    });
+
+    it('keeps earlier activated viewers when another one is activated', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleViewerTabActivate('0-3'));
+        act(() => result.current.handleViewerTabActivate('0-5'));
+        act(() => result.current.handleInteractiveViewerActivate('0-4'));
+        act(() => result.current.handleInteractiveViewerActivate('0-6'));
+        expect(result.current.activatedViewerTabs).toEqual({ '0-1': true, '0-3': true, '0-5': true });
+        expect(result.current.ivizActivated).toEqual({ '0-4': true, '0-6': true });
     });
 });
