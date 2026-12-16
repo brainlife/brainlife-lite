@@ -2,7 +2,6 @@ const path = require('path');
 
 const grandfatheredLongFiles = [
     'src/domains/task/AwsBatchTask.tsx',
-    'src/composites/DatasetModal/DatasetModal.tsx',
     'src/domains/datasetViewer/DatasetViewerSidebar.tsx',
     'src/domains/datatype/Datatype.tsx',
     'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
@@ -16,7 +15,6 @@ const grandfatheredLongFiles = [
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModalSummary.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAutomationsList.tsx',
-    'src/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem.tsx',
     'src/features/Projects/components/ProjectListItem.tsx',
     'src/features/PublicDatasetsAggregate/PublicDatasetsAggregatePage.tsx',
     'src/features/PublicationSettings/components/PublicS3PathBrowser.tsx',
