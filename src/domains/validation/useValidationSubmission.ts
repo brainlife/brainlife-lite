@@ -16,7 +16,7 @@ import {
     isTeamStepComplete,
     pickPredictionImages,
     pickResumeFiles,
-} from '../ValidationEnginePage.helpers';
+} from './validationEngine.helpers';
 
 export type SubmissionEntry = { key: string; source: Source; file?: File; label?: File; datatype: string };
 

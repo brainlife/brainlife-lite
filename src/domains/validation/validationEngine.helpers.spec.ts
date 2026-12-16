@@ -1,5 +1,5 @@
 import type { Batch, EngineConfig, Submission } from '@/domains/validation/validationEngine';
-import type { SubmissionEntry } from './hooks/useValidationSubmission';
+import type { SubmissionEntry } from './useValidationSubmission';
 import {
     areFilesReady,
     canContinue,
@@ -14,7 +14,7 @@ import {
     ReviewState,
     submissionActionLabel,
     withSubmittedBatch,
-} from './ValidationEnginePage.helpers';
+} from './validationEngine.helpers';
 
 const NAME = 'sub-01_stain-PV_seg-White_desc-pred_SPIM.nii.gz';
 const entry = (filename: string, key = filename, datatype = 'mask'): SubmissionEntry => ({

@@ -22,9 +22,9 @@ import EvaluationHistory from './EvaluationHistory';
 import EvaluationOverview from './EvaluationOverview';
 import ValidationEngineIntro from './ValidationEngineIntro';
 import SubmissionModal, { ModalContent } from './SubmissionModal';
-import { withSubmittedBatch } from './ValidationEnginePage.helpers';
-import { useLeaderboardRefresh, useValidationEngineData } from './hooks/useValidationEngineData';
-import { useValidationSubmission } from './hooks/useValidationSubmission';
+import { withSubmittedBatch } from '@/domains/validation/validationEngine.helpers';
+import { useLeaderboardRefresh, useValidationEngineData } from '@/domains/validation/useValidationEngineData';
+import { useValidationSubmission } from '@/domains/validation/useValidationSubmission';
 
 export default function ValidationEnginePage() {
     const { auth } = useAuth();
