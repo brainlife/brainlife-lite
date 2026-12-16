@@ -7,7 +7,6 @@ const grandfatheredLongFiles = [
     'src/domains/datasetViewer/DatasetViewerSidebar.tsx',
     'src/domains/datatype/Datatype.tsx',
     'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
-    'src/ui/TextPreviewDialog.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
     'src/features/Assistant/Assistant.tsx',
     'src/features/BossDB/BossDBS3Browser.tsx',
