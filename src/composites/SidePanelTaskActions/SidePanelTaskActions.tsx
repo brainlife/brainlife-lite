@@ -2,7 +2,7 @@ import ArchiveOutputButton from './ArchiveOutputButton';
 import DatasetModal from '@/composites/DatasetModal/DatasetModal';
 import useModalState from '@/lib/useModalState';
 import DownloadOutputButton from './DownloadOutputButton';
-import VisualizeDatatypeButton from '@/domains/dataset/VisualizeDatatypeButton';
+import VisualizeDatatypeButton from '@/domains/datasetViewer/VisualizeDatatypeButton';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 import { Button, Stack } from '@mui/material';
