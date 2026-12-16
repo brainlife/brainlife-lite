@@ -92,7 +92,9 @@ describe('loadPublicationS3Level', () => {
     });
 
     it('does not follow a continuation token when the listing is not truncated', async () => {
-        vi.mocked(axiosInstance.get).mockResolvedValue({ data: { nextContinuationToken: 't' } });
+        vi.mocked(axiosInstance.get)
+            .mockResolvedValueOnce({ data: { nextContinuationToken: 't' } })
+            .mockResolvedValueOnce({ data: {} });
         await loadPublicationS3Level({ publicationId: 'pub', group: {}, prefix: 'p/' });
         expect(axiosInstance.get).toHaveBeenCalledTimes(1);
     });

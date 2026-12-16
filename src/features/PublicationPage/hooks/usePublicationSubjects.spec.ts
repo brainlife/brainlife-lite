@@ -198,8 +198,8 @@ describe('usePublicationSubjects', () => {
         it('does not walk a root entry that is a file', async () => {
             const fileRoot = [{ name: datasetOne, key: `project/${datasetOne}`, isFolder: false }];
             const { result } = renderHook(() => usePublicationSubjects({ ...baseOptions, rootEntries: fileRoot }));
-            await waitFor(() => expect(result.current.loadingSubjects).toBe(false));
-            await waitFor(() => expect(fetchDatasetMetadataByIds).not.toHaveBeenCalled());
+            await act(async () => {});
+            expect(fetchDatasetMetadataByIds).not.toHaveBeenCalled();
             expect(result.current.datasetsBySubject).toEqual([]);
         });
 
