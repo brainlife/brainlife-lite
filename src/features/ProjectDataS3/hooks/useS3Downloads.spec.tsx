@@ -198,3 +198,32 @@ it('downloads a clicked file directly', async () => {
     await waitFor(() => expect(mocks.saveBlob).toHaveBeenCalled());
     expect(mocks.downloadMultiple).not.toHaveBeenCalled();
 });
+
+it('sends exactly one selected folder to the multiple-item download', async () => {
+    mocks.downloadMultiple.mockResolvedValue({ data: 'x', headers: {} });
+    const { result } = renderHook(() => useS3Downloads('p1', 'd/', [folder]));
+    await act(() => result.current.handleSelectedDownload());
+    expect(mocks.downloadMultiple).toHaveBeenCalledWith(expect.objectContaining({ items: [folder] }));
+    expect(mocks.downloadFile).not.toHaveBeenCalled();
+});
+
+it('clears the progress when a multiple download fails part way', async () => {
+    let rejectDownload: (error: Error) => void = () => undefined;
+    mocks.downloadMultiple.mockImplementation(
+        () =>
+            new Promise((_resolve, reject) => {
+                rejectDownload = reject;
+            })
+    );
+    const { result } = renderHook(() => useS3Downloads('p1', '', []));
+    act(() => {
+        result.current.handleItemDownload(folder);
+    });
+    const { onDownloadProgressCallback } = mocks.downloadMultiple.mock.calls[0][0] as {
+        onDownloadProgressCallback: (e: { loaded: number; total?: number }) => void;
+    };
+    act(() => onDownloadProgressCallback({ loaded: 1, total: 4 }));
+    expect(result.current.downloadProgress).toBeDefined();
+    await act(async () => rejectDownload(new Error('boom')));
+    expect(result.current.downloadProgress).toBeUndefined();
+});
