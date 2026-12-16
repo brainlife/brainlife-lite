@@ -2,8 +2,8 @@ import { listTaskS3Files, prepareTaskHtml, signedTaskFile } from '@/domains/awsB
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
+import type { AwsBatchOutputSource } from './datasetViewerSources';
 
-export type AwsBatchOutputSource = { taskId: string; subdir?: string; entry?: string; mode: 'html' | 'raw' };
 export default function AwsBatchOutputViewer({ source }: { source: AwsBatchOutputSource }) {
     const [path, setPath] = useState(source.subdir || '');
     const [revision, setRevision] = useState(0);

@@ -15,7 +15,6 @@ import { referenceDatasetView } from '@/domains/dataset/referenceDataset';
 import { getId } from '@/lib/mongoId';
 import { ZARR_VECTORS_UI } from '@/domains/dataset/zarrVectors.utils';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
-import type { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import { getDatasetId } from './DatasetViewerSidebar.helpers';
 import { MAX_COMPARE_DATASETS } from './datasetViewer.consts';
 import {
@@ -35,6 +34,7 @@ import {
     VisualizeRunConfigs,
 } from './datasetViewer.helpers';
 import {
+    AwsBatchOutputSource,
     DatasetViewerSourceDeps,
     DirectNiiVueSource,
     resolveViewerForDataset,

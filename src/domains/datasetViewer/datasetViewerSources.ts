@@ -48,6 +48,7 @@ export type DirectNiiVueSource = {
     meshCollectionLabel?: string;
 };
 export type DirectTiffSource = { fileUrl: string; fileName: string; fileSize?: number };
+export type AwsBatchOutputSource = { taskId: string; subdir?: string; entry?: string; mode: 'html' | 'raw' };
 export type ResolvedDatasetViewer = Pick<
     DatasetViewerFrameState,
     'path' | 'directNiiVue' | 'directTiff' | 'directJson' | 'directAws' | 'omeZarr'

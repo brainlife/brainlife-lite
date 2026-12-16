@@ -11,7 +11,6 @@ import {
 } from '@/lib/neuroglancer.utils';
 import neurosiftLogo from '@/assets/neurosift.png';
 import jsonViewerLogo from '@/assets/json-viewer.svg';
-import type { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import {
     areDatasetsViewerCompatible,
     getDatasetDatatypeKey,
@@ -26,7 +25,7 @@ import {
     NEUROSIFT_OPTION,
     TIFF_OPTION,
 } from './datasetViewer.consts';
-import type { ViewerFiles } from './datasetViewerSources';
+import type { AwsBatchOutputSource, ViewerFiles } from './datasetViewerSources';
 import type { DatasetViewerFrameState } from './useDatasetViewerFrames';
 
 export type VisualizeRunConfigs = { task?: ITask; output?: ITaskOutput };

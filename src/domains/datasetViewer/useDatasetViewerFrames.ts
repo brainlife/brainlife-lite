@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { JsonViewerFile } from '@/domains/datatype/jsonViewer';
 import type { OmeZarrDisplayMetadata, OmeZarrDisplaySettings } from '@/lib/neuroglancer.utils';
-import type { AwsBatchOutputSource } from './AwsBatchOutputViewer';
-import type { DirectNiiVueSource, DirectTiffSource } from './datasetViewerSources';
+import type { AwsBatchOutputSource, DirectNiiVueSource, DirectTiffSource } from './datasetViewerSources';
 import { formatViewerFrameError, resetOmeZarrFrameContrast, updateOmeZarrFrameDisplay } from './datasetViewer.helpers';
 
 export type DatasetViewerFrameState = {
