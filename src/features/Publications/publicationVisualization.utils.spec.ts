@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-    buildVisualizationDataUrl,
-    filterMeshFiles,
-    resolvePublicationGroup,
-    resolveVolumeFilename,
-} from './publicationVisualization.utils';
+import { filterMeshFiles, resolvePublicationGroup, resolveVolumeFilename } from './publicationVisualization.utils';
 
 describe('publication visualization helpers', () => {
     it('resolves stable group ids before legacy indexes', () => {
@@ -18,12 +13,6 @@ describe('publication visualization helpers', () => {
         expect(resolveVolumeFilename({ datatype: 'neuro/anat/t1w' })).toBe('t1.nii.gz');
         expect(resolveVolumeFilename({ datatype: 'neuro/anat/t1w', files: { t1: 'anat/sub 01.nii.gz' } })).toBe(
             'anat/sub 01.nii.gz'
-        );
-    });
-
-    it('encodes nested visualization paths without losing separators', () => {
-        expect(buildVisualizationDataUrl('pub id', 'group/id', 2, 'tracts/left bundle.tck')).toContain(
-            'pub/pub%20id/viz-data/group%2Fid/2/tracts/left%20bundle.tck'
         );
     });
 

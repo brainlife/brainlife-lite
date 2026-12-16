@@ -1,7 +1,6 @@
 import axiosInstance from '@/app/axios.config';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosProgressEvent } from 'axios';
-import type { S3Item } from '../s3.helpers';
 
 function useDownloadMultipleFiles() {
     return useMutation({
@@ -13,7 +12,7 @@ function useDownloadMultipleFiles() {
         }: {
             projectId: string;
             currentPrefix: string;
-            items: S3Item[];
+            items: { name: string }[];
             onDownloadProgressCallback: (progress: AxiosProgressEvent) => void;
         }) => {
             const itemPaths = items.map((item) => item.name);

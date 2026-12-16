@@ -6,7 +6,8 @@ import remarkGfm from 'remark-gfm';
 import type { PluggableList } from 'unified';
 import type { IProvenanceContent, IProvenanceSource } from './Assistant.model';
 import { buildRanges, remarkProvenance } from './provenance';
-import styles from './AgentMarkdown.module.css';
+import { agentMarkdownComponents, makeLinkRenderer } from './AgentMarkdownComponents';
+import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 const urlTransform = (url: string) => (url.startsWith('panel://') ? url : defaultUrlTransform(url));
 
@@ -79,8 +80,8 @@ function SourceCard({ source }: { source: IProvenanceSource }) {
                 <Typography
                     variant="caption"
                     component="pre"
-                    className="sleek-scrollbar"
                     sx={{
+                        ...sleekScrollbarSx,
                         m: 0,
                         mt: 0.5,
                         p: 1,
@@ -212,45 +213,27 @@ function AgentMarkdown({ markdown = '', onLinkClick, provenance }: AgentMarkdown
     // Memoized so renderer identities survive hover/pin re-renders: a new component type per render
     // makes React remount that subtree, replaying the open animation of any tooltip anchored inside.
     const components: Components = useMemo(() => {
-        const c: Components = {
-            table: ({ children, ...rest }) => (
-                <div className={`${styles.tableScroll} sleek-scrollbar`}>
-                    <table {...rest}>{children}</table>
-                </div>
-            ),
-        };
+        const c: Components = { ...agentMarkdownComponents };
 
         if (sourceById) {
             c.span = ProvSpan;
         }
 
         if (onLinkClick) {
-            c.a = ({ href, children, ...rest }) => {
-                if (href && href.startsWith('panel://')) {
-                    return (
-                        <code className={styles.panelLink} onClick={(e) => onLinkClick(href, e)}>
-                            {children}
-                        </code>
-                    );
-                }
-                return (
-                    <a {...rest} href={href} onClick={(e) => onLinkClick(href || '', e)}>
-                        {children}
-                    </a>
-                );
-            };
+            c.a = makeLinkRenderer(onLinkClick);
         }
         return c;
     }, [sourceById, onLinkClick]);
 
     const md = (
-        <ReactMarkdown
-            children={markdown}
-            remarkPlugins={remarkPlugins}
-            urlTransform={urlTransform}
-            className={styles.markdown}
-            components={components}
-        />
+        <Box sx={{ lineHeight: 1.5 }}>
+            <ReactMarkdown
+                children={markdown}
+                remarkPlugins={remarkPlugins}
+                urlTransform={urlTransform}
+                components={components}
+            />
+        </Box>
     );
     if (!sourceById) return md;
     return (

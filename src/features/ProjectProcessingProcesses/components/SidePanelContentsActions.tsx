@@ -24,7 +24,7 @@ function SidePanelContentsActions({
 }) {
     const instanceId = instance?._id;
     const { goToProcessEditor, closeProcessesSidePanel } = useProjectProcessingNavigation();
-    const { auth } = useAuth();
+    const { auth, refreshJwt } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: deleteInstance, isPending: deleteIsPending } = useDeleteInstance();
 
@@ -144,7 +144,14 @@ function SidePanelContentsActions({
                     onAdded={goToProcessEditor}
                 />
             )}
-            <AddDataModal instanceId={instanceId || ''} isOpen={addDataOpen} onClose={() => setAddDataOpen(false)} />
+            <AddDataModal
+                instanceId={instanceId || ''}
+                isOpen={addDataOpen}
+                onClose={() => setAddDataOpen(false)}
+                userId={auth.payload.sub?.toString()}
+                token={auth.jwt}
+                refreshJwt={refreshJwt}
+            />
             <ConfirmationDialog
                 isOpen={deleteOpen}
                 isLoading={deleteIsPending}
