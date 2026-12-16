@@ -42,9 +42,9 @@ import InputImagesDownload from './InputImagesDownload';
 import EvaluationActivity from './EvaluationActivity';
 import EngineLeaderboard from './EngineLeaderboard';
 import EvaluationHistory from './EvaluationHistory';
-import { evaluationStatus } from './enginePresentation';
+import { evaluationStatus } from '@/domains/validation/enginePresentation';
 import EvaluationOverview from './EvaluationOverview';
-import { ActivityScope, activityRows } from './dashboardData';
+import { ActivityScope, activityRows } from '@/domains/validation/dashboardData';
 
 type Entry = { key: string; source: Source; file?: File; label?: File; datatype: string };
 export default function ValidationEnginePage() {

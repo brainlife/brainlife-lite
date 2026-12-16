@@ -39,11 +39,11 @@ import {
     metricTabsSx,
     rankedBatches,
     scoreValue,
-} from './enginePresentation';
+} from '@/domains/validation/enginePresentation';
 import MetricResults from './MetricResults';
 import BenchmarkOverview from './BenchmarkOverview';
 import ScoringModeHelp from './ScoringModeHelp';
-import { LEADERBOARD_LIMIT } from './dashboardData';
+import { LEADERBOARD_LIMIT } from '@/domains/validation/dashboardData';
 
 export default function EngineLeaderboard({
     batches,

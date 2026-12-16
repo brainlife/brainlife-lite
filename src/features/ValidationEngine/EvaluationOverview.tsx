@@ -17,8 +17,15 @@ import {
 import { BarChart } from '@mui/x-charts/BarChart';
 import { ArrowUpRight, CheckCheck, CircleAlert, Clock3 } from 'lucide-react';
 import { Batch } from '@/domains/validation/validationEngine';
-import { activityCounts, activityDays, activityRows, ActivityScope, HISTORY_LIMIT, utcDay } from './dashboardData';
-import { engineFilterSx, engineTableSx } from './enginePresentation';
+import {
+    activityCounts,
+    activityDays,
+    activityRows,
+    ActivityScope,
+    HISTORY_LIMIT,
+    utcDay,
+} from '@/domains/validation/dashboardData';
+import { engineFilterSx, engineTableSx } from '@/domains/validation/enginePresentation';
 import { statusColors } from '@/domains/task/Task.consts';
 
 export default function EvaluationOverview({
