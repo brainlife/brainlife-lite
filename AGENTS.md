@@ -75,7 +75,7 @@ Take the first rule that fits:
 
 1. Used by one feature, directly or through other files: that feature.
 2. Knows about no entity: `ui/` (components) or `lib/` (functions and hooks).
-3. About one entity, shared by two or more features: that entity's domain, even when it uses other domains' code. When a file touches several entities, its domain is the entity whose type is the file's main input, or whose API it calls.
+3. About one entity, shared by two or more features: that entity's domain, even when it uses other domains' code. When it is unclear which entity a file is about, its domain is the entity whose type is the file's main input, or whose API it calls.
 4. About two or more entities at once (moves or links one into another, or shows one through another), shared by two or more features: `composites/`. A component that renders another domain's component is in this group.
 5. A hook that makes sense without the screen: a domain. A hook that shapes one screen's flow: its feature.
 
