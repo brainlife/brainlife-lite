@@ -123,7 +123,14 @@ module.exports = {
     ignorePatterns: ['dist', '.eslintrc.cjs'],
     parser: '@typescript-eslint/parser',
     parserOptions: { project: ['./tsconfig.eslint.json', './tsconfig.eslint.node.json'], tsconfigRootDir: __dirname },
-    plugins: ['react', 'react-refresh', '@typescript-eslint', 'prettier', '@eslint-community/eslint-comments'],
+    plugins: [
+        'react',
+        'react-refresh',
+        '@typescript-eslint',
+        'prettier',
+        '@eslint-community/eslint-comments',
+        'react-you-might-not-need-an-effect',
+    ],
     settings: {
         'import/resolver': { typescript: { project: path.join(__dirname, 'tsconfig.json') } },
         'boundaries/root-path': __dirname,
@@ -167,6 +174,10 @@ module.exports = {
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
         'max-lines': ['error', { max: 600 }],
         'no-restricted-imports': restrictedImports({ axios: true }),
+        'react-you-might-not-need-an-effect/no-derived-state': 'error',
+        'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
+        'react-you-might-not-need-an-effect/no-initialize-state': 'error',
+        'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',
     },
     overrides: [
         {
