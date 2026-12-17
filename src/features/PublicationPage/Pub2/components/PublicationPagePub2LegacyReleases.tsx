@@ -1,8 +1,8 @@
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box } from '@mui/material';
-import * as hero from './PublicationPageHero.consts';
+import * as hero from '@/features/PublicationPage/components/PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
-import PublicationPageRelease from './PublicationPageRelease';
+import PublicationPageRelease from '@/features/PublicationPage/components/PublicationPageRelease';
 
 function PublicationPagePub2LegacyReleases({ releases }: { releases: IPublicationDetail['releases'] }) {
     if (!releases?.length) return null;

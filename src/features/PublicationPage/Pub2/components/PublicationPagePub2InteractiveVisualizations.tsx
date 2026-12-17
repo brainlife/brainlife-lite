@@ -1,8 +1,8 @@
 import { IPublicationDetailGroup } from '@/domains/publication/Publication.model';
 import { Box } from '@mui/material';
 import { Expand } from 'lucide-react';
-import PublicationVisualizationViewer from './PublicationVisualizationViewer';
-import * as hero from './PublicationPageHero.consts';
+import PublicationVisualizationViewer from '@/features/PublicationPage/components/PublicationVisualizationViewer';
+import * as hero from '@/features/PublicationPage/components/PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
 import { getActivationKey, isViewerActivated } from './PublicationPagePub2.helpers';
 

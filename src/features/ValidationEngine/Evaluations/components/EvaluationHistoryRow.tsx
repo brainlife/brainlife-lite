@@ -3,7 +3,7 @@ import { CheckCheck, ChevronRight, CircleAlert, Clock3 } from 'lucide-react';
 import { Batch, formatMetric } from '@/domains/validation/validationEngine';
 import { scoreValue } from '@/domains/validation/enginePresentation';
 import { deriveHistoryRow } from '@/domains/validation/evaluationHistory.helpers';
-import ImageInspectButton from './ImageInspectButton';
+import ImageInspectButton from '@/features/ValidationEngine/components/ImageInspectButton';
 
 export default function EvaluationHistoryRow({
     batch,

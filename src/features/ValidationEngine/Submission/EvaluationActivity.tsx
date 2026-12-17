@@ -20,7 +20,7 @@ import { ArrowUpRight, ChevronDown, ChevronRight, Files } from 'lucide-react';
 import { Batch, Submission, TERMINAL } from '@/domains/validation/validationEngine';
 import { deriveActivity, fileLabels } from '@/domains/validation/evaluationProgress.helpers';
 import { useRetryBatchStorage } from '@/domains/validation/useRetryBatchStorage';
-import MetricResults from './MetricResults';
+import MetricResults from '@/features/ValidationEngine/MetricResults';
 import ActivityFilesDrawer from './components/ActivityFilesDrawer';
 import ActivityStatus from './components/ActivityStatus';
 

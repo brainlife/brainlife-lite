@@ -5,8 +5,8 @@ import { Settings } from '@mui/icons-material';
 import { Box, Button } from '@mui/material';
 import { Calendar, Link as LinkIcon } from 'lucide-react';
 import { Link as RouterLink } from 'react-router-dom';
-import { getHeroOverlayGradient } from '../heroGradient.utils';
-import * as hero from './PublicationPageHero.consts';
+import { getHeroOverlayGradient } from '@/features/PublicationPage/heroGradient.utils';
+import * as hero from '@/features/PublicationPage/components/PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
 
 interface PublicationPagePub2HeroProps {

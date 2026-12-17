@@ -1,7 +1,7 @@
 import { IPublicationDetail, IPublicationDetailGroup } from '@/domains/publication/Publication.model';
 import Markdown from '@/ui/Markdown/Markdown';
 import { Box } from '@mui/material';
-import * as hero from './PublicationPageHero.consts';
+import * as hero from '@/features/PublicationPage/components/PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
 import { getContactLabel } from './PublicationPagePub2.helpers';
 

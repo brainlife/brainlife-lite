@@ -1,9 +1,9 @@
 import { IPublicationDetailGroup } from '@/domains/publication/Publication.model';
 import { Box } from '@mui/material';
 import { ExternalLink } from 'lucide-react';
-import * as hero from './PublicationPageHero.consts';
+import * as hero from '@/features/PublicationPage/components/PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
-import PublicationPipelineAppCard from './PublicationPipelineAppCard';
+import PublicationPipelineAppCard from '@/features/PublicationPage/components/PublicationPipelineAppCard';
 
 function PublicationPagePub2PipelinesAndAssets({ currentGroup }: { currentGroup: IPublicationDetailGroup }) {
     return (
