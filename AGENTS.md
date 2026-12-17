@@ -67,13 +67,15 @@ A domain folder holds that resource's types (`Project.model.ts`), its `queryOpti
 
 The Features section of `GLOSSARY.md` says what each `src/features/*` folder owns. Read it to find where a change goes. A pull request that adds a `src/features/*` folder also adds its entry there.
 
+The Domains section of `GLOSSARY.md` says which backend resource each `src/domains/*` folder is and what it owns. A pull request that adds a `src/domains/*` folder also adds its entry there.
+
 ### Where a new file goes
 
 Take the first rule that fits:
 
 1. Used by one feature, directly or through other files: that feature.
 2. Knows about no entity: `ui/` (components) or `lib/` (functions and hooks).
-3. About one entity, shared by two or more features: that entity's domain, even when it uses other domains' code.
+3. About one entity, shared by two or more features: that entity's domain, even when it uses other domains' code. When a file touches several entities, its domain is the entity whose type is the file's main input, or whose API it calls.
 4. About two or more entities at once (moves or links one into another, or shows one through another), shared by two or more features: `composites/`. A component that renders another domain's component is in this group.
 5. A hook that makes sense without the screen: a domain. A hook that shapes one screen's flow: its feature.
 
@@ -81,7 +83,13 @@ Take the first rule that fits:
 
 Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. `ui/` has no cap. Lint does not check this; review does.
 
-Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
+The cap beats rule 1. When a new file would push a feature over 30, make room in this order:
+
+1. Move non-UI code (hooks with no UI or routing, helpers, types) into its entity's domain.
+2. Move UI, which cannot go into a domain, sideways into a sibling feature at the same depth.
+3. When no sideways split works, because the parent screen must render the piece and features cannot import each other, flag it in the pull request and stop. A person decides.
+
+Some folders are over it today: `domains/task`, `domains/assistant`, `features/PublicationPage` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
 
 Placement is a review item. These rules may be loosened or tightened as the layout settles.
 
@@ -260,6 +268,8 @@ End every piece of work with a report that someone can check without rerunning e
 -   the tests you added or changed, by name
 -   what you verified, and what you did not
 -   any assumption you made, and anything in the issue you could not do
+
+A pull request description has a Placement section with one line for each new or moved file in `src/`. The line names the folder, the rule number from [Where a new file goes](#where-a-new-file-goes), and the features that use the file: "`useFoo` → `domains/task`, rule 3, used by ProjectProcessingProcesses and ProjectProcessingPipeline".
 
 ## Adding to this guide
 
