@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider, focusManager, useQuery } from '@tanstack/react-query';
-import { createElement, ReactNode } from 'react';
+import { createElement, ReactNode, useEffect } from 'react';
 import { ITaskDiagnosticPreview } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 import { diagnosticLogLines, useAwsTaskLogTarget } from './useAwsTaskLogTarget';
 import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
@@ -285,4 +285,32 @@ it('keeps a saved-log download conflict local and permits another download attem
     } finally {
         click.mockRestore();
     }
+});
+
+it('follows the requested target on the same render, keeps it when the request clears and drops it when disabled', () => {
+    mocks.get.mockReturnValue(new Promise(() => {}));
+    const first = { path: 'first.log', text: 'one', line: 1 };
+    const second = { path: 'second.log', text: 'two', line: 1 };
+    const committedPaths: (string | undefined)[] = [];
+    const { result, rerender } = renderHook(
+        ({ target, enabled }: { target?: typeof first; enabled: boolean }) => {
+            const log = useAwsTaskLogTarget('task', 'run', target, enabled);
+            useEffect(() => {
+                committedPaths.push(log.target?.path);
+            });
+            return log;
+        },
+        { wrapper, initialProps: { target: first as typeof first | undefined, enabled: true } }
+    );
+    expect(committedPaths).toEqual(['first.log']);
+    rerender({ target: second, enabled: true });
+    expect(committedPaths).toEqual(['first.log', 'second.log']);
+    rerender({ target: undefined, enabled: true });
+    expect(result.current.target?.path).toBe('second.log');
+    rerender({ target: undefined, enabled: false });
+    expect(result.current.target).toBeUndefined();
+    rerender({ target: first, enabled: true });
+    expect(result.current.target?.path).toBe('first.log');
+    act(() => result.current.close());
+    expect(result.current.target).toBeUndefined();
 });

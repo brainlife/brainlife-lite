@@ -1,6 +1,6 @@
 import BaseModal from '@/ui/Layout/BaseModal';
 import { Button, FormControl, FormHelperText, OutlinedInput, Typography } from '@mui/material';
-import { FormEvent, ReactNode, useEffect, useState } from 'react';
+import { FormEvent, ReactNode, useState } from 'react';
 
 function CreateProcessModal({
     open,
@@ -21,17 +21,14 @@ function CreateProcessModal({
     initialName?: string;
     description?: ReactNode;
 }) {
-    const [name, setName] = useState(initialName);
+    const [name, setName] = useState(open ? initialName : '');
+    const [nameSource, setNameSource] = useState({ open, initialName });
+    if (nameSource.open !== open || nameSource.initialName !== initialName) {
+        setNameSource({ open, initialName });
+        setName(open ? initialName : '');
+    }
     const trimmedName = name.trim();
     const showError = name.length > 0 && trimmedName.length === 0;
-
-    useEffect(() => {
-        if (!open) {
-            setName('');
-            return;
-        }
-        setName(initialName);
-    }, [open, initialName]);
 
     const handleClose = () => {
         if (isLoading) return;

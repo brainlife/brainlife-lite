@@ -1,6 +1,6 @@
 import { IDataset } from '@/domains/dataset/Dataset.model';
 import { act, renderHook } from '@testing-library/react';
-import { KeyboardEvent } from 'react';
+import { KeyboardEvent, useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { DatasetSidebarItem } from './DatasetViewerSidebar.helpers';
 import { useDatasetViewerSidebarListbox } from './useDatasetViewerSidebarListbox';
@@ -131,5 +131,28 @@ describe('useDatasetViewerSidebarListbox', () => {
         expect(view.result.current.activeOptionIndex).toBe(0);
         view.rerender({ list: [] });
         expect(view.result.current.activeOptionIndex).toBe(0);
+    });
+
+    it('never shows an out-of-range active index after the list shrinks', () => {
+        const committedIndexes: number[] = [];
+        const view = renderHook(
+            ({ list }) => {
+                const listbox = useDatasetViewerSidebarListbox(list, vi.fn());
+                useEffect(() => {
+                    committedIndexes.push(listbox.activeOptionIndex);
+                });
+                return listbox;
+            },
+            { initialProps: { list: items } }
+        );
+        act(() => view.result.current.setActiveOptionIndex(2));
+        committedIndexes.length = 0;
+        view.rerender({ list: [makeItem('a')] });
+        expect(committedIndexes).toEqual([0]);
+    });
+
+    it('starts on the first enabled item when the first item is disabled', () => {
+        const view = renderHook(() => useDatasetViewerSidebarListbox([makeItem('a', true), makeItem('b')], vi.fn()));
+        expect(view.result.current.activeOptionIndex).toBe(1);
     });
 });

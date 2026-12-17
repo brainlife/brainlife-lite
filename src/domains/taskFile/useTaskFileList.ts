@@ -39,6 +39,7 @@ export function useTaskFileList({
     const runChanged = !!awsRunId && isTaskRunChangedError(aws.error);
     useEffect(() => {
         if (!runChanged) return;
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- latches a run-changed error from the query so the run stays closed after the query is disabled
         setInvalidRun(runKey);
         onRunInvalidated?.();
     }, [runChanged, runKey, onRunInvalidated]);

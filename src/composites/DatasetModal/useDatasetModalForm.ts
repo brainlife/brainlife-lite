@@ -1,13 +1,14 @@
 import type { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import useUpdateDatasetById from '@/domains/dataset/useUpdateDatasetById';
 import { enqueueSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
-import { buildDatasetForm, buildDatasetMetaForSave, emptyDatasetForm, type IDatasetForm } from './DatasetModal.helpers';
+import { useCallback, useState } from 'react';
+import { buildDatasetForm, buildDatasetMetaForSave, type IDatasetForm } from './DatasetModal.helpers';
 
 function useDatasetModalForm(dataset: IDatasetDetail | null | undefined, projectId: string | undefined) {
     const [isValidJSON, setIsValidJSON] = useState(true);
     const [isDirty, setIsDirty] = useState(false);
-    const [datasetForm, setDatasetForm] = useState<IDatasetForm>(emptyDatasetForm);
+    const [datasetForm, setDatasetForm] = useState<IDatasetForm>(() => buildDatasetForm(dataset));
+    const [formDataset, setFormDataset] = useState(dataset);
     const { mutate, isPending: isSaving } = useUpdateDatasetById();
 
     const handleInitializeForm = useCallback(() => {
@@ -16,9 +17,10 @@ function useDatasetModalForm(dataset: IDatasetDetail | null | undefined, project
         setDatasetForm(buildDatasetForm(dataset));
     }, [dataset]);
 
-    useEffect(() => {
-        handleInitializeForm(); // this will be triggered whenever the data changes
-    }, [handleInitializeForm]);
+    if (dataset !== formDataset) {
+        setFormDataset(dataset);
+        handleInitializeForm();
+    }
 
     const handleFieldChange = (changes: Partial<IDatasetForm>) => {
         setIsDirty(true);

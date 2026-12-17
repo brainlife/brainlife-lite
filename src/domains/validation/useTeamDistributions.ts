@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Batch } from './validationEngine';
 import { validationEngineQueries } from './validationEngineQueries';
@@ -23,9 +23,12 @@ export function useTeamDistributions({
     const pages = Math.max(1, Math.ceil(source.length / pageSize));
     const currentPage = Math.min(page, pages);
     const sourceKey = source.map((row) => row.id).join(',');
-    useEffect(() => {
+    const pagingKey = `${sourceKey}|${pageSize}`;
+    const [pagedKey, setPagedKey] = useState(pagingKey);
+    if (pagedKey !== pagingKey) {
+        setPagedKey(pagingKey);
         setPage(1);
-    }, [sourceKey, pageSize]);
+    }
     const visible = source.slice((currentPage - 1) * pageSize, currentPage * pageSize);
     const ids = visible.map((row) => row.id);
     const query = useQuery(validationEngineQueries.distributions(userId, comparisonKey, ids));

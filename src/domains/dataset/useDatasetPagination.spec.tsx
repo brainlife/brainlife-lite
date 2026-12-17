@@ -1,7 +1,7 @@
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { PropsWithChildren } from 'react';
+import { PropsWithChildren, useEffect } from 'react';
 import useDatasetPagination from './useDatasetPagination';
 
 const axiosGetMock = vi.hoisted(() => vi.fn());
@@ -381,11 +381,23 @@ describe('useDatasetPagination', () => {
             },
         });
 
-        const { result } = renderHook(() => useDatasetPagination('project-1', { initialPageSize: 20 }), {
-            wrapper: function Wrapper({ children }: PropsWithChildren) {
-                return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+        const committedOutOfRange: { pageIndex: number; pageCount: number }[] = [];
+        const { result } = renderHook(
+            () => {
+                const pagination = useDatasetPagination('project-1', { initialPageSize: 20 });
+                useEffect(() => {
+                    if (pagination.pageCount > 0 && pagination.pageIndex > pagination.pageCount - 1) {
+                        committedOutOfRange.push({ pageIndex: pagination.pageIndex, pageCount: pagination.pageCount });
+                    }
+                });
+                return pagination;
             },
-        });
+            {
+                wrapper: function Wrapper({ children }: PropsWithChildren) {
+                    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+                },
+            }
+        );
 
         await waitFor(() => {
             expect(result.current.isLoading).toBe(false);
@@ -409,6 +421,7 @@ describe('useDatasetPagination', () => {
             expect(result.current.pageCount).toBe(1);
             expect(result.current.pageIndex).toBe(0);
         });
+        expect(committedOutOfRange).toEqual([]);
     });
 
     it('exposes isError when the request fails', async () => {

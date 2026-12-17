@@ -59,6 +59,7 @@ function DataTable({
     const selectedRows = table.getSelectedRowModel().flatRows;
     useEffect(() => {
         if (onSelectItems) {
+            // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-data-to-parent -- the selection must follow each page the server loads, and a page load is not an event here
             onSelectItems(selectedRows.map((row) => row.original));
         }
     }, [onSelectItems, selectedRows]);

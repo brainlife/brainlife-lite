@@ -338,6 +338,22 @@ describe('useAssistant client tools', () => {
             type: EMessageType.TOOL_CALL,
             content: { tool: 'noop', arguments: { success: 'true' }, tool_call_id: 'tool-call-ui_add_panel' },
         });
+        expect(JSON.parse(mockSocketSend.mock.calls[0][0]).sessionId).toBe('s1');
+    });
+
+    it('acknowledges every panel call in a burst, in order', async () => {
+        await renderWithSession();
+
+        act(() => {
+            socket.onMessage({ message: clientTool('ui_add_panel', { id: 'p1', type: 'TEXT', content: 'a' }) });
+            socket.onMessage({ message: clientTool('ui_remove_panel', { id: 'p1' }) });
+        });
+
+        await waitFor(() => expect(sentOverSocket()).toHaveLength(2));
+        expect(sentOverSocket().map((message) => message.content.tool_call_id)).toEqual([
+            'tool-call-ui_add_panel',
+            'tool-call-ui_remove_panel',
+        ]);
     });
 
     it('tells the agent when a navigation had invalid arguments', async () => {

@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useEffect } from 'react';
 import { ITask } from '@/domains/instance/Instance.model';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { useAwsBatchTask } from './useAwsBatchTask';
@@ -125,6 +126,29 @@ describe('useAwsBatchTask', () => {
                 'fault\nnext',
                 'text/plain;charset=utf-8'
             );
+        });
+
+        it('expands and stops following on the same render a saved log opens', () => {
+            mockSavedLog();
+            const committed: { target?: string; expanded: boolean; follow: boolean }[] = [];
+            const { result, rerender } = renderHook(
+                ({ target }: { target?: typeof logTarget }) => {
+                    const state = useAwsBatchTask({ task, runInvalidated: false, logTarget: target });
+                    useEffect(() => {
+                        committed.push({
+                            target: state.focusedLog.target?.path,
+                            expanded: state.expanded,
+                            follow: state.follow,
+                        });
+                    });
+                    return state;
+                },
+                { wrapper, initialProps: {} }
+            );
+            act(() => result.current.setExpanded(false));
+            committed.length = 0;
+            rerender({ target: logTarget });
+            expect(committed).toEqual([{ target: logTarget.path, expanded: true, follow: false }]);
         });
 
         it('stops following while a saved log is open and resumes on going back', async () => {
