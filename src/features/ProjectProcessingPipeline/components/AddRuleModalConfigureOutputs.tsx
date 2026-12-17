@@ -6,7 +6,7 @@ import { IApp } from '@/domains/app/App.model';
 import { Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
 import { FormikHelpers } from 'formik';
 import { useParams } from 'react-router-dom';
-import { IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
+import { IRuleModalConfigureState, IRuleOutputControl } from '../hooks/useAddRuleForm';
 import EditFormSection from '@/ui/Layout/EditFormSection';
 
 function AddRuleModalConfigureOutput({

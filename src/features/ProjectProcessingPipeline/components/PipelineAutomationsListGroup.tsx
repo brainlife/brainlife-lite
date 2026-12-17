@@ -7,7 +7,8 @@ import StandardPipelineGroupActions from './StandardPipelineGroupActions';
 import type { PipelineModalSelection } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { IGraphViewSettings } from '@/domains/pipeline/usePipelineViewSettings';
 import type { PipelineGraphGroup, PipelineGraphNode } from '@/domains/pipeline/PipelineGraph.model';
-import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
+import type { PipelineGroupOption } from '@/domains/rule/useUpdateProjectPipelines.helpers';
+import PipelineAutomationsListItem from './PipelineAutomationsListItem';
 
 function PipelineAutomationsListGroup({
     group,

@@ -4,7 +4,7 @@ import { IApp } from '@/domains/app/App.model';
 import { Button, DialogActions, DialogContent, Stack } from '@mui/material';
 import { FormikProps } from 'formik';
 import { useSnackbar } from 'notistack';
-import { IRuleModalConfigureState, TWizardStep } from './AddRuleModal.types';
+import { IRuleModalConfigureState, TWizardStep } from '../hooks/useAddRuleForm';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';

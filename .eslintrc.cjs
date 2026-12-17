@@ -1,11 +1,5 @@
 const path = require('path');
 
-const grandfatheredLongFiles = [
-    'src/app/AppRoutes.tsx',
-    'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem.tsx',
-];
-
 const defaultAxiosMessage =
     'Use the shared client from @/app/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/app/axios.config instead.';
 const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
@@ -341,10 +335,6 @@ module.exports = {
         {
             files: ['**/*.tsx'],
             rules: { 'max-lines': ['error', { max: 300 }] },
-        },
-        {
-            files: grandfatheredLongFiles,
-            rules: { 'max-lines': 'off' },
         },
         {
             files: ['src/domains/**', 'src/app/axios.config.ts'],

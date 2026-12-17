@@ -3,7 +3,9 @@ import { buildRule } from '@/domains/rule/Rule.helpers';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useCreatePipelineRule from '@/domains/rule/useCreatePipelineRule';
+import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { IApp } from '@/domains/app/App.model';
+import type { IRuleInputControl } from '@/domains/rule/Rule.model';
 import { ITaskConfig } from '@/domains/instance/Instance.model';
 import { IRule } from '@/domains/rule/Rule.model';
 import { composeOutputTag } from '@/domains/rule/Rule.utils';
@@ -12,8 +14,35 @@ import { FormikErrors, useFormik } from 'formik';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { IRuleModalConfigureState, steps, TWizardStep } from '../components/AddRuleModal.types';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
+
+export interface IRuleOutputControl {
+    includeOutput: boolean;
+    outputTagsToAdd: string[]; // automatically adds these tags to output objects
+    description: string;
+}
+
+export interface IRuleModalConfigureState {
+    appConfigs: IConfigureAppConfig[];
+    ruleInputSettings: { value: IRuleInputControl; input: IApp['inputs'][0] }[];
+    ruleOutputSettings: { value: IRuleOutputControl; output: IApp['outputs'][0] }[];
+    globalInputSubjectFilter: string | undefined;
+    globalInputSessionFilter: string | undefined;
+}
+
+export enum TWizardStep {
+    SELECT_APP = 'SELECT_APP',
+    CONFIGURE_SETTINGS = 'CONFIGURE_SETTINGS',
+    CONFIGURE_INPUTS = 'CONFIGURE_INPUTS',
+    CONFIGURE_OUTPUTS = 'CONFIGURE_OUTPUTS',
+}
+
+export const steps = [
+    { key: TWizardStep.SELECT_APP, label: 'Select App' },
+    { key: TWizardStep.CONFIGURE_SETTINGS, label: 'Configure App Settings' },
+    { key: TWizardStep.CONFIGURE_INPUTS, label: 'Configure Inputs' },
+    { key: TWizardStep.CONFIGURE_OUTPUTS, label: 'Configure Outputs' },
+];
 
 export const emptyRuleFormValues: IRuleModalConfigureState = {
     appConfigs: [],

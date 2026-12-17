@@ -17,7 +17,7 @@ import { TransitionProps } from '@mui/material/transitions';
 import { XIcon } from 'lucide-react';
 import { forwardRef } from 'react';
 import useAddRuleForm from '../hooks/useAddRuleForm';
-import { steps, TWizardStep } from './AddRuleModal.types';
+import { steps, TWizardStep } from '../hooks/useAddRuleForm';
 import AddRuleModalConfigure from './AddRuleModalConfigure';
 
 const Transition = forwardRef(function Transition(

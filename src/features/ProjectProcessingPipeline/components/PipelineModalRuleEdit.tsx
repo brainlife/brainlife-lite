@@ -15,7 +15,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { IRuleModalConfigureState, IRuleOutputControl, TWizardStep } from './AddRuleModal.types';
+import { IRuleModalConfigureState, IRuleOutputControl, TWizardStep } from '../hooks/useAddRuleForm';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';

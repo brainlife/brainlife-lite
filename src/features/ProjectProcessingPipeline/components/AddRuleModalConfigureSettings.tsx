@@ -4,7 +4,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '
 import { FormikProps } from 'formik';
 import { ChevronDown as ExpandMoreIcon } from 'lucide-react';
 import { Fragment, useCallback } from 'react';
-import { IRuleModalConfigureState } from './AddRuleModal.types';
+import { IRuleModalConfigureState } from '../hooks/useAddRuleForm';
 import ModalFormControlComponent from '@/domains/app/ModalFormControlComponent';
 import PageSection from '@/ui/Layout/PageSection';
 
