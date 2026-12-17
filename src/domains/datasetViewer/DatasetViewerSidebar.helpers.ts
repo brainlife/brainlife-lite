@@ -129,3 +129,80 @@ export function getDatasetDetailRows(dataset: IDataset): { label: string; value:
 
     return rows;
 }
+
+export interface DatasetSidebarItem {
+    id: string;
+    dataset: IDataset;
+    label: string;
+    details: { label: string; value: string }[];
+    comparisonCode?: { index: number; color: string };
+    isSelected: boolean;
+    isSelectionDisabled: boolean;
+    disableReason: string;
+    tagsLabel: string;
+}
+
+export function buildDatasetSidebarItems(
+    datasets: IDataset[],
+    selectedDatasetIds: string[],
+    maxSelected: number,
+    comparisonCodesByDatasetId?: Record<string, { index: number; color: string }>
+): DatasetSidebarItem[] {
+    return datasets.map((dataset) => {
+        const id = getDatasetId(dataset);
+        const isSelected = selectedDatasetIds.includes(id);
+        const isSelectionDisabled = !isSelected && selectedDatasetIds.length >= maxSelected;
+        const tagsLabel = normalizeDatatypeTagList(dataset.datatype_tags).length
+            ? normalizeDatatypeTagList(dataset.datatype_tags).join(', ')
+            : 'No datatype tags';
+        return {
+            id,
+            dataset,
+            label: getDatasetLabel(dataset),
+            details: getDatasetDetailRows(dataset),
+            comparisonCode: comparisonCodesByDatasetId?.[id],
+            isSelected,
+            isSelectionDisabled,
+            disableReason: isSelectionDisabled
+                ? `Maximum ${maxSelected} datasets selected. Deselect one to add this dataset.`
+                : '',
+            tagsLabel,
+        };
+    });
+}
+
+export function filterAvailableDatasetItems(items: DatasetSidebarItem[], searchText: string): DatasetSidebarItem[] {
+    const search = searchText.trim().toLowerCase();
+    return items.filter((item) => !item.isSelected && (!search || item.label.toLowerCase().includes(search)));
+}
+
+export function findNextEnabledIndex(
+    items: DatasetSidebarItem[],
+    startIndex: number,
+    direction: 1 | -1
+): number | null {
+    let index = startIndex + direction;
+    while (index >= 0 && index < items.length) {
+        if (!items[index].isSelectionDisabled) return index;
+        index += direction;
+    }
+    return null;
+}
+
+export function findFirstEnabledIndex(items: DatasetSidebarItem[]): number {
+    return items.findIndex((item) => !item.isSelectionDisabled);
+}
+
+export function findLastEnabledIndex(items: DatasetSidebarItem[]): number {
+    for (let index = items.length - 1; index >= 0; index -= 1) {
+        if (!items[index].isSelectionDisabled) return index;
+    }
+    return -1;
+}
+
+export function clampActiveOptionIndex(items: DatasetSidebarItem[], current: number): number {
+    const clamped = Math.min(current, items.length - 1);
+    if (!items[clamped]?.isSelectionDisabled) return clamped;
+    const firstEnabled = findFirstEnabledIndex(items);
+    return firstEnabled >= 0 ? firstEnabled : clamped;
+}

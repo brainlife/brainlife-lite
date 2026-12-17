@@ -16,7 +16,7 @@ import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import ScrollLock from './ScrollLock';
 import AdminPage from '@/features/Admin/AdminPage';
 import AppPage from '@/features/Apps/AppPage';
-import AppSettings from '@/features/Apps/AppSettings';
+import AppSettings from '@/features/AppSettings/AppSettings';
 import AppsPage from '@/features/Apps/AppsPage';
 import AppOverview from '@/features/Apps/components/AppOverview';
 import AppProcesses from '@/features/Apps/components/AppProcesses';

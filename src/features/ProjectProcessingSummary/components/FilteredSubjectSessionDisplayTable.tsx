@@ -14,11 +14,7 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-
-export function stringMatchesRegex(str: string | undefined, regex: string | undefined) {
-    const regexp = new RegExp(regex || '');
-    return regexp.test(str || '');
-}
+import { stringMatchesRegex } from './FilteredSubjectSessionByInputDisplayTable.helpers';
 
 function FilteredSubjectSessionDisplayTable({
     projectId,
