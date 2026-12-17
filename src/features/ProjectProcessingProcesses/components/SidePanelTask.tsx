@@ -53,9 +53,9 @@ function SidePanelAppTask({
           ? ESidePanelTaskView.RUN
           : ESidePanelTaskView.SETUP;
     const [currentView, setCurrentView] = useState(defaultView);
-    const [shownDefaultView, setShownDefaultView] = useState(defaultView);
-    if (shownDefaultView !== defaultView) {
-        setShownDefaultView(defaultView);
+    const [prevDefaultView, setPrevDefaultView] = useState(defaultView);
+    if (prevDefaultView !== defaultView) {
+        setPrevDefaultView(defaultView);
         setCurrentView(defaultView);
     }
 

@@ -21,10 +21,10 @@ function SharedConversation() {
     // Same history processing as the live view: reasoning steps aggregated, provenance attached
     const messages = useMemo(() => aggregateReasoningHistory(session?.history ?? []), [session]);
 
-    const [panelsSession, setPanelsSession] = useState(session);
+    const [prevSession, setPrevSession] = useState(session);
     const [panels, setPanels] = useState<IPanel[]>(() => replayPanels(session?.history ?? []));
-    if (session !== panelsSession) {
-        setPanelsSession(session);
+    if (session !== prevSession) {
+        setPrevSession(session);
         setPanels(replayPanels(session?.history ?? []));
     }
 

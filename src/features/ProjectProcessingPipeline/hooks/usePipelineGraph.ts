@@ -83,9 +83,9 @@ function usePipelineGraph(
     }, []);
 
     // Drop expand state for groups that no longer exist; auto-expand sole / single-rule groups
-    const [reconciledGroups, setReconciledGroups] = useState<PipelineGraph['groups'] | null>(null);
-    if (reconciledGroups !== canvasGraph.groups) {
-        setReconciledGroups(canvasGraph.groups);
+    const [prevGroups, setPrevGroups] = useState<PipelineGraph['groups'] | null>(null);
+    if (prevGroups !== canvasGraph.groups) {
+        setPrevGroups(canvasGraph.groups);
         setExpandedGroupIds((previous) => reconcileExpandedGroupIds(previous, canvasGraph.groups));
     }
 

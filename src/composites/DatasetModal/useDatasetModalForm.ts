@@ -8,7 +8,7 @@ function useDatasetModalForm(dataset: IDatasetDetail | null | undefined, project
     const [isValidJSON, setIsValidJSON] = useState(true);
     const [isDirty, setIsDirty] = useState(false);
     const [datasetForm, setDatasetForm] = useState<IDatasetForm>(() => buildDatasetForm(dataset));
-    const [formDataset, setFormDataset] = useState(dataset);
+    const [prevDataset, setPrevDataset] = useState(dataset);
     const { mutate, isPending: isSaving } = useUpdateDatasetById();
 
     const handleInitializeForm = useCallback(() => {
@@ -17,8 +17,8 @@ function useDatasetModalForm(dataset: IDatasetDetail | null | undefined, project
         setDatasetForm(buildDatasetForm(dataset));
     }, [dataset]);
 
-    if (dataset !== formDataset) {
-        setFormDataset(dataset);
+    if (dataset !== prevDataset) {
+        setPrevDataset(dataset);
         handleInitializeForm();
     }
 

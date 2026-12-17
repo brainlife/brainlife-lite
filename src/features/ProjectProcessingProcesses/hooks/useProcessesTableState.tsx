@@ -55,15 +55,15 @@ function useProcessesTableState(
     const [sorting, setSorting] = useState<SortingState>(() =>
         projectId ? ProcessesTableLocalStorage.getData(projectId).sorting : DEFAULT_SORTING
     );
-    const [sortingProjectId, setSortingProjectId] = useState(projectId);
+    const [prevProjectId, setPrevProjectId] = useState(projectId);
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
         pageSize: DEFAULT_PAGE_SIZE,
     });
 
-    if (sortingProjectId !== projectId) {
-        setSortingProjectId(projectId);
+    if (prevProjectId !== projectId) {
+        setPrevProjectId(projectId);
         if (projectId) setSorting(ProcessesTableLocalStorage.getData(projectId).sorting);
     }
 

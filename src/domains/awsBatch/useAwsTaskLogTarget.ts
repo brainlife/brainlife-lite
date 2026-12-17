@@ -36,9 +36,9 @@ export function useAwsTaskLogTarget(
 ) {
     const client = useQueryClient();
     const [target, setTarget] = useState(enabled ? requestedTarget : undefined);
-    const [targetRequest, setTargetRequest] = useState({ requestedTarget, enabled });
-    if (targetRequest.requestedTarget !== requestedTarget || targetRequest.enabled !== enabled) {
-        setTargetRequest({ requestedTarget, enabled });
+    const [prevTargetRequest, setPrevTargetRequest] = useState({ requestedTarget, enabled });
+    if (prevTargetRequest.requestedTarget !== requestedTarget || prevTargetRequest.enabled !== enabled) {
+        setPrevTargetRequest({ requestedTarget, enabled });
         if (!enabled) setTarget(undefined);
         else if (requestedTarget) setTarget(requestedTarget);
     }

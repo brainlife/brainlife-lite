@@ -14,13 +14,13 @@ function useS3PreviewNavigation({ isOpen, files, initialFileIndex, onClose }: S3
     const [iframeLoading, setIframeLoading] = useState(true);
     const [iframeError, setIframeError] = useState<string | null>(null);
 
-    const [openedWith, setOpenedWith] = useState({ isOpen, initialFileIndex, files });
+    const [prevPreviewProps, setPrevPreviewProps] = useState({ isOpen, initialFileIndex, files });
     if (
-        openedWith.isOpen !== isOpen ||
-        openedWith.initialFileIndex !== initialFileIndex ||
-        openedWith.files !== files
+        prevPreviewProps.isOpen !== isOpen ||
+        prevPreviewProps.initialFileIndex !== initialFileIndex ||
+        prevPreviewProps.files !== files
     ) {
-        setOpenedWith({ isOpen, initialFileIndex, files });
+        setPrevPreviewProps({ isOpen, initialFileIndex, files });
         if (isOpen) {
             setCurrentFileIndex(initialFileIndex);
             setIframeLoading(true);

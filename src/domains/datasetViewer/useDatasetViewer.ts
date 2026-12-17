@@ -140,9 +140,9 @@ export default function useDatasetViewer({
     } = useDatasetViewerFocus(selectedDatasetIds);
 
     const rootDatasetId = useMemo(() => (dataset ? getDatasetId(dataset) : null), [dataset]);
-    const [viewerRootDatasetId, setViewerRootDatasetId] = useState(rootDatasetId);
-    if (viewerRootDatasetId !== rootDatasetId) {
-        setViewerRootDatasetId(rootDatasetId);
+    const [prevRootDatasetId, setPrevRootDatasetId] = useState(rootDatasetId);
+    if (prevRootDatasetId !== rootDatasetId) {
+        setPrevRootDatasetId(rootDatasetId);
         setSelectedDataset(dataset);
         setSelectedDatasetIds(dataset ? [getDatasetId(dataset)] : []);
         setViewerFrames({});
@@ -425,9 +425,9 @@ export default function useDatasetViewer({
     const panelCount = selectedDatasetsForView.length;
     const isDenseCompareView = panelCount >= 3;
 
-    const [presentationPanelCount, setPresentationPanelCount] = useState<number | null>(null);
-    if (presentationPanelCount !== panelCount) {
-        setPresentationPanelCount(panelCount);
+    const [prevPanelCount, setPrevPanelCount] = useState<number | null>(null);
+    if (prevPanelCount !== panelCount) {
+        setPrevPanelCount(panelCount);
         if (panelCount >= 4) setIsPresentationMode(true);
         else if (panelCount < 3) setIsPresentationMode(false);
     }

@@ -22,9 +22,9 @@ function CreateProcessModal({
     description?: ReactNode;
 }) {
     const [name, setName] = useState(open ? initialName : '');
-    const [nameSource, setNameSource] = useState({ open, initialName });
-    if (nameSource.open !== open || nameSource.initialName !== initialName) {
-        setNameSource({ open, initialName });
+    const [prevNameSource, setPrevNameSource] = useState({ open, initialName });
+    if (prevNameSource.open !== open || prevNameSource.initialName !== initialName) {
+        setPrevNameSource({ open, initialName });
         setName(open ? initialName : '');
     }
     const trimmedName = name.trim();

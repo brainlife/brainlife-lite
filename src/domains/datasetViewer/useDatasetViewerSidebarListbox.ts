@@ -14,9 +14,9 @@ export function useDatasetViewerSidebarListbox(
 ) {
     const [activeOptionIndex, setActiveOptionIndex] = useState(0);
     const itemsKey = selectedItems.map((item) => `${item.id}:${item.isSelectionDisabled}`).join('|');
-    const [listedItemsKey, setListedItemsKey] = useState<string | null>(null);
-    if (listedItemsKey !== itemsKey) {
-        setListedItemsKey(itemsKey);
+    const [prevItemsKey, setPrevItemsKey] = useState<string | null>(null);
+    if (prevItemsKey !== itemsKey) {
+        setPrevItemsKey(itemsKey);
         setActiveOptionIndex((current) => (selectedItems.length ? clampActiveOptionIndex(selectedItems, current) : 0));
     }
     const optionRefs = useRef<Array<HTMLDivElement | null>>([]);

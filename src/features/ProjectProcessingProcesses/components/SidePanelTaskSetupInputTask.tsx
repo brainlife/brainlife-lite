@@ -16,9 +16,9 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
     const isStagerDone = task.status === ETaskStatus.FINISHED;
     const [view, setView] = useState<SetupInputTaskView>(isStagerDone ? 'datasets' : 'run');
 
-    const [viewStagerDone, setViewStagerDone] = useState(isStagerDone);
-    if (viewStagerDone !== isStagerDone) {
-        setViewStagerDone(isStagerDone);
+    const [prevIsStagerDone, setPrevIsStagerDone] = useState(isStagerDone);
+    if (prevIsStagerDone !== isStagerDone) {
+        setPrevIsStagerDone(isStagerDone);
         setView(isStagerDone ? 'datasets' : 'run');
     }
 

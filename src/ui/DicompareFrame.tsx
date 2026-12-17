@@ -48,9 +48,9 @@ function DicompareFrame({ protocolId, projectId, label, version, onSaved, onRepo
         [protocolId, projectId, label, openedVersion, theme]
     );
 
-    const [loadedSrc, setLoadedSrc] = useState(src);
-    if (loadedSrc !== src) {
-        setLoadedSrc(src);
+    const [prevSrc, setPrevSrc] = useState(src);
+    if (prevSrc !== src) {
+        setPrevSrc(src);
         setState({ status: 'loading' });
     }
 

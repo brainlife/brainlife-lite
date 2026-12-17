@@ -39,9 +39,9 @@ function useDatatypeEdit(datatype: IDataType | undefined): DatatypeEditApi | nul
 
     // Reset only when the saved datatype changes, not on every refetch of the same version.
     const savedVersion = datatype?._id ? `${datatype._id}\0${datatype.__v}` : undefined;
-    const [draftVersion, setDraftVersion] = useState<string>();
-    if (datatype && savedVersion && savedVersion !== draftVersion) {
-        setDraftVersion(savedVersion);
+    const [prevSavedVersion, setPrevSavedVersion] = useState<string>();
+    if (datatype && savedVersion && savedVersion !== prevSavedVersion) {
+        setPrevSavedVersion(savedVersion);
         const next = toDatatypeEditDraft(datatype);
         if (next) {
             setDraft(next);

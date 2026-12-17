@@ -19,11 +19,11 @@ function openWidth(size: number) {
 
 export const SidePanelProvider = ({ children, open, size }: PropsWithChildren<{ open: boolean; size: number }>) => {
     const [width, setWidth] = useState(open ? openWidth(size) : 0);
-    const [panelProps, setPanelProps] = useState({ open, size });
+    const [prevPanelProps, setPrevPanelProps] = useState({ open, size });
     const panelRef = useRef<HTMLDivElement>(null);
 
-    if (panelProps.open !== open || panelProps.size !== size) {
-        setPanelProps({ open, size });
+    if (prevPanelProps.open !== open || prevPanelProps.size !== size) {
+        setPrevPanelProps({ open, size });
         setWidth(open ? openWidth(size) : 0);
     }
 

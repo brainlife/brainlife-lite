@@ -44,12 +44,12 @@ export default function EvaluationActivity({
     resume: (file: Submission) => ReactNode;
 }) {
     const [selected, setSelected] = useState(preferredId ?? '');
-    const [shownPreferredId, setShownPreferredId] = useState(preferredId);
+    const [prevPreferredId, setPrevPreferredId] = useState(preferredId);
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [issuesOnly, setIssuesOnly] = useState(false);
-    if (shownPreferredId !== preferredId) {
-        setShownPreferredId(preferredId);
+    if (prevPreferredId !== preferredId) {
+        setPrevPreferredId(preferredId);
         if (preferredId) setSelected(preferredId);
     }
     const batch =

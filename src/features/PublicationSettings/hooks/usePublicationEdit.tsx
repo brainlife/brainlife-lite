@@ -82,9 +82,9 @@ function usePublicationEdit(
 
     // Reset only when the saved publication changes, not on every refetch of the same version.
     const savedVersion = publication ? `${publication._id}|${publication.__v}` : null;
-    const [draftVersion, setDraftVersion] = useState(savedVersion);
-    if (draftVersion !== savedVersion) {
-        setDraftVersion(savedVersion);
+    const [prevSavedVersion, setPrevSavedVersion] = useState(savedVersion);
+    if (prevSavedVersion !== savedVersion) {
+        setPrevSavedVersion(savedVersion);
         setDraft(publication ?? null);
         setIsDirty(false);
         setSlugError(null);

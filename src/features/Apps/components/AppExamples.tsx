@@ -16,9 +16,9 @@ function AppExamples({ app }: { app: IApp }) {
 
     const isAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
 
-    const [selectedAppId, setSelectedAppId] = useState(app._id);
-    if (app._id !== selectedAppId) {
-        setSelectedAppId(app._id);
+    const [prevAppId, setPrevAppId] = useState(app._id);
+    if (app._id !== prevAppId) {
+        setPrevAppId(app._id);
         setSelected(0);
         setShowFull(false);
     }

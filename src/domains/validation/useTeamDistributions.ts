@@ -24,9 +24,9 @@ export function useTeamDistributions({
     const currentPage = Math.min(page, pages);
     const sourceKey = source.map((row) => row.id).join(',');
     const pagingKey = `${sourceKey}|${pageSize}`;
-    const [pagedKey, setPagedKey] = useState(pagingKey);
-    if (pagedKey !== pagingKey) {
-        setPagedKey(pagingKey);
+    const [prevPagingKey, setPrevPagingKey] = useState(pagingKey);
+    if (prevPagingKey !== pagingKey) {
+        setPrevPagingKey(pagingKey);
         setPage(1);
     }
     const visible = source.slice((currentPage - 1) * pageSize, currentPage * pageSize);

@@ -36,9 +36,9 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
     const flashTimerRef = useRef<number | null>(null);
     const loadRequestRef = useRef(0);
 
-    const [browsedRoot, setBrowsedRoot] = useState(normalizedRoot);
-    if (browsedRoot !== normalizedRoot) {
-        setBrowsedRoot(normalizedRoot);
+    const [prevNormalizedRoot, setPrevNormalizedRoot] = useState(normalizedRoot);
+    if (prevNormalizedRoot !== normalizedRoot) {
+        setPrevNormalizedRoot(normalizedRoot);
         setCurrentPath(normalizedRoot);
     }
 

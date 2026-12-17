@@ -11,10 +11,10 @@ function InputDebounced({ value, onDebouncedChange, debounceMs = 500, ...textFie
     const [internalValue, setInternalValue] = useState(value);
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const lastEmittedValueRef = useRef(value);
-    const [syncedValue, setSyncedValue] = useState(value);
+    const [prevValue, setPrevValue] = useState(value);
 
-    if (value !== syncedValue) {
-        setSyncedValue(value);
+    if (value !== prevValue) {
+        setPrevValue(value);
         setInternalValue(value);
         lastEmittedValueRef.current = value;
     }

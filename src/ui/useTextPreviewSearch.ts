@@ -25,14 +25,14 @@ export function useTextPreviewSearch({ content, previewKind, showMarkdownRaw, ha
     );
     const canHighlightPre = !!searchQuery.trim() && searchMatchCount > 0 && (previewKind === 'json' || showMarkdownRaw);
 
-    const [searchedContent, setSearchedContent] = useState(content);
-    const [hadSource, setHadSource] = useState(hasSource);
-    if (searchedContent !== content) {
-        setSearchedContent(content);
+    const [prevContent, setPrevContent] = useState(content);
+    const [prevHasSource, setPrevHasSource] = useState(hasSource);
+    if (prevContent !== content) {
+        setPrevContent(content);
         setActiveMatchIndex(0);
     }
-    if (hadSource !== hasSource) {
-        setHadSource(hasSource);
+    if (prevHasSource !== hasSource) {
+        setPrevHasSource(hasSource);
         if (!hasSource) {
             setSearchQuery('');
             setActiveMatchIndex(0);

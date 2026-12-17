@@ -54,9 +54,9 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
         setPlaylistVideoError(false);
     };
 
-    const [shownPublicationId, setShownPublicationId] = useState(publication?._id);
-    if (publication?._id !== shownPublicationId) {
-        setShownPublicationId(publication?._id);
+    const [prevPublicationId, setPrevPublicationId] = useState(publication?._id);
+    if (publication?._id !== prevPublicationId) {
+        setPrevPublicationId(publication?._id);
         setActiveGroupTab(0);
         resetGroupView();
         setActivatedViewerTabs({});

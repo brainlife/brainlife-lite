@@ -35,9 +35,9 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
     const currentStepIndex = tabs.findIndex((tab) => tab.key === currentStep);
     const [ruleName, setRuleName] = useState(rule.name || '');
 
-    const [ruleNameSource, setRuleNameSource] = useState(rule);
-    if (ruleNameSource !== rule) {
-        setRuleNameSource(rule);
+    const [prevRule, setPrevRule] = useState(rule);
+    if (prevRule !== rule) {
+        setPrevRule(rule);
         setRuleName(rule.name || '');
     }
 
