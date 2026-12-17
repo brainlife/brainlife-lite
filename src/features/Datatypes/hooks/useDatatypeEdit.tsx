@@ -9,7 +9,7 @@ import {
 import useUpdateDatatype from '@/domains/datatype/useUpdateDatatype';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export type DatatypeEditApi = {
@@ -37,15 +37,17 @@ function useDatatypeEdit(datatype: IDataType | undefined): DatatypeEditApi | nul
     const [draft, setDraft] = useState<DatatypeEditDraft | null>(null);
     const [isDirty, setIsDirty] = useState(false);
 
-    useEffect(() => {
-        if (!datatype?._id) return;
+    // Reset only when the saved datatype changes, not on every refetch of the same version.
+    const savedVersion = datatype?._id ? `${datatype._id}\0${datatype.__v}` : undefined;
+    const [draftVersion, setDraftVersion] = useState<string>();
+    if (datatype && savedVersion && savedVersion !== draftVersion) {
+        setDraftVersion(savedVersion);
         const next = toDatatypeEditDraft(datatype);
-        if (!next) return;
-        setDraft(next);
-        setIsDirty(false);
-        // Reset only when the saved datatype changes, not on every refetch of the same version.
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- depending on `datatype` itself would discard the user's unsaved draft on every refetch
-    }, [datatype?._id, datatype?.__v]);
+        if (next) {
+            setDraft(next);
+            setIsDirty(false);
+        }
+    }
 
     const updateDraft = useCallback((updates: Partial<DatatypeEditDraft>) => {
         setIsDirty(true);

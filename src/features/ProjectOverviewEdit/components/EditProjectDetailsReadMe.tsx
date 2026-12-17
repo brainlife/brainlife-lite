@@ -4,7 +4,7 @@ import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsReadMe() {
@@ -12,15 +12,11 @@ function EditProjectDetailsReadMe() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
-    const [projectReadMe, setProjectReadMe] = useState('');
-
-    useEffect(() => {
-        if (!data) return;
-        setProjectReadMe(data.readme || '');
-    }, [data]);
+    const [editedProjectReadMe, setEditedProjectReadMe] = useState<string>();
+    const projectReadMe = editedProjectReadMe ?? (data?.readme || '');
 
     const handleChange = (text: string) => {
-        setProjectReadMe(text);
+        setEditedProjectReadMe(text);
     };
 
     const handleSave = () => {
@@ -55,7 +51,7 @@ function EditProjectDetailsReadMe() {
                 disabled={projectReadMe === (data?.readme || '')}
                 isLoading={isPending}
                 onSave={handleSave}
-                onCancel={() => setProjectReadMe(data?.readme || '')}
+                onCancel={() => setEditedProjectReadMe(undefined)}
             />
         </Box>
     );

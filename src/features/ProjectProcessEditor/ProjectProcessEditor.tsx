@@ -48,7 +48,9 @@ function ProjectProcessEditor() {
     }, [graphIsLoading, instanceIsLoading]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- React Flow owns these controlled nodes after the layout seeds them
         setNodes(layoutedNodes);
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- React Flow owns these controlled edges after the layout seeds them
         setEdges(layoutedEdges);
     }, [layoutedEdges, layoutedNodes]);
 

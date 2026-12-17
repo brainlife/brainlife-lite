@@ -14,14 +14,19 @@ function useS3PreviewNavigation({ isOpen, files, initialFileIndex, onClose }: S3
     const [iframeLoading, setIframeLoading] = useState(true);
     const [iframeError, setIframeError] = useState<string | null>(null);
 
-    // Reset when modal opens/closes or files change
-    useEffect(() => {
+    const [openedWith, setOpenedWith] = useState({ isOpen, initialFileIndex, files });
+    if (
+        openedWith.isOpen !== isOpen ||
+        openedWith.initialFileIndex !== initialFileIndex ||
+        openedWith.files !== files
+    ) {
+        setOpenedWith({ isOpen, initialFileIndex, files });
         if (isOpen) {
             setCurrentFileIndex(initialFileIndex);
             setIframeLoading(true);
             setIframeError(null);
         }
-    }, [isOpen, initialFileIndex, files]);
+    }
 
     const handlePreviousFile = useCallback(() => {
         setCurrentFileIndex((prev) => getPreviousFileIndex(prev, files.length));

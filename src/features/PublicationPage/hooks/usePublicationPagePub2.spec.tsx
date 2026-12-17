@@ -221,4 +221,16 @@ describe('usePublicationPagePub2', () => {
         expect(result.current.activatedViewerTabs).toEqual({ '0-1': true, '0-3': true, '0-5': true });
         expect(result.current.ivizActivated).toEqual({ '0-4': true, '0-6': true });
     });
+
+    it('keeps the first viewer loaded after another tab is chosen, and opens it again on return to its group', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleVizTabSelect('images'));
+        expect(result.current.activeVizTab).toBe('images');
+        expect(result.current.activatedViewerTabs).toEqual({ '0-1': true });
+
+        act(() => result.current.handleGroupTabSelect(1));
+        act(() => result.current.handleGroupTabSelect(0));
+
+        expect(result.current.activeVizTab).toBe('viewer-1');
+    });
 });

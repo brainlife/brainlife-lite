@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,
     HeaderContext,
+    OnChangeFn,
     RowSelectionState,
     Table,
     createColumnHelper,
@@ -40,15 +41,14 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     const version = dataTableFilters.version || defaultVersion;
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-    const [cachedAssets, setCachedAssets] = useState<Record<string, IDandiAsset>>({});
-    const [cachedCount, setCachedCount] = useState<number | null>(null);
+    const [selectedAssetsById, setSelectedAssetsById] = useState<Record<string, IDandiAsset>>({});
     const [prevVersionKey, setPrevVersionKey] = useState(`${identifier ?? ''}\0${version}`);
     const versionKey = `${identifier ?? ''}\0${version}`;
 
     if (versionKey !== prevVersionKey) {
         setPrevVersionKey(versionKey);
         setRowSelection({});
-        setCachedAssets({});
+        setSelectedAssetsById({});
     }
 
     useEffect(() => {
@@ -69,21 +69,8 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         })
     );
 
-    useEffect(() => {
-        if (!isPlaceholderData && data?.count != null) {
-            setCachedCount(data.count);
-        }
-    }, [isPlaceholderData, data?.count]);
-
     const assets = data?.assets ?? [];
-    useEffect(() => {
-        if (isPlaceholderData || !data) return;
-        setCachedAssets((previous) => {
-            if (data.assets.every((asset) => previous[asset.asset_id] === asset)) return previous;
-            return { ...previous, ...Object.fromEntries(data.assets.map((asset) => [asset.asset_id, asset])) };
-        });
-    }, [data, isPlaceholderData]);
-    const assetCount = (!isPlaceholderData ? data?.count : null) ?? cachedCount ?? 0;
+    const assetCount = data?.count ?? 0;
     const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / dataTableFilters.pageSize);
 
     useEffect(() => {
@@ -91,6 +78,17 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
             updateDataTableFilter({ pageIndex: pageCount - 1 }, { replace: true });
         }
     }, [dataTableFilters.pageIndex, pageCount, updateDataTableFilter]);
+
+    const handleRowSelectionChange: OnChangeFn<RowSelectionState> = (updater) => {
+        const nextSelection = typeof updater === 'function' ? updater(rowSelection) : updater;
+        setRowSelection(nextSelection);
+        const newlySelected = assets.filter((asset) => nextSelection[asset.asset_id] && !rowSelection[asset.asset_id]);
+        if (newlySelected.length === 0) return;
+        setSelectedAssetsById((previous) => ({
+            ...previous,
+            ...Object.fromEntries(newlySelected.map((asset) => [asset.asset_id, asset])),
+        }));
+    };
 
     const columns = useMemo(
         () => [
@@ -150,7 +148,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
                 { replace: true }
             );
         },
-        onRowSelectionChange: setRowSelection,
+        onRowSelectionChange: handleRowSelectionChange,
         state: {
             pagination: { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize },
             rowSelection,
@@ -167,7 +165,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         assetCount,
         selectedAssets: Object.entries(rowSelection)
             .filter(([, selected]) => selected)
-            .map(([id]) => cachedAssets[id])
+            .map(([id]) => selectedAssetsById[id])
             .filter((asset): asset is IDandiAsset => !!asset),
     };
 }

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,
     HeaderContext,
+    OnChangeFn,
     RowSelectionState,
     Table,
     createColumnHelper,
@@ -32,6 +33,16 @@ export type EmberTableCellContext<TValue = unknown> = CellContext<EmberTableRow,
 export type EmberTableHeaderContext<TValue = unknown> = HeaderContext<EmberTableRow, TValue>;
 
 const columnHelper = createColumnHelper<EmberTableRow>();
+
+function suggestDatatypes(identifier: string, assets: IDandiAsset[]): Record<string, string> {
+    return Object.fromEntries(
+        assets.flatMap((asset) => {
+            const suggested = suggestedDandiDatatype(identifier, asset.path);
+            return suggested ? [[asset.asset_id, suggested]] : [];
+        })
+    );
+}
+
 const groupingState = [SUBJECT_SESSION_COLUMN_ID];
 const defaultColumn = { enableGrouping: false };
 
@@ -41,7 +52,6 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [assetDatatypes, setAssetDatatypes] = useState<Record<string, string>>({});
-    const [cachedCount, setCachedCount] = useState<number | null>(null);
     const [prevVersionKey, setPrevVersionKey] = useState(`${identifier ?? ''}\0${version}`);
     const versionKey = `${identifier ?? ''}\0${version}`;
 
@@ -69,25 +79,23 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
         })
     );
 
-    useEffect(() => {
-        if (!isPlaceholderData && data?.count != null) {
-            setCachedCount(data.count);
-        }
-    }, [isPlaceholderData, data?.count]);
+    const assets = useMemo(() => data?.assets ?? [], [data]);
+    const assetCount = data?.count ?? 0;
+    const suggestedDatatypes = useMemo(() => suggestDatatypes(identifier || '', assets), [identifier, assets]);
+    const assetDatatypesWithSuggestions = useMemo(
+        () => ({ ...suggestedDatatypes, ...assetDatatypes }),
+        [suggestedDatatypes, assetDatatypes]
+    );
 
-    const assets = data?.assets ?? [];
-    useEffect(() => {
-        if (isPlaceholderData || !data) return;
-        setAssetDatatypes((previous) => {
-            const next = { ...previous };
-            for (const asset of data.assets) {
-                const suggested = suggestedDandiDatatype(identifier || '', asset.path);
-                if (suggested && !(asset.asset_id in next)) next[asset.asset_id] = suggested;
-            }
-            return Object.keys(next).length === Object.keys(previous).length ? previous : next;
-        });
-    }, [data, identifier, isPlaceholderData]);
-    const assetCount = (!isPlaceholderData ? data?.count : null) ?? cachedCount ?? 0;
+    const handleRowSelectionChange: OnChangeFn<RowSelectionState> = (updater) => {
+        const nextSelection = typeof updater === 'function' ? updater(rowSelection) : updater;
+        setRowSelection(nextSelection);
+        const newSuggestions = Object.entries(suggestedDatatypes).filter(
+            ([assetId]) => nextSelection[assetId] && !(assetId in assetDatatypes)
+        );
+        if (newSuggestions.length === 0) return;
+        setAssetDatatypes((previous) => ({ ...Object.fromEntries(newSuggestions), ...previous }));
+    };
     const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / dataTableFilters.pageSize);
 
     useEffect(() => {
@@ -114,7 +122,7 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
                 id: 'Datatype',
                 size: 250,
                 header: EmberTableHeader,
-                cell: createEmberDatatypeCell(assetDatatypes, setAssetDatatypes),
+                cell: createEmberDatatypeCell(assetDatatypesWithSuggestions, setAssetDatatypes),
             }),
             columnHelper.accessor((row) => row.path.split('/').pop() || row.path, {
                 id: 'Asset',
@@ -122,7 +130,7 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
                 cell: EmberTableCell,
             }),
         ],
-        [assetDatatypes]
+        [assetDatatypesWithSuggestions]
     );
 
     const table = useReactTable({
@@ -154,7 +162,7 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
                 { replace: true }
             );
         },
-        onRowSelectionChange: setRowSelection,
+        onRowSelectionChange: handleRowSelectionChange,
         state: {
             pagination: { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize },
             rowSelection,
@@ -169,7 +177,7 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
         isFetching,
         isError,
         assetCount,
-        assetDatatypes,
+        assetDatatypes: assetDatatypesWithSuggestions,
         selectedAssetIds: Object.entries(rowSelection)
             .filter(([, selected]) => selected)
             .map(([id]) => id),
