@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { datasetQueries } from './datasetQueries';
+import { buildMatchingDatasetsFind, datasetQueries } from './datasetQueries';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
@@ -129,5 +129,23 @@ describe('publication picker datasets', () => {
         expect(datasetQueries.interactiveDatasets('project').enabled).toBe(true);
         expect(datasetQueries.interactiveDatasetsByIds([]).enabled).toBe(false);
         expect(datasetQueries.interactiveDatasetsByIds(['a']).enabled).toBe(true);
+    });
+});
+
+describe('buildMatchingDatasetsFind', () => {
+    const base = { projectId: 'p1', datatypeId: 'dt1' };
+
+    it('matches a rule subject in either spelling, as the rule handler does', () => {
+        // meta.subject is stored without "sub-", but older datasets may still say "sub-01"
+        expect(buildMatchingDatasetsFind({ ...base, inputSubject: 'sub-01' })['meta.subject']).toEqual({
+            $in: ['01', 'sub-01'],
+        });
+        expect(buildMatchingDatasetsFind({ ...base, inputSubject: '01' })['meta.subject']).toEqual({
+            $in: ['01', 'sub-01'],
+        });
+    });
+
+    it('leaves the subject unconstrained without a rule subject', () => {
+        expect(buildMatchingDatasetsFind(base)['meta.subject']).toBeUndefined();
     });
 });

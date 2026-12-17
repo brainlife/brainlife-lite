@@ -132,7 +132,7 @@ export type MatchingDatasetsCountParams = {
     subjectMatch?: string;
     /** Global session regex filter (`session_match`). */
     sessionMatch?: string;
-    /** Exact subject override for this input (`input_subject`). */
+    /** Subject override for this input (`input_subject`), with or without "sub-". */
     inputSubject?: string;
     /** Exact session override for this input (`input_session`). */
     inputSession?: string;
@@ -171,7 +171,9 @@ export function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
         find['meta.session'] = { $regex: params.sessionMatch };
     }
     if (params.inputSubject) {
-        find['meta.subject'] = params.inputSubject;
+        // meta.subject is stored without "sub-"; datasets saved before that may still have it
+        const subject = params.inputSubject.replace(/^sub-/i, '');
+        find['meta.subject'] = { $in: [subject, `sub-${subject}`] };
     }
     if (params.inputSession) {
         find['meta.session'] = params.inputSession;
