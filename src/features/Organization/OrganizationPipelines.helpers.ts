@@ -54,14 +54,7 @@ export function pipelineSummary(pipeline: { rules: unknown[]; active: boolean; l
 }
 
 /** Per-input or per-output fields of a step, each keyed by the App's input or output id. */
-export type StepIoField =
-    | 'input_tags'
-    | 'extra_datatype_tags'
-    | 'input_multicount'
-    | 'input_subject'
-    | 'input_session'
-    | 'output_tags'
-    | 'archive';
+export type StepIoField = 'input_tags' | 'extra_datatype_tags' | 'input_multicount' | 'output_tags' | 'archive';
 
 /**
  * A saved step (it has a step key) may change only its name, branch and config: warehouse answers 400 to a

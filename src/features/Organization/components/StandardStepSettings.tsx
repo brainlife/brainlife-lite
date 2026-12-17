@@ -23,6 +23,10 @@ const label = (io: { id?: string; datatype?: unknown }) => {
  * One standard pipeline step's settings: the fields warehouse accepts for a step (api/controllers/pipeline.js
  * STEP_FIELDS) besides its name. Branch and App settings can always change; inputs and outputs only until the
  * step is saved, after which warehouse locks them.
+ *
+ * No subject or session override per input: a standard pipeline runs in every project of the lab or center, and
+ * subject and session names belong to one project, so an override would only match in some projects. A step saved
+ * with one (through the API) keeps it, since every change here copies the rest of the step unchanged.
  */
 function StandardStepSettings({
     step,
@@ -51,15 +55,6 @@ function StandardStepSettings({
             disabled={locked}
             helperText="Comma-separated; ! in front excludes a tag"
             onBlur={(e) => onChange(withStepIo(step, field, id, parseTagList(e.target.value)))}
-        />
-    );
-    const textField = (field: 'input_subject' | 'input_session', id: string, fieldLabel: string) => (
-        <TextField
-            size="small"
-            label={fieldLabel}
-            value={(io(field, id) as string | undefined) ?? ''}
-            disabled={locked}
-            onChange={(e) => onChange(withStepIo(step, field, id, e.target.value))}
         />
     );
 
@@ -115,8 +110,6 @@ function StandardStepSettings({
                                 }
                             />
                         ) : null}
-                        {textField('input_subject', input.id, 'Take from subject (optional)')}
-                        {textField('input_session', input.id, 'Take from session (optional)')}
                     </Stack>
                 ) : null
             )}

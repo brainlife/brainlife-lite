@@ -51,7 +51,7 @@ it('sets and clears a per-input or per-output field', () => {
     const step = { app: 'a1', input_tags: { t1: ['old'] } };
     expect(withStepIo(step, 'input_tags', 't1', ['a', '!b']).input_tags).toEqual({ t1: ['a', '!b'] });
     expect(withStepIo(step, 'input_tags', 't1', []).input_tags).toEqual({});
-    expect(withStepIo(step, 'input_subject', 't1', '').input_subject).toEqual({});
+    expect(withStepIo(step, 'input_multicount', 't1', undefined).input_multicount).toEqual({});
     expect(withStepIo(step, 'archive', 'qc', { do: true }).archive).toEqual({ qc: { do: true } });
     expect(step.input_tags).toEqual({ t1: ['old'] });
 });

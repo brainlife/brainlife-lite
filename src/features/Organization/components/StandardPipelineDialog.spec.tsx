@@ -101,6 +101,30 @@ describe('StandardPipelineDialog', () => {
         expect(lastPut()).toMatchObject({ rules: [{ step: 's0000abcd', config: { fd: 0.2 } }] });
     });
 
+    it('hides subject and session overrides but keeps the ones a saved step already has', async () => {
+        // steps saved through the API may carry overrides this editor no longer shows; saving must not drop them
+        const withOverrides = {
+            step: 's0000abcd',
+            name: 'MRIQC',
+            app: 'a1',
+            config: { fd: 0.5 },
+            input_tags: { t1: ['raw'] },
+            input_subject: { t1: 'template' },
+            input_session: { t1: 'ses-1' },
+        };
+        setup({ pipeline: pipeline({ rules: [withOverrides] }) });
+        fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+        await screen.findByRole('textbox', { name: 'Object tags' });
+        expect(screen.queryByLabelText(/subject/i)).not.toBeInTheDocument();
+        expect(screen.queryByLabelText(/session/i)).not.toBeInTheDocument();
+        fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '0.2' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(axiosInstance.put).toHaveBeenCalled());
+        expect(lastPut()).toMatchObject({
+            rules: [{ config: { fd: 0.2 }, input_subject: { t1: 'template' }, input_session: { t1: 'ses-1' } }],
+        });
+    });
+
     it("lets a new step's inputs and outputs change and saves them", async () => {
         const unsaved = pipeline({ rules: [{ name: 'MRIQC', app: 'a1', config: { fd: 0.5 } }] });
         setup({ pipeline: unsaved });

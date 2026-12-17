@@ -17,8 +17,6 @@ export interface IStandardStep {
     extra_datatype_tags?: Record<string, string[]>;
     archive?: Record<string, { do?: boolean; desc?: string }>;
     input_multicount?: Record<string, number | null>;
-    input_subject?: Record<string, string | null>;
-    input_session?: Record<string, string | null>;
 }
 
 /** A lab's or center's standard pipeline: its robot user runs it in every project in scope. */
