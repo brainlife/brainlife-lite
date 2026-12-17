@@ -5,9 +5,10 @@ import { Box, IconButton, ListSubheader, Tooltip, Typography } from '@mui/materi
 import { ArrowDown, ArrowUp, EyeOff, Lock, Pencil } from 'lucide-react';
 import StandardPipelineGroupActions from './StandardPipelineGroupActions';
 import type { PipelineModalSelection } from '@/app/ProjectProcessingNavigationContext.helpers';
-import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
-import type { PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
-import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
+import { IGraphViewSettings } from '@/domains/pipeline/usePipelineViewSettings';
+import type { PipelineGraphGroup, PipelineGraphNode } from '@/domains/pipeline/PipelineGraph.model';
+import type { PipelineGroupOption } from '@/domains/rule/useUpdateProjectPipelines.helpers';
+import PipelineAutomationsListItem from './PipelineAutomationsListItem';
 
 function PipelineAutomationsListGroup({
     group,

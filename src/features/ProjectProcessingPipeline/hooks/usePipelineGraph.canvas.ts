@@ -13,7 +13,7 @@ import type {
     PipelineGraphEdge,
     PipelineGraphIoLink,
     PipelineGraphNode,
-} from '../pipeline.types';
+} from '@/domains/pipeline/PipelineGraph.model';
 import {
     APP_NODE_HEIGHT,
     APP_NODE_WIDTH,
@@ -25,7 +25,7 @@ import {
     PipelineGraphToCanvasOptions,
     getCanvasNodeGroupId,
     getCanvasNodeRuleId,
-} from './usePipelineGraph.defs';
+} from '@/domains/pipeline/pipelineGraph.defs';
 import {
     EXPANDED_GROUP_MIN_HEIGHT,
     EXPANDED_GROUP_MIN_WIDTH,
@@ -34,7 +34,7 @@ import {
     inputPortId,
     layoutElkGraph,
     outputPortId,
-} from './usePipelineGraph.elk';
+} from '@/domains/pipeline/pipelineGraph.elk';
 
 /** A connection is live when both rules are active, the input is used, and at least one candidate output is archived. */
 function isLiveIoLink(link: PipelineGraphIoLink): boolean {

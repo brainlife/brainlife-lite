@@ -1,5 +1,5 @@
 import { useAuth } from '@/app/AuthContext';
-import { isAppAdmin } from '@/features/Apps/AppsPage.helpers';
+import { isAppAdmin } from '@/domains/app/App.helpers';
 import { appQueries } from '@/domains/app/appQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

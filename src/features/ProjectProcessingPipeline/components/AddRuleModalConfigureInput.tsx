@@ -23,7 +23,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FormikHelpers } from 'formik';
 import { ChevronDown } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import { IRuleModalConfigureState } from './AddRuleModal.types';
+import { IRuleModalConfigureState } from '../hooks/useAddRuleForm';
 
 function AddRuleModalConfigureInput({
     input,

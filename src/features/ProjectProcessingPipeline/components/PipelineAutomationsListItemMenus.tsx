@@ -2,7 +2,7 @@ import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import { Box, Menu, MenuItem, Typography } from '@mui/material';
 import { ArrowDown, ArrowLeftRight, ArrowUp, ListIcon, Pencil, Trash2 } from 'lucide-react';
 import type { PipelineAutomationActions } from '../hooks/usePipelineAutomationActions';
-import type { PipelineGroupOption } from './PipelineAutomationsListItem';
+import type { PipelineGroupOption } from '@/domains/rule/useUpdateProjectPipelines.helpers';
 
 function PipelineAutomationsListItemMenus({
     automationActions,

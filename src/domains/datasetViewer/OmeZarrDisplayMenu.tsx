@@ -1,5 +1,5 @@
 import { Menu, MenuItem, Typography } from '@mui/material';
-import { OmeZarrDisplaySettings } from '@/lib/neuroglancer.utils';
+import { OmeZarrDisplaySettings } from '@/lib/omeZarrMetadata.utils';
 import { DatasetViewerFrameState } from './useDatasetViewerFrames';
 
 export default function OmeZarrDisplayMenu({

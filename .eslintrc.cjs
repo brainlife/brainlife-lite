@@ -1,39 +1,5 @@
 const path = require('path');
 
-const grandfatheredLongFiles = [
-    'src/domains/task/AwsBatchTask.tsx',
-    'src/domains/datasetViewer/DatasetViewerSidebar.tsx',
-    'src/domains/datatype/Datatype.tsx',
-    'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
-    'src/ui/TextPreviewDialog.tsx',
-    'src/features/Apps/hooks/useAppEdit.tsx',
-    'src/features/Assistant/Assistant.tsx',
-    'src/features/BossDB/BossDBS3Browser.tsx',
-    'src/features/CompetitionReview/CompetitionReview.tsx',
-    'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
-    'src/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal.tsx',
-    'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
-    'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModalSummary.tsx',
-    'src/features/ProjectProcessingPipeline/components/PipelineAutomationsList.tsx',
-    'src/features/Projects/components/ProjectListItem.tsx',
-    'src/features/PublicDatasetsAggregate/PublicDatasetsAggregatePage.tsx',
-    'src/features/PublicationSettings/components/PublicS3PathBrowser.tsx',
-    'src/features/Publications/components/PublicationListItem.tsx',
-    'src/features/Publications/components/PublicationPagePub2.tsx',
-    'src/features/Publications/components/PublicationPathTree.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsDetails.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMedia.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
-    'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/features/ValidationEngine/BenchmarkHeatmap.tsx',
-    'src/features/ValidationEngine/BenchmarkOverview.tsx',
-    'src/features/ValidationEngine/ConsistencyExplorer.tsx',
-    'src/features/ValidationEngine/ScoreDistributions.tsx',
-    'src/lib/neuroglancer.utils.ts',
-    'src/ui/NiiVue/NiiVueViewer.tsx',
-];
-
 const defaultAxiosMessage =
     'Use the shared client from @/app/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/app/axios.config instead.';
 const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
@@ -369,10 +335,6 @@ module.exports = {
         {
             files: ['**/*.tsx'],
             rules: { 'max-lines': ['error', { max: 300 }] },
-        },
-        {
-            files: grandfatheredLongFiles,
-            rules: { 'max-lines': 'off' },
         },
         {
             files: ['src/domains/**', 'src/app/axios.config.ts'],

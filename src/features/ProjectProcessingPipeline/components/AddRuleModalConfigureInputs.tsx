@@ -4,7 +4,7 @@ import AddRuleModalGlobalSubjectSessionFilter from '@/features/ProjectProcessing
 import { Link, Typography } from '@mui/material';
 import { FormikProps } from 'formik';
 import { useCallback } from 'react';
-import { IRuleModalConfigureState } from './AddRuleModal.types';
+import { IRuleModalConfigureState } from '../hooks/useAddRuleForm';
 import AddRuleModalConfigureInput from './AddRuleModalConfigureInput';
 
 function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRuleModalConfigureState>) {

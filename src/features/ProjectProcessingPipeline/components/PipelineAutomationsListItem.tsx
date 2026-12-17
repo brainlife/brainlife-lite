@@ -13,17 +13,11 @@ import {
     Typography,
 } from '@mui/material';
 import { EllipsisVertical, EyeOff, Search } from 'lucide-react';
-import type { PipelineGraphNode } from '../pipeline.types';
+import type { PipelineGraphNode } from '@/domains/pipeline/PipelineGraph.model';
+import type { PipelineGroupOption } from '@/domains/rule/useUpdateProjectPipelines.helpers';
 import usePipelineAutomationActions from '../hooks/usePipelineAutomationActions';
 import PipelineAutomationsListItemMenus from './PipelineAutomationsListItemMenus';
-import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
-
-export type PipelineGroupOption = {
-    /** Index of the group in `project.pipelines.items` */
-    itemIndex: number;
-    id: string | undefined;
-    name: string;
-};
+import { IGraphViewSettings } from '@/domains/pipeline/usePipelineViewSettings';
 
 function PipelineAutomationsListItem({
     node,
