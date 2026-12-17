@@ -72,6 +72,19 @@ function useProjectProtocolsEditor(project: IProject) {
         list.map((r) => ({ label: r.label.trim(), protocol: r.protocol, version: r.version }));
     const dirty = draft !== null && JSON.stringify(toEntries(draft)) !== JSON.stringify(toEntries(base));
 
+    /** true for a row that is on the server exactly as shown (not new, renamed or re-pointed) */
+    const isSaved = (i: number) => {
+        const row = rows[i];
+        const saved = row && base.find((b) => b.key === row.key);
+        return (
+            !!saved &&
+            !!row.label.trim() &&
+            saved.label === row.label.trim() &&
+            saved.protocol === row.protocol &&
+            saved.version === row.version
+        );
+    };
+
     const rowErrors = rows.map((r, i): string | null => {
         const label = r.label.trim();
         if (!LABEL_RE.test(label)) return 'Use 1-40 letters, digits, spaces, _ . -';
@@ -116,6 +129,7 @@ function useProjectProtocolsEditor(project: IProject) {
         selectVersion: (i: number, v: number) => patch(i, { version: v }),
         remove: (i: number) => change((r) => r.filter((_, j) => j !== i)),
         rowErrors,
+        isSaved,
         dirty,
         error,
         save: async () => {

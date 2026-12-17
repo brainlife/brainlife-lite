@@ -2,7 +2,8 @@ import { RuleWithApp } from '@/domains/rule/ruleQueries';
 import { canReorderPipelineItem } from '@/domains/rule/useUpdateProjectPipelines.helpers';
 import { IProjectPipeline } from '@/domains/rule/Pipeline.model';
 import { Box, IconButton, ListSubheader, Tooltip, Typography } from '@mui/material';
-import { ArrowDown, ArrowUp, EyeOff, Pencil } from 'lucide-react';
+import { ArrowDown, ArrowUp, EyeOff, Lock, Pencil } from 'lucide-react';
+import StandardPipelineGroupActions from './StandardPipelineGroupActions';
 import type { PipelineModalSelection } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 import type { PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
@@ -76,6 +77,11 @@ function PipelineAutomationsListGroup({
                             {group.name} ({group.ruleIds.length})
                         </Typography>
                     </Tooltip>
+                    {group.locked ? (
+                        <Tooltip title="Set up by the lab or center; runs under its robot account. A project admin can pause it here.">
+                            <Lock size={14} aria-label="Standard pipeline" />
+                        </Tooltip>
+                    ) : null}
                     {isHiddenOnCanvas && (
                         <Tooltip title="Hidden from canvas">
                             <Box
@@ -113,15 +119,21 @@ function PipelineAutomationsListGroup({
                                 </IconButton>
                             </span>
                         </Tooltip>
-                        <Tooltip title="Edit group">
-                            <IconButton
-                                size="small"
-                                aria-label={`Edit group ${group.name}`}
-                                onClick={() => onEditGroup(group)}
-                            >
-                                <Pencil size={14} />
-                            </IconButton>
-                        </Tooltip>
+                        {group.locked ? (
+                            <StandardPipelineGroupActions
+                                rules={group.ruleIds.map((id) => ruleById.get(id)).filter((r): r is RuleWithApp => !!r)}
+                            />
+                        ) : (
+                            <Tooltip title="Edit group">
+                                <IconButton
+                                    size="small"
+                                    aria-label={`Edit group ${group.name}`}
+                                    onClick={() => onEditGroup(group)}
+                                >
+                                    <Pencil size={14} />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                     </Box>
                 )}
             </ListSubheader>

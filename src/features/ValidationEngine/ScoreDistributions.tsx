@@ -1,34 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import {
     Alert,
     Box,
     Button,
     Checkbox,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
     FormControlLabel,
-    IconButton,
     Pagination,
     Skeleton,
     Stack,
-    Tooltip,
     Typography,
     useMediaQuery,
 } from '@mui/material';
-import PushPinIcon from '@mui/icons-material/PushPin';
-import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import { useAuth } from '@/app/AuthContext';
-import { Batch, engineApi, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
+import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
 import { metricLabel } from '@/domains/validation/enginePresentation';
-import {
-    distributionCaseLabels,
-    distributionMatchesSummary,
-    imageDistribution,
-} from '@/domains/validation/distributionData';
+import { distributionChartRows } from '@/domains/validation/distributionData';
+import { useTeamDistributions } from '@/domains/validation/useTeamDistributions';
+import { useElementWidth } from '@/lib/useElementWidth';
+import DotBoxPlot from '@/ui/DotBoxPlot';
+import InfoDialog from '@/ui/InfoDialog';
+import PinnableColumnLabels from '@/ui/PinnableColumnLabels';
 import { appPrimary, brandColors } from '@/app/theme';
+
+const distributionGuideParagraphs = [
+    'Each dot is one image’s score. Every image has equal weight. The diamond shows their mean; the line inside the box shows their median.',
+    'The box contains the middle 50% of scores. Whiskers reach the outer scores within 1.5 times that box’s range. Hollow dots mark scores beyond the whiskers.',
+    'Whiskers show spread, not standard deviation or confidence intervals. The leaderboard ranks by mean; the diamond matches it when the same image scores are available.',
+    'Missing scores are omitted, never replaced with zero. With fewer than four scores, only dots and the mean are shown. Use the pin buttons to compare up to five teams.',
+];
 
 export default function ScoreDistributions({
     rows,
@@ -49,55 +48,21 @@ export default function ScoreDistributions({
 }) {
     const { auth } = useAuth();
     const narrow = useMediaQuery('(max-width:600px)');
-    const [pinnedOnly, setPinnedOnly] = useState(false);
-    const [page, setPage] = useState(1);
     const [showData, setShowData] = useState(false);
     const [showGuide, setShowGuide] = useState(false);
-    const source = pinnedOnly && selected.length ? selected : rows;
     const pageSize = narrow ? 3 : 5;
-    const pages = Math.max(1, Math.ceil(source.length / pageSize));
-    const currentPage = Math.min(page, pages);
-    const context = source.map((row) => row.id).join(',');
-    useEffect(() => {
-        setPage(1);
-    }, [context, pageSize]);
-    const visible = source.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-    const ids = visible.map((row) => row.id);
-    const query = useQuery({
-        queryKey: ['validation-engine', 'distributions', auth.payload.sub, comparisonKey, ids],
-        queryFn: ({ signal }) => engineApi.distributions(comparisonKey, ids, signal),
-        enabled: !!comparisonKey && !!ids.length,
-        retry: false,
-        staleTime: 60000,
+    const { pinnedOnly, setPinnedOnly, setPage, source, pages, currentPage, visible, query } = useTeamDistributions({
+        rows,
+        selected,
+        comparisonKey,
+        pageSize,
+        userId: auth.payload.sub,
     });
-    const holder = useRef<HTMLDivElement>(null);
-    const [width, setWidth] = useState(0);
-    useEffect(() => {
-        if (!holder.current) return;
-        const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-        observer.observe(holder.current);
-        return () => observer.disconnect();
-    }, []);
-    const chartRows = visible.map((row) => {
-        const entry = query.data?.rows.find((item) => item.batchId === row.id);
-        const data = entry ? imageDistribution(entry.cases, group, metric) : undefined;
-        return {
-            row,
-            labels: distributionCaseLabels(entry?.cases || [], query.data?.benchmarkCases),
-            matchesSummary: data ? distributionMatchesSummary(data, row.summary?.[group]?.[metric]) : false,
-            expected: entry?.expectedCaseCount ?? row.fileCount,
-            data,
-        };
-    });
+    const { ref: holder, width } = useElementWidth<HTMLDivElement>();
+    const chartRows = distributionChartRows(visible, query.data, group, metric);
     const color = `var(--distribution-${group === 'raw' ? 'raw' : 'corrected'})`;
-    const left = 55,
-        right = Math.max(left, width - 12),
-        top = 24,
-        bottom = 230;
-    const y = (value: number) => bottom - value * (bottom - top);
-    const slot = (right - left) / Math.max(visible.length, 1);
-    const boxWidth = Math.min(44, slot * 0.4);
     const label = metricLabel(metric);
+    const findTeam = (id: string) => visible.find((row) => row.id === id)!;
     return (
         <Box
             component="section"
@@ -171,220 +136,42 @@ export default function ScoreDistributions({
             ) : (
                 <>
                     {width > 0 && (
-                        <svg
-                            width="100%"
-                            height={275}
-                            viewBox={`0 0 ${width} 275`}
-                            role="img"
-                            aria-label={`${label} distributions across images by team`}
-                            style={{ display: 'block', overflow: 'visible' }}
-                        >
-                            <desc>
-                                {label} by team: mean diamonds, median lines, middle 50%, Tukey whiskers, and individual
-                                image scores
-                            </desc>
-                            <text
-                                x={12}
-                                y={(top + bottom) / 2}
-                                transform={`rotate(-90 12 ${(top + bottom) / 2})`}
-                                textAnchor="middle"
-                                fontSize={11}
-                                fill="var(--mui-palette-text-secondary)"
-                            >
-                                {label} (0–1)
-                            </text>
-                            {[0, 0.25, 0.5, 0.75, 1].map((tick) => (
-                                <g key={tick}>
-                                    <line
-                                        x1={left}
-                                        x2={right}
-                                        y1={y(tick)}
-                                        y2={y(tick)}
-                                        stroke="var(--mui-palette-divider)"
-                                    />
-                                    <text
-                                        x={left - 8}
-                                        y={y(tick) + 4}
-                                        textAnchor="end"
-                                        fontSize={11}
-                                        fill="var(--mui-palette-text-secondary)"
-                                    >
-                                        {tick.toFixed(2)}
-                                    </text>
-                                </g>
-                            ))}
-                            {chartRows.map(({ row, data, labels, matchesSummary }, index) => {
-                                const x = left + slot * (index + 0.5);
-                                return (
-                                    <g key={row.id}>
-                                        {data ? (
-                                            <>
-                                                {data.n >= 4 && (
-                                                    <g data-testid="distribution-box">
-                                                        <line
-                                                            x1={x}
-                                                            x2={x}
-                                                            y1={y(data.lower)}
-                                                            y2={y(data.upper)}
-                                                            stroke={color}
-                                                            strokeWidth={1.5}
-                                                        />
-                                                        {[data.lower, data.upper].map((value, i) => (
-                                                            <line
-                                                                key={i}
-                                                                x1={x - boxWidth * 0.3}
-                                                                x2={x + boxWidth * 0.3}
-                                                                y1={y(value)}
-                                                                y2={y(value)}
-                                                                stroke={color}
-                                                                strokeWidth={1.5}
-                                                            />
-                                                        ))}
-                                                        <rect
-                                                            x={x - boxWidth / 2}
-                                                            y={y(data.q3)}
-                                                            width={boxWidth}
-                                                            height={Math.max(0, y(data.q1) - y(data.q3))}
-                                                            fill={color}
-                                                            fillOpacity={0.13}
-                                                            stroke={color}
-                                                            strokeWidth={1.5}
-                                                        />
-                                                        <line
-                                                            x1={x - boxWidth / 2}
-                                                            x2={x + boxWidth / 2}
-                                                            y1={y(data.median)}
-                                                            y2={y(data.median)}
-                                                            stroke={color}
-                                                            strokeWidth={3}
-                                                        />
-                                                    </g>
-                                                )}
-                                                {data.points.map((point, i) => {
-                                                    const outlier =
-                                                        data.n >= 4 &&
-                                                        (point.value < data.lower || point.value > data.upper);
-                                                    // Horizontal offset separates overlapping dots; it never changes the score.
-                                                    const offset =
-                                                        data.n === 1
-                                                            ? 0
-                                                            : (((i * 0.61803398875) % 1) - 0.5) * boxWidth * 1.5;
-                                                    return (
-                                                        <Tooltip
-                                                            key={point.caseId}
-                                                            title={`${row.team} · ${labels.get(point.caseId)?.label}: ${formatMetric(point.value)}${outlier ? ' · Outlier' : ''}`}
-                                                            arrow
-                                                        >
-                                                            <circle
-                                                                data-testid="image-score"
-                                                                cx={x + offset}
-                                                                cy={y(point.value)}
-                                                                r={3.5}
-                                                                fill={
-                                                                    outlier
-                                                                        ? 'var(--mui-palette-background-paper)'
-                                                                        : color
-                                                                }
-                                                                fillOpacity={outlier ? 1 : 0.65}
-                                                                stroke={color}
-                                                                strokeWidth={outlier ? 1.5 : 0}
-                                                            />
-                                                        </Tooltip>
-                                                    );
-                                                })}
-                                                <Tooltip
-                                                    title={`${row.team} · Mean of plotted images: ${formatMetric(data.mean)} · n=${data.n}${matchesSummary ? ' · Matches leaderboard at displayed precision' : ' · Differs from leaderboard summary or case count'}`}
-                                                    arrow
-                                                >
-                                                    <path
-                                                        data-testid="distribution-mean"
-                                                        d={`M ${x} ${y(data.mean) - 6} L ${x + 5} ${y(data.mean)} L ${x} ${y(data.mean) + 6} L ${x - 5} ${y(data.mean)} Z`}
-                                                        fill="var(--mui-palette-background-paper)"
-                                                        stroke={color}
-                                                        strokeWidth={2}
-                                                    />
-                                                </Tooltip>
-                                            </>
-                                        ) : (
-                                            <text
-                                                x={x}
-                                                y={150}
-                                                textAnchor="middle"
-                                                fontSize={11}
-                                                fill="var(--mui-palette-text-secondary)"
-                                            >
-                                                No scores
-                                            </text>
-                                        )}
-                                    </g>
-                                );
-                            })}
-                        </svg>
+                        <DotBoxPlot
+                            width={width}
+                            color={color}
+                            axisLabel={`${label} (0–1)`}
+                            ariaLabel={`${label} distributions across images by team`}
+                            description={`${label} by team: mean diamonds, median lines, middle 50%, Tukey whiskers, and individual image scores`}
+                            columns={chartRows.map(({ row, data, labels, matchesSummary }) => ({
+                                id: row.id,
+                                stats: data,
+                                meanTitle: data
+                                    ? `${row.team} · Mean of plotted images: ${formatMetric(data.mean)} · n=${data.n}${matchesSummary ? ' · Matches leaderboard at displayed precision' : ' · Differs from leaderboard summary or case count'}`
+                                    : '',
+                                dotTitle: (point, outlier) =>
+                                    `${row.team} · ${labels.get(point.caseId)?.label}: ${formatMetric(point.value)}${outlier ? ' · Outlier' : ''}`,
+                            }))}
+                        />
                     )}
-                    <Box
-                        sx={{
-                            display: 'grid',
-                            gridTemplateColumns: `repeat(${Math.max(visible.length, 1)}, minmax(0, 1fr))`,
-                            pl: `${left}px`,
-                            pr: '12px',
-                            mt: -4,
-                            position: 'relative',
-                            mb: 1,
-                        }}
-                    >
-                        {chartRows.map(({ row, data, expected }) => {
+                    <PinnableColumnLabels
+                        columns={chartRows.map(({ row, data, expected }) => {
                             const pinned = selected.some((item) => item.id === row.id);
-                            const limitReached = !pinned && selected.length >= 5;
-                            return (
-                                <Stack key={row.id} alignItems="center" minWidth={0} px={0.25}>
-                                    <Button
-                                        size="small"
-                                        onClick={() => onOpen(row)}
-                                        aria-label={`Inspect ${row.team} distribution result`}
-                                        sx={{
-                                            minWidth: 0,
-                                            maxWidth: '100%',
-                                            fontSize: '.7rem',
-                                            lineHeight: 1.4,
-                                            textTransform: 'none',
-                                            overflowWrap: 'anywhere',
-                                        }}
-                                    >
-                                        {row.team}
-                                    </Button>
-                                    <Typography variant="caption" color="text.secondary">
-                                        n={data?.n || 0}/{expected}
-                                    </Typography>
-                                    <Tooltip
-                                        title={
-                                            limitReached
-                                                ? 'Unpin a team to compare another (maximum 5)'
-                                                : pinned
-                                                  ? 'Unpin team'
-                                                  : 'Pin team for comparison'
-                                        }
-                                    >
-                                        <span>
-                                            <IconButton
-                                                size="small"
-                                                aria-label={`${pinned ? 'Unpin' : 'Pin'} ${row.team} for comparison`}
-                                                aria-pressed={pinned}
-                                                disabled={limitReached}
-                                                onClick={() => onSelect(row)}
-                                                color={pinned ? 'primary' : 'default'}
-                                            >
-                                                {pinned ? (
-                                                    <PushPinIcon fontSize="small" />
-                                                ) : (
-                                                    <PushPinOutlinedIcon fontSize="small" />
-                                                )}
-                                            </IconButton>
-                                        </span>
-                                    </Tooltip>
-                                </Stack>
-                            );
+                            return {
+                                id: row.id,
+                                name: row.team,
+                                caption: `n=${data?.n || 0}/${expected}`,
+                                inspectLabel: `Inspect ${row.team} distribution result`,
+                                pinned,
+                                limitReached: !pinned && selected.length >= 5,
+                            };
                         })}
-                    </Box>
+                        limitReachedTooltip="Unpin a team to compare another (maximum 5)"
+                        unpinTooltip="Unpin team"
+                        pinTooltip="Pin team for comparison"
+                        getPinAriaLabel={(name, pinned) => `${pinned ? 'Unpin' : 'Pin'} ${name} for comparison`}
+                        onInspect={(id) => onOpen(findTeam(id))}
+                        onPinToggle={(id) => onSelect(findTeam(id))}
+                    />
                     <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center" justifyContent="space-between">
                         <Typography variant="caption" color="text.secondary">
                             {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, source.length)} of{' '}
@@ -489,38 +276,14 @@ export default function ScoreDistributions({
                     )}
                 </>
             )}
-            <Dialog
+            <InfoDialog
                 open={showGuide}
                 onClose={() => setShowGuide(false)}
-                maxWidth="sm"
-                fullWidth
-                aria-labelledby="distribution-guide-title"
-            >
-                <DialogTitle id="distribution-guide-title">Reading score distributions</DialogTitle>
-                <DialogContent>
-                    <Stack spacing={1.5}>
-                        <Typography variant="body2">
-                            Each dot is one image’s score. Every image has equal weight. The diamond shows their mean;
-                            the line inside the box shows their median.
-                        </Typography>
-                        <Typography variant="body2">
-                            The box contains the middle 50% of scores. Whiskers reach the outer scores within 1.5 times
-                            that box’s range. Hollow dots mark scores beyond the whiskers.
-                        </Typography>
-                        <Typography variant="body2">
-                            Whiskers show spread, not standard deviation or confidence intervals. The leaderboard ranks
-                            by mean; the diamond matches it when the same image scores are available.
-                        </Typography>
-                        <Typography variant="body2">
-                            Missing scores are omitted, never replaced with zero. With fewer than four scores, only dots
-                            and the mean are shown. Use the pin buttons to compare up to five teams.
-                        </Typography>
-                    </Stack>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setShowGuide(false)}>Close chart guide</Button>
-                </DialogActions>
-            </Dialog>
+                title="Reading score distributions"
+                titleId="distribution-guide-title"
+                paragraphs={distributionGuideParagraphs}
+                closeLabel="Close chart guide"
+            />
         </Box>
     );
 }

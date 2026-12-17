@@ -5,6 +5,7 @@ import {
     dicompareEditUrl,
     loadDicompareRenderer,
     reportAcquisitionStubs,
+    reportResultsForDisplay,
 } from './DicompareEmbed.helpers';
 
 afterEach(() => document.getElementById('dicompare-embed-css')?.remove());
@@ -62,4 +63,23 @@ it('encodes the protocol and project ids', () => {
     });
     expect(url).toContain('&protocol=a%26b');
     expect(url).toContain('&project=c%20d');
+});
+
+describe('reportResultsForDisplay', () => {
+    it('replaces error: true with readable text and leaves other results alone', () => {
+        const ok = { acquisitionName: 'a', results: [] };
+        const out = reportResultsForDisplay([{ acquisitionName: 'b', error: true, results: [] }, ok]);
+        expect(out[0]).toEqual({
+            acquisitionName: 'b',
+            error: 'missing from the session or not checked',
+            results: [],
+        });
+        expect(out[1]).toBe(ok);
+    });
+});
+
+it('adds embed=1 and the theme last', () => {
+    expect(
+        dicompareEditUrl({ base: '/d/', warehouseUrl: 'https://b.io/w', protocolId: 'p', embed: { theme: 'dark' } })
+    ).toMatch(/&protocol=p&embed=1&theme=dark$/);
 });

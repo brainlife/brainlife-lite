@@ -2,6 +2,8 @@ import { Button, ListItemText, Menu, MenuItem } from '@mui/material';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { ezbidsApiUrl } from '@/domains/ezbids/ezbidsQueries';
+import EzbidsImportDialog from './EzbidsImportDialog';
 
 const menuItems = [
     {
@@ -19,15 +21,12 @@ const menuItems = [
         secondary: 'Currently unavailable',
         disabled: true,
     },
-    {
-        label: 'Upload Data from ezBIDS',
-        secondary: 'Currently unavailable',
-        disabled: true,
-    },
 ] as const;
 
 function AddProjectDataButton() {
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const [ezbidsImportOpen, setEzbidsImportOpen] = useState(false);
+    const hasEzbids = !!ezbidsApiUrl();
     const open = Boolean(anchorEl);
 
     const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
@@ -36,6 +35,11 @@ function AddProjectDataButton() {
 
     const handleClose = () => {
         setAnchorEl(null);
+    };
+
+    const handleEzbidsClick = () => {
+        setAnchorEl(null);
+        setEzbidsImportOpen(true);
     };
 
     return (
@@ -95,7 +99,18 @@ function AddProjectDataButton() {
                         />
                     </MenuItem>
                 ))}
+                <MenuItem disabled={!hasEzbids} onClick={handleEzbidsClick}>
+                    <ListItemText
+                        primary="Upload Data from ezBIDS"
+                        secondary={hasEzbids ? 'Import a dataset converted in ezBIDS' : 'Currently unavailable'}
+                        slotProps={{
+                            primary: { variant: 'data' },
+                            secondary: { variant: 'caption' },
+                        }}
+                    />
+                </MenuItem>
             </Menu>
+            {hasEzbids && <EzbidsImportDialog open={ezbidsImportOpen} onClose={() => setEzbidsImportOpen(false)} />}
         </>
     );
 }
