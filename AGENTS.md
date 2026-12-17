@@ -86,10 +86,10 @@ Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files 
 The cap beats rule 1. When a new file would push a feature over 30, make room in this order:
 
 1. Move non-UI code (hooks with no UI or routing, helpers, types) into its entity's domain.
-2. Move UI, which cannot go into a domain, sideways into a sibling feature at the same depth.
-3. When no sideways split works, because the parent screen must render the piece and features cannot import each other, flag it in the pull request and stop. A person decides.
+2. Move UI into a section folder of the same feature (ADR 0012).
+3. When a section will not work either, flag it in the pull request and stop. A person decides.
 
-Some folders are over it today: `domains/task`, `domains/assistant`, `features/PublicationPage` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
+Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
 
 Placement is a review item. These rules may be loosened or tightened as the layout settles.
 
