@@ -1,13 +1,6 @@
-import { useAuth } from '@/app/AuthContext';
-import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
-import { getMuiPaletteColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
-import { ETaskStatus } from '@/domains/task/Task.model';
-import { getId } from '@/lib/mongoId';
-import { datatypesAreCompatible, tagsMatch } from '@/domains/datatype/datatypeCompatibility';
+import { IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import {
-    alpha,
     Box,
-    Button,
     Skeleton,
     Table,
     TableBody,
@@ -15,158 +8,11 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Tooltip,
     Typography,
-    useTheme,
 } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
-import DatasetModal from '@/composites/DatasetModal/DatasetModal';
-import useModalState from '@/lib/useModalState';
-import Datatype, { CHIP_STYLES } from '@/domains/datatype/Datatype';
-import DatatypeChip from '@/domains/datatype/DatatypeChip';
-import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
-
-export type SubjectSessionInputStatus = 'ambiguous' | 'resolved';
-
-export function getSubjectSessionInputStatus(numIncluded: number): SubjectSessionInputStatus {
-    if (numIncluded === 0 || numIncluded === 1) return 'resolved';
-    return 'ambiguous';
-}
-
-type SubjectSessionCase = {
-    subjectSession: string;
-    candidates: {
-        numIncluded: number;
-        subjectSessionCount: {
-            dataset: IDatasetWithDatatypeAndUIs;
-            included: boolean;
-        }[];
-    };
-};
-
-/** Restrict cases to known subject/sessions (e.g. rule-log ambiguous groups) and/or a status chip. */
-export function selectSubjectSessionCases(
-    cases: SubjectSessionCase[],
-    options?: {
-        subjectSessionIds?: string[];
-        statusFilter?: SubjectSessionInputStatus;
-    }
-): SubjectSessionCase[] {
-    let result = cases;
-    if (options?.subjectSessionIds) {
-        const byId = new Map(cases.map((entry) => [entry.subjectSession, entry]));
-        result = options.subjectSessionIds.map(
-            (subjectSession) =>
-                byId.get(subjectSession) ?? {
-                    subjectSession,
-                    candidates: { numIncluded: 0, subjectSessionCount: [] },
-                }
-        );
-    }
-    if (options?.statusFilter) {
-        result = result.filter(
-            ({ candidates }) => getSubjectSessionInputStatus(candidates.numIncluded) === options.statusFilter
-        );
-    }
-    return result;
-}
-
-export const getSubjectSessionInclusionStatus = (
-    input: { datatypeId: string; datatypeTags: string[] },
-    datasets: IDatasetWithDatatypeAndUIs[],
-    globalSubjectFilter: string | undefined,
-    globalSessionFilter: string | undefined,
-    inputSubject: string | undefined,
-    inputSession: string | undefined,
-    datatypeTagFilters: string[],
-    tagFilters: string[]
-): {
-    subjectSession: string;
-    candidates: {
-        numIncluded: number;
-        subjectSessionCount: {
-            dataset: IDatasetWithDatatypeAndUIs;
-            included: boolean;
-        }[];
-    };
-}[] => {
-    if (!datasets) return [];
-    const map = new Map<
-        string,
-        { numIncluded: number; subjectSessionCount: { dataset: IDatasetWithDatatypeAndUIs; included: boolean }[] }
-    >();
-    try {
-        datasets.forEach((dataset) => {
-            if (!dataset.meta?.subject && !dataset.meta?.session) return;
-
-            const datasetDatatypeId = getId(dataset.datatype) || '';
-            const datasetDatatypeTags = dataset.datatype_tags || [];
-
-            const sessionString = dataset.meta.session ? `/${dataset.meta.session}` : '';
-            const subjectSession = `${dataset.meta.subject || ''}${sessionString}`;
-
-            // if we have filtered it out by global subject/session, then we dont want to show it
-            if (globalSubjectFilter && !stringMatchesRegex(dataset.meta.subject, globalSubjectFilter)) return;
-            if (globalSessionFilter && !stringMatchesRegex(dataset.meta.session, globalSessionFilter)) return;
-            if (inputSubject && !stringMatchesRegex(dataset.meta.subject, inputSubject)) return;
-            if (inputSession && !stringMatchesRegex(dataset.meta.session, inputSession)) return;
-
-            // this only yields the statuses for a specific input. If the input doesn't match up for the given subject/session, then we dont want to show it as
-            // it isn't relevant
-            if (
-                !datatypesAreCompatible(
-                    { datatype: input.datatypeId, datatypeTags: input.datatypeTags },
-                    { datatype: datasetDatatypeId, datatypeTags: datasetDatatypeTags },
-                    false
-                )
-            ) {
-                if (map.get(subjectSession) === undefined) {
-                    map.set(subjectSession, { numIncluded: 0, subjectSessionCount: [] });
-                }
-                return;
-            }
-
-            // this dataset has passed all the previous filters - it is valid
-            let isIncluded = true;
-            if (datatypeTagFilters.length > 0) {
-                isIncluded = datatypesAreCompatible(
-                    { datatype: input.datatypeId, datatypeTags: [...input.datatypeTags, ...datatypeTagFilters] },
-                    { datatype: datasetDatatypeId, datatypeTags: datasetDatatypeTags },
-                    false
-                );
-            }
-            if (isIncluded && tagFilters.length > 0) {
-                isIncluded = tagsMatch(tagFilters, dataset.tags || [], false);
-            }
-
-            const subjectSessionFromMap = map.get(subjectSession);
-            if (subjectSessionFromMap === undefined) {
-                map.set(subjectSession, {
-                    subjectSessionCount: [{ dataset, included: isIncluded }],
-                    numIncluded: isIncluded ? 1 : 0,
-                });
-            } else {
-                map.set(subjectSession, {
-                    subjectSessionCount: [
-                        ...subjectSessionFromMap.subjectSessionCount,
-                        { dataset, included: isIncluded },
-                    ],
-                    numIncluded: isIncluded ? ++subjectSessionFromMap.numIncluded : subjectSessionFromMap.numIncluded,
-                });
-            }
-        });
-
-        return Array.from(map).map(([subjectSession, candidates]) => ({
-            subjectSession: subjectSession,
-            candidates,
-        }));
-    } catch (error) {
-        console.error(error);
-        return [];
-    }
-};
+import { useFilteredSubjectSessionByInput } from '../hooks/useFilteredSubjectSessionByInput';
+import { SubjectSessionInputStatus } from './FilteredSubjectSessionByInputDisplayTable.helpers';
+import FilteredSubjectSessionByInputRows from './FilteredSubjectSessionByInputRows';
 
 function FilteredSubjectSessionByInputDisplayTable({
     projectId,
@@ -198,47 +44,28 @@ function FilteredSubjectSessionByInputDisplayTable({
     datasets?: IDatasetWithDatatypeAndUIs[];
     hasAmbiguousCases?: boolean;
 }) {
-    const theme = useTheme();
-    const { auth, refreshJwt } = useAuth();
     const {
-        data: projectDatasets,
         isLoading,
         isError,
-    } = useQuery({
-        ...datasetQueries.project.id(projectId, undefined),
-        enabled: !datasetsProp && !!projectId,
-    });
-    const { open, close, isOpen } = useModalState();
-    const [selectedDatasetId, setSelectedDatasetId] = useState<string | undefined>(undefined); // for the dataset modal
-
-    const subjectSessionCases = useMemo(() => {
-        const datasets = datasetsProp ?? projectDatasets?.datasets ?? [];
-        const cases = getSubjectSessionInclusionStatus(
-            input,
-            datasets,
-            globalSubjectFilter,
-            globalSessionFilter,
-            inputSubject,
-            inputSession,
-            datatypeTagFilters,
-            tagFilters
-        );
-        return selectSubjectSessionCases(cases, { subjectSessionIds, statusFilter });
-    }, [
-        datasetsProp,
-        datatypeTagFilters,
+        subjectSessionCases,
+        isDatasetModalOpen,
+        handleDatasetModalClose,
+        handleDatasetEditOpen,
+    } = useFilteredSubjectSessionByInput({
+        projectId,
+        input,
         globalSessionFilter,
         globalSubjectFilter,
-        input,
-        inputSession,
+        datatypeTagFilters,
+        tagFilters,
         inputSubject,
-        projectDatasets?.datasets,
+        inputSession,
         statusFilter,
         subjectSessionIds,
-        tagFilters,
-    ]);
+        datasets: datasetsProp,
+    });
 
-    if (!datasetsProp && isError) {
+    if (isError) {
         return (
             <Typography color="warning" variant="body2">
                 There was an error
@@ -246,7 +73,7 @@ function FilteredSubjectSessionByInputDisplayTable({
         );
     }
 
-    if (!datasetsProp && isLoading) {
+    if (isLoading) {
         return <Skeleton height="100%" width="100%" />;
     }
 
@@ -290,136 +117,12 @@ function FilteredSubjectSessionByInputDisplayTable({
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {subjectSessionCases.map(({ subjectSession, candidates }) => {
-                            let infoMessage = '';
-                            let rowPaletteColor: ReturnType<typeof getMuiPaletteColorForTaskStatus> | undefined;
-                            let textColor = '';
-                            let icon;
-                            if (candidates.numIncluded === 0) {
-                                infoMessage = `Ambiguity Resolved - The automation will not process data for this subject/session`;
-                                textColor = theme.palette.text.secondary;
-                                icon = <CheckCircle size={14} color={theme.palette.text.secondary} />;
-                            } else if (candidates.numIncluded === 1) {
-                                infoMessage = `Ready`;
-                                rowPaletteColor = getMuiPaletteColorForTaskStatus(ETaskStatus.FINISHED);
-                                textColor = theme.palette.success.light;
-                                icon = <CheckCircle size={14} color={theme.palette.success.light} />;
-                            } else {
-                                infoMessage = `Ambiguous: ${candidates.numIncluded} matches found`;
-                                rowPaletteColor = getMuiPaletteColorForTaskStatus(ETaskStatus.UNKNOWN);
-                                textColor = theme.palette.primary.light;
-                                icon = <AlertTriangle size={14} color={theme.palette.primary.light} />;
-                            }
-                            const rowColor = rowPaletteColor ? alpha(theme.palette[rowPaletteColor].light, 0.1) : '';
-                            const subjectSessionWithStatus = (
-                                <>
-                                    {subjectSession}
-                                    <Box display="flex" alignItems="center" gap={1} mt={0.5}>
-                                        <Box display="flex" flexShrink={0}>
-                                            {icon}
-                                        </Box>
-                                        <Typography
-                                            color={textColor}
-                                            maxWidth="300px"
-                                            whiteSpace="wrap"
-                                            fontSize="10px"
-                                            lineHeight="normal"
-                                        >
-                                            {infoMessage}
-                                        </Typography>
-                                    </Box>
-                                </>
-                            );
-
-                            if (candidates.subjectSessionCount.length === 0) {
-                                return (
-                                    <TableRow key={subjectSession} sx={{ backgroundColor: rowColor }}>
-                                        <TableCell>{subjectSessionWithStatus}</TableCell>
-                                        <TableCell></TableCell>
-                                        <TableCell></TableCell>
-                                        <TableCell></TableCell>
-                                        <TableCell></TableCell>
-                                    </TableRow>
-                                );
-                            }
-
-                            return (
-                                <React.Fragment key={subjectSession}>
-                                    {candidates.subjectSessionCount.map(({ included, dataset }, index) => (
-                                        <TableRow key={dataset._id} sx={{ backgroundColor: rowColor }}>
-                                            {index === 0 && (
-                                                <TableCell rowSpan={candidates.subjectSessionCount.length}>
-                                                    {subjectSessionWithStatus}
-                                                </TableCell>
-                                            )}
-                                            <TableCell
-                                                sx={{
-                                                    backgroundColor: included ? 'transparent' : 'white',
-                                                }}
-                                            >
-                                                <Datatype size="sm" name={dataset.datatype?.name || ''} useShortName />
-                                            </TableCell>
-                                            <TableCell
-                                                sx={{
-                                                    backgroundColor: included ? 'transparent' : 'white',
-                                                }}
-                                            >
-                                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                                    {dataset.datatype_tags?.map((datatypeTag) => (
-                                                        <Tooltip key={datatypeTag} title={datatypeTag} placement="top">
-                                                            <Box sx={{ display: 'inline-flex' }}>
-                                                                <DatatypeChip
-                                                                    tag={datatypeTag}
-                                                                    chipStyle={CHIP_STYLES.sm}
-                                                                    ignored={false}
-                                                                />
-                                                            </Box>
-                                                        </Tooltip>
-                                                    ))}
-                                                </Box>
-                                            </TableCell>
-                                            <TableCell sx={{ backgroundColor: included ? 'transparent' : 'white' }}>
-                                                <Box
-                                                    sx={{
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        flexWrap: 'wrap',
-                                                        gap: 0.5,
-                                                    }}
-                                                >
-                                                    {dataset.tags?.map((tag) => (
-                                                        <Typography key={tag} variant="body2" sx={{ fontSize: '10px' }}>
-                                                            {tag}
-                                                        </Typography>
-                                                    ))}
-                                                </Box>
-                                            </TableCell>
-                                            <TableCell sx={{ backgroundColor: included ? 'transparent' : 'white' }}>
-                                                <DatasetModal
-                                                    open={isOpen && selectedDatasetId === dataset._id}
-                                                    onClose={close}
-                                                    datasetId={dataset._id}
-                                                    userId={auth.payload.sub?.toString()}
-                                                    token={auth.jwt}
-                                                    refreshJwt={refreshJwt}
-                                                />
-                                                <Button
-                                                    variant="outlined"
-                                                    size="small"
-                                                    sx={{ padding: 0 }}
-                                                    onClick={() => {
-                                                        setSelectedDatasetId(dataset._id);
-                                                        open();
-                                                    }}
-                                                >
-                                                    Edit
-                                                </Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </React.Fragment>
-                            );
-                        })}
+                        <FilteredSubjectSessionByInputRows
+                            subjectSessionCases={subjectSessionCases}
+                            isDatasetModalOpen={isDatasetModalOpen}
+                            onDatasetModalClose={handleDatasetModalClose}
+                            onDatasetEditOpen={handleDatasetEditOpen}
+                        />
                     </TableBody>
                 </Table>
             </TableContainer>
