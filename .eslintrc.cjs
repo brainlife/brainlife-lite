@@ -2,11 +2,8 @@ const path = require('path');
 
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
-    'src/domains/task/AwsBatchTask.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/domains/datatype/Datatype.tsx',
     'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
-    'src/ui/TextPreviewDialog.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
     'src/features/Assistant/Assistant.tsx',
     'src/features/BossDB/BossDBS3Browser.tsx',
@@ -27,7 +24,6 @@ const grandfatheredLongFiles = [
     'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
     'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 
 const defaultAxiosMessage =
