@@ -1,9 +1,18 @@
-import { IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';
+import {
+    IPublicationDetail,
+    IPublicationGroup,
+    IPublicationGroupAuthor,
+} from '@/domains/publication/Publication.model';
 import { describe, expect, it } from 'vitest';
 import {
+    affiliationNamesFor,
     emptyGroup,
+    normalizeAuthor,
     normalizePublication,
     publicationGroupSectionPropsAreEqual,
+    removeAffiliationAt,
+    summarizeAffiliationNames,
+    toggleAuthorAffiliation,
 } from './PublicationSettingsGroups.helpers';
 
 describe('normalizePublication', () => {
@@ -70,5 +79,64 @@ describe('publicationGroupSectionPropsAreEqual', () => {
                 group: { ...renamed.group, authors: [{ name: 'Someone else', aff: [] }] },
             })
         ).toBe(false);
+    });
+});
+
+describe('author affiliation helpers', () => {
+    it('normalizes string authors', () => {
+        expect(normalizeAuthor('Ada')).toEqual({ name: 'Ada', aff: [] });
+        const author = { name: 'Bo', aff: [1] };
+        expect(normalizeAuthor(author)).toBe(author);
+    });
+
+    it('names affiliations with a fallback for blanks and missing ones', () => {
+        expect(affiliationNamesFor({ name: 'A', aff: [0, 1, 5] }, ['Lab', ' '])).toEqual([
+            'Lab',
+            'Affiliation 2',
+            'Affiliation 6',
+        ]);
+    });
+
+    it('summarizes affiliation names', () => {
+        expect(summarizeAffiliationNames([])).toBe('No affiliations');
+        expect(summarizeAffiliationNames(['Lab'])).toBe('Lab');
+        expect(summarizeAffiliationNames(['A', 'B'])).toBe('2 affiliations');
+    });
+
+    it('removes an affiliation and reindexes authors', () => {
+        const result = removeAffiliationAt(
+            {
+                affiliations: ['A', 'B', 'C'],
+                authors: ['Solo', { name: 'X', aff: [0, 1, 2] }],
+            },
+            1
+        );
+        expect(result.affiliations).toEqual(['A', 'C']);
+        expect(result.authors).toEqual([
+            { name: 'Solo', aff: [] },
+            { name: 'X', aff: [0, 1] },
+        ]);
+    });
+
+    it('toggles an author affiliation and keeps indexes sorted', () => {
+        const authors = [{ name: 'X', aff: [2] }];
+        expect(normalizeAuthor(toggleAuthorAffiliation(authors, 0, 0)[0]).aff).toEqual([0, 2]);
+        expect(normalizeAuthor(toggleAuthorAffiliation(authors, 0, 2)[0]).aff).toEqual([]);
+        expect(authors[0].aff).toEqual([2]);
+    });
+
+    it('treats stored string affiliation indexes as numbers when toggling', () => {
+        const authors = [{ name: 'X', aff: ['1'] as unknown as number[] }];
+        expect(normalizeAuthor(toggleAuthorAffiliation(authors, 0, 1)[0]).aff).toEqual([]);
+        expect(normalizeAuthor(toggleAuthorAffiliation(authors, 0, 0)[0]).aff).toEqual([0, 1]);
+    });
+
+    it('handles authors stored without affiliations', () => {
+        const author = { name: 'X' } as IPublicationGroupAuthor;
+        expect(affiliationNamesFor(author, ['Lab'])).toEqual([]);
+        expect(normalizeAuthor(toggleAuthorAffiliation([author], 0, 0)[0]).aff).toEqual([0]);
+        expect(removeAffiliationAt({ affiliations: ['A'], authors: [author] }, 0).authors).toEqual([
+            { name: 'X', aff: [] },
+        ]);
     });
 });

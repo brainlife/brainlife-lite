@@ -387,6 +387,7 @@ function DatasetModal({
                     availableDatasets={projectDatasets?.datasets ?? (data ? [data] : [])}
                     canDelete={userCanEdit}
                     onDeleted={handleClose}
+                    jwt={token}
                 />
             </Box>
 

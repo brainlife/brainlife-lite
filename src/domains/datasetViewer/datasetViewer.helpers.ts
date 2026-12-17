@@ -3,12 +3,9 @@ import type { IDataType, IDatatypeVisualizerOption } from '@/domains/datatype/Da
 import type { IDataset } from '@/domains/dataset/Dataset.model';
 import type { ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 import { isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/domains/dataset/zarrVectors.utils';
-import {
-    generateBossDBNeuroglancerUrl,
-    generateBossDBOverlayNeuroglancerUrl,
-    generateOmeZarrNeuroglancerUrl,
-    type OmeZarrDisplaySettings,
-} from '@/lib/neuroglancer.utils';
+import { generateBossDBNeuroglancerUrl, generateBossDBOverlayNeuroglancerUrl } from '@/lib/bossDBNeuroglancer.utils';
+import type { OmeZarrDisplaySettings } from '@/lib/omeZarrMetadata.utils';
+import { generateOmeZarrNeuroglancerUrl } from '@/lib/omeZarrNeuroglancer.utils';
 import neurosiftLogo from '@/assets/neurosift.png';
 import jsonViewerLogo from '@/assets/json-viewer.svg';
 import {

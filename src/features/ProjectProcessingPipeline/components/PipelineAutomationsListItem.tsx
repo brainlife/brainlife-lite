@@ -87,6 +87,7 @@ function PipelineAutomationsListItem({
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
     const isHiddenOnCanvas = !graphViewSettings.showInactiveAutomations && !node.active;
+    const managed = !!rule?.managed;
 
     const reorderTarget: PipelineReorderTarget =
         groupPipelineItemIndex != null
@@ -264,17 +265,22 @@ function PipelineAutomationsListItem({
                         <ListIcon size={16} style={{ marginRight: 8 }} />
                         View Automation
                     </MenuItem>
-                    <MenuItem onClick={handleEditRule}>
-                        <Pencil size={16} style={{ marginRight: 8 }} />
-                        Edit
-                    </MenuItem>
-                    <MenuItem
-                        onClick={(event) => setMoveMenuAnchor(event.currentTarget)}
-                        disabled={updatePipelinesIsPending}
-                    >
-                        <ArrowLeftRight size={16} style={{ marginRight: 8 }} />
-                        Switch Group
-                    </MenuItem>
+                    {/* a standard pipeline's copy: the lab or center changes it, not the project */}
+                    {!managed && (
+                        <MenuItem onClick={handleEditRule}>
+                            <Pencil size={16} style={{ marginRight: 8 }} />
+                            Edit
+                        </MenuItem>
+                    )}
+                    {!managed && (
+                        <MenuItem
+                            onClick={(event) => setMoveMenuAnchor(event.currentTarget)}
+                            disabled={updatePipelinesIsPending}
+                        >
+                            <ArrowLeftRight size={16} style={{ marginRight: 8 }} />
+                            Switch Group
+                        </MenuItem>
+                    )}
                     <MenuItem onClick={() => handleReorder('up')} disabled={!canMoveUp || updatePipelinesIsPending}>
                         <ArrowUp size={16} style={{ marginRight: 8 }} />
                         Move up
@@ -283,16 +289,18 @@ function PipelineAutomationsListItem({
                         <ArrowDown size={16} style={{ marginRight: 8 }} />
                         Move down
                     </MenuItem>
-                    <MenuItem
-                        onClick={() => {
-                            setDeleteDialogOpen(true);
-                            closeMenus();
-                        }}
-                        sx={{ color: 'error.main' }}
-                    >
-                        <Trash2 size={16} style={{ marginRight: 8 }} />
-                        Delete
-                    </MenuItem>
+                    {!managed && (
+                        <MenuItem
+                            onClick={() => {
+                                setDeleteDialogOpen(true);
+                                closeMenus();
+                            }}
+                            sx={{ color: 'error.main' }}
+                        >
+                            <Trash2 size={16} style={{ marginRight: 8 }} />
+                            Delete
+                        </MenuItem>
+                    )}
                 </Menu>
             )}
 

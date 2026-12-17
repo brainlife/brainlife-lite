@@ -1,25 +1,16 @@
 import CatalogLayout from '@/ui/Layout/CatalogLayout';
 import PageSectionList from '@/ui/Layout/PageSectionList';
-import {
-    Alert,
-    Box,
-    Button,
-    Divider,
-    LinearProgress,
-    Pagination,
-    Paper,
-    Skeleton,
-    Stack,
-    TablePagination,
-    Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Divider, Paper, Skeleton, Stack, TablePagination } from '@mui/material';
 import { useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import PublicDatasetsAggregateAlerts from './components/PublicDatasetsAggregateAlerts';
+import PublicDatasetsResultsHeader from './components/PublicDatasetsResultsHeader';
 import PublicDatasetListItem from './components/PublicDatasetListItem';
 import PublicDatasetsAggregateFilters from './components/PublicDatasetsAggregateFilters';
 import useGetPublicDatasets, { PublicDatasetSource, SOURCE_LABELS } from './hooks/useGetPublicDatasets';
 import usePublicDatasetKeywords from './hooks/usePublicDatasetKeywords';
 import { useRestoreDatasetSearch } from '@/app/publicDatasetNavigation';
+import { filterDatasetsBySearch, getDatatypeOptions, getPageWindow } from './PublicDatasetsAggregatePage.helpers';
 
 const PAGE_SIZES = [10, 20, 50, 100];
 
@@ -65,36 +56,17 @@ function PublicDatasetsAggregatePage() {
     };
     const clearFilters = () => updateParams({ q: null, source: null, datatype: null });
     const hasActiveFilters = Boolean(searchTerm) || sourceFilter !== 'all' || datatypeFilter !== 'all';
-    const datatypes = useMemo(() => Array.from(new Set(data.flatMap((dataset) => dataset.datatypes))).sort(), [data]);
-    const availableDatatypes =
-        datatypes.includes(datatypeFilter) || datatypeFilter === 'all' ? datatypes : [datatypeFilter, ...datatypes];
-    const matchingDatasets = useMemo(() => {
-        const terms = searchTerm.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        return data.filter((dataset) => {
-            if (datatypeFilter !== 'all' && !dataset.datatypes.includes(datatypeFilter)) return false;
-            const text = [
-                dataset.name,
-                dataset.caption,
-                dataset.description,
-                dataset.sourceLabel,
-                dataset.id,
-                ...dataset.datatypes,
-                ...(dataset.keywords ?? []),
-                ...(dataset.tags ?? []),
-            ]
-                .join(' ')
-                .toLowerCase();
-            return terms.every((term) => text.includes(term));
-        });
-    }, [data, searchTerm, datatypeFilter]);
+    const availableDatatypes = useMemo(() => getDatatypeOptions(data, datatypeFilter), [data, datatypeFilter]);
+    const matchingDatasets = useMemo(
+        () => filterDatasetsBySearch(data, searchTerm, datatypeFilter),
+        [data, searchTerm, datatypeFilter]
+    );
     const filteredDatasets = useMemo(
         () => matchingDatasets.filter((dataset) => sourceFilter === 'all' || dataset.source === sourceFilter),
         [matchingDatasets, sourceFilter]
     );
     const totalItems = filteredDatasets.length;
-    const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
-    const currentPage = Math.min(Math.floor(requestedPage), totalPages);
-    const startIndex = (currentPage - 1) * itemsPerPage;
+    const { totalPages, currentPage, startIndex } = getPageWindow(totalItems, itemsPerPage, requestedPage);
     const paginatedDatasets = filteredDatasets.slice(startIndex, startIndex + itemsPerPage);
     const keywordsByKey = usePublicDatasetKeywords(paginatedDatasets);
     const scopeLoading = sourceFilter === 'all' ? isLoading : loadingSources.includes(sourceFilter);
@@ -136,103 +108,29 @@ function PublicDatasetsAggregatePage() {
             }
             extras={
                 isError || hasPartialError || datatypeFailures.length > 0 ? (
-                    <Stack spacing={2}>
-                        {(isError || hasPartialError) && (
-                            <Alert
-                                severity={isError ? 'error' : 'warning'}
-                                action={
-                                    <Button
-                                        color="inherit"
-                                        size="small"
-                                        disabled={isFetching}
-                                        onClick={() => void retryFailedSources()}
-                                    >
-                                        Retry
-                                    </Button>
-                                }
-                            >
-                                {failedSources.map((source) => SOURCE_LABELS[source]).join(', ')} could not be loaded.
-                                {!isError && ' Available results are shown below.'}
-                            </Alert>
-                        )}
-                        {datatypeFailures.length > 0 && (
-                            <Alert
-                                severity="warning"
-                                action={
-                                    <Button
-                                        color="inherit"
-                                        size="small"
-                                        disabled={isFetching}
-                                        onClick={() => void retryFailedSources()}
-                                    >
-                                        Retry
-                                    </Button>
-                                }
-                            >
-                                Datatype information for{' '}
-                                {datatypeFailures.map((source) => SOURCE_LABELS[source]).join(', ')} could not be
-                                loaded. Dataset listings are available; datatype labels may be incomplete.
-                            </Alert>
-                        )}
-                    </Stack>
+                    <PublicDatasetsAggregateAlerts
+                        isError={isError}
+                        hasPartialError={hasPartialError}
+                        isFetching={isFetching}
+                        failedSources={failedSources}
+                        datatypeFailures={datatypeFailures}
+                        onRetry={() => void retryFailedSources()}
+                    />
                 ) : undefined
             }
         >
             <Box ref={resultsRef} sx={{ scrollMarginTop: 24 }}>
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 2,
-                        mb: 2,
-                        flexWrap: 'wrap',
-                    }}
-                >
-                    {isFetching || scopeLoading ? (
-                        <LinearProgress aria-label="Loading public datasets" sx={{ flex: 1, borderRadius: 1 }} />
-                    ) : (
-                        <>
-                            {totalItems > 0 && (
-                                <Pagination
-                                    size="small"
-                                    count={Math.max(totalPages, 1)}
-                                    boundaryCount={1}
-                                    siblingCount={1}
-                                    page={currentPage}
-                                    onChange={(_, value) => changePage(value)}
-                                />
-                            )}
-                            <Typography
-                                role="status"
-                                aria-live="polite"
-                                variant="body2"
-                                color="text.secondary"
-                                sx={{ ml: 'auto' }}
-                            >
-                                {totalItems > 0 ? (
-                                    <>
-                                        <Box component="span" fontWeight={600} color="text.primary">
-                                            {totalItems.toLocaleString()} {totalItems === 1 ? 'dataset' : 'datasets'}
-                                            {scopeFailed
-                                                ? ' from cache'
-                                                : scopePartial
-                                                  ? ' from available sources'
-                                                  : ''}
-                                        </Box>{' '}
-                                        · Showing {startIndex + 1}–{Math.min(startIndex + itemsPerPage, totalItems)}
-                                    </>
-                                ) : scopeFailed ? (
-                                    'Dataset count unavailable'
-                                ) : scopePartial ? (
-                                    '0 matches in available sources'
-                                ) : (
-                                    '0 datasets'
-                                )}
-                            </Typography>
-                        </>
-                    )}
-                </Box>
+                <PublicDatasetsResultsHeader
+                    isLoading={isFetching || scopeLoading}
+                    totalItems={totalItems}
+                    totalPages={totalPages}
+                    currentPage={currentPage}
+                    startIndex={startIndex}
+                    itemsPerPage={itemsPerPage}
+                    scopeFailed={scopeFailed}
+                    scopePartial={scopePartial}
+                    onPageChange={changePage}
+                />
                 {showSkeleton ? (
                     <Paper elevation={0} sx={{ overflow: 'hidden' }}>
                         <Stack divider={<Divider />}>

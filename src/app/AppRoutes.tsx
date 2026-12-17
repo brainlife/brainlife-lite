@@ -9,14 +9,14 @@ import ProjectSettings from '@features/Project/ProjectSettings';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectPublications from '@features/Publications/ProjectPublications';
-import PublicationPage from '@features/Publications/PublicationPage';
+import PublicationPage from '@features/PublicationPage/PublicationPage';
 import PublicationSettings from '@/features/PublicationSettings/PublicationSettings';
-import { PublicationVisualizationRoute } from '@features/Publications/components/PublicationVisualizationViewer';
+import { PublicationVisualizationRoute } from '@features/PublicationPage/components/PublicationVisualizationViewer';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import ScrollLock from './ScrollLock';
 import AdminPage from '@/features/Admin/AdminPage';
 import AppPage from '@/features/Apps/AppPage';
-import AppSettings from '@/features/Apps/AppSettings';
+import AppSettings from '@/features/AppSettings/AppSettings';
 import AppsPage from '@/features/Apps/AppsPage';
 import AppOverview from '@/features/Apps/components/AppOverview';
 import AppProcesses from '@/features/Apps/components/AppProcesses';
@@ -60,6 +60,10 @@ import ValidationEngineRouteGuard from './ValidationEngineRouteGuard';
 import ValidationEnginePage from '@/features/ValidationEngine/ValidationEnginePage';
 import AuthRouteGuard from './AuthRouteGuard';
 import OrganizationPage from '@/features/Organization/OrganizationPage';
+import OrganizationsPage from '@/features/Organization/OrganizationsPage';
+import ProtocolEditPage from '@/features/Organization/ProtocolEditPage';
+import ProtocolProjectsPage from '@/features/Organization/ProtocolProjectsPage';
+import ProtocolCheckPage from '@/features/Project/ProtocolCheckPage';
 import ProjectAgreementsGuard from './ProjectAgreementsGuard';
 import ProjectRouteGuard from './ProjectRouteGuard';
 import PublicDatasetsAggregatePage from '@/features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
@@ -124,6 +128,46 @@ function AppRoutes() {
                 <Route path="processes" element={<ResourceProcesses />} />
             </Route>
 
+            <Route
+                path="/organizations"
+                element={
+                    <AuthRouteGuard>
+                        <OrganizationsPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/organizations/:organizationId/protocols/:protocolId/projects"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolProjectsPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/organizations/:organizationId/protocols/:protocolId"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolEditPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/projects/:projectId/protocols/edit/:protocolId"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolEditPage />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/projects/:projectId/protocols/:label/check"
+                element={
+                    <AuthRouteGuard>
+                        <ProtocolCheckPage />
+                    </AuthRouteGuard>
+                }
+            />
             <Route
                 path="/organizations/:organizationId"
                 element={

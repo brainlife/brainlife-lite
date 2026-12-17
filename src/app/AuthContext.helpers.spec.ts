@@ -1,4 +1,4 @@
-import { redirectToBrainlifeLogin } from './AuthContext.helpers';
+import { isPlatformAdmin, redirectToBrainlifeLogin } from './AuthContext.helpers';
 
 describe('redirectToBrainlifeLogin', () => {
     const original = window.location;
@@ -34,5 +34,14 @@ describe('redirectToBrainlifeLogin', () => {
             'http://localhost:8080/auth/#!/signin?app=connects&callback=' +
                 encodeURIComponent('http://localhost:8080/projects')
         );
+    });
+});
+
+describe('isPlatformAdmin', () => {
+    it('is true only with the warehouse admin scope', () => {
+        expect(isPlatformAdmin({ scopes: { warehouse: ['user', 'admin'] } })).toBe(true);
+        expect(isPlatformAdmin({ scopes: { warehouse: ['user'] } })).toBe(false);
+        expect(isPlatformAdmin({ scopes: { auth: ['admin'] } })).toBe(false);
+        expect(isPlatformAdmin({ scopes: undefined })).toBe(false);
     });
 });

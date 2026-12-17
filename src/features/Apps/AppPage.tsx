@@ -2,7 +2,7 @@ import Breadcrumbs from '@/ui/Breadcrumbs';
 import Page from '@/ui/Layout/Page';
 import Tabs from '@/ui/Tabs';
 import { useAuth } from '@/app/AuthContext';
-import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
+import { getAppsListPath } from '@/domains/app/App.helpers';
 import AppPageSkeleton from '@/features/Apps/components/AppPageSkeleton';
 import { appQueries } from '@/domains/app/appQueries';
 import { Settings } from '@mui/icons-material';
