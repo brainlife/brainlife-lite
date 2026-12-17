@@ -83,11 +83,10 @@ Take the first rule that fits:
 
 Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. `ui/` has no cap. Lint does not check this; review does.
 
-The cap overrides placement rule 1. When a new file would push a feature over 30, make room in this order:
+Code used by one feature stays in that feature, even when the feature is full. Do not move it into a domain to make room: domains hold code that two or more features share. When a new file would push a feature over 30:
 
-1. Move non-UI code (hooks with no UI or routing, helpers, types) into its entity's domain.
-2. Move UI into a section folder of the same feature (ADR 0012).
-3. When a section will not work either, flag it in the pull request and stop. A person decides.
+1. Put the new file, or files the change already touches, in a section folder of the same feature (ADR 0012).
+2. When a section will not work, flag it in the pull request and stop. A person decides.
 
 Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
 
@@ -269,7 +268,7 @@ End every piece of work with a report that someone can check without rerunning e
 -   what you verified, and what you did not
 -   any assumption you made, and anything in the issue you could not do
 
-A pull request description has a Placement section with one line for each new or moved file in `src/`. The line names the folder, the placement rule number from [Where a new file goes](#where-a-new-file-goes) (or `cap` when the file moved to make room under the folder cap), and the features that use the file: "`useFoo` → `domains/task`, rule 3, used by ProjectProcessingProcesses and ProjectProcessingPipeline".
+A pull request description has a Placement section with one line for each new or moved file in `src/`. The line names the folder, the rule number from [Where a new file goes](#where-a-new-file-goes), and the features that use the file: "`useFoo` → `domains/task`, rule 3, used by ProjectProcessingProcesses and ProjectProcessingPipeline".
 
 ## Adding to this guide
 
