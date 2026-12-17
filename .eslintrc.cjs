@@ -12,10 +12,7 @@ const grandfatheredLongFiles = [
     'src/features/Publications/components/PublicationPagePub2.tsx',
     'src/features/Publications/components/PublicationPathTree.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsDetails.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMedia.tsx',
-    'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
-    'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
 ];
 
 const defaultAxiosMessage =
