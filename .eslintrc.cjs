@@ -29,10 +29,6 @@ const grandfatheredLongFiles = [
     'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
     'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/features/ValidationEngine/BenchmarkHeatmap.tsx',
-    'src/features/ValidationEngine/BenchmarkOverview.tsx',
-    'src/features/ValidationEngine/ConsistencyExplorer.tsx',
-    'src/features/ValidationEngine/ScoreDistributions.tsx',
     'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 

@@ -1,4 +1,10 @@
-import { CaseScore, MetricGroup, MetricSummary } from '@/domains/validation/validationEngine';
+import {
+    BenchmarkDistributions,
+    Batch,
+    CaseScore,
+    MetricGroup,
+    MetricSummary,
+} from '@/domains/validation/validationEngine';
 
 // Linear interpolation at (n - 1) * p (R type 7), using each image once.
 function quantile(sorted: number[], p: number) {
@@ -61,3 +67,25 @@ export function distributionCaseLabels(cases: CaseScore[], benchmarkCases?: { id
         })
     );
 }
+
+// One row per visible team, joining its warehouse case scores to the shared labels and the leaderboard summary.
+export function distributionChartRows(
+    visible: Batch[],
+    distributions: BenchmarkDistributions | undefined,
+    group: MetricGroup,
+    metric: string
+) {
+    return visible.map((row) => {
+        const entry = distributions?.rows.find((item) => item.batchId === row.id);
+        const data = entry ? imageDistribution(entry.cases, group, metric) : undefined;
+        return {
+            row,
+            labels: distributionCaseLabels(entry?.cases || [], distributions?.benchmarkCases),
+            matchesSummary: data ? distributionMatchesSummary(data, row.summary?.[group]?.[metric]) : false,
+            expected: entry?.expectedCaseCount ?? row.fileCount,
+            data,
+        };
+    });
+}
+
+export type DistributionChartRow = ReturnType<typeof distributionChartRows>[number];
