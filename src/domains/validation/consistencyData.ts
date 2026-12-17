@@ -27,3 +27,19 @@ export function teamMeanBins(points: ConsistencyPoint[]) {
     for (const point of points) bins[Math.min(9, Math.floor(point.mean * 10))].count++;
     return bins;
 }
+
+// Everything the explorer derives from its points and the pinned selection.
+export function consistencyChartModel(points: ConsistencyPoint[], selectedIds: string[]) {
+    const plotted = points.filter((point) => point.sd !== undefined);
+    const bins = teamMeanBins(points);
+    return {
+        plotted,
+        selected: points.filter((point) => selectedIds.includes(point.row.id)),
+        background: plotted.filter((point) => !selectedIds.includes(point.row.id)),
+        distributionAvailable: points.length >= 20,
+        bins,
+        maxBin: Math.max(1, ...bins.map((bin) => bin.count)),
+        maxSd: Math.max(0.05, ...plotted.map((point) => point.sd! * 1.15)),
+        samePositions: plotted.length - new Set(plotted.map((point) => `${point.mean}:${point.sd}`)).size,
+    };
+}

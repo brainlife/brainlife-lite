@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 import axiosInstance from '@/app/axios.config';
-import { retryUnlessRefused } from '@/lib/queryRetry';
+import { isStaleSignInError, retryUnlessRefused } from '@/lib/queryRetry';
 import { IProjectProtocolEntry } from '@/domains/project/Project.model';
 
 export type ProtocolScope = 'center' | 'lab' | 'project';
@@ -24,8 +24,35 @@ export interface IProtocolRow {
     desc?: string;
     update_date?: string;
     based_on?: IProtocolBasedOn | null;
-    /** only the projects the viewer can see; omitted with usable=true */
-    projects?: { _id: string; name: string; labels: string[] }[];
+    /** omitted with usable=true */
+    usage?: IProtocolUsage;
+}
+
+/** Counts of the projects using a protocol. `hidden` projects are only counted, never named. */
+export interface IProtocolUsage {
+    projects: number;
+    older: number;
+    flagged: number;
+    hidden: number;
+}
+
+/** A project using a protocol; sessions count the newest report of each session. */
+export interface IProtocolProjectRow {
+    _id: string;
+    name: string;
+    entries: { label: string; version: number }[];
+    older: boolean;
+    last_report: string | null;
+    sessions: { passed: number; flagged: number; accepted: number; rejected: number };
+}
+
+export type ProtocolProjectsSort = 'name' | 'older' | 'flagged' | 'last';
+
+export interface IProtocolProjects {
+    count: number;
+    hidden: number;
+    current_version: number;
+    projects: IProtocolProjectRow[];
 }
 
 export interface IProjectProtocolEntryRow extends IProjectProtocolEntry {
@@ -91,6 +118,20 @@ export const protocolQueries = {
             enabled: !!projectId,
             retry: retryUnlessRefused,
         }),
+    projects: (protocolId: string, params: { q: string; sort: ProtocolProjectsSort; skip: number; limit: number }) =>
+        queryOptions({
+            queryKey: ['protocol', 'projects', protocolId, params],
+            queryFn: async ({ signal }) => {
+                const res = await axiosInstance.get<IProtocolProjects>(
+                    url(`protocol/${encodeURIComponent(protocolId)}/projects`),
+                    { params: { ...params, q: params.q.trim() || undefined }, signal }
+                );
+                return res.data;
+            },
+            enabled: !!protocolId,
+            retry: retryUnlessRefused,
+            placeholderData: (previous) => previous,
+        }),
     detail: (protocolId: string, version?: number) =>
         queryOptions({
             queryKey: ['protocol', 'detail', protocolId, version ?? 'current'],
@@ -104,7 +145,7 @@ export const protocolQueries = {
                 } catch (err) {
                     // The warehouse answers 401 for a protocol the viewer may not see: read it as "not visible".
                     const status = axios.isAxiosError(err) ? err.response?.status : undefined;
-                    if (status === 401 || status === 403) return null;
+                    if ((status === 401 || status === 403) && !isStaleSignInError(err)) return null;
                     throw err;
                 }
             },

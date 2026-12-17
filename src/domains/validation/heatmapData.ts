@@ -1,4 +1,4 @@
-import { CaseScore, MetricGroup } from '@/domains/validation/validationEngine';
+import { BenchmarkDistributions, CaseScore, MetricGroup } from '@/domains/validation/validationEngine';
 
 // Never fall back to submission-local numbering, filenames, or array order.
 export function benchmarkImageScore(cases: CaseScore[], benchmarkCaseId: string, group: MetricGroup, metric: string) {
@@ -57,4 +57,20 @@ export function heatmapColor(value: number, scheme: Scheme = 'light') {
         backgroundColor: cssColor(value, scheme),
         color: 1.05 / (l + 0.05) > (l + 0.05) / 0.05 ? '#fff' : '#000',
     };
+}
+
+const MIN_COLUMN_WIDTH = 58;
+const MAX_COLUMNS = 12;
+
+// How many benchmark images fit beside the team-name column.
+export function heatmapColumnCount(width: number, nameWidth: number) {
+    return Math.max(1, Math.min(MAX_COLUMNS, Math.floor((width - nameWidth) / MIN_COLUMN_WIDTH)));
+}
+
+// True when any returned score cannot be tied to a manifest image.
+export function hasUnmatchedScores(distributions: BenchmarkDistributions | undefined) {
+    const manifest = distributions?.benchmarkCases || [];
+    return distributions?.rows.some((row) =>
+        row.cases.some((item) => !manifest.some((image) => image.id === item.benchmarkCaseId))
+    );
 }

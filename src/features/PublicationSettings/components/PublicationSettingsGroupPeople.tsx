@@ -1,23 +1,21 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
-import {
-    Box,
-    Button,
-    Checkbox,
-    FormHelperText,
-    FormLabel,
-    IconButton,
-    ListItemText,
-    ListSubheader,
-    Menu,
-    MenuItem,
-    TextField,
-} from '@mui/material';
+import { Box, Button, FormHelperText, FormLabel, IconButton, TextField } from '@mui/material';
 import { IPublicationGroup, IPublicationGroupAuthor } from '@/domains/publication/Publication.model';
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { memo } from 'react';
 import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';
-import { moveItem, publicationGroupSectionPropsAreEqual, updateAt } from './PublicationSettingsGroups.helpers';
+import PublicationSettingsAuthorAffiliationMenu from './PublicationSettingsAuthorAffiliationMenu';
+import {
+    affiliationNamesFor,
+    moveItem,
+    normalizeAuthor,
+    publicationGroupSectionPropsAreEqual,
+    removeAffiliationAt,
+    summarizeAffiliationNames,
+    toggleAuthorAffiliation,
+    updateAt,
+} from './PublicationSettingsGroups.helpers';
 import * as groupStyles from './PublicationSettingsGroups.consts';
 
 type GroupFormState = ReturnType<typeof usePublicationSettingsGroupForm>;
@@ -78,29 +76,9 @@ function PublicationSettingsGroupPeople({
                                     aria-label="Remove affiliation"
                                     size="small"
                                     color="error"
-                                    onClick={() => {
-                                        const affiliations = [...(group.affiliations || [])];
-                                        affiliations.splice(affiliationIndex, 1);
-                                        const authors = (group.authors || []).map((author) => {
-                                            const normalized: IPublicationGroupAuthor =
-                                                typeof author === 'string'
-                                                    ? {
-                                                          name: author,
-                                                          aff: [],
-                                                      }
-                                                    : author;
-                                            return {
-                                                ...normalized,
-                                                aff: (normalized.aff || [])
-                                                    .filter((idx) => idx !== affiliationIndex)
-                                                    .map((idx) => (idx > affiliationIndex ? idx - 1 : idx)),
-                                            };
-                                        });
-                                        updateGroup(groupIndex, {
-                                            affiliations,
-                                            authors,
-                                        });
-                                    }}
+                                    onClick={() =>
+                                        updateGroup(groupIndex, removeAffiliationAt(group, affiliationIndex))
+                                    }
                                 >
                                     <Trash2 size={16} />
                                 </IconButton>
@@ -136,18 +114,9 @@ function PublicationSettingsGroupPeople({
                             </Box>
                         )}
                         {(group.authors || []).map((author, authorIndex) => {
-                            const normalized: IPublicationGroupAuthor =
-                                typeof author === 'string' ? { name: author, aff: [] } : author;
-                            const selectedAffiliationNames = (normalized.aff || []).map((affiliationIndex) => {
-                                const name = group.affiliations?.[affiliationIndex];
-                                return name?.trim() || `Affiliation ${affiliationIndex + 1}`;
-                            });
-                            const affiliationSummary =
-                                selectedAffiliationNames.length === 0
-                                    ? 'No affiliations'
-                                    : selectedAffiliationNames.length === 1
-                                      ? selectedAffiliationNames[0]
-                                      : `${selectedAffiliationNames.length} affiliations`;
+                            const normalized = normalizeAuthor(author);
+                            const selectedAffiliationNames = affiliationNamesFor(normalized, group.affiliations);
+                            const affiliationSummary = summarizeAffiliationNames(selectedAffiliationNames);
                             const authorLabel = normalized.name?.trim() || `author ${authorIndex + 1}`;
                             return (
                                 <Box sx={groupStyles.authorRowSx} key={authorIndex}>
@@ -221,89 +190,25 @@ function PublicationSettingsGroupPeople({
                                             {affiliationSummary}
                                         </Box>
                                     </Button>
-                                    <Menu
+                                    <PublicationSettingsAuthorAffiliationMenu
                                         anchorEl={affiliationMenuAnchor}
                                         open={affiliationMenuKey === `${groupIndex}-${authorIndex}`}
+                                        affiliations={group.affiliations || []}
+                                        selectedAffiliations={normalized.aff || []}
                                         onClose={() => {
                                             setAffiliationMenuAnchor(null);
                                             setAffiliationMenuKey(null);
                                         }}
-                                        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-                                        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-                                        slotProps={{
-                                            paper: {
-                                                sx: {
-                                                    width: 'min(420px, calc(100vw - 24px))',
-                                                    maxHeight: 320,
-                                                    mt: 0.5,
-                                                    border: 1,
-                                                    borderColor: 'divider',
-                                                    '&.MuiPaper-rounded': { borderRadius: 2 },
-                                                },
-                                            },
-                                            list: { sx: { py: 0.5 } },
-                                        }}
-                                    >
-                                        <ListSubheader
-                                            disableSticky
-                                            sx={{
-                                                bgcolor: 'transparent',
-                                                lineHeight: '32px',
-                                                fontSize: '0.75rem',
-                                                color: 'text.secondary',
-                                            }}
-                                        >
-                                            Select affiliations
-                                        </ListSubheader>
-                                        {(group.affiliations || []).map((affiliation, affIndex) => {
-                                            const affiliationLabel =
-                                                affiliation.trim() || `Affiliation ${affIndex + 1}`;
-                                            const isSelected = (normalized.aff || []).includes(affIndex);
-                                            return (
-                                                <MenuItem
-                                                    key={affIndex}
-                                                    role="menuitemcheckbox"
-                                                    aria-checked={isSelected}
-                                                    selected={isSelected}
-                                                    onClick={() => {
-                                                        const current = (normalized.aff || []).map(String);
-                                                        const value = String(affIndex);
-                                                        const selectedValues = current.includes(value)
-                                                            ? current.filter((item) => item !== value)
-                                                            : [...current, value];
-                                                        const authors = updateAt(group.authors || [], authorIndex, {
-                                                            ...normalized,
-                                                            aff: selectedValues.map(Number).sort((a, b) => a - b),
-                                                        });
-                                                        updateGroup(groupIndex, {
-                                                            authors,
-                                                        });
-                                                    }}
-                                                    sx={{ gap: 1, py: 0.75, alignItems: 'center' }}
-                                                >
-                                                    <Checkbox
-                                                        size="small"
-                                                        color="primary"
-                                                        checked={isSelected}
-                                                        tabIndex={-1}
-                                                        disableRipple
-                                                        sx={{ p: 0.5 }}
-                                                    />
-                                                    <ListItemText
-                                                        primary={affiliationLabel}
-                                                        sx={{ my: 0 }}
-                                                        slotProps={{
-                                                            primary: {
-                                                                variant: 'body2',
-                                                                noWrap: true,
-                                                                title: affiliationLabel,
-                                                            },
-                                                        }}
-                                                    />
-                                                </MenuItem>
-                                            );
-                                        })}
-                                    </Menu>
+                                        onAffiliationToggle={(affIndex) =>
+                                            updateGroup(groupIndex, {
+                                                authors: toggleAuthorAffiliation(
+                                                    group.authors || [],
+                                                    authorIndex,
+                                                    affIndex
+                                                ),
+                                            })
+                                        }
+                                    />
                                     <IconButton
                                         sx={groupStyles.authorRemoveSx}
                                         aria-label={`Remove ${authorLabel}`}

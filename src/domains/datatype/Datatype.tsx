@@ -1,8 +1,10 @@
 import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from './datatypeDisplay';
 import { Box, Divider, Tooltip, Typography } from '@mui/material';
 import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import DatatypeChip from './DatatypeChip';
+import DatatypeMeasure from './DatatypeMeasure';
+import { useDatatypeOverflow } from './useDatatypeOverflow';
 
 export interface DatatypeProps {
     name: string;
@@ -35,19 +37,6 @@ export const NAME_STYLES = {
     lg: { fontSize: 16, padding: 3 },
     xl: { fontSize: 20, padding: 4 },
 } as const;
-
-function countFullyFittingItems(itemWidths: number[], availableWidth: number, overflowWidth: number): number {
-    let usedWidth = 0;
-    for (let index = 0; index < itemWidths.length; index += 1) {
-        const hasMore = index < itemWidths.length - 1;
-        const reservedOverflow = hasMore ? overflowWidth : 0;
-        if (usedWidth + itemWidths[index] + reservedOverflow > availableWidth) {
-            return index;
-        }
-        usedWidth += itemWidths[index];
-    }
-    return itemWidths.length;
-}
 
 function Datatype({
     name,
@@ -82,78 +71,15 @@ function Datatype({
 
     const hasDatatypeTags = datatypeTags.length > 0;
 
-    const rootRef = useRef<HTMLDivElement>(null);
-    const fixedRef = useRef<HTMLDivElement>(null);
-    const measureRef = useRef<HTMLDivElement>(null);
-
-    const [visibleDatatypeTagCount, setVisibleDatatypeTagCount] = useState(datatypeTags.length);
-    const [visibleAnnotationCount, setVisibleAnnotationCount] = useState(annotations.length);
-
-    const itemsKey = `${datatypeTags.join('\0')}|${annotations.join('\0')}|${size}|${ignored}|${!!onDeleteDatatypeTag}|${!!onDeleteAnnotation}|${showAnnotationsPrefix}`;
-
-    useLayoutEffect(() => {
-        const root = rootRef.current;
-        const fixed = fixedRef.current;
-        const measure = measureRef.current;
-        if (!root || !fixed || !measure) return;
-
-        const update = () => {
-            const nameElement = fixed.querySelector<HTMLElement>('[data-datatype-name]');
-            const nameOverflow = nameElement ? Math.max(nameElement.scrollWidth - nameElement.clientWidth, 0) : 0;
-            const naturalFixedWidth = fixed.offsetWidth + nameOverflow;
-            const availableWidth = Math.max(root.clientWidth - Math.min(naturalFixedWidth, root.clientWidth), 0);
-            if (availableWidth <= 0) {
-                setVisibleDatatypeTagCount(0);
-                setVisibleAnnotationCount(0);
-                return;
-            }
-
-            const tagWidths = Array.from(measure.querySelectorAll<HTMLElement>('[data-measure-tag]')).map(
-                (node) => node.offsetWidth
-            );
-            const annotationWidths = Array.from(measure.querySelectorAll<HTMLElement>('[data-measure-annotation]')).map(
-                (node) => node.offsetWidth
-            );
-            const tagOverflowWidth =
-                measure.querySelector<HTMLElement>('[data-measure-tag-overflow]')?.offsetWidth ?? 28;
-            const annotationOverflowWidth =
-                measure.querySelector<HTMLElement>('[data-measure-annotation-overflow]')?.offsetWidth ?? 28;
-            const chromeWidth =
-                (measure.querySelector<HTMLElement>('[data-measure-chrome]')?.offsetWidth ?? 0) +
-                (showAnnotationsPrefix
-                    ? measure.querySelector<HTMLElement>('[data-measure-annotations-prefix]')?.offsetWidth ?? 0
-                    : 0);
-
-            const tagsNaturalWidth = tagWidths.reduce((sum, width) => sum + width, 0);
-            const annotationsNaturalWidth = annotationWidths.reduce((sum, width) => sum + width, 0);
-            const totalNaturalWidth = tagsNaturalWidth + (hasAnnotations ? chromeWidth + annotationsNaturalWidth : 0);
-
-            // Everything fits — don't minify.
-            if (totalNaturalWidth <= availableWidth) {
-                setVisibleDatatypeTagCount(datatypeTags.length);
-                setVisibleAnnotationCount(annotations.length);
-                return;
-            }
-
-            // Tags get first claim on the full width; annotations use whatever is leftover (may all collapse to +N).
-            const nextVisibleTagCount = countFullyFittingItems(tagWidths, availableWidth, tagOverflowWidth);
-            const usedTagWidth =
-                tagWidths.slice(0, nextVisibleTagCount).reduce((sum, width) => sum + width, 0) +
-                (nextVisibleTagCount < tagWidths.length ? tagOverflowWidth : 0);
-            const widthForAnnotations = hasAnnotations ? Math.max(availableWidth - usedTagWidth - chromeWidth, 0) : 0;
-            const nextVisibleAnnotationCount = hasAnnotations
-                ? countFullyFittingItems(annotationWidths, widthForAnnotations, annotationOverflowWidth)
-                : 0;
-
-            setVisibleDatatypeTagCount(nextVisibleTagCount);
-            setVisibleAnnotationCount(nextVisibleAnnotationCount);
-        };
-
-        update();
-        const observer = new ResizeObserver(update);
-        observer.observe(root);
-        return () => observer.disconnect();
-    }, [annotations.length, datatypeTags.length, hasAnnotations, itemsKey, showAnnotationsPrefix]);
+    const { rootRef, fixedRef, measureRef, visibleDatatypeTagCount, visibleAnnotationCount } = useDatatypeOverflow({
+        datatypeTags,
+        annotations,
+        size,
+        ignored,
+        hasDeleteDatatypeTag: !!onDeleteDatatypeTag,
+        hasDeleteAnnotation: !!onDeleteAnnotation,
+        showAnnotationsPrefix,
+    });
 
     const visibleDatatypeTags = datatypeTags.slice(0, visibleDatatypeTagCount);
     const hiddenDatatypeTags = datatypeTags.slice(visibleDatatypeTagCount);
@@ -220,82 +146,16 @@ function Datatype({
                 </Typography>
             </Box>
 
-            {/* Natural-width measure of the trailing content (tags + annotations) */}
-            <Box
-                ref={measureRef}
-                aria-hidden
-                sx={{
-                    position: 'absolute',
-                    visibility: 'hidden',
-                    pointerEvents: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    whiteSpace: 'nowrap',
-                }}
-            >
-                {datatypeTags.map((tag) => (
-                    <Box key={tag} data-measure-tag sx={{ display: 'inline-flex' }}>
-                        <DatatypeChip tag={tag} chipStyle={chipStyle} ignored={ignored} />
-                    </Box>
-                ))}
-                <Box data-measure-tag-overflow sx={{ display: 'inline-flex' }}>
-                    <DatatypeChip
-                        tag={`+${Math.max(datatypeTags.length, 1)}`}
-                        chipStyle={chipStyle}
-                        ignored={ignored}
-                    />
-                </Box>
-                {hasAnnotations && (
-                    <>
-                        {name && (
-                            <Box data-measure-chrome sx={{ display: 'inline-flex', alignItems: 'center' }}>
-                                <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
-                            </Box>
-                        )}
-                        {showAnnotationsPrefix && (
-                            <Typography
-                                data-measure-annotations-prefix
-                                variant="body2"
-                                sx={{ fontSize: `${chipStyle.fontSize}px`, mr: 0.5 }}
-                            >
-                                Annotations:
-                            </Typography>
-                        )}
-                        {annotations.map((annotation, index) => (
-                            <Box
-                                key={annotation}
-                                data-measure-annotation
-                                sx={{ display: 'inline-flex', alignItems: 'center' }}
-                            >
-                                {index > 0 && (
-                                    <Typography component="span" sx={{ fontSize: `${chipStyle.fontSize}px`, mx: 0.5 }}>
-                                        ·
-                                    </Typography>
-                                )}
-                                <Typography
-                                    variant="body2"
-                                    sx={{
-                                        fontSize: `${chipStyle.fontSize}px`,
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 0.25,
-                                    }}
-                                >
-                                    {annotation}
-                                    {onDeleteAnnotation && <XIcon size={chipStyle.fontSize} />}
-                                </Typography>
-                            </Box>
-                        ))}
-                        <Typography
-                            data-measure-annotation-overflow
-                            variant="body2"
-                            sx={{ fontSize: `${chipStyle.fontSize}px`, ml: 0.5 }}
-                        >
-                            +{Math.max(annotations.length, 1)}
-                        </Typography>
-                    </>
-                )}
-            </Box>
+            <DatatypeMeasure
+                measureRef={measureRef}
+                name={name}
+                datatypeTags={datatypeTags}
+                annotations={annotations}
+                chipStyle={chipStyle}
+                ignored={ignored}
+                showAnnotationsPrefix={showAnnotationsPrefix}
+                hasDeleteAnnotation={!!onDeleteAnnotation}
+            />
 
             {hasDatatypeTags &&
                 visibleDatatypeTags.map((tag) => (
