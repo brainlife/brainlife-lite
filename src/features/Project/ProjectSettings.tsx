@@ -1,4 +1,5 @@
 import { useAuth } from '@/app/AuthContext';
+import { isPlatformAdmin } from '@/app/AuthContext.helpers';
 import Page from '@/ui/Layout/Page';
 import Breadcrumbs from '@/ui/Breadcrumbs';
 import EditFormContainer from '@/ui/Layout/EditFormContainer';
@@ -33,6 +34,7 @@ function ProjectSettings() {
     const { data: project, isLoading, isError } = useQuery(projectQueries.detail(projectId));
     const { auth } = useAuth();
     const { isAdmin, isLoading: privilegesLoading } = useProjectPrivileges(projectId, auth.payload.sub?.toString());
+    const platformAdmin = isPlatformAdmin(auth.payload);
     const editForm = useProjectEdit(project ?? undefined);
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
 
@@ -58,7 +60,8 @@ function ProjectSettings() {
         );
     }
 
-    if (!isAdmin) {
+    // other tabs save admins and members through auth, which needs the auth admin scope: platform admins get Protocols only
+    if (!isAdmin && !platformAdmin) {
         return (
             <Page>
                 <Breadcrumbs
@@ -76,6 +79,20 @@ function ProjectSettings() {
         );
     }
 
+    const section = isAdmin ? activeSection : 'protocols';
+    const allTabs = [
+        { label: 'Details', value: 'details' as const },
+        { label: 'Access', value: 'access' as const },
+        {
+            label: `Data Use Agreements (${editForm.draft.agreements?.length ?? 0})`,
+            value: 'agreements' as const,
+        },
+        { label: 'Participants Info', value: 'participants' as const },
+        { label: 'Resources', value: 'resources' as const },
+        { label: 'Protocols', value: 'protocols' as const },
+    ];
+    // a platform administrator who is not a project admin gets Protocols only (the others save through auth)
+    const tabs = isAdmin ? allTabs : allTabs.filter((tab) => tab.value === 'protocols');
     return (
         <Page fillViewport sx={{ paddingBottom: '0 !important' }}>
             <Breadcrumbs
@@ -88,37 +105,21 @@ function ProjectSettings() {
             />
 
             <EditFormContainer
-                tabs={
-                    <Tabs
-                        tabs={[
-                            { label: 'Details', value: 'details' },
-                            { label: 'Access', value: 'access' },
-                            {
-                                label: `Data Use Agreements (${editForm.draft.agreements?.length ?? 0})`,
-                                value: 'agreements',
-                            },
-                            { label: 'Participants Info', value: 'participants' },
-                            { label: 'Resources', value: 'resources' },
-                            { label: 'Protocols', value: 'protocols' },
-                        ]}
-                        value={activeSection}
-                        onChange={handleSectionChange}
-                    />
-                }
-                hideFooter={activeSection === 'protocols'}
+                tabs={<Tabs tabs={tabs} value={section} onChange={handleSectionChange} />}
+                hideFooter={section === 'protocols'}
                 onCancel={editForm.handleCancel}
                 onSubmit={editForm.handleSubmit}
                 isSubmitting={editForm.isSubmitting}
                 submitDisabled={!editForm.isDirty}
                 submitLabel="Save Changes"
             >
-                {activeSection === 'details' && <ProjectSettingsDetails editForm={editForm} />}
-                {activeSection === 'access' && <ProjectSettingsAccess editForm={editForm} />}
-                {activeSection === 'agreements' && <ProjectSettingsAgreements editForm={editForm} />}
-                {activeSection === 'participants' && <ProjectSettingsParticipantsInfo editForm={editForm} />}
-                {activeSection === 'resources' && <ProjectSettingsResources editForm={editForm} />}
+                {section === 'details' && <ProjectSettingsDetails editForm={editForm} />}
+                {section === 'access' && <ProjectSettingsAccess editForm={editForm} />}
+                {section === 'agreements' && <ProjectSettingsAgreements editForm={editForm} />}
+                {section === 'participants' && <ProjectSettingsParticipantsInfo editForm={editForm} />}
+                {section === 'resources' && <ProjectSettingsResources editForm={editForm} />}
                 {/* kept mounted so unsaved visit types survive a tab switch */}
-                <Box sx={{ display: activeSection === 'protocols' ? 'block' : 'none' }}>
+                <Box sx={{ display: section === 'protocols' ? 'block' : 'none' }}>
                     <ProjectSettingsProtocols project={project} />
                 </Box>
             </EditFormContainer>

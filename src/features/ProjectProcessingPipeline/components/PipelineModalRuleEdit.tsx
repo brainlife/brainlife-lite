@@ -1,6 +1,6 @@
 import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { appConfigsAsList } from '@/domains/app/App.helpers';
-import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
+import { buildRule } from '@/domains/rule/Rule.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';

@@ -29,7 +29,6 @@ const grandfatheredLongFiles = [
     'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
     'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/lib/neuroglancer.utils.ts',
     'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 

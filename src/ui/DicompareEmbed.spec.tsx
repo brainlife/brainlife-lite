@@ -78,3 +78,11 @@ it('does not render when unmounted before the import resolves', async () => {
     await Promise.resolve();
     expect(renderer.render).not.toHaveBeenCalled();
 });
+
+it('maps a stored error: true to readable text before rendering', async () => {
+    const renderer = { render: vi.fn() };
+    vi.spyOn(helpers, 'loadDicompareRenderer').mockResolvedValue(renderer);
+    render(<DicompareEmbed view={{ kind: 'report', schema: {}, complianceResults: [{ error: true, results: [] }] }} />);
+    await waitFor(() => expect(renderer.render).toHaveBeenCalled());
+    expect(renderer.render.mock.calls[0][1].complianceResults[0].error).toBe('missing from the session or not checked');
+});

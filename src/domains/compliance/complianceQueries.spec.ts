@@ -52,3 +52,10 @@ it('throws other errors', async () => {
 it('keys a report under its project so project invalidation covers it', () => {
     expect(complianceQueries.detail('p1', 'r1').queryKey.slice(0, 2)).toEqual(['compliance', 'p1']);
 });
+it('throws a stale sign-in instead of reading it as nothing to show', async () => {
+    mocks.get.mockRejectedValue({
+        isAxiosError: true,
+        response: { status: 401, data: { message: 'UnauthorizedError: invalid signature' } },
+    });
+    await expect(new QueryClient().fetchQuery(complianceQueries.list('p1'))).rejects.toBeTruthy();
+});
