@@ -222,6 +222,24 @@ describe('usePublicationPagePub2', () => {
         expect(result.current.ivizActivated).toEqual({ '0-4': true, '0-6': true });
     });
 
+    it('keeps the picked viz tab when the same publication is refetched, and resets it when the group changes', () => {
+        const { result, rerender } = renderHook(({ shown }) => usePublicationPagePub2(shown as never), {
+            initialProps: { shown: publication as unknown },
+        });
+        act(() => result.current.handleVizTabSelect('images'));
+
+        rerender({ shown: structuredClone(publication) });
+        expect(result.current.activeVizTab).toBe('images');
+
+        act(() => result.current.handleGroupTabSelect(1));
+        act(() => result.current.handleGroupTabSelect(0));
+        expect(result.current.activeVizTab).toBe('viewer-1');
+
+        act(() => result.current.handleVizTabSelect('images'));
+        rerender({ shown: { ...structuredClone(publication as object), _id: 'pub-2' } });
+        expect(result.current.activeVizTab).toBe('viewer-1');
+    });
+
     it('keeps the first viewer loaded after another tab is chosen, and opens it again on return to its group', () => {
         const { result } = renderHook(() => usePublicationPagePub2(publication));
         act(() => result.current.handleVizTabSelect('images'));
