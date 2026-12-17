@@ -20,4 +20,4 @@ The brainlife org's GitHub plan has no branch protection on private repos, and A
 
 ## Since then (2026-12-17)
 
--   The repo is now public, and `main` has a ruleset. The review deadline and admin-bypass rules in `AGENTS.md` (Labels and review) replace "no required checks".
+-   The repo is now public, and `main` has a ruleset that requires one approving review, which organization admins can bypass. It still requires no CI checks. The review deadline rules in `AGENTS.md` (Labels and review) say when a PR may merge.
