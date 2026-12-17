@@ -22,7 +22,7 @@ _Avoid_: Research filters
 
 ## Code layers
 
-The `src/` layers from ADR 0011. The import rules between them are in `AGENTS.md` and checked by `npm run lint`.
+The `src/` layers from [ADR 0011](docs/adr/0011-domain-layout.md). The import rules between them are in `AGENTS.md` and checked by `npm run lint`.
 
 **App**:
 The shell in `src/app`: entry, routes, theme, axios client, auth, route guards and the navigation.
