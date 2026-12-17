@@ -1,6 +1,6 @@
 import type { ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { describe, expect, it } from 'vitest';
-import type { PipelineCanvasGraph } from '../pipeline.types';
+import type { PipelineCanvasGraph } from './PipelineGraph.model';
 import {
     APP_NODE_HEIGHT,
     APP_NODE_WIDTH,
@@ -8,7 +8,7 @@ import {
     GROUP_NODE_WIDTH,
     getCanvasNodeGroupId,
     getCanvasNodeRuleId,
-} from './usePipelineGraph.defs';
+} from './pipelineGraph.defs';
 import {
     EXPANDED_GROUP_MIN_HEIGHT,
     EXPANDED_GROUP_MIN_WIDTH,
@@ -19,8 +19,8 @@ import {
     isOutputPort,
     layoutElkGraph,
     outputPortId,
-} from './usePipelineGraph.elk';
-import { emptyCanvasGraph, makeGraphEdge, makeGraphNode, makeIoLink } from './usePipelineGraph.testFixtures';
+} from './pipelineGraph.elk';
+import { emptyCanvasGraph, makeGraphEdge, makeGraphNode, makeIoLink } from './pipelineGraph.testFixtures';
 
 describe('port id helpers', () => {
     it('builds and detects input/output port ids', () => {

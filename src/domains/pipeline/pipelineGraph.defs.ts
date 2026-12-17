@@ -1,4 +1,4 @@
-import type { PipelineGraphNode } from '../pipeline.types';
+import type { PipelineGraphNode } from './PipelineGraph.model';
 
 /** Avoid `:` / `.` in node ids — ELK port parsing and React Flow selectors are brittle with them */
 export const APP_NODE_ID_PREFIX = 'app_';

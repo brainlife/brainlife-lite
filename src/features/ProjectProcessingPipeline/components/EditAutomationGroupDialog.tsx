@@ -9,7 +9,7 @@ import { useSnackbar } from 'notistack';
 import { FormEvent, useEffect, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useParams } from 'react-router-dom';
-import { resolveGroupColor } from './PipelineGroupNode';
+import { resolveGroupColor } from '@/domains/pipeline/PipelineGroupNode';
 
 function EditAutomationGroupDialog({
     isOpen,

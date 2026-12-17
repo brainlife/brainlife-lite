@@ -1,12 +1,12 @@
 import ELK, { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk.bundled.js';
-import type { IPipelineNodeHandle, PipelineCanvasGraph } from '../pipeline.types';
+import type { IPipelineNodeHandle, PipelineCanvasGraph } from './PipelineGraph.model';
 import {
     APP_NODE_HEIGHT,
     APP_NODE_WIDTH,
     GROUP_NODE_HEIGHT,
     GROUP_NODE_WIDTH,
     getCanvasNodeGroupId,
-} from './usePipelineGraph.defs';
+} from './pipelineGraph.defs';
 
 /** Gap between ports on the same side — keep in sync on app nodes and group containers */
 const PORT_PORT_SPACING = '96';

@@ -3,9 +3,6 @@ const path = require('path');
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
-    'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModalSummary.tsx',
-    'src/features/ProjectProcessingPipeline/components/PipelineAutomationsList.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem.tsx',
 ];
 

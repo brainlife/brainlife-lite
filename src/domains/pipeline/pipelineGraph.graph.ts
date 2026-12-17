@@ -12,7 +12,7 @@ import type {
     PipelineGraphIoLink,
     PipelineGraphNode,
     PipelineListEntry,
-} from '../pipeline.types';
+} from './PipelineGraph.model';
 
 /** True for pipeline group nodes, including legacy records that omit `type`. */
 function isPipelineGroup(item: IProjectPipelineGroup | IProjectPipelineGroupItem): item is IProjectPipelineGroup {
@@ -300,4 +300,35 @@ export function buildPipelineGraph(allRules: IRule[], pipelines?: IProjectPipeli
         // This is for the PipelineAutomationsList - it needs to know the original list of groups and rules (before any filtering occurs)
         listEntries: buildPipelineListEntries(pipelines, groups, ruleIdToGroups, ruleIds),
     };
+}
+
+export type FilteredPipelineListEntry =
+    | { type: 'group'; group: PipelineGraphGroup; nodes: PipelineGraphNode[] }
+    | { type: 'rule'; ruleId: string; pipelineItemIndex?: number; node: PipelineGraphNode };
+
+/** Resolves the graph's list entries to nodes, keeping those whose app name or rule id contains `search`. */
+export function filterPipelineListEntries(
+    graph: PipelineGraph,
+    appNameById: Map<string, string>,
+    search: string
+): FilteredPipelineListEntry[] {
+    const query = search.trim().toLowerCase();
+    const nodeMatches = (node: PipelineGraphNode) => {
+        if (!query) return true;
+        const appName = appNameById.get(node.appId) || '';
+        return appName.toLowerCase().includes(query) || node.ruleId.toLowerCase().includes(query);
+    };
+
+    return graph.listEntries.flatMap((entry): FilteredPipelineListEntry[] => {
+        if (entry.type === 'rule') {
+            const node = graph.nodes.find((item) => item.ruleId === entry.ruleId);
+            if (!node || !nodeMatches(node)) return [];
+            return [{ type: 'rule', ruleId: entry.ruleId, pipelineItemIndex: entry.pipelineItemIndex, node }];
+        }
+
+        const nodes = entry.group.ruleIds
+            .map((ruleId) => graph.nodes.find((item) => item.ruleId === ruleId))
+            .filter((node): node is PipelineGraphNode => !!node && nodeMatches(node));
+        return [{ type: 'group', group: entry.group, nodes }];
+    });
 }

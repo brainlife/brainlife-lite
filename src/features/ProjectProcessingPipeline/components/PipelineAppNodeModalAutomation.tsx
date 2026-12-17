@@ -1,8 +1,25 @@
+import DisplayTaskConfigs from '@/domains/task/DisplayTaskConfigs';
 import Datatype from '@/domains/datatype/Datatype';
 import { IDataType } from '@/domains/datatype/Datatype.model';
-import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
 import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
-import { Box, Typography } from '@mui/material';
+import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
+import RuleMatchFilters from '@/domains/rule/RuleMatchFilters';
+import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
+import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
+    Box,
+    CircularProgress,
+    FormControlLabel,
+    Link,
+    Paper,
+    Stack,
+    Switch,
+    Typography,
+} from '@mui/material';
+import { ChevronDown } from 'lucide-react';
+import { useSnackbar } from 'notistack';
 
 function RuleInputsOutputs({
     rule,
@@ -88,4 +105,99 @@ function RuleInputsOutputs({
     );
 }
 
-export default RuleInputsOutputs;
+function PipelineAppNodeModalAutomation({
+    rule,
+    app,
+    onSelect,
+}: {
+    rule: IRuleWithPopulatedAppAndInputOutputDatatypes;
+    app: IAppWithInputOutputDatatypes | undefined | null;
+    onSelect: () => void;
+}) {
+    const { mutate: updateRule, isPending: updateRuleIsPending } = useUpdateRuleById();
+    const { enqueueSnackbar } = useSnackbar();
+
+    const handleActiveToggle = (isActive: boolean) => {
+        if (!rule._id) return;
+        updateRule(
+            {
+                rule: {
+                    _id: rule._id,
+                    active: isActive,
+                },
+                projectId: rule.project as string,
+            },
+            {
+                onSuccess: () => {
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Automation updated',
+                    });
+                },
+                onError: () => {
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
+                    });
+                },
+            }
+        );
+    };
+
+    return (
+        <Paper variant="outlined" sx={{ p: 2 }}>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} mb={1.5}>
+                <Link
+                    component="button"
+                    type="button"
+                    color="blue.700"
+                    underline="always"
+                    variant="h6"
+                    onClick={onSelect}
+                    sx={{
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        '&:hover': { color: 'blue.800' },
+                    }}
+                >
+                    {rule.name || 'Untitled automation'}
+                </Link>
+                {updateRuleIsPending ? (
+                    <CircularProgress size={20} />
+                ) : (
+                    <FormControlLabel
+                        control={
+                            <Switch
+                                size="small"
+                                color="info"
+                                checked={!!rule.active}
+                                onChange={(event) => handleActiveToggle(event.target.checked)}
+                            />
+                        }
+                        label={rule.active ? 'Active' : 'Inactive'}
+                        slotProps={{ typography: { variant: 'body2' } }}
+                        sx={{ mr: 0 }}
+                    />
+                )}
+            </Stack>
+            <RuleInputsOutputs rule={rule} app={app} />
+            <RuleMatchFilters rule={rule} app={app} />
+            <Box sx={{ mt: 1.5 }}>
+                <Accordion disableGutters elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+                    <AccordionSummary
+                        expandIcon={<ChevronDown size={16} />}
+                        sx={{ minHeight: 0 }}
+                        slotProps={{ content: { sx: { my: 1 } } }}
+                    >
+                        <Typography variant="body2">Configs</Typography>
+                    </AccordionSummary>
+                    <AccordionDetails sx={{ pt: 0 }}>
+                        <DisplayTaskConfigs originalAppConfig={app?.config} newRuleOrTaskConfig={rule.config} />
+                    </AccordionDetails>
+                </Accordion>
+            </Box>
+        </Paper>
+    );
+}
+
+export default PipelineAppNodeModalAutomation;

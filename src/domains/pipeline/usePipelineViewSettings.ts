@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { PipelineGraph } from '../pipeline.types';
+import type { PipelineGraph } from './PipelineGraph.model';
 
 const SHOW_INACTIVE_STORAGE_KEY = 'pipeline-view-show-inactive-automations';
 

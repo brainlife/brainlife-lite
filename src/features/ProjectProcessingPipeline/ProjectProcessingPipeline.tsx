@@ -15,10 +15,10 @@ import PipelineAppNodeModal from './components/PipelineAppNodeModal';
 import PipelineAutomationsList from './components/PipelineAutomationsList';
 import PipelineFlowchart from './components/PipelineFlowchart';
 import PipelineViewSettings from './components/PipelineViewSettings';
-import usePipelineGraph from './hooks/usePipelineGraph';
+import usePipelineGraph from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import usePipelineViewSettings from './hooks/usePipelineViewSettings';
-import type { IPipelineEdgeData } from './pipeline.types';
+import usePipelineViewSettings from '@/domains/pipeline/usePipelineViewSettings';
+import type { IPipelineEdgeData } from '@/domains/pipeline/PipelineGraph.model';
 
 function ProjectProcessingPipeline() {
     const { projectId } = useParams<{ projectId: string }>();

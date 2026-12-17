@@ -2,10 +2,10 @@ import { IRule } from '@/domains/rule/Rule.model';
 import { IProjectPipeline } from '@/domains/rule/Pipeline.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Edge, Node } from 'reactflow';
-import type { IPipelineEdgeData, PipelineGraph } from '../pipeline.types';
-import { buildPipelineGraph } from './usePipelineGraph.graph';
+import type { IPipelineEdgeData, PipelineGraph } from '@/domains/pipeline/PipelineGraph.model';
+import { buildPipelineGraph } from '@/domains/pipeline/pipelineGraph.graph';
 import { pipelineGraphToCanvas } from './usePipelineGraph.canvas';
-import { applyViewSettings, IGraphViewSettings } from './usePipelineViewSettings';
+import { applyViewSettings, IGraphViewSettings } from '@/domains/pipeline/usePipelineViewSettings';
 
 function usePipelineGraph(
     rules: IRule[] | undefined,

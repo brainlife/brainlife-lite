@@ -1,7 +1,7 @@
-import { IRuleLogGroup } from '@/domains/rule/useGetRuleLog';
+import { IRuleLogGroup } from './useGetRuleLog';
 import { Box, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 
-function PipelineAppNodeModalSummaryFinished({
+function RuleLogProcessingGroups({
     groups,
     onGoToProcesses,
 }: {
@@ -11,7 +11,8 @@ function PipelineAppNodeModalSummaryFinished({
     return (
         <Box>
             <Typography variant="body2" color="text.secondary" mb={1.5}>
-                Finished processes
+                Data that is currently being processed or is ready to be processed. If the resource is stuck, check that
+                resources have been assigned to the app and project.
             </Typography>
             <TableContainer sx={{ maxHeight: 320, overflowY: 'auto' }}>
                 <Table size="small">
@@ -48,4 +49,4 @@ function PipelineAppNodeModalSummaryFinished({
     );
 }
 
-export default PipelineAppNodeModalSummaryFinished;
+export default RuleLogProcessingGroups;
