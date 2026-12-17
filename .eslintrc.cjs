@@ -8,8 +8,7 @@ const grandfatheredLongFiles = [
     'src/features/ProjectProcessingPipeline/components/PipelineAutomationsList.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem.tsx',
     'src/features/Publications/components/PublicationListItem.tsx',
-    'src/features/Publications/components/PublicationPagePub2.tsx',
-    'src/features/Publications/components/PublicationPathTree.tsx',
+    'src/features/PublicationPage/components/PublicationPagePub2.tsx',
 ];
 
 const defaultAxiosMessage =

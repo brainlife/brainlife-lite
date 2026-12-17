@@ -2,7 +2,7 @@ import { useAuth } from '@/app/AuthContext';
 import awsLogo from '@/assets/aws.png';
 import Breadcrumbs, { IBreadcrumbItem } from '@/ui/Breadcrumbs';
 import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
-import { getHeroOverlayGradient } from '@/features/Publications/heroGradient.utils';
+import { getHeroOverlayGradient } from '@/features/PublicationPage/heroGradient.utils';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Settings } from '@mui/icons-material';

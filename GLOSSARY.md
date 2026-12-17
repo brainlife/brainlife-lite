@@ -150,8 +150,12 @@ _Avoid_: confusing with PublicDatasetsAggregate, which owns `/public-datasets`.
 The public datasets page at `/public-datasets`, which searches the library, DANDI, EMBER and BossDB in one list.
 _Avoid_: confusing with PublicDatasets, which is not used.
 
+**PublicationPage**:
+One publication's public page, including its dataset file browser and downloads, and the visualization viewer at `/pub-view`.
+_Avoid_: confusing with PublicationsPage, the list in Publications.
+
 **Publications**:
-The publications list at `/publications`, one publication's page, a project's publications tab, and the visualization viewer at `/pub-view`. Its terms are in the Language section above.
+The publications list at `/publications` and a project's publications tab. Its terms are in the Language section above.
 
 **PublicationSettings**:
 The settings page for one publication at `/publications/:publicationId/edit`: details, appearance, data groups and releases.

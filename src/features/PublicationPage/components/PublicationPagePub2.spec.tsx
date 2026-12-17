@@ -9,8 +9,8 @@ vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { payload: { sub: 
 vi.mock('@/domains/project/useProjectPrivileges', () => ({ default: () => ({ canEdit: false }) }));
 vi.mock('@/ui/Breadcrumbs', () => ({ default: () => null }));
 vi.mock('@/ui/Markdown/Markdown', () => ({ default: () => null }));
-vi.mock('@features/Publications/components/PublicationPageRelease', () => ({ default: () => null }));
-vi.mock('@features/Publications/components/PublicationVisualizationViewer', () => ({ default: () => null }));
+vi.mock('@features/PublicationPage/components/PublicationPageRelease', () => ({ default: () => null }));
+vi.mock('@features/PublicationPage/components/PublicationVisualizationViewer', () => ({ default: () => null }));
 vi.mock('./PublicationPathTree', () => ({ default: () => null }));
 
 const publication = { name: 'A study', create_date: '2024-01-01T00:00:00Z', doi: '10.1/abc', groups: [] };
