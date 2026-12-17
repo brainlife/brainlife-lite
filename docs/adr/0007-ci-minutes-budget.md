@@ -17,3 +17,7 @@ The brainlife org has a limited monthly allowance of private-repo Actions minute
 ## Consequences
 
 -   Some checks (full mutation runs, extra browsers, fixture drift) run locally or not at all until there is budget.
+
+## Since then (2026-12-17)
+
+-   The repo is now public, so its runs on standard GitHub runners no longer use the org's private-repo minutes. The decisions above still keep CI fast.

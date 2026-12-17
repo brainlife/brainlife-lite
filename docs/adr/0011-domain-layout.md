@@ -81,6 +81,10 @@ It runs as one stack under #466, with one sub-issue per phase and several PRs pe
 ## Outcome (2026-12-15)
 
 -   All eight phases merged into `main`, and #466 is closed. `src` now holds only `app`, `assets`, `composites`, `domains`, `features`, `lib` and `ui`.
--   The P9 follow-ups (#586–#589) emptied every boundary grandfather list: direct axios calls (#566), `useAuth` in composites (#567) and UI imports in domain logic (#568). Step 8's goal of no grandfathered boundary violations is met.
+-   The follow-up PRs #586, #587 and #589 emptied every boundary grandfather list: direct axios calls (#566), `useAuth` in composites (#567) and UI imports in domain logic (#568). Step 8's goal of no grandfathered boundary violations is met.
 -   `src/composites/` has an allowlist (#581), so a new composite needs a stated reason.
 -   Still open, and outside this ADR: the CSS import list (#503–#505), the long-file list, and the `useEffect` lint (#489).
+
+## Since then (2026-12-17)
+
+-   The CSS import list closed with #503–#505, and the long-file list is empty. Of the items above, only the `useEffect` lint (#489) is still open.

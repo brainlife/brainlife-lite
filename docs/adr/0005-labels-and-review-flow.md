@@ -19,4 +19,4 @@ Humans merge manually. Without branch protection, the signal that a PR is safe t
 ## Consequences
 
 -   The maintainer's merge decision reduces to reading the label and the comment.
--   The sweep only runs while the Mac is awake.
+-   The sweep only runs while the maintainer's machine is awake.

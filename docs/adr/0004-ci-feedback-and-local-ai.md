@@ -17,3 +17,7 @@ The brainlife org's GitHub plan has no branch protection on private repos, and A
 
 -   The loop only runs while a local session is open; nothing is fixed overnight.
 -   Moving to CI-side AI later is additive: same gate, same labels.
+
+## Since then (2026-12-17)
+
+-   The repo is now public, and `main` has a ruleset. The review deadline and admin-bypass rules in `AGENTS.md` (Labels and review) replace "no required checks".

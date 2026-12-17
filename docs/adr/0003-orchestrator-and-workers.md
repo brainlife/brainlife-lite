@@ -10,7 +10,7 @@ Implementation is cheap with smaller models; judgment and verification are not. 
 
 -   Roles: Opus writes issue specs, does design-heavy issues, and reviews every PR. Sonnet implements. Haiku does mechanical work. Workers are defined in `.claude/agents/` with the model set in frontmatter.
 -   Unit of work: one GitHub issue labeled `ready-for-agent` with scope, files, acceptance criteria, verify command, and what not to touch. One parent issue per phase.
--   One PR per issue, from a fresh worktree off `main` at `~/WORK/brainlife-stuff/worktrees/<issue>-<branch>`. Stack only for true dependencies, max depth 2.
+-   One PR per issue, from a fresh worktree off `main` at `../worktrees/<issue>-<branch>` next to the main checkout. Stack only for true dependencies, max depth 2.
 -   For this repo, agents may push branches and open PRs for `ready-for-agent` issues; humans merge. Recorded in AGENTS.md.
 -   Anti-gaming guardrails:
     -   CI check failing on added `.skip`/`.only`, `@ts-ignore`, and `eslint-disable`/`@ts-expect-error` without a description.

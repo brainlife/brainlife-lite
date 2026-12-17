@@ -14,3 +14,7 @@ Some changes are cheap to get wrong (a helper with tests); some can break login,
 ## Consequences
 
 -   The list is the seam for later autonomy: the low-risk tier is what the orchestrator could one day merge itself.
+
+## Since then (2026-12-17)
+
+-   ADR [0011](0011-domain-layout.md) moved these files. Auth, the axios client, the guards and the route table now live in `src/app/`. Read the paths above as their `src/app/` versions until #422 settles the list.
