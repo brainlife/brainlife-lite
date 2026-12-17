@@ -147,7 +147,7 @@ export function useValidationSubmission({ account, config, batches, onSubmitted 
             .filter((pair) => pair.entry && (pair.entry.file || pair.entry.label));
         if (!available.length) return;
         available.forEach(({ row }) => attempts.current.add(row.id));
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- starts the uploads once the refreshed batch lists files awaiting upload; async work against the engine
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- starts uploads to the validation engine server once the refreshed batch lists files awaiting upload
         setBusy(true);
         void (async () => {
             try {
