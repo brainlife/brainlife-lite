@@ -18,13 +18,9 @@ import {
     externalNiftiViewerUrl,
     externalNiftiNeuroglancerUrl,
 } from '@/domains/dataset/externalNifti.utils';
-import {
-    buildPublicS3ObjectUrl,
-    buildPublicS3StoreUrl,
-    generateOmeZarrNeuroglancerUrl,
-    getDefaultOmeZarrDisplaySettings,
-    inspectOmeZarrDisplayMetadata,
-} from '@/lib/neuroglancer.utils';
+import { getDefaultOmeZarrDisplaySettings, inspectOmeZarrDisplayMetadata } from '@/lib/omeZarrMetadata.utils';
+import { generateOmeZarrNeuroglancerUrl } from '@/lib/omeZarrNeuroglancer.utils';
+import { buildPublicS3ObjectUrl, buildPublicS3StoreUrl } from '@/lib/publicS3Url.utils';
 import { DIRECT_NIIVUE_UIS, MESH_EXTENSIONS, NEUROGLANCER_UI_IDS, VOLUME_EXTENSIONS } from './datasetViewer.consts';
 import {
     awsOutputSource,

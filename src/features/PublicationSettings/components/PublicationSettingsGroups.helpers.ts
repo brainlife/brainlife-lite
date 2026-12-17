@@ -7,7 +7,9 @@ import {
     IPublicationGroupSubject,
 } from '@/domains/publication/Publication.model';
 
-export type MediaDraftType = 'interactive' | 'viewer-link' | 'image' | 'video' | 'asset';
+import type { NonInteractiveMediaType } from '@/domains/publication/publicationGroupMedia.helpers';
+
+export type MediaDraftType = 'interactive' | NonInteractiveMediaType;
 
 function formatBytes(bytes?: number) {
     if (!bytes || bytes <= 0) return '0 B';

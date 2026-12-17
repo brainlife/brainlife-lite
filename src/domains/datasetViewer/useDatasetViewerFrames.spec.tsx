@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { OmeZarrDisplayMetadata } from '@/lib/neuroglancer.utils';
+import type { OmeZarrDisplayMetadata } from '@/lib/omeZarrMetadata.utils';
 import useDatasetViewerFrames from './useDatasetViewerFrames';
 
 const metadata: OmeZarrDisplayMetadata = {

@@ -1,4 +1,5 @@
 import type { SxProps, Theme } from '@mui/material';
+import type { MediaDraftType } from './PublicationSettingsGroups.helpers';
 
 /**
  * Look of the publication group editor. Values are the winners of the old global `pub2-*` rules and the
@@ -223,3 +224,36 @@ export const interactiveViewerDescriptionSx = {
     fontSize: '0.76rem',
     lineHeight: 1.3,
 } satisfies SxProps<Theme>;
+
+export const MEDIA_TYPE_OPTIONS: Array<{ value: MediaDraftType; label: string; help: string; example: string }> = [
+    {
+        value: 'interactive',
+        label: 'Interactive Viewer',
+        help: 'Choose a project dataset, then select one of the web viewers supported by its datatype.',
+        example: 'Examples: NiiVue for volumes or tracts, Neuroglancer for Zarr data.',
+    },
+    {
+        value: 'viewer-link',
+        label: 'External Link Viewer (iframe)',
+        help: 'Embed an external hosted app URL (for example web Neuroglancer or NiiVue).',
+        example: 'Example URL: https://my-viewer.org/session/abc123',
+    },
+    {
+        value: 'image',
+        label: 'Image (JPEG, PNG, etc)',
+        help: 'Add a static image and optional caption to the image gallery.',
+        example: 'Example URL: https://example.org/figures/figure-1.png',
+    },
+    {
+        value: 'video',
+        label: 'Video (MP4)',
+        help: 'Add a movie to the built-in player.',
+        example: 'Example URL: https://cdn.example.org/videos/demo.mp4',
+    },
+    {
+        value: 'asset',
+        label: 'Link / Asset (Preprint, GitHub, etc)',
+        help: 'Add an external link shown in the assets/resources section.',
+        example: 'Example URL: https://example.org/files/supplementary.pdf',
+    },
+];
