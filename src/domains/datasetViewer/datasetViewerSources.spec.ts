@@ -3,11 +3,8 @@ import type { IDataset } from '@/domains/dataset/Dataset.model';
 import type { ITask } from '@/domains/instance/Instance.model';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { ZARR_VECTORS_UI } from '@/domains/dataset/zarrVectors.utils';
-import {
-    generateOmeZarrNeuroglancerUrl,
-    getDefaultOmeZarrDisplaySettings,
-    type OmeZarrDisplayMetadata,
-} from '@/lib/neuroglancer.utils';
+import { getDefaultOmeZarrDisplaySettings, type OmeZarrDisplayMetadata } from '@/lib/omeZarrMetadata.utils';
+import { generateOmeZarrNeuroglancerUrl } from '@/lib/omeZarrNeuroglancer.utils';
 import {
     DatasetViewerSourceDeps,
     isTaskAccessible,
@@ -23,8 +20,8 @@ import {
 } from './datasetViewerSources';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), signedTaskFile: vi.fn(), inspectOmeZarr: vi.fn() }));
-vi.mock('@/lib/neuroglancer.utils', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@/lib/neuroglancer.utils')>()),
+vi.mock('@/lib/omeZarrMetadata.utils', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/lib/omeZarrMetadata.utils')>()),
     inspectOmeZarrDisplayMetadata: mocks.inspectOmeZarr,
 }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));

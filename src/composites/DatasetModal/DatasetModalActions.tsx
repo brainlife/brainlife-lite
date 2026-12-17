@@ -21,6 +21,7 @@ function DatasetModalActions({
     availableDatasets,
     canDelete,
     onDeleted,
+    jwt,
 }: {
     dataset: IDatasetDetail | undefined;
     userId: string | undefined;
@@ -28,6 +29,8 @@ function DatasetModalActions({
     availableDatasets: IDataset[];
     canDelete: boolean;
     onDeleted: () => void;
+    /** Signed-in user's token, for the dataset download link. */
+    jwt: string | undefined;
 }) {
     const { projectId } = useParams<{ projectId: string | undefined }>();
     const { mutate: deleteDatasets, isPending: deleteDatasetsIsPending } = useDeleteDatasets();
@@ -110,6 +113,7 @@ function DatasetModalActions({
                     menuAnchorEl={downloadMenuAnchor}
                     onMenuClose={() => setDownloadMenuAnchor(null)}
                     dataset={dataset}
+                    jwt={jwt}
                 />
             )}
 

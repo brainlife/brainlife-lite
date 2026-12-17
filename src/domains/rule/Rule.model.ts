@@ -5,7 +5,18 @@ export type IRuleWithPopulatedAppAndInputOutputDatatypes = Omit<IRule, 'app'> & 
     app: IAppWithInputOutputDatatypes;
 };
 
+/** Set on a copy of a lab's or center's standard pipeline step; only warehouse's sync changes the copy. */
+export interface IRuleManaged {
+    pipeline: string;
+    step: string;
+    version: number;
+    organization: string;
+    paused_by?: string;
+    paused_date?: string;
+}
+
 export interface IRule {
+    managed?: IRuleManaged;
     active?: boolean;
     app?: string | IApp;
     branch?: string;

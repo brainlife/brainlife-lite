@@ -3,13 +3,11 @@ const path = require('path');
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/domains/datasetViewer/DatasetViewerSidebar.tsx',
     'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
     'src/features/Apps/hooks/useAppEdit.tsx',
     'src/features/Assistant/Assistant.tsx',
     'src/features/BossDB/BossDBS3Browser.tsx',
     'src/features/CompetitionReview/CompetitionReview.tsx',
-    'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
     'src/composites/ProcessEditorAddAppModal/ProcessEditorAddAppModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModalSummary.tsx',
@@ -26,11 +24,6 @@ const grandfatheredLongFiles = [
     'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
     'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/features/ValidationEngine/BenchmarkHeatmap.tsx',
-    'src/features/ValidationEngine/BenchmarkOverview.tsx',
-    'src/features/ValidationEngine/ConsistencyExplorer.tsx',
-    'src/features/ValidationEngine/ScoreDistributions.tsx',
-    'src/lib/neuroglancer.utils.ts',
 ];
 
 const defaultAxiosMessage =
