@@ -48,7 +48,11 @@ function DicompareFrame({ protocolId, projectId, label, version, onSaved, onRepo
         [protocolId, projectId, label, openedVersion, theme]
     );
 
-    useEffect(() => setState({ status: 'loading' }), [src]);
+    const [loadedSrc, setLoadedSrc] = useState(src);
+    if (loadedSrc !== src) {
+        setLoadedSrc(src);
+        setState({ status: 'loading' });
+    }
 
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {

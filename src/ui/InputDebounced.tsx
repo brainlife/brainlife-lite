@@ -11,12 +11,13 @@ function InputDebounced({ value, onDebouncedChange, debounceMs = 500, ...textFie
     const [internalValue, setInternalValue] = useState(value);
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const lastEmittedValueRef = useRef(value);
+    const [syncedValue, setSyncedValue] = useState(value);
 
-    // Sync internal value when external value changes
-    useEffect(() => {
+    if (value !== syncedValue) {
+        setSyncedValue(value);
         setInternalValue(value);
         lastEmittedValueRef.current = value;
-    }, [value]);
+    }
 
     // Clear timeout on unmount
     useEffect(() => {

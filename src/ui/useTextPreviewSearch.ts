@@ -25,16 +25,24 @@ export function useTextPreviewSearch({ content, previewKind, showMarkdownRaw, ha
     );
     const canHighlightPre = !!searchQuery.trim() && searchMatchCount > 0 && (previewKind === 'json' || showMarkdownRaw);
 
-    useEffect(() => {
-        if (hasSource) return;
-        setSearchQuery('');
+    const [searchedContent, setSearchedContent] = useState(content);
+    const [hadSource, setHadSource] = useState(hasSource);
+    if (searchedContent !== content) {
+        setSearchedContent(content);
         setActiveMatchIndex(0);
-    }, [hasSource]);
+    }
+    if (hadSource !== hasSource) {
+        setHadSource(hasSource);
+        if (!hasSource) {
+            setSearchQuery('');
+            setActiveMatchIndex(0);
+        }
+    }
 
-    // Reset active index when query or content changes
-    useEffect(() => {
+    const handleSearchQueryChange = (query: string) => {
+        setSearchQuery(query);
         setActiveMatchIndex(0);
-    }, [searchQuery, content]);
+    };
 
     // Scroll pre-block matches into view
     useEffect(() => {
@@ -88,7 +96,7 @@ export function useTextPreviewSearch({ content, previewKind, showMarkdownRaw, ha
 
     return {
         searchQuery,
-        setSearchQuery,
+        handleSearchQueryChange,
         activeMatchIndex,
         searchMatchCount,
         searchHighlightedHtml,
