@@ -1,6 +1,6 @@
 import { Box, Icon } from '@mui/material';
 import { GripVertical } from 'lucide-react';
-import { createContext, PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, PropsWithChildren, useRef, useState } from 'react';
 
 const MAX_SIZE = window.innerWidth * (5 / 8);
 const MIN_SIZE = window.innerWidth / 3;
@@ -12,29 +12,20 @@ export const SidePanelValuesContext = createContext<SidePanelValues | undefined>
     width: 0,
 });
 
+function openWidth(size: number) {
+    const percentage = size >= 1 ? 1 : size <= 0 ? 0 : size;
+    return Math.min(Math.max(MAX_SIZE * percentage, MIN_SIZE), MAX_SIZE);
+}
+
 export const SidePanelProvider = ({ children, open, size }: PropsWithChildren<{ open: boolean; size: number }>) => {
-    const [width, setWidth] = useState(0);
-    const [expanded, setExpanded] = useState(false);
+    const [width, setWidth] = useState(open ? openWidth(size) : 0);
+    const [panelProps, setPanelProps] = useState({ open, size });
     const panelRef = useRef<HTMLDivElement>(null);
 
-    const expandSidePanel = useCallback((percentage?: number) => {
-        setExpanded(() => {
-            const width = MAX_SIZE * (percentage ?? 0.5);
-            if (width < MIN_SIZE) setWidth(MIN_SIZE);
-            else if (width > MAX_SIZE) setWidth(MAX_SIZE);
-            else setWidth(width);
-
-            return true;
-        });
-    }, []);
-
-    const closeSidePanel = useCallback(() => {
-        if (expanded === false) return;
-        setExpanded(() => {
-            setWidth(0);
-            return false;
-        });
-    }, [expanded]);
+    if (panelProps.open !== open || panelProps.size !== size) {
+        setPanelProps({ open, size });
+        setWidth(open ? openWidth(size) : 0);
+    }
 
     const onStartResizing = (mouseDownEvent: React.MouseEvent<HTMLDivElement>) => {
         if (width === undefined) return;
@@ -59,14 +50,6 @@ export const SidePanelProvider = ({ children, open, size }: PropsWithChildren<{ 
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
     };
-
-    useEffect(() => {
-        if (open) {
-            expandSidePanel(size >= 1 ? 1 : size <= 0 ? 0 : size);
-        } else {
-            closeSidePanel();
-        }
-    }, [closeSidePanel, expandSidePanel, open, size]);
 
     return (
         <SidePanelValuesContext.Provider value={{ width }}>

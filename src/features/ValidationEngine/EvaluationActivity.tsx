@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
     Accordion,
@@ -43,13 +43,15 @@ export default function EvaluationActivity({
     uploadErrors: Record<string, string>;
     resume: (file: Submission) => ReactNode;
 }) {
-    const [selected, setSelected] = useState('');
+    const [selected, setSelected] = useState(preferredId ?? '');
+    const [shownPreferredId, setShownPreferredId] = useState(preferredId);
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [issuesOnly, setIssuesOnly] = useState(false);
-    useEffect(() => {
+    if (shownPreferredId !== preferredId) {
+        setShownPreferredId(preferredId);
         if (preferredId) setSelected(preferredId);
-    }, [preferredId]);
+    }
     const batch =
         batches.find((row) => row.id === selected) || batches.find((row) => !TERMINAL.has(row.status)) || batches[0];
     const view = deriveActivity({ batch, busy, progress, uploadErrors });

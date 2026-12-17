@@ -61,7 +61,9 @@ function ProjectProcessingPipeline() {
     }, [getRulesIsLoading, getRulesIsError]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- React Flow controlled nodes: the user moves them, a new layout replaces them
         setNodes(layoutedNodes);
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- React Flow controlled edges: the user changes them, a new layout replaces them
         setEdges(layoutedEdges);
     }, [layoutedNodes, layoutedEdges]);
 

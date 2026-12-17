@@ -7,6 +7,28 @@ import { buildPipelineGraph } from '@/domains/pipeline/pipelineGraph.graph';
 import { pipelineGraphToCanvas } from './usePipelineGraph.canvas';
 import { applyViewSettings, IGraphViewSettings } from '@/domains/pipeline/usePipelineViewSettings';
 
+function reconcileExpandedGroupIds(
+    previous: ReadonlySet<string>,
+    groups: PipelineGraph['groups']
+): ReadonlySet<string> {
+    const liveGroupIds = new Set(groups.map((group) => group.id));
+    const expandableGroups = groups.filter((group) => group.ruleIds.length > 0);
+    const next = new Set<string>();
+    previous.forEach((groupId) => {
+        if (liveGroupIds.has(groupId)) next.add(groupId);
+    });
+    if (expandableGroups.length === 1) {
+        next.add(expandableGroups[0].id);
+    }
+    expandableGroups.forEach((group) => {
+        if (group.ruleIds.length === 1) next.add(group.id);
+    });
+    if (next.size === previous.size && [...next].every((groupId) => previous.has(groupId))) {
+        return previous;
+    }
+    return next;
+}
+
 function usePipelineGraph(
     rules: IRule[] | undefined,
     pipelines: IProjectPipeline | undefined,
@@ -61,26 +83,11 @@ function usePipelineGraph(
     }, []);
 
     // Drop expand state for groups that no longer exist; auto-expand sole / single-rule groups
-    useEffect(() => {
-        const liveGroupIds = new Set(canvasGraph.groups.map((group) => group.id));
-        const expandableGroups = canvasGraph.groups.filter((group) => group.ruleIds.length > 0);
-        setExpandedGroupIds((previous) => {
-            const next = new Set<string>();
-            previous.forEach((groupId) => {
-                if (liveGroupIds.has(groupId)) next.add(groupId);
-            });
-            if (expandableGroups.length === 1) {
-                next.add(expandableGroups[0].id);
-            }
-            expandableGroups.forEach((group) => {
-                if (group.ruleIds.length === 1) next.add(group.id);
-            });
-            if (next.size === previous.size && [...next].every((groupId) => previous.has(groupId))) {
-                return previous;
-            }
-            return next;
-        });
-    }, [canvasGraph.groups]);
+    const [reconciledGroups, setReconciledGroups] = useState<PipelineGraph['groups'] | null>(null);
+    if (reconciledGroups !== canvasGraph.groups) {
+        setReconciledGroups(canvasGraph.groups);
+        setExpandedGroupIds((previous) => reconcileExpandedGroupIds(previous, canvasGraph.groups));
+    }
 
     const [layoutedNodes, setLayoutedNodes] = useState<Node[]>([]);
     const [layoutedEdges, setLayoutedEdges] = useState<Edge<IPipelineEdgeData>[]>([]);

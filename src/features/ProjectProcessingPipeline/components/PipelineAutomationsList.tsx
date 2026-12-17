@@ -258,6 +258,7 @@ function PipelineAutomationsList({
 
             {editingGroup?.pipelineItemIndex != null && (
                 <EditAutomationGroupDialog
+                    key={editingGroup.id}
                     isOpen
                     onClose={() => setEditingGroup(null)}
                     itemIndex={editingGroup.pipelineItemIndex}
