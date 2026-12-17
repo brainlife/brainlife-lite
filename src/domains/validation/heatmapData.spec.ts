@@ -1,4 +1,11 @@
-import { heatmapColor, heatmapGradient } from './heatmapData';
+import { BenchmarkDistributions } from './validationEngine';
+import {
+    benchmarkImageScore,
+    hasUnmatchedScores,
+    heatmapColor,
+    heatmapColumnCount,
+    heatmapGradient,
+} from './heatmapData';
 
 const mixPercent = (backgroundColor: string) => Number(backgroundColor.match(/(\d+)%\)$/)![1]);
 const lightBrightness = (backgroundColor: string) =>
@@ -51,5 +58,72 @@ describe('heatmapGradient', () => {
         const stops = heatmapGradient('dark').match(/color-mix\([^)]*\)[^,)]*\)?/g)!;
         expect(stops[0]).toContain('var(--mui-palette-background-paper)');
         expect(heatmapGradient('dark')).toContain('rgb(245,250,255) 100%)');
+    });
+});
+
+describe('heatmapColumnCount', () => {
+    it('fits one column per 58px beside the name column', () => {
+        expect(heatmapColumnCount(180 + 58 * 3, 180)).toBe(3);
+        expect(heatmapColumnCount(180 + 58 * 3 - 1, 180)).toBe(2);
+    });
+
+    it('always shows at least one column and never more than twelve', () => {
+        expect(heatmapColumnCount(0, 180)).toBe(1);
+        expect(heatmapColumnCount(5000, 108)).toBe(12);
+    });
+});
+
+describe('benchmarkImageScore', () => {
+    const cases = [
+        { caseId: 'a', benchmarkCaseId: 'b1', metrics: { raw: { dice: 0.7 } } },
+        { caseId: 'b', benchmarkCaseId: 'b2', metrics: { raw: { dice: 1.4 } } },
+        { caseId: 'c', benchmarkCaseId: 'b3', metrics: { raw: { dice: 0.1 } } },
+        { caseId: 'd', benchmarkCaseId: 'b3', metrics: { raw: { dice: 0.2 } } },
+    ];
+
+    it('returns the score of the single case mapped to the benchmark image', () => {
+        expect(benchmarkImageScore(cases, 'b1', 'raw', 'dice')).toBe(0.7);
+    });
+
+    it('returns nothing for missing, ambiguous or out-of-range scores', () => {
+        expect(benchmarkImageScore(cases, 'none', 'raw', 'dice')).toBeUndefined();
+        expect(benchmarkImageScore(cases, 'b3', 'raw', 'dice')).toBeUndefined();
+        expect(benchmarkImageScore(cases, 'b2', 'raw', 'dice')).toBeUndefined();
+        expect(benchmarkImageScore(cases, 'b1', 'raw', 'recall')).toBeUndefined();
+    });
+});
+
+describe('hasUnmatchedScores', () => {
+    const distributions = (benchmarkCaseId: string | null): BenchmarkDistributions => ({
+        comparisonKey: 'k',
+        benchmarkCases: [{ id: 'b1', label: 'A' }],
+        rows: [{ batchId: 'x', expectedCaseCount: 1, cases: [{ caseId: 'c', benchmarkCaseId, metrics: {} }] }],
+    });
+
+    it('is false when every case maps to a manifest image', () => {
+        expect(hasUnmatchedScores(distributions('b1'))).toBe(false);
+    });
+
+    it('is true when a case has no or an unknown benchmark image', () => {
+        expect(hasUnmatchedScores(distributions('zzz'))).toBe(true);
+        expect(hasUnmatchedScores(distributions(null))).toBe(true);
+    });
+
+    it('is true when only one of several rows or cases is unmatched', () => {
+        const matched = { caseId: 'c1', benchmarkCaseId: 'b1', metrics: {} };
+        const unmatched = { caseId: 'c2', benchmarkCaseId: 'zzz', metrics: {} };
+        const withRows = (cases: (typeof matched)[][]): BenchmarkDistributions => ({
+            comparisonKey: 'k',
+            benchmarkCases: [{ id: 'b1', label: 'A' }],
+            rows: cases.map((rowCases, index) => ({ batchId: `x${index}`, expectedCaseCount: 1, cases: rowCases })),
+        });
+        expect(hasUnmatchedScores(withRows([[matched], [unmatched]]))).toBe(true);
+        expect(hasUnmatchedScores(withRows([[unmatched], [matched]]))).toBe(true);
+        expect(hasUnmatchedScores(withRows([[matched, unmatched]]))).toBe(true);
+        expect(hasUnmatchedScores(withRows([[unmatched, matched]]))).toBe(true);
+    });
+
+    it('is undefined before the distributions load', () => {
+        expect(hasUnmatchedScores(undefined)).toBeUndefined();
     });
 });

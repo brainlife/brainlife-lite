@@ -1,337 +1,249 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-    buildPublicS3StoreUrl,
-    generateBossDBNeuroglancerUrl,
-    generateBossDBOverlayNeuroglancerUrl,
-    generateOmeZarrNeuroglancerUrl,
-    getDefaultOmeZarrDisplaySettings,
-    inspectOmeZarrDisplayMetadata,
+    extractLayerName,
+    generateNeuroglancerUrl,
+    generateNiftiNeuroglancerUrl,
+    generateZarrNeuroglancerUrl,
+    isNiftiFile,
+    isZarrFile,
 } from './neuroglancer.utils';
 
-afterEach(() => {
-    vi.restoreAllMocks();
+const stateOf = (viewerUrl: string) => JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
+
+describe('extractLayerName', () => {
+    it.each([
+        ['https://example.org/a/brain.nii.gz|gzip:|nifti:', 'brain.nii.gz'],
+        ['https://example.org/a/brain.nii?sig=1', 'brain.nii'],
+        ['brain', 'brain'],
+        ['https://example.org/a/', 'layer'],
+        ['', 'layer'],
+    ])('names %j as %j', (src, name) => {
+        expect(extractLayerName(src)).toBe(name);
+    });
 });
 
-describe('OME-Zarr Neuroglancer helpers', () => {
-    it('builds a streaming BossDB image source from its public CloudVolume path', () => {
-        const viewerUrl = generateBossDBNeuroglancerUrl(
-            's3://bossdb-open-data/collection/experiment/em/',
-            'em',
-            'image'
-        );
-        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
+describe('generateNiftiNeuroglancerUrl', () => {
+    it('builds a 4D bold view of a .nii file by default', () => {
+        const viewerUrl = generateNiftiNeuroglancerUrl('https://example.org/sub/bold.nii');
 
-        expect(state.layers[0]).toMatchObject({
-            type: 'image',
-            source: 'precomputed://s3://bossdb-open-data/collection/experiment/em',
-            name: 'em',
-        });
-    });
-
-    it('uses a segmentation layer for BossDB annotation channels', () => {
-        const viewerUrl = generateBossDBNeuroglancerUrl(
-            's3://bossdb-open-data/collection/experiment/seg',
-            'seg',
-            'segmentation'
-        );
-        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
-
-        expect(state.layers[0].type).toBe('segmentation');
-    });
-
-    it('combines compatible BossDB image and annotation channels in one viewer state', () => {
-        const viewerUrl = generateBossDBOverlayNeuroglancerUrl([
-            { cloudpath: 's3://bossdb-open-data/example/scan/em', name: 'em', type: 'image' },
-            { cloudpath: 's3://bossdb-open-data/example/scan/seg', name: 'seg', type: 'segmentation' },
-        ]);
-        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
-
-        expect(state.layers).toHaveLength(2);
-        expect(state.layers[0]).toMatchObject({ type: 'image', name: 'em' });
-        expect(state.layers[1]).toMatchObject({
-            type: 'segmentation',
-            name: 'seg',
-            selectedAlpha: 0.7,
-            notSelectedAlpha: 0.35,
-        });
-    });
-
-    it('builds an encoded S3 store-root URL without enumerating objects', () => {
-        expect(buildPublicS3StoreUrl('public-bucket', 'project/sub 01/image.ome.zarr/')).toBe(
-            'https://public-bucket.s3.amazonaws.com/project/sub%2001/image.ome.zarr/'
-        );
-    });
-
-    it('uses the regional endpoint for the connects bucket', () => {
-        expect(buildPublicS3StoreUrl('apex-connects', 'project/image.ome.zarr')).toBe(
-            'https://apex-connects.s3.us-east-2.amazonaws.com/project/image.ome.zarr/'
-        );
-    });
-
-    it('lets Neuroglancer auto-detect Zarr v3 and OME metadata', () => {
-        const viewerUrl = generateOmeZarrNeuroglancerUrl('https://example.org/image.ome.zarr');
-        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
-
-        expect(state.layout).toBe('xy');
-        expect(state.layers[0]).toMatchObject({
-            type: 'auto',
-            source: 'https://example.org/image.ome.zarr/',
-            name: 'image.ome.zarr',
-        });
-        expect(state.layers[0].source).not.toContain('zarr2:');
-    });
-
-    it('derives axes and conservative channel defaults from root metadata only', async () => {
-        const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-            new Response(
-                JSON.stringify({
-                    attributes: {
-                        ome: {
-                            multiscales: [
-                                {
-                                    axes: [
-                                        { name: 'c', type: 'channel' },
-                                        { name: 'y', type: 'space' },
-                                        { name: 'x', type: 'space' },
-                                    ],
-                                    datasets: [{ path: 'scale0/image' }],
-                                },
-                            ],
-                        },
-                    },
-                    consolidated_metadata: {
-                        metadata: { 'scale0/image': { shape: [4, 8500, 11000], data_type: 'float32' } },
-                    },
-                }),
-                { status: 200 }
-            )
-        );
-
-        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/image.ome.zarr', { sample: false });
-
-        expect(fetchMock).toHaveBeenCalledTimes(1);
-        expect(fetchMock).toHaveBeenCalledWith('https://example.org/image.ome.zarr/zarr.json', { mode: 'cors' });
-        expect(metadata).toMatchObject({
-            axes: ['c', 'y', 'x'],
-            shape: [4, 8500, 11000],
-            position: [4250, 5500],
-            primaryArrayPath: 'scale0/image',
-            multiscaleValid: true,
-            invalidScaleLevels: [],
-            spatialDimensions: 2,
-            channelAxis: 'c',
-            channelOrigin: 0,
-            channelCount: 4,
-            recommendedLayout: 'xy',
-            hasPublisherDisplaySettings: false,
-        });
-        expect(metadata?.channels.map((channel) => channel.active)).toEqual([true, false, false, false]);
-    });
-
-    it('creates channel layers and uses publisher display metadata when present', () => {
-        const metadata = {
-            axes: ['c', 'z', 'y', 'x'],
-            shape: [2, 10, 20, 30],
-            position: [15, 10, 5],
-            primaryArrayPath: '0',
-            multiscaleValid: true,
-            invalidScaleLevels: [],
-            spatialDimensions: 3,
-            channelAxis: 'c',
-            channelOrigin: 0,
-            channelCount: 2,
-            recommendedLayout: '4panel' as const,
-            hasPublisherDisplaySettings: true,
-            rgbLike: false,
-            channels: [
+        expect(viewerUrl.startsWith('https://neuroglancer-demo.appspot.com/#!')).toBe(true);
+        expect(stateOf(viewerUrl)).toEqual({
+            layout: '4panel',
+            dimensions: { x: [1e-3, 'm'], y: [1e-3, 'm'], z: [1e-3, 'm'], t: [1, 's'] },
+            crossSectionScale: 1,
+            projectionScale: 512,
+            layers: [
                 {
-                    index: 0,
-                    label: 'DAPI',
-                    color: '#0000ff',
-                    active: true,
-                    window: { min: 0, max: 1000, start: 25, end: 500 },
-                },
-                { index: 1, label: 'GFP', color: '#00ff00', active: false },
-            ],
-        };
-        const display = getDefaultOmeZarrDisplaySettings(metadata);
-        const viewerUrl = generateOmeZarrNeuroglancerUrl('https://example.org/image.ome.zarr', {
-            metadata,
-            display,
-        });
-        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
-
-        expect(display).toEqual({ mode: 'composite', channelIndex: 0, useRecommendedContrast: true });
-        expect(state.layout).toBe('4panel');
-        expect(state.layers).toHaveLength(1);
-        expect(state.layers[0]).toMatchObject({
-            type: 'image',
-            localDimensions: { "c'": [1, ''] },
-            localPosition: [0],
-            shaderControls: {
-                contrast: { range: [0, 1000], window: [25, 500] },
-                color: '#0000ff',
-            },
-        });
-    });
-
-    it('falls back to the primary array when pyramid scale metadata is inconsistent', async () => {
-        vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-            new Response(
-                JSON.stringify({
-                    attributes: {
-                        ome: {
-                            multiscales: [
-                                {
-                                    axes: [
-                                        { name: 'c', type: 'channel' },
-                                        { name: 'y', type: 'space' },
-                                        { name: 'x', type: 'space' },
-                                    ],
-                                    datasets: [
-                                        {
-                                            path: 'scale0/image',
-                                            coordinateTransformations: [{ type: 'scale', scale: [1, 1, 1] }],
-                                        },
-                                        {
-                                            path: 'scale1/image',
-                                            coordinateTransformations: [{ type: 'scale', scale: [1, 16, 16] }],
-                                        },
-                                    ],
-                                },
-                            ],
-                        },
-                    },
-                    consolidated_metadata: {
-                        metadata: {
-                            'scale0/image': { shape: [3, 800, 1000] },
-                            'scale1/image': { shape: [3, 100, 125] },
-                        },
-                    },
-                }),
-                { status: 200 }
-            )
-        );
-        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/image.ome.zarr', { sample: false });
-        expect(metadata).toMatchObject({ multiscaleValid: false, invalidScaleLevels: ['scale1/image'] });
-
-        const display = getDefaultOmeZarrDisplaySettings(metadata!);
-        const viewerUrl = generateOmeZarrNeuroglancerUrl('https://example.org/image.ome.zarr', {
-            metadata: metadata!,
-            display,
-        });
-        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
-        expect(display.mode).toBe('composite');
-        expect(state.layers[0].source).toMatchObject({
-            url: 'https://example.org/image.ome.zarr/scale0/image/',
-            transform: { outputDimensions: { "c'": [1, ''], y: [1, ''], x: [1, ''] } },
-        });
-        expect(state.layers[0].localPosition).toEqual([0]);
-    });
-
-    it('accepts ordinary integer rounding in a 3D multiscale pyramid', async () => {
-        const levels = [
-            { path: '0', shape: [191, 8200, 12700], scale: [5, 5, 5] },
-            { path: '1', shape: [95, 4100, 6350], scale: [10, 10, 10] },
-            { path: '2', shape: [47, 2050, 3175], scale: [20, 20, 20] },
-            { path: '3', shape: [23, 1025, 1587], scale: [40, 40, 40] },
-            { path: '4', shape: [11, 512, 793], scale: [80, 80, 80] },
-            { path: '5', shape: [5, 256, 396], scale: [160, 160, 160] },
-            { path: '6', shape: [2, 128, 198], scale: [320, 320, 320] },
-        ];
-        vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-            const url = String(input);
-            if (url.endsWith('/zarr.json') && !levels.some((level) => url.endsWith(`/${level.path}/zarr.json`))) {
-                return new Response(
-                    JSON.stringify({
-                        zarr_format: 3,
-                        node_type: 'group',
-                        attributes: {
-                            multiscales: [
-                                {
-                                    version: '0.4',
-                                    axes: [
-                                        { name: 'z', type: 'space' },
-                                        { name: 'y', type: 'space' },
-                                        { name: 'x', type: 'space' },
-                                    ],
-                                    datasets: levels.map((level) => ({
-                                        path: level.path,
-                                        coordinateTransformations: [{ type: 'scale', scale: level.scale }],
-                                    })),
-                                },
-                            ],
-                        },
-                    }),
-                    { status: 200 }
-                );
-            }
-            const level = levels.find((candidate) => url.endsWith(`/${candidate.path}/zarr.json`));
-            return level
-                ? new Response(JSON.stringify({ shape: level.shape, data_type: 'float32' }), { status: 200 })
-                : new Response('', { status: 404 });
-        });
-
-        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/volume.ome.zarr', {
-            sample: false,
-        });
-        expect(metadata).toMatchObject({
-            axes: ['z', 'y', 'x'],
-            shape: [191, 8200, 12700],
-            position: [95.5, 4100, 6350],
-            multiscaleValid: true,
-            invalidScaleLevels: [],
-            spatialDimensions: 3,
-            recommendedLayout: '4panel',
-        });
-
-        const viewerUrl = generateOmeZarrNeuroglancerUrl('https://example.org/volume.ome.zarr', {
-            metadata: metadata!,
-            display: getDefaultOmeZarrDisplaySettings(metadata!),
-        });
-        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
-        expect(state.layers[0].source).toBe('https://example.org/volume.ome.zarr/');
-    });
-
-    it('applies a sampled contrast window to scalar volumes', () => {
-        const metadata = {
-            axes: ['z', 'y', 'x'],
-            shape: [20, 200, 300],
-            position: [150, 100, 10],
-            primaryArrayPath: '0',
-            multiscaleValid: true,
-            invalidScaleLevels: [],
-            spatialDimensions: 3,
-            channelOrigin: 0,
-            channelCount: 1,
-            channels: [
-                {
-                    index: 0,
-                    label: 'Channel 1',
-                    color: '#ff0000',
-                    active: true,
-                    window: { start: 36, end: 59 },
+                    type: 'image',
+                    source: 'https://example.org/sub/bold.nii|nifti:',
+                    name: 'bold.nii',
+                    tab: 'source',
+                    shaderControls: { normalized: { range: [0, 2000], window: [-400, 2000] } },
                 },
             ],
-            recommendedLayout: '4panel' as const,
-            hasPublisherDisplaySettings: false,
-            rgbLike: false,
-        };
-        const display = getDefaultOmeZarrDisplaySettings(metadata);
-        const viewerUrl = generateOmeZarrNeuroglancerUrl('https://example.org/volume.ome.zarr', {
-            metadata,
-            display,
+            selectedLayer: { visible: true, layer: 'bold.nii' },
+            position: [0, 0, 0, 0],
         });
-        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
+    });
 
-        expect(display).toEqual({ mode: 'single', channelIndex: 0, useRecommendedContrast: true });
-        expect(state.layers[0]).toMatchObject({
-            type: 'image',
-            source: 'https://example.org/volume.ome.zarr/',
-            shaderControls: {
-                contrast: { range: [36, 59], window: [36, 59] },
-                color: '#ffffff',
-            },
+    it('adds the gzip step for .nii.gz and applies the options', () => {
+        const viewerUrl = generateNiftiNeuroglancerUrl('https://example.org/t1.nii.gz', {
+            preset: 't1',
+            layout: 'xy',
+            host: 'https://ng.test',
+            position: [1, 2, 3, 0],
+            crossSectionScale: 2,
+            projectionScale: 64,
         });
+        const state = stateOf(viewerUrl);
+
+        expect(viewerUrl.startsWith('https://ng.test/#!')).toBe(true);
+        expect(state).toMatchObject({
+            layout: 'xy',
+            crossSectionScale: 2,
+            projectionScale: 64,
+            position: [1, 2, 3, 0],
+        });
+        expect(state.layers[0]).toMatchObject({
+            source: 'https://example.org/t1.nii.gz|gzip:|nifti:',
+            name: 't1.nii.gz',
+            shaderControls: { normalized: { range: [0, 1500], window: [0, 1500] } },
+        });
+    });
+
+    it.each([
+        ['t2', [0, 3000], [0, 3000]],
+        ['dwi', [0, 4000], [0, 4000]],
+        ['psoct', [0, 255], [0, 255]],
+        ['tractTracing', [111, 416], [111, 416]],
+    ] as const)('uses the %s preset contrast', (preset, range, window) => {
+        const state = stateOf(generateNiftiNeuroglancerUrl('https://example.org/a.nii', { preset }));
+
+        expect(state.layers[0].shaderControls.normalized).toEqual({ range, window });
+    });
+
+    it('lets Neuroglancer detect an extensionless file and centre it', () => {
+        const state = stateOf(
+            generateNiftiNeuroglancerUrl('https://dandiarchive.s3.amazonaws.com/blobs/abc/def', {
+                position: [9, 9, 9, 9],
+                projectionScale: 64,
+            })
+        );
+
+        expect(state).toEqual({
+            layout: '4panel',
+            dimensions: { x: [1e-3, 'm'], y: [1e-3, 'm'], z: [1e-3, 'm'] },
+            crossSectionScale: 1,
+            projectionScale: 256,
+            layers: [
+                {
+                    type: 'image',
+                    source: 'https://dandiarchive.s3.amazonaws.com/blobs/abc/def',
+                    name: 'def',
+                    tab: 'source',
+                },
+            ],
+            selectedLayer: { visible: true, layer: 'def' },
+        });
+    });
+
+    it.each(['https://example.org/a.nii|nifti:', 'https://example.org/a.nii.gz|gzip:|nifti:'])(
+        'keeps a source that already has its suffix: %s',
+        (src) => {
+            expect(stateOf(generateNiftiNeuroglancerUrl(src)).layers[0].source).toBe(src);
+        }
+    );
+});
+
+describe('generateZarrNeuroglancerUrl', () => {
+    it('views tract-tracing position data in micrometres along XZ', () => {
+        const state = stateOf(generateZarrNeuroglancerUrl('https://example.org/data.zarr/Pos0'));
+
+        expect(state).toEqual({
+            layout: 'xz',
+            dimensions: { x: [1e-6, 'm'], y: [1e-6, 'm'], z: [1e-6, 'm'] },
+            position: [16885, -45040, -8497, 0],
+            crossSectionScale: 4,
+            projectionScale: 4096,
+            layers: [
+                {
+                    type: 'image',
+                    source: 'https://example.org/data.zarr/Pos0/|zarr2:',
+                    name: 'Pos0',
+                    tab: 'source',
+                    shaderControls: { normalized: { range: [111, 416], window: [111, 416] } },
+                },
+            ],
+            selectedLayer: { visible: true, layer: 'Pos0' },
+        });
+    });
+
+    it('views a PS-OCT slice in 2D', () => {
+        const state = stateOf(generateZarrNeuroglancerUrl('https://example.org/data.zarr/Slice_152/'));
+
+        expect(state).toMatchObject({
+            layout: 'xy',
+            dimensions: { x: [1, ''], y: [1, ''] },
+            position: [2225, 2528],
+            crossSectionScale: 1,
+            projectionScale: 1024,
+        });
+        expect(state.layers[0]).toMatchObject({
+            source: 'https://example.org/data.zarr/Slice_152/|zarr2:',
+            name: 'Slice_152',
+            shaderControls: { normalized: { range: [0, 255], window: [0, 255] } },
+        });
+    });
+
+    it('uses moderate defaults for other Zarr stores', () => {
+        const viewerUrl = generateZarrNeuroglancerUrl('https://example.org/image.zarr|zarr2:');
+        const state = stateOf(viewerUrl);
+
+        expect(viewerUrl.startsWith('https://neuroglancer-demo.appspot.com/#!')).toBe(true);
+        expect(state).toMatchObject({
+            layout: 'xy',
+            dimensions: { x: [1, ''], y: [1, ''] },
+            position: [500, 500],
+            crossSectionScale: 1,
+            projectionScale: 1024,
+        });
+        expect(state.layers[0]).toMatchObject({
+            source: 'https://example.org/image.zarr|zarr2:',
+            name: 'image.zarr',
+            shaderControls: { normalized: { range: [0, 1000], window: [0, 1000] } },
+        });
+        expect(state.selectedLayer.layer).toBe('image.zarr');
+    });
+
+    it('treats position data as tract tracing even inside a slice folder', () => {
+        expect(stateOf(generateZarrNeuroglancerUrl('https://example.org/Slice_1/Pos2')).layout).toBe('xz');
+    });
+
+    it('lets options override the data-type defaults', () => {
+        const viewerUrl = generateZarrNeuroglancerUrl('https://example.org/data.zarr/pos3', {
+            layout: '4panel',
+            host: 'https://ng.test',
+            position: [1, 2, 3],
+            crossSectionScale: 8,
+            projectionScale: 16,
+        });
+
+        expect(viewerUrl.startsWith('https://ng.test/#!')).toBe(true);
+        expect(stateOf(viewerUrl)).toMatchObject({
+            layout: '4panel',
+            position: [1, 2, 3],
+            crossSectionScale: 8,
+            projectionScale: 16,
+            dimensions: { x: [1e-6, 'm'], y: [1e-6, 'm'], z: [1e-6, 'm'] },
+        });
+    });
+
+    it('falls back to a generic layer name', () => {
+        expect(stateOf(generateZarrNeuroglancerUrl('/')).layers[0].name).toBe('zarr');
+    });
+});
+
+describe('isNiftiFile', () => {
+    it.each([
+        ['brain.nii', true],
+        ['BRAIN.NII.GZ', true],
+        ['brain.nii.gz.json', false],
+        ['brain.zarr', false],
+    ])('%s → %s', (filename, expected) => {
+        expect(isNiftiFile(filename)).toBe(expected);
+    });
+});
+
+describe('isZarrFile', () => {
+    it.each([
+        ['image.ZARR', true],
+        ['image.zarr/0/.zarray', true],
+        ['Slice_12', true],
+        ['slice_12', true],
+        ['Slice_12_old', false],
+        ['scan_Pos4', true],
+        ['Pos4_extra', false],
+        ['zarr.json', false],
+    ])('%s → %s', (filename, expected) => {
+        expect(isZarrFile(filename)).toBe(expected);
+    });
+});
+
+describe('generateNeuroglancerUrl', () => {
+    it('builds a NIfTI view for NIfTI files', () => {
+        const viewerUrl = generateNeuroglancerUrl('https://example.org/blob', 'brain.nii.gz', { preset: 't2' });
+
+        expect(viewerUrl).toBe(generateNiftiNeuroglancerUrl('https://example.org/blob', { preset: 't2' }));
+    });
+
+    it('builds a Zarr view for Zarr files', () => {
+        const viewerUrl = generateNeuroglancerUrl('https://example.org/a.zarr', 'a.zarr', { layout: 'yz' });
+
+        expect(viewerUrl).toBe(generateZarrNeuroglancerUrl('https://example.org/a.zarr', { layout: 'yz' }));
+        expect(stateOf(viewerUrl!).layout).toBe('yz');
+    });
+
+    it('returns null for other files', () => {
+        expect(generateNeuroglancerUrl('https://example.org/a.tif', 'a.tif')).toBeNull();
     });
 });

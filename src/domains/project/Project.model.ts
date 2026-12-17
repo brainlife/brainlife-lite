@@ -104,6 +104,8 @@ export interface IProject {
         agreement?: string | undefined;
         _id?: string | undefined;
     }[];
+    /** the lab or center the project is filed under */
+    organization?: string | null;
     admins: string[];
     members: string[];
     guests: string[];

@@ -1,6 +1,7 @@
 import { ButtonOwnProps } from '@mui/material';
 import {
     BookOpen,
+    Building2,
     Database,
     Folder,
     FolderOpen,
@@ -90,6 +91,12 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Shapes size={NAV_ICON_SIZE} />,
                 matchPath: '/datatypes',
                 matchScope: 'mine',
+            },
+            {
+                name: 'Organizations',
+                path: '/organizations',
+                icon: <Building2 size={NAV_ICON_SIZE} />,
+                matchPath: ['/organizations', '/organizations/:organizationId'],
             },
             {
                 name: 'Validation Engine',
