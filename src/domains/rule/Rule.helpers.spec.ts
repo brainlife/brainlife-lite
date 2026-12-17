@@ -1,8 +1,5 @@
 import { IApp } from '@/domains/app/App.model';
-import {
-    buildRuleConfigFromAppAndTaskConfig,
-    removeUndefinedOrNullProperties,
-} from './ProjectProcessingPipeline.helpers';
+import { buildRuleConfigFromAppAndTaskConfig, removeUndefinedOrNullProperties } from './Rule.helpers';
 
 const app: IApp = {
     _id: 'app',

@@ -1,4 +1,5 @@
 import { IApp } from '@/domains/app/App.model';
+import { ITask, ITaskConfig } from '@/domains/instance/Instance.model';
 import { IRule } from './Rule.model';
 
 // modifies the original rule object
@@ -59,4 +60,148 @@ export function updateRuleWithInputs(
     });
 
     return rule;
+}
+
+export function initEmptyRule(): IRule {
+    return {
+        // app tab stuff
+        config: {},
+
+        // input tab stuff
+        subject_match: '',
+        session_match: '',
+        extra_datatype_tags: {},
+        input_selection: {},
+        input_multicount: {},
+        input_project_override: {},
+        input_subject: {},
+        input_session: {},
+        input_tags: {},
+
+        // output tab stuff
+        output_tags: {},
+        archive: {},
+    };
+}
+
+export function buildRule(
+    ruleName: string,
+    projectId: string,
+    app: IApp,
+    taskConfig: ITaskConfig,
+    inputSettings: {
+        id?: string;
+        extra_datatype_tags?: string[];
+        input_selection?: boolean;
+        input_multicount?: number | undefined;
+        input_project_override?: string | undefined;
+        input_subject?: string | undefined;
+        input_session?: string | undefined;
+        input_tags?: string[];
+    }[],
+    outputSettings: {
+        id?: string;
+        output_tags?: string[];
+        archive?: boolean;
+        desc?: string;
+    }[],
+    subjectMatch?: string,
+    sessionMatch?: string
+) {
+    const rule: IRule = {
+        ...initRulePropertiesFromAppInputOutputs(app, inputSettings, outputSettings),
+        subject_match: subjectMatch || '',
+        session_match: sessionMatch || '',
+        app: app._id,
+        name: ruleName,
+        branch: app.github_branch,
+        project: projectId,
+        config: buildRuleConfigFromAppAndTaskConfig(app, taskConfig),
+    };
+    removeUndefinedOrNullProperties(rule.input_subject);
+    removeUndefinedOrNullProperties(rule.input_project_override);
+    removeUndefinedOrNullProperties(rule.input_session);
+
+    return rule;
+}
+
+export function initRulePropertiesFromAppInputOutputs(
+    app: IApp,
+    taskConfigInputs: {
+        id?: string;
+        extra_datatype_tags?: string[];
+        input_selection?: boolean;
+        input_multicount?: number | undefined;
+        input_project_override?: string | undefined;
+        input_subject?: string | undefined;
+        input_session?: string | undefined;
+        input_tags?: string[];
+    }[],
+    taskConfigOutputs: {
+        id?: string;
+        output_tags?: string[];
+        archive?: boolean;
+        desc?: string;
+    }[]
+) {
+    const rule: IRule = initEmptyRule();
+    updateRuleWithInputs(rule, app, taskConfigInputs);
+    updateRuleWithOutputs(rule, app, taskConfigOutputs);
+    return rule;
+}
+
+export function updateRuleWithOutputs(
+    rule: IRule,
+    app: IApp,
+    updatedTaskConfigOutputs: {
+        id?: string;
+        output_tags?: string[];
+        archive?: boolean;
+        desc?: string;
+    }[]
+) {
+    app.outputs.forEach((output) => {
+        const outputId = output.id;
+        const taskOutput = updatedTaskConfigOutputs?.find((aTaskOutput) => aTaskOutput.id === outputId);
+        if (!outputId || !taskOutput) return;
+
+        const defaultDateTag = new Date().toLocaleDateString().toString().replace(/\W/g, '_');
+
+        if (rule.output_tags) {
+            rule.output_tags[outputId] =
+                taskOutput.output_tags && taskOutput.output_tags.length > 0 ? taskOutput.output_tags : [defaultDateTag];
+        }
+
+        if (rule.archive) {
+            rule.archive[outputId] = {
+                do: taskOutput.archive !== undefined ? taskOutput.archive : false,
+                desc: taskOutput.desc ? taskOutput.desc : '',
+            };
+        }
+    });
+}
+
+export function buildRuleConfigFromAppAndTaskConfig(app: IApp, config: ITask['config']) {
+    const newConfig: IRule['config'] = {};
+
+    if (!config || !app.config) return newConfig;
+    for (const key in app.config) {
+        const appConfigForKey = app.config[key];
+        if (appConfigForKey === undefined || appConfigForKey.type === 'input') continue;
+
+        const value = config[key] ?? appConfigForKey.default;
+        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+            newConfig[key] = value;
+        }
+    }
+
+    return newConfig;
+}
+
+export function removeUndefinedOrNullProperties<T extends Record<string, unknown>>(obj: T | undefined) {
+    for (const key in obj) {
+        if (obj[key] === undefined || obj[key] === null) delete obj[key];
+    }
+
+    return obj;
 }

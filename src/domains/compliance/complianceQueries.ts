@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 import axiosInstance from '@/app/axios.config';
-import { retryUnlessRefused } from '@/lib/queryRetry';
+import { isStaleSignInError, retryUnlessRefused } from '@/lib/queryRetry';
 
 export type ComplianceStatus = 'passed' | 'flagged' | 'accepted' | 'rejected';
 
@@ -44,7 +44,7 @@ async function nullWhenRefused<T>(read: () => Promise<T>): Promise<T | null> {
         return await read();
     } catch (err) {
         const status = axios.isAxiosError(err) ? err.response?.status : undefined;
-        if (status === 401 || status === 403) return null;
+        if ((status === 401 || status === 403) && !isStaleSignInError(err)) return null;
         throw err;
     }
 }

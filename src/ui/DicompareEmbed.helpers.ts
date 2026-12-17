@@ -25,6 +25,7 @@ export function dicompareEditUrl({
     projectId,
     label,
     version,
+    embed,
 }: {
     base: string;
     warehouseUrl: string;
@@ -32,6 +33,8 @@ export function dicompareEditUrl({
     projectId?: string;
     label?: string;
     version?: number;
+    /** dicompare without its own chrome, to sit in an iframe on a brainlife page; theme follows the page */
+    embed?: { theme: 'light' | 'dark' };
 }): string {
     const absolute = new URL(warehouseUrl, window.location.origin).toString();
     let url = `${base}workspace?brainlife=${encodeURIComponent(absolute)}&protocol=${encodeURIComponent(protocolId)}`;
@@ -40,11 +43,21 @@ export function dicompareEditUrl({
         if (label !== undefined) url += `&label=${encodeURIComponent(label)}`;
         if (version !== undefined) url += `&version=${version}`;
     }
+    if (embed) url += `&embed=1&theme=${embed.theme}`;
     return url;
 }
 
 export function reportAcquisitionStubs(complianceResults: unknown[]): object[] {
     return complianceResults.map(() => ({}));
+}
+
+/** The kit prints `Validation error: ${error}`; a stored `error: true` carries no text of its own. */
+export function reportResultsForDisplay(complianceResults: unknown[]): unknown[] {
+    return complianceResults.map((r) =>
+        r && typeof r === 'object' && (r as { error?: unknown }).error === true
+            ? { ...r, error: 'missing from the session or not checked' }
+            : r
+    );
 }
 
 export async function loadDicompareRenderer(

@@ -2,20 +2,11 @@ const path = require('path');
 
 const grandfatheredLongFiles = [
     'src/app/AppRoutes.tsx',
-    'src/domains/task/AwsBatchTask.tsx',
     'src/composites/DatasetModal/DatasetModal.tsx',
-    'src/domains/datasetViewer/DatasetViewerSidebar.tsx',
-    'src/domains/datatype/Datatype.tsx',
-    'src/features/ProjectProcessingSummary/components/FilteredSubjectSessionByInputDisplayTable.tsx',
-    'src/ui/TextPreviewDialog.tsx',
-    'src/features/BossDB/BossDBS3Browser.tsx',
-    'src/features/CompetitionReview/CompetitionReview.tsx',
-    'src/features/ProjectData/components/CompatibleViewerDialog.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModal.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAppNodeModalSummary.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAutomationsList.tsx',
     'src/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem.tsx',
-    'src/features/Projects/components/ProjectListItem.tsx',
     'src/features/PublicationSettings/components/PublicS3PathBrowser.tsx',
     'src/features/Publications/components/PublicationListItem.tsx',
     'src/features/Publications/components/PublicationPagePub2.tsx',
@@ -25,12 +16,6 @@ const grandfatheredLongFiles = [
     'src/features/PublicationSettings/components/PublicationSettingsGroupMediaInteractive.tsx',
     'src/features/PublicationSettings/components/PublicationSettingsGroupPeople.tsx',
     'src/features/PublicationSettings/hooks/usePublicationSettingsGroupForm.tsx',
-    'src/features/ValidationEngine/BenchmarkHeatmap.tsx',
-    'src/features/ValidationEngine/BenchmarkOverview.tsx',
-    'src/features/ValidationEngine/ConsistencyExplorer.tsx',
-    'src/features/ValidationEngine/ScoreDistributions.tsx',
-    'src/lib/neuroglancer.utils.ts',
-    'src/ui/NiiVue/NiiVueViewer.tsx',
 ];
 
 const defaultAxiosMessage =
