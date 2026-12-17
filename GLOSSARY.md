@@ -168,7 +168,7 @@ The validation engine at `/validation-engine`, with the leaderboard, benchmark h
 
 ## Domains
 
-One entry per folder in `src/domains`. Each entry names the backend resource and what the folder owns. Warehouse, Amaretti and auth are brainlife's own APIs.
+One entry per folder in `src/domains`. Each entry names the backend resource and what the folder owns. Warehouse, Amaretti, auth and the assistant API are brainlife's own APIs.
 
 **app**:
 Apps from warehouse `app/`: the app model, its queries and create, update and delete hooks, the app edit draft, and the app selectors and cards.
@@ -177,10 +177,10 @@ Apps from warehouse `app/`: the app model, its queries and create, update and de
 Skai chat sessions from the assistant API: sessions, sharing, feedback and job cancelling, the chat state hook, and the message components that render a conversation.
 
 **awsBatch**:
-AWS Batch runs from Amaretti: a task's batch job and its CloudWatch logs, and the signed output files of a batch run.
+AWS Batch runs from Amaretti: a task's batch job and its CloudWatch logs, and download links for a batch run's output files.
 
 **bossDB**:
-BossDB datasets from the BossDB metadata API: the model and queries for its collections and channels.
+BossDB datasets: the collections catalog from a BossDB metadata snapshot on S3, and channel counts and resource queries from the BossDB metadata API. Holds the model and queries for collections and channels.
 
 **citation**:
 Citations for a DOI from warehouse `pub/doi`, and the button that copies one.
@@ -198,7 +198,7 @@ Dandisets from the DANDI Archive API: the model and queries for dandisets, versi
 A project's dashboard summary from warehouse `dashboard/:projectId/summary`: datatype coverage and the cards it can show.
 
 **dataset**:
-Datasets from warehouse `dataset/`: the model, queries, and hooks that update, archive, delete, copy, stage and register datasets, plus dataset provenance and visualization file helpers.
+Datasets from warehouse `dataset/`: the model, queries, and hooks that update, archive, delete, copy, stage and register datasets (staging also reads Amaretti `task/`), plus dataset provenance and visualization file helpers.
 
 **datasetViewer**:
 The dataset viewer dialog, opened from several features. It owns no endpoint: it reads files of datasets, tasks, DANDI and EMBER assets and picks a visualizer for each.
@@ -216,7 +216,7 @@ ezBIDS conversion sessions from the ezBIDS API, and the hook that imports a fini
 Amaretti instances (processes): the instance and task models, queries, create, update and delete hooks, the process editor graph, and the dialogs that create a process.
 
 **openNeuro**:
-OpenNeuro snapshot sizes from the OpenNeuro GraphQL API, and the complete public catalogs of DANDI and EMBER used by the public dataset search.
+OpenNeuro snapshot sizes from the OpenNeuro GraphQL API, and the complete public catalogs of DANDI and EMBER used by the public dataset search, with datatype names from warehouse `datatype`.
 
 **organization**:
 Labs and centers from auth `organization/` and warehouse `organization/:id/summary` and `path`: the model, roles, the path from center to lab, and the trail UI.
@@ -243,13 +243,13 @@ Pipeline rules from warehouse `rule/` and `rule/log`: the rule and pipeline mode
 Project tables such as participants.tsv from warehouse `table/:projectId`: the table list and its rows.
 
 **task**:
-Amaretti tasks from `task/` and `taskevent/`: the model, queries, create, rerun, stop, update and delete hooks, products, and the task status, run and file components.
+Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task status enum and product model, queries, create, rerun, stop, update and delete hooks, products, and the task status, run and file components.
 
 **taskDiagnostic**:
 A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, preview and download.
 
 **taskFile**:
-Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download and selection inspection.
+Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download, and checking the size of a selection of S3 files.
 
 **user**:
 Users from auth: profiles, the profile update hook, JWTs, and the avatar and user selector components.
