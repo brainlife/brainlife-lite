@@ -33,5 +33,6 @@ src/features/<Feature>/<Section>/hooks/<File>
 
 -   `features/PublicationPage` drops to 23 files and gets `Pub2/` (12). `features/ValidationEngine` drops to 9 and gets `Submission/` (9), `Leaderboard/` (9) and `Evaluations/` (3).
 -   `Leaderboard/` holds the benchmark charts as well, because the leaderboard renders them and sections may not import each other.
+-   `Submission/` holds the evaluation activity files too, because the submission modal renders them.
 -   Files that two sections both need stay in the parent feature (for example the image review drawer and `ScoringModeHelp` in `ValidationEngine`).
 -   Moves into sections are file moves with import updates and no logic changes.

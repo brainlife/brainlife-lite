@@ -135,7 +135,8 @@ module.exports = {
         'boundaries/elements': [
             { type: 'app', pattern: 'src/app', partialMatch: false },
             // The section pattern comes first so it wins: a file under src/features/<F>/<Section>/ is a section, not
-            // its feature. A section is a PascalCase folder directly inside a feature.
+            // its feature. A section is a PascalCase folder directly inside a feature. The pattern is meant for folders only;
+            // PascalCase files at a feature root still resolve to `feature` (checked by hand when this was added).
             {
                 type: 'section',
                 pattern: 'src/features/*/[A-Z]*',
