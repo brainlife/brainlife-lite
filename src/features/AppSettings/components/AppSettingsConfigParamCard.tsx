@@ -1,4 +1,4 @@
-import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
+import { IAppEditConfigParam } from '@/domains/app/AppEditDraft.model';
 import { Box, Chip, Divider, FormLabel, IconButton, InputAdornment, Paper, TextField } from '@mui/material';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { useId } from 'react';

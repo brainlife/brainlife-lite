@@ -4,7 +4,7 @@ import {
     IAppEditInput,
     IAppEditInputFile,
     IAppEditOutput,
-} from '@/features/Apps/AppSettings.types';
+} from '@/domains/app/AppEditDraft.model';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp, IAppConfig } from '@/domains/app/App.model';

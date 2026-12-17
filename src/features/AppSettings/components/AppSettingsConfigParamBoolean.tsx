@@ -1,5 +1,5 @@
 import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
-import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
+import { IAppEditConfigParam } from '@/domains/app/AppEditDraft.model';
 import { Box, FormLabel, MenuItem, Stack, TextField } from '@mui/material';
 import { useId } from 'react';
 import { advancedOptionDescription, readOnlyDescription } from './AppSettingsConfigParamCard';

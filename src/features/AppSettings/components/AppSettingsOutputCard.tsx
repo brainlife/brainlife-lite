@@ -1,6 +1,6 @@
 import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
-import { getDatatypeMapEntry } from '@/features/Apps/AppSettings.helpers';
-import { IAppEditOutput } from '@/features/Apps/AppSettings.types';
+import { getDatatypeMapEntry } from '@/domains/app/AppEditDraft.helpers';
+import { IAppEditOutput } from '@/domains/app/AppEditDraft.model';
 import { IDatatypesMap } from '@/domains/datatype/datatypeQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Divider, FormLabel, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';

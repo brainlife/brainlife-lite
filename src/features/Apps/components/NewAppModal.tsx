@@ -1,7 +1,7 @@
 import BaseModal from '@/ui/Layout/BaseModal';
 import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
 import { useAuth } from '@/app/AuthContext';
-import { createNewAppEditDraft, serializeEditDraft } from '@/features/Apps/AppSettings.helpers';
+import { createNewAppEditDraft, serializeEditDraft } from '@/domains/app/AppEditDraft.helpers';
 import useCreateApp from '@/domains/app/useCreateApp';
 import { Alert, Box, Button, Link, Stack, TextField, Typography } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';

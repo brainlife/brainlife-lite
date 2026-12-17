@@ -1,4 +1,4 @@
-import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
+import { IAppEditConfigParam } from '@/domains/app/AppEditDraft.model';
 import { EditFormCheckboxField, editFormDisabledInputSx } from '@/ui/Layout/EditFormField';
 import { Box, Button, FormLabel, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';

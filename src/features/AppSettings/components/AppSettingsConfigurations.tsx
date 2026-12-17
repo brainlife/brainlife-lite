@@ -1,6 +1,6 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
-import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
-import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
+import { AppEditApi } from '@/features/AppSettings/hooks/useAppEdit';
+import { IAppEditConfigParam } from '@/domains/app/AppEditDraft.model';
 import { Button, Stack } from '@mui/material';
 import AppSettingsConfigParamCard from './AppSettingsConfigParamCard';
 
