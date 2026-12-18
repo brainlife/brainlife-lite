@@ -2,7 +2,7 @@ import { IApp } from '@/domains/app/App.model';
 import { Box } from '@mui/material';
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
-import * as styles from '@/features/PublicationPage/Pub2/components/PublicationPagePub2.consts';
+import * as styles from '@/features/PublicationPage/Pub2/PublicationPagePub2.consts';
 
 function PublicationPipelineAppCard({ app }: { app: IApp }) {
     const [isHovered, setIsHovered] = useState(false);

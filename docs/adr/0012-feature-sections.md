@@ -16,12 +16,10 @@ A feature may hold sections, one level deep:
 
 ```text
 src/features/<Feature>/<Section>/<File>
-src/features/<Feature>/<Section>/components/<File>
-src/features/<Feature>/<Section>/hooks/<File>
 ```
 
 -   A section is a PascalCase folder directly inside a feature (the glob `src/features/*/[A-Z]*`). `components/`, `hooks/` and `contexts/` stay the feature's own folders.
--   Sections do not nest, and have no `contexts/`. A context shares state across a whole screen, so it stays in the parent feature. We can allow it later if a real case appears.
+-   A section is flat: no `components/`, `hooks/`, `contexts/` or nested sections. A section holds at most 30 files, so subfolders add little, and with them there was no clear rule for which files go at the root. A context shares state across a whole screen, so it stays in the parent feature.
 -   A section may import its own files, its parent feature's own (non-section) files, and what a feature may import (`app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib`, `assets`, mock fixtures).
 -   The parent feature may import its sections. Sections do not import each other, and no other feature or section may import a section. Shared code moves up into the parent feature or down a layer.
 -   The 30-file cap counts each section on its own. A feature's count leaves its sections out.

@@ -52,9 +52,7 @@ src/features/<Feature>/<File>   a page area: its pages and the helpers they use
 src/features/<Feature>/components/<File>
 src/features/<Feature>/hooks/<File>
 src/features/<Feature>/contexts/<File>
-src/features/<Feature>/<Section>/<File>          a section: a PascalCase folder inside a feature, one level only
-src/features/<Feature>/<Section>/components/<File>
-src/features/<Feature>/<Section>/hooks/<File>
+src/features/<Feature>/<Section>/<File>          a section: a flat PascalCase folder inside a feature
 src/composites/<File>           UI about two or more entities at once, used by two or more features
 src/composites/<Group>/<File>
 src/domains/<entity>/<File>     one flat camelCase folder per backend resource
@@ -82,7 +80,7 @@ Take the first rule that fits:
 
 `composites/` is a last resort. Before adding to it, put the component in the feature that uses it. Add it to `composites/` only when leaving it out would mean copying a large block of code into several features; "two features might use this someday" is not enough. `npm run lint` fails on any top-level entry in `src/composites/` that is not in `compositesAllowlist` in `.eslintrc.cjs`. A pull request that adds an entry gives it a one-line reason in a comment and explains the choice in its description, so a reviewer can push back.
 
-Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. A section counts on its own, and its feature's count leaves it out. Make a section when one screen embeds a sub-screen big enough to push the feature past the cap and a sibling feature will not do. Sections have no `contexts/` (a context shares state across the whole screen, so it stays in the parent feature), do not nest, and cannot be imported by another feature. `ui/` has no cap. Lint does not check this; review does.
+Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. A section counts on its own, and its feature's count leaves it out. Make a section when one screen embeds a sub-screen big enough to push the feature past the cap and a sibling feature will not do. A section is flat: it has no `components/`, `hooks/`, `contexts/` or nested sections, and cannot be imported by another feature. `ui/` has no cap. Lint does not check this; review does.
 
 Some folders are over it today: `domains/task`, `domains/assistant` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
 

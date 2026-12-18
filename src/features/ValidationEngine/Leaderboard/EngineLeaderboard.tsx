@@ -27,8 +27,8 @@ import { deriveLeaderboard } from '@/domains/validation/leaderboard.helpers';
 import { LEADERBOARD_LIMIT } from '@/domains/validation/dashboardData';
 import BenchmarkOverview from './BenchmarkOverview';
 import ScoringModeHelp from '@/features/ValidationEngine/ScoringModeHelp';
-import LeaderboardDrawer from './components/LeaderboardDrawer';
-import LeaderboardTable from './components/LeaderboardTable';
+import LeaderboardDrawer from './LeaderboardDrawer';
+import LeaderboardTable from './LeaderboardTable';
 
 export default function EngineLeaderboard({
     batches,
