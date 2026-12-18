@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { findSingleFeatureFiles } from './singleFeatureFiles.mjs';
 
-const run = (edges, extraFiles = []) => {
+const run = (edges, extraFiles = [], networkFiles = new Set()) => {
     const importMap = new Map();
     const files = new Set(extraFiles);
     for (const [from, ...tos] of edges) {
@@ -10,7 +10,7 @@ const run = (edges, extraFiles = []) => {
         tos.forEach((to) => files.add(to));
         importMap.set(from, new Set([...(importMap.get(from) ?? []), ...tos]));
     }
-    return findSingleFeatureFiles([...files], importMap).map((hit) => hit.file);
+    return findSingleFeatureFiles([...files], importMap, networkFiles).map((hit) => hit.file);
 };
 
 const AXIOS = 'src/app/axios.config.ts';
@@ -116,6 +116,15 @@ describe('findSingleFeatureFiles', () => {
         ).toEqual(['src/domains/x/helper.ts']);
     });
 
+    it('does not flag a chain of domain and composite files that reaches no feature', () => {
+        expect(
+            run([
+                ['src/composites/Card.tsx', 'src/domains/x/inner.ts'],
+                ['src/domains/y/outer.ts', 'src/composites/Card.tsx'],
+            ])
+        ).toEqual([]);
+    });
+
     it('does not flag a file with no users', () => {
         expect(run([], ['src/domains/x/unused.ts'])).toEqual([]);
     });
@@ -143,6 +152,20 @@ describe('findSingleFeatureFiles', () => {
 
         it('never flags a domain file that imports the axios client', () => {
             expect(run([featureUses('src/domains/x/useWrite.tsx'), ['src/domains/x/useWrite.tsx', AXIOS]])).toEqual([]);
+        });
+
+        it('does not pin a hook whose name merely ends in Queries', () => {
+            expect(run([featureUses('src/domains/x/useXQueries.ts')])).toEqual(['src/domains/x/useXQueries.ts']);
+        });
+
+        it('pins a file that calls the network, and what it imports', () => {
+            const edges = [
+                featureUses('src/domains/x/download.ts'),
+                ['src/domains/x/download.ts', 'src/domains/x/urls.ts'],
+                ['src/features/A/Page.tsx', 'src/domains/x/urls.ts'],
+            ];
+            expect(run(edges, [], new Set(['src/domains/x/download.ts']))).toEqual([]);
+            expect(run(edges)).toEqual(['src/domains/x/download.ts', 'src/domains/x/urls.ts']);
         });
 
         it('pins files a pinned file imports, transitively and across domains', () => {

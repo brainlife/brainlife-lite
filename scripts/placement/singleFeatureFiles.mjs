@@ -1,13 +1,6 @@
+import { isMock, isSpec } from './placementFiles.mjs';
+
 const AXIOS_CLIENT = 'src/app/axios.config.ts';
-
-/** @param {string} file */
-const isSpec = (file) => /\.(spec|test)\.[cm]?[jt]sx?$/.test(file);
-
-/** @param {string} file */
-const isMock = (file) => file.startsWith('src/mocks/') || /(^|\/)__(mocks|fixtures)__\//.test(file);
-
-/** @param {string} file */
-const isCode = (file) => /\.tsx?$/.test(file);
 
 /** @param {string} file */
 const layerOf = (file) => file.split('/')[1];
@@ -15,19 +8,24 @@ const layerOf = (file) => file.split('/')[1];
 /**
  * @param {string} file
  * @param {Map<string, Set<string>>} importMap
+ * @param {Set<string>} networkFiles
  */
-const isBackendRoot = (file, importMap) =>
+const isBackendRoot = (file, importMap, networkFiles) =>
     layerOf(file) === 'domains' &&
-    (/Queries\.tsx?$/.test(file) || /\.model\.tsx?$/.test(file) || Boolean(importMap.get(file)?.has(AXIOS_CLIENT)));
+    (/^(?!use[A-Z])[a-z]\w*Queries\.tsx?$/.test(file.split('/').pop()) ||
+        /\.model\.tsx?$/.test(file) ||
+        importMap.get(file)?.has(AXIOS_CLIENT) ||
+        networkFiles.has(file));
 
 /**
- * Domain files that must stay in their domain: backend files and everything they import.
+ * Domain files that must stay in their domain: backend and network files and everything they import.
  * @param {string[]} files
  * @param {Map<string, Set<string>>} importMap
+ * @param {Set<string>} networkFiles
  */
-const findPinnedFiles = (files, importMap) => {
+const findPinnedFiles = (files, importMap, networkFiles) => {
     const pinned = new Set();
-    const pending = files.filter((file) => isBackendRoot(file, importMap));
+    const pending = files.filter((file) => isBackendRoot(file, importMap, networkFiles));
     pending.forEach((file) => pinned.add(file));
     while (pending.length > 0) {
         const current = pending.pop();
@@ -44,12 +42,13 @@ const findPinnedFiles = (files, importMap) => {
 /**
  * Files in src/domains or src/composites that exactly one feature uses and nothing in src/app uses.
  * Specs and mocks are not users. `importMap` maps a src file to the src files it imports.
- * @param {string[]} files src file paths relative to the repo root
+ * @param {string[]} files src .ts and .tsx file paths relative to the repo root
  * @param {Map<string, Set<string>>} importMap
- * @returns {{ file: string, feature: string, message: string }[]}
+ * @param {Set<string>} networkFiles files whose source calls the network directly
+ * @returns {{ file: string, message: string }[]}
  */
-export const findSingleFeatureFiles = (files, importMap) => {
-    const sourceFiles = files.filter((file) => isCode(file) && !isSpec(file) && !isMock(file));
+export const findSingleFeatureFiles = (files, importMap, networkFiles = new Set()) => {
+    const sourceFiles = files.filter((file) => !isSpec(file) && !isMock(file));
     const importers = new Map();
     for (const file of sourceFiles) {
         for (const imported of importMap.get(file) ?? []) {
@@ -77,7 +76,7 @@ export const findSingleFeatureFiles = (files, importMap) => {
         return { features, usedByApp };
     };
 
-    const pinned = findPinnedFiles(sourceFiles, importMap);
+    const pinned = findPinnedFiles(sourceFiles, importMap, networkFiles);
     const hits = [];
     for (const file of sourceFiles) {
         const layer = layerOf(file);
@@ -88,7 +87,6 @@ export const findSingleFeatureFiles = (files, importMap) => {
         const [feature] = features;
         hits.push({
             file,
-            feature,
             message: `${file} is used only by features/${feature}; move it into src/features/${feature}/ (AGENTS.md: Where a new file goes, rule 1).`,
         });
     }

@@ -1,8 +1,12 @@
-export const FOLDER_CAP = 30;
+import { isSpec } from './placementFiles.mjs';
+
+const FOLDER_CAP = 30;
+const SPLIT_FIX =
+    'split it sideways into a sibling feature or domain, or move files into a section (AGENTS.md: Folder structure).';
 const NON_SECTION_FOLDERS = new Set(['components', 'hooks', 'contexts']);
 
 /** @param {string} file */
-const isCounted = (file) => !/\.(spec|test)\.[^/]*$/.test(file) && !/(^|\/)__(mocks|fixtures)__\//.test(file);
+const isCounted = (file) => !isSpec(file) && !/(^|\/)__(mocks|fixtures)__\//.test(file);
 
 /**
  * The folder a file counts towards: its domain, its feature, or its feature's section.
@@ -45,14 +49,10 @@ export const checkFolderCaps = (files, frozen, frozenFile) => {
         const frozenCount = frozen[folder];
         if (frozenCount === undefined) {
             if (count > FOLDER_CAP) {
-                errors.push(
-                    `${folder} has ${count} files, over the cap of ${FOLDER_CAP}; split it sideways into a sibling feature or domain, or move files into a section (AGENTS.md: Folder structure).`
-                );
+                errors.push(`${folder} has ${count} files, over the cap of ${FOLDER_CAP}; ${SPLIT_FIX}`);
             }
         } else if (count > frozenCount) {
-            errors.push(
-                `${folder} has ${count} files, over its frozen count of ${frozenCount}; split it sideways into a sibling feature or domain, or move files into a section (AGENTS.md: Folder structure).`
-            );
+            errors.push(`${folder} has ${count} files, over its frozen count of ${frozenCount}; ${SPLIT_FIX}`);
         } else if (count <= FOLDER_CAP) {
             errors.push(
                 `${folder} has ${count} files, at or under the cap of ${FOLDER_CAP}; delete its entry in ${frozenFile}.`

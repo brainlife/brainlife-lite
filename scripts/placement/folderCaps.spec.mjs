@@ -27,6 +27,12 @@ describe('countFolderFiles', () => {
         expect(countFolderFiles(files).get('src/domains/d')).toBe(1);
     });
 
+    it('counts a helpers file whose name contains .test. like any other file', () => {
+        expect(countFolderFiles(['src/domains/d/a.ts', 'src/domains/d/a.test.helpers.ts']).get('src/domains/d')).toBe(
+            2
+        );
+    });
+
     it('counts non-code files', () => {
         const files = ['src/domains/d/a.ts', 'src/domains/d/data.json', 'src/domains/d/icon.svg'];
         expect(countFolderFiles(files).get('src/domains/d')).toBe(3);
