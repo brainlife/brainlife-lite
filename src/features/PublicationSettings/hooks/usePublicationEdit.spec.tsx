@@ -298,6 +298,23 @@ describe('usePublicationEdit', () => {
             expect(getApi(hook).slugError).toBeNull();
         });
 
+        it('clears a slug conflict when a new saved version arrives', async () => {
+            const { hook } = await renderReadyForm(buildPublication(), 'appearance');
+            const conflict = new AxiosError('Conflict');
+            conflict.response = { status: 409, data: { message: 'Slug taken' } } as AxiosError['response'];
+            mockUpdatePublication.mockImplementation((_changes, options) => options.onError(conflict));
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+            expect(getApi(hook).slugError).toBe('Slug taken');
+
+            act(() => {
+                hook.rerender({ currentPublication: buildPublication({ __v: 2 }), section: 'appearance' });
+            });
+
+            expect(getApi(hook).slugError).toBeNull();
+        });
+
         it('saves releases', async () => {
             const releases = [{ name: 'Release 1', desc: 'Notes', sets: [], gaarchives: [] }];
             const { hook } = await renderReadyForm(buildPublication({ releases }), 'releases');

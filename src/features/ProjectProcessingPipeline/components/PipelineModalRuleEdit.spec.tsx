@@ -50,4 +50,22 @@ describe('PipelineModalRuleEdit', () => {
         expect(screen.getByLabelText('Automation name')).toHaveValue('Second');
         expect(screen.getByTestId('threshold')).toHaveTextContent('9');
     });
+
+    it('starts the form with the saved subject filter and output archive choice', () => {
+        settingsRenders.length = 0;
+        const appWithOutput = { ...app, outputs: [{ id: 'out1', archive: true }] } as unknown as IApp;
+        const rule = {
+            ...buildRule('First', 5),
+            subject_match: 'sub-0[12]',
+            archive: { out1: { do: false, desc: 'kept' } },
+        } as unknown as IRule;
+
+        render(<PipelineModalRuleEdit rule={rule} app={appWithOutput} onBack={vi.fn()} />);
+
+        expect(settingsRenders[0].globalInputSubjectFilter).toBe('sub-0[12]');
+        expect(settingsRenders[0].ruleOutputSettings[0].value).toMatchObject({
+            description: 'kept',
+            includeOutput: false,
+        });
+    });
 });

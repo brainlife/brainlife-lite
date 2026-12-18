@@ -81,4 +81,14 @@ describe('useResolveAmbiguousCases', () => {
 
         expect(result.current.ruleInputSetting?.value.inputSubject).toBe('sub-02');
     });
+
+    it('has no input setting for an input the app does not have', () => {
+        queryData.rule = buildRule('sub-01');
+        queryData.app = app;
+        const { result } = renderHook(() =>
+            useResolveAmbiguousCases({ open: true, ruleId: 'rule-1', inputId: 'missing', onClose: vi.fn() })
+        );
+
+        expect(result.current.ruleInputSetting).toBeNull();
+    });
 });

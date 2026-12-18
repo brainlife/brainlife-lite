@@ -608,4 +608,26 @@ describe('PublicationSettingsGroups interactive viewers', () => {
 
         expect(onSelectedGroupIndexChange).not.toHaveBeenCalled();
     });
+
+    it('shows no group form when the publication has no groups', () => {
+        renderEditor(vi.fn(), { ...publication, groups: [] });
+
+        expect(screen.getByText('Add groups to organize your publication into sub-sections.')).toBeInTheDocument();
+        expect(screen.queryByPlaceholderText('Describe how to work with this dataset.')).not.toBeInTheDocument();
+    });
+
+    it('selects the new last group after the selected last of three groups is deleted', () => {
+        renderControlledEditor({
+            ...publication,
+            groups: [{ name: 'Group 1' }, { name: 'Group 2' }, { name: 'Group 3' }],
+        } as IPublicationDetail);
+        fireEvent.click(screen.getByRole('button', { name: '3 Group 3' }));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Actions for Group 3' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete group' }));
+
+        expect(screen.getByDisplayValue('Group 2')).toBeInTheDocument();
+        expect(screen.queryByDisplayValue('Group 1')).not.toBeInTheDocument();
+    });
 });

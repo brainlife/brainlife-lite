@@ -47,4 +47,20 @@ describe('ProjectAnalysisListItemModalEdit', () => {
             expect.anything()
         );
     });
+
+    it('keeps and saves an edited description', async () => {
+        mockMutate.mockClear();
+        const loadTask = renderModal();
+        loadTask(task('Tractography', 'Whole brain'));
+        await screen.findByDisplayValue('Tractography');
+        fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Left hemisphere' } });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(screen.getByLabelText('Description')).toHaveValue('Left hemisphere');
+        expect(mockMutate).toHaveBeenCalledWith(
+            { _id: 'task-1', name: 'Tractography', desc: 'Left hemisphere' },
+            expect.anything()
+        );
+    });
 });

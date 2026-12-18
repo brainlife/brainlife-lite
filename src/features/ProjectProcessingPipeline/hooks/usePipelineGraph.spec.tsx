@@ -38,6 +38,15 @@ describe('usePipelineGraph expanded groups', () => {
         expect([...result.current.expandedGroupIds]).toEqual(['b']);
     });
 
+    it('expands the only group with rules when another group is empty', () => {
+        const { result } = renderWithGroups([
+            { id: 'a', name: 'A', ruleIds: ['r1', 'r2'] },
+            { id: 'empty', name: 'Empty', ruleIds: [] },
+        ]);
+
+        expect([...result.current.expandedGroupIds]).toEqual(['a']);
+    });
+
     it('lays out once, with the auto-expanded groups already applied', () => {
         vi.mocked(pipelineGraphToCanvas).mockClear();
         renderWithGroups([{ id: 'a', name: 'A', ruleIds: ['r1', 'r2'] }]);

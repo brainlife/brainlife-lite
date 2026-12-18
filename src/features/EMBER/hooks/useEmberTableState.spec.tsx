@@ -1,5 +1,5 @@
 import { Table } from '@mui/material';
-import { act, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DANDI_NIFTI_DATATYPES } from '@/domains/dandi/dandiDatatypeMapping';
 import EmberTableBody from '../components/EmberTableBody';
@@ -93,5 +93,39 @@ describe('EMBER datatype suggestions', () => {
         rerender();
         expect(result.current.selectedAssetIds).toEqual([]);
         expect(result.current.assetDatatypes).toEqual({});
+    });
+});
+
+describe('EMBER datatype cell', () => {
+    const rawSelectLabel = 'Datatype for sub-MR271_stain-NEFH_seg-GM_desc-raw_SPIM.nii.gz';
+    let latestDatatypes: Record<string, string> = {};
+
+    function TableView() {
+        const { table, assetDatatypes } = useEmberTableState({ defaultVersion: 'draft' });
+        latestDatatypes = assetDatatypes;
+        return (
+            <Table>
+                <EmberTableBody table={table} />
+            </Table>
+        );
+    }
+
+    beforeEach(() => {
+        state.identifier = '000724';
+        state.dataTableFilters.version = 'draft';
+        state.placeholder = false;
+        state.assets = [rawAsset, gtAsset, otherAsset];
+    });
+
+    it('shows the suggestion in an unselected row and lets the user pick another datatype over it', () => {
+        render(<TableView />);
+        const rawSelect = () => screen.getByRole('combobox', { name: rawSelectLabel });
+        expect(rawSelect()).toHaveTextContent(DANDI_NIFTI_DATATYPES[0].name);
+
+        fireEvent.mouseDown(rawSelect());
+        fireEvent.click(screen.getByRole('option', { name: DANDI_NIFTI_DATATYPES[1].name }));
+
+        expect(rawSelect()).toHaveTextContent(DANDI_NIFTI_DATATYPES[1].name);
+        expect(latestDatatypes.raw).toBe(maskDatatypeId);
     });
 });

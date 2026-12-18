@@ -28,6 +28,18 @@ const publication = {
     ],
 } as never;
 
+const publicationWithImagesAndViewers = {
+    _id: 'pub-both',
+    name: 'Both',
+    groups: [
+        {
+            name: 'Both',
+            visualizations: [{ url: 'https://img' }],
+            viewerLinks: [{ title: 'viewer', url: 'https://v' }],
+        },
+    ],
+} as never;
+
 describe('usePublicationPagePub2', () => {
     afterEach(() => vi.unstubAllGlobals());
 
@@ -250,5 +262,23 @@ describe('usePublicationPagePub2', () => {
         act(() => result.current.handleGroupTabSelect(0));
 
         expect(result.current.activeVizTab).toBe('viewer-1');
+    });
+
+    it('keeps the current view when the active group tab is chosen again', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleVizTabSelect('images'));
+        act(() => result.current.handleReadmeToggle());
+
+        act(() => result.current.handleGroupTabSelect(0));
+
+        expect(result.current.activeVizTab).toBe('images');
+        expect(result.current.readmeExpanded).toBe(true);
+    });
+
+    it('opens the images tab, not a viewer, when a group has both images and viewer links', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publicationWithImagesAndViewers));
+
+        expect(result.current.activeVizTab).toBe('images');
+        expect(result.current.activatedViewerTabs).toEqual({});
     });
 });
