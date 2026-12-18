@@ -41,21 +41,29 @@ describe('buildImportMap', () => {
         ]);
     });
 
-    it('lists files that call fetch, WebSocket or EventSource, but not refetch or prefetch', () => {
+    it('lists files that call fetch, WebSocket or EventSource, but not refetch, prefetch, fetchNextPage or fetchQuery', () => {
         const write = (file, content) => fs.writeFileSync(path.join(dir, file), content);
         write('src/domains/x/a.ts', "export const a = () => fetch('/a');\n");
         write('src/domains/x/b.ts', "export const b = () => new WebSocket('ws://x');\n");
         write('src/domains/x/c.ts', "export const c = () => new EventSource('/c');\n");
-        write('src/domains/x/d.ts', 'export const d = (q) => { q.refetch(); prefetch(); };\n');
+        write(
+            'src/domains/x/d.ts',
+            'export const d = (q) => { q.refetch(); prefetch(); q.fetchNextPage(); queryClient.fetchQuery(); };\n'
+        );
         const files = ['a', 'b', 'c', 'd'].map((name) => `src/domains/x/${name}.ts`);
         expect([...buildImportMap(dir, files).networkFiles].sort()).toEqual(files.slice(0, 3));
     });
 
-    it('throws a clear error when tsconfig.json has errors', () => {
+    it('throws a clear error when tsconfig.json has exactly one error', () => {
         const badDir = fs.mkdtempSync(path.join(os.tmpdir(), 'placement-bad-'));
-        fs.writeFileSync(path.join(badDir, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'nope' } }));
+        fs.mkdirSync(path.join(badDir, 'src'));
+        fs.writeFileSync(path.join(badDir, 'src/a.ts'), 'export const a = 1;\n');
+        fs.writeFileSync(
+            path.join(badDir, 'tsconfig.json'),
+            JSON.stringify({ compilerOptions: { target: 'nope' }, include: ['src'] })
+        );
         try {
-            expect(() => buildImportMap(badDir, [])).toThrow(/Could not read tsconfig.json/);
+            expect(() => buildImportMap(badDir, ['src/a.ts'])).toThrow(/Could not read tsconfig.json/);
         } finally {
             fs.rmSync(badDir, { recursive: true, force: true });
         }

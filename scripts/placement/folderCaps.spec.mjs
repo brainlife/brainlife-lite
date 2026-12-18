@@ -33,6 +33,24 @@ describe('countFolderFiles', () => {
         );
     });
 
+    it('counts names that only contain test or spec, and non-spec extensions', () => {
+        const files = [
+            'src/domains/d/latest.ts',
+            'src/domains/d/useLatest.ts',
+            'src/domains/d/x.test.json',
+            'src/domains/d/x.spec.mjs',
+            'src/domains/d/y.spec.cts',
+            'src/domains/d/z.test.mts',
+        ];
+        expect(countFolderFiles(files).get('src/domains/d')).toBe(3);
+    });
+
+    it('counts a camelCase folder inside a feature towards the feature, not as a section', () => {
+        const counts = countFolderFiles(['src/features/A/Page.tsx', 'src/features/A/someThing/x.ts']);
+        expect(counts.get('src/features/A')).toBe(2);
+        expect(counts.has('src/features/A/someThing')).toBe(false);
+    });
+
     it('counts non-code files', () => {
         const files = ['src/domains/d/a.ts', 'src/domains/d/data.json', 'src/domains/d/icon.svg'];
         expect(countFolderFiles(files).get('src/domains/d')).toBe(3);
@@ -69,6 +87,11 @@ describe('checkFolderCaps', () => {
         expect(checkFolderCaps(make('src/domains/d', 31), {}, FROZEN_FILE)).toEqual([
             'src/domains/d has 31 files, over the cap of 30; split it sideways into a sibling feature or domain, or move files into a section (AGENTS.md: Folder structure).',
         ]);
+    });
+
+    it('says over the frozen count, not at or under the cap, when a frozen folder grows but stays under 30', () => {
+        const [error] = checkFolderCaps(make('src/domains/d', 25), { 'src/domains/d': 20 }, FROZEN_FILE);
+        expect(error).toContain('over its frozen count of 20');
     });
 
     it('fails a section over the cap', () => {

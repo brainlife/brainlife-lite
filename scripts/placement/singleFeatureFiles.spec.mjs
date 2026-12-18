@@ -125,6 +125,22 @@ describe('findSingleFeatureFiles', () => {
         ).toEqual([]);
     });
 
+    it('does not count src/mocks as a user, even when a feature imports the mock', () => {
+        expect(
+            run([
+                ['src/features/A/Page.tsx', 'src/mocks/handlers.ts'],
+                ['src/mocks/handlers.ts', 'src/domains/x/helper.ts'],
+            ])
+        ).toEqual([]);
+    });
+
+    it('treats files named like latest.ts as real users and real targets, not specs', () => {
+        expect(run([['src/features/A/latest.ts', 'src/domains/x/useLatest.ts']])).toEqual([
+            'src/domains/x/useLatest.ts',
+        ]);
+        expect(run([['src/features/A/Page.tsx', 'src/domains/x/latest.ts']])).toEqual(['src/domains/x/latest.ts']);
+    });
+
     it('does not flag a file with no users', () => {
         expect(run([], ['src/domains/x/unused.ts'])).toEqual([]);
     });
