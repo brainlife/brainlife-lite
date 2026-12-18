@@ -1,4 +1,4 @@
-import ImageInspectButton from './components/ImageInspectButton';
+import ImageInspectButton from '@/features/ValidationEngine/components/ImageInspectButton';
 import { useState } from 'react';
 import {
     Alert,

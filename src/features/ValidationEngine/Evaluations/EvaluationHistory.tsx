@@ -18,7 +18,7 @@ import { CheckCheck, CircleAlert, Clock3, History, Search } from 'lucide-react';
 import { Batch } from '@/domains/validation/validationEngine';
 import { engineFilterSx, engineTableSx } from '@/domains/validation/enginePresentation';
 import { deriveEvaluationHistory } from '@/domains/validation/evaluationHistory.helpers';
-import EvaluationHistoryRow from './components/EvaluationHistoryRow';
+import EvaluationHistoryRow from './EvaluationHistoryRow';
 
 export default function EvaluationHistory({
     batches,
