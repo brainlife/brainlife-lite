@@ -43,7 +43,7 @@ export function useTaskFilePreview({
     const runChanged = isTaskRunChangedError(query.error);
     useEffect(() => {
         if (!runChanged) return;
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- latches a run-changed error from the query so the run stays closed after the query is disabled
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- latches the server's run-changed error for this AWS run, which the disabled query stops reporting
         setInvalidRun(run);
         onRunInvalidated?.();
     }, [runChanged, run, onRunInvalidated]);
