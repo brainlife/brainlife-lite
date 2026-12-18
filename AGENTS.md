@@ -85,7 +85,7 @@ Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files 
 
 Code used by one feature stays in that feature, even when the feature is full. Do not move it into a domain to make room: domains hold code that two or more features share. When a new file would push a feature over 30:
 
-1. Put the new file, or files the change already touches, in a section folder of the same feature (ADR 0012).
+1. Put the new file, or files the change already touches, in a section folder of the same feature ([ADR 0012](docs/adr/0012-feature-sections.md)).
 2. When a section will not work, flag it in the pull request and stop. A person decides.
 
 Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
