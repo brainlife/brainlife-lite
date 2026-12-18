@@ -151,6 +151,26 @@ describe('useAwsBatchTask', () => {
             expect(committed).toEqual([{ target: logTarget.path, expanded: true, follow: false }]);
         });
 
+        it('clears old copy feedback when a new saved log opens', async () => {
+            Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+            mockSavedLog();
+            const { result, rerender } = renderHook(
+                ({ target }: { target?: typeof logTarget }) =>
+                    useAwsBatchTask({ task, runInvalidated: false, logTarget: target }),
+                { wrapper, initialProps: {} }
+            );
+            await waitFor(() => expect(result.current.logs.events).toHaveLength(1));
+            await act(() => result.current.handleLogCopy());
+            expect(result.current.feedback).toBe('Loaded logs copied.');
+            rerender({ target: logTarget });
+            expect(result.current.feedback).toBe('');
+        });
+
+        it('does not request live CloudWatch logs while a saved log is shown', async () => {
+            await openSavedLog();
+            expect(mocks.get.mock.calls.some(([url]) => String(url).includes('/awslogs'))).toBe(false);
+        });
+
         it('stops following while a saved log is open and resumes on going back', async () => {
             const result = await openSavedLog();
             expect(result.current.follow).toBe(false);

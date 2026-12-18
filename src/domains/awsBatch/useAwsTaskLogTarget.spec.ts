@@ -314,3 +314,17 @@ it('follows the requested target on the same render, keeps it when the request c
     act(() => result.current.close());
     expect(result.current.target).toBeUndefined();
 });
+
+it('reopens a closed target when the same request is disabled and enabled again', () => {
+    mocks.get.mockReturnValue(new Promise(() => {}));
+    const target = { path: 'first.log', text: 'one', line: 1 };
+    const { result, rerender } = renderHook(
+        ({ enabled }: { enabled: boolean }) => useAwsTaskLogTarget('task', 'run', target, enabled),
+        { wrapper, initialProps: { enabled: true } }
+    );
+    act(() => result.current.close());
+    expect(result.current.target).toBeUndefined();
+    rerender({ enabled: false });
+    rerender({ enabled: true });
+    expect(result.current.target?.path).toBe('first.log');
+});

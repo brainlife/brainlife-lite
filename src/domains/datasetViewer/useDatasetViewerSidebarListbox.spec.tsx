@@ -151,6 +151,13 @@ describe('useDatasetViewerSidebarListbox', () => {
         expect(committedIndexes).toEqual([0]);
     });
 
+    it('moves off the active item when it becomes disabled while the ids stay the same', () => {
+        const { view } = setup(items);
+        act(() => view.result.current.setActiveOptionIndex(2));
+        view.rerender({ list: [makeItem('a'), makeItem('b', true), makeItem('c', true)] });
+        expect(view.result.current.activeOptionIndex).toBe(0);
+    });
+
     it('starts on the first enabled item when the first item is disabled', () => {
         const view = renderHook(() => useDatasetViewerSidebarListbox([makeItem('a', true), makeItem('b')], vi.fn()));
         expect(view.result.current.activeOptionIndex).toBe(1);
