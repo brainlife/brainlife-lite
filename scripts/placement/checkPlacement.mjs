@@ -10,12 +10,12 @@ import { findSingleFeatureFiles } from './singleFeatureFiles.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 const listSrcFiles = () =>
-    execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'src'], {
+    execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src'], {
         cwd: root,
         encoding: 'utf8',
         maxBuffer: 64 * 1024 * 1024,
     })
-        .split('\n')
+        .split('\0')
         .filter((file) => file && fs.existsSync(path.join(root, file)));
 
 const files = [...new Set(listSrcFiles())];

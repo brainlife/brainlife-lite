@@ -2,7 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-const NETWORK_CALL = /\bfetch\(|new WebSocket\(|new EventSource\(/;
+const NETWORK_CALL = new RegExp(
+    [
+        String.raw`\bfetch\(`,
+        String.raw`new WebSocket\(`,
+        String.raw`new EventSource\(`,
+        String.raw`new XMLHttpRequest\(`,
+        String.raw`navigator\.sendBeacon\(`,
+        String.raw`import\s+(?!type\b)axios\b[^'"]*from\s+['"]axios['"]`,
+    ].join('|')
+);
 
 /**
  * Maps each src code file to the src files it imports, resolved the way tsc resolves them (type-only imports
@@ -12,11 +21,13 @@ const NETWORK_CALL = /\bfetch\(|new WebSocket\(|new EventSource\(/;
  * @returns {{ importMap: Map<string, Set<string>>, networkFiles: Set<string> }}
  */
 export const buildImportMap = (projectRoot, codeFiles) => {
-    const config = ts.parseJsonConfigFileContent(
-        ts.readConfigFile(path.join(projectRoot, 'tsconfig.json'), ts.sys.readFile).config,
-        ts.sys,
-        projectRoot
-    );
+    const configFile = ts.readConfigFile(path.join(projectRoot, 'tsconfig.json'), ts.sys.readFile);
+    if (configFile.error) {
+        throw new Error(
+            `Could not read tsconfig.json: ${ts.flattenDiagnosticMessageText(configFile.error.messageText, '\n')}`
+        );
+    }
+    const config = ts.parseJsonConfigFileContent(configFile.config, ts.sys, projectRoot);
     if (config.errors.length > 0) {
         const details = config.errors.map((error) => ts.flattenDiagnosticMessageText(error.messageText, '\n'));
         throw new Error(`Could not read tsconfig.json: ${details.join('; ')}`);

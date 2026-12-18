@@ -2,70 +2,86 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { buildImportMap } from './buildImportMap.mjs';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'placement-'));
-afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
+const GOOD_TSCONFIG = {
+    compilerOptions: { baseUrl: '.', paths: { '@/*': ['src/*'] }, jsx: 'react-jsx', moduleResolution: 'node' },
+    include: ['src'],
+};
+
+const dirs = [];
+afterEach(() => {
+    dirs.splice(0).forEach((dir) => fs.rmSync(dir, { recursive: true, force: true }));
+});
+
+/** Creates a temp project; `tsconfig: null` leaves the tsconfig out. */
+const makeProject = (sources, tsconfig = GOOD_TSCONFIG) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'placement-'));
+    dirs.push(dir);
+    if (tsconfig) fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify(tsconfig));
+    for (const [file, content] of Object.entries(sources)) {
+        fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+        fs.writeFileSync(path.join(dir, file), content);
+    }
+    return dir;
+};
+
+const networkFilesOf = (source) => {
+    const dir = makeProject({ 'src/domains/x/a.ts': source });
+    return [...buildImportMap(dir, ['src/domains/x/a.ts']).networkFiles];
+};
 
 describe('buildImportMap', () => {
     it('resolves aliases, relative paths and type-only imports, and skips packages', () => {
-        const write = (file, content) => {
-            fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
-            fs.writeFileSync(path.join(dir, file), content);
+        const sources = {
+            'src/features/A/Page.tsx':
+                "import type { T } from '@/domains/x/types';\nimport { h } from './helper';\nimport React from 'react';\n",
+            'src/features/A/helper.ts': 'export const h = 1;\n',
+            'src/domains/x/types.ts': 'export type T = string;\n',
         };
-        write(
-            'tsconfig.json',
-            JSON.stringify({
-                compilerOptions: {
-                    baseUrl: '.',
-                    paths: { '@/*': ['src/*'] },
-                    jsx: 'react-jsx',
-                    moduleResolution: 'node',
-                },
-                include: ['src'],
-            })
-        );
-        write(
-            'src/features/A/Page.tsx',
-            "import type { T } from '@/domains/x/types';\nimport { h } from './helper';\nimport React from 'react';\n"
-        );
-        write('src/features/A/helper.ts', 'export const h = 1;\n');
-        write('src/domains/x/types.ts', 'export type T = string;\n');
-
-        const files = ['src/features/A/Page.tsx', 'src/features/A/helper.ts', 'src/domains/x/types.ts'];
-        const { importMap: map } = buildImportMap(dir, files);
-        expect([...map.get('src/features/A/Page.tsx')].sort()).toEqual([
+        const dir = makeProject(sources);
+        const { importMap } = buildImportMap(dir, Object.keys(sources));
+        expect([...importMap.get('src/features/A/Page.tsx')].sort()).toEqual([
             'src/domains/x/types.ts',
             'src/features/A/helper.ts',
         ]);
     });
 
-    it('lists files that call fetch, WebSocket or EventSource, but not refetch, prefetch, fetchNextPage or fetchQuery', () => {
-        const write = (file, content) => fs.writeFileSync(path.join(dir, file), content);
-        write('src/domains/x/a.ts', "export const a = () => fetch('/a');\n");
-        write('src/domains/x/b.ts', "export const b = () => new WebSocket('ws://x');\n");
-        write('src/domains/x/c.ts', "export const c = () => new EventSource('/c');\n");
-        write(
-            'src/domains/x/d.ts',
-            'export const d = (q) => { q.refetch(); prefetch(); q.fetchNextPage(); queryClient.fetchQuery(); };\n'
-        );
-        const files = ['a', 'b', 'c', 'd'].map((name) => `src/domains/x/${name}.ts`);
-        expect([...buildImportMap(dir, files).networkFiles].sort()).toEqual(files.slice(0, 3));
+    it.each([
+        ['fetch', "export const a = () => fetch('/a');\n"],
+        ['WebSocket', "export const a = () => new WebSocket('ws://x');\n"],
+        ['EventSource', "export const a = () => new EventSource('/c');\n"],
+        ['XMLHttpRequest', 'export const a = () => new XMLHttpRequest();\n'],
+        ['sendBeacon', "export const a = () => navigator.sendBeacon('/b');\n"],
+        ['a default axios import', "import axios from 'axios';\nexport const a = axios;\n"],
+        ['a default plus named axios import', "import axios, { AxiosError } from 'axios';\nexport const a = axios;\n"],
+    ])('treats %s as a network call', (_name, source) => {
+        expect(networkFilesOf(source)).toEqual(['src/domains/x/a.ts']);
+    });
+
+    it.each([
+        ['refetch and prefetch', 'export const a = (q) => { q.refetch(); prefetch(); };\n'],
+        ['fetchNextPage and fetchQuery', 'export const a = (q) => { q.fetchNextPage(); queryClient.fetchQuery(); };\n'],
+        ['a named-only axios import', "import { AxiosError } from 'axios';\nexport const a = AxiosError;\n"],
+        ['a type-only axios import', "import type axios from 'axios';\nexport type A = typeof axios;\n"],
+    ])('does not treat %s as a network call', (_name, source) => {
+        expect(networkFilesOf(source)).toEqual([]);
     });
 
     it('throws a clear error when tsconfig.json has exactly one error', () => {
-        const badDir = fs.mkdtempSync(path.join(os.tmpdir(), 'placement-bad-'));
-        fs.mkdirSync(path.join(badDir, 'src'));
-        fs.writeFileSync(path.join(badDir, 'src/a.ts'), 'export const a = 1;\n');
-        fs.writeFileSync(
-            path.join(badDir, 'tsconfig.json'),
-            JSON.stringify({ compilerOptions: { target: 'nope' }, include: ['src'] })
+        const dir = makeProject(
+            { 'src/a.ts': 'export const a = 1;\n' },
+            {
+                compilerOptions: { target: 'nope' },
+                include: ['src'],
+            }
         );
-        try {
-            expect(() => buildImportMap(badDir, ['src/a.ts'])).toThrow(/Could not read tsconfig.json/);
-        } finally {
-            fs.rmSync(badDir, { recursive: true, force: true });
-        }
+        expect(() => buildImportMap(dir, ['src/a.ts'])).toThrow(/Could not read tsconfig.json/);
+    });
+
+    it('throws a clear error when tsconfig.json is missing', () => {
+        const dir = makeProject({ 'src/a.ts': 'export const a = 1;\n' }, null);
+        expect(() => buildImportMap(dir, ['src/a.ts'])).toThrow(/Could not read tsconfig.json/);
     });
 });

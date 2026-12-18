@@ -51,6 +51,11 @@ describe('countFolderFiles', () => {
         expect(counts.has('src/features/A/someThing')).toBe(false);
     });
 
+    it('leaves out snapshot files', () => {
+        const files = ['src/domains/d/a.ts', 'src/domains/d/__snapshots__/a.spec.ts.snap'];
+        expect(countFolderFiles(files).get('src/domains/d')).toBe(1);
+    });
+
     it('counts non-code files', () => {
         const files = ['src/domains/d/a.ts', 'src/domains/d/data.json', 'src/domains/d/icon.svg'];
         expect(countFolderFiles(files).get('src/domains/d')).toBe(3);

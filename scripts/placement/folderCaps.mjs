@@ -6,7 +6,7 @@ const SPLIT_FIX =
 const NON_SECTION_FOLDERS = new Set(['components', 'hooks', 'contexts']);
 
 /** @param {string} file */
-const isCounted = (file) => !isSpec(file) && !/(^|\/)__(mocks|fixtures)__\//.test(file);
+const isCounted = (file) => !isSpec(file) && !/(^|\/)__(mocks|fixtures|snapshots)__\//.test(file);
 
 /**
  * The folder a file counts towards: its domain, its feature, or its feature's section.
