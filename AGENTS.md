@@ -43,7 +43,7 @@ A one-off child that only the parent renders may live in the parent file. Anythi
 
 ## Folder structure
 
-`src/` holds six layers plus assets (ADR 0011):
+`src/` holds six layers plus assets ([ADR 0011](docs/adr/0011-domain-layout.md)):
 
 ```text
 src/app/<File>                  the shell: entry, routes, theme, axios client, auth, guards, ScopePage, Sidenav, CommandPalette
