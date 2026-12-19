@@ -11,6 +11,7 @@ function DisplayValidatorResult({
     outputDatatype,
     savedProduct,
     skipFollow = true,
+    outputArchived = false,
     token,
 }: {
     validatorTask: ITask | undefined;
@@ -18,6 +19,8 @@ function DisplayValidatorResult({
     outputDatatype: string | undefined;
     savedProduct?: IProduct;
     skipFollow?: boolean;
+    /** True when this product belongs to a dataset that is already archived (e.g. the dataset modal). */
+    outputArchived?: boolean;
     token: string | undefined;
 }) {
     const taskProduct = useGetProductByTaskId(savedProduct ? undefined : validatorTask?._id);
@@ -34,8 +37,23 @@ function DisplayValidatorResult({
         return <Typography color="error">Error loading validation result</Typography>;
     }
 
+    // Warehouse does not archive an output whose validator reported any error
+    // (warehouse-next bin/validator-archive-skip.js), but the validator task still
+    // finishes, so say plainly that nothing was saved.
+    const notArchived = errors.length > 0 && !outputArchived;
+
     return (
         <Box>
+            {notArchived && (
+                <Alert severity="error" sx={{ marginBottom: '8px' }} data-testid="validator-not-archived">
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        Validation failed: this output was not archived.
+                    </Typography>
+                    <Typography variant="body2">
+                        No dataset was saved. Fix the errors below (often the App&apos;s output layout) and rerun.
+                    </Typography>
+                </Alert>
+            )}
             {warnings.map((warning, index) => (
                 <Alert
                     severity="warning"
