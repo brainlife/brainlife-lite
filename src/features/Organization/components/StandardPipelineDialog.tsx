@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { Alert, Button, Dialog, IconButton, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Collapse, Dialog, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import DeleteOutline from '@mui/icons-material/DeleteOutline';
 import { useSnackbar } from 'notistack';
+import { useQuery } from '@tanstack/react-query';
+import { resourceQueries } from '@/domains/resource/resourceQueries';
 import BaseModal from '@/ui/Layout/BaseModal';
 import type { IStandardPipeline, IStandardStep } from '@/domains/pipeline/standardPipelineQueries';
 import { useStandardPipelineMutations } from '@/domains/pipeline/useStandardPipelineMutations';
 import { useAuth } from '@/app/AuthContext';
 import AddRuleModalSelectApp from '@/composites/AppsPicker/AddRuleModalSelectApp';
 import { stepFromApp } from '../OrganizationPipelines.helpers';
+import StandardStepSettings from './StandardStepSettings';
 
-/** Create or change a standard pipeline: a name and its steps, each an App with its default settings. */
+/** Create or change a standard pipeline: a name, the resource it prefers, and its steps with their settings. */
 function StandardPipelineDialog({
     organizationId,
     pipeline,
@@ -27,11 +30,22 @@ function StandardPipelineDialog({
     const [description, setDescription] = useState(pipeline?.description ?? '');
     const [steps, setSteps] = useState<IStandardStep[]>(pipeline?.rules ?? []);
     const [picking, setPicking] = useState(false);
+    const [resourceId, setResourceId] = useState(pipeline?.resource_id ?? '');
+    /** index of the step whose settings are open */
+    const [openStep, setOpenStep] = useState<number | null>(null);
+    const { data: resourceList } = useQuery(resourceQueries.list());
+    const usableResources = (resourceList?.resources ?? []).filter((resource) => resource.active !== false);
     const saving = create.isPending || update.isPending;
     const error = (create.error ?? update.error) as { response?: { data?: { message?: string } } } | null;
 
     const save = () => {
-        const input = { name: name.trim(), description, rules: steps };
+        // "" clears a saved choice; a new pipeline just leaves it out
+        const input = {
+            name: name.trim(),
+            description,
+            rules: steps,
+            resource_id: resourceId || (pipeline ? '' : undefined),
+        };
         const done = {
             onSuccess: () => {
                 enqueueSnackbar(
@@ -71,6 +85,25 @@ function StandardPipelineDialog({
                             size="small"
                             multiline
                         />
+                        <TextField
+                            select
+                            size="small"
+                            label="Compute resource"
+                            value={resourceId}
+                            onChange={(e) => setResourceId(e.target.value)}
+                            helperText="Where every step prefers to run. By default brainlife picks among the public resources."
+                            slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+                        >
+                            <MenuItem value="">Public resources (default)</MenuItem>
+                            {usableResources.map((resource) => (
+                                <MenuItem key={resource._id} value={resource._id}>
+                                    {resource.name}
+                                </MenuItem>
+                            ))}
+                            {resourceId && !usableResources.some((resource) => resource._id === resourceId) ? (
+                                <MenuItem value={resourceId}>A resource you cannot see ({resourceId})</MenuItem>
+                            ) : null}
+                        </TextField>
                         <Stack spacing={1}>
                             <Typography variant="subtitle2">Steps</Typography>
                             {steps.length === 0 ? (
@@ -79,29 +112,47 @@ function StandardPipelineDialog({
                                 </Typography>
                             ) : null}
                             {steps.map((step, index) => (
-                                <Stack
-                                    key={step.step ?? `new-${index}`}
-                                    direction="row"
-                                    spacing={1}
-                                    alignItems="center"
-                                >
-                                    <TextField
-                                        size="small"
-                                        label={`Step ${index + 1}`}
-                                        value={step.name ?? ''}
-                                        onChange={(e) =>
-                                            setSteps(
-                                                steps.map((s, i) => (i === index ? { ...s, name: e.target.value } : s))
-                                            )
-                                        }
-                                        sx={{ flex: 1 }}
-                                    />
-                                    <IconButton
-                                        aria-label={`Remove step ${index + 1}`}
-                                        onClick={() => setSteps(steps.filter((_, i) => i !== index))}
-                                    >
-                                        <DeleteOutline fontSize="small" />
-                                    </IconButton>
+                                <Stack key={step.step ?? `new-${index}`} spacing={1}>
+                                    <Stack direction="row" spacing={1} alignItems="center">
+                                        <TextField
+                                            size="small"
+                                            label={`Step ${index + 1}`}
+                                            value={step.name ?? ''}
+                                            onChange={(e) =>
+                                                setSteps(
+                                                    steps.map((s, i) =>
+                                                        i === index ? { ...s, name: e.target.value } : s
+                                                    )
+                                                )
+                                            }
+                                            sx={{ flex: 1 }}
+                                        />
+                                        <Button
+                                            size="small"
+                                            aria-expanded={openStep === index}
+                                            onClick={() => setOpenStep(openStep === index ? null : index)}
+                                        >
+                                            {openStep === index ? 'Hide settings' : `Settings`}
+                                        </Button>
+                                        <IconButton
+                                            aria-label={`Remove step ${index + 1}`}
+                                            onClick={() => {
+                                                setSteps(steps.filter((_, i) => i !== index));
+                                                setOpenStep(null);
+                                            }}
+                                        >
+                                            <DeleteOutline fontSize="small" />
+                                        </IconButton>
+                                    </Stack>
+                                    <Collapse in={openStep === index} unmountOnExit>
+                                        <StandardStepSettings
+                                            step={step}
+                                            index={index}
+                                            onChange={(changed) =>
+                                                setSteps(steps.map((s, i) => (i === index ? changed : s)))
+                                            }
+                                        />
+                                    </Collapse>
                                 </Stack>
                             ))}
                             <Button
@@ -113,8 +164,9 @@ function StandardPipelineDialog({
                                 Add step
                             </Button>
                             <Typography variant="caption" color="text.secondary">
-                                A step uses its App's default settings. A saved step keeps its App, inputs and outputs:
-                                to change those, add a new step and remove the old one (its results stay).
+                                A new step starts with its App's default settings; open Settings to change them. A saved
+                                step keeps its App, inputs and outputs: to change those, add a new step and remove the
+                                old one (its results stay).
                             </Typography>
                         </Stack>
                         {error ? (
