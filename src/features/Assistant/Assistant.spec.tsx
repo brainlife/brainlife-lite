@@ -19,6 +19,17 @@ import { buildDandiTokenForm } from '@/domains/assistant/useAssistant.helpers';
 vi.mock('@/ui/Plotly', () => ({ default: () => null }));
 vi.mock('@/app/NavigatorPanel', () => ({ default: () => null }));
 
+// The integration list comes from VITE_ variables that tests don't load; give the page one app
+vi.mock('@/domains/assistant/useAssistant.consts', async (importOriginal) => {
+    const prefix = 'https://connects.brainlife.io/tractsexplorer/';
+    return {
+        ...(await importOriginal<typeof import('@/domains/assistant/useAssistant.consts')>()),
+        INTEGRATIONS: [
+            { id: 'tractsexplorer', title: 'TractsExplorer', prefix, startUrl: `${prefix}explorer.html?embed=1` },
+        ],
+    };
+});
+
 const PLACEHOLDER = 'Type your message here...';
 const FORM_PLACEHOLDER = 'Answer the form above to continue...';
 
@@ -467,5 +478,54 @@ describe('resizing the chat against the panels', () => {
 
         expect(chat).toHaveStyle({ width: '60%' });
         rect.mockRestore();
+    });
+});
+
+describe('an app opened beside the chat', () => {
+    const appUrl = 'https://connects.brainlife.io/tractsexplorer/explorer.html?embed=1#tract=leftArc';
+    const app = {
+        id: 'app',
+        type: 'APP' as const,
+        title: 'TractsExplorer',
+        content: { app: 'tractsexplorer', url: appUrl },
+    };
+    const textPanel = { id: 'a', type: 'TEXT' as const, title: 'Notes', content: 'body' };
+
+    it('fills the panel area, with the chat as a narrower column', () => {
+        setup({ panels: [textPanel, app] });
+
+        const frame = screen.getByTitle('TractsExplorer');
+        expect(frame).toHaveAttribute('src', appUrl);
+        expect(frame).toBeVisible();
+        const chat = screen.getByRole('separator', { name: 'Resize panels' }).previousElementSibling!;
+        expect(chat).toHaveStyle({ width: '30%', minWidth: '360px', maxWidth: '560px' });
+        // the other panel is a tab, not a card under the app
+        expect(screen.queryByRole('button', { name: 'Close panel' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Notes' })).toBeInTheDocument();
+    });
+
+    it('shows another panel as a tab, keeping the app loaded behind it', () => {
+        setup({ panels: [app, textPanel] });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Notes' }));
+
+        expect(screen.getByText('body')).toBeInTheDocument();
+        expect(screen.getByTitle('TractsExplorer')).not.toBeVisible();
+    });
+
+    it('closes the app from its header', () => {
+        const removePanel = vi.fn();
+        setup({ panels: [app], removePanel });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Close TractsExplorer' }));
+
+        expect(removePanel).toHaveBeenCalledWith('app');
+    });
+
+    it('keeps the ordinary layout when no app is open', () => {
+        setup({ panels: [textPanel] });
+
+        expect(screen.queryByTitle('TractsExplorer')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Close panel' })).toBeInTheDocument();
     });
 });

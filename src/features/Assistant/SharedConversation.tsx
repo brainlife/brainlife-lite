@@ -1,12 +1,14 @@
 import Skai from '@/assets/skai.svg?react';
 import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import { userQueries } from '@/domains/user/userQueries';
-import { Box, CircularProgress, Stack, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ChatContent from '@/domains/assistant/ChatContent';
+import AppView from './components/AppView';
 import PanelArea from './components/PanelArea';
+import useAppLayout from './hooks/useAppLayout';
 import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
 import { IPanel } from '@/domains/assistant/Assistant.model';
 import { aggregateReasoningHistory, replayPanels } from '@/domains/assistant/useAssistant.helpers';
@@ -43,12 +45,21 @@ function SharedConversation() {
     );
 
     const hasPanels = panels.length > 0;
+    const { appPanel, isNarrow, setNarrowPane, showChat, showPanels } = useAppLayout(panels);
     const sharedByName = sharedBy?.fullname ?? sharedBy?.username;
 
     return (
         <Stack direction="row" sx={{ height: '100vh', bgcolor: 'background.default', overflow: 'hidden' }}>
             {/* Chat column */}
-            <Stack sx={{ flex: 1, minWidth: 0 }}>
+            {/* beside an app the chat is a column: about 30%, within 360-560px */}
+            <Stack
+                sx={{
+                    display: showChat ? 'flex' : 'none',
+                    ...(appPanel && !isNarrow
+                        ? { width: '30%', minWidth: 360, maxWidth: 560, flexShrink: 0 }
+                        : { flex: 1, minWidth: 0 }),
+                }}
+            >
                 <Stack
                     direction="row"
                     spacing={1.5}
@@ -63,6 +74,11 @@ function SharedConversation() {
                             {sharedByName ? `Shared by ${sharedByName} • Read only` : 'Read only'}
                         </Typography>
                     </Box>
+                    {isNarrow && appPanel && (
+                        <Button size="small" onClick={() => setNarrowPane('app')} sx={{ ml: 'auto' }}>
+                            Show {appPanel.title}
+                        </Button>
+                    )}
                 </Stack>
 
                 {isLoading && (
@@ -88,7 +104,15 @@ function SharedConversation() {
                 )}
 
                 {messages.length > 0 && (
-                    <Box sx={{ ...sleekScrollbarSx, flex: 1, overflow: 'auto', m: '2rem', p: '2rem', pt: '1rem' }}>
+                    <Box
+                        sx={{
+                            ...sleekScrollbarSx,
+                            flex: 1,
+                            overflow: 'auto',
+                            ...(appPanel ? { m: '1rem', p: '1rem' } : { m: '2rem', p: '2rem' }),
+                            pt: '1rem',
+                        }}
+                    >
                         <ReadOnlyAssistantProvider overrides={overrides}>
                             <ChatContent messages={messages} loadingNextMessage={false} />
                         </ReadOnlyAssistantProvider>
@@ -97,18 +121,26 @@ function SharedConversation() {
             </Stack>
 
             {/* Panel area */}
-            {hasPanels && (
+            {hasPanels && showPanels && (
                 <Box
                     sx={{
-                        width: '40%',
+                        ...(appPanel ? { flex: 1 } : { width: '40%', flexShrink: 0 }),
                         minWidth: 0,
-                        flexShrink: 0,
                         overflow: 'hidden',
                         borderLeft: '1px solid',
                         borderColor: 'divider',
                     }}
                 >
-                    <PanelArea panels={panels} onClosePanel={removePanel} focusedPanel={focusedPanel} />
+                    {appPanel ? (
+                        <AppView
+                            panels={panels}
+                            onClosePanel={removePanel}
+                            focusedPanel={focusedPanel}
+                            onShowChat={isNarrow ? () => setNarrowPane('chat') : undefined}
+                        />
+                    ) : (
+                        <PanelArea panels={panels} onClosePanel={removePanel} focusedPanel={focusedPanel} />
+                    )}
                 </Box>
             )}
         </Stack>
