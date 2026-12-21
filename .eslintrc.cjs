@@ -170,6 +170,7 @@ module.exports = {
     rules: {
         'react-refresh/only-export-components': 'off',
         'react/jsx-key': 'error',
+        'react/jsx-no-useless-fragment': 'error',
         'react/no-unstable-nested-components': 'error',
         '@typescript-eslint/await-thenable': 'error',
         '@typescript-eslint/no-misused-promises': 'error',

@@ -8,7 +8,7 @@ function SafeRenderHTML({ dirtyHTML }: { dirtyHTML: string | undefined }) {
     }, [dirtyHTML]);
 
     if (!cleanHTML) {
-        return <></>;
+        return null;
     }
 
     return <div dangerouslySetInnerHTML={{ __html: cleanHTML }} />;

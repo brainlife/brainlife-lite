@@ -44,13 +44,7 @@ type ProcessEditorFlowchartProps = PropsWithChildren<{
     onEdgesChange: (edges: Edge<IProcessEditorEdgeData>[]) => void;
 }>;
 
-function ProcessEditorFlowchart({
-    children = <></>,
-    nodes,
-    edges,
-    onNodesChange,
-    onEdgesChange,
-}: ProcessEditorFlowchartProps) {
+function ProcessEditorFlowchart({ children, nodes, edges, onNodesChange, onEdgesChange }: ProcessEditorFlowchartProps) {
     const { instanceId } = useParams<{ instanceId: string }>();
     const { fitView, getNode, setCenter } = useReactFlow();
     const { processEditorNodeId, goToProcessEditor } = useProjectProcessingNavigation();

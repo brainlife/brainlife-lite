@@ -23,7 +23,7 @@ function BaseMessage({ message }: { message: IMessage }) {
     } else if (message.type === EMessageType.REASONING) {
         MessageElement = <ReasoningMessage message={message} />;
     } else {
-        MessageElement = <></>;
+        MessageElement = null;
     }
 
     const compact = message.type === EMessageType.PLAN || message.type === EMessageType.REASONING;
