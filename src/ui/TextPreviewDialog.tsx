@@ -44,7 +44,7 @@ function TextPreviewDialog({
     const showMarkdownRaw = previewKind === 'markdown' && showMarkdownSource;
     const {
         searchQuery,
-        setSearchQuery,
+        handleSearchQueryChange,
         activeMatchIndex,
         searchMatchCount,
         searchHighlightedHtml,
@@ -106,7 +106,7 @@ function TextPreviewDialog({
                 showJsonTree={showJsonTree}
                 showMarkdownSource={showMarkdownSource}
                 hasContent={!!content}
-                onSearchChange={setSearchQuery}
+                onSearchChange={handleSearchQueryChange}
                 onPreviousMatch={handlePreviousMatch}
                 onNextMatch={handleNextMatch}
                 onToggleJson={() => setShowJsonTree((prev) => !prev)}

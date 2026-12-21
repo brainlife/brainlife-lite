@@ -3,7 +3,7 @@ import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import { userQueries } from '@/domains/user/userQueries';
 import { Box, CircularProgress, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ChatContent from '@/domains/assistant/ChatContent';
 import PanelArea from './components/PanelArea';
@@ -21,10 +21,12 @@ function SharedConversation() {
     // Same history processing as the live view: reasoning steps aggregated, provenance attached
     const messages = useMemo(() => aggregateReasoningHistory(session?.history ?? []), [session]);
 
-    const [panels, setPanels] = useState<IPanel[]>([]);
-    useEffect(() => {
+    const [prevSession, setPrevSession] = useState(session);
+    const [panels, setPanels] = useState<IPanel[]>(() => replayPanels(session?.history ?? []));
+    if (session !== prevSession) {
+        setPrevSession(session);
         setPanels(replayPanels(session?.history ?? []));
-    }, [session]);
+    }
 
     const [focusedPanel, setFocusedPanel] = useState<{ id: string; nonce: number } | null>(null);
     const focusPanel = useCallback((id: string) => {

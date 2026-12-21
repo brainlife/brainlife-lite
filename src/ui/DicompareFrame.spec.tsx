@@ -38,6 +38,23 @@ it('shows a skeleton until ready, then removes it', () => {
     expect(document.querySelector('.MuiSkeleton-root')).toBeNull();
 });
 
+it('shows the skeleton again when a different protocol opens', () => {
+    const { rerender } = render(<DicompareFrame protocolId="p1" />);
+    const iframe = screen.getByTitle('dicompare') as HTMLIFrameElement;
+    act(() => {
+        window.dispatchEvent(
+            new MessageEvent('message', {
+                data: { type: 'dicompare:ready' },
+                origin: window.location.origin,
+                source: iframe.contentWindow as Window,
+            })
+        );
+    });
+    expect(document.querySelector('.MuiSkeleton-root')).toBeNull();
+    rerender(<DicompareFrame protocolId="p2" />);
+    expect(document.querySelector('.MuiSkeleton-root')).not.toBeNull();
+});
+
 it('shows the failure message', () => {
     const { post } = setup();
     post({ type: 'dicompare:open-failed', message: 'This protocol could not be opened' });

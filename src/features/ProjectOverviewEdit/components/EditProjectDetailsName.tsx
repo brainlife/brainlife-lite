@@ -4,23 +4,19 @@ import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsName() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
-    const [projectName, setProjectName] = useState('');
+    const [editedProjectName, setEditedProjectName] = useState<string>();
+    const projectName = editedProjectName ?? (data?.name || '');
     const { enqueueSnackbar } = useSnackbar();
 
-    useEffect(() => {
-        if (!data) return;
-        setProjectName(data.name || '');
-    }, [data]);
-
     const handleChange = (text: string) => {
-        setProjectName(text);
+        setEditedProjectName(text);
     };
 
     const handleSave = () => {
@@ -54,7 +50,7 @@ function EditProjectDetailsName() {
                     value={projectName}
                     onChange={(e) => handleChange(e.target.value)}
                     onSave={handleSave}
-                    onCancel={() => setProjectName(data?.name || '')}
+                    onCancel={() => setEditedProjectName(undefined)}
                     isError={projectName === ''}
                     errorMessage="Name is required"
                     isLoading={isPending}

@@ -6,12 +6,9 @@ export default function useDatasetViewerFocus(selectedDatasetIds: string[]) {
     const pendingFocusRestoreDatasetIdRef = useRef<string | null>(null);
     const previousFocusedDatasetIdRef = useRef<string | null>(null);
 
-    useEffect(() => {
-        if (!focusedDatasetId) return;
-        if (!selectedDatasetIds.includes(focusedDatasetId)) {
-            setFocusedDatasetId(null);
-        }
-    }, [focusedDatasetId, selectedDatasetIds]);
+    if (focusedDatasetId && !selectedDatasetIds.includes(focusedDatasetId)) {
+        setFocusedDatasetId(null);
+    }
 
     useEffect(() => {
         const previousFocusedId = previousFocusedDatasetIdRef.current;

@@ -4,7 +4,7 @@ import { ETaskStatus } from '@/domains/task/Task.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import { getId } from '@/lib/mongoId';
 import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
 import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 
@@ -16,9 +16,11 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
     const isStagerDone = task.status === ETaskStatus.FINISHED;
     const [view, setView] = useState<SetupInputTaskView>(isStagerDone ? 'datasets' : 'run');
 
-    useEffect(() => {
+    const [prevIsStagerDone, setPrevIsStagerDone] = useState(isStagerDone);
+    if (prevIsStagerDone !== isStagerDone) {
+        setPrevIsStagerDone(isStagerDone);
         setView(isStagerDone ? 'datasets' : 'run');
-    }, [isStagerDone]);
+    }
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>

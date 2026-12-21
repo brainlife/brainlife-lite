@@ -9,7 +9,7 @@ import { IProject } from '@/domains/project/Project.model';
 import { Autocomplete, Box, Button, TextField } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 function NewPublicationModal({
@@ -24,7 +24,7 @@ function NewPublicationModal({
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [project, setProject] = useState<IProject | null>(null);
-    const [authors, setAuthors] = useState<IBrainlifeLiteProfile[]>([]);
+    const [chosenAuthors, setChosenAuthors] = useState<IBrainlifeLiteProfile[] | null>(null);
     const [titleTouched, setTitleTouched] = useState(false);
     const [descriptionTouched, setDescriptionTouched] = useState(false);
     const [projectTouched, setProjectTouched] = useState(false);
@@ -55,22 +55,18 @@ function NewPublicationModal({
     const isDescriptionError = description.trim().length === 0;
     const linkedProjectId = projectId || project?._id;
     const isProjectError = !linkedProjectId;
+    const authors = chosenAuthors ?? (isOpen && currentUser?.sub ? [currentUser] : []);
     const authorIds = authors.flatMap((author) => {
         const authorId = author.sub?.toString().trim() ?? '';
         return authorId ? [authorId] : [];
     });
     const isAuthorsError = authorIds.length === 0;
 
-    useEffect(() => {
-        if (!isOpen || authorsTouched || !currentUser?.sub) return;
-        setAuthors((currentAuthors) => (currentAuthors.length > 0 ? currentAuthors : [currentUser]));
-    }, [authorsTouched, currentUser, isOpen]);
-
     const resetForm = () => {
         setTitle('');
         setDescription('');
         setProject(null);
-        setAuthors([]);
+        setChosenAuthors(null);
         setTitleTouched(false);
         setDescriptionTouched(false);
         setProjectTouched(false);
@@ -177,7 +173,7 @@ function NewPublicationModal({
                         helperText={isAuthorsError && authorsTouched ? 'At least one author is required' : undefined}
                         onSelectedUsersChange={(nextAuthors) => {
                             setAuthorsTouched(true);
-                            setAuthors(nextAuthors);
+                            setChosenAuthors(nextAuthors);
                         }}
                     />
                     {!projectId && (

@@ -86,6 +86,10 @@ const noJsx = (message) => ['error', { selector: 'JSXElement', message }, { sele
 const boundaryMessages = {
     feature:
         'Features may not import other features; move shared code to domains/, composites/, ui/ or lib/ (AGENTS.md: Folder structure).',
+    sectionFeature:
+        'A section may not import another feature or its sections, and no feature may import a section of another feature; move the shared code to domains/, composites/, ui/ or lib/ (AGENTS.md: Folder structure).',
+    sectionSibling:
+        'A section may not import a sibling section; move the shared code up into the parent feature, or down to domains/, composites/, ui/ or lib/ (AGENTS.md: Folder structure).',
     appEntry:
         'Features may not import main, App or AppRoutes; move the piece you need into its own file in app/ and import that.',
     domainUi:
@@ -123,13 +127,29 @@ module.exports = {
     ignorePatterns: ['dist', '.eslintrc.cjs'],
     parser: '@typescript-eslint/parser',
     parserOptions: { project: ['./tsconfig.eslint.json', './tsconfig.eslint.node.json'], tsconfigRootDir: __dirname },
-    plugins: ['react', 'react-refresh', '@typescript-eslint', 'prettier', '@eslint-community/eslint-comments'],
+    plugins: [
+        'react',
+        'react-refresh',
+        '@typescript-eslint',
+        'prettier',
+        '@eslint-community/eslint-comments',
+        'react-you-might-not-need-an-effect',
+    ],
     settings: {
         'import/resolver': { typescript: { project: path.join(__dirname, 'tsconfig.json') } },
         'boundaries/root-path': __dirname,
         'boundaries/legacy-templates': false,
         'boundaries/elements': [
             { type: 'app', pattern: 'src/app', partialMatch: false },
+            // The section pattern comes first so it wins: a file under src/features/<F>/<Section>/ is a section, not
+            // its feature. A section is a PascalCase folder directly inside a feature, and it is flat. The pattern is meant for folders only;
+            // PascalCase files at a feature root still resolve to `feature` (checked by hand when this was added).
+            {
+                type: 'section',
+                pattern: 'src/features/*/[A-Z]*',
+                partialMatch: false,
+                capture: ['feature', 'section'],
+            },
             { type: 'feature', pattern: 'src/features/*', partialMatch: false, capture: ['feature'] },
             { type: 'composite', pattern: 'src/composites', partialMatch: false },
             { type: 'domain', pattern: 'src/domains/*', partialMatch: false, capture: ['domain'] },
@@ -167,6 +187,10 @@ module.exports = {
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
         'max-lines': ['error', { max: 600 }],
         'no-restricted-imports': restrictedImports({ axios: true }),
+        'react-you-might-not-need-an-effect/no-derived-state': 'error',
+        'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
+        'react-you-might-not-need-an-effect/no-initialize-state': 'error',
+        'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',
     },
     overrides: [
         {
@@ -191,6 +215,7 @@ module.exports = {
                                             types: [
                                                 'app',
                                                 'feature',
+                                                'section',
                                                 'composite',
                                                 'domain',
                                                 'ui',
@@ -206,6 +231,33 @@ module.exports = {
                                 from: { element: { type: 'feature' } },
                                 allow: {
                                     to: [
+                                        {
+                                            element: {
+                                                types: ['feature', 'section'],
+                                                captured: { feature: '{{ from.element.captured.feature }}' },
+                                            },
+                                        },
+                                        {
+                                            element: {
+                                                types: ['app', 'composite', 'domain', 'ui', 'lib', 'asset', 'mock'],
+                                            },
+                                        },
+                                    ],
+                                },
+                            },
+                            {
+                                from: { element: { type: 'section' } },
+                                allow: {
+                                    to: [
+                                        {
+                                            element: {
+                                                type: 'section',
+                                                captured: {
+                                                    feature: '{{ from.element.captured.feature }}',
+                                                    section: '{{ from.element.captured.section }}',
+                                                },
+                                            },
+                                        },
                                         {
                                             element: {
                                                 type: 'feature',
@@ -254,6 +306,45 @@ module.exports = {
                             },
                             {
                                 from: { element: { type: 'feature' } },
+                                disallow: {
+                                    to: {
+                                        element: {
+                                            type: 'section',
+                                            captured: { feature: '!{{ from.element.captured.feature }}' },
+                                        },
+                                    },
+                                },
+                                message: boundaryMessages.sectionFeature,
+                            },
+                            {
+                                from: { element: { type: 'section' } },
+                                disallow: {
+                                    to: {
+                                        element: {
+                                            types: ['feature', 'section'],
+                                            captured: { feature: '!{{ from.element.captured.feature }}' },
+                                        },
+                                    },
+                                },
+                                message: boundaryMessages.sectionFeature,
+                            },
+                            {
+                                from: { element: { type: 'section' } },
+                                disallow: {
+                                    to: {
+                                        element: {
+                                            type: 'section',
+                                            captured: {
+                                                feature: '{{ from.element.captured.feature }}',
+                                                section: '!{{ from.element.captured.section }}',
+                                            },
+                                        },
+                                    },
+                                },
+                                message: boundaryMessages.sectionSibling,
+                            },
+                            {
+                                from: { element: { types: ['feature', 'section'] } },
                                 disallow: { to: { file: { categories: 'app-entry' } } },
                                 message: boundaryMessages.appEntry,
                             },
@@ -272,7 +363,7 @@ module.exports = {
                             },
                             {
                                 from: { element: { type: 'domain' } },
-                                disallow: { to: { element: { types: ['app', 'feature'] } } },
+                                disallow: { to: { element: { types: ['app', 'feature', 'section'] } } },
                                 message: boundaryMessages.domainApp,
                             },
                             {
@@ -281,7 +372,7 @@ module.exports = {
                             },
                             {
                                 from: { element: { type: 'ui' } },
-                                disallow: { to: { element: { types: ['app', 'feature', 'domain'] } } },
+                                disallow: { to: { element: { types: ['app', 'feature', 'section', 'domain'] } } },
                                 message: boundaryMessages.ui,
                             },
                             { from: { element: { type: 'ui' } }, allow: { to: { file: { categories: 'theme' } } } },
@@ -290,7 +381,16 @@ module.exports = {
                                 disallow: {
                                     to: {
                                         element: {
-                                            types: ['app', 'feature', 'composite', 'domain', 'ui', 'asset', 'mock'],
+                                            types: [
+                                                'app',
+                                                'feature',
+                                                'section',
+                                                'composite',
+                                                'domain',
+                                                'ui',
+                                                'asset',
+                                                'mock',
+                                            ],
                                         },
                                     },
                                 },
@@ -298,7 +398,7 @@ module.exports = {
                             },
                             {
                                 from: { element: { type: 'composite' } },
-                                disallow: { to: { element: { type: 'feature' } } },
+                                disallow: { to: { element: { types: ['feature', 'section'] } } },
                                 message: boundaryMessages.compositeFeature,
                             },
                             {
@@ -308,7 +408,7 @@ module.exports = {
                             },
                             // Only a domain's non-UI files call the backend through the axios client.
                             {
-                                from: { element: { types: ['feature', 'composite', 'ui'] } },
+                                from: { element: { types: ['feature', 'section', 'composite', 'ui'] } },
                                 disallow: { to: { file: { categories: 'axios-client' } } },
                                 message: boundaryMessages.axiosClient,
                             },
@@ -501,6 +601,7 @@ module.exports = {
                 'src/domains/*/*',
                 'src/features/*/*',
                 'src/features/*/{components,hooks,contexts}/*',
+                'src/features/*/[A-Z]*/*',
                 'src/{assets,mocks}/**',
                 '**/{__mocks__,__fixtures__}/**',
             ],

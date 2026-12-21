@@ -5,7 +5,7 @@ import { Badge, Box, IconButton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { XIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsAvatar() {
@@ -13,15 +13,11 @@ function EditProjectDetailsAvatar() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
-    const [avatar, setAvatar] = useState('');
-
-    useEffect(() => {
-        if (!data) return;
-        setAvatar(data.avatar || '');
-    }, [data]);
+    const [editedAvatar, setEditedAvatar] = useState<string>();
+    const avatar = editedAvatar ?? (data?.avatar || '');
 
     const handleChange = (text: string) => {
-        setAvatar(text);
+        setEditedAvatar(text);
     };
 
     const handleSave = () => {
@@ -59,7 +55,7 @@ function EditProjectDetailsAvatar() {
                         <IconButton
                             size="small"
                             onClick={() => {
-                                setAvatar('');
+                                setEditedAvatar('');
                             }}
                         >
                             <XIcon size={14} color="red" />
@@ -76,7 +72,7 @@ function EditProjectDetailsAvatar() {
                     onChange={(e) => handleChange(e.target.value)}
                     disabled={(data?.avatar || '') === avatar}
                     onSave={handleSave}
-                    onCancel={() => setAvatar(data?.avatar || '')}
+                    onCancel={() => setEditedAvatar(undefined)}
                     isLoading={isPending}
                 />
             </Box>

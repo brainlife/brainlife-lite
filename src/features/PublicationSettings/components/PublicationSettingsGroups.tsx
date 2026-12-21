@@ -2,7 +2,7 @@ import ConfirmationDialog from '@/ui/ConfirmationDialog';
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import { Alert, Box, Stack } from '@mui/material';
 import { IPublication, IPublicationDetail, IPublicationGroup } from '@/domains/publication/Publication.model';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import PublicationSettingsGroupForm from './PublicationSettingsGroupForm';
 import { emptyGroup, moveItem, normalizePublication } from './PublicationSettingsGroups.helpers';
 import PublicationSettingsGroupTabs from './PublicationSettingsGroupTabs';
@@ -35,8 +35,11 @@ function PublicationSettingsGroups({
     const [groupIndexPendingDeletion, setGroupIndexPendingDeletion] = useState<number | null>(null);
 
     const groupCount = pub.groups?.length || 0;
-    const selectedGroupIndex = controlledSelectedGroupIndex ?? internalSelectedGroupIndex;
-    const visibleGroupIndex = groupCount > 0 ? Math.min(selectedGroupIndex, groupCount - 1) : null;
+    const selectedGroupIndex = Math.max(
+        Math.min(controlledSelectedGroupIndex ?? internalSelectedGroupIndex, groupCount - 1),
+        0
+    );
+    const visibleGroupIndex = groupCount > 0 ? selectedGroupIndex : null;
 
     const setSelectedGroupIndex = useCallback(
         (groupIndex: number) => {
@@ -66,6 +69,7 @@ function PublicationSettingsGroups({
         const groups = [...(pub.groups || [])];
         groups.splice(groupIndex, 1);
         updatePublication({ groups });
+        if (selectedGroupIndex >= groups.length) setSelectedGroupIndex(Math.max(groups.length - 1, 0));
     };
 
     const handleMoveGroup = (groupIndex: number, delta: number) => {
@@ -83,14 +87,6 @@ function PublicationSettingsGroups({
             groups: [...groups, { ...emptyGroup(), name: nextUntitledGroupName(groups) }],
         });
     };
-
-    useEffect(() => {
-        if (groupCount === 0) {
-            if (selectedGroupIndex !== 0) setSelectedGroupIndex(0);
-            return;
-        }
-        if (selectedGroupIndex >= groupCount) setSelectedGroupIndex(groupCount - 1);
-    }, [groupCount, selectedGroupIndex, setSelectedGroupIndex]);
 
     return (
         <EditFormSection
