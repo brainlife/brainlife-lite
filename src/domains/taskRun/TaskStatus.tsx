@@ -6,6 +6,7 @@ import { ETaskStatus } from '@/domains/task/Task.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import { Alert, AlertProps, AlertTitle, Box, LinearProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { type ReactNode } from 'react';
 import ButtonDeleteTask from './ButtonDeleteTask';
 import ButtonRerunTask from './ButtonRerunTask';
 import ButtonStopTask from './ButtonStopTask';
@@ -20,6 +21,11 @@ const calculateRemain = (task?: ITask, app?: IApp) => {
     const roundedRemain = Math.round(newRemain * 100);
     return Math.min(100, Math.max(0, roundedRemain));
 };
+
+// Replaces MUI's icon wrapper, so only the children (the `icon` prop) are rendered.
+function TaskStatusAlertIconSlot({ children }: { children?: ReactNode }) {
+    return <Box sx={{ padding: '8px 0', marginRight: '12px' }}>{children}</Box>;
+}
 
 function TaskStatus({ task }: { task: ITask }) {
     const { shouldShowRemoveButton, shouldShowRerunButton, shouldShowStopButton } = useShowTaskActions(task.status);
@@ -37,13 +43,8 @@ function TaskStatus({ task }: { task: ITask }) {
     return (
         <Alert
             severity={muiPaletteColor as AlertProps['severity']}
-            slots={{
-                icon: () => (
-                    <Box sx={{ padding: '8px 0', marginRight: '12px' }}>
-                        <TaskStatusIcon status={task.status} />
-                    </Box>
-                ),
-            }}
+            icon={<TaskStatusIcon status={task.status} />}
+            slots={{ icon: TaskStatusAlertIconSlot }}
             slotProps={{
                 message: {
                     sx: {

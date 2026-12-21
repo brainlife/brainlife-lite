@@ -126,7 +126,7 @@ export default function SubmissionModal({
                             busy={busy}
                             progress={submission.progress}
                             uploadErrors={submission.uploadErrors}
-                            resume={(row) => <ResumeUploadButton row={row} submission={submission} />}
+                            renderResume={(row) => <ResumeUploadButton row={row} submission={submission} />}
                         />
                     )}
                 </>
