@@ -21,15 +21,17 @@ function SidePanelTaskList({
     stagingTasks,
     graph,
     tasksById,
+    selectedTaskIds,
+    onTaskSelect,
 }: {
     isLoading: boolean;
     appTasks: ITask[];
     stagingTasks: ITask[];
     graph: ProcessGraph;
     tasksById: Map<string, ITask>;
+    selectedTaskIds: string[];
+    onTaskSelect: (taskId: string, selected: boolean) => void;
 }) {
-    const { processesSelectedTaskIds, toggleProcessesSelectedTask } = useProjectProcessingNavigation();
-
     if (isLoading) return <CircularProgress />;
 
     if (appTasks.length > 0) {
@@ -48,8 +50,8 @@ function SidePanelTaskList({
                     return (
                         <SidePanelAppTask
                             key={taskId}
-                            isSelected={processesSelectedTaskIds.includes(taskId)}
-                            onSelect={(selected) => toggleProcessesSelectedTask(taskId, selected)}
+                            isSelected={selectedTaskIds.includes(taskId)}
+                            onSelect={(selected) => onTaskSelect(taskId, selected)}
                             appTask={appTask}
                             graph={graph}
                             tasksById={tasksById}
@@ -74,6 +76,7 @@ function SidePanelContents({
     selectedInstanceId: string | undefined;
     onCloseSidePanel: () => void;
 }) {
+    const { processesSelectedTaskIds, toggleProcessesSelectedTask } = useProjectProcessingNavigation();
     const { data: instance, isLoading: instanceLoading } = useQuery(instanceQueries.byId(selectedInstanceId));
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: updateInstance, isPending: renameIsPending } = useUpdateInstanceById();
@@ -182,6 +185,8 @@ function SidePanelContents({
                 stagingTasks={stagingTasks}
                 graph={graph}
                 tasksById={tasksById}
+                selectedTaskIds={processesSelectedTaskIds}
+                onTaskSelect={toggleProcessesSelectedTask}
             />
         </Box>
     );

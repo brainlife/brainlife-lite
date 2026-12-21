@@ -17,12 +17,12 @@ import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTas
 function SidePanelTaskValidation({
     dataNode,
     validatorTask,
+    token,
 }: {
     dataNode: ProcessGraphDataNode;
     validatorTask: ITask | undefined;
+    token: string | undefined;
 }) {
-    const { auth } = useAuth();
-
     if (dataNode.validatorStatus === ETaskStatus.FAILED && validatorTask) {
         return (
             <Box
@@ -65,7 +65,7 @@ function SidePanelTaskValidation({
                 </AccordionSummary>
                 <AccordionDetails>
                     <DisplayValidatorResult
-                        token={auth.jwt}
+                        token={token}
                         outputId={dataNode.output.id}
                         outputDatatype={dataNode.output.datatype}
                         validatorTask={validatorTask}
@@ -185,7 +185,7 @@ function SidePanelTaskResultOutput({
                         </Box>
                     )}
                     <Box>
-                        <SidePanelTaskValidation dataNode={dataNode} validatorTask={validatorTask} />
+                        <SidePanelTaskValidation dataNode={dataNode} validatorTask={validatorTask} token={auth.jwt} />
                         <Accordion
                             disableGutters
                             slotProps={{ transition: { unmountOnExit: true } }}

@@ -18,23 +18,23 @@ export enum ESidePanelTaskView {
 
 function SidePanelTaskView({
     currentView,
-    onSetCurrentView,
+    onViewChange,
     inputTasks,
     appTask,
     graph,
     tasksById,
+    token,
 }: {
     currentView: ESidePanelTaskView;
-    onSetCurrentView: (view: ESidePanelTaskView) => void;
+    onViewChange: (view: ESidePanelTaskView) => void;
     inputTasks: ITask[];
     appTask: ITask;
     graph: ProcessGraph;
     tasksById: Map<string, ITask>;
+    token: string | undefined;
 }) {
-    const { auth } = useAuth();
-
     if (currentView === ESidePanelTaskView.SETUP) return <SidePanelTaskSetup inputTasks={inputTasks} />;
-    if (currentView === ESidePanelTaskView.RUN) return <SidePanelTaskRun appTask={appTask} token={auth.jwt} />;
+    if (currentView === ESidePanelTaskView.RUN) return <SidePanelTaskRun appTask={appTask} token={token} />;
 
     return (
         <>
@@ -43,7 +43,7 @@ function SidePanelTaskView({
                     variant="outlined"
                     size="small"
                     sx={{ mb: 1 }}
-                    onClick={() => onSetCurrentView(ESidePanelTaskView.RUN)}
+                    onClick={() => onViewChange(ESidePanelTaskView.RUN)}
                 >
                     View CloudWatch logs
                 </Button>
@@ -67,6 +67,7 @@ function SidePanelAppTask({
     graph: ProcessGraph;
     tasksById: Map<string, ITask>;
 } & Omit<StepProps, 'onSelect'>) {
+    const { auth } = useAuth();
     const inputTasks = useMemo(() => {
         return (appTask.config?._inputs ?? []).flatMap((input) => {
             if (!input.task_id) return [];
@@ -120,11 +121,12 @@ function SidePanelAppTask({
                 </Box>
                 <SidePanelTaskView
                     currentView={currentView}
-                    onSetCurrentView={setCurrentView}
+                    onViewChange={setCurrentView}
                     inputTasks={inputTasks}
                     appTask={appTask}
                     graph={graph}
                     tasksById={tasksById}
+                    token={auth.jwt}
                 />
             </StepContent>
         </Step>

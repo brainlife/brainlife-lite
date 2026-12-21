@@ -141,6 +141,7 @@ An effect that sets state is fine only when it syncs with something outside Reac
 Do not nest ternaries; `npm run lint` fails on them. A single ternary is fine. Use the plainest of these fixes, and do not swap the nesting for `&&` chains, which can render `0`:
 
 -   In a function or hook: `if` with an early `return`.
+-   A value needed later in the same function: `let` with the default, then `if` / `else if`.
 -   A value picked from a fixed set of cases, such as a status to a color: a lookup object, in the page's `.consts.ts` file if it has one.
 -   Which JSX to render: early returns in the component, or a small child component that does the early returns.
 

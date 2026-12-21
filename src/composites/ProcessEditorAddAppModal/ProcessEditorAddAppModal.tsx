@@ -25,20 +25,15 @@ const Transition = forwardRef(function Transition(
     return <Slide direction="up" ref={ref} {...props} />;
 });
 
-type WizardStepProps = Pick<
-    ReturnType<typeof useProcessEditorAddAppWizard>,
-    | 'currentStep'
-    | 'appConfig'
-    | 'inputsConfig'
-    | 'outputsConfig'
-    | 'errors'
-    | 'handleAppConfigChange'
-    | 'handleInputsConfigChange'
-    | 'handleOutputsConfigChange'
-> & {
+type WizardState = ReturnType<typeof useProcessEditorAddAppWizard>;
+
+type WizardStepProps = Pick<WizardState, 'currentStep' | 'appConfig' | 'inputsConfig' | 'outputsConfig' | 'errors'> & {
     selectedApp: IApp;
     dataNodes: ProcessGraphDataNode[];
     tasksById: Map<string, ITask>;
+    onAppConfigChange: WizardState['handleAppConfigChange'];
+    onInputsConfigChange: WizardState['handleInputsConfigChange'];
+    onOutputsConfigChange: WizardState['handleOutputsConfigChange'];
 };
 
 function ProcessEditorAddAppModalStep({
@@ -50,9 +45,9 @@ function ProcessEditorAddAppModalStep({
     errors,
     dataNodes,
     tasksById,
-    handleAppConfigChange,
-    handleInputsConfigChange,
-    handleOutputsConfigChange,
+    onAppConfigChange,
+    onInputsConfigChange,
+    onOutputsConfigChange,
 }: WizardStepProps) {
     if (currentStep === ProcessEditorAddAppStep.CONFIGURE_SETTINGS) {
         return (
@@ -60,7 +55,7 @@ function ProcessEditorAddAppModalStep({
                 selectedApp={selectedApp}
                 appConfig={appConfig}
                 errors={errors.appConfig}
-                onChange={handleAppConfigChange}
+                onChange={onAppConfigChange}
             />
         );
     }
@@ -71,7 +66,7 @@ function ProcessEditorAddAppModalStep({
                 dataNodes={dataNodes}
                 tasksById={tasksById}
                 errors={errors.inputsConfig}
-                onChange={handleInputsConfigChange}
+                onChange={onInputsConfigChange}
             />
         );
     }
@@ -79,7 +74,7 @@ function ProcessEditorAddAppModalStep({
         <ProcessEditorAddAppModalOutputs
             selectedApp={selectedApp}
             outputsConfig={outputsConfig}
-            onChange={handleOutputsConfigChange}
+            onChange={onOutputsConfigChange}
         />
     );
 }
@@ -171,9 +166,9 @@ function ProcessEditorAddAppModal({
                                         errors={errors}
                                         dataNodes={dataNodes}
                                         tasksById={tasksById}
-                                        handleAppConfigChange={handleAppConfigChange}
-                                        handleInputsConfigChange={handleInputsConfigChange}
-                                        handleOutputsConfigChange={handleOutputsConfigChange}
+                                        onAppConfigChange={handleAppConfigChange}
+                                        onInputsConfigChange={handleInputsConfigChange}
+                                        onOutputsConfigChange={handleOutputsConfigChange}
                                     />
                                 </Stack>
                             </Page>

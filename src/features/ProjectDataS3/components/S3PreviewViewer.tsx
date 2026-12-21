@@ -31,7 +31,6 @@ const overlaySx = {
     zIndex: 1,
 } as const;
 
-/** Previews a file with the browser's own rendering: an image, or an iframe for anything else. */
 function S3BrowserPreview({
     currentFile,
     currentFileUrl,

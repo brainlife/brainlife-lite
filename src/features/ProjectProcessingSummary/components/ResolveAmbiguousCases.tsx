@@ -25,6 +25,7 @@ interface ResolveAmbiguousCasesProps {
 type ResolveAmbiguousCasesState = ReturnType<typeof useResolveAmbiguousCases>;
 
 type ResolveAmbiguousCasesContentProps = {
+    projectId: string | undefined;
     inputId: string;
     onInputChange: ResolveAmbiguousCasesState['handleInputChange'];
 } & Pick<
@@ -39,6 +40,7 @@ type ResolveAmbiguousCasesContentProps = {
 >;
 
 function ResolveAmbiguousCasesContent({
+    projectId,
     inputId,
     app,
     affectedSubjectSessionIds,
@@ -49,8 +51,6 @@ function ResolveAmbiguousCasesContent({
     sessionFilter,
     subjectFilter,
 }: ResolveAmbiguousCasesContentProps) {
-    const { projectId } = useParams<{ projectId: string }>();
-
     if (isLoading) {
         return (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
@@ -111,6 +111,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
         stillAmbiguous,
         subjectFilter,
     } = useResolveAmbiguousCases({ open, ruleId, inputId, onClose });
+    const { projectId } = useParams<{ projectId: string }>();
 
     return (
         <Dialog
@@ -151,6 +152,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
 
             <DialogContent sx={{ px: 8, pt: 0, pb: 2.5 }}>
                 <ResolveAmbiguousCasesContent
+                    projectId={projectId}
                     inputId={inputId}
                     app={app}
                     affectedSubjectSessionIds={affectedSubjectSessionIds}

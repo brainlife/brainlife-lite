@@ -55,13 +55,15 @@ function PipelineAppNodeModalContent({
     app,
     isLoading,
     isError,
+    onViewChange,
+    onRuleOpen,
 }: {
     modalView: PipelineModalView;
     ruleId: string | undefined;
     selectedRule: IRuleWithPopulatedAppAndInputOutputDatatypes | undefined;
+    onViewChange: (view: PipelineModalView) => void;
+    onRuleOpen: (ruleId: string) => void;
 } & Pick<ReturnType<typeof usePipelineAppNodeRules>, 'rules' | 'app' | 'isLoading' | 'isError'>) {
-    const { openPipelineModal, setPipelineModalView } = useProjectProcessingNavigation();
-
     if (isLoading) {
         return <Skeleton width="100%" height={320} sx={{ transform: 'none' }} />;
     }
@@ -74,14 +76,14 @@ function PipelineAppNodeModalContent({
         return (
             <PipelineAppNodeModalSummary
                 ruleId={ruleId}
-                onBack={() => setPipelineModalView('list')}
-                onEdit={() => setPipelineModalView('edit')}
+                onBack={() => onViewChange('list')}
+                onEdit={() => onViewChange('edit')}
             />
         );
     }
 
     if (modalView === 'edit' && selectedRule && app) {
-        return <PipelineModalRuleEdit rule={selectedRule} app={app} onBack={() => setPipelineModalView('summary')} />;
+        return <PipelineModalRuleEdit rule={selectedRule} app={app} onBack={() => onViewChange('summary')} />;
     }
 
     if (modalView === 'edit') {
@@ -99,7 +101,7 @@ function PipelineAppNodeModalContent({
                         app={app}
                         onSelect={() => {
                             if (!rule._id) return;
-                            openPipelineModal(rule._id, 'summary');
+                            onRuleOpen(rule._id);
                         }}
                     />
                 ))}
@@ -109,7 +111,7 @@ function PipelineAppNodeModalContent({
 }
 
 function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onClose: () => void; nodes: Node[] }) {
-    const { pipelineModal } = useProjectProcessingNavigation();
+    const { openPipelineModal, setPipelineModalView, pipelineModal } = useProjectProcessingNavigation();
     const modalView: PipelineModalView = pipelineModal?.view ?? 'list';
     const selectedRuleId = pipelineModal?.ruleId;
 
@@ -176,6 +178,8 @@ function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onC
                     app={app}
                     isLoading={isLoading}
                     isError={isError}
+                    onViewChange={setPipelineModalView}
+                    onRuleOpen={(ruleId) => openPipelineModal(ruleId, 'summary')}
                 />
             </DialogContent>
         </Dialog>
