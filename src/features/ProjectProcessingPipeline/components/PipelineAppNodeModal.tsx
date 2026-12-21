@@ -1,7 +1,7 @@
 import ExpandableText from '@/ui/ExpandableText';
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import { useProjectProcessingNavigation, type PipelineModalView } from '@/app/ProjectProcessingNavigationContext';
-import usePipelineAppNodeRules from '@/domains/pipeline/usePipelineAppNodeRules';
+import usePipelineAppNodeRules from '@/features/ProjectProcessingPipeline/Graph/usePipelineAppNodeRules';
 import { Box, Chip, Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Stack, Typography } from '@mui/material';
 import { XIcon } from 'lucide-react';
 import type { Node } from 'reactflow';

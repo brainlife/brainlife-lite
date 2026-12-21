@@ -21,11 +21,11 @@ import {
     PIPELINE_APP_NODE_TYPE,
     PIPELINE_EDGE_TYPE,
     PIPELINE_GROUP_NODE_TYPE,
-} from '@/domains/pipeline/pipelineGraph.defs';
+} from '@/features/ProjectProcessingPipeline/Graph/pipelineGraph.defs';
 import useGraphHover from '@/lib/useGraphHover';
 import type { IPipelineAppNodeData, IPipelineEdgeData } from '@/domains/pipeline/PipelineGraph.model';
-import PipelineEdge from '@/domains/pipeline/PipelineEdge';
-import PipelineGroupNode from '@/domains/pipeline/PipelineGroupNode';
+import PipelineEdge from '@/features/ProjectProcessingPipeline/Graph/PipelineEdge';
+import PipelineGroupNode from '@/features/ProjectProcessingPipeline/Graph/PipelineGroupNode';
 
 const nodeTypes = {
     [PIPELINE_APP_NODE_TYPE]: PipelineAppNode,

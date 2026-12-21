@@ -1,10 +1,10 @@
 import BrainlifePlotly from '@/ui/Plotly';
-import AgentMarkdown from '@/domains/assistant/AgentMarkdown';
+import AgentMarkdown from '@/domains/assistantChat/AgentMarkdown';
 import { Box, Card, Collapse, Divider, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import { GripHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IPanel, IReasoningMessageContent, TPlotMessageContent } from '@/domains/assistant/Assistant.model';
-import ExpandChevron from '@/domains/assistant/ExpandChevron';
+import ExpandChevron from '@/domains/assistantChat/ExpandChevron';
 import NavigatorPanel from '@/app/NavigatorPanel';
 import { safeIframeUrl } from '@/domains/assistant/Panel.helpers';
 import ReasoningPanel from './ReasoningPanel';

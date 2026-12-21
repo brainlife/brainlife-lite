@@ -2,7 +2,7 @@ import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import { Box, Button, FormHelperText, FormLabel, Grid, Stack, TextField } from '@mui/material';
 import { IPublicationGroup } from '@/domains/publication/Publication.model';
-import { EMPTY_MEDIA_ITEMS } from '@/domains/publication/publicationGroupMedia.helpers';
+import { EMPTY_MEDIA_ITEMS } from '@/features/PublicationSettings/components/publicationGroupMedia.helpers';
 import { Plus } from 'lucide-react';
 import { memo } from 'react';
 import usePublicationSettingsGroupForm from '@/features/PublicationSettings/hooks/usePublicationSettingsGroupForm';

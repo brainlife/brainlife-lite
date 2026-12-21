@@ -9,7 +9,7 @@ vi.mock('./DatatypeFetcher', () => ({ default: () => null }));
 vi.mock('@/composites/SidePanelTaskActions/SidePanelTaskActions', () => ({
     default: () => <div>dataset actions</div>,
 }));
-vi.mock('@/domains/task/SidePanelTaskRun', () => ({ default: () => <div>run view</div> }));
+vi.mock('@/domains/taskRun/SidePanelTaskRun', () => ({ default: () => <div>run view</div> }));
 
 const buildTask = (status: ETaskStatus) =>
     ({ _id: 'stager-1', status, config: { _outputs: [{ id: 'out-1', dataset_id: 'd1' }] } }) as unknown as ITask;

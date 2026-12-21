@@ -1,9 +1,9 @@
-import DisplayTaskConfigs from '@/domains/task/DisplayTaskConfigs';
+import DisplayTaskConfigs from '@/domains/taskRun/DisplayTaskConfigs';
 import Datatype from '@/domains/datatype/Datatype';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IAppWithInputOutputDatatypes } from '@/domains/app/App.model';
 import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
-import RuleMatchFilters from '@/domains/rule/RuleMatchFilters';
+import RuleMatchFilters from '@/features/ProjectProcessingPipeline/RuleDetails/RuleMatchFilters';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
 import {
     Accordion,
