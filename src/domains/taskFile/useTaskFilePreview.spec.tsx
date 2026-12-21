@@ -244,3 +244,20 @@ it.each([
     expect(result.current.error).toBe('');
     expect(mocks.get).toHaveBeenCalledTimes(3);
 });
+
+it('tells the parent once when the run changed, and stays closed for another file', async () => {
+    mocks.get.mockRejectedValue({ response: { status: 409, data: { code: 'TASK_RUN_CHANGED' } } });
+    const onRunInvalidated = vi.fn();
+    const { result, rerender } = renderHook(
+        ({ path }) => useTaskFilePreview({ taskId: 'task', awsRunId: 'run', onRunInvalidated, path }),
+        { wrapper: Wrapper, initialProps: { path: 'output.log' } }
+    );
+    await waitFor(() => expect(result.current.invalidated).toBe(true));
+    expect(onRunInvalidated).toHaveBeenCalledTimes(1);
+
+    rerender({ path: 'other.log' });
+    expect(result.current.invalidated).toBe(true);
+    expect(result.current.data).toBeUndefined();
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+    expect(onRunInvalidated).toHaveBeenCalledTimes(1);
+});

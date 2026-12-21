@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, CircularProgress, Alert, IconButton, Tooltip } from '@mui/material';
+import { Box, Alert, IconButton, Tooltip } from '@mui/material';
 import { OpenInNew, Info } from '@mui/icons-material';
 import { generateNeuroglancerUrl, NeuroglancerOptions } from '@/lib/neuroglancer.utils';
 import { IProject } from '@/domains/project/Project.model';
@@ -15,50 +15,27 @@ interface NeuroglancerViewerProps {
 }
 
 const NeuroglancerViewer: React.FC<NeuroglancerViewerProps> = ({ fileUrl, fileName, options = {}, onError }) => {
-    const [neuroglancerUrl, setNeuroglancerUrl] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [failedUrl, setFailedUrl] = useState<string | null>(null);
     const iframeRef = useRef<HTMLIFrameElement>(null);
 
+    let neuroglancerUrl: string | null = null;
+    let generationError: string | null = null;
+    try {
+        neuroglancerUrl = generateNeuroglancerUrl(fileUrl, fileName, options);
+        if (!neuroglancerUrl) generationError = `Unsupported neuroimaging file type: ${fileName}`;
+    } catch (err) {
+        generationError = `Failed to generate Neuroglancer URL: ${err instanceof Error ? err.message : 'Unknown error'}`;
+    }
+    const error =
+        generationError ?? (failedUrl && failedUrl === neuroglancerUrl ? 'Failed to load Neuroglancer viewer' : null);
+
     useEffect(() => {
-        const generateUrl = () => {
-            setIsLoading(true);
-            setError(null);
-
-            try {
-                // Determine if this is a NIfTI or Zarr file and generate appropriate URL
-                const url = generateNeuroglancerUrl(fileUrl, fileName, options);
-
-                if (!url) {
-                    const errorMsg = `Unsupported neuroimaging file type: ${fileName}`;
-                    setError(errorMsg);
-                    onError?.(errorMsg);
-                    setIsLoading(false);
-                    return;
-                }
-
-                setNeuroglancerUrl(url);
-                setIsLoading(false);
-            } catch (err) {
-                const errorMsg = `Failed to generate Neuroglancer URL: ${err instanceof Error ? err.message : 'Unknown error'}`;
-                setError(errorMsg);
-                onError?.(errorMsg);
-                setIsLoading(false);
-            }
-        };
-
-        generateUrl();
-    }, [fileUrl, fileName, options, onError]);
-
-    const handleIframeLoad = () => {
-        setIsLoading(false);
-    };
+        if (generationError) onError?.(generationError);
+    }, [generationError, onError]);
 
     const handleIframeError = () => {
-        const errorMsg = 'Failed to load Neuroglancer viewer';
-        setError(errorMsg);
-        onError?.(errorMsg);
-        setIsLoading(false);
+        setFailedUrl(neuroglancerUrl);
+        onError?.('Failed to load Neuroglancer viewer');
     };
 
     const openInNewTab = () => {
@@ -81,24 +58,6 @@ const NeuroglancerViewer: React.FC<NeuroglancerViewerProps> = ({ fileUrl, fileNa
                 <Alert severity="error" sx={{ maxWidth: 400 }}>
                     {error}
                 </Alert>
-            </Box>
-        );
-    }
-
-    if (isLoading || !neuroglancerUrl) {
-        return (
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: '100%',
-                    flexDirection: 'column',
-                    gap: 2,
-                }}
-            >
-                <CircularProgress />
-                <Box sx={{ textAlign: 'center', color: 'text.secondary' }}>Loading Neuroglancer viewer...</Box>
             </Box>
         );
     }
@@ -144,14 +103,13 @@ const NeuroglancerViewer: React.FC<NeuroglancerViewerProps> = ({ fileUrl, fileNa
             {/* Neuroglancer iframe */}
             <iframe
                 ref={iframeRef}
-                src={neuroglancerUrl}
+                src={neuroglancerUrl ?? undefined}
                 style={{
                     width: '100%',
                     height: '100%',
                     border: 'none',
                     borderRadius: '4px',
                 }}
-                onLoad={handleIframeLoad}
                 onError={handleIframeError}
                 title={`Neuroglancer viewer for ${fileName}`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

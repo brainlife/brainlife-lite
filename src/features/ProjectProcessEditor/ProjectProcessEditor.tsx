@@ -1,3 +1,4 @@
+import { useResettableState } from '@/lib/useResettableState';
 import ProcessEditorActions from '@/features/ProjectProcessEditor/components/ProcessEditorActions';
 import ProcessEditorFlowchart from '@/features/ProjectProcessEditor/components/ProcessEditorFlowchart';
 import ProcessEditorInventory from '@/features/ProjectProcessEditor/components/ProcessEditorInventory';
@@ -30,8 +31,8 @@ function ProjectProcessEditor() {
         isError: graphIsError,
     } = useProcessEditorGraph(instanceId);
 
-    const [nodes, setNodes] = useState<Node[]>([]);
-    const [edges, setEdges] = useState<Edge<IProcessEditorEdgeData>[]>([]);
+    const [nodes, setNodes] = useResettableState<Node[]>(layoutedNodes);
+    const [edges, setEdges] = useResettableState<Edge<IProcessEditorEdgeData>[]>(layoutedEdges);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const [offsetTop, setOffsetTop] = useState(0);
@@ -46,11 +47,6 @@ function ProjectProcessEditor() {
         window.addEventListener('resize', updateOffset);
         return () => window.removeEventListener('resize', updateOffset);
     }, [graphIsLoading, instanceIsLoading]);
-
-    useEffect(() => {
-        setNodes(layoutedNodes);
-        setEdges(layoutedEdges);
-    }, [layoutedEdges, layoutedNodes]);
 
     const dataNodes = useMemo(
         () => graph.nodes.filter((node): node is ProcessGraphDataNode => node.kind === 'data'),

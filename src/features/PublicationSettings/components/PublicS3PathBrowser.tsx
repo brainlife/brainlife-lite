@@ -107,6 +107,7 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
         if (!row) return;
 
         if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- the flash starts with the scroll, once the row is in the DOM, and a timer ends it
         setFlashPath(pendingJumpPath);
         window.requestAnimationFrame(() => row.scrollIntoView({ behavior: 'smooth', block: 'center' }));
         flashTimerRef.current = window.setTimeout(() => {

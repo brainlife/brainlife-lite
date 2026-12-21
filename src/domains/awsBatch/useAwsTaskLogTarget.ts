@@ -35,15 +35,17 @@ export function useAwsTaskLogTarget(
     enabled: boolean
 ) {
     const client = useQueryClient();
-    const [target, setTarget] = useState<ITaskDiagnosticEvidence>();
+    const [target, setTarget] = useState(enabled ? requestedTarget : undefined);
+    const [prevTargetRequest, setPrevTargetRequest] = useState({ requestedTarget, enabled });
+    if (prevTargetRequest.requestedTarget !== requestedTarget || prevTargetRequest.enabled !== enabled) {
+        setPrevTargetRequest({ requestedTarget, enabled });
+        if (!enabled) setTarget(undefined);
+        else if (requestedTarget) setTarget(requestedTarget);
+    }
     const [downloadError, setDownloadError] = useState('');
     const [downloading, setDownloading] = useState(false);
     const [runInvalidated, setRunInvalidated] = useState(false);
     const currentRequest = useRef(0);
-    useEffect(() => {
-        if (!enabled) setTarget(undefined);
-        else if (requestedTarget) setTarget(requestedTarget);
-    }, [requestedTarget, enabled]);
     useEffect(() => {
         currentRequest.current += 1;
         setDownloadError('');
