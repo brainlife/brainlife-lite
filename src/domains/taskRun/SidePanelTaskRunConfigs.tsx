@@ -1,4 +1,4 @@
-import DisplayTaskConfigs from '@/domains/task/DisplayTaskConfigs';
+import DisplayTaskConfigs from '@/domains/taskRun/DisplayTaskConfigs';
 import { appQueries } from '@/domains/app/appQueries';
 import { ITask } from '@/domains/instance/Instance.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';

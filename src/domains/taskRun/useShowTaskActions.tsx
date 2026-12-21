@@ -1,4 +1,4 @@
-import { ETaskStatus } from './Task.model';
+import { ETaskStatus } from '../task/Task.model';
 import { useMemo } from 'react';
 
 function useShowTaskActions(taskStatus: ETaskStatus | undefined) {

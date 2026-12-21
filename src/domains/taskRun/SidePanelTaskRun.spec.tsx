@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@mui/material';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ETaskStatus } from './Task.model';
+import { ETaskStatus } from '../task/Task.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import { ITaskDiagnosticEvidence, ITaskDiagnostics } from '@/domains/taskDiagnostic/TaskDiagnostics.model';
 import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
@@ -26,8 +26,8 @@ interface TaskFilesProps {
 const mocks = vi.hoisted(() => ({ get: vi.fn(), awsViewer: vi.fn(), taskFiles: vi.fn(), realTaskStatus: false }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
 vi.mock('./DisplayService', () => ({ default: () => null }));
-vi.mock('@/domains/task/TaskStatus', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@/domains/task/TaskStatus')>();
+vi.mock('@/domains/taskRun/TaskStatus', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@/domains/taskRun/TaskStatus')>();
     return {
         ...actual,
         default: (props: { task: ITask }) => (mocks.realTaskStatus ? <actual.default {...props} /> : null),

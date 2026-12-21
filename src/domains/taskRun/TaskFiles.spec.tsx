@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ReactNode } from 'react';
 import { TaskFileRunProps } from '@/domains/taskFile/useTaskFileList';
 import TaskFiles from './TaskFiles';
-import { getDownloadURLForFile } from './TaskFile.helpers';
+import { getDownloadURLForFile } from '../taskFile/TaskFile.helpers';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), enqueueSnackbar: vi.fn() }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));

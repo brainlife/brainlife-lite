@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { ITask } from '@/domains/instance/Instance.model';
-import { effectiveConfigJson } from '@/domains/task/effectiveTaskConfig';
+import { effectiveConfigJson } from '@/domains/taskRun/effectiveTaskConfig';
 import { downloadFile } from '@/lib/downloadFile';
 
 function SidePanelTaskEffectiveConfig({ task }: { task: ITask }) {

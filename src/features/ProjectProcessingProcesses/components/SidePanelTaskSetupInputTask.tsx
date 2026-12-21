@@ -6,7 +6,7 @@ import { getId } from '@/lib/mongoId';
 import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { useState } from 'react';
 import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
-import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
+import SidePanelTaskRun from '@/domains/taskRun/SidePanelTaskRun';
 
 type SetupInputTaskView = 'datasets' | 'run';
 

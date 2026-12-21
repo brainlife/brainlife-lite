@@ -3,9 +3,9 @@ import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTabl
 import Datatype from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
 import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
-import TaskStatus from '@/domains/task/TaskStatus';
+import TaskStatus from '@/domains/taskRun/TaskStatus';
 import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
-import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
+import SidePanelTaskRun from '@/domains/taskRun/SidePanelTaskRun';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';

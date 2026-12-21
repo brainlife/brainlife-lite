@@ -6,8 +6,8 @@ import { enqueueSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
 import TaskFile, { TaskFileSelection } from './TaskFile';
-import { getDownloadURLForFile } from './TaskFile.helpers';
-import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
+import { getDownloadURLForFile } from '../taskFile/TaskFile.helpers';
+import { TaskFilesTableCell, TaskFilesTableRow } from '../taskFile/TaskFiles.styles';
 
 function TaskDirectory({
     taskId,

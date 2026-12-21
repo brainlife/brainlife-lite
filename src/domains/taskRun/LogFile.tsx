@@ -3,7 +3,7 @@ import { Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import RefreshIconButton from '@/ui/RefreshIconButton';
-import { getDownloadURLForFile } from './TaskFile.helpers';
+import { getDownloadURLForFile } from '../taskFile/TaskFile.helpers';
 
 function LogFile({ taskId, fileName, token }: { taskId?: string; fileName?: string; token: string | undefined }) {
     const { data, isLoading, isError, refetch, isRefetching } = useQuery(taskFileQueries.download(taskId, fileName));
