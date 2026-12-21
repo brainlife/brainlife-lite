@@ -1,8 +1,8 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import EditMarkdown from '@/ui/Markdown/EditMarkdown';
-import DatatypeSettingsSamples from '@/features/Datatypes/components/DatatypeSettingsSamples';
-import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
+import DatatypeSettingsSamples from '@/features/Datatypes/Settings/DatatypeSettingsSamples';
+import { DatatypeEditApi } from '@/features/Datatypes/Settings/useDatatypeEdit';
 import { FormLabel, TextField } from '@mui/material';
 import { useId } from 'react';
 

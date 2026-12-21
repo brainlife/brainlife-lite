@@ -1,7 +1,7 @@
 import { useAuth } from '@/app/AuthContext';
 import InputDebounced from '@/ui/InputDebounced';
 import SelectUserProject from '@/domains/project/SelectUserProject';
-import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogList';
+import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/Settings/DatatypeSettingsSamplesDialogList';
 import useDatasetPagination from '@/domains/dataset/useDatasetPagination';
 import { IProject } from '@/domains/project/Project.model';
 import { formatDatatypeToShortName } from '@/domains/datatype/datatypeDisplay';

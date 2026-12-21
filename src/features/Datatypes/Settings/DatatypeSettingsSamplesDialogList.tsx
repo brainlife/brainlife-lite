@@ -1,4 +1,4 @@
-import DatatypeSettingsSamplesDialogListItem from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogListItem';
+import DatatypeSettingsSamplesDialogListItem from '@/features/Datatypes/Settings/DatatypeSettingsSamplesDialogListItem';
 import { appQueries } from '@/domains/app/appQueries';
 import { IDatasetLite } from '@/domains/dataset/datasetQueries';
 import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';

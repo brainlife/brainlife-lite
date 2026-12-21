@@ -1,5 +1,5 @@
-import { DatatypeEditDraft, DatatypeTagDraft } from '@/features/Datatypes/DatatypeSettings.helpers';
-import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
+import { DatatypeEditDraft, DatatypeTagDraft } from '@/features/Datatypes/Settings/DatatypeSettings.helpers';
+import { DatatypeEditApi } from '@/features/Datatypes/Settings/useDatatypeEdit';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, expect, it } from 'vitest';

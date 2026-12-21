@@ -2,8 +2,12 @@ import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
 import SelectGithubRepoBranch from '@/domains/app/SelectGithubRepoBranch';
-import { DatatypeFileDraft, DatatypeFileKind, DatatypeTagDraft } from '@/features/Datatypes/DatatypeSettings.helpers';
-import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
+import {
+    DatatypeFileDraft,
+    DatatypeFileKind,
+    DatatypeTagDraft,
+} from '@/features/Datatypes/Settings/DatatypeSettings.helpers';
+import { DatatypeEditApi } from '@/features/Datatypes/Settings/useDatatypeEdit';
 import {
     Box,
     Button,

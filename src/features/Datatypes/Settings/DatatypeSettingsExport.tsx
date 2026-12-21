@@ -1,6 +1,6 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
 import PageSection from '@/ui/Layout/PageSection';
-import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
+import { DatatypeEditApi } from '@/features/Datatypes/Settings/useDatatypeEdit';
 import { TextField } from '@mui/material';
 
 const BIDS_PLACEHOLDER = `{

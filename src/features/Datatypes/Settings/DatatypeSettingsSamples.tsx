@@ -1,6 +1,6 @@
-import DatatypeSettingsSamplesDialog from '@/features/Datatypes/components/DatatypeSettingsSamplesDialog';
+import DatatypeSettingsSamplesDialog from '@/features/Datatypes/Settings/DatatypeSettingsSamplesDialog';
 import { getSampleDatasetLabel } from '@/features/Datatypes/DatatypePage.helpers';
-import { DatatypeEditApi } from '@/features/Datatypes/hooks/useDatatypeEdit';
+import { DatatypeEditApi } from '@/features/Datatypes/Settings/useDatatypeEdit';
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

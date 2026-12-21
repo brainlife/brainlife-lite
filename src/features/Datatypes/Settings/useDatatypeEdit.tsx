@@ -5,7 +5,7 @@ import {
     toDatatypeEditDraft,
     toDatatypeUpdateBody,
     validateDatatypeEditDraft,
-} from '@/features/Datatypes/DatatypeSettings.helpers';
+} from '@/features/Datatypes/Settings/DatatypeSettings.helpers';
 import useUpdateDatatype from '@/domains/datatype/useUpdateDatatype';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useSnackbar } from 'notistack';
