@@ -64,6 +64,16 @@ describe('useTeamDistributions', () => {
         expect(result.current.currentPage).toBe(1);
     });
 
+    it('does not request the old page number for a new list of teams', async () => {
+        const { result, rerender } = setup();
+        act(() => result.current.setPage(2));
+        await waitFor(() => expect(distributions).toHaveBeenLastCalledWith('k', ['c', 'd'], expect.anything()));
+        distributions.mockClear();
+        rerender({ rows: [...rows].reverse(), selected: [], comparisonKey: 'k', pageSize: 2, userId: 'u' });
+        await waitFor(() => expect(distributions).toHaveBeenCalledWith('k', ['e', 'd'], expect.anything()));
+        expect(distributions).not.toHaveBeenCalledWith('k', ['c', 'b'], expect.anything());
+    });
+
     it('has one page and starts on it when there are no teams', () => {
         const { result } = setup({ rows: [] });
         expect(result.current.pages).toBe(1);

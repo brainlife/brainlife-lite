@@ -59,6 +59,30 @@ describe('PublicS3PathBrowser', () => {
         vi.clearAllMocks();
     });
 
+    it('goes back to the new root when the root prefix changes', async () => {
+        const { rerender } = render(
+            <PublicS3PathBrowser
+                bucketName="publication-bucket"
+                rootPrefix="root/"
+                selectedPaths={[]}
+                onChange={vi.fn()}
+            />
+        );
+        fireEvent.click(await screen.findByText('analysis'));
+        await waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F')));
+
+        rerender(
+            <PublicS3PathBrowser
+                bucketName="publication-bucket"
+                rootPrefix="other/"
+                selectedPaths={[]}
+                onChange={vi.fn()}
+            />
+        );
+
+        await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('prefix=other%2F')));
+    });
+
     it('navigates to a selected path and briefly highlights its row', async () => {
         const onChange = vi.fn();
         render(

@@ -48,7 +48,6 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     const [panels, setPanels] = useState<IPanel[]>([]);
     const [taskStatuses, setTaskStatuses] = useState<ITaskStatus[]>([]);
 
-    const [pendingToolCalls, setPendingToolCalls] = useState<(IMessage | IToolCall)[]>([]);
     const [focusedPanel, setFocusedPanel] = useState<{ id: string; nonce: number } | null>(null);
 
     const queryClient = useQueryClient();
@@ -77,6 +76,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     }, [resetGetOrCreateSession]);
 
     const pendingMessages = useRef<IMessage[]>([]);
+    const sendMessageRef = useRef<(type: EMessageType, content: unknown) => void>(() => {});
 
     const openSession = useCallback(async () => {
         try {
@@ -224,7 +224,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
                 // Handle panel manipulation tools
                 if (isPanelTool(clientTool)) {
                     setPanels((prev) => applyPanelTool(prev, clientTool.tool, clientTool.arguments ?? {}));
-                    setPendingToolCalls((prev) => [...prev, buildPanelToolAck(clientTool)]);
+                    sendMessageRef.current(EMessageType.TOOL_CALL, buildPanelToolAck(clientTool));
                     break;
                 }
 
@@ -243,7 +243,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
                     if ('type' in result) {
                         setMessages((prev) => [...prev, result]);
                     } else {
-                        setPendingToolCalls((prev) => [...prev, result]);
+                        sendMessageRef.current(EMessageType.TOOL_CALL, result);
                     }
                 }
                 break;
@@ -338,12 +338,8 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     );
 
     useEffect(() => {
-        if (pendingToolCalls.length === 0) return;
-        for (const toolCall of pendingToolCalls) {
-            sendMessage(EMessageType.TOOL_CALL, toolCall);
-        }
-        setPendingToolCalls([]);
-    }, [pendingToolCalls, sendMessage]);
+        sendMessageRef.current = sendMessage;
+    }, [sendMessage]);
 
     const removePanel = useCallback((id: string) => {
         setPanels((prev) => prev.filter((p) => p.id !== id));

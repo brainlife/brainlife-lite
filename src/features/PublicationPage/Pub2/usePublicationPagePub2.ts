@@ -3,7 +3,7 @@ import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import type { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { useSnackbar } from 'notistack';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
     buildApaCitation,
     getActivationKey,
@@ -29,7 +29,7 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
     const [readmeExpanded, setReadmeExpanded] = useState(false);
     const [activeSubjectView, setActiveSubjectView] = useState(0);
     const [usageNotesExpanded, setUsageNotesExpanded] = useState(false);
-    const [activeVizTab, setActiveVizTab] = useState<VizTabId>('images');
+    const [selectedVizTab, setSelectedVizTab] = useState<VizTabId | null>(null);
     const [activatedViewerTabs, setActivatedViewerTabs] = useState<Record<string, boolean>>({});
     const [ivizActivated, setIvizActivated] = useState<Record<string, boolean>>({});
     const [activePlaylistVideoIndex, setActivePlaylistVideoIndex] = useState(0);
@@ -45,26 +45,29 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
         return resolveBannerImageUrl(publication?.bannerImage);
     }, [publication?.bannerImage]);
 
-    useEffect(() => {
+    const resetGroupView = () => {
         setReadmeExpanded(false);
-        setActiveGroupTab(0);
         setActiveSubjectView(0);
         setUsageNotesExpanded(false);
-        setActiveVizTab('images');
+        setSelectedVizTab(null);
+        setActivePlaylistVideoIndex(0);
+        setPlaylistVideoError(false);
+    };
+
+    const [prevPublicationId, setPrevPublicationId] = useState(publication?._id);
+    if (publication?._id !== prevPublicationId) {
+        setPrevPublicationId(publication?._id);
+        setActiveGroupTab(0);
+        resetGroupView();
         setActivatedViewerTabs({});
         setIvizActivated({});
-        setActivePlaylistVideoIndex(0);
-        setPlaylistVideoError(false);
-    }, [publication?._id]);
+    }
 
-    useEffect(() => {
-        setReadmeExpanded(false);
-        setActiveSubjectView(0);
-        setUsageNotesExpanded(false);
-        setActiveVizTab('images');
-        setActivePlaylistVideoIndex(0);
-        setPlaylistVideoError(false);
-    }, [activeGroupTab]);
+    const handleGroupTabSelect = (groupIndex: number) => {
+        if (groupIndex === activeGroupTab) return;
+        setActiveGroupTab(groupIndex);
+        resetGroupView();
+    };
 
     const apaCitation = useMemo(() => {
         const authorNames = (currentGroup?.authors || []).map((author) => {
@@ -111,26 +114,16 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
     const handleInteractiveViewerActivate = (activationKey: string) =>
         setIvizActivated((prev) => ({ ...prev, [activationKey]: true }));
 
-    useEffect(() => {
-        if (!currentGroup) return;
-
-        if (hasImageVisualizations) {
-            setActiveVizTab('images');
-            return;
-        }
-
-        if (viewerLinks.length > 0) {
-            const firstViewerTab = `viewer-${viewerLinks[0].index}` as const;
-            setActiveVizTab(firstViewerTab);
-            setActivatedViewerTabs((prev) => ({
-                ...prev,
-                [getActivationKey(activeGroupTab, viewerLinks[0].index)]: true,
-            }));
-            return;
-        }
-
-        setActiveVizTab('images');
-    }, [activeGroupTab, currentGroup, hasImageVisualizations, viewerLinks]);
+    const defaultViewerIndex = !hasImageVisualizations && viewerLinks.length > 0 ? viewerLinks[0].index : null;
+    const activeVizTab: VizTabId =
+        selectedVizTab ?? (defaultViewerIndex === null ? 'images' : `viewer-${defaultViewerIndex}`);
+    const activatedViewerTabsWithDefault = useMemo(
+        () =>
+            defaultViewerIndex === null
+                ? activatedViewerTabs
+                : { ...activatedViewerTabs, [getActivationKey(activeGroupTab, defaultViewerIndex)]: true },
+        [activatedViewerTabs, activeGroupTab, defaultViewerIndex]
+    );
 
     return {
         isOwner,
@@ -143,7 +136,7 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
         apaCitation,
         handleCopyCitation,
         activeGroupTab,
-        handleGroupTabSelect: setActiveGroupTab,
+        handleGroupTabSelect,
         readmeExpanded,
         handleReadmeToggle,
         activeSubjectView,
@@ -151,8 +144,8 @@ export function usePublicationPagePub2(publication: IPublicationDetail | null | 
         usageNotesExpanded,
         handleUsageNotesToggle,
         activeVizTab,
-        handleVizTabSelect: setActiveVizTab,
-        activatedViewerTabs,
+        handleVizTabSelect: setSelectedVizTab,
+        activatedViewerTabs: activatedViewerTabsWithDefault,
         handleViewerTabActivate,
         ivizActivated,
         handleInteractiveViewerActivate,
