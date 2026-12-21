@@ -1,5 +1,5 @@
 import { Typography } from '@mui/material';
-import { EInputType, IForm, IFormInputProperties, IMessage, TFormValue } from './Assistant.model';
+import { EInputType, IForm, IFormInputProperties, IMessage, TFormValue } from '../assistant/Assistant.model';
 import { MULTI_SEPARATOR } from './FormPrompt';
 import UserBubble from './UserBubble';
 

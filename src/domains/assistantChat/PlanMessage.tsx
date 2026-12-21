@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { Check, ChevronRight, Circle } from 'lucide-react';
 import { useState } from 'react';
-import { IMcpCall, IMessage, IPlanMessageContent } from './Assistant.model';
+import { IMcpCall, IMessage, IPlanMessageContent } from '../assistant/Assistant.model';
 import ExpandChevron from './ExpandChevron';
 
 const summarizeArgs = (args?: Record<string, unknown>) => {

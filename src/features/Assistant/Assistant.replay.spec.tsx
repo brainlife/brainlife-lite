@@ -4,7 +4,7 @@ import { SnackbarProvider } from 'notistack';
 import { useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Assistant from './Assistant';
-import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
+import { ReadOnlyAssistantProvider } from '@/domains/assistantChat/AssistantContext';
 import {
     EMessageType,
     EReactPhase,

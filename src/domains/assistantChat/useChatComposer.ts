@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAssistantContext } from './AssistantContext';
-import { EMessageType, IForm, IFormResponse, SkaiLocationState } from './Assistant.model';
+import { EMessageType, IForm, IFormResponse, SkaiLocationState } from '../assistant/Assistant.model';
 
 const consumedSkaiPromptIds = new Set<string>();
 

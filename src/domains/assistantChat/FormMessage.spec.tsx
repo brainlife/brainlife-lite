@@ -1,5 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { EInputType, EMessageType, IForm, IFormInputProperties, IMessage, TFormValue } from './Assistant.model';
+import {
+    EInputType,
+    EMessageType,
+    IForm,
+    IFormInputProperties,
+    IMessage,
+    TFormValue,
+} from '../assistant/Assistant.model';
 import FormMessage from './FormMessage';
 
 const answered = (field: Partial<IFormInputProperties>, value: TFormValue): IMessage => ({

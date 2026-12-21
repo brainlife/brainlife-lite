@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { EMessageType, IMessage, IPlanMessageContent } from './Assistant.model';
+import { EMessageType, IMessage, IPlanMessageContent } from '../assistant/Assistant.model';
 import PlanMessage from './PlanMessage';
 
 const call = (tool: string, args?: Record<string, unknown>) => ({ server: 'uniprot', tool, args });

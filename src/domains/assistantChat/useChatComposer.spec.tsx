@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { ReactNode } from 'react';
-import { EMessageType } from './Assistant.model';
+import { EMessageType } from '../assistant/Assistant.model';
 import { ReadOnlyAssistantProvider } from './AssistantContext';
 import useChatComposer from './useChatComposer';
 

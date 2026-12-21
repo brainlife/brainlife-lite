@@ -4,7 +4,7 @@ import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { PluggableList } from 'unified';
-import type { IProvenanceContent, IProvenanceSource } from './Assistant.model';
+import type { IProvenanceContent, IProvenanceSource } from '../assistant/Assistant.model';
 import { buildRanges, remarkProvenance } from './provenance';
 import { agentMarkdownComponents, makeLinkRenderer } from './AgentMarkdownComponents';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';

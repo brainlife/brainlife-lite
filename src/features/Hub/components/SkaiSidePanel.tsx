@@ -1,10 +1,10 @@
 import { SkaiIcon } from '@/ui/SkaiIcon';
-import ChatContent from '@/domains/assistant/ChatContent';
-import FormPrompt from '@/domains/assistant/FormPrompt';
+import ChatContent from '@/domains/assistantChat/ChatContent';
+import FormPrompt from '@/domains/assistantChat/FormPrompt';
 import TaskStatusBar from '@/domains/assistant/TaskStatusBar';
-import { useAssistantContext } from '@/domains/assistant/AssistantContext';
+import { useAssistantContext } from '@/domains/assistantChat/AssistantContext';
 import { IForm } from '@/domains/assistant/Assistant.model';
-import useChatComposer from '@/domains/assistant/useChatComposer';
+import useChatComposer from '@/domains/assistantChat/useChatComposer';
 import { Alert, Box, IconButton, Link, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { ChevronRight, Maximize2, Plus, Send } from 'lucide-react';
 import { useSnackbar } from 'notistack';

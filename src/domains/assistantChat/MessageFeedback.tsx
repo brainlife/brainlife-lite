@@ -1,7 +1,7 @@
 import ThumbDownOutlinedIcon from '@mui/icons-material/ThumbDownOutlined';
 import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined';
 import { IconButton, Stack, Typography } from '@mui/material';
-import { IMessage } from './Assistant.model';
+import { IMessage } from '../assistant/Assistant.model';
 import { useAssistantContext } from './AssistantContext';
 
 function MessageFeedback({ message }: { message: IMessage }) {

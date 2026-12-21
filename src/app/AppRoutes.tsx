@@ -16,7 +16,7 @@ import AppOverview from '@/features/Apps/components/AppOverview';
 import AppProcesses from '@/features/Apps/components/AppProcesses';
 import Assistant from '@/features/Assistant/Assistant';
 import SharedConversation from '@/features/Assistant/SharedConversation';
-import { AssistantProvider } from '@/domains/assistant/AssistantContext';
+import { AssistantProvider } from '@/domains/assistantChat/AssistantContext';
 import DatatypePage from '@/features/Datatypes/DatatypePage';
 import DatatypeSettings from '@/features/Datatypes/Settings/DatatypeSettings';
 import DatatypesPage from '@/features/Datatypes/DatatypesPage';

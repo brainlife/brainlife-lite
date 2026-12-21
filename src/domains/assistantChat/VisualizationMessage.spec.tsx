@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { ReadOnlyAssistantProvider } from './AssistantContext';
-import { EMessageType, IMessage } from './Assistant.model';
+import { EMessageType, IMessage } from '../assistant/Assistant.model';
 import VisualizationMessage from './VisualizationMessage';
 
 const renderMessage = (url: unknown) => {

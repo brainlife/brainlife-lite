@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ReadOnlyAssistantProvider } from './AssistantContext';
-import { EMessageType, EReactPhase, IMessage, IPanel, IReasoningStep } from './Assistant.model';
+import { EMessageType, EReactPhase, IMessage, IPanel, IReasoningStep } from '../assistant/Assistant.model';
 import ReasoningMessage from './ReasoningMessage';
 
 const step = (id: string, extra: Partial<IReasoningStep> = {}): IReasoningStep => ({
