@@ -164,9 +164,7 @@ function SidePanelTaskResultOutput({
                                     />
                                 </AccordionDetails>
                             </Accordion>
-                        ) : (
-                            <></>
-                        )}
+                        ) : null}
                         <Accordion
                             disableGutters
                             slotProps={{ transition: { unmountOnExit: true } }}

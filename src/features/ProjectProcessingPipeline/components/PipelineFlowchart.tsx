@@ -43,7 +43,7 @@ type PipelineFlowchartProps = PropsWithChildren<{
     onEdgesChange: (edges: Edge<IPipelineEdgeData>[]) => void;
 }>;
 
-function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEdgesChange }: PipelineFlowchartProps) {
+function PipelineFlowchart({ children, nodes, edges, onNodesChange, onEdgesChange }: PipelineFlowchartProps) {
     const { fitView, getNode, setCenter } = useReactFlow();
     const { pipelineModal, openPipelineModal, closePipelineModal } = useProjectProcessingNavigation();
     const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = useGraphHover(nodes, edges);

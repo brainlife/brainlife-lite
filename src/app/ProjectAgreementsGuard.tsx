@@ -25,7 +25,7 @@ function ProjectAgreementsGuard({ children }: { children: React.ReactNode }) {
     }
 
     if (agreements.length === 0 || agreedToAll || data?.user_id === auth.payload.sub?.toString()) {
-        return <>{children}</>;
+        return children;
     } else {
         return (
             <ProjectAgreements
