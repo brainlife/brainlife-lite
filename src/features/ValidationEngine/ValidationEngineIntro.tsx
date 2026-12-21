@@ -1,6 +1,6 @@
 import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { ArrowRight, BookOpen, Plus, Settings } from 'lucide-react';
-import InputImagesDownload from './InputImagesDownload';
+import InputImagesDownload from '@/features/ValidationEngine/Submission/InputImagesDownload';
 
 const GETTING_STARTED = [
     {

@@ -52,6 +52,7 @@ src/features/<Feature>/<File>   a page area: its pages and the helpers they use
 src/features/<Feature>/components/<File>
 src/features/<Feature>/hooks/<File>
 src/features/<Feature>/contexts/<File>
+src/features/<Feature>/<Section>/<File>          a section: a flat PascalCase folder inside a feature
 src/composites/<File>           UI about two or more entities at once, used by two or more features
 src/composites/<Group>/<File>
 src/domains/<entity>/<File>     one flat camelCase folder per backend resource
@@ -81,27 +82,28 @@ Take the first rule that fits:
 
 `composites/` is a last resort. Before adding to it, put the component in the feature that uses it. Add it to `composites/` only when leaving it out would mean copying a large block of code into several features; "two features might use this someday" is not enough. `npm run lint` fails on any top-level entry in `src/composites/` that is not in `compositesAllowlist` in `.eslintrc.cjs`. A pull request that adds an entry gives it a one-line reason in a comment and explains the choice in its description, so a reviewer can push back.
 
-Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. `ui/` has no cap. Lint does not check this; review does.
+Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. A section counts on its own, and its feature's count leaves it out. Make a section when one screen embeds a sub-screen big enough to push the feature past the cap and a sibling feature will not do. A section is flat: it has no `components/`, `hooks/`, `contexts/` or nested sections, and cannot be imported by another feature. `ui/` has no cap. Lint does not check this; review does.
 
 Code used by one feature stays in that feature, even when the feature is full. Do not move it into a domain to make room: domains hold code that two or more features share. When a new file would push a feature over 30:
 
 1. Put the new file, or files the change already touches, in a section folder of the same feature ([ADR 0012](docs/adr/0012-feature-sections.md)).
 2. When a section will not work, flag it in the pull request and stop. A person decides.
 
-Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
+Some folders are over it today: `domains/task`, `domains/assistant` and `features/Datatypes`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
 
 Placement is a review item. These rules may be loosened or tightened as the layout settles.
 
 ### Import rules
 
-| From         | May import                                                                               |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `app`        | everything                                                                               |
-| a feature    | itself, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
-| `composites` | `composites`, `domains`, `ui`, `lib`                                                     |
-| a domain     | itself, other domains' non-UI files, `ui`, `lib`; its non-UI files also the axios client |
-| `ui`         | `ui`, `lib`, the theme                                                                   |
-| `lib`        | `lib`                                                                                    |
+| From         | May import                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| `app`        | everything                                                                                                |
+| a feature    | itself and its sections, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
+| a section    | itself, its parent feature's own files, and what a feature may import; no sibling section                 |
+| `composites` | `composites`, `domains`, `ui`, `lib`                                                                      |
+| a domain     | itself, other domains' non-UI files, `ui`, `lib`; its non-UI files also the axios client                  |
+| `ui`         | `ui`, `lib`, the theme                                                                                    |
+| `lib`        | `lib`                                                                                                     |
 
 Every layer except `lib` may import `assets/`, and `app`, features, composites and domains may import mock fixtures (`src/mocks`, `__mocks__`, `__fixtures__`). A spec may also import the theme and the axios client (to mock it). A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
 

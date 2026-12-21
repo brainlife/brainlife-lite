@@ -1,10 +1,10 @@
 import { IProject } from '@/domains/project/Project.model';
 import { IPublicationDetail } from '@/domains/publication/Publication.model';
 import { Box, Typography } from '@mui/material';
-import { usePublicationPagePub2 } from '../hooks/usePublicationPagePub2';
-import * as hero from './PublicationPageHero.consts';
+import { usePublicationPagePub2 } from './usePublicationPagePub2';
+import * as hero from '@/features/PublicationPage/components/PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
-import PublicationPageFooter from './PublicationPageFooter';
+import PublicationPageFooter from '@/features/PublicationPage/components/PublicationPageFooter';
 import PublicationPagePub2DatasetFiles from './PublicationPagePub2DatasetFiles';
 import PublicationPagePub2Hero from './PublicationPagePub2Hero';
 import PublicationPagePub2InteractiveVisualizations from './PublicationPagePub2InteractiveVisualizations';

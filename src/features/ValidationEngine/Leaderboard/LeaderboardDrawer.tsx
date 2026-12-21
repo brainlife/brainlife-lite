@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { ArrowUpRight, Eye, EyeOff, X } from 'lucide-react';
 import { Batch, engineError, MetricGroup } from '@/domains/validation/validationEngine';
-import MetricResults from '../MetricResults';
+import MetricResults from '@/features/ValidationEngine/MetricResults';
 
 export default function LeaderboardDrawer({
     openedBatch,

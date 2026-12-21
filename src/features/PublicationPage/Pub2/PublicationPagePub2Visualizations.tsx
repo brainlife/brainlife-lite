@@ -1,7 +1,7 @@
 import { IPublicationDetailGroup } from '@/domains/publication/Publication.model';
 import { Box } from '@mui/material';
 import { ExternalLink, FileImage, Globe } from 'lucide-react';
-import * as hero from './PublicationPageHero.consts';
+import * as hero from '@/features/PublicationPage/components/PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
 import { getActivationKey, getViewerLinks, VizTabId } from './PublicationPagePub2.helpers';
 

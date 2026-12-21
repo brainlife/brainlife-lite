@@ -13,7 +13,7 @@ import {
     getViewerLinks,
     publicationListsUser,
     type VizTabId,
-} from '../components/PublicationPagePub2.helpers';
+} from './PublicationPagePub2.helpers';
 
 export function usePublicationPagePub2(publication: IPublicationDetail | null | undefined, resolvedProjectId?: string) {
     const { enqueueSnackbar } = useSnackbar();

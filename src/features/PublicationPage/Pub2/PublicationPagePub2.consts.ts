@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material';
-import { heroSx } from './PublicationPageHero.consts';
+import { heroSx } from '@/features/PublicationPage/components/PublicationPageHero.consts';
 
 /**
  * Look of the legacy publication page, everything the old global `PublicationPage.pub2.css` styled that

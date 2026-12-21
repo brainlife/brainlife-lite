@@ -13,7 +13,7 @@ import {
 import { Pin, PinOff } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
 import { metricDirection, metricLabel, scoreValue } from '@/domains/validation/enginePresentation';
-import ScoringModeHelp from './ScoringModeHelp';
+import ScoringModeHelp from '@/features/ValidationEngine/ScoringModeHelp';
 import { chartColors } from '@/app/theme';
 
 export default function RankingChart({
