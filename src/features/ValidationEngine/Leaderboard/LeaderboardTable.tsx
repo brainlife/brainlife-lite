@@ -15,7 +15,12 @@ import {
 } from '@mui/material';
 import { ChevronRight, Trophy } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
-import { engineTableSx, metricDirection, metricLabel, scoreValue } from '@/domains/validation/enginePresentation';
+import {
+    engineTableSx,
+    metricDirection,
+    metricLabel,
+    scoreValue,
+} from '@/features/ValidationEngine/enginePresentation';
 
 export default function LeaderboardTable({
     shown,

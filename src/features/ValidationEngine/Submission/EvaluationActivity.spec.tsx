@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Batch } from '@/domains/validation/validationEngine';
 import EvaluationActivity from './EvaluationActivity';
 
-vi.mock('@/domains/validation/useRetryBatchStorage', () => ({ useRetryBatchStorage: () => undefined }));
+vi.mock('@/features/ValidationEngine/Submission/useRetryBatchStorage', () => ({
+    useRetryBatchStorage: () => undefined,
+}));
 vi.mock('@/features/ValidationEngine/MetricResults', () => ({ default: () => null }));
 vi.mock('./ActivityFilesDrawer', () => ({ default: () => null }));
 vi.mock('./ActivityStatus', () => ({

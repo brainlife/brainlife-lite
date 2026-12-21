@@ -14,7 +14,7 @@ import {
     getCanvasNodeRuleId,
     PIPELINE_APP_NODE_TYPE,
     PIPELINE_GROUP_NODE_TYPE,
-} from '@/domains/pipeline/pipelineGraph.defs';
+} from '@/features/ProjectProcessingPipeline/Graph/pipelineGraph.defs';
 import {
     makeApp,
     makeGraphEdge,
@@ -22,7 +22,7 @@ import {
     makeIoLink,
     makeRule,
     makeSimpleProducerConsumerApps,
-} from '@/domains/pipeline/pipelineGraph.testFixtures';
+} from '@/features/ProjectProcessingPipeline/Graph/pipelineGraph.testFixtures';
 
 function link(
     partial: Partial<PipelineGraphIoLink> & Pick<PipelineGraphIoLink, 'sourceRuleId' | 'targetRuleId'>

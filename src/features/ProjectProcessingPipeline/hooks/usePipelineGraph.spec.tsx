@@ -2,11 +2,11 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { PipelineGraph, PipelineGraphGroup } from '@/domains/pipeline/PipelineGraph.model';
 import type { IRule } from '@/domains/rule/Rule.model';
-import { buildPipelineGraph } from '@/domains/pipeline/pipelineGraph.graph';
+import { buildPipelineGraph } from '@/features/ProjectProcessingPipeline/Graph/pipelineGraph.graph';
 import { pipelineGraphToCanvas } from './usePipelineGraph.canvas';
 import usePipelineGraph from './usePipelineGraph';
 
-vi.mock('@/domains/pipeline/pipelineGraph.graph', () => ({ buildPipelineGraph: vi.fn() }));
+vi.mock('@/features/ProjectProcessingPipeline/Graph/pipelineGraph.graph', () => ({ buildPipelineGraph: vi.fn() }));
 vi.mock('./usePipelineGraph.canvas', () => ({
     pipelineGraphToCanvas: vi.fn(() => new Promise(() => undefined)),
 }));

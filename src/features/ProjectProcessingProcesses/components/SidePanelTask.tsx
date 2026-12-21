@@ -5,7 +5,7 @@ import { ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Step, StepContent, StepProps } from '@mui/material';
 import { useMemo, useState } from 'react';
 import SidePanelTaskResults from './SidePanelTaskResults';
-import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
+import SidePanelTaskRun from '@/domains/taskRun/SidePanelTaskRun';
 import SidePanelTaskSetup from './SidePanelTaskSetup';
 import SidePanelTaskStepper from './SidePanelTaskStepper';
 import TaskStepHeader from './TaskStepHeader';

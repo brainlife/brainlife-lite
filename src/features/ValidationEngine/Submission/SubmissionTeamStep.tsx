@@ -1,6 +1,6 @@
 import { Alert, Button, Link, Stack, TextField } from '@mui/material';
 import { engineError } from '@/domains/validation/validationEngine';
-import type { ValidationSubmission } from '@/domains/validation/useValidationSubmission';
+import type { ValidationSubmission } from '@/features/ValidationEngine/hooks/useValidationSubmission';
 
 type Props = {
     submission: ValidationSubmission;

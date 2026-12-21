@@ -1,4 +1,4 @@
-import { IAssistantContext } from '@/domains/assistant/AssistantContext';
+import { IAssistantContext } from '@/domains/assistantChat/AssistantContext';
 import { useSnackbar } from 'notistack';
 
 type AssistantActionsInput = Pick<
