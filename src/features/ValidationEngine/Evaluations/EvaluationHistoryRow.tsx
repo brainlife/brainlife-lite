@@ -1,8 +1,8 @@
 import { Button, IconButton, Stack, TableCell, TableRow, Typography } from '@mui/material';
 import { CheckCheck, ChevronRight, CircleAlert, Clock3 } from 'lucide-react';
 import { Batch, formatMetric } from '@/domains/validation/validationEngine';
-import { scoreValue } from '@/domains/validation/enginePresentation';
-import { deriveHistoryRow } from '@/domains/validation/evaluationHistory.helpers';
+import { scoreValue } from '@/features/ValidationEngine/enginePresentation';
+import { deriveHistoryRow } from '@/features/ValidationEngine/Evaluations/evaluationHistory.helpers';
 import ImageInspectButton from '@/features/ValidationEngine/components/ImageInspectButton';
 
 export default function EvaluationHistoryRow({

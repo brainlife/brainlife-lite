@@ -5,7 +5,7 @@ import { IReasoningMessageContent, IReasoningStep } from '@/domains/assistant/As
 import CodeBlock from './CodeBlock';
 import LlmCallsDialog from './LlmCallsDialog';
 import ReasoningGraph from './ReasoningGraph';
-import PhaseIcon from '@/domains/assistant/PhaseIcon';
+import PhaseIcon from '@/domains/assistantChat/PhaseIcon';
 import { formatElapsed, formatJson, phaseMeta, stepNodeId } from '@/domains/assistant/ReasoningPanel.helpers';
 import SectionLabel from './SectionLabel';
 

@@ -22,9 +22,9 @@ import {
     metricDirection,
     metricLabel,
     metricTabsSx,
-} from '@/domains/validation/enginePresentation';
-import { deriveLeaderboard } from '@/domains/validation/leaderboard.helpers';
-import { LEADERBOARD_LIMIT } from '@/domains/validation/dashboardData';
+} from '@/features/ValidationEngine/enginePresentation';
+import { deriveLeaderboard } from '@/features/ValidationEngine/Leaderboard/leaderboard.helpers';
+import { LEADERBOARD_LIMIT } from '@/features/ValidationEngine/dashboardData';
 import BenchmarkOverview from './BenchmarkOverview';
 import ScoringModeHelp from '@/features/ValidationEngine/ScoringModeHelp';
 import LeaderboardDrawer from './LeaderboardDrawer';

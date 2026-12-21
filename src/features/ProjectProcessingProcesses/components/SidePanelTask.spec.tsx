@@ -11,7 +11,7 @@ const stepperViews: ESidePanelTaskView[] = [];
 vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ auth: { jwt: 'token' } }) }));
 vi.mock('./TaskStepHeader', () => ({ default: () => null }));
 vi.mock('./SidePanelTaskSetup', () => ({ default: () => <div>setup view</div> }));
-vi.mock('@/domains/task/SidePanelTaskRun', () => ({ default: () => <div>run view</div> }));
+vi.mock('@/domains/taskRun/SidePanelTaskRun', () => ({ default: () => <div>run view</div> }));
 vi.mock('./SidePanelTaskResults', () => ({ default: () => <div>results view</div> }));
 vi.mock('./SidePanelTaskStepper', () => ({
     default: ({

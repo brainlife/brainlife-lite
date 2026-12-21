@@ -13,9 +13,9 @@ import {
 } from '@mui/material';
 import { useAuth } from '@/app/AuthContext';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricLabel } from '@/domains/validation/enginePresentation';
-import { distributionChartRows } from '@/domains/validation/distributionData';
-import { useTeamDistributions } from '@/domains/validation/useTeamDistributions';
+import { metricLabel } from '@/features/ValidationEngine/enginePresentation';
+import { distributionChartRows } from '@/features/ValidationEngine/Leaderboard/distributionData';
+import { useTeamDistributions } from '@/features/ValidationEngine/Leaderboard/useTeamDistributions';
 import { useElementWidth } from '@/lib/useElementWidth';
 import DotBoxPlot from '@/ui/DotBoxPlot';
 import InfoDialog from '@/ui/InfoDialog';

@@ -1,8 +1,8 @@
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { Check, CheckCheck, CircleAlert, FolderCheck, Layers3, Settings, Upload } from 'lucide-react';
 import { Batch } from '@/domains/validation/validationEngine';
-import type { EvaluationActivityView } from '@/domains/validation/evaluationProgress.helpers';
-import type { RetryBatchStorage } from '@/domains/validation/useRetryBatchStorage';
+import type { EvaluationActivityView } from '@/features/ValidationEngine/evaluationProgress.helpers';
+import type { RetryBatchStorage } from '@/features/ValidationEngine/Submission/useRetryBatchStorage';
 
 const phases = [
     { label: 'Upload', icon: Upload },

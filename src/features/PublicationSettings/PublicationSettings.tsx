@@ -8,7 +8,7 @@ import usePublicationEdit, { PublicationEditorSection } from '@/features/Publica
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
 import PublicationSettingsAppearance from '@/features/PublicationSettings/components/PublicationSettingsAppearance';
-import PublicationSettingsDetails from '@/features/PublicationSettings/components/PublicationSettingsDetails';
+import PublicationSettingsDetails from '@/features/PublicationSettings/Details/PublicationSettingsDetails';
 import PublicationSettingsGroups from '@/features/PublicationSettings/components/PublicationSettingsGroups';
 import PublicationSettingsReleases from '@/features/PublicationSettings/components/PublicationSettingsReleases';
 import { Button, Skeleton, Typography } from '@mui/material';

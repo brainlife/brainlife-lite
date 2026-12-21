@@ -79,7 +79,7 @@ Browsing DANDI Archive datasets: the search page at `/public-datasets/dandi` and
 _Avoid_: confusing with BossDB and EMBER, which own the same screens for their archives.
 
 **Datatypes**:
-The datatype catalog at `/datatypes` with public, popular and my-datatype lists, one datatype's page, and its settings form.
+The datatype catalog at `/datatypes` with public, popular and my-datatype lists, one datatype's page, and its settings form (the `Settings` section).
 _Avoid_: confusing with the shared `Datatype` and `DatatypeChip` components, which render one datatype anywhere in the app.
 
 **EMBER**:
@@ -129,7 +129,7 @@ The processing tab of a project at `/projects/:projectId/processing`. It holds t
 _Avoid_: confusing with ProjectProcessingSummary, ProjectProcessingProcesses and ProjectProcessingPipeline, the sub-tabs.
 
 **ProjectProcessingPipeline**:
-The Pipeline sub-tab of processing. It shows the project's automation rules and groups as a graph, and owns the dialogs that add and edit rules.
+The Pipeline sub-tab of processing. It shows the project's automation rules and groups as a graph, and owns the dialogs that add and edit rules, the graph layout and the rule log views.
 _Avoid_: confusing with ProjectProcessEditor, which edits one process.
 
 **ProjectProcessingProcesses**:
@@ -174,7 +174,10 @@ One entry per folder in `src/domains`. Each entry names the backend resource and
 Apps from warehouse `app/`: the app model, its queries and create, update and delete hooks, the app edit draft, and the app selectors and cards.
 
 **assistant**:
-Skai chat sessions from the assistant API: sessions, sharing, feedback and job cancelling, the chat state hook, and the message components that render a conversation.
+Skai chat sessions from the assistant API: the wire model, sessions, sharing, feedback and job cancelling, the chat state hook, the job status bar, and the panel and reasoning-panel helpers that the chat UI and the Assistant feature use. The message components are in `assistantChat`.
+
+**assistantChat**:
+The Skai chat UI, which has no endpoint of its own: the message components (text, reasoning, plan, plot, form, visualization and feedback), the chat content, the markdown renderer, the composer hook, and the assistant context they read.
 
 **awsBatch**:
 AWS Batch runs from Amaretti: a task's batch job and its CloudWatch logs, and download links for a batch run's output files.
@@ -222,7 +225,7 @@ OpenNeuro snapshot sizes from the OpenNeuro GraphQL API, and the complete public
 Labs and centers from auth `organization/` and warehouse `organization/:id/summary` and `path`: the model, roles, the path from center to lab, and the trail UI.
 
 **pipeline**:
-Standard pipelines from warehouse `pipeline/standard`, and the pipeline graph (nodes, edges, groups and layout) that draws a project's rules.
+Standard pipelines from warehouse `pipeline/standard`, their queries and mutations, and the graph model that draws a project's rules (the graph code itself is in ProjectProcessingPipeline).
 
 **project**:
 Projects from warehouse `project/`: the model, queries, create, update and delete hooks, privileges, participants, subjects and comments, and the project selectors.
@@ -231,7 +234,7 @@ Projects from warehouse `project/`: the model, queries, create, update and delet
 Imaging protocols from warehouse `protocol/` and `project/:id/protocols`: queries, create, update, copy and set-on-project hooks, and the protocol viewer.
 
 **publication**:
-Publications from warehouse `pub/`: the model, queries, create and update hooks, storage and download helpers, and ontology topics.
+Publications from warehouse `pub/`: the model, queries, create and update hooks, and storage and download helpers.
 
 **resource**:
 Compute resources from Amaretti `resource/`: the model, queries, create, update, delete and test hooks, and the resource cards.
@@ -243,16 +246,19 @@ Pipeline rules from warehouse `rule/` and `rule/log`: the rule and pipeline mode
 Project tables such as participants.tsv from warehouse `table/:projectId`: the table list and its rows.
 
 **task**:
-Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task status enum and product model, queries, create, rerun, stop, update and delete hooks, products, and the task status, run and file components.
+Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task status enum and status colors, queries, the create, rerun, stop, update and delete hooks, and the hook that loads task events. It also holds the dashboard run cards and their hooks, the product model and the product and validator-result display, and the viewer helpers. The side panel for one task run is in `taskRun`.
 
 **taskDiagnostic**:
-A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, preview and download.
+A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, preview and download, and the hook that loads them.
 
 **taskFile**:
 Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download, and checking the size of a selection of S3 files.
+
+**taskRun**:
+The side panel for one task run, which has no endpoint of its own: the status icon, the run, config, history, log and file tabs, AWS Batch output, diagnostics, the file browser with its row helpers and styles, and the stop, rerun and delete buttons. It reads the `task`, `instance`, `app`, `taskFile`, `taskDiagnostic` and `awsBatch` domains.
 
 **user**:
 Users from auth: profiles, the profile update hook, JWTs, and the avatar and user selector components.
 
 **validation**:
-The validation engine from warehouse `validation-engine` and auth `engine-teams`: leaderboard, distributions, history, batches, image review and submission.
+The validation engine from warehouse `validation-engine` and auth `engine-teams`: the image review model, queries and the submission upload. The leaderboard, history and submission logic is in ValidationEngine.

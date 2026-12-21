@@ -6,7 +6,7 @@ import { EBrainlifeServiceName } from '@/domains/instance/Instance.model';
 import { Alert, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
-import useGetOrCreateAnalysisInstance from '@/domains/instance/useGetOrCreateAnalysisInstance';
+import useGetOrCreateAnalysisInstance from '@/features/ProjectAnalyses/hooks/useGetOrCreateAnalysisInstance';
 import useWebSocket, { IWebSocketMessage } from '@/domains/instance/useWebSocket';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BrainCog, Plus } from 'lucide-react';

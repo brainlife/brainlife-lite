@@ -3,9 +3,12 @@ import { IProjectPipeline } from '@/domains/rule/Pipeline.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Edge, Node } from 'reactflow';
 import type { IPipelineEdgeData, PipelineGraph } from '@/domains/pipeline/PipelineGraph.model';
-import { buildPipelineGraph } from '@/domains/pipeline/pipelineGraph.graph';
+import { buildPipelineGraph } from '@/features/ProjectProcessingPipeline/Graph/pipelineGraph.graph';
 import { pipelineGraphToCanvas } from './usePipelineGraph.canvas';
-import { applyViewSettings, IGraphViewSettings } from '@/domains/pipeline/usePipelineViewSettings';
+import {
+    applyViewSettings,
+    IGraphViewSettings,
+} from '@/features/ProjectProcessingPipeline/Graph/usePipelineViewSettings';
 
 function reconcileExpandedGroupIds(
     previous: ReadonlySet<string>,
