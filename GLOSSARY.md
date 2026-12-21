@@ -246,7 +246,7 @@ Pipeline rules from warehouse `rule/` and `rule/log`: the rule and pipeline mode
 Project tables such as participants.tsv from warehouse `table/:projectId`: the table list and its rows.
 
 **task**:
-Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task model, status enum and status colors, queries, the create, rerun, stop, update and delete hooks, and the hook that loads task events. It also holds the dashboard run cards and their hooks, the product model and the product and validator-result display, and the viewer helpers. The side panel for one task run is in `taskRun`.
+Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task status enum and status colors, queries, the create, rerun, stop, update and delete hooks, and the hook that loads task events. It also holds the dashboard run cards and their hooks, the product model and the product and validator-result display, and the viewer helpers. The side panel for one task run is in `taskRun`.
 
 **taskDiagnostic**:
 A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, preview and download, and the hook that loads them.
@@ -255,7 +255,7 @@ A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, p
 Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download, and checking the size of a selection of S3 files.
 
 **taskRun**:
-The side panel for one task run, which has no endpoint of its own: the status icon, the run, config, history, log and file tabs, AWS Batch output, diagnostics, the file browser with its row helpers and styles, and the stop, rerun and delete buttons. It reads the `task`, `taskFile`, `taskDiagnostic` and `awsBatch` domains.
+The side panel for one task run, which has no endpoint of its own: the status icon, the run, config, history, log and file tabs, AWS Batch output, diagnostics, the file browser with its row helpers and styles, and the stop, rerun and delete buttons. It reads the `task`, `instance`, `app`, `taskFile`, `taskDiagnostic` and `awsBatch` domains.
 
 **user**:
 Users from auth: profiles, the profile update hook, JWTs, and the avatar and user selector components.
