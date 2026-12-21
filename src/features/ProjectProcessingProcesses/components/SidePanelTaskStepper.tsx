@@ -4,6 +4,14 @@ import { CircleDashed, Clock } from 'lucide-react';
 import { ESidePanelTaskView } from './SidePanelTask';
 import { lineClampSx } from '@/ui/sx.helpers';
 
+function SetupWaitingStepIcon() {
+    return <Clock style={{ color: 'var(--mui-palette-info-dark)' }} size={22} />;
+}
+
+function UnavailableStepIcon() {
+    return <CircleDashed style={{ color: 'var(--mui-palette-info-dark)' }} size={22} />;
+}
+
 function SidePanelTaskStepper({
     onSetSelectedView,
     selectedView,
@@ -45,9 +53,7 @@ function SidePanelTaskStepper({
                     <Button sx={{ width: '100%' }} onClick={() => onSetSelectedView(ESidePanelTaskView.SETUP)}>
                         <StepLabel
                             slots={{
-                                stepIcon: setupDisabled
-                                    ? () => <Clock style={{ color: 'var(--mui-palette-info-dark)' }} size={22} />
-                                    : undefined,
+                                stepIcon: setupDisabled ? SetupWaitingStepIcon : undefined,
                             }}
                             slotProps={{
                                 label: {
@@ -92,9 +98,7 @@ function SidePanelTaskStepper({
                     >
                         <StepLabel
                             slots={{
-                                stepIcon: runDisabled
-                                    ? () => <CircleDashed style={{ color: 'var(--mui-palette-info-dark)' }} size={22} />
-                                    : undefined,
+                                stepIcon: runDisabled ? UnavailableStepIcon : undefined,
                             }}
                             slotProps={{
                                 label: {
@@ -141,9 +145,7 @@ function SidePanelTaskStepper({
                     >
                         <StepLabel
                             slots={{
-                                stepIcon: resultsDisabled
-                                    ? () => <CircleDashed style={{ color: 'var(--mui-palette-info-dark)' }} size={22} />
-                                    : undefined,
+                                stepIcon: resultsDisabled ? UnavailableStepIcon : undefined,
                             }}
                             className="Mui-active"
                             slotProps={{

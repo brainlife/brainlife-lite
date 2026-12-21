@@ -32,7 +32,7 @@ export default function EvaluationActivity({
     busy,
     progress,
     uploadErrors,
-    resume,
+    renderResume,
 }: {
     batches: Batch[];
     preferredId?: string;
@@ -41,7 +41,7 @@ export default function EvaluationActivity({
     busy: boolean;
     progress: Record<string, number>;
     uploadErrors: Record<string, string>;
-    resume: (file: Submission) => ReactNode;
+    renderResume: (file: Submission) => ReactNode;
 }) {
     const [selected, setSelected] = useState(preferredId ?? '');
     const [prevPreferredId, setPrevPreferredId] = useState(preferredId);
@@ -240,7 +240,7 @@ export default function EvaluationActivity({
                 retry={retry}
                 progress={progress}
                 uploadErrors={uploadErrors}
-                resume={resume}
+                renderResume={renderResume}
                 search={search}
                 onSearchChange={setSearch}
                 issuesOnly={issuesOnly}
