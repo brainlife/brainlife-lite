@@ -34,6 +34,8 @@ export const getLogStatusGroupsForRuleLog = (ruleLog: IRuleLog | null | undefine
             case 'archived':
                 completeGroups.push({ subSesId: groupId, ...group });
                 break;
+            case 'failed':
+            case undefined:
             default:
                 break;
         }

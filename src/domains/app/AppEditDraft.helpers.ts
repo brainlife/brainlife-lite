@@ -358,6 +358,11 @@ export function createDefaultConfigParam(
         case 'number':
             param.default = null;
             break;
+        case 'string':
+        case 'input':
+        case 'github-branch':
+        case 'preferred-resource':
+        case undefined:
         default:
             break;
     }

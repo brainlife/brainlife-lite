@@ -173,6 +173,7 @@ module.exports = {
         'react/no-unstable-nested-components': 'error',
         '@typescript-eslint/await-thenable': 'error',
         '@typescript-eslint/no-misused-promises': 'error',
+        '@typescript-eslint/switch-exhaustiveness-check': 'error',
         '@typescript-eslint/no-floating-promises': [
             'error',
             {

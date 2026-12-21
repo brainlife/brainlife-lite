@@ -261,6 +261,14 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
             case EMessageType.PLOT:
                 setMessages((prev) => appendAgentMessage(prev, message));
                 break;
+            case EMessageType.CLIENT_CAPABILITIES:
+            case EMessageType.CONTEXT:
+            case EMessageType.FORM_RESPONSE:
+            case EMessageType.PLAN:
+            case EMessageType.REASONING:
+            case EMessageType.SUBSCRIBE:
+            case EMessageType.TOOL_CALL:
+            case EMessageType.VISUALIZATION:
             default:
                 console.warn('Unknown message type', message.type);
                 break;

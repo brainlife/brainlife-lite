@@ -58,6 +58,10 @@ function getConfigTypeChip(type: IAppEditConfigParam['type']) {
             return { color: 'info' as const, label: 'boolean' };
         case 'enum':
             return { color: 'primary' as const, label: 'ENUM' };
+        case 'input':
+        case 'github-branch':
+        case 'preferred-resource':
+        case undefined:
         default:
             return null;
     }
