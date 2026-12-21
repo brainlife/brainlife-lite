@@ -1,6 +1,6 @@
 import { Batch } from '@/domains/validation/validationEngine';
-import { evaluationStatus } from '../enginePresentation';
-import { isFileDone } from '../evaluationProgress.helpers';
+import { evaluationStatus } from '@/features/ValidationEngine/enginePresentation';
+import { isFileDone } from '@/features/ValidationEngine/evaluationProgress.helpers';
 
 export function deriveEvaluationHistory(
     batches: Batch[],

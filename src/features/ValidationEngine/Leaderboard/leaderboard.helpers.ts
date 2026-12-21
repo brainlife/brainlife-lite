@@ -1,5 +1,5 @@
 import { Batch, METRICS, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricDirection, rankedBatches } from '../enginePresentation';
+import { metricDirection, rankedBatches } from '@/features/ValidationEngine/enginePresentation';
 
 export type LeaderboardView = {
     batches: Batch[];

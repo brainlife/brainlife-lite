@@ -1,5 +1,5 @@
 import { Batch, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricDirection, scoreValue } from '../enginePresentation';
+import { metricDirection, scoreValue } from '@/features/ValidationEngine/enginePresentation';
 
 // Only call with a complete, server-scoped history. One chronological step per completion time.
 export function bestScoreHistory(rows: Batch[], group: MetricGroup, metric: string, search = '') {

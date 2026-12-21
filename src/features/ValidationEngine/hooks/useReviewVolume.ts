@@ -5,7 +5,7 @@ import {
     agreementLabels,
     assertReviewGeometry,
     foreground,
-} from '@/features/ValidationEngine/hooks/ReviewVolume.helpers';
+} from '@/features/ValidationEngine/hooks/useReviewVolume.helpers';
 const colors = {
     prediction: { R: [0, 41], G: [0, 198], B: [0, 224], A: [0, 255], I: [0, 1], labels: ['Background', 'Prediction'] },
     reference: { R: [0, 240], G: [0, 181], B: [0, 61], A: [0, 255], I: [0, 1], labels: ['Background', 'Reference'] },

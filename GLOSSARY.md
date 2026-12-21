@@ -129,7 +129,7 @@ The processing tab of a project at `/projects/:projectId/processing`. It holds t
 _Avoid_: confusing with ProjectProcessingSummary, ProjectProcessingProcesses and ProjectProcessingPipeline, the sub-tabs.
 
 **ProjectProcessingPipeline**:
-The Pipeline sub-tab of processing. It shows the project's automation rules and groups as a graph, and owns the dialogs that add and edit rules.
+The Pipeline sub-tab of processing. It shows the project's automation rules and groups as a graph, and owns the dialogs that add and edit rules, the graph layout and the rule log views.
 _Avoid_: confusing with ProjectProcessEditor, which edits one process.
 
 **ProjectProcessingProcesses**:
@@ -222,7 +222,7 @@ OpenNeuro snapshot sizes from the OpenNeuro GraphQL API, and the complete public
 Labs and centers from auth `organization/` and warehouse `organization/:id/summary` and `path`: the model, roles, the path from center to lab, and the trail UI.
 
 **pipeline**:
-Standard pipelines from warehouse `pipeline/standard`, and the pipeline graph (nodes, edges, groups and layout) that draws a project's rules.
+Standard pipelines from warehouse `pipeline/standard`, their queries and mutations, and the graph model that draws a project's rules (the graph code itself is in ProjectProcessingPipeline).
 
 **project**:
 Projects from warehouse `project/`: the model, queries, create, update and delete hooks, privileges, participants, subjects and comments, and the project selectors.
@@ -231,7 +231,7 @@ Projects from warehouse `project/`: the model, queries, create, update and delet
 Imaging protocols from warehouse `protocol/` and `project/:id/protocols`: queries, create, update, copy and set-on-project hooks, and the protocol viewer.
 
 **publication**:
-Publications from warehouse `pub/`: the model, queries, create and update hooks, storage and download helpers, and ontology topics.
+Publications from warehouse `pub/`: the model, queries, create and update hooks, and storage and download helpers.
 
 **resource**:
 Compute resources from Amaretti `resource/`: the model, queries, create, update, delete and test hooks, and the resource cards.
@@ -255,4 +255,4 @@ Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 
 Users from auth: profiles, the profile update hook, JWTs, and the avatar and user selector components.
 
 **validation**:
-The validation engine from warehouse `validation-engine` and auth `engine-teams`: leaderboard, distributions, history, batches, image review and submission.
+The validation engine from warehouse `validation-engine` and auth `engine-teams`: the image review model, queries and the submission upload. The leaderboard, history and submission logic is in ValidationEngine.

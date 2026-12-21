@@ -1,5 +1,5 @@
 import { Batch, MetricGroup } from '@/domains/validation/validationEngine';
-import { rankedBatches, scoreValue } from '../enginePresentation';
+import { rankedBatches, scoreValue } from '@/features/ValidationEngine/enginePresentation';
 
 export const MAX_PINNED_TEAMS = 5;
 
