@@ -129,6 +129,15 @@ A hook returns state and callbacks. JSX it needs, such as table cells, lives in 
 
 Do not extract a one-line property read, a field rename, or a wrapper with no branching. Inline it.
 
+Do not use an effect to move data between pieces of state. `npm run lint` flags the misuses from React's [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect). Use these fixes:
+
+-   A value that comes from props or state: compute it during render, or with `useMemo` when it is costly.
+-   A reset when a prop, record or tab changes: do it in the event handler that made the change, or remount the component with a `key`. Only when neither fits, compare against the previous value during render (`if (datasetId !== prevDatasetId) { setPrevDatasetId(datasetId); setDraft(...) }`). Name the tracker state `prev<Thing>`, such as `prevDatasetId`.
+-   A form loaded from server data: remount it with a `key` on the record id, or keep the edits apart from the server data (`editedName ?? data.name`).
+-   Data a parent needs: call the parent's callback from the event that changed the data.
+
+An effect that sets state is fine only when it syncs with something outside React: React Flow's controlled nodes, the DOM (scroll, focus, measuring), or an outside store, socket or server (such as starting uploads to a server). Mark it with a single-line `// eslint-disable-next-line <rule> -- <reason>` that names that outside thing.
+
 Prefer a direct `if` at the call site over layers of pass-through helpers. Do not add identity mappers, remappers that return the same id, or duplicate old/new snapshots when nothing changed.
 
 Name things for what they hold. Name a variable for the underlying data, not a vague adjective: `recentSessions`, not `recent`; `selectedProject`, not `selected`. Reuse domain words already in the file or in the glossary. Avoid one- and two-letter locals except for obvious indexes, type parameters, or one liners such as simple map/reduce functions.
