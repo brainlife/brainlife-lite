@@ -5,9 +5,9 @@ import type { Batch } from '@/domains/validation/validationEngine';
 import EvaluationActivity from './EvaluationActivity';
 
 vi.mock('@/domains/validation/useRetryBatchStorage', () => ({ useRetryBatchStorage: () => undefined }));
-vi.mock('./MetricResults', () => ({ default: () => null }));
-vi.mock('./components/ActivityFilesDrawer', () => ({ default: () => null }));
-vi.mock('./components/ActivityStatus', () => ({
+vi.mock('@/features/ValidationEngine/MetricResults', () => ({ default: () => null }));
+vi.mock('./ActivityFilesDrawer', () => ({ default: () => null }));
+vi.mock('./ActivityStatus', () => ({
     default: ({ batch }: { batch?: Batch }) => <div data-testid="shown-batch">{batch?.team}</div>,
 }));
 
