@@ -38,5 +38,6 @@ export function buildDatasetMetaForSave(form: IDatasetForm) {
     const meta = JSON.parse(form.metaWithoutSubjectOrSession);
     meta.subject = form.subject;
     if (form.session === '') delete meta.session;
+    else meta.session = form.session;
     return meta;
 }
