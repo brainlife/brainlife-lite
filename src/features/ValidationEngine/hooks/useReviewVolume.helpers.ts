@@ -39,7 +39,13 @@ export function foreground(volume: NVImage): Uint8Array {
 export function agreementLabels(prediction: Uint8Array, reference: Uint8Array) {
     if (prediction.length !== reference.length) throw new Error('Mask dimensions differ.');
     const result = new Uint8Array(prediction.length);
-    for (let index = 0; index < result.length; index++)
-        result[index] = prediction[index] ? (reference[index] ? 1 : 2) : reference[index] ? 3 : 0;
+    for (let index = 0; index < result.length; index++) {
+        if (prediction[index]) result[index] = reference[index] ? 1 : 2;
+        else result[index] = reference[index] ? 3 : 0;
+    }
     return result;
+}
+export function crosshairAxis(orientation: number) {
+    if (orientation === 0) return 2;
+    return orientation === 1 ? 1 : 0;
 }

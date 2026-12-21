@@ -26,6 +26,47 @@ import { useTeamDistributions } from '@/features/ValidationEngine/Leaderboard/us
 import { useElementWidth } from '@/lib/useElementWidth';
 import HeatmapTable, { HeatmapCell } from '@/ui/HeatmapTable';
 
+function HeatmapPlaceholder({
+    hasTeams,
+    isError,
+    isPending,
+    onRetry,
+}: {
+    hasTeams: boolean;
+    isError: boolean;
+    isPending: boolean;
+    onRetry: () => void;
+}) {
+    if (!hasTeams)
+        return (
+            <Typography variant="body2" color="text.secondary" py={3}>
+                No eligible teams match these filters.
+            </Typography>
+        );
+    if (isError)
+        return (
+            <Alert
+                severity="info"
+                sx={{ my: 2 }}
+                action={
+                    <Button size="small" onClick={onRetry}>
+                        Retry
+                    </Button>
+                }
+            >
+                Image comparisons are unavailable. The updated warehouse image-mapping API is required; the leaderboard
+                remains available.
+            </Alert>
+        );
+    if (isPending) return <Skeleton variant="rectangular" height={170} sx={{ my: 2 }} />;
+    return (
+        <Alert severity="info" sx={{ my: 2 }}>
+            Comparable image mapping is unavailable. Shared benchmark image identities are required; submission-local
+            image numbers are never compared.
+        </Alert>
+    );
+}
+
 export default function BenchmarkHeatmap({
     rows,
     selected,
@@ -97,30 +138,13 @@ export default function BenchmarkHeatmap({
                 {label} · {group === 'raw' ? 'Raw' : 'Neighbor-corrected'} · Each column is the same benchmark image
                 across teams
             </Typography>
-            {!source.length ? (
-                <Typography variant="body2" color="text.secondary" py={3}>
-                    No eligible teams match these filters.
-                </Typography>
-            ) : query.isError ? (
-                <Alert
-                    severity="info"
-                    sx={{ my: 2 }}
-                    action={
-                        <Button size="small" onClick={() => void query.refetch()}>
-                            Retry
-                        </Button>
-                    }
-                >
-                    Image comparisons are unavailable. The updated warehouse image-mapping API is required; the
-                    leaderboard remains available.
-                </Alert>
-            ) : query.isPending ? (
-                <Skeleton variant="rectangular" height={170} sx={{ my: 2 }} />
-            ) : !manifest.length ? (
-                <Alert severity="info" sx={{ my: 2 }}>
-                    Comparable image mapping is unavailable. Shared benchmark image identities are required;
-                    submission-local image numbers are never compared.
-                </Alert>
+            {!source.length || query.isError || query.isPending || !manifest.length ? (
+                <HeatmapPlaceholder
+                    hasTeams={!!source.length}
+                    isError={query.isError}
+                    isPending={query.isPending}
+                    onRetry={() => void query.refetch()}
+                />
             ) : (
                 <>
                     <Stack

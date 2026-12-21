@@ -36,6 +36,70 @@ type ActivityInput = {
     uploadErrors: Record<string, string>;
 };
 
+type ActivityStage = {
+    batch?: Batch;
+    recovering: boolean;
+    storageStopped: boolean;
+    failed: boolean;
+    complete: boolean;
+    waiting: number;
+    uploading: boolean;
+    phase: number;
+    done: number;
+};
+
+function activityTitle({
+    batch,
+    recovering,
+    storageStopped,
+    failed,
+    complete,
+    waiting,
+    uploading,
+    phase,
+    done,
+}: ActivityStage) {
+    if (!batch) return 'Ready when you are';
+    if (recovering) return 'Retrying result storage';
+    if (storageStopped) return 'We couldn’t finish saving your results';
+    if (failed) return 'Your submission needs attention';
+    if (complete) return 'Your results are ready';
+    if (batch.status === 'provisioning') return 'Preparing your submission';
+    if (waiting) return uploading ? 'Uploading your predictions' : 'Waiting for your files';
+    if (phase === 1) return 'Checking your predictions';
+    if (phase === 2) return done === batch.fileCount ? 'Saving evaluation results' : 'Evaluating your predictions';
+    if (phase === 3) return 'Combining your scores';
+    return 'Saving your results';
+}
+
+function activitySubtitle({
+    batch,
+    recovering,
+    storageStopped,
+    failed,
+    complete,
+    waiting,
+    phase,
+    done,
+}: ActivityStage) {
+    if (!batch) return 'Submit your predictions to follow every stage here.';
+    if (recovering) return 'Completed evaluations are kept. We’ll continue automatically when the results are saved.';
+    if (storageStopped)
+        return batch.storageRecovery?.canRetry
+            ? 'Automatic retries did not finish saving the results. Try again below; no new upload is needed.'
+            : 'Contact support with the submission ID below. Your completed evaluations are kept; no new upload is needed.';
+    if (failed) return 'Open the file details to see what needs fixing. Completed work is kept.';
+    if (complete) return 'Your scores are saved. Compare your team’s latest complete result on the leaderboard.';
+    if (waiting) return 'Keep this page open until all uploads finish.';
+    if (phase === 1) return 'We’re checking each file before evaluation.';
+    if (phase === 2)
+        return done === batch.fileCount
+            ? 'The evaluations are complete. We’re saving each result before combining the scores.'
+            : 'Files may be queued or running. Scores appear as they finish.';
+    if (phase === 3) return 'We’re calculating your average scores across all images.';
+    return 'We’re saving the final scores to your team’s project.';
+}
+
 export function deriveActivity({ batch, busy, progress, uploadErrors }: ActivityInput) {
     const files = batch?.files || [];
     const done = files.filter(isFileDone).length;
@@ -56,54 +120,17 @@ export function deriveActivity({ batch, busy, progress, uploadErrors }: Activity
         files
             .filter((file) => file.status === 'awaiting_upload')
             .reduce((sum, file) => sum + (progress[file.id] || 0) / 100, 0);
-    const title = !batch
-        ? 'Ready when you are'
-        : recovering
-          ? 'Retrying result storage'
-          : storageStopped
-            ? 'We couldn’t finish saving your results'
-            : failed
-              ? 'Your submission needs attention'
-              : complete
-                ? 'Your results are ready'
-                : batch.status === 'provisioning'
-                  ? 'Preparing your submission'
-                  : waiting
-                    ? busy && files.some((file) => progress[file.id] !== undefined)
-                        ? 'Uploading your predictions'
-                        : 'Waiting for your files'
-                    : phase === 1
-                      ? 'Checking your predictions'
-                      : phase === 2
-                        ? done === batch.fileCount
-                            ? 'Saving evaluation results'
-                            : 'Evaluating your predictions'
-                        : phase === 3
-                          ? 'Combining your scores'
-                          : 'Saving your results';
-    const subtitle = !batch
-        ? 'Submit your predictions to follow every stage here.'
-        : recovering
-          ? 'Completed evaluations are kept. We’ll continue automatically when the results are saved.'
-          : storageStopped
-            ? batch.storageRecovery?.canRetry
-                ? 'Automatic retries did not finish saving the results. Try again below; no new upload is needed.'
-                : 'Contact support with the submission ID below. Your completed evaluations are kept; no new upload is needed.'
-            : failed
-              ? 'Open the file details to see what needs fixing. Completed work is kept.'
-              : complete
-                ? 'Your scores are saved. Compare your team’s latest complete result on the leaderboard.'
-                : waiting
-                  ? 'Keep this page open until all uploads finish.'
-                  : phase === 1
-                    ? 'We’re checking each file before evaluation.'
-                    : phase === 2
-                      ? done === batch.fileCount
-                          ? 'The evaluations are complete. We’re saving each result before combining the scores.'
-                          : 'Files may be queued or running. Scores appear as they finish.'
-                      : phase === 3
-                        ? 'We’re calculating your average scores across all images.'
-                        : 'We’re saving the final scores to your team’s project.';
+    const stage = {
+        batch,
+        recovering,
+        storageStopped,
+        failed,
+        complete,
+        waiting,
+        uploading: busy && files.some((file) => progress[file.id] !== undefined),
+        phase,
+        done,
+    };
     return {
         files,
         done,
@@ -115,8 +142,8 @@ export function deriveActivity({ batch, busy, progress, uploadErrors }: Activity
         phase,
         uploaded,
         uploadedProgress,
-        title,
-        subtitle,
+        title: activityTitle(stage),
+        subtitle: activitySubtitle(stage),
     };
 }
 

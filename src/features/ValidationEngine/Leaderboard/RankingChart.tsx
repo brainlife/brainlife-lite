@@ -16,6 +16,15 @@ import { metricDirection, metricLabel, scoreValue } from '@/features/ValidationE
 import ScoringModeHelp from '@/features/ValidationEngine/ScoringModeHelp';
 import { chartColors } from '@/app/theme';
 
+function RankingPlaceholder({ loading, unavailable }: { loading: boolean; unavailable: boolean }) {
+    if (loading) return <Skeleton height={240} />;
+    return (
+        <Typography color="text.secondary" variant="body2" sx={{ py: 5 }}>
+            {unavailable ? 'Results are unavailable.' : 'No comparable results match these filters.'}
+        </Typography>
+    );
+}
+
 export default function RankingChart({
     rows,
     group,
@@ -73,12 +82,8 @@ export default function RankingChart({
                     Navy = raw · Teal = neighbor-corrected. Order follows the selected scoring mode.
                 </Typography>
             )}
-            {loading ? (
-                <Skeleton height={240} />
-            ) : unavailable || !rows.length ? (
-                <Typography color="text.secondary" variant="body2" sx={{ py: 5 }}>
-                    {unavailable ? 'Results are unavailable.' : 'No comparable results match these filters.'}
-                </Typography>
+            {loading || unavailable || !rows.length ? (
+                <RankingPlaceholder loading={loading} unavailable={unavailable} />
             ) : (
                 <>
                     <Box sx={{ maxHeight: 460, overflowY: 'auto', pr: 0.5 }}>

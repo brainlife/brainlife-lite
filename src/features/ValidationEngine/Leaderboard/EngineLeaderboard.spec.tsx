@@ -38,3 +38,30 @@ describe('EngineLeaderboard visibility errors', () => {
         expect(screen.queryByRole('alert')).toBeNull();
     });
 });
+
+describe('EngineLeaderboard team count', () => {
+    const renderCount = (props: Partial<Parameters<typeof EngineLeaderboard>[0]>) =>
+        render(
+            <MemoryRouter>
+                <EngineLeaderboard batches={[batch]} loading={false} {...props} />
+            </MemoryRouter>
+        );
+
+    it('counts the listed teams', () => {
+        const { unmount } = renderCount({});
+        expect(screen.getByText('1 team')).toBeTruthy();
+        unmount();
+        renderCount({ batches: [batch, { ...batch, id: 'b2', team: 'Beta' }] });
+        expect(screen.getByText('2 teams')).toBeTruthy();
+    });
+
+    it.each([
+        ['loading', { loading: true, error: 'Offline' }, true],
+        ['an error', { error: 'Offline' }, false],
+    ])('shows no count during %s', (_, props, hasSkeleton) => {
+        renderCount(props);
+        expect(screen.queryByText(/^\d+ teams?$/)).toBeNull();
+        const heading = screen.getByRole('heading', { name: 'Team rankings' });
+        expect(!!heading.parentElement?.querySelector('.MuiSkeleton-root')).toBe(hasSkeleton);
+    });
+});

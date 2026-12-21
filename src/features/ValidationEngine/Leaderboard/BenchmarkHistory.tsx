@@ -9,6 +9,56 @@ import { bestScoreHistory } from '@/features/ValidationEngine/Leaderboard/histor
 import { historyTimeAxis } from '@/lib/historyTimeAxis';
 import { appPrimary } from '@/app/theme';
 
+function HistoryPlaceholder({
+    unavailable,
+    complete,
+    isFetching,
+    loadedCount,
+    canContinue,
+    onRetry,
+    onContinue,
+}: {
+    unavailable: boolean;
+    complete: boolean;
+    isFetching: boolean;
+    loadedCount: number;
+    canContinue: boolean;
+    onRetry: () => void;
+    onContinue: () => void;
+}) {
+    if (unavailable)
+        return (
+            <Alert
+                severity="info"
+                sx={{ mt: 2 }}
+                action={
+                    <Button onClick={onRetry} size="small">
+                        Retry
+                    </Button>
+                }
+            >
+                Comparable history is unavailable. The updated warehouse history API must be deployed; changed benchmark
+                versions may also require a refresh. Current rankings remain available.
+            </Alert>
+        );
+    if (!complete)
+        return (
+            <Box sx={{ py: 4 }}>
+                {isFetching && <LinearProgress sx={{ mb: 2 }} />}
+                <Typography variant="body2" color="text.secondary">
+                    Loading comparable completed results… {loadedCount} loaded. The progress chart appears when the
+                    complete history is available.
+                </Typography>
+                {canContinue && <Button onClick={onContinue}>Continue loading history</Button>}
+            </Box>
+        );
+    return (
+        <Typography variant="body2" color="text.secondary" sx={{ py: 4 }}>
+            No eligible historical scores match these filters.
+        </Typography>
+    );
+}
+
 export default function BenchmarkHistory({
     comparisonKey,
     group,
@@ -85,34 +135,16 @@ export default function BenchmarkHistory({
                     {search ? ` · Teams matching “${search}”` : ''}
                 </Typography>
             </Box>
-            {history.isError || !validScope ? (
-                <Alert
-                    severity="info"
-                    sx={{ mt: 2 }}
-                    action={
-                        <Button onClick={refresh} size="small">
-                            Retry
-                        </Button>
-                    }
-                >
-                    Comparable history is unavailable. The updated warehouse history API must be deployed; changed
-                    benchmark versions may also require a refresh. Current rankings remain available.
-                </Alert>
-            ) : !complete ? (
-                <Box sx={{ py: 4 }}>
-                    {history.isFetching && <LinearProgress sx={{ mb: 2 }} />}
-                    <Typography variant="body2" color="text.secondary">
-                        Loading comparable completed results… {rows.length} loaded. The progress chart appears when the
-                        complete history is available.
-                    </Typography>
-                    {count >= pageBudget && history.hasNextPage && (
-                        <Button onClick={() => setPageBudget((v) => v + 25)}>Continue loading history</Button>
-                    )}
-                </Box>
-            ) : !points.length ? (
-                <Typography variant="body2" color="text.secondary" sx={{ py: 4 }}>
-                    No eligible historical scores match these filters.
-                </Typography>
+            {!points.length ? (
+                <HistoryPlaceholder
+                    unavailable={history.isError || !validScope}
+                    complete={complete}
+                    isFetching={history.isFetching}
+                    loadedCount={rows.length}
+                    canContinue={count >= pageBudget && history.hasNextPage}
+                    onRetry={refresh}
+                    onContinue={() => setPageBudget((v) => v + 25)}
+                />
             ) : (
                 <>
                     <LineChart
