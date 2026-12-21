@@ -126,6 +126,7 @@ export default function useDatasetViewer({
     const [directAws, setDirectAws] = useState<AwsBatchOutputSource>();
     const [viewerError, setViewerError] = useState<string | null>(null);
     const [viewerDatasetCache, setViewerDatasetCache] = useState<Record<string, IDataset>>({});
+    const [prevCompatibleDatasets, setPrevCompatibleDatasets] = useState<IDataset[]>([]);
     const [showSidebar, setShowSidebar] = useState(true);
     const [isPresentationMode, setIsPresentationMode] = useState(false);
     const viewerName = selectedOption?.name ?? selectedOption?.ui ?? 'viewer';
@@ -147,6 +148,7 @@ export default function useDatasetViewer({
         setSelectedDatasetIds(dataset ? [getDatasetId(dataset)] : []);
         setViewerFrames({});
         setViewerDatasetCache({});
+        setPrevCompatibleDatasets([]);
         setFocusedDatasetId(null);
         setShowSidebar(true);
         setIsPresentationMode(false);
@@ -174,24 +176,28 @@ export default function useDatasetViewer({
     const comparisonCodesByDatasetId = useMemo(() => buildComparisonCodes(compatibleDatasets), [compatibleDatasets]);
 
     const selectedDatasetIdSet = useMemo(() => new Set(selectedDatasetIds), [selectedDatasetIds]);
-    useEffect(() => {
-        if (compatibleDatasets.length === 0) return;
+    // Compared by item, because the list is rebuilt with a new identity on most renders.
+    const compatibleDatasetsChanged =
+        prevCompatibleDatasets.length !== compatibleDatasets.length ||
+        compatibleDatasets.some((item, index) => item !== prevCompatibleDatasets[index]);
+    if (compatibleDatasetsChanged) {
+        setPrevCompatibleDatasets(compatibleDatasets);
+        if (compatibleDatasets.length > 0) {
+            setViewerDatasetCache((current) => {
+                let changed = false;
+                const next = { ...current };
+                compatibleDatasets.forEach((item) => {
+                    const id = getDatasetId(item);
+                    if (next[id] !== item) {
+                        next[id] = item;
+                        changed = true;
+                    }
+                });
 
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- collects every dataset the server has returned since the viewer opened, not a copy of the current list
-        setViewerDatasetCache((current) => {
-            let changed = false;
-            const next = { ...current };
-            compatibleDatasets.forEach((item) => {
-                const id = getDatasetId(item);
-                if (next[id] !== item) {
-                    next[id] = item;
-                    changed = true;
-                }
+                return changed ? next : current;
             });
-
-            return changed ? next : current;
-        });
-    }, [compatibleDatasets]);
+        }
+    }
 
     const compatibleDatasetById = useMemo(
         () => buildCompatibleDatasetById(viewerDatasetCache, compatibleDatasets),
@@ -212,6 +218,7 @@ export default function useDatasetViewer({
         setViewerIsLoading(false);
         setViewerFrames({});
         setViewerDatasetCache({});
+        setPrevCompatibleDatasets([]);
         setFocusedDatasetId(null);
         setShowSidebar(true);
         setIsPresentationMode(false);
@@ -380,6 +387,7 @@ export default function useDatasetViewer({
             setSelectedDatasetIds([rootDatasetId]);
             setViewerFrames({});
             setViewerDatasetCache({ [rootDatasetId]: dataset });
+            setPrevCompatibleDatasets([]);
             setFocusedDatasetId(null);
             setShowSidebar(true);
             setIsPresentationMode(false);
