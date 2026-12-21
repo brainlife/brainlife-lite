@@ -1,6 +1,6 @@
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
-import RuleLogFinishedGroups from '@/domains/rule/RuleLogFinishedGroups';
-import RuleLogProcessingGroups from '@/domains/rule/RuleLogProcessingGroups';
+import RuleLogFinishedGroups from '@/features/ProjectProcessingPipeline/RuleDetails/RuleLogFinishedGroups';
+import RuleLogProcessingGroups from '@/features/ProjectProcessingPipeline/RuleDetails/RuleLogProcessingGroups';
 import { Alert, Box, Button, Menu, MenuItem, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { ArrowLeft, ArrowLeftRight, Pencil, Trash } from 'lucide-react';
 import ProcessesListIcon from '@/ui/ProcessesListIcon';

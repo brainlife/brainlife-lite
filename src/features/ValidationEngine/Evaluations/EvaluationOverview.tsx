@@ -24,8 +24,8 @@ import {
     ActivityScope,
     HISTORY_LIMIT,
     utcDay,
-} from '@/domains/validation/dashboardData';
-import { engineFilterSx, engineTableSx } from '@/domains/validation/enginePresentation';
+} from '@/features/ValidationEngine/dashboardData';
+import { engineFilterSx, engineTableSx } from '@/features/ValidationEngine/enginePresentation';
 import { statusColors } from '@/domains/task/Task.consts';
 
 export default function EvaluationOverview({

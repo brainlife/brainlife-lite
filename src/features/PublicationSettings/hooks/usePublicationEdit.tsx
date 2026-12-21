@@ -1,4 +1,4 @@
-import { getPublicationDetailsFieldErrors } from '@/domains/publication/publicationDetails.helpers';
+import { getPublicationDetailsFieldErrors } from '@/features/PublicationSettings/Details/publicationDetails.helpers';
 import { getPublicationReleaseNameError } from '@/domains/publication/Publication.helpers';
 import useUpdatePublicationById from '@/domains/publication/useUpdatePublicationById';
 import { IPublication, IPublicationDetail } from '@/domains/publication/Publication.model';

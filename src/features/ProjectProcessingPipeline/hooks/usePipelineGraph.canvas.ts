@@ -25,7 +25,7 @@ import {
     PipelineGraphToCanvasOptions,
     getCanvasNodeGroupId,
     getCanvasNodeRuleId,
-} from '@/domains/pipeline/pipelineGraph.defs';
+} from '@/features/ProjectProcessingPipeline/Graph/pipelineGraph.defs';
 import {
     EXPANDED_GROUP_MIN_HEIGHT,
     EXPANDED_GROUP_MIN_WIDTH,
@@ -34,7 +34,7 @@ import {
     inputPortId,
     layoutElkGraph,
     outputPortId,
-} from '@/domains/pipeline/pipelineGraph.elk';
+} from '@/features/ProjectProcessingPipeline/Graph/pipelineGraph.elk';
 
 /** A connection is live when both rules are active, the input is used, and at least one candidate output is archived. */
 function isLiveIoLink(link: PipelineGraphIoLink): boolean {

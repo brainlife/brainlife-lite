@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { Pin, PinOff } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricDirection, metricLabel, scoreValue } from '@/domains/validation/enginePresentation';
+import { metricDirection, metricLabel, scoreValue } from '@/features/ValidationEngine/enginePresentation';
 import ScoringModeHelp from '@/features/ValidationEngine/ScoringModeHelp';
 import { chartColors } from '@/app/theme';
 

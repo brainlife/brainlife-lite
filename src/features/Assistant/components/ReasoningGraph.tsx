@@ -5,7 +5,7 @@ import ReactFlow, { Background, Edge, Handle, Node, NodeProps, Position } from '
 // eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 import { EReactPhase, IReasoningStep } from '@/domains/assistant/Assistant.model';
-import PhaseIcon from '@/domains/assistant/PhaseIcon';
+import PhaseIcon from '@/domains/assistantChat/PhaseIcon';
 import { PHASE_META } from '@/domains/assistant/ReasoningPanel.consts';
 import { phaseMeta } from '@/domains/assistant/ReasoningPanel.helpers';
 import { buildGraph, NODE_W } from './ReasoningGraph.helpers';

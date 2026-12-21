@@ -16,7 +16,7 @@ import {
     savedInteractiveDatasetIds,
     sortCohortChoices,
     viewerOptionsForDatatype,
-} from '@/domains/publication/publicationGroupMedia.helpers';
+} from '@/features/PublicationSettings/components/publicationGroupMedia.helpers';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { datasetQueries, type InteractiveDataset } from '@/domains/dataset/datasetQueries';
