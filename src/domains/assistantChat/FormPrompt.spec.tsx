@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { EInputType, IForm } from '../assistant/Assistant.model';
+import { EInputType, IForm } from '@/domains/assistant/Assistant.model';
 import FormPrompt from './FormPrompt';
 
 describe('FormPrompt', () => {

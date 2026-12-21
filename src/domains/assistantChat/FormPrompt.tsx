@@ -2,7 +2,13 @@ import AgentMarkdown from './AgentMarkdown';
 import { Box, Button, Divider, Paper, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { EInputType, IForm, IFormInputProperties, IFormResponse, TFormValue } from '../assistant/Assistant.model';
+import {
+    EInputType,
+    IForm,
+    IFormInputProperties,
+    IFormResponse,
+    TFormValue,
+} from '@/domains/assistant/Assistant.model';
 
 // ponytail: IFormResponse.value is scalar, so multi-selects join option ids with ','
 export const MULTI_SEPARATOR = ',';

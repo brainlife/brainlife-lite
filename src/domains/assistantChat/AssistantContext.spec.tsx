@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AssistantProvider } from './AssistantContext';
-import useAssistant from '../assistant/useAssistant';
+import useAssistant from '@/domains/assistant/useAssistant';
 
-vi.mock('../assistant/useAssistant', () => ({ default: vi.fn(() => ({})) }));
+vi.mock('@/domains/assistant/useAssistant', () => ({ default: vi.fn(() => ({})) }));
 
 const auth = { jwt: 'test-jwt', payload: { id: 'user-1', sub: 'user-1' } };
 

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { taskDiagnosticQueries } from '@/domains/taskDiagnostic/taskDiagnosticQueries';
 import { awsBatchRequestError, isTaskRunChangedError } from '@/domains/awsBatch/useAwsBatchLogs';
-import { ETaskStatus } from '../task/Task.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import { canRequestAwsTaskData } from '@/domains/task/Task.helpers';
 

@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import useAssistant, { type AssistantAuth } from '../assistant/useAssistant';
-import { EMessageType, IChatSessionSummary, IMessage, IPanel, ITaskStatus } from '../assistant/Assistant.model';
+import useAssistant, { type AssistantAuth } from '@/domains/assistant/useAssistant';
+import { EMessageType, IChatSessionSummary, IMessage, IPanel, ITaskStatus } from '@/domains/assistant/Assistant.model';
 
 export interface IAssistantContext {
     messages: IMessage[];

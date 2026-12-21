@@ -1,5 +1,5 @@
 import { Brain, ClipboardList, Eye, Lightbulb, ListChecks, LucideIcon, Sparkles, Wrench } from 'lucide-react';
-import { EReactPhase } from '../assistant/Assistant.model';
+import { EReactPhase } from '@/domains/assistant/Assistant.model';
 
 const PHASE_ICONS: Record<EReactPhase, LucideIcon> = {
     [EReactPhase.PLANNING]: ClipboardList,

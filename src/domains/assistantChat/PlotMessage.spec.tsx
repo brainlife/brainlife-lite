@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { ReadOnlyAssistantProvider } from './AssistantContext';
-import { EMessageType, IMessage } from '../assistant/Assistant.model';
+import { EMessageType, IMessage } from '@/domains/assistant/Assistant.model';
 import PlotMessage from './PlotMessage';
 
 type PlottedProps = { plotlyData: Array<Record<string, unknown>>; plotlyLayout: unknown };

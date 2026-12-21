@@ -1,7 +1,7 @@
 import BrainlifePlotly from '@/ui/Plotly';
 import { Box, Card } from '@mui/material';
 import { ReactNode } from 'react';
-import { IMessage, TPlotMessageContent } from '../assistant/Assistant.model';
+import { IMessage, TPlotMessageContent } from '@/domains/assistant/Assistant.model';
 import MessageFeedback from './MessageFeedback';
 
 function PlotMessage({ message }: { message: IMessage }) {

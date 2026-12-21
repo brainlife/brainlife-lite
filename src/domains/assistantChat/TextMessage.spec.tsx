@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { IAssistantContext, ReadOnlyAssistantProvider } from './AssistantContext';
-import { EMessageType, IMessage } from '../assistant/Assistant.model';
+import { EMessageType, IMessage } from '@/domains/assistant/Assistant.model';
 import TextMessage from './TextMessage';
 
 const message = (author: string, content: string): IMessage => ({

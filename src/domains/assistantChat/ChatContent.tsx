@@ -1,5 +1,5 @@
 import { Box, CircularProgress } from '@mui/material';
-import { IMessage } from '../assistant/Assistant.model';
+import { IMessage } from '@/domains/assistant/Assistant.model';
 import BaseMessage from './BaseMessage';
 
 function ChatContent({ loadingNextMessage, messages }: { loadingNextMessage: boolean; messages: IMessage[] }) {

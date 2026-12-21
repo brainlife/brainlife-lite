@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { EReactPhase } from '../assistant/Assistant.model';
+import { EReactPhase } from '@/domains/assistant/Assistant.model';
 import PhaseIcon from './PhaseIcon';
 
 describe('PhaseIcon', () => {

@@ -6,7 +6,7 @@ import {
     IFormInputProperties,
     IMessage,
     TFormValue,
-} from '../assistant/Assistant.model';
+} from '@/domains/assistant/Assistant.model';
 import FormMessage from './FormMessage';
 
 const answered = (field: Partial<IFormInputProperties>, value: TFormValue): IMessage => ({

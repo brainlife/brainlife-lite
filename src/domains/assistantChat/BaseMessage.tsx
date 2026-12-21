@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 import { ReactNode } from 'react';
-import { EMessageType, IMessage } from '../assistant/Assistant.model';
+import { EMessageType, IMessage } from '@/domains/assistant/Assistant.model';
 import FormMessage from './FormMessage';
 import PlanMessage from './PlanMessage';
 import PlotMessage from './PlotMessage';

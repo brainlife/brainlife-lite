@@ -15,10 +15,10 @@ import {
 import { Brain, Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useAssistantContext } from './AssistantContext';
-import { EReactPhase, IMessage, IReasoningMessageContent, IReasoningStep } from '../assistant/Assistant.model';
+import { EReactPhase, IMessage, IReasoningMessageContent, IReasoningStep } from '@/domains/assistant/Assistant.model';
 import ExpandChevron from './ExpandChevron';
 import PhaseIcon from './PhaseIcon';
-import { phaseMeta } from '../assistant/ReasoningPanel.helpers';
+import { phaseMeta } from '@/domains/assistant/ReasoningPanel.helpers';
 
 const truncate = (s: string, max = 120) => {
     if (!s) return '';

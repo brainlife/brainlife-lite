@@ -5,8 +5,8 @@ import { Box, Button, IconButton, TableCell, TableRow, Tooltip, Typography } fro
 import { Download } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
-import { TaskFilesTableCell, TaskFilesTableRow } from '../taskFile/TaskFiles.styles';
-import { getDownloadURLForFile } from '../taskFile/TaskFile.helpers';
+import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
+import { getDownloadURLForFile } from './TaskFile.helpers';
 import TaskFilePreview from './TaskFilePreview';
 
 export interface TaskFileSelection {

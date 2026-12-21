@@ -1,7 +1,7 @@
 import { Box, Card } from '@mui/material';
-import { IMessage } from '../assistant/Assistant.model';
+import { IMessage } from '@/domains/assistant/Assistant.model';
 import MessageFeedback from './MessageFeedback';
-import { safeIframeUrl } from '../assistant/Panel.helpers';
+import { safeIframeUrl } from '@/domains/assistant/Panel.helpers';
 
 function VisualizationMessage({ message }: { message: IMessage }) {
     const url = safeIframeUrl((message.content as { url?: unknown }).url);

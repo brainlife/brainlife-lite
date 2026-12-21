@@ -174,7 +174,7 @@ One entry per folder in `src/domains`. Each entry names the backend resource and
 Apps from warehouse `app/`: the app model, its queries and create, update and delete hooks, the app edit draft, and the app selectors and cards.
 
 **assistant**:
-Skai chat sessions from the assistant API: sessions, sharing, feedback and job cancelling, the chat state hook, and the job status bar. The message components are in `assistantChat`.
+Skai chat sessions from the assistant API: the wire model, sessions, sharing, feedback and job cancelling, the chat state hook, the job status bar, and the panel and reasoning-panel helpers that the chat UI and the Assistant feature use. The message components are in `assistantChat`.
 
 **assistantChat**:
 The Skai chat UI, which has no endpoint of its own: the message components (text, reasoning, plan, plot, form, visualization and feedback), the chat content, the markdown renderer, the composer hook, and the assistant context they read.
@@ -246,16 +246,16 @@ Pipeline rules from warehouse `rule/` and `rule/log`: the rule and pipeline mode
 Project tables such as participants.tsv from warehouse `table/:projectId`: the table list and its rows.
 
 **task**:
-Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task status enum and product model, queries, create, rerun, stop, update and delete hooks, products, and the viewer helpers. The task status, side panel and file components are in `taskRun`.
+Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task model, status enum and status colors, queries, the create, rerun, stop, update and delete hooks, and the hook that loads task events. It also holds the dashboard run cards and their hooks, the product model and the product and validator-result display, and the viewer helpers. The side panel for one task run is in `taskRun`.
 
 **taskDiagnostic**:
 A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, preview and download, and the hook that loads them.
 
 **taskFile**:
-Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download, and checking the size of a selection of S3 files, plus the file row helpers and styles that the task file browser uses.
+Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download, and checking the size of a selection of S3 files.
 
 **taskRun**:
-The task run side panel and the task display pieces, which have no endpoint of their own: the status icon, the run, config, history, log and file tabs, AWS Batch output, diagnostics, the file browser, and the stop, rerun and delete buttons. It reads the `task`, `taskFile`, `taskDiagnostic` and `awsBatch` domains.
+The side panel for one task run, which has no endpoint of its own: the status icon, the run, config, history, log and file tabs, AWS Batch output, diagnostics, the file browser with its row helpers and styles, and the stop, rerun and delete buttons. It reads the `task`, `taskFile`, `taskDiagnostic` and `awsBatch` domains.
 
 **user**:
 Users from auth: profiles, the profile update hook, JWTs, and the avatar and user selector components.

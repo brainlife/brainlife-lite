@@ -18,7 +18,7 @@ import { Fragment, useCallback, useState } from 'react';
 import RefreshIconButton from '@/ui/RefreshIconButton';
 import TaskDirectory from './TaskDirectory';
 import TaskFile from './TaskFile';
-import { getDownloadURLForFile } from '../taskFile/TaskFile.helpers';
+import { getDownloadURLForFile } from './TaskFile.helpers';
 import { TaskFileRunProps, useTaskFileList } from '@/domains/taskFile/useTaskFileList';
 
 function TaskFiles(props: TaskFileRunProps & { token: string | undefined }) {

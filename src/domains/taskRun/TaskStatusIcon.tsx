@@ -1,4 +1,4 @@
-import { ETaskStatus } from '../task/Task.model';
+import { ETaskStatus } from '@/domains/task/Task.model';
 import { Badge, Box, BoxProps, CircularProgress, Tooltip } from '@mui/material';
 import {
     CheckCircle,
