@@ -172,8 +172,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     );
 
     const handleOnOpen = useCallback(
-        (e: Event, ws: IWebSocketController) => {
-            console.log('ONOPEN', e);
+        (_e: Event, ws: IWebSocketController) => {
             if (!auth.payload.id || !sessionId) return;
 
             const subscribeMessage: IMessage = {
@@ -262,18 +261,22 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
             case EMessageType.PLOT:
                 setMessages((prev) => appendAgentMessage(prev, message));
                 break;
+            case EMessageType.CLIENT_CAPABILITIES:
+            case EMessageType.CONTEXT:
+            case EMessageType.FORM_RESPONSE:
+            case EMessageType.PLAN:
+            case EMessageType.REASONING:
+            case EMessageType.SUBSCRIBE:
+            case EMessageType.TOOL_CALL:
+            case EMessageType.VISUALIZATION:
             default:
                 console.warn('Unknown message type', message.type);
                 break;
         }
     }, []);
 
-    const handleOnClose = useCallback((e?: CloseEvent) => {
-        console.log('ONCLOSE', e);
-    }, []);
-
     const handleOnError = useCallback((e: Event) => {
-        console.log('ONERROR', e);
+        console.error('Assistant WebSocket error', e);
     }, []);
 
     const wsURL = useMemo(() => {
@@ -291,7 +294,6 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
         url: wsURL,
         onMessage: handleOnMessage,
         onOpen: handleOnOpen,
-        onClose: handleOnClose,
         onError: handleOnError,
     });
 

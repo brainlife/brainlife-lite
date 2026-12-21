@@ -27,7 +27,7 @@ export default function ActivityFilesDrawer({
     retry,
     progress,
     uploadErrors,
-    resume,
+    renderResume,
     search,
     onSearchChange,
     issuesOnly,
@@ -41,7 +41,7 @@ export default function ActivityFilesDrawer({
     retry: RetryBatchStorage;
     progress: Record<string, number>;
     uploadErrors: Record<string, string>;
-    resume: (file: Submission) => ReactNode;
+    renderResume: (file: Submission) => ReactNode;
     search: string;
     onSearchChange: (value: string) => void;
     issuesOnly: boolean;
@@ -174,7 +174,7 @@ export default function ActivityFilesDrawer({
                                     Evaluation complete. We’re retrying result storage; no new upload is needed.
                                 </Typography>
                             )}
-                        {resume(file)}
+                        {renderResume(file)}
                     </Paper>
                 ))}
                 {!visible.length && (

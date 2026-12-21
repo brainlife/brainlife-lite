@@ -171,8 +171,10 @@ module.exports = {
         'react-refresh/only-export-components': 'off',
         'react/jsx-key': 'error',
         'react/jsx-no-useless-fragment': 'error',
+        'react/no-unstable-nested-components': 'error',
         '@typescript-eslint/await-thenable': 'error',
         '@typescript-eslint/no-misused-promises': 'error',
+        '@typescript-eslint/switch-exhaustiveness-check': 'error',
         '@typescript-eslint/no-floating-promises': [
             'error',
             {
@@ -186,6 +188,7 @@ module.exports = {
         'prettier/prettier': 2,
         '@eslint-community/eslint-comments/require-description': 'error',
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
+        'no-console': ['error', { allow: ['warn', 'error'] }],
         'max-lines': ['error', { max: 600 }],
         'no-restricted-imports': restrictedImports({ axios: true }),
         'react-you-might-not-need-an-effect/no-derived-state': 'error',
@@ -194,6 +197,11 @@ module.exports = {
         'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',
     },
     overrides: [
+        {
+            // Playwright runs in Node, where printing is how you debug a test (see the DBG logging in e2e specs).
+            files: ['e2e/**'],
+            rules: { 'no-console': 'off' },
+        },
         {
             files: ['src/**'],
             plugins: ['boundaries'],

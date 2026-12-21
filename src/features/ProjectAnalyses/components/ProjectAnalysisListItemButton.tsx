@@ -29,6 +29,16 @@ function ProjectAnalysisListItemButton({
                 return 'success' as const;
             case ETaskStatus.STOPPED:
                 return 'primary' as const;
+            case ETaskStatus.REQUESTED:
+            case ETaskStatus.STOP_REQUESTED:
+            case ETaskStatus.REMOVE_REQUESTED:
+            case ETaskStatus.FINISHED:
+            case ETaskStatus.OK:
+            case ETaskStatus.WAITING:
+            case ETaskStatus.EMPTY:
+            case ETaskStatus.UNKNOWN:
+            case ETaskStatus.AMBIGUOUS:
+            case undefined:
             default:
                 return 'primary' as const;
         }
@@ -42,6 +52,18 @@ function ProjectAnalysisListItemButton({
                 return 'Open';
             case ETaskStatus.STOPPED:
                 return 'Start';
+            case ETaskStatus.RUNNING_SYNC:
+            case ETaskStatus.REQUESTED:
+            case ETaskStatus.STOP_REQUESTED:
+            case ETaskStatus.REMOVE_REQUESTED:
+            case ETaskStatus.REMOVED:
+            case ETaskStatus.FINISHED:
+            case ETaskStatus.OK:
+            case ETaskStatus.WAITING:
+            case ETaskStatus.EMPTY:
+            case ETaskStatus.UNKNOWN:
+            case ETaskStatus.AMBIGUOUS:
+            case undefined:
             default:
                 return '';
         }
@@ -55,6 +77,18 @@ function ProjectAnalysisListItemButton({
                 return <PlayIcon size={14} />;
             case ETaskStatus.STOPPED:
                 return null;
+            case ETaskStatus.RUNNING_SYNC:
+            case ETaskStatus.REQUESTED:
+            case ETaskStatus.STOP_REQUESTED:
+            case ETaskStatus.REMOVE_REQUESTED:
+            case ETaskStatus.REMOVED:
+            case ETaskStatus.FINISHED:
+            case ETaskStatus.OK:
+            case ETaskStatus.WAITING:
+            case ETaskStatus.EMPTY:
+            case ETaskStatus.UNKNOWN:
+            case ETaskStatus.AMBIGUOUS:
+            case undefined:
             default:
                 return undefined;
         }

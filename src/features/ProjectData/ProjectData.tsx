@@ -19,6 +19,10 @@ import { type DataTableRow } from '@/composites/DataTable/useDataTableState';
 
 const noopSelectItems = () => {};
 
+function renderHeaderActions(selection: Parameters<typeof DataTableHeaderActions>[0]) {
+    return <DataTableHeaderActions {...selection} />;
+}
+
 function ProjectDataContent() {
     const { projectId } = useParams<{ projectId: string }>();
     const { filters, updateFilter, clearFilters, selectedDatasetId, closeDataset, openDataset } =
@@ -50,9 +54,7 @@ function ProjectDataContent() {
                 updateFilter={updateFilter}
                 clearFilters={clearFilters}
                 onSelectItems={noopSelectItems}
-                headerActions={({ selectedItems, table }) => (
-                    <DataTableHeaderActions selectedItems={selectedItems} table={table} />
-                )}
+                headerActions={renderHeaderActions}
                 addDataAction={canEdit ? <AddProjectDataButton /> : undefined}
                 AddToProcessDialog={DataTableActionAddToProcessDialog}
                 onRowClick={handleRowClick}

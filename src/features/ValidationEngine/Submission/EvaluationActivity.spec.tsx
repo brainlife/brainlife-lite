@@ -26,7 +26,7 @@ const renderActivity = (preferredId?: string) => (
             busy={false}
             progress={{}}
             uploadErrors={{}}
-            resume={() => null}
+            renderResume={() => null}
         />
     </MemoryRouter>
 );

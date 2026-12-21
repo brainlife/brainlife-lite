@@ -57,17 +57,16 @@ function SidePanelTaskRunHistory({ task }: { task: ITask }) {
                         return (
                             <Step key={taskEvent._id}>
                                 <StepLabel
-                                    slots={{
-                                        stepIcon: () =>
-                                            // We dont want a moving loader since its technically a snapshot
-                                            taskEvent.status === ETaskStatus.RUNNING ? (
-                                                <Box sx={{ width: '20px', height: '20px' }}>
-                                                    <Loader size={20} />
-                                                </Box>
-                                            ) : (
-                                                <TaskStatusIcon status={taskEvent.status} />
-                                            ),
-                                    }}
+                                    icon={
+                                        // We dont want a moving loader since its technically a snapshot
+                                        taskEvent.status === ETaskStatus.RUNNING ? (
+                                            <Box sx={{ width: '20px', height: '20px' }}>
+                                                <Loader size={20} />
+                                            </Box>
+                                        ) : (
+                                            <TaskStatusIcon status={taskEvent.status} />
+                                        )
+                                    }
                                     slotProps={{
                                         stepIcon: { sx: { width: '20px', height: '20px' } },
                                     }}
