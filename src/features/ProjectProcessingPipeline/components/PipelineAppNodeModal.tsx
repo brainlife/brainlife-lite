@@ -2,6 +2,8 @@ import ExpandableText from '@/ui/ExpandableText';
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import { useProjectProcessingNavigation, type PipelineModalView } from '@/app/ProjectProcessingNavigationContext';
 import usePipelineAppNodeRules from '@/features/ProjectProcessingPipeline/Graph/usePipelineAppNodeRules';
+import type { IApp } from '@/domains/app/App.model';
+import type { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/domains/rule/Rule.model';
 import { Box, Chip, Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Stack, Typography } from '@mui/material';
 import { XIcon } from 'lucide-react';
 import type { Node } from 'reactflow';
@@ -9,8 +11,105 @@ import PipelineAppNodeModalAutomation from './PipelineAppNodeModalAutomation';
 import PipelineAppNodeModalSummary from './PipelineAppNodeModalSummary';
 import PipelineModalRuleEdit from './PipelineModalRuleEdit';
 
+function PipelineAppNodeModalSubtitle({
+    modalView,
+    app,
+    ruleName,
+}: {
+    modalView: PipelineModalView;
+    app: IApp | null | undefined;
+    ruleName: string | undefined;
+}) {
+    if (modalView === 'list') {
+        return (
+            <ExpandableText variant="body2" sx={{ margin: '0.5rem 0 0', color: 'text.secondary' }}>
+                {app?.desc_override || app?.desc || 'No description'}
+            </ExpandableText>
+        );
+    }
+
+    if (modalView === 'summary') {
+        return (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                {ruleName || 'Untitled Automation'}
+            </Typography>
+        );
+    }
+
+    if (modalView === 'edit') {
+        return (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                Editing: {ruleName || 'Untitled automation'}
+            </Typography>
+        );
+    }
+
+    return null;
+}
+
+function PipelineAppNodeModalContent({
+    modalView,
+    ruleId,
+    selectedRule,
+    rules,
+    app,
+    isLoading,
+    isError,
+}: {
+    modalView: PipelineModalView;
+    ruleId: string | undefined;
+    selectedRule: IRuleWithPopulatedAppAndInputOutputDatatypes | undefined;
+} & Pick<ReturnType<typeof usePipelineAppNodeRules>, 'rules' | 'app' | 'isLoading' | 'isError'>) {
+    const { openPipelineModal, setPipelineModalView } = useProjectProcessingNavigation();
+
+    if (isLoading) {
+        return <Skeleton width="100%" height={320} sx={{ transform: 'none' }} />;
+    }
+
+    if (isError) {
+        return <Typography color="error">There was an error loading the automation</Typography>;
+    }
+
+    if (modalView === 'summary') {
+        return (
+            <PipelineAppNodeModalSummary
+                ruleId={ruleId}
+                onBack={() => setPipelineModalView('list')}
+                onEdit={() => setPipelineModalView('edit')}
+            />
+        );
+    }
+
+    if (modalView === 'edit' && selectedRule && app) {
+        return <PipelineModalRuleEdit rule={selectedRule} app={app} onBack={() => setPipelineModalView('summary')} />;
+    }
+
+    if (modalView === 'edit') {
+        return <Typography color="error">Unable to load automation for editing</Typography>;
+    }
+
+    return (
+        <Stack spacing={2}>
+            <Typography variant="subtitle2">Automations ({rules.length})</Typography>
+            <Stack spacing={1.5}>
+                {rules.map((rule) => (
+                    <PipelineAppNodeModalAutomation
+                        key={rule._id}
+                        rule={rule}
+                        app={app}
+                        onSelect={() => {
+                            if (!rule._id) return;
+                            openPipelineModal(rule._id, 'summary');
+                        }}
+                    />
+                ))}
+            </Stack>
+        </Stack>
+    );
+}
+
 function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onClose: () => void; nodes: Node[] }) {
-    const { openPipelineModal, setPipelineModalView, pipelineModal } = useProjectProcessingNavigation();
+    const { pipelineModal } = useProjectProcessingNavigation();
     const modalView: PipelineModalView = pipelineModal?.view ?? 'list';
     const selectedRuleId = pipelineModal?.ruleId;
 
@@ -44,22 +143,11 @@ function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onC
                                 )}
                             </Typography>
                             <Box>
-                                {modalView === 'list' ? (
-                                    <ExpandableText
-                                        variant="body2"
-                                        sx={{ margin: '0.5rem 0 0', color: 'text.secondary' }}
-                                    >
-                                        {app?.desc_override || app?.desc || 'No description'}
-                                    </ExpandableText>
-                                ) : modalView === 'summary' ? (
-                                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                                        {selectedRule?.name || 'Untitled Automation'}
-                                    </Typography>
-                                ) : modalView === 'edit' ? (
-                                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                                        Editing: {selectedRule?.name || 'Untitled automation'}
-                                    </Typography>
-                                ) : null}
+                                <PipelineAppNodeModalSubtitle
+                                    modalView={modalView}
+                                    app={app}
+                                    ruleName={selectedRule?.name}
+                                />
                             </Box>
                         </Box>
                     </Box>
@@ -80,42 +168,15 @@ function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onC
                 </IconButton>
             </DialogTitle>
             <DialogContent dividers>
-                {isLoading ? (
-                    <Skeleton width="100%" height={320} sx={{ transform: 'none' }} />
-                ) : isError ? (
-                    <Typography color="error">There was an error loading the automation</Typography>
-                ) : modalView === 'summary' ? (
-                    <PipelineAppNodeModalSummary
-                        ruleId={selectedRuleId}
-                        onBack={() => setPipelineModalView('list')}
-                        onEdit={() => setPipelineModalView('edit')}
-                    />
-                ) : modalView === 'edit' && selectedRule && app ? (
-                    <PipelineModalRuleEdit
-                        rule={selectedRule}
-                        app={app}
-                        onBack={() => setPipelineModalView('summary')}
-                    />
-                ) : modalView === 'edit' ? (
-                    <Typography color="error">Unable to load automation for editing</Typography>
-                ) : (
-                    <Stack spacing={2}>
-                        <Typography variant="subtitle2">Automations ({rules.length})</Typography>
-                        <Stack spacing={1.5}>
-                            {rules.map((rule) => (
-                                <PipelineAppNodeModalAutomation
-                                    key={rule._id}
-                                    rule={rule}
-                                    app={app}
-                                    onSelect={() => {
-                                        if (!rule._id) return;
-                                        openPipelineModal(rule._id, 'summary');
-                                    }}
-                                />
-                            ))}
-                        </Stack>
-                    </Stack>
-                )}
+                <PipelineAppNodeModalContent
+                    modalView={modalView}
+                    ruleId={selectedRuleId}
+                    selectedRule={selectedRule}
+                    rules={rules}
+                    app={app}
+                    isLoading={isLoading}
+                    isError={isError}
+                />
             </DialogContent>
         </Dialog>
     );

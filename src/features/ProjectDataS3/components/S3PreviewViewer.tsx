@@ -31,7 +31,8 @@ const overlaySx = {
     zIndex: 1,
 } as const;
 
-function S3PreviewViewer({
+/** Previews a file with the browser's own rendering: an image, or an iframe for anything else. */
+function S3BrowserPreview({
     currentFile,
     currentFileUrl,
     bucketName,
@@ -42,10 +43,7 @@ function S3PreviewViewer({
     tiffPreviewUrl,
     onPreviewLoad,
     onPreviewError,
-    onNeuroglancerError,
-}: S3PreviewViewerProps) {
-    const isNeuroimagingFile = isNeuroimagingItem(currentFile.name, currentFile.type, currentPath);
-
+}: Omit<S3PreviewViewerProps, 'onNeuroglancerError'>) {
     const statusOverlays = (
         <>
             {iframeLoading && (
@@ -60,6 +58,98 @@ function S3PreviewViewer({
             )}
         </>
     );
+
+    if (isImageFile(currentFile.name)) {
+        return (
+            <>
+                {statusOverlays}
+                {isTiffFile(currentFile.name) ? (
+                    tiffPreviewUrl && (
+                        <Box
+                            sx={{
+                                width: '100%',
+                                height: '100%',
+                                boxSizing: 'border-box',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                p: 2,
+                                bgcolor: 'grey.100',
+                            }}
+                        >
+                            <Box
+                                component="img"
+                                src={tiffPreviewUrl}
+                                alt={currentFile.name}
+                                sx={{
+                                    maxWidth: '100%',
+                                    maxHeight: '100%',
+                                    width: 'auto',
+                                    height: 'auto',
+                                    display: 'block',
+                                    objectFit: 'contain',
+                                    borderRadius: 1,
+                                    boxShadow: 2,
+                                }}
+                            />
+                        </Box>
+                    )
+                ) : (
+                    <Box
+                        component="img"
+                        src={currentFileUrl}
+                        alt={currentFile.name}
+                        sx={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'contain',
+                            p: 2,
+                            bgcolor: 'grey.100',
+                            display: iframeLoading ? 'none' : 'block',
+                        }}
+                        onLoad={onPreviewLoad}
+                        onError={() => onPreviewError('Failed to load image preview')}
+                    />
+                )}
+            </>
+        );
+    }
+
+    return (
+        <>
+            {statusOverlays}
+            <iframe
+                srcDoc={generateIframeContent(
+                    currentFile,
+                    getS3Url(project, bucketName, currentPath, currentFile.name)
+                )}
+                style={{
+                    width: '100%',
+                    height: '100%',
+                    border: 'none',
+                    display: iframeLoading ? 'none' : 'block',
+                }}
+                onLoad={onPreviewLoad}
+                onError={() => onPreviewError('Failed to load file preview')}
+            />
+        </>
+    );
+}
+
+function S3PreviewViewer({
+    currentFile,
+    currentFileUrl,
+    bucketName,
+    currentPath,
+    project,
+    iframeLoading,
+    iframeError,
+    tiffPreviewUrl,
+    onPreviewLoad,
+    onPreviewError,
+    onNeuroglancerError,
+}: S3PreviewViewerProps) {
+    const isNeuroimagingFile = isNeuroimagingItem(currentFile.name, currentFile.type, currentPath);
 
     return (
         <Box
@@ -92,78 +182,19 @@ function S3PreviewViewer({
                         onNeuroglancerError(`Failed to load ${currentFile.name}: ${error}`);
                     }}
                 />
-            ) : isImageFile(currentFile.name) ? (
-                // Use direct image rendering for common images and custom decode for TIFF
-                <>
-                    {statusOverlays}
-                    {isTiffFile(currentFile.name) ? (
-                        tiffPreviewUrl && (
-                            <Box
-                                sx={{
-                                    width: '100%',
-                                    height: '100%',
-                                    boxSizing: 'border-box',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    p: 2,
-                                    bgcolor: 'grey.100',
-                                }}
-                            >
-                                <Box
-                                    component="img"
-                                    src={tiffPreviewUrl}
-                                    alt={currentFile.name}
-                                    sx={{
-                                        maxWidth: '100%',
-                                        maxHeight: '100%',
-                                        width: 'auto',
-                                        height: 'auto',
-                                        display: 'block',
-                                        objectFit: 'contain',
-                                        borderRadius: 1,
-                                        boxShadow: 2,
-                                    }}
-                                />
-                            </Box>
-                        )
-                    ) : (
-                        <Box
-                            component="img"
-                            src={currentFileUrl}
-                            alt={currentFile.name}
-                            sx={{
-                                width: '100%',
-                                height: '100%',
-                                objectFit: 'contain',
-                                p: 2,
-                                bgcolor: 'grey.100',
-                                display: iframeLoading ? 'none' : 'block',
-                            }}
-                            onLoad={onPreviewLoad}
-                            onError={() => onPreviewError('Failed to load image preview')}
-                        />
-                    )}
-                </>
             ) : (
-                // Use iframe for non-image file types
-                <>
-                    {statusOverlays}
-                    <iframe
-                        srcDoc={generateIframeContent(
-                            currentFile,
-                            getS3Url(project, bucketName, currentPath, currentFile.name)
-                        )}
-                        style={{
-                            width: '100%',
-                            height: '100%',
-                            border: 'none',
-                            display: iframeLoading ? 'none' : 'block',
-                        }}
-                        onLoad={onPreviewLoad}
-                        onError={() => onPreviewError('Failed to load file preview')}
-                    />
-                </>
+                <S3BrowserPreview
+                    currentFile={currentFile}
+                    currentFileUrl={currentFileUrl}
+                    bucketName={bucketName}
+                    currentPath={currentPath}
+                    project={project}
+                    iframeLoading={iframeLoading}
+                    iframeError={iframeError}
+                    tiffPreviewUrl={tiffPreviewUrl}
+                    onPreviewLoad={onPreviewLoad}
+                    onPreviewError={onPreviewError}
+                />
             )}
         </Box>
     );

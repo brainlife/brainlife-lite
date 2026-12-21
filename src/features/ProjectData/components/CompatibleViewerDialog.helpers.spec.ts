@@ -169,6 +169,18 @@ describe('getLayerSectionText', () => {
     });
 });
 
+describe('getLayerSectionText description', () => {
+    it.each([
+        ['overlay', false, 'Select a dataset, then choose the images to load.'],
+        ['overlay', true, 'Select a dataset, then choose the images to load.'],
+        ['tract', false, 'Select the bundles you want to explore alongside the anatomy.'],
+        ['odf', false, 'Select CSD lmax files to display as spherical-harmonic ODFs over the background image.'],
+        ['segmentation', true, 'Choose how to open each mask or parcellation. Segmentation is selected by default.'],
+    ] as const)('explains the %s section (itk: %s)', (role, isItk, description) => {
+        expect(getLayerSectionText(role, isItk).description).toBe(description);
+    });
+});
+
 describe('getSceneSummaryText', () => {
     const layers = [layer('a', 'a', 'base', 1024), layer('b', 'b', 'overlay', 1024), layer('c', 'c', 'overlay')];
 

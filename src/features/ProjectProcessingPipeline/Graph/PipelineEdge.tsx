@@ -48,16 +48,23 @@ function PipelineEdge({
     const connectionCount = data?.connectionCount ?? 0;
     const hasLiveConnection = liveConnectionCount > 0;
 
-    const edgeColor = hasLiveConnection ? (typeof style.stroke === 'string' ? style.stroke : '#1565c0') : '#9e9e9e';
+    let edgeColor = '#9e9e9e';
+    let strokeWidth = 2;
+    let defaultOpacity = 0.65;
+    if (hasLiveConnection) {
+        edgeColor = typeof style.stroke === 'string' ? style.stroke : '#1565c0';
+        strokeWidth = typeof style.strokeWidth === 'number' ? style.strokeWidth : 2.75;
+        defaultOpacity = 0.9;
+    }
 
     // Geometric midpoint of source/target often sits off orthogonal routes; use path midpoint
     const labelPoint = pointAlongPolyline(pathPoints, 0.5);
     const edgeStyle = {
         ...style,
         stroke: edgeColor,
-        strokeWidth: hasLiveConnection ? (typeof style.strokeWidth === 'number' ? style.strokeWidth : 2.75) : 2,
+        strokeWidth,
         // Prefer caller opacity (e.g. hover fade); otherwise mute edges with no live connections
-        opacity: typeof style.opacity === 'number' ? style.opacity : hasLiveConnection ? 0.9 : 0.65,
+        opacity: typeof style.opacity === 'number' ? style.opacity : defaultOpacity,
         strokeDasharray: hasLiveConnection ? style.strokeDasharray : '8 6',
         strokeLinecap: 'round' as const,
         strokeLinejoin: 'round' as const,

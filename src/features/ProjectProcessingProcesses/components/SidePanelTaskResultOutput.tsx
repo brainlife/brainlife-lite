@@ -14,6 +14,70 @@ import { useParams } from 'react-router-dom';
 import DisplayValidatorResult from '@/domains/task/DisplayValidatorResult';
 import SidePanelTaskActions from '@/composites/SidePanelTaskActions/SidePanelTaskActions';
 
+function SidePanelTaskValidation({
+    dataNode,
+    validatorTask,
+}: {
+    dataNode: ProcessGraphDataNode;
+    validatorTask: ITask | undefined;
+}) {
+    const { auth } = useAuth();
+
+    if (dataNode.validatorStatus === ETaskStatus.FAILED && validatorTask) {
+        return (
+            <Box
+                sx={{
+                    marginBottom: '1rem',
+                    borderLeft: '4px solid',
+                    borderColor: 'error.light',
+                    paddingLeft: '8px',
+                }}
+            >
+                <Typography variant="caption" color="error" gutterBottom>
+                    Validation failed:
+                </Typography>
+                <TaskStatus task={validatorTask} />
+            </Box>
+        );
+    }
+
+    if (dataNode.validatorStatus === ETaskStatus.RUNNING) {
+        return (
+            <Box sx={{ margin: '12px 1rem', display: 'flex', justifyContent: 'space-between' }}>
+                <Typography color="info" variant="body2">
+                    Validating
+                </Typography>
+                <CircularProgress size={14} color="info" sx={{ marginRight: '4px' }} />
+            </Box>
+        );
+    }
+
+    if (dataNode.validatorStatus === ETaskStatus.FINISHED && validatorTask) {
+        return (
+            <Accordion
+                slotProps={{ transition: { unmountOnExit: true } }}
+                disableGutters
+                sx={{ minHeight: '0px', borderTop: 'none', borderLeft: 'none', borderRight: 'none' }}
+                variant="outlined"
+            >
+                <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
+                    <Typography variant="body2">Validation</Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                    <DisplayValidatorResult
+                        token={auth.jwt}
+                        outputId={dataNode.output.id}
+                        outputDatatype={dataNode.output.datatype}
+                        validatorTask={validatorTask}
+                    />
+                </AccordionDetails>
+            </Accordion>
+        );
+    }
+
+    return null;
+}
+
 function SidePanelTaskResultOutput({
     dataNode,
     appTask,
@@ -27,9 +91,6 @@ function SidePanelTaskResultOutput({
     const { projectId } = useParams<{ projectId: string }>();
     const validatorTask = dataNode.validatorTaskId ? tasksById.get(dataNode.validatorTaskId) : undefined;
     const archiveTask = dataNode.archiveTaskId ? tasksById.get(dataNode.archiveTaskId) : undefined;
-    const isValidating = dataNode.validatorStatus === ETaskStatus.RUNNING;
-    const isValidated = dataNode.validatorStatus === ETaskStatus.FINISHED;
-    const validationFailed = dataNode.validatorStatus === ETaskStatus.FAILED;
     const archiveFailed =
         dataNode.archiveStatus === ETaskStatus.FAILED || dataNode.dataset?.status === EDatasetStatus.FAILED;
 
@@ -124,47 +185,7 @@ function SidePanelTaskResultOutput({
                         </Box>
                     )}
                     <Box>
-                        {validationFailed && validatorTask ? (
-                            <Box
-                                sx={{
-                                    marginBottom: '1rem',
-                                    borderLeft: '4px solid',
-                                    borderColor: 'error.light',
-                                    paddingLeft: '8px',
-                                }}
-                            >
-                                <Typography variant="caption" color="error" gutterBottom>
-                                    Validation failed:
-                                </Typography>
-                                <TaskStatus task={validatorTask} />
-                            </Box>
-                        ) : isValidating ? (
-                            <Box sx={{ margin: '12px 1rem', display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography color="info" variant="body2">
-                                    Validating
-                                </Typography>
-                                <CircularProgress size={14} color="info" sx={{ marginRight: '4px' }} />
-                            </Box>
-                        ) : isValidated && validatorTask ? (
-                            <Accordion
-                                slotProps={{ transition: { unmountOnExit: true } }}
-                                disableGutters
-                                sx={{ minHeight: '0px', borderTop: 'none', borderLeft: 'none', borderRight: 'none' }}
-                                variant="outlined"
-                            >
-                                <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
-                                    <Typography variant="body2">Validation</Typography>
-                                </AccordionSummary>
-                                <AccordionDetails>
-                                    <DisplayValidatorResult
-                                        token={auth.jwt}
-                                        outputId={dataNode.output.id}
-                                        outputDatatype={dataNode.output.datatype}
-                                        validatorTask={validatorTask}
-                                    />
-                                </AccordionDetails>
-                            </Accordion>
-                        ) : null}
+                        <SidePanelTaskValidation dataNode={dataNode} validatorTask={validatorTask} />
                         <Accordion
                             disableGutters
                             slotProps={{ transition: { unmountOnExit: true } }}

@@ -22,6 +22,78 @@ interface ResolveAmbiguousCasesProps {
     onClose: () => void;
 }
 
+type ResolveAmbiguousCasesState = ReturnType<typeof useResolveAmbiguousCases>;
+
+type ResolveAmbiguousCasesContentProps = {
+    inputId: string;
+    onInputChange: ResolveAmbiguousCasesState['handleInputChange'];
+} & Pick<
+    ResolveAmbiguousCasesState,
+    | 'app'
+    | 'affectedSubjectSessionIds'
+    | 'datasets'
+    | 'isLoading'
+    | 'ruleInputSetting'
+    | 'sessionFilter'
+    | 'subjectFilter'
+>;
+
+function ResolveAmbiguousCasesContent({
+    inputId,
+    app,
+    affectedSubjectSessionIds,
+    datasets,
+    onInputChange,
+    isLoading,
+    ruleInputSetting,
+    sessionFilter,
+    subjectFilter,
+}: ResolveAmbiguousCasesContentProps) {
+    const { projectId } = useParams<{ projectId: string }>();
+
+    if (isLoading) {
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+                <CircularProgress size={28} />
+            </Box>
+        );
+    }
+
+    if (!ruleInputSetting) {
+        return (
+            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
+                Input <b>{inputId}</b> was not found on this automation.
+            </Typography>
+        );
+    }
+
+    return (
+        <Stack spacing={1}>
+            <Typography variant="body2">
+                For each subject/session listed below, there are <b>multiple candidate datasets</b> that can be used as
+                an input for {inputId} in the {app?.name || 'app'} automation. Use datatype tags and annotations to{' '}
+                <b>narrow down the candidates</b> until either there is a single dataset for each subject/session, or
+                the subject/session is excluded.
+            </Typography>
+
+            <Box>
+                <Divider sx={{ my: 1 }} />
+            </Box>
+
+            <ResolveAmbiguousCasesInput
+                projectId={projectId ?? ''}
+                input={ruleInputSetting.input}
+                value={ruleInputSetting.value}
+                onChange={onInputChange}
+                globalSessionFilter={sessionFilter}
+                globalSubjectFilter={subjectFilter}
+                subjectSessionIds={affectedSubjectSessionIds}
+                datasets={datasets}
+            />
+        </Stack>
+    );
+}
+
 function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbiguousCasesProps) {
     const {
         app,
@@ -39,7 +111,6 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
         stillAmbiguous,
         subjectFilter,
     } = useResolveAmbiguousCases({ open, ruleId, inputId, onClose });
-    const { projectId } = useParams<{ projectId: string }>();
 
     return (
         <Dialog
@@ -79,39 +150,17 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
             </DialogTitle>
 
             <DialogContent sx={{ px: 8, pt: 0, pb: 2.5 }}>
-                {isLoading ? (
-                    <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-                        <CircularProgress size={28} />
-                    </Box>
-                ) : !ruleInputSetting ? (
-                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
-                        Input <b>{inputId}</b> was not found on this automation.
-                    </Typography>
-                ) : (
-                    <Stack spacing={1}>
-                        <Typography variant="body2">
-                            For each subject/session listed below, there are <b>multiple candidate datasets</b> that can
-                            be used as an input for {inputId} in the {app?.name || 'app'} automation. Use datatype tags
-                            and annotations to <b>narrow down the candidates</b> until either there is a single dataset
-                            for each subject/session, or the subject/session is excluded.
-                        </Typography>
-
-                        <Box>
-                            <Divider sx={{ my: 1 }} />
-                        </Box>
-
-                        <ResolveAmbiguousCasesInput
-                            projectId={projectId ?? ''}
-                            input={ruleInputSetting.input}
-                            value={ruleInputSetting.value}
-                            onChange={handleInputChange}
-                            globalSessionFilter={sessionFilter}
-                            globalSubjectFilter={subjectFilter}
-                            subjectSessionIds={affectedSubjectSessionIds}
-                            datasets={datasets}
-                        />
-                    </Stack>
-                )}
+                <ResolveAmbiguousCasesContent
+                    inputId={inputId}
+                    app={app}
+                    affectedSubjectSessionIds={affectedSubjectSessionIds}
+                    datasets={datasets}
+                    onInputChange={handleInputChange}
+                    isLoading={isLoading}
+                    ruleInputSetting={ruleInputSetting}
+                    sessionFilter={sessionFilter}
+                    subjectFilter={subjectFilter}
+                />
             </DialogContent>
 
             <DialogActions
