@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildImportMap } from './buildImportMap.mjs';
+import { buildImportMap } from './buildImportMap.helpers.mjs';
 
 const GOOD_TSCONFIG = {
     compilerOptions: { baseUrl: '.', paths: { '@/*': ['src/*'] }, jsx: 'react-jsx', moduleResolution: 'node' },

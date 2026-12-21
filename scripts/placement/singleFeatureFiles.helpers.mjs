@@ -1,4 +1,4 @@
-import { isMock, isSpec } from './placementFiles.mjs';
+import { isMock, isSpec } from './placementFiles.helpers.mjs';
 
 const AXIOS_CLIENT = 'src/app/axios.config.ts';
 

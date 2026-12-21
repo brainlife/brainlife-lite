@@ -1,4 +1,4 @@
-import { isSpec } from './placementFiles.mjs';
+import { isSpec } from './placementFiles.helpers.mjs';
 
 const FOLDER_CAP = 30;
 const SPLIT_FIX =

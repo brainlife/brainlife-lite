@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { checkFolderCaps, countFolderFiles } from './folderCaps.mjs';
+import { checkFolderCaps, countFolderFiles } from './folderCaps.helpers.mjs';
 
 const FROZEN_FILE = 'scripts/placement/frozenFolders.mjs';
 const make = (folder, count, ext = 'ts') => Array.from({ length: count }, (_, i) => `${folder}/file${i}.${ext}`);

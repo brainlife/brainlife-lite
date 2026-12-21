@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { findSingleFeatureFiles } from './singleFeatureFiles.mjs';
+import { findSingleFeatureFiles } from './singleFeatureFiles.helpers.mjs';
 
 const run = (edges, extraFiles = [], networkFiles = new Set()) => {
     const importMap = new Map();
