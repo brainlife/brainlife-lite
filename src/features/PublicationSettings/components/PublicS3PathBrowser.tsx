@@ -22,6 +22,18 @@ interface PublicS3PathBrowserProps {
     onChange: (paths: string[]) => void;
 }
 
+function PathBrowserNotice({ isLoading, error }: { isLoading: boolean; error: string | null }) {
+    if (isLoading) {
+        return (
+            <Box sx={pathSx.pathBrowserNoticeSx}>
+                <CircularProgress size={16} />
+                <span>Loading objects...</span>
+            </Box>
+        );
+    }
+    return <Box sx={pathSx.pathBrowserNoticeSx}>{error || 'No files found in this prefix.'}</Box>;
+}
+
 function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }: PublicS3PathBrowserProps) {
     const normalizedRoot = useMemo(() => normalizePrefix(rootPrefix), [rootPrefix]);
     const [currentPath, setCurrentPath] = useState(normalizedRoot);
@@ -182,15 +194,8 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                     <span>Name</span>
                     <span>Modified</span>
                 </Box>
-                {isLoading ? (
-                    <Box sx={pathSx.pathBrowserNoticeSx}>
-                        <CircularProgress size={16} />
-                        <span>Loading objects...</span>
-                    </Box>
-                ) : error ? (
-                    <Box sx={pathSx.pathBrowserNoticeSx}>{error}</Box>
-                ) : filteredItems.length === 0 ? (
-                    <Box sx={pathSx.pathBrowserNoticeSx}>No files found in this prefix.</Box>
+                {isLoading || error || filteredItems.length === 0 ? (
+                    <PathBrowserNotice isLoading={isLoading} error={error} />
                 ) : (
                     filteredItems.map((item) => {
                         const absolutePath = `${currentPath}${item.key}${item.isFolder ? '/' : ''}`;

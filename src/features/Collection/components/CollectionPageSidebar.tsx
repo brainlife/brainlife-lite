@@ -40,13 +40,9 @@ function CollectionPageSidebar({ collection }: { collection: ICollection }) {
     return (
         <Stack spacing={4}>
             <PageSection title="Versions">
-                {isLoading && versions.length === 0 ? (
+                {versions.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
-                        Loading versions…
-                    </Typography>
-                ) : versions.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary">
-                        No versions found.
+                        {isLoading ? 'Loading versions…' : 'No versions found.'}
                     </Typography>
                 ) : (
                     <Stack

@@ -25,6 +25,45 @@ interface PublicationSettingsGroupInteractivePickerProps
     groupIndex: number;
 }
 
+function ViewerOptions({
+    viewers,
+    isLoading,
+    isError,
+    onViewerSelect,
+}: {
+    viewers: ReturnType<GroupFormState['interactiveViewerOptionsForGroup']>;
+    isLoading: boolean | undefined;
+    isError: boolean | undefined;
+    onViewerSelect: (uiId: string) => void;
+}) {
+    if (isLoading) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                Loading viewers...
+            </Typography>
+        );
+    }
+    if (isError) return <Alert severity="error">Viewers could not be loaded for this datatype.</Alert>;
+    if (viewers.length === 0) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                No web-based viewers available for this datatype.
+            </Typography>
+        );
+    }
+    return (
+        <Box sx={groupStyles.interactiveViewerOptionsSx}>
+            {viewers.map((ui) => (
+                <PublicationSettingsGroupViewerOption
+                    key={ui._id || ui.ui}
+                    viewer={ui}
+                    onSelect={() => onViewerSelect(ui.ui || '')}
+                />
+            ))}
+        </Box>
+    );
+}
+
 function PublicationSettingsGroupInteractivePicker({
     groupIndex,
     interactiveAddDatasetIdByGroup,
@@ -99,27 +138,12 @@ function PublicationSettingsGroupInteractivePicker({
                         <Typography variant="body2" sx={{ mb: 1 }}>
                             2. Select Viewer
                         </Typography>
-                        {interactiveDatatypeLoadingById.get(datatypeId) ? (
-                            <Typography variant="body2" color="text.secondary">
-                                Loading viewers...
-                            </Typography>
-                        ) : interactiveDatatypeErrorById.get(datatypeId) ? (
-                            <Alert severity="error">Viewers could not be loaded for this datatype.</Alert>
-                        ) : viewerOptions.length > 0 ? (
-                            <Box sx={groupStyles.interactiveViewerOptionsSx}>
-                                {viewerOptions.map((ui) => (
-                                    <PublicationSettingsGroupViewerOption
-                                        key={ui._id || ui.ui}
-                                        viewer={ui}
-                                        onSelect={() => addInteractiveViewerFromDataset(groupIndex, ui.ui || '')}
-                                    />
-                                ))}
-                            </Box>
-                        ) : (
-                            <Typography variant="body2" color="text.secondary">
-                                No web-based viewers available for this datatype.
-                            </Typography>
-                        )}
+                        <ViewerOptions
+                            viewers={viewerOptions}
+                            isLoading={interactiveDatatypeLoadingById.get(datatypeId)}
+                            isError={interactiveDatatypeErrorById.get(datatypeId)}
+                            onViewerSelect={(uiId) => addInteractiveViewerFromDataset(groupIndex, uiId)}
+                        />
                     </Grid>
                 )}
                 <Grid size={12}>

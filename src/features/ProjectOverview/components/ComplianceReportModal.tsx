@@ -18,6 +18,32 @@ interface Props {
 export const sessionName = (s: IComplianceReportRow['session']) =>
     `sub-${s.subject}${s.session ? ` / ses-${s.session}` : ''}`;
 
+function StoredResults({
+    view,
+    isLoading,
+    isError,
+    protocolGone,
+}: {
+    view: DicompareView | null;
+    isLoading: boolean;
+    isError: boolean;
+    protocolGone: boolean;
+}) {
+    if (isLoading) return <CircularProgress size={24} />;
+    if (isError) return <Alert severity="error">There was an error loading this report.</Alert>;
+    if (!view) return <Alert severity="info">You don't have access to this report.</Alert>;
+    return (
+        <>
+            {protocolGone && (
+                <Alert severity="info">
+                    The protocol for this visit type is no longer available; showing the stored results.
+                </Alert>
+            )}
+            <DicompareEmbed view={view} />
+        </>
+    );
+}
+
 function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
     const report = useQuery(complianceQueries.detail(projectId, row._id));
     const protocol = useQuery({ ...protocolQueries.detail(row.protocol, row.version), retry: retryUnlessGone });
@@ -61,22 +87,12 @@ function ComplianceReportModal({ projectId, row, roles, onClose }: Props) {
                             {row.status === 'accepted' ? 'Accepted' : 'Rejected'} with the note: {row.note}
                         </Alert>
                     )}
-                    {loading ? (
-                        <CircularProgress size={24} />
-                    ) : report.isError ? (
-                        <Alert severity="error">There was an error loading this report.</Alert>
-                    ) : !view ? (
-                        <Alert severity="info">You don't have access to this report.</Alert>
-                    ) : (
-                        <>
-                            {protocolGone && (
-                                <Alert severity="info">
-                                    The protocol for this visit type is no longer available; showing the stored results.
-                                </Alert>
-                            )}
-                            <DicompareEmbed view={view} />
-                        </>
-                    )}
+                    <StoredResults
+                        view={view}
+                        isLoading={loading}
+                        isError={report.isError}
+                        protocolGone={protocolGone}
+                    />
                     {mayDecide && (
                         <TextField
                             label="Note"

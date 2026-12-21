@@ -338,6 +338,37 @@ describe('public dataset discovery', () => {
         expect(screen.getAllByRole('article')).toHaveLength(1);
     });
 
+    it.each([
+        { state: 'partial results', partial: true, url: '/public-datasets', text: 'No matches in available sources.' },
+        {
+            state: 'no filter',
+            partial: false,
+            url: '/public-datasets',
+            text: 'No datasets are available from the loaded sources.',
+        },
+        {
+            state: 'a filter',
+            partial: false,
+            url: '/public-datasets?source=dandi',
+            text: 'No datasets found. Try a broader search or remove a filter.',
+        },
+    ])('explains an empty list with $state', ({ partial, url, text }) => {
+        vi.mocked(useGetPublicDatasets).mockReturnValue({
+            data: [],
+            isLoading: false,
+            isFetching: false,
+            isError: false,
+            hasPartialError: partial,
+            failedDatatypeSources: [],
+            loadingDatatypeSources: [],
+            failedSources: [],
+            loadingSources: [],
+            retryFailedSources: retry,
+        });
+        showPage(url);
+        expect(screen.getByText(text)).toBeInTheDocument();
+    });
+
     it('does not present an unavailable archive as zero datasets or a complete total', () => {
         vi.mocked(useGetPublicDatasets).mockReturnValue({
             data: datasets,

@@ -6,23 +6,23 @@ import { Box } from '@mui/material';
 import { Column, Table } from '@tanstack/react-table';
 import CollectionsTableHeaderFilterDatatypes from './CollectionsTableHeaderFilterDatatypes';
 
-function CollectionsTableHeaderFilter({
-    column,
-    table,
-}: {
+interface CollectionsTableHeaderFilterProps {
     table: Table<ICollection>;
     column: Column<ICollection, unknown>;
-}) {
+}
+
+function ColumnFilterInput({ column, table }: CollectionsTableHeaderFilterProps) {
+    if (column.id === 'Name') return <TableHeaderFilterAutocomplete column={column} />;
+    if (column.id === 'Authors') return <TableHeaderFilterText column={column} />;
+    if (column.id === 'Datatypes') return <CollectionsTableHeaderFilterDatatypes table={table} column={column} />;
+    return null;
+}
+
+function CollectionsTableHeaderFilter({ column, table }: CollectionsTableHeaderFilterProps) {
     return (
         <Box>
             <TableHeaderFilter column={column}>
-                {column.id === 'Name' ? (
-                    <TableHeaderFilterAutocomplete column={column} />
-                ) : column.id === 'Authors' ? (
-                    <TableHeaderFilterText column={column} />
-                ) : column.id === 'Datatypes' ? (
-                    <CollectionsTableHeaderFilterDatatypes table={table} column={column} />
-                ) : null}
+                <ColumnFilterInput column={column} table={table} />
             </TableHeaderFilter>
         </Box>
     );

@@ -112,7 +112,8 @@ export type GovernanceColor = 'success' | 'warning' | 'error' | 'secondary';
 /** Tier 1-2 low risk, 3 directly identifiable, 4-5 restricted; grey when unknown. */
 export function tierColor(tier: number | undefined): GovernanceColor {
     if (!tier) return 'secondary';
-    return tier <= 2 ? 'success' : tier === 3 ? 'warning' : 'error';
+    if (tier <= 2) return 'success';
+    return tier === 3 ? 'warning' : 'error';
 }
 
 export function identifiabilityColor(cls: string | undefined): GovernanceColor {

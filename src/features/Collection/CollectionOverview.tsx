@@ -19,17 +19,79 @@ function absoluteUrl(url: string) {
     return url.startsWith('//') ? `https:${url}` : url;
 }
 
+function LicenseDetails({ licenseId }: { licenseId: string | undefined }) {
+    const license = LICENSE_OPTIONS.find((option) => option.id === licenseId?.toLocaleLowerCase());
+    if (!license) {
+        return licenseId ? (
+            <Typography variant="body2">{licenseId}</Typography>
+        ) : (
+            <Typography variant="body2" color="warning.main">
+                No license
+            </Typography>
+        );
+    }
+
+    const licenseName = license.label.split(' - ')[0];
+    const licenseDetail = license.label.includes(' - ') ? license.label.split(' - ').slice(1).join(' - ') : undefined;
+    return (
+        <Stack spacing={1.5}>
+            <Stack direction="row" spacing={1.5} alignItems="center">
+                {license.imageURL ? (
+                    <Box
+                        component="img"
+                        alt=""
+                        src={absoluteUrl(license.imageURL)}
+                        sx={{ height: 31, width: 'auto', display: 'block', flexShrink: 0 }}
+                    />
+                ) : null}
+                <Stack spacing={0.25} sx={{ minWidth: 0 }}>
+                    <Typography variant="subtitle2" component="p">
+                        {licenseName}
+                    </Typography>
+                    {licenseDetail ? (
+                        <Typography variant="body2" color="text.secondary">
+                            {licenseDetail}
+                        </Typography>
+                    ) : null}
+                </Stack>
+            </Stack>
+            <Typography variant="body2" color="text.secondary">
+                {license.description}
+            </Typography>
+            {license.link ? (
+                <Typography
+                    component="a"
+                    href={absoluteUrl(license.link)}
+                    target="_blank"
+                    rel="noreferrer"
+                    variant="body2"
+                    sx={{
+                        alignSelf: 'flex-start',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        color: 'primary.main',
+                        fontWeight: 600,
+                        textDecoration: 'none',
+                        '&:hover': { textDecoration: 'underline' },
+                    }}
+                >
+                    View license
+                    <ExternalLink size={14} />
+                </Typography>
+            ) : null}
+        </Stack>
+    );
+}
+
 function CollectionOverview() {
     const { collectionId, goToLibrary } = useCollectionNavigation();
     const { data: collection, isError } = useGetDataladCollectionById(collectionId);
     const licenseId = collection?.dataset_description?.License;
-    const license = LICENSE_OPTIONS.find((option) => option.id === licenseId?.toLocaleLowerCase());
     const acknowledgements = (collection?.dataset_description?.Acknowledgements || []).filter(
         (item) => item.length > 0
     );
     const doi = collection?.dataset_description?.DatasetDOI;
-    const licenseName = license?.label.split(' - ')[0];
-    const licenseDetail = license?.label.includes(' - ') ? license.label.split(' - ').slice(1).join(' - ') : undefined;
 
     if (isError) {
         return (
@@ -112,61 +174,7 @@ function CollectionOverview() {
                         </PageSection>
 
                         <PageSection title="License">
-                            {license ? (
-                                <Stack spacing={1.5}>
-                                    <Stack direction="row" spacing={1.5} alignItems="center">
-                                        {license.imageURL ? (
-                                            <Box
-                                                component="img"
-                                                alt=""
-                                                src={absoluteUrl(license.imageURL)}
-                                                sx={{ height: 31, width: 'auto', display: 'block', flexShrink: 0 }}
-                                            />
-                                        ) : null}
-                                        <Stack spacing={0.25} sx={{ minWidth: 0 }}>
-                                            <Typography variant="subtitle2" component="p">
-                                                {licenseName}
-                                            </Typography>
-                                            {licenseDetail ? (
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {licenseDetail}
-                                                </Typography>
-                                            ) : null}
-                                        </Stack>
-                                    </Stack>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {license.description}
-                                    </Typography>
-                                    {license.link ? (
-                                        <Typography
-                                            component="a"
-                                            href={absoluteUrl(license.link)}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            variant="body2"
-                                            sx={{
-                                                alignSelf: 'flex-start',
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                gap: 0.5,
-                                                color: 'primary.main',
-                                                fontWeight: 600,
-                                                textDecoration: 'none',
-                                                '&:hover': { textDecoration: 'underline' },
-                                            }}
-                                        >
-                                            View license
-                                            <ExternalLink size={14} />
-                                        </Typography>
-                                    ) : null}
-                                </Stack>
-                            ) : licenseId ? (
-                                <Typography variant="body2">{licenseId}</Typography>
-                            ) : (
-                                <Typography variant="body2" color="warning.main">
-                                    No license
-                                </Typography>
-                            )}
+                            <LicenseDetails licenseId={licenseId} />
                         </PageSection>
 
                         <PageSection title="Acknowledgements">

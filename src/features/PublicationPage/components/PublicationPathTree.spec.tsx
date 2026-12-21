@@ -227,6 +227,19 @@ describe('PublicationPathTree subject view', () => {
         expect(axiosInstance.post).not.toHaveBeenCalled();
     });
 
+    it.each([
+        { state: 'an empty folder', response: async () => ({ data: { folders: [], files: [] } }), failed: false },
+        { state: 'a failed listing', response: () => Promise.reject(new Error('denied')), failed: true },
+    ])('shows a notice in place of the rows for $state', async ({ response, failed }) => {
+        render(<PublicationPathTree paths={[folder('project/')]} publicationId="publication-id" groupId="group-id" />);
+        vi.mocked(axiosInstance.get).mockImplementation(response as never);
+        fireEvent.click(screen.getByRole('button', { name: 'project' }));
+        expect(screen.getByText('Loading objects...')).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByText('Loading objects...')).not.toBeInTheDocument());
+        const emptyNotice = screen.queryByText('No files found in this location.');
+        expect(!!emptyNotice).toBe(!failed);
+    });
+
     it('shows size and download controls for files loaded inside folders', async () => {
         vi.mocked(axiosInstance.get).mockResolvedValue({
             data: {

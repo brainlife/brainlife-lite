@@ -7,11 +7,56 @@ import PhenotypeSection from './PhenotypeSection';
 const PANEL_HEIGHT = 240;
 const NO_GROUP = '';
 
+function ParticipantsPlots({ card }: { card: ReturnType<typeof useParticipantsCard> }) {
+    if (card.isLoading) return <Skeleton variant="rounded" height={PANEL_HEIGHT} />;
+    if (card.isError) return <Alert severity="info">Could not load participants.tsv.</Alert>;
+    if (card.subjectCount === 0) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                This project has no participants.tsv yet.
+            </Typography>
+        );
+    }
+
+    const hidden = card.panels.flatMap((panel) => (panel.missing > 0 ? [`${panel.column}: ${panel.missing}`] : []));
+    return (
+        <>
+            {card.groups.length > 0 && (
+                <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" role="group" aria-label="Groups">
+                    {card.groups.map((group) => (
+                        <Chip
+                            key={group.label}
+                            size="small"
+                            label={`${group.label} (${group.subjects.length})`}
+                            sx={{ bgcolor: group.color, color: 'common.white' }}
+                        />
+                    ))}
+                </Stack>
+            )}
+            <Box
+                sx={{
+                    display: 'grid',
+                    gap: 1,
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                }}
+            >
+                {card.panels.map((panel) => (
+                    <PanelPlot key={panel.column} panel={panel} height={PANEL_HEIGHT} />
+                ))}
+            </Box>
+            {hidden.length > 0 && (
+                <Typography variant="caption" color="text.secondary">
+                    Subjects without a value: {hidden.join(', ')}
+                </Typography>
+            )}
+        </>
+    );
+}
+
 export default function CardParticipants({ projectId }: { projectId: string }) {
     const card = useParticipantsCard(projectId);
     if (!card.canReadParticipants) return null;
 
-    const hidden = card.panels.flatMap((panel) => (panel.missing > 0 ? [`${panel.column}: ${panel.missing}`] : []));
     const groupBySelect = card.groupByOptions.length > 0 && (
         <TextField
             select
@@ -40,53 +85,7 @@ export default function CardParticipants({ projectId }: { projectId: string }) {
             >
                 <Stack spacing={1.5} sx={{ mt: 1.5 }}>
                     {groupBySelect}
-                    {card.isLoading ? (
-                        <Skeleton variant="rounded" height={PANEL_HEIGHT} />
-                    ) : card.isError ? (
-                        <Alert severity="info">Could not load participants.tsv.</Alert>
-                    ) : card.subjectCount === 0 ? (
-                        <Typography variant="body2" color="text.secondary">
-                            This project has no participants.tsv yet.
-                        </Typography>
-                    ) : (
-                        <>
-                            {card.groups.length > 0 && (
-                                <Stack
-                                    direction="row"
-                                    spacing={0.5}
-                                    useFlexGap
-                                    flexWrap="wrap"
-                                    role="group"
-                                    aria-label="Groups"
-                                >
-                                    {card.groups.map((group) => (
-                                        <Chip
-                                            key={group.label}
-                                            size="small"
-                                            label={`${group.label} (${group.subjects.length})`}
-                                            sx={{ bgcolor: group.color, color: 'common.white' }}
-                                        />
-                                    ))}
-                                </Stack>
-                            )}
-                            <Box
-                                sx={{
-                                    display: 'grid',
-                                    gap: 1,
-                                    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                                }}
-                            >
-                                {card.panels.map((panel) => (
-                                    <PanelPlot key={panel.column} panel={panel} height={PANEL_HEIGHT} />
-                                ))}
-                            </Box>
-                            {hidden.length > 0 && (
-                                <Typography variant="caption" color="text.secondary">
-                                    Subjects without a value: {hidden.join(', ')}
-                                </Typography>
-                            )}
-                        </>
-                    )}
+                    <ParticipantsPlots card={card} />
                     <PhenotypeSection
                         projectId={projectId}
                         canReadTables={card.canReadTables}

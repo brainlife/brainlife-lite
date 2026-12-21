@@ -122,6 +122,37 @@ describe('CardProtocolCompliance platform admins and stale sign-ins', () => {
         expect(await screen.findByText(/Your sign-in has expired/)).toBeInTheDocument();
         expect(screen.queryByText(/Could not load the compliance reports/)).not.toBeInTheDocument();
     });
+
+    // a 500 naming an UnauthorizedError is not retried, so the error shows without waiting
+    const failure = Object.assign(new Error('x'), {
+        isAxiosError: true,
+        response: { status: 500, data: { message: 'UnauthorizedError' } },
+    });
+
+    it('says when the reports cannot be loaded and when there are none', async () => {
+        const { unmount } = setup({ members: ['1'], protocols: entries }, [], failure);
+        expect(await screen.findByText('Could not load the compliance reports.')).toBeInTheDocument();
+        expect(screen.queryByText('No sessions have been checked yet.')).not.toBeInTheDocument();
+        unmount();
+        setup({ members: ['1'], protocols: entries }, []);
+        expect(await screen.findByText('No sessions have been checked yet.')).toBeInTheDocument();
+    });
+
+    it.each([
+        { state: 'failed', id: 'r2', text: 'There was an error loading this report.' },
+        { state: 'was failure', id: 'r3', text: "You don't have access to this report." },
+    ])('explains a report that $state', async ({ id, text }) => {
+        setup({ members: ['1'], protocols: entries }, [row(id)]);
+        const getReport = mockGet.getMockImplementation();
+        mockGet.mockImplementation(async (url: string) => {
+            if (url.endsWith('compliance/r2')) throw failure;
+            if (url.endsWith('compliance/r3')) return { data: null };
+            return getReport?.(url);
+        });
+        fireEvent.click(await screen.findByRole('button', { name: 'sub-01 / ses-x' }));
+        expect(await screen.findByText(text)).toBeInTheDocument();
+        expect(screen.queryByText('report view')).not.toBeInTheDocument();
+    });
 });
 
 describe('CardProtocolCompliance decisions and names', () => {

@@ -101,15 +101,12 @@ export function attentionItems({
         to: `/projects/${project._id}`,
     }));
     const usedIds = new Set(summarizeComputeByResource(projects).map((total) => total.resourceId));
+    const usedBy = projectScoped ? 'Used by this project' : 'Used by your projects';
     const down = downResources(resources, usedIds).map((resource) => ({
         key: `resource-${resource._id}`,
         severity: 'error' as const,
         title: `Resource ${resource.name} is ${resource.status ?? 'unavailable'}`,
-        detail: resource.lastok_date
-            ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}`
-            : projectScoped
-              ? 'Used by this project'
-              : 'Used by your projects',
+        detail: resource.lastok_date ? `Last OK ${timeAgo(resource.lastok_date, now.valueOf())}` : usedBy,
         action: 'Details',
         to: `/resources/${resource._id}`,
     }));

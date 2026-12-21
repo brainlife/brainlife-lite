@@ -130,6 +130,19 @@ describe('attentionItems', () => {
         expect(items.map((item) => item.detail)).toEqual(['3 h ago', 'Used by this project']);
     });
 
+    it('says a resource never seen up is used by the projects outside a project dashboard', () => {
+        const [item] = attentionItems({
+            projects: [used],
+            memberProjects: [],
+            failures: [],
+            apps: [],
+            userAgreements: {},
+            resources: [{ _id: 'r1', name: 'Cluster', status: 'failed' }],
+            now,
+        });
+        expect(item.detail).toBe('Used by your projects');
+    });
+
     it('names an unknown app by its repository and is empty when nothing needs attention', () => {
         const [failure] = attentionItems({
             projects: [],

@@ -8,11 +8,10 @@ export default function ResourceCapacityRows({ resource }: { resource: IResource
     const capacity = useQuery(resourceQueries.batchCapacity(resource));
     const environments = capacity.data?.environments ?? [];
     // Do not guess or sum capacity when a queue has multiple environments.
+    const onlyEnvironment = environments.length === 1 ? environments[0] : undefined;
     const environment = configuredEnvironment
         ? environments.find((item) => item.name === configuredEnvironment || item.arn === configuredEnvironment)
-        : environments.length === 1
-          ? environments[0]
-          : undefined;
+        : onlyEnvironment;
     const maximum = environment?.computeResources?.maxvCpus;
     const hasMaximum = !capacity.isError && typeof maximum === 'number' && Number.isFinite(maximum) && maximum >= 0;
     const perJob = resource.aws_config?.default_vcpus;

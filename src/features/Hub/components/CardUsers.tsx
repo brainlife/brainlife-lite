@@ -9,6 +9,8 @@ const users = [
     { name: 'Franco Pestilli', role: 'Member' },
 ];
 
+const ROLE_COLORS: Record<string, 'primary' | 'info'> = { Owner: 'primary', Admin: 'info' };
+
 function CardUsers() {
     return (
         <Paper
@@ -52,11 +54,7 @@ function CardUsers() {
                 {users.map((user) => (
                     <Box key={user.name} sx={{ display: 'flex', p: 0.5, justifyContent: 'space-between' }}>
                         <Typography variant="body2">{user.name}</Typography>
-                        <Chip
-                            size="small"
-                            color={user.role === 'Owner' ? 'primary' : user.role === 'Admin' ? 'info' : 'secondary'}
-                            label={user.role}
-                        />
+                        <Chip size="small" color={ROLE_COLORS[user.role] ?? 'secondary'} label={user.role} />
                     </Box>
                 ))}
             </Box>
