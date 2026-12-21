@@ -1,3 +1,4 @@
+import { useResettableState } from '@/lib/useResettableState';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';
@@ -43,8 +44,8 @@ function ProjectProcessingPipeline() {
         graphViewSettings
     );
 
-    const [nodes, setNodes] = useState<Node[]>([]);
-    const [edges, setEdges] = useState<Edge<IPipelineEdgeData>[]>([]);
+    const [nodes, setNodes] = useResettableState<Node[]>(layoutedNodes);
+    const [edges, setEdges] = useResettableState<Edge<IPipelineEdgeData>[]>(layoutedEdges);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const [offsetTop, setOffsetTop] = useState(0);
@@ -59,13 +60,6 @@ function ProjectProcessingPipeline() {
         window.addEventListener('resize', updateOffset);
         return () => window.removeEventListener('resize', updateOffset);
     }, [getRulesIsLoading, getRulesIsError]);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- React Flow controlled nodes: the user moves them, a new layout replaces them
-        setNodes(layoutedNodes);
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- React Flow controlled edges: the user changes them, a new layout replaces them
-        setEdges(layoutedEdges);
-    }, [layoutedNodes, layoutedEdges]);
 
     const viewportHeight = offsetTop > 0 ? `calc(100vh - ${offsetTop}px)` : `calc(100vh - ${220 + 16}px)`;
 
