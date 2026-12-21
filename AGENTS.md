@@ -283,6 +283,8 @@ End every piece of work with a report that someone can check without rerunning e
 
 A pull request description has a Placement section with one line for each new or moved file in `src/`. The line names the folder, the rule number from [Where a new file goes](#where-a-new-file-goes), and the features that use the file: "`useFoo` → `domains/task`, rule 3, used by ProjectProcessingProcesses and ProjectProcessingPipeline".
 
+A pull request that touches the UI includes screenshots of the change in its description.
+
 ## Adding to this guide
 
 When a convention is settled, add it here under the closest section, or start a new section. Keep each rule short enough that an agent can apply it without guessing. Do not copy the same rule into editor-specific files; point those files at this one.
