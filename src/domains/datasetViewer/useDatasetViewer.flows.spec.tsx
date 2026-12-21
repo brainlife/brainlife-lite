@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IDataset } from '@/domains/dataset/Dataset.model';
 import type { ITask } from '@/domains/instance/Instance.model';
+import { useEffect } from 'react';
 import useDatasetViewer from './useDatasetViewer';
 
 const mocks = vi.hoisted(() => ({
@@ -297,6 +298,39 @@ describe('useDatasetViewer root dataset', () => {
         expect(result.current.selectedDatasetIds).toEqual(['B']);
         expect(result.current.selectedDataset).toBe(datasetB);
         expect(result.current.viewerFrames).toEqual({});
+    });
+
+    it('never shows the old comparison for a new root dataset, or four panels outside presentation mode', async () => {
+        const committed: { selectedIds: string[]; panelCount: number; presentation: boolean }[] = [];
+        const { result, rerender } = renderHook(
+            ({ dataset }) => {
+                const viewer = useDatasetViewer({
+                    dataset,
+                    availableDatasets: [datasetB, datasetC, datasetD, datasetE],
+                });
+                useEffect(() => {
+                    committed.push({
+                        selectedIds: viewer.selectedDatasetIds,
+                        panelCount: viewer.panelCount,
+                        presentation: viewer.isPresentationMode,
+                    });
+                });
+                return viewer;
+            },
+            { initialProps: { dataset: datasetA } }
+        );
+        await openViewer(result);
+        await toggle(result, datasetB);
+        await toggle(result, datasetC);
+        await toggle(result, datasetD);
+        expect(committed.filter((entry) => entry.panelCount >= 4 && !entry.presentation)).toEqual([]);
+        expect(result.current.isPresentationMode).toBe(true);
+
+        committed.length = 0;
+        rerender({ dataset: datasetB });
+        expect(committed.length).toBeGreaterThan(0);
+        expect(committed.filter((entry) => entry.selectedIds.join() !== 'B')).toEqual([]);
+        expect(result.current.isPresentationMode).toBe(false);
     });
 
     it('runs the viewer-compatible query only once a viewer is chosen', async () => {

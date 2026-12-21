@@ -140,18 +140,9 @@ export default function useDatasetViewer({
     } = useDatasetViewerFocus(selectedDatasetIds);
 
     const rootDatasetId = useMemo(() => (dataset ? getDatasetId(dataset) : null), [dataset]);
-    const previousRootDatasetIdRef = useRef<string | null>(rootDatasetId);
-
-    const comparisonDatatypeId = getId(dataset?.datatype);
-    const { data: projectCompatibleDatasets = [] } = useQuery({
-        ...datasetQueries.project.viewerCompatible(datasetProjectId, comparisonDatatypeId),
-        enabled: !!selectedOption && !!datasetProjectId && !!comparisonDatatypeId,
-    });
-
-    useEffect(() => {
-        if (previousRootDatasetIdRef.current === rootDatasetId) return;
-
-        previousRootDatasetIdRef.current = rootDatasetId;
+    const [prevRootDatasetId, setPrevRootDatasetId] = useState(rootDatasetId);
+    if (prevRootDatasetId !== rootDatasetId) {
+        setPrevRootDatasetId(rootDatasetId);
         setSelectedDataset(dataset);
         setSelectedDatasetIds(dataset ? [getDatasetId(dataset)] : []);
         setViewerFrames({});
@@ -159,7 +150,13 @@ export default function useDatasetViewer({
         setFocusedDatasetId(null);
         setShowSidebar(true);
         setIsPresentationMode(false);
-    }, [dataset, rootDatasetId, setFocusedDatasetId, setViewerFrames]);
+    }
+
+    const comparisonDatatypeId = getId(dataset?.datatype);
+    const { data: projectCompatibleDatasets = [] } = useQuery({
+        ...datasetQueries.project.viewerCompatible(datasetProjectId, comparisonDatatypeId),
+        enabled: !!selectedOption && !!datasetProjectId && !!comparisonDatatypeId,
+    });
 
     const datasetPool = useMemo(
         () => buildDatasetPool(projectCompatibleDatasets, availableDatasets, dataset),
@@ -427,16 +424,12 @@ export default function useDatasetViewer({
     const panelCount = selectedDatasetsForView.length;
     const isDenseCompareView = panelCount >= 3;
 
-    useEffect(() => {
-        if (panelCount >= 4) {
-            setIsPresentationMode(true);
-            return;
-        }
-
-        if (panelCount < 3) {
-            setIsPresentationMode(false);
-        }
-    }, [panelCount]);
+    const [prevPanelCount, setPrevPanelCount] = useState<number | null>(null);
+    if (prevPanelCount !== panelCount) {
+        setPrevPanelCount(panelCount);
+        if (panelCount >= 4) setIsPresentationMode(true);
+        else if (panelCount < 3) setIsPresentationMode(false);
+    }
 
     const hasLoadingFrames = useMemo(
         () => selectedDatasetIds.some((datasetId) => Boolean(viewerFrames[datasetId]?.loading)),

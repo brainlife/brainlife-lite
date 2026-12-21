@@ -28,6 +28,18 @@ const publication = {
     ],
 } as never;
 
+const publicationWithImagesAndViewers = {
+    _id: 'pub-both',
+    name: 'Both',
+    groups: [
+        {
+            name: 'Both',
+            visualizations: [{ url: 'https://img' }],
+            viewerLinks: [{ title: 'viewer', url: 'https://v' }],
+        },
+    ],
+} as never;
+
 describe('usePublicationPagePub2', () => {
     afterEach(() => vi.unstubAllGlobals());
 
@@ -220,5 +232,53 @@ describe('usePublicationPagePub2', () => {
         act(() => result.current.handleInteractiveViewerActivate('0-6'));
         expect(result.current.activatedViewerTabs).toEqual({ '0-1': true, '0-3': true, '0-5': true });
         expect(result.current.ivizActivated).toEqual({ '0-4': true, '0-6': true });
+    });
+
+    it('keeps the picked viz tab when the same publication is refetched, and resets it when the group changes', () => {
+        const { result, rerender } = renderHook(({ shown }) => usePublicationPagePub2(shown as never), {
+            initialProps: { shown: publication as unknown },
+        });
+        act(() => result.current.handleVizTabSelect('images'));
+
+        rerender({ shown: structuredClone(publication) });
+        expect(result.current.activeVizTab).toBe('images');
+
+        act(() => result.current.handleGroupTabSelect(1));
+        act(() => result.current.handleGroupTabSelect(0));
+        expect(result.current.activeVizTab).toBe('viewer-1');
+
+        act(() => result.current.handleVizTabSelect('images'));
+        rerender({ shown: { ...structuredClone(publication as object), _id: 'pub-2' } });
+        expect(result.current.activeVizTab).toBe('viewer-1');
+    });
+
+    it('keeps the first viewer loaded after another tab is chosen, and opens it again on return to its group', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleVizTabSelect('images'));
+        expect(result.current.activeVizTab).toBe('images');
+        expect(result.current.activatedViewerTabs).toEqual({ '0-1': true });
+
+        act(() => result.current.handleGroupTabSelect(1));
+        act(() => result.current.handleGroupTabSelect(0));
+
+        expect(result.current.activeVizTab).toBe('viewer-1');
+    });
+
+    it('keeps the current view when the active group tab is chosen again', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publication));
+        act(() => result.current.handleVizTabSelect('images'));
+        act(() => result.current.handleReadmeToggle());
+
+        act(() => result.current.handleGroupTabSelect(0));
+
+        expect(result.current.activeVizTab).toBe('images');
+        expect(result.current.readmeExpanded).toBe(true);
+    });
+
+    it('opens the images tab, not a viewer, when a group has both images and viewer links', () => {
+        const { result } = renderHook(() => usePublicationPagePub2(publicationWithImagesAndViewers));
+
+        expect(result.current.activeVizTab).toBe('images');
+        expect(result.current.activatedViewerTabs).toEqual({});
     });
 });

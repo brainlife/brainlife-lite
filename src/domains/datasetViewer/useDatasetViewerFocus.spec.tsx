@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import { useEffect } from 'react';
 import { describe, expect, it } from 'vitest';
 import useDatasetViewerFocus from './useDatasetViewerFocus';
 
@@ -49,6 +50,24 @@ describe('useDatasetViewerFocus', () => {
         rerender({ ids: ['a'] });
 
         expect(result.current.focusedDatasetId).toBeNull();
+    });
+
+    it('never shows focus on a dataset that was just deselected', () => {
+        const committedFocus: (string | null)[] = [];
+        const { result, rerender } = renderHook(
+            ({ ids }) => {
+                const focus = useDatasetViewerFocus(ids);
+                useEffect(() => {
+                    committedFocus.push(focus.focusedDatasetId);
+                });
+                return focus;
+            },
+            { initialProps: { ids: ['a', 'b'] } }
+        );
+        act(() => result.current.handlePanelFocusToggle('b'));
+        committedFocus.length = 0;
+        rerender({ ids: ['a'] });
+        expect(committedFocus).toEqual([null]);
     });
 
     it('keeps keyboard focus on the new panel toggle when focus moves straight from one panel to another', () => {
