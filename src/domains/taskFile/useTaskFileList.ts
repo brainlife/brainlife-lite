@@ -33,16 +33,22 @@ export function useTaskFileList({
     const invalid = runInvalidated || invalidRun === runKey;
     const active = !!taskId && enabled && !invalid;
     const awsOptions = taskDiagnosticQueries.files(taskId || '', awsRunId || '', path);
-    const aws = useInfiniteQuery({ ...awsOptions, enabled: !!awsRunId && active });
+    const aws = useInfiniteQuery({
+        ...awsOptions,
+        queryFn: async (context) => {
+            try {
+                return await awsOptions.queryFn!(context);
+            } catch (error) {
+                if (isTaskRunChangedError(error)) onRunInvalidated?.();
+                throw error;
+            }
+        },
+        enabled: !!awsRunId && active,
+    });
     const ssh = useQuery({ ...taskFileQueries.list(taskId, path), enabled: !awsRunId && active });
     const query = awsRunId ? aws : ssh;
     const runChanged = !!awsRunId && isTaskRunChangedError(aws.error);
-    useEffect(() => {
-        if (!runChanged) return;
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- latches the server's run-changed error for this AWS run, which the disabled query stops reporting
-        setInvalidRun(runKey);
-        onRunInvalidated?.();
-    }, [runChanged, runKey, onRunInvalidated]);
+    if (runChanged && invalidRun !== runKey) setInvalidRun(runKey);
     useEffect(() => {
         if (awsRunId && !active) {
             void client.cancelQueries({
