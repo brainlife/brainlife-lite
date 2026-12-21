@@ -150,7 +150,7 @@ async function generateZarrThumbnail(_neuroglancerUrl: string, zarrSrc: string):
             return previewImageUrl;
         }
     } catch {
-        console.debug('No preview image found for Zarr slice:', previewImageUrl);
+        // No preview image for this slice; fall through to the next option.
     }
 
     // Option 3: Use Neuroglancer embed approach (if available)

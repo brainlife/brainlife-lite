@@ -65,16 +65,8 @@ function ProjectAnalyses() {
         [instance?._id, project?.group_id, queryClient]
     );
 
-    const handleClose = useCallback((e: CloseEvent | undefined) => {
-        console.log('ONCLOSE', e);
-    }, []);
-
     const handleError = useCallback((e: Event) => {
-        console.log('ONERROR', e);
-    }, []);
-
-    const handleOpen = useCallback((e: Event) => {
-        console.log('ONOPEN', e);
+        console.error('Analyses WebSocket error', e);
     }, []);
 
     useWebSocket<IWebSocketMessage>({
@@ -82,8 +74,6 @@ function ProjectAnalyses() {
         bindEx: `wf.task`,
         bindKey: instance?._id ? `${instance?._id}.#` : undefined,
         onMessage: handleMessage,
-        onOpen: handleOpen,
-        onClose: handleClose,
         onError: handleError,
     });
 

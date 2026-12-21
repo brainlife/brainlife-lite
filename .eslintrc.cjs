@@ -185,6 +185,7 @@ module.exports = {
         'prettier/prettier': 2,
         '@eslint-community/eslint-comments/require-description': 'error',
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
+        'no-console': ['error', { allow: ['warn', 'error'] }],
         'max-lines': ['error', { max: 600 }],
         'no-restricted-imports': restrictedImports({ axios: true }),
         'react-you-might-not-need-an-effect/no-derived-state': 'error',
@@ -193,6 +194,11 @@ module.exports = {
         'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',
     },
     overrides: [
+        {
+            // Playwright runs in Node, where printing is how you debug a test (see the DBG logging in e2e specs).
+            files: ['e2e/**'],
+            rules: { 'no-console': 'off' },
+        },
         {
             files: ['src/**'],
             plugins: ['boundaries'],

@@ -156,7 +156,7 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                     onBack();
                 },
                 onError: (err) => {
-                    console.log({ err });
+                    console.error(err);
                     enqueueSnackbar('There was an error updating the automation', {
                         variant: 'error',
                         anchorOrigin: { vertical: 'top', horizontal: 'right' },
