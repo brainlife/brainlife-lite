@@ -80,9 +80,11 @@ Take the first rule that fits:
 4. About two or more entities at once (moves or links one into another, or shows one through another), shared by two or more features: `composites/`. A component that renders another domain's component is in this group.
 5. A hook that makes sense without the screen: a domain. A hook that shapes one screen's flow: its feature.
 
+`npm run lint` fails when a file in `domains/` or `composites/` is used by exactly one feature and nothing in `app/`, except queries, models, files that call the backend or the network, and what they import.
+
 `composites/` is a last resort. Before adding to it, put the component in the feature that uses it. Add it to `composites/` only when leaving it out would mean copying a large block of code into several features; "two features might use this someday" is not enough. `npm run lint` fails on any top-level entry in `src/composites/` that is not in `compositesAllowlist` in `.eslintrc.cjs`. A pull request that adds an entry gives it a one-line reason in a comment and explains the choice in its description, so a reviewer can push back.
 
-Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. A section counts on its own, and its feature's count leaves it out. Make a section when one screen embeds a sub-screen big enough to push the feature past the cap and a sibling feature will not do. A section is flat: it has no `components/`, `hooks/`, `contexts/` or nested sections, and cannot be imported by another feature. `ui/` has no cap. Lint does not check this; review does.
+Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. A section counts on its own, and its feature's count leaves it out. Make a section when one screen embeds a sub-screen big enough to push the feature past the cap and a sibling feature will not do. A section is flat: it has no `components/`, `hooks/`, `contexts/` or nested sections, and cannot be imported by another feature. `ui/` has no cap. `npm run lint` checks this; folders already over the cap are frozen at their count in `scripts/placement/frozenFolders.mjs`, and a change that shrinks one lowers its entry.
 
 Code used by one feature stays in that feature, even when the feature is full. Do not move it into a domain to make room: domains hold code that two or more features share. When a new file would push a feature over 30:
 
@@ -280,6 +282,8 @@ End every piece of work with a report that someone can check without rerunning e
 -   any assumption you made, and anything in the issue you could not do
 
 A pull request description has a Placement section with one line for each new or moved file in `src/`. The line names the folder, the rule number from [Where a new file goes](#where-a-new-file-goes), and the features that use the file: "`useFoo` → `domains/task`, rule 3, used by ProjectProcessingProcesses and ProjectProcessingPipeline".
+
+A pull request that touches the UI includes screenshots of the change in its description.
 
 ## Adding to this guide
 

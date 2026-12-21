@@ -18,7 +18,7 @@ import PipelineFlowchart from './components/PipelineFlowchart';
 import PipelineViewSettings from './components/PipelineViewSettings';
 import usePipelineGraph from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import usePipelineViewSettings from '@/domains/pipeline/usePipelineViewSettings';
+import usePipelineViewSettings from '@/features/ProjectProcessingPipeline/Graph/usePipelineViewSettings';
 import type { IPipelineEdgeData } from '@/domains/pipeline/PipelineGraph.model';
 
 function ProjectProcessingPipeline() {

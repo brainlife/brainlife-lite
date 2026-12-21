@@ -14,15 +14,15 @@ import {
 } from '@mui/material';
 import { useAuth } from '@/app/AuthContext';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricLabel, metricDirection } from '@/domains/validation/enginePresentation';
+import { metricLabel, metricDirection } from '@/features/ValidationEngine/enginePresentation';
 import {
     benchmarkImageScore,
     hasUnmatchedScores,
     heatmapColor,
     heatmapGradient,
-} from '@/domains/validation/heatmapData';
-import { useHeatmapImages } from '@/domains/validation/useHeatmapImages';
-import { useTeamDistributions } from '@/domains/validation/useTeamDistributions';
+} from '@/features/ValidationEngine/Leaderboard/heatmapData';
+import { useHeatmapImages } from '@/features/ValidationEngine/Leaderboard/useHeatmapImages';
+import { useTeamDistributions } from '@/features/ValidationEngine/Leaderboard/useTeamDistributions';
 import { useElementWidth } from '@/lib/useElementWidth';
 import HeatmapTable, { HeatmapCell } from '@/ui/HeatmapTable';
 
