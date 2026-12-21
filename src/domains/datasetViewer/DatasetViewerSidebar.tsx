@@ -31,6 +31,7 @@ export default function DatasetViewerSidebar({
     const [datasetSearch, setDatasetSearch] = useState('');
 
     const maxSelectionReached = selectedDatasetIds.length >= maxSelected;
+    const closedMaxHeight = compact ? 200 : 240;
 
     const datasetItems = useMemo(
         () => buildDatasetSidebarItems(datasets, selectedDatasetIds, maxSelected, comparisonCodesByDatasetId),
@@ -61,7 +62,7 @@ export default function DatasetViewerSidebar({
                 overflow: 'hidden',
                 p: 1,
                 height: { md: '100%' },
-                maxHeight: { xs: addDatasetOpen ? '70vh' : compact ? 200 : 240, md: 'none' },
+                maxHeight: { xs: addDatasetOpen ? '70vh' : closedMaxHeight, md: 'none' },
                 display: 'flex',
                 flexDirection: 'column',
             }}

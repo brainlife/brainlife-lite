@@ -36,13 +36,12 @@ function useDashboardManagedResources(userId: string | undefined, scope?: Dashbo
                       running: total?.running ?? 0,
                       trend: (resource.stats?.recent_job_counts ?? []).map(([, count]) => count),
                   };
+            let role: 'owner' | 'admin' | 'user' = 'user';
+            if (isResourceOwner(resource, sub)) role = 'owner';
+            else if (isResourceAdmin(resource, sub)) role = 'admin';
             return {
                 resource,
-                role: isResourceOwner(resource, sub)
-                    ? ('owner' as const)
-                    : isResourceAdmin(resource, sub)
-                      ? ('admin' as const)
-                      : ('user' as const),
+                role,
                 ...usage,
             };
         });

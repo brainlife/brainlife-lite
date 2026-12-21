@@ -13,6 +13,12 @@ interface PreviewLocation {
     offset: number | undefined;
 }
 
+function taskFilePreviewFailure(error: Error | null) {
+    if (error instanceof TaskFilePreviewTooLargeError) return { message: error.message, retryable: false };
+    if (error) return awsBatchRequestError(error, 'this file preview');
+    return undefined;
+}
+
 export function useTaskFilePreview({
     taskId,
     awsRunId,
@@ -61,12 +67,7 @@ export function useTaskFilePreview({
         }
     }, [client, active, taskId, awsRunId, path, size, current.offset]);
     const data = active && !query.error && !runChanged ? query.data : undefined;
-    const failure =
-        query.error instanceof TaskFilePreviewTooLargeError
-            ? { message: query.error.message, retryable: false }
-            : query.error
-              ? awsBatchRequestError(query.error, 'this file preview')
-              : undefined;
+    const failure = taskFilePreviewFailure(query.error);
     const invalidated = invalid || runChanged;
     const canNavigate = active && !invalidated && !query.isFetching && !!data && !data.binary && !!awsRunId;
     const canNext = canNavigate && data.nextOffset !== undefined;

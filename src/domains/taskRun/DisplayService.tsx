@@ -39,7 +39,7 @@ function DisplayService({
                             textOverflow: 'ellipsis',
                             maxWidth: '50%',
                         },
-                        ...(Array.isArray(serviceSx) ? serviceSx : serviceSx ? [serviceSx] : []),
+                        ...(Array.isArray(serviceSx) ? serviceSx : [serviceSx]),
                         (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
                     ]}
                 >
@@ -59,7 +59,7 @@ function DisplayService({
                             textOverflow: 'ellipsis',
                             maxWidth: '50%',
                         },
-                        ...(Array.isArray(branchSx) ? branchSx : branchSx ? [branchSx] : []),
+                        ...(Array.isArray(branchSx) ? branchSx : [branchSx]),
                     ]}
                 >
                     <GitBranch size={10} style={{ verticalAlign: 'middle', marginRight: '6px' }} />

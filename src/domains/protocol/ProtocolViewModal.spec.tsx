@@ -8,6 +8,16 @@ import ProtocolViewModal from './ProtocolViewModal';
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/ui/DicompareEmbed', () => ({ DicompareEmbed: () => <div>view</div> }));
 
+function renderModal(props: Partial<React.ComponentProps<typeof ProtocolViewModal>> = {}) {
+    render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+            <MemoryRouter>
+                <ProtocolViewModal protocolId="p1" open onClose={vi.fn()} {...props} />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+}
+
 function setup(
     props: Partial<React.ComponentProps<typeof ProtocolViewModal>>,
     canEdit: boolean,
@@ -23,13 +33,7 @@ function setup(
             version: { version: 2, schema: {} },
         },
     });
-    render(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-            <MemoryRouter>
-                <ProtocolViewModal protocolId="p1" open onClose={vi.fn()} {...props} />
-            </MemoryRouter>
-        </QueryClientProvider>
-    );
+    renderModal(props);
 }
 
 beforeEach(() => {
@@ -66,4 +70,26 @@ it('offers no Check a session to a viewer without a checking role', async () => 
 it('sends a project-owned protocol to the project edit page', async () => {
     setup({}, true, { kind: 'project', id: 'j1' });
     expect(await screen.findByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/projects/j1/protocols/edit/p1');
+});
+
+it('shows a spinner, then the protocol', async () => {
+    setup({}, false);
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(await screen.findByText('view')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+});
+
+it('says when the protocol could not be loaded, here for a stale sign-in', async () => {
+    vi.mocked(axiosInstance.get).mockRejectedValue({
+        isAxiosError: true,
+        response: { status: 401, data: { message: 'UnauthorizedError: invalid signature' } },
+    });
+    renderModal();
+    expect(await screen.findByText('There was an error loading this protocol.')).toBeInTheDocument();
+});
+
+it('says when there is no protocol to show', async () => {
+    vi.mocked(axiosInstance.get).mockResolvedValue({ data: null });
+    renderModal();
+    expect(await screen.findByText("You don't have access to this protocol.")).toBeInTheDocument();
 });

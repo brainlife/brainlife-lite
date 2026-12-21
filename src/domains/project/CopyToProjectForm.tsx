@@ -78,7 +78,7 @@ function CopyToProjectForm({
         <Box
             component="form"
             onSubmit={handleSubmit}
-            sx={[{ display: 'flex', flexDirection: 'column', gap: 1.5 }, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]}
+            sx={[{ display: 'flex', flexDirection: 'column', gap: 1.5 }, ...(Array.isArray(sx) ? sx : [sx])]}
         >
             {title === undefined ? (
                 <Typography variant="body2">Choose a project to copy this data to</Typography>

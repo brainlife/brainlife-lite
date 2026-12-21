@@ -27,6 +27,12 @@ const summarizeArgs = (args?: Record<string, unknown>) => {
 
 const formatCall = (call: IMcpCall) => `${call.tool}(${summarizeArgs(call.args)})`;
 
+function PlanStepIcon({ done, inProgress }: { done: boolean; inProgress: boolean }) {
+    if (done) return <Check size={14} strokeWidth={2.5} color="var(--mui-palette-success-main)" />;
+    if (inProgress) return <CircularProgress size={14} thickness={5} />;
+    return <Circle size={14} strokeWidth={2} color="var(--mui-palette-text-disabled)" />;
+}
+
 function PlanMessage({ message }: { message: IMessage }) {
     const { steps, doneCount, currentStepCalls, status, complete } = message.content as IPlanMessageContent;
     const [userExpanded, setUserExpanded] = useState<boolean | null>(null);
@@ -59,24 +65,22 @@ function PlanMessage({ message }: { message: IMessage }) {
                     {steps.map((step, i) => {
                         const done = i < doneCount;
                         const inProgress = i === doneCount && !complete;
-                        const callsToShow = done
-                            ? step.calls.length
-                            : inProgress
-                              ? Math.min(currentStepCalls ?? 0, step.calls.length)
-                              : 0;
+                        let callsToShow = 0;
+                        let labelColor = 'text.disabled';
+                        if (done) {
+                            callsToShow = step.calls.length;
+                            labelColor = 'text.secondary';
+                        } else if (inProgress) {
+                            callsToShow = Math.min(currentStepCalls ?? 0, step.calls.length);
+                            labelColor = 'text.primary';
+                        }
                         return (
                             <ListItem key={i} disablePadding sx={{ display: 'block', py: 0.4 }}>
                                 <Stack direction="row" spacing={1} useFlexGap alignItems="center">
-                                    {done ? (
-                                        <Check size={14} strokeWidth={2.5} color="var(--mui-palette-success-main)" />
-                                    ) : inProgress ? (
-                                        <CircularProgress size={14} thickness={5} />
-                                    ) : (
-                                        <Circle size={14} strokeWidth={2} color="var(--mui-palette-text-disabled)" />
-                                    )}
+                                    <PlanStepIcon done={done} inProgress={inProgress} />
                                     <Typography
                                         variant="body2"
-                                        color={done ? 'text.secondary' : inProgress ? 'text.primary' : 'text.disabled'}
+                                        color={labelColor}
                                         sx={{ textDecoration: done ? 'line-through' : 'none' }}
                                     >
                                         {step.label}
