@@ -187,6 +187,7 @@ module.exports = {
         'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
         'max-lines': ['error', { max: 600 }],
         'no-restricted-imports': restrictedImports({ axios: true }),
+        'react-you-might-not-need-an-effect/no-derived-state': 'error',
         'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
         'react-you-might-not-need-an-effect/no-initialize-state': 'error',
         'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',

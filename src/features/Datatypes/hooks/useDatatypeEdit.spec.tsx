@@ -81,6 +81,21 @@ describe('useDatatypeEdit', () => {
         expect(getApi(hook).isDirty).toBe(true);
     });
 
+    it('keeps unsaved edits through a refetch of the same version and resets on a new version', async () => {
+        const hook = await renderReadyForm(buildDatatype());
+        act(() => {
+            getApi(hook).updateDraft({ name: 'neuro/anat/t1w-edited' });
+        });
+
+        hook.rerender({ current: buildDatatype() });
+        expect(getApi(hook).draft.name).toBe('neuro/anat/t1w-edited');
+        expect(getApi(hook).isDirty).toBe(true);
+
+        hook.rerender({ current: buildDatatype({ __v: 2, name: 'neuro/anat/t1w-saved' }) });
+        expect(getApi(hook).draft.name).toBe('neuro/anat/t1w-saved');
+        expect(getApi(hook).isDirty).toBe(false);
+    });
+
     it('blocks submit when validation fails', async () => {
         const hook = await renderReadyForm(buildDatatype());
 

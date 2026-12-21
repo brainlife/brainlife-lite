@@ -3,7 +3,7 @@ import type { ProcessGraph } from '@/domains/instance/ProcessGraph.model';
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { ITask } from '@/domains/instance/Instance.model';
 import { Box, Button, Step, StepContent, StepProps } from '@mui/material';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import SidePanelTaskResults from './SidePanelTaskResults';
 import SidePanelTaskRun from '@/domains/task/SidePanelTaskRun';
 import SidePanelTaskSetup from './SidePanelTaskSetup';
@@ -47,17 +47,17 @@ function SidePanelAppTask({
 
     const resultsStepEnabled = appTask.status === ETaskStatus.FINISHED && appRunStepEnabled;
 
-    const [currentView, setCurrentView] = useState<ESidePanelTaskView>(ESidePanelTaskView.SETUP);
-
-    useEffect(() => {
-        setCurrentView(
-            resultsStepEnabled
-                ? ESidePanelTaskView.RESULTS
-                : appRunStepEnabled
-                  ? ESidePanelTaskView.RUN
-                  : ESidePanelTaskView.SETUP
-        );
-    }, [resultsStepEnabled, appRunStepEnabled]);
+    const defaultView = resultsStepEnabled
+        ? ESidePanelTaskView.RESULTS
+        : appRunStepEnabled
+          ? ESidePanelTaskView.RUN
+          : ESidePanelTaskView.SETUP;
+    const [currentView, setCurrentView] = useState(defaultView);
+    const [prevDefaultView, setPrevDefaultView] = useState(defaultView);
+    if (prevDefaultView !== defaultView) {
+        setPrevDefaultView(defaultView);
+        setCurrentView(defaultView);
+    }
 
     return (
         <Step expanded={isSelected} active={false} className="MuiActive" disabled={false} {...stepProps}>

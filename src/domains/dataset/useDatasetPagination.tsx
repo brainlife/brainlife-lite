@@ -1,6 +1,6 @@
 import { datasetQueries, IDatasetLite, ProjectDatasetsListFilters } from '@/domains/dataset/datasetQueries';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const DEFAULT_PAGE_SIZE = 50;
 
@@ -60,11 +60,9 @@ function useDatasetPagination(
     const count = data?.count ?? 0;
     const pageCount = count === 0 ? 0 : Math.ceil(count / pageSize);
 
-    useEffect(() => {
-        if (pageCount > 0 && pageIndex > pageCount - 1) {
-            setPageIndex(pageCount - 1);
-        }
-    }, [pageCount, pageIndex]);
+    if (pageCount > 0 && pageIndex > pageCount - 1) {
+        setPageIndex(pageCount - 1);
+    }
 
     const setPage = (nextPageIndex: number) => {
         if (pageCount === 0) {

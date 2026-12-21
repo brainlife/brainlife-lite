@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { EMessageType, EReactPhase } from '@/domains/assistant/Assistant.model';
+import { assistantQueries } from '@/domains/assistant/assistantQueries';
+import { normalizeSession } from '@/domains/assistant/normalize';
 import SharedConversation from './SharedConversation';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
@@ -30,9 +32,9 @@ const panelStep = (id: string, panel: object) =>
 const textPanel = { id: 'targets', type: 'TEXT', title: 'Protein targets', content: 'AChE and BChE' };
 const answer = message('answer', EMessageType.TEXT, 'Donepezil inhibits acetylcholinesterase.');
 
-const renderPage = () =>
+const renderPage = (queryClient = new QueryClient()) =>
     render(
-        <QueryClientProvider client={new QueryClient()}>
+        <QueryClientProvider client={queryClient}>
             <MemoryRouter initialEntries={['/skai/shared/abc']}>
                 <Routes>
                     <Route path="/skai/shared/:shareToken" element={<SharedConversation />} />
@@ -95,6 +97,16 @@ describe('SharedConversation history', () => {
 
         expect(await screen.findByText('Protein targets')).toBeInTheDocument();
         expect(screen.getByText('AChE and BChE')).toBeInTheDocument();
+    });
+
+    it('shows panels on the first render when the conversation is already cached', () => {
+        const queryClient = new QueryClient();
+        const session = { id: 's1', user: 'user-1', history: [panelStep('a', textPanel), answer] };
+        queryClient.setQueryData(assistantQueries.shared('abc').queryKey, normalizeSession(session));
+        mockGet.mockResolvedValue({ data: { profiles: [] } });
+        renderPage(queryClient);
+
+        expect(screen.getByText('Protein targets')).toBeInTheDocument();
     });
 
     it('applies later panel calls on top of earlier ones', async () => {

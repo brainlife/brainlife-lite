@@ -13,7 +13,7 @@ import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/mongoId';
 import { useQuery } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 type RuleInputSetting = {
@@ -32,8 +32,8 @@ function useResolveAmbiguousCases({
     inputId: string;
     onClose: () => void;
 }) {
-    const [hasChanges, setHasChanges] = useState(false);
-    const [ruleInputSetting, setRuleInputSetting] = useState<RuleInputSetting | null>(null);
+    const [editedValue, setEditedValue] = useState<IRuleInputControl | null>(null);
+    if (!open && editedValue) setEditedValue(null);
 
     const activeRuleId = open ? ruleId : undefined;
     const { data: rule, isLoading: getRuleIsLoading } = useQuery(ruleQueries.detail(activeRuleId));
@@ -73,23 +73,11 @@ function useResolveAmbiguousCases({
     const subjectFilter = rule?.subject_match || '';
     const sessionFilter = rule?.session_match || '';
 
-    useEffect(() => {
-        if (!open) {
-            setHasChanges(false);
-            setRuleInputSetting(null);
-        }
-    }, [open]);
-
-    useEffect(() => {
-        if (!open || !app || getRuleIsLoading) return;
-
+    const savedInputSetting: RuleInputSetting | null = useMemo(() => {
+        if (!open || !app || getRuleIsLoading) return null;
         const input = app.inputs.find((appInput) => appInput.id === inputId);
-        if (!input?.id) {
-            setRuleInputSetting(null);
-            return;
-        }
-
-        setRuleInputSetting({
+        if (!input?.id) return null;
+        return {
             input: { ...input },
             value: {
                 filterByExtraDatatypeTags: rule?.extra_datatype_tags?.[input.id] ?? [],
@@ -100,8 +88,13 @@ function useResolveAmbiguousCases({
                 inputSession: rule?.input_session?.[input.id] ?? undefined,
                 filterByTags: rule?.input_tags?.[input.id] || [],
             },
-        });
+        };
     }, [open, app, rule, getRuleIsLoading, inputId]);
+    const ruleInputSetting = useMemo(
+        () => (savedInputSetting && editedValue ? { ...savedInputSetting, value: editedValue } : savedInputSetting),
+        [savedInputSetting, editedValue]
+    );
+    const hasChanges = !!editedValue;
 
     const handleClose = () => {
         if (isPending) return;
@@ -146,11 +139,7 @@ function useResolveAmbiguousCases({
 
     const handleInputChange = (newValue: IRuleInputControl) => {
         if (!ruleInputSetting) return;
-        setHasChanges(true);
-        setRuleInputSetting({
-            input: ruleInputSetting.input,
-            value: newValue,
-        });
+        setEditedValue(newValue);
     };
 
     const stillAmbiguous = useMemo(() => {

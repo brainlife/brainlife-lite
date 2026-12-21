@@ -30,6 +30,7 @@ const LazyThumbnail = memo(
             if (imageCache.isCached(src)) {
                 const cachedImg = imageCache.getCached(src);
                 if (cachedImg) {
+                    // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- reads the shared image cache, the same outside store the async load below fills
                     setImageSrc(cachedImg.src);
                     setImageState('loaded');
                     onLoad?.();

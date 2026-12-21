@@ -177,6 +177,7 @@ export default function useDatasetViewer({
     useEffect(() => {
         if (compatibleDatasets.length === 0) return;
 
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- collects every dataset the server has returned since the viewer opened, not a copy of the current list
         setViewerDatasetCache((current) => {
             let changed = false;
             const next = { ...current };

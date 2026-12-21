@@ -76,6 +76,28 @@ describe('usePublicationEdit', () => {
             expect(getApi(hook).detailsSaveIsBlocked).toBe(false);
         });
 
+        it('has the draft on the first render', () => {
+            const publication = buildPublication();
+            const firstDrafts: Array<IPublicationDetail | undefined> = [];
+            renderHook(() => {
+                const api = usePublicationEdit(publication, 'details');
+                firstDrafts.push(api?.draft);
+                return api;
+            });
+
+            expect(firstDrafts[0]).toEqual(publication);
+        });
+
+        it('returns null again when the publication goes away', async () => {
+            const { hook } = await renderReadyForm(buildPublication());
+
+            act(() => {
+                hook.rerender({ currentPublication: undefined, section: 'details' });
+            });
+
+            expect(hook.result.current).toBeNull();
+        });
+
         it('keeps in-progress edits when the same version is refetched', async () => {
             const { hook } = await renderReadyForm(buildPublication());
 
@@ -273,6 +295,23 @@ describe('usePublicationEdit', () => {
             act(() => {
                 getApi(hook).clearSlugError();
             });
+            expect(getApi(hook).slugError).toBeNull();
+        });
+
+        it('clears a slug conflict when a new saved version arrives', async () => {
+            const { hook } = await renderReadyForm(buildPublication(), 'appearance');
+            const conflict = new AxiosError('Conflict');
+            conflict.response = { status: 409, data: { message: 'Slug taken' } } as AxiosError['response'];
+            mockUpdatePublication.mockImplementation((_changes, options) => options.onError(conflict));
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+            expect(getApi(hook).slugError).toBe('Slug taken');
+
+            act(() => {
+                hook.rerender({ currentPublication: buildPublication({ __v: 2 }), section: 'appearance' });
+            });
+
             expect(getApi(hook).slugError).toBeNull();
         });
 

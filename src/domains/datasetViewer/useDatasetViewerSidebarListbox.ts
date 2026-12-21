@@ -13,16 +13,16 @@ export function useDatasetViewerSidebarListbox(
     onToggleDataset: (dataset: IDataset) => void
 ) {
     const [activeOptionIndex, setActiveOptionIndex] = useState(0);
+    const itemsKey = selectedItems.map((item) => `${item.id}:${item.isSelectionDisabled}`).join('|');
+    const [prevItemsKey, setPrevItemsKey] = useState<string | null>(null);
+    if (prevItemsKey !== itemsKey) {
+        setPrevItemsKey(itemsKey);
+        setActiveOptionIndex((current) => (selectedItems.length ? clampActiveOptionIndex(selectedItems, current) : 0));
+    }
     const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
 
     useEffect(() => {
-        if (!selectedItems.length) {
-            setActiveOptionIndex(0);
-            return;
-        }
-
-        optionRefs.current = optionRefs.current.slice(0, selectedItems.length);
-        setActiveOptionIndex((current) => clampActiveOptionIndex(selectedItems, current));
+        if (selectedItems.length) optionRefs.current = optionRefs.current.slice(0, selectedItems.length);
     }, [selectedItems]);
 
     const focusOption = (index: number) => {

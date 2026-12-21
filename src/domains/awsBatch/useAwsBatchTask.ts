@@ -23,7 +23,8 @@ export function useAwsBatchTask({ task, logTarget, runInvalidated, onRunInvalida
     const [feedback, setFeedback] = useState('');
     const viewport = useRef<HTMLDivElement>(null);
     const errorLine = useRef<HTMLDivElement>(null);
-    const [showingSavedLog, setShowingSavedLog] = useState(false);
+    const [savedLogTarget, setSavedLogTarget] = useState<ReturnType<typeof useAwsTaskLogTarget>['target']>();
+    const showingSavedLog = !!savedLogTarget;
     useEffect(() => {
         if (!isTaskActive(task.status)) setPaused(false);
     }, [task.status]);
@@ -44,14 +45,14 @@ export function useAwsBatchTask({ task, logTarget, runInvalidated, onRunInvalida
         ...awsBatchQueries.job(task.resource_id, task.aws_job_id, task.status),
         enabled: expanded && !paused && !invalid && !!task.resource_id,
     });
-    useEffect(() => {
-        setShowingSavedLog(!!focusedLog.target);
+    if (focusedLog.target !== savedLogTarget) {
+        setSavedLogTarget(focusedLog.target);
         if (focusedLog.target) {
             setExpanded(true);
             setFollow(false);
             setFeedback('');
         }
-    }, [focusedLog.target]);
+    }
     useEffect(() => {
         if (logs.runChanged || focusedLog.runChanged) onRunInvalidated?.();
     }, [logs.runChanged, focusedLog.runChanged, onRunInvalidated]);
