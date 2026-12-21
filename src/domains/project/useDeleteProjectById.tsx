@@ -8,7 +8,9 @@ function useDeleteProjectById(userId: string | undefined) {
 
     return useMutation({
         mutationFn: async (projectId: string) => {
-            const res = await axiosInstance.delete(`${import.meta.env.VITE_WAREHOUSE_API_URL}project/${projectId}`);
+            const res = await axiosInstance.delete<unknown>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}project/${projectId}`
+            );
             if (axios.isAxiosError(res)) {
                 throw new Error(res.response?.data?.message);
             } else {

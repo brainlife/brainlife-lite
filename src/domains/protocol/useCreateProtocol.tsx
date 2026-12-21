@@ -22,7 +22,7 @@ function useCreateProtocol() {
     const queryClient = useQueryClient();
     return useMutation<IProtocolDetail, AxiosError, ICreateProtocol>({
         mutationFn: async ({ organizationId, name, desc = '' }) => {
-            const res = await axiosInstance.post(`${import.meta.env.VITE_WAREHOUSE_API_URL}protocol`, {
+            const res = await axiosInstance.post<IProtocolDetail>(`${import.meta.env.VITE_WAREHOUSE_API_URL}protocol`, {
                 owner: { kind: 'organization', id: organizationId },
                 name,
                 desc,

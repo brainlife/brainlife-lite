@@ -6,7 +6,9 @@ import { AxiosError } from 'axios';
 function useRerunTask() {
     return useMutation<{ message: string; task: ITask }, AxiosError, string, []>({
         mutationFn: async (taskId: string) => {
-            const res = await axiosInstance.put(`${import.meta.env.VITE_AMARETTI_API_URL}task/rerun/${taskId}`);
+            const res = await axiosInstance.put<{ message: string; task: ITask }>(
+                `${import.meta.env.VITE_AMARETTI_API_URL}task/rerun/${taskId}`
+            );
             return res.data;
         },
         // onSuccess: (args) => {

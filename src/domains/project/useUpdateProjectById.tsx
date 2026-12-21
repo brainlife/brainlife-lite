@@ -8,7 +8,7 @@ function useUpdateProjectById() {
     const queryClient = useQueryClient();
     return useMutation<IProject, AxiosError, Partial<IProject>, [string]>({
         mutationFn: async (project) => {
-            const res = await axiosInstance.put(
+            const res = await axiosInstance.put<IProject>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}project/${project._id}`,
                 project
             );

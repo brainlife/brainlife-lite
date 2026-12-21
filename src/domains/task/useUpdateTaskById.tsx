@@ -8,7 +8,10 @@ function useUpdateTaskById() {
     const queryClient = useQueryClient();
     return useMutation<ITask, AxiosError, Partial<ITask>, [string]>({
         mutationFn: async (task: Partial<ITask>) => {
-            const res = await axiosInstance.put(`${import.meta.env.VITE_AMARETTI_API_URL}task/${task._id}`, task);
+            const res = await axiosInstance.put<ITask>(
+                `${import.meta.env.VITE_AMARETTI_API_URL}task/${task._id}`,
+                task
+            );
             return res.data;
         },
         mutationKey: ['task'],
