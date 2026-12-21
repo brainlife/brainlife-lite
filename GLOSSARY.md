@@ -22,7 +22,7 @@ _Avoid_: Research filters
 
 ## Code layers
 
-The `src/` layers from ADR 0011. The import rules between them are in `AGENTS.md` and checked by `npm run lint`.
+The `src/` layers from [ADR 0011](docs/adr/0011-domain-layout.md). The import rules between them are in `AGENTS.md` and checked by `npm run lint`.
 
 **App**:
 The shell in `src/app`: entry, routes, theme, axios client, auth, route guards and the navigation.
@@ -165,3 +165,94 @@ Compute resources: the resource list at `/resources`, one resource's page with i
 
 **ValidationEngine**:
 The validation engine at `/validation-engine`, with the leaderboard, benchmark heatmaps, score distributions and history for submitted methods.
+
+## Domains
+
+One entry per folder in `src/domains`. Each entry names the backend resource and what the folder owns. Warehouse, Amaretti, auth and the assistant API are brainlife's own APIs.
+
+**app**:
+Apps from warehouse `app/`: the app model, its queries and create, update and delete hooks, the app edit draft, and the app selectors and cards.
+
+**assistant**:
+Skai chat sessions from the assistant API: sessions, sharing, feedback and job cancelling, the chat state hook, and the message components that render a conversation.
+
+**awsBatch**:
+AWS Batch runs from Amaretti: a task's batch job and its CloudWatch logs, and download links for a batch run's output files.
+
+**bossDB**:
+BossDB datasets: the collections catalog from a BossDB metadata snapshot on S3, and channel counts and resource queries from the BossDB metadata API. Holds the model and queries for collections and channels.
+
+**citation**:
+Citations for a DOI from warehouse `pub/doi`, and the button that copies one.
+
+**collection**:
+Datalad collections from warehouse `datalad/`: the dataset library's collections, their versions and datasets, and the hook that imports a collection into a project.
+
+**compliance**:
+Protocol compliance reports from warehouse `project/:id/compliance` and `compliance/`: the report list and one report, and the hook that accepts or rejects one.
+
+**dandi**:
+Dandisets from the DANDI Archive API: the model and queries for dandisets, versions and assets, the datatype mapping for their files, and the version detail pieces shared by DANDI and EMBER.
+
+**dashboard**:
+A project's dashboard summary from warehouse `dashboard/:projectId/summary`: datatype coverage and the cards it can show.
+
+**dataset**:
+Datasets from warehouse `dataset/`: the model, queries, and hooks that update, archive, delete, copy, stage and register datasets (staging also reads Amaretti `task/`), plus dataset provenance and visualization file helpers.
+
+**datasetViewer**:
+The dataset viewer dialog, opened from several features. It owns no endpoint: it reads files of datasets, tasks, DANDI and EMBER assets and picks a visualizer for each.
+
+**datatype**:
+Datatypes from warehouse `datatype/`: the model, queries, create and update hooks, compatibility and display helpers, and the datatype chips, selectors and cards.
+
+**ember**:
+EMBER datasets from the EMBER Archive API, which has the same shape as DANDI's. It holds the queries only and reuses the `dandi` model.
+
+**ezbids**:
+ezBIDS conversion sessions from the ezBIDS API, and the hook that imports a finished session into a project through Amaretti.
+
+**instance**:
+Amaretti instances (processes): the instance and task models, queries, create, update and delete hooks, the process editor graph, and the dialogs that create a process.
+
+**openNeuro**:
+OpenNeuro snapshot sizes from the OpenNeuro GraphQL API, and the complete public catalogs of DANDI and EMBER used by the public dataset search, with datatype names from warehouse `datatype`.
+
+**organization**:
+Labs and centers from auth `organization/` and warehouse `organization/:id/summary` and `path`: the model, roles, the path from center to lab, and the trail UI.
+
+**pipeline**:
+Standard pipelines from warehouse `pipeline/standard`, and the pipeline graph (nodes, edges, groups and layout) that draws a project's rules.
+
+**project**:
+Projects from warehouse `project/`: the model, queries, create, update and delete hooks, privileges, participants, subjects and comments, and the project selectors.
+
+**protocol**:
+Imaging protocols from warehouse `protocol/` and `project/:id/protocols`: queries, create, update, copy and set-on-project hooks, and the protocol viewer.
+
+**publication**:
+Publications from warehouse `pub/`: the model, queries, create and update hooks, storage and download helpers, and ontology topics.
+
+**resource**:
+Compute resources from Amaretti `resource/`: the model, queries, create, update, delete and test hooks, and the resource cards.
+
+**rule**:
+Pipeline rules from warehouse `rule/` and `rule/log`: the rule and pipeline models, create, update and delete hooks, rule logs, and the processing summary's needs-action list.
+
+**table**:
+Project tables such as participants.tsv from warehouse `table/:projectId`: the table list and its rows.
+
+**task**:
+Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task status enum and product model, queries, create, rerun, stop, update and delete hooks, products, and the task status, run and file components.
+
+**taskDiagnostic**:
+A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, preview and download.
+
+**taskFile**:
+Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download, and checking the size of a selection of S3 files.
+
+**user**:
+Users from auth: profiles, the profile update hook, JWTs, and the avatar and user selector components.
+
+**validation**:
+The validation engine from warehouse `validation-engine` and auth `engine-teams`: leaderboard, distributions, history, batches, image review and submission.

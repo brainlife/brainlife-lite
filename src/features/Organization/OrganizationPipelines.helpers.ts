@@ -52,3 +52,54 @@ export function pipelineSummary(pipeline: { rules: unknown[]; active: boolean; l
     if (pipeline.last_error === 'robot unavailable') parts.push('not running: its robot account is unavailable');
     return parts.join(' · ');
 }
+
+/** Per-input or per-output fields of a step, each keyed by the App's input or output id. */
+export type StepIoField = 'input_tags' | 'extra_datatype_tags' | 'input_multicount' | 'output_tags' | 'archive';
+
+/**
+ * A saved step (it has a step key) may change only its name, branch and config: warehouse answers 400 to a
+ * change of its App, inputs, output tags or archive (api/lib/standard-pipeline.js LOCKED_FIELDS).
+ */
+export function stepIoLocked(step: IStandardStep): boolean {
+    return !!step.step;
+}
+
+/** The step with one App setting changed; a number setting typed as text is stored as a number. */
+export function withStepConfig(step: IStandardStep, key: string, value: unknown, type?: string): IStandardStep {
+    let stored: string | number | boolean =
+        typeof value === 'boolean' || typeof value === 'number' ? value : String(value ?? '');
+    if (type === 'number' && typeof stored === 'string' && stored.trim() !== '' && !Number.isNaN(Number(stored))) {
+        stored = Number(stored);
+    }
+    return { ...step, config: { ...step.config, [key]: stored } };
+}
+
+/** The step with one input's or output's field changed; empty values remove the entry. */
+export function withStepIo(step: IStandardStep, field: StepIoField, id: string, value: unknown): IStandardStep {
+    const current = { ...((step[field] as Record<string, unknown> | undefined) ?? {}) };
+    const empty = value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length);
+    if (empty) delete current[id];
+    else current[id] = value;
+    return { ...step, [field]: current };
+}
+
+/** "a, b ,,c" -> ["a", "b", "c"]: tags typed as a comma-separated list */
+export function parseTagList(text: string): string[] {
+    return text
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+}
+
+/**
+ * The value an App setting shows in a step's editor: the step's own, else the App's default. Leaves out inputs
+ * and the per-task picks (preferred resource, branch) that the pipeline and the step set elsewhere.
+ */
+export function stepConfigList(app: IApp, step: IStandardStep) {
+    return appConfigsAsList(app)
+        .filter(
+            ({ configKey, config }) =>
+                config.type !== 'input' && configKey !== 'preferredResource' && configKey !== 'githubBranch'
+        )
+        .map((c) => ({ ...c, value: step.config?.[c.configKey] ?? c.value }));
+}

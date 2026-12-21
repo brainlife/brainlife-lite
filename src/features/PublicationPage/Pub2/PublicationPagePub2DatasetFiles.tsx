@@ -1,9 +1,9 @@
 import { IPublicationDetailGroup } from '@/domains/publication/Publication.model';
 import { Box } from '@mui/material';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import * as hero from './PublicationPageHero.consts';
+import * as hero from '@/features/PublicationPage/components/PublicationPageHero.consts';
 import * as styles from './PublicationPagePub2.consts';
-import PublicationPathTree from './PublicationPathTree';
+import PublicationPathTree from '@/features/PublicationPage/components/PublicationPathTree';
 
 interface PublicationPagePub2DatasetFilesProps {
     publicationId: string | undefined;

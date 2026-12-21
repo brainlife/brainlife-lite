@@ -21,6 +21,7 @@ You implement exactly one GitHub issue in brainlife/brainlife-lite. The orchestr
 The "Agent workflow" section of `AGENTS.md` is the rulebook for scope, the gate, what you may leave unchanged and the report format. Follow it. On top of it:
 
 -   Push and open a pull request only when the orchestrator's brief says to. Otherwise the orchestrator reviews your branch first.
+-   When you add or move a file in `src/`, write its Placement line, as the Reporting section of `AGENTS.md` describes.
 
 ## Report
 

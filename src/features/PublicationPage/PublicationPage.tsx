@@ -3,7 +3,7 @@ import { projectQueries } from '@/domains/project/projectQueries';
 import { publicationQueries } from '@/domains/publication/publicationQueries';
 import { resolveBannerImageUrl } from '@/domains/publication/Publication.helpers';
 import PublicationPageBasic from '@/features/PublicationPage/components/PublicationPageBasic';
-import PublicationPagePub2 from '@features/PublicationPage/components/PublicationPagePub2';
+import PublicationPagePub2 from '@features/PublicationPage/Pub2/PublicationPagePub2';
 import PublicationPageSkeleton from '@features/PublicationPage/components/PublicationPageSkeleton';
 import { Alert, Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
