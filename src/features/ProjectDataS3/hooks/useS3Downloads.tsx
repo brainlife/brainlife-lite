@@ -34,7 +34,7 @@ function useS3Downloads(projectId: string | undefined, currentPath: string, sele
             enqueueSnackbar('Download complete', { variant: 'success' });
 
             const contentType = response.headers?.['content-type'] || response.headers?.['Content-Type'];
-            const cd = response.headers?.['content-disposition'] || response.headers?.['Content-Disposition'];
+            const cd: unknown = response.headers?.['content-disposition'] || response.headers?.['Content-Disposition'];
             const filename = getFilenameFromContentDisposition(cd) || file.name;
 
             const blob = new Blob([response.data], {
@@ -72,7 +72,7 @@ function useS3Downloads(projectId: string | undefined, currentPath: string, sele
             enqueueSnackbar('Download complete', { variant: 'success' });
 
             const contentType = response.headers?.['content-type'] ?? response.headers?.['Content-Type'];
-            const cd = response.headers?.['content-disposition'] ?? response.headers?.['Content-Disposition'];
+            const cd: unknown = response.headers?.['content-disposition'] ?? response.headers?.['Content-Disposition'];
             const filename = getFilenameFromContentDisposition(cd) ?? `selected_items_${Date.now()}.tar`;
 
             const blob = new Blob([response.data], {

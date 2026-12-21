@@ -40,7 +40,6 @@ const getLayoutedElements = (
 ) => {
     const layoutedNodes = nodes.map((node) => {
         if (node.hidden) return node;
-        if (node.data?.ignoreLayout) return node;
         const nodeWithPosition = dagreGraph.node(node.id);
         const newNode = {
             ...node,

@@ -43,7 +43,7 @@ export const taskFileQueries = {
                     `${import.meta.env.VITE_AMARETTI_API_URL}task/ls/${taskId}?p=${path}`
                 );
 
-                if (axios.isAxiosError(res)) {
+                if (axios.isAxiosError<{ message?: string }>(res)) {
                     if (res.response?.data?.message) {
                         throw new Error(res.response.data.message);
                     } else {
