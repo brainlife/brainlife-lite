@@ -1,5 +1,5 @@
 import DebouncedFreeSoloFilter from '@/ui/DebouncedFreeSoloFilter';
-import TaskStatusIcon from '@/domains/task/TaskStatusIcon';
+import TaskStatusIcon from '@/domains/taskRun/TaskStatusIcon';
 import { ProcessesTableFilterOptions } from '@/features/ProjectProcessingProcesses/processesTable.types';
 import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 import { appQueries } from '@/domains/app/appQueries';
