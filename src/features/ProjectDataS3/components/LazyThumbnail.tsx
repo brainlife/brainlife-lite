@@ -16,44 +16,40 @@ interface LazyThumbnailProps {
 
 const LazyThumbnail = memo(
     ({ src, alt, fileName, isVisible, width = '100%', height = 60, onLoad, onError }: LazyThumbnailProps) => {
-        const [imageState, setImageState] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
-        const [imageSrc, setImageSrc] = useState<string>('');
+        const [loadResult, setLoadResult] = useState<{ src: string; status: 'loaded' | 'error' } | null>(null);
         const imgRef = useRef<HTMLImageElement>(null);
 
-        // Check if it's an image file
         const isImage = IMAGE_EXTENSIONS.includes(getFileExtension(fileName).toLowerCase());
+        const wantsImage = isVisible && isImage && !!src;
+        let imageState: 'idle' | 'loading' | 'loaded' | 'error' = wantsImage ? 'loading' : 'idle';
+        if (wantsImage && imageCache.isCached(src)) imageState = 'loaded';
+        else if (loadResult?.src === src) imageState = loadResult.status;
 
         useEffect(() => {
-            if (!isVisible || !isImage || !src) return;
-
-            // Check if image is already cached
+            if (!wantsImage) return;
             if (imageCache.isCached(src)) {
-                const cachedImg = imageCache.getCached(src);
-                if (cachedImg) {
-                    // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- reads the shared image cache, the same outside store the async load below fills
-                    setImageSrc(cachedImg.src);
-                    setImageState('loaded');
-                    onLoad?.();
-                    return;
-                }
+                onLoad?.();
+                return;
             }
 
-            // Start loading if not cached
-            setImageState('loading');
-
+            let cancelled = false;
             imageCache
                 .preloadImage(src)
-                .then((img) => {
-                    setImageSrc(img.src);
-                    setImageState('loaded');
+                .then(() => {
+                    if (cancelled) return;
+                    setLoadResult({ src, status: 'loaded' });
                     onLoad?.();
                 })
                 .catch((error) => {
+                    if (cancelled) return;
                     console.error('Failed to load thumbnail:', { src, fileName, error: error.message });
-                    setImageState('error');
+                    setLoadResult({ src, status: 'error' });
                     onError?.();
                 });
-        }, [isVisible, src, isImage, fileName, onLoad, onError]);
+            return () => {
+                cancelled = true;
+            };
+        }, [wantsImage, src, fileName, onLoad, onError]);
 
         if (!isImage) {
             return (
@@ -120,7 +116,7 @@ const LazyThumbnail = memo(
             >
                 <img
                     ref={imgRef}
-                    src={imageSrc}
+                    src={src}
                     alt={alt}
                     style={{
                         width: '100%',
