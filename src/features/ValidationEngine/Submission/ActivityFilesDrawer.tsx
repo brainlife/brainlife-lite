@@ -14,9 +14,9 @@ import {
 import { X } from 'lucide-react';
 import { ReactNode } from 'react';
 import { Batch, Submission } from '@/domains/validation/validationEngine';
-import { fileLabels, filterActivityFiles } from '@/domains/validation/evaluationProgress.helpers';
-import type { EvaluationActivityView } from '@/domains/validation/evaluationProgress.helpers';
-import type { RetryBatchStorage } from '@/domains/validation/useRetryBatchStorage';
+import { fileLabels, filterActivityFiles } from '@/features/ValidationEngine/evaluationProgress.helpers';
+import type { EvaluationActivityView } from '@/features/ValidationEngine/evaluationProgress.helpers';
+import type { RetryBatchStorage } from '@/features/ValidationEngine/Submission/useRetryBatchStorage';
 
 export default function ActivityFilesDrawer({
     open,

@@ -13,8 +13,8 @@ import {
 import { ScatterChart, ScatterSeries } from '@mui/x-charts/ScatterChart';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
-import { engineFilterSx, metricDirection, metricLabel } from '@/domains/validation/enginePresentation';
-import { consistencyChartModel, consistencyPoints } from '@/domains/validation/consistencyData';
+import { engineFilterSx, metricDirection, metricLabel } from '@/features/ValidationEngine/enginePresentation';
+import { consistencyChartModel, consistencyPoints } from '@/features/ValidationEngine/Leaderboard/consistencyData';
 import { usePagedSearch } from '@/lib/usePagedSearch';
 import ChartDataTable from '@/ui/ChartDataTable';
 import ScoreHistogram from '@/ui/ScoreHistogram';

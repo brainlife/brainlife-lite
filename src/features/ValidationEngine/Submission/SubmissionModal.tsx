@@ -6,8 +6,12 @@ import EvaluationActivity from './EvaluationActivity';
 import SubmissionTeamStep from './SubmissionTeamStep';
 import SubmissionFilesStep from './SubmissionFilesStep';
 import SubmissionReviewStep from './SubmissionReviewStep';
-import { canContinue, modalFooterHint, submissionActionLabel } from '@/domains/validation/validationEngine.helpers';
-import type { ValidationSubmission } from '@/domains/validation/useValidationSubmission';
+import {
+    canContinue,
+    modalFooterHint,
+    submissionActionLabel,
+} from '@/features/ValidationEngine/validationEngine.helpers';
+import type { ValidationSubmission } from '@/features/ValidationEngine/hooks/useValidationSubmission';
 
 export type ModalContent = 'submission' | 'evaluation';
 

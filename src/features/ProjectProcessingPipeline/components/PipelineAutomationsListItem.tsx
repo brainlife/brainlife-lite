@@ -17,7 +17,7 @@ import type { PipelineGraphNode } from '@/domains/pipeline/PipelineGraph.model';
 import type { PipelineGroupOption } from '@/domains/rule/useUpdateProjectPipelines.helpers';
 import usePipelineAutomationActions from '../hooks/usePipelineAutomationActions';
 import PipelineAutomationsListItemMenus from './PipelineAutomationsListItemMenus';
-import { IGraphViewSettings } from '@/domains/pipeline/usePipelineViewSettings';
+import { IGraphViewSettings } from '@/features/ProjectProcessingPipeline/Graph/usePipelineViewSettings';
 
 function PipelineAutomationsListItem({
     node,

@@ -14,9 +14,9 @@ import {
     Typography,
 } from '@mui/material';
 import { Batch, formatMetric, METRICS, MetricGroup } from '@/domains/validation/validationEngine';
-import { metricLabel, metricTabsSx, scoreValue } from '@/domains/validation/enginePresentation';
-import { bestScoreSummary, imageCountLabel } from '@/domains/validation/benchmarkComparison.helpers';
-import { useBenchmarkSelection } from '@/domains/validation/useBenchmarkSelection';
+import { metricLabel, metricTabsSx, scoreValue } from '@/features/ValidationEngine/enginePresentation';
+import { bestScoreSummary, imageCountLabel } from '@/features/ValidationEngine/Leaderboard/benchmarkComparison.helpers';
+import { useBenchmarkSelection } from '@/features/ValidationEngine/Leaderboard/useBenchmarkSelection';
 import MetricCardGrid from '@/ui/MetricCardGrid';
 import ConsistencyExplorer from './ConsistencyExplorer';
 import BenchmarkHistory from './BenchmarkHistory';
