@@ -139,7 +139,7 @@ describe('CardProtocolCompliance platform admins and stale sign-ins', () => {
 
     it.each([
         { state: 'failed', id: 'r2', text: 'There was an error loading this report.' },
-        { state: 'was nonRetriedFailure', id: 'r3', text: "You don't have access to this report." },
+        { state: 'cannot be viewed', id: 'r3', text: "You don't have access to this report." },
     ])('explains a report that $state', async ({ id, text }) => {
         setup({ members: ['1'], protocols: entries }, [row(id)]);
         const getReport = mockGet.getMockImplementation();
