@@ -162,11 +162,12 @@ function SidenavListButtonExpanded({
         );
     }
 
+    const childPaddingLeft = icon ? 3.5 : 7.5;
     const buttonSx = {
         ...navButtonSx,
         ...(isDisabled ? disabledNavSx : interactiveSx),
         px: isChild ? 1.25 : 1.5,
-        pl: isChild ? (icon ? 3.5 : 7.5) : 1.5,
+        pl: isChild ? childPaddingLeft : 1.5,
         mx: 0,
         width: '100%',
         minWidth: 0,

@@ -56,6 +56,8 @@ function AppLayout() {
         if (compactViewport && pathname === '/validation-engine') setSidenavExpanded(false);
     }, [compactViewport, pathname]);
 
+    const sidenavWidth = sidenavExpanded ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_SMALL;
+
     return (
         <SnackbarProvider
             Components={{
@@ -77,11 +79,7 @@ function AppLayout() {
             )}
             <Box
                 sx={{
-                    marginLeft: isPublicationViewer
-                        ? 0
-                        : sidenavExpanded
-                          ? `${SIDEBAR_WIDTH}px`
-                          : `${SIDEBAR_WIDTH_SMALL}px`,
+                    marginLeft: isPublicationViewer ? 0 : `${sidenavWidth}px`,
                     transition: '300ms ease-in-out',
                     containerType: 'inline-size',
                 }}

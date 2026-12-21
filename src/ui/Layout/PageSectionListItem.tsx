@@ -16,7 +16,7 @@ const linkSx = {
 } as const;
 
 function PageSectionListItem({ children, to, sx }: { children: ReactNode; to?: string; sx?: SxProps<Theme> }) {
-    const sxItems = Array.isArray(sx) ? sx : sx ? [sx] : [];
+    const sxItems = Array.isArray(sx) ? sx : [sx];
 
     if (to) {
         return (

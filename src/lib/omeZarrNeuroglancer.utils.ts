@@ -18,6 +18,18 @@ void main() {
 }
 `;
 
+function getSelectedChannels(metadata?: OmeZarrDisplayMetadata, display?: OmeZarrDisplaySettings) {
+    if (!metadata) return [];
+    if (display?.mode === 'composite') {
+        return metadata.channels.filter((channel) =>
+            metadata.hasPublisherDisplaySettings ? channel.active : channel.index < Math.min(3, metadata.channelCount)
+        );
+    }
+    return [
+        metadata.channels.find((channel) => channel.index === (display?.channelIndex ?? 0)) || metadata.channels[0],
+    ];
+}
+
 /**
  * Generate a Neuroglancer URL for a Zarr v3 / OME-Zarr store.
  *
@@ -52,20 +64,26 @@ export function generateOmeZarrNeuroglancerUrl(src: string, options: OmeZarrNeur
               }
             : dataSource;
     const name = extractLayerName(source.replace(/\/$/, '')) || 'OME-Zarr';
-    const selectedChannels = metadata
-        ? display?.mode === 'composite'
-            ? metadata.channels.filter((channel) =>
-                  metadata.hasPublisherDisplaySettings
-                      ? channel.active
-                      : channel.index < Math.min(3, metadata.channelCount)
-              )
-            : [
-                  metadata.channels.find((channel) => channel.index === (display?.channelIndex ?? 0)) ||
-                      metadata.channels[0],
-              ]
-        : [];
+    const selectedChannels = getSelectedChannels(metadata, display);
     const scalarContrast =
         !metadata?.channelAxis && display?.useRecommendedContrast ? metadata?.channels[0]?.window : undefined;
+    const wholeImageLayers = scalarContrast
+        ? [
+              {
+                  type: 'image',
+                  source: dataSource,
+                  shader: OME_IMAGE_SHADER,
+                  shaderControls: {
+                      contrast: {
+                          range: [scalarContrast.min ?? scalarContrast.start, scalarContrast.max ?? scalarContrast.end],
+                          window: [scalarContrast.start, scalarContrast.end],
+                      },
+                      color: '#ffffff',
+                  },
+                  name,
+              },
+          ]
+        : [{ type: 'auto', source: dataSource, name }];
     const layers =
         metadata?.channelAxis && selectedChannels.length
             ? selectedChannels.map((channel) => {
@@ -92,26 +110,7 @@ export function generateOmeZarrNeuroglancerUrl(src: string, options: OmeZarrNeur
                       name: selectedChannels.length > 1 ? `${name} - ${channel.label}` : name,
                   };
               })
-            : scalarContrast
-              ? [
-                    {
-                        type: 'image',
-                        source: dataSource,
-                        shader: OME_IMAGE_SHADER,
-                        shaderControls: {
-                            contrast: {
-                                range: [
-                                    scalarContrast.min ?? scalarContrast.start,
-                                    scalarContrast.max ?? scalarContrast.end,
-                                ],
-                                window: [scalarContrast.start, scalarContrast.end],
-                            },
-                            color: '#ffffff',
-                        },
-                        name,
-                    },
-                ]
-              : [{ type: 'auto', source: dataSource, name }];
+            : wholeImageLayers;
     const state = {
         layout,
         ...(metadata?.position.length ? { position: metadata.position } : {}),

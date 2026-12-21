@@ -33,9 +33,10 @@ function DataStatusIcon({
 
     const validateFailed = validateStatus === ETaskStatus.FAILED;
     const isValidated = validateStatus === ETaskStatus.FINISHED;
-    const { color: archiveStatusColor } = useTaskStatusColor(
-        archiveFailed ? ETaskStatus.FAILED : isArchived ? ETaskStatus.FINISHED : archiveStatus
-    );
+    let displayedArchiveStatus = archiveStatus;
+    if (archiveFailed) displayedArchiveStatus = ETaskStatus.FAILED;
+    else if (isArchived) displayedArchiveStatus = ETaskStatus.FINISHED;
+    const { color: archiveStatusColor } = useTaskStatusColor(displayedArchiveStatus);
 
     const tooltipText = useMemo(() => {
         const isArchiving = archiveStatus === ETaskStatus.RUNNING;

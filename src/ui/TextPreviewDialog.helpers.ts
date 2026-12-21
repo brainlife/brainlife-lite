@@ -171,10 +171,8 @@ export function prepareTextPreview(
         const formatted = tryFormatJson(content);
         if (formatted !== null) return { content: formatted, kind: 'json' };
     }
-    return {
-        content,
-        kind: isMarkdownFile(fileName) ? 'markdown' : getMonacoLanguage(fileName) !== 'plaintext' ? 'code' : 'text',
-    };
+    if (isMarkdownFile(fileName)) return { content, kind: 'markdown' };
+    return { content, kind: getMonacoLanguage(fileName) !== 'plaintext' ? 'code' : 'text' };
 }
 
 function escapeHtml(value: string) {
