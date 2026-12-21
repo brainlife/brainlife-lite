@@ -24,7 +24,7 @@ describe('buildDatasetForm', () => {
 });
 
 describe('buildDatasetMetaForSave', () => {
-    it('sets the subject and leaves the session to the meta JSON', () => {
+    it('sets the subject and the session from their fields', () => {
         expect(
             buildDatasetMetaForSave({
                 ...emptyDatasetForm,
@@ -32,7 +32,11 @@ describe('buildDatasetMetaForSave', () => {
                 subject: '01',
                 session: 'a',
             })
-        ).toEqual({ run: 2, subject: '01' });
+        ).toEqual({ run: 2, subject: '01', session: 'a' });
+    });
+
+    it('keeps the subject and session of a dataset saved without edits', () => {
+        expect(buildDatasetMetaForSave(buildDatasetForm(dataset))).toEqual({ subject: '01', session: 'a', run: 2 });
     });
 
     it('drops the session when it is empty', () => {
