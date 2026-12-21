@@ -79,7 +79,7 @@ Browsing DANDI Archive datasets: the search page at `/public-datasets/dandi` and
 _Avoid_: confusing with BossDB and EMBER, which own the same screens for their archives.
 
 **Datatypes**:
-The datatype catalog at `/datatypes` with public, popular and my-datatype lists, one datatype's page, and its settings form.
+The datatype catalog at `/datatypes` with public, popular and my-datatype lists, one datatype's page, and its settings form (the `Settings` section).
 _Avoid_: confusing with the shared `Datatype` and `DatatypeChip` components, which render one datatype anywhere in the app.
 
 **EMBER**:
@@ -174,7 +174,10 @@ One entry per folder in `src/domains`. Each entry names the backend resource and
 Apps from warehouse `app/`: the app model, its queries and create, update and delete hooks, the app edit draft, and the app selectors and cards.
 
 **assistant**:
-Skai chat sessions from the assistant API: sessions, sharing, feedback and job cancelling, the chat state hook, and the message components that render a conversation.
+Skai chat sessions from the assistant API: sessions, sharing, feedback and job cancelling, the chat state hook, and the job status bar. The message components are in `assistantChat`.
+
+**assistantChat**:
+The Skai chat UI, which has no endpoint of its own: the message components (text, reasoning, plan, plot, form, visualization and feedback), the chat content, the markdown renderer, the composer hook, and the assistant context they read.
 
 **awsBatch**:
 AWS Batch runs from Amaretti: a task's batch job and its CloudWatch logs, and download links for a batch run's output files.
@@ -243,13 +246,16 @@ Pipeline rules from warehouse `rule/` and `rule/log`: the rule and pipeline mode
 Project tables such as participants.tsv from warehouse `table/:projectId`: the table list and its rows.
 
 **task**:
-Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task status enum and product model, queries, create, rerun, stop, update and delete hooks, products, and the task status, run and file components.
+Amaretti tasks from `task/` and `taskevent/`, plus warehouse `dataset/stage` and `dataset/mrview/manifest`: the task status enum and product model, queries, create, rerun, stop, update and delete hooks, products, and the viewer helpers. The task status, side panel and file components are in `taskRun`.
 
 **taskDiagnostic**:
-A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, preview and download.
+A task run's diagnostics from Amaretti `task/:id/...`: the summary, file list, preview and download, and the hook that loads them.
 
 **taskFile**:
-Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download, and checking the size of a selection of S3 files.
+Files of a task from Amaretti `task/ls` and `task/download`, and a project's S3 files from warehouse `files/:projectId`: listing, preview, download, and checking the size of a selection of S3 files, plus the file row helpers and styles that the task file browser uses.
+
+**taskRun**:
+The task run side panel and the task display pieces, which have no endpoint of their own: the status icon, the run, config, history, log and file tabs, AWS Batch output, diagnostics, the file browser, and the stop, rerun and delete buttons. It reads the `task`, `taskFile`, `taskDiagnostic` and `awsBatch` domains.
 
 **user**:
 Users from auth: profiles, the profile update hook, JWTs, and the avatar and user selector components.

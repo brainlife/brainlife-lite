@@ -4,7 +4,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildImportMap } from './buildImportMap.helpers.mjs';
 import { checkFolderCaps } from './folderCaps.helpers.mjs';
-import { FROZEN_FOLDERS, FROZEN_FOLDERS_FILE } from './frozenFolders.mjs';
 import { findSingleFeatureFiles } from './singleFeatureFiles.helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -24,7 +23,7 @@ const { importMap, networkFiles } = buildImportMap(root, codeFiles);
 
 const errors = [
     ...findSingleFeatureFiles(codeFiles, importMap, networkFiles).map((hit) => hit.message),
-    ...checkFolderCaps(files, FROZEN_FOLDERS, FROZEN_FOLDERS_FILE),
+    ...checkFolderCaps(files),
 ];
 errors.forEach((error) => console.error(error));
 if (errors.length > 0) {

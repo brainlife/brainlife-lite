@@ -38,34 +38,13 @@ export const countFolderFiles = (files) => {
 
 /**
  * @param {string[]} files every file under src, relative to the repo root
- * @param {Record<string, number>} frozen over-cap folders and their allowed counts
- * @param {string} frozenFile where the frozen list lives, named in the messages
  * @returns {string[]} error messages
  */
-export const checkFolderCaps = (files, frozen, frozenFile) => {
-    const counts = countFolderFiles(files);
+export const checkFolderCaps = (files) => {
     const errors = [];
-    for (const [folder, count] of counts) {
-        const frozenCount = frozen[folder];
-        if (frozenCount === undefined) {
-            if (count > FOLDER_CAP) {
-                errors.push(`${folder} has ${count} files, over the cap of ${FOLDER_CAP}; ${SPLIT_FIX}`);
-            }
-        } else if (count > frozenCount) {
-            errors.push(`${folder} has ${count} files, over its frozen count of ${frozenCount}; ${SPLIT_FIX}`);
-        } else if (count <= FOLDER_CAP) {
-            errors.push(
-                `${folder} has ${count} files, at or under the cap of ${FOLDER_CAP}; delete its entry in ${frozenFile}.`
-            );
-        } else if (count < frozenCount) {
-            errors.push(
-                `${folder} has ${count} files, below its frozen count of ${frozenCount}; lower its entry to ${count} in ${frozenFile}.`
-            );
-        }
-    }
-    for (const folder of Object.keys(frozen)) {
-        if (!counts.has(folder)) {
-            errors.push(`${folder} is in the frozen list but has no files; delete its entry in ${frozenFile}.`);
+    for (const [folder, count] of countFolderFiles(files)) {
+        if (count > FOLDER_CAP) {
+            errors.push(`${folder} has ${count} files, over the cap of ${FOLDER_CAP}; ${SPLIT_FIX}`);
         }
     }
     return errors;
