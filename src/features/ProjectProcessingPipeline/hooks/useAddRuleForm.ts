@@ -208,7 +208,7 @@ function useAddRuleForm({ onClose }: { onClose: () => void }) {
                         onClose();
                     },
                     onError: (err) => {
-                        console.log({ err });
+                        console.error(err);
                         enqueueSnackbar('There was an error', {
                             variant: 'error',
                             anchorOrigin: { vertical: 'top', horizontal: 'right' },

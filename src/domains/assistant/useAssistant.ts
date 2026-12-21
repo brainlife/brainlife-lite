@@ -172,8 +172,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     );
 
     const handleOnOpen = useCallback(
-        (e: Event, ws: IWebSocketController) => {
-            console.log('ONOPEN', e);
+        (_e: Event, ws: IWebSocketController) => {
             if (!auth.payload.id || !sessionId) return;
 
             const subscribeMessage: IMessage = {
@@ -268,12 +267,8 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
         }
     }, []);
 
-    const handleOnClose = useCallback((e?: CloseEvent) => {
-        console.log('ONCLOSE', e);
-    }, []);
-
     const handleOnError = useCallback((e: Event) => {
-        console.log('ONERROR', e);
+        console.error('Assistant WebSocket error', e);
     }, []);
 
     const wsURL = useMemo(() => {
@@ -291,7 +286,6 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
         url: wsURL,
         onMessage: handleOnMessage,
         onOpen: handleOnOpen,
-        onClose: handleOnClose,
         onError: handleOnError,
     });
 
