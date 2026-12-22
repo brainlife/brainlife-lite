@@ -38,23 +38,8 @@ const fetchSpecFiles = [
 ];
 
 // Temporary: domain files that still import the axios package's default export. Only remove entries; never add one.
-const defaultAxiosQueriesFiles = [
-    'src/domains/bossDB/bossDBQueries.ts',
-    'src/domains/compliance/complianceQueries.ts',
-    'src/domains/dandi/dandiQueries.ts',
-    'src/domains/dashboard/dashboardQueries.ts',
-    'src/domains/ember/emberQueries.ts',
-    'src/domains/openNeuro/openNeuroQueries.ts',
-    'src/domains/openNeuro/publicDatasetCatalogQueries.ts',
-    'src/domains/protocol/protocolQueries.ts',
-    'src/domains/task/taskQueries.ts',
-    'src/domains/taskFile/taskFileQueries.ts',
-];
 const defaultAxiosOtherFiles = [
-    'src/domains/bossDB/bossDBQueries.spec.tsx',
     'src/domains/instance/useCreateInstance.ts',
-    'src/domains/openNeuro/openNeuroQueries.spec.ts',
-    'src/domains/openNeuro/publicDatasetCatalogQueries.spec.ts',
     'src/domains/project/useDeleteProjectById.tsx',
     'src/domains/taskFile/useGetTaskFilesByTaskIdImperative.tsx',
     'src/domains/validation/validationEngineUpload.ts',
@@ -686,15 +671,6 @@ export default defineConfig([
                     message: 'Queries files hold queryOptions factories only; call query hooks from a use*.tsx hook.',
                 },
             ],
-        },
-    },
-    {
-        files: defaultAxiosQueriesFiles,
-        rules: {
-            '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({
-                allowDefault: true,
-                paths: queriesImportRestrictions,
-            }),
         },
     },
     {

@@ -7,10 +7,7 @@ import { openNeuroSizesQuery } from '@/domains/openNeuro/openNeuroQueries';
 import CollectionPageStatsBar from './CollectionPageStatsBar';
 
 const post = vi.hoisted(() => vi.fn());
-vi.mock('axios', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('axios')>();
-    return { ...actual, default: { ...actual.default, post } };
-});
+vi.mock('@/lib/plainHttp', () => ({ default: { post } }));
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();

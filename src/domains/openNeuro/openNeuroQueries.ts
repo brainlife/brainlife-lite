@@ -1,6 +1,6 @@
 import { ICollection } from '@/domains/collection/Collection.model';
 import { queryOptions } from '@tanstack/react-query';
-import axios from 'axios';
+import plainHttp from '@/lib/plainHttp';
 
 export function openNeuroSnapshotKey(collection: Pick<ICollection, 'path' | 'version'>) {
     const [, id, pathVersion] = collection.path.split('/');
@@ -21,7 +21,7 @@ export function openNeuroSizesQuery(collections: ICollection[]) {
                     const [id, tag] = key.split('/');
                     return `s${index}: snapshot(datasetId: ${JSON.stringify(id)}, tag: ${JSON.stringify(tag)}) { summary { size } }`;
                 });
-                const response = await axios.post<{
+                const response = await plainHttp.post<{
                     data?: Record<string, { summary?: { size?: number } | null } | null>;
                     errors?: { message: string }[];
                 }>('https://openneuro.org/crn/graphql', { query: `{ ${fields.join(' ')} }` }, { timeout: 30_000 });

@@ -9,7 +9,7 @@ import {
     IBossDBResponse,
 } from './BossDB.model';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import axios from 'axios';
+import plainHttp from '@/lib/plainHttp';
 
 const METADATA_API = 'https://api.metadata.bossdb.org/api/latest';
 const CHANNEL_FETCH_CONCURRENCY = 8;
@@ -44,9 +44,13 @@ async function queryMetadata<TAttributes>(
     filter: Record<string, string>,
     signal?: AbortSignal
 ): Promise<IBossDBMetadataList<TAttributes>> {
-    const response = await axios.post<IBossDBMetadataList<TAttributes>>(`${METADATA_API}/${resource}/query`, filter, {
-        signal,
-    });
+    const response = await plainHttp.post<IBossDBMetadataList<TAttributes>>(
+        `${METADATA_API}/${resource}/query`,
+        filter,
+        {
+            signal,
+        }
+    );
     return response.data;
 }
 
@@ -55,7 +59,7 @@ const catalogQuery = () =>
         queryKey: ['bossDB', 'collections', 'catalog'],
         // Shared catalog downloads finish into the cache even when a page unmounts.
         queryFn: async (): Promise<IBossDBResponse> => {
-            const response = await axios.get<IBossDBResponse>('/api/bossdb/mongo-data.json', { timeout: 30_000 });
+            const response = await plainHttp.get<IBossDBResponse>('/api/bossdb/mongo-data.json', { timeout: 30_000 });
             return response.data;
         },
         staleTime: 5 * 60 * 1000,
@@ -70,7 +74,7 @@ export const bossDBQueries = {
         queryOptions({
             queryKey: ['bossDB', 'channel-counts'],
             queryFn: async (): Promise<Record<string, number>> => {
-                const response = await axios.post<IBossDBMetadataList<IBossDBMetadataChannelAttributes>>(
+                const response = await plainHttp.post<IBossDBMetadataList<IBossDBMetadataChannelAttributes>>(
                     `${METADATA_API}/channels/query`,
                     {},
                     { timeout: 30_000 }

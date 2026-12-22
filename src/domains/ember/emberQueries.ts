@@ -1,4 +1,4 @@
-import axios from 'axios';
+import plainHttp from '@/lib/plainHttp';
 import {
     IDandiAsset,
     IDandiAssetsPage,
@@ -44,7 +44,7 @@ export const emberQueries = {
                     searchParams.append('page', String(params.page));
                 }
 
-                const response = await axios.get<IDandiResponse>(
+                const response = await plainHttp.get<IDandiResponse>(
                     `${EMBER_API_BASE}/api/dandisets/?${searchParams.toString()}`,
                     { signal }
                 );
@@ -69,7 +69,7 @@ export const emberQueries = {
                     ? `${EMBER_API_BASE}/api/dandisets/${identifier}/?${searchParams.toString()}`
                     : `${EMBER_API_BASE}/api/dandisets/${identifier}/`;
 
-                const response = await axios.get<IDandiset>(url);
+                const response = await plainHttp.get<IDandiset>(url);
 
                 return response.data;
             },
@@ -96,7 +96,7 @@ export const emberQueries = {
                     searchParams.append('page', String(params.page));
                 }
 
-                const response = await axios.get<IDandiResponse>(
+                const response = await plainHttp.get<IDandiResponse>(
                     `${EMBER_API_BASE}/api/dandisets/?${searchParams.toString()}`
                 );
 
@@ -108,7 +108,7 @@ export const emberQueries = {
         queryOptions({
             queryKey: [...emberQueries.dandisets(), 'versionDetails', identifier, version],
             queryFn: async (): Promise<IDandiVersionDetails> => {
-                const response = await axios.get<IDandiVersionDetails>(
+                const response = await plainHttp.get<IDandiVersionDetails>(
                     `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/${version}/`
                 );
                 return response.data;
@@ -119,7 +119,7 @@ export const emberQueries = {
         queryOptions({
             queryKey: [...emberQueries.dandisets(), 'versions', identifier],
             queryFn: async (): Promise<IDandiVersionListResponse> => {
-                const response = await axios.get<IDandiVersionListResponse>(
+                const response = await plainHttp.get<IDandiVersionListResponse>(
                     `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/?page_size=100`
                 );
                 return response.data;
@@ -130,7 +130,7 @@ export const emberQueries = {
         queryOptions({
             queryKey: [...emberQueries.dandisets(), 'assets', identifier, version, params],
             queryFn: async (): Promise<IDandiAssetsPage> => {
-                const response = await axios.get<IDandiAssetsResponse>(
+                const response = await plainHttp.get<IDandiAssetsResponse>(
                     `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/${version}/assets/`,
                     {
                         params: {

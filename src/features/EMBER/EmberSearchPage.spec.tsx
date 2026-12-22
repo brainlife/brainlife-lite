@@ -8,10 +8,7 @@ import theme from '@/app/theme';
 import EmberSearchPage from './EmberSearchPage';
 
 const get = vi.hoisted(() => vi.fn());
-vi.mock('axios', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('axios')>();
-    return { ...actual, default: { ...actual.default, get } };
-});
+vi.mock('@/lib/plainHttp', () => ({ default: { get } }));
 const response = (identifier: string, name: string) => ({
     data: {
         count: 140,

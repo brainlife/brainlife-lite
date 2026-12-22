@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider, QueryObserver, useQuery } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import axios from 'axios';
+import plainHttp from '@/lib/plainHttp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bossDBQueries } from './bossDBQueries';
 
-vi.mock('axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('@/lib/plainHttp', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
 function List() {
     const { data } = useQuery(bossDBQueries.list());
@@ -17,8 +17,8 @@ function Detail({ id }: { id: string }) {
 
 describe('BossDB catalog cache', () => {
     beforeEach(() => {
-        vi.mocked(axios.get).mockReset();
-        vi.mocked(axios.get).mockResolvedValue({
+        vi.mocked(plainHttp.get).mockReset();
+        vi.mocked(plainHttp.get).mockResolvedValue({
             data: {
                 first: { id: 'first', name: 'First collection' },
                 second: { id: 'second', name: 'Second collection' },
@@ -28,7 +28,7 @@ describe('BossDB catalog cache', () => {
     it('keeps one in-flight download across an unmount/remount', async () => {
         const client = new QueryClient();
         let finish!: (response: unknown) => void;
-        vi.mocked(axios.get).mockReturnValue(
+        vi.mocked(plainHttp.get).mockReturnValue(
             new Promise((resolve) => {
                 finish = resolve;
             })
@@ -37,8 +37,8 @@ describe('BossDB catalog cache', () => {
         const unsubscribe = observer.subscribe(() => {});
         unsubscribe();
         const unsubscribeAgain = observer.subscribe(() => {});
-        expect(axios.get).toHaveBeenCalledTimes(1);
-        expect(vi.mocked(axios.get).mock.calls[0][1]?.signal).toBeUndefined();
+        expect(plainHttp.get).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(plainHttp.get).mock.calls[0][1]?.signal).toBeUndefined();
         finish({ data: { first: { id: 'first', name: 'First collection' } } });
         await client.fetchQuery(bossDBQueries.list());
         unsubscribeAgain();
@@ -55,7 +55,7 @@ describe('BossDB catalog cache', () => {
         expect(screen.getByText('Second collection')).toBeInTheDocument();
         rerender(wrap(<List />));
         expect(screen.getByText('First collection, Second collection')).toBeInTheDocument();
-        expect(axios.get).toHaveBeenCalledTimes(1);
+        expect(plainHttp.get).toHaveBeenCalledTimes(1);
     });
     it('reports a missing collection without breaking the cached list', async () => {
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -67,17 +67,17 @@ describe('BossDB catalog cache', () => {
         );
         await screen.findByText('Collection not found');
         expect(screen.getByText('First collection, Second collection')).toBeInTheDocument();
-        expect(axios.get).toHaveBeenCalledTimes(1);
+        expect(plainHttp.get).toHaveBeenCalledTimes(1);
     });
 });
 
 describe('BossDB metadata queries', () => {
     beforeEach(() => {
-        vi.mocked(axios.post).mockReset();
+        vi.mocked(plainHttp.post).mockReset();
     });
 
     it('loads project metadata for license and contributors', async () => {
-        vi.mocked(axios.post).mockResolvedValue({
+        vi.mocked(plainHttp.post).mockResolvedValue({
             data: {
                 count: 1,
                 data: [
@@ -97,7 +97,7 @@ describe('BossDB metadata queries', () => {
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
         const project = await client.fetchQuery(bossDBQueries.projectMetadata('flywire2020'));
 
-        expect(axios.post).toHaveBeenCalledWith(
+        expect(plainHttp.post).toHaveBeenCalledWith(
             'https://api.metadata.bossdb.org/api/latest/projects/query',
             { ID: 'flywire2020' },
             expect.any(Object)
@@ -107,7 +107,7 @@ describe('BossDB metadata queries', () => {
     });
 
     it('loads experiments for one collection', async () => {
-        vi.mocked(axios.post).mockResolvedValue({
+        vi.mocked(plainHttp.post).mockResolvedValue({
             data: {
                 count: 1,
                 data: [
@@ -123,8 +123,8 @@ describe('BossDB metadata queries', () => {
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
         const experiments = await client.fetchQuery(bossDBQueries.experiments('bossdb://flywire'));
 
-        expect(axios.post).toHaveBeenCalledTimes(1);
-        expect(axios.post).toHaveBeenCalledWith(
+        expect(plainHttp.post).toHaveBeenCalledTimes(1);
+        expect(plainHttp.post).toHaveBeenCalledWith(
             'https://api.metadata.bossdb.org/api/latest/experiments/query',
             { Collection: 'bossdb://flywire' },
             expect.any(Object)
@@ -136,7 +136,10 @@ describe('BossDB metadata queries', () => {
         let inFlight = 0;
         let maxInFlight = 0;
         const pending: Array<() => void> = [];
-        vi.mocked(axios.post).mockImplementation((async (_url: string, body: { Experiment?: string } | undefined) => {
+        vi.mocked(plainHttp.post).mockImplementation((async (
+            _url: string,
+            body: { Experiment?: string } | undefined
+        ) => {
             inFlight += 1;
             maxInFlight = Math.max(maxInFlight, inFlight);
             await new Promise<void>((resolve) => {
@@ -163,7 +166,7 @@ describe('BossDB metadata queries', () => {
                     ],
                 },
             };
-        }) as typeof axios.post);
+        }) as typeof plainHttp.post);
 
         const experiments = Array.from({ length: 12 }, (_, index) => ({
             type: 'experiments',
@@ -175,7 +178,7 @@ describe('BossDB metadata queries', () => {
 
         await vi.waitFor(() => expect(pending).toHaveLength(8));
         expect(maxInFlight).toBe(8);
-        expect(axios.post).toHaveBeenCalledTimes(8);
+        expect(plainHttp.post).toHaveBeenCalledTimes(8);
 
         for (let released = 0; released < experiments.length; released += 1) {
             await vi.waitFor(() => expect(pending.length).toBeGreaterThan(0));
@@ -184,7 +187,7 @@ describe('BossDB metadata queries', () => {
 
         const result = await resultPromise;
         expect(maxInFlight).toBe(8);
-        expect(axios.post).toHaveBeenCalledTimes(experiments.length);
+        expect(plainHttp.post).toHaveBeenCalledTimes(experiments.length);
         expect(
             result.map(({ experiment, channels }) => [experiment.attributes.ID, channels[0]?.attributes.Name])
         ).toEqual(experiments.map((experiment) => [experiment.attributes.ID, 'em']));
@@ -194,9 +197,9 @@ describe('BossDB metadata queries', () => {
 describe('BossDB channel totals', () => {
     it('counts unique channels across experiments and reuses the compact index', async () => {
         const client = new QueryClient();
-        vi.mocked(axios.post).mockReset();
+        vi.mocked(plainHttp.post).mockReset();
         const channel = (id: string, experiment: string) => ({ id, attributes: { ID: id, Experiment: experiment } });
-        vi.mocked(axios.post).mockResolvedValue({
+        vi.mocked(plainHttp.post).mockResolvedValue({
             data: {
                 count: 4,
                 data: [
@@ -209,12 +212,12 @@ describe('BossDB channel totals', () => {
         });
         expect(await client.fetchQuery(bossDBQueries.channelCounts())).toEqual({ bloss18: 3 });
         await client.fetchQuery(bossDBQueries.channelCounts());
-        expect(axios.post).toHaveBeenCalledTimes(1);
+        expect(plainHttp.post).toHaveBeenCalledTimes(1);
         client.clear();
     });
     it('rejects a truncated index instead of publishing partial totals', async () => {
         const client = new QueryClient();
-        vi.mocked(axios.post).mockResolvedValue({ data: { count: 5, data: [] } });
+        vi.mocked(plainHttp.post).mockResolvedValue({ data: { count: 5, data: [] } });
         await expect(client.fetchQuery({ ...bossDBQueries.channelCounts(), retry: false })).rejects.toThrow(
             'incomplete'
         );
