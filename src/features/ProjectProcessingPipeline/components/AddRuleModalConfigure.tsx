@@ -11,6 +11,23 @@ import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
 import Page from '@/ui/Layout/Page';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
+export function AddRuleModalConfigureStep({
+    formik,
+    selectedApp,
+    currentStep,
+}: {
+    formik: FormikProps<IRuleModalConfigureState>;
+    selectedApp: IApp;
+    currentStep: TWizardStep;
+}) {
+    if (currentStep === TWizardStep.CONFIGURE_SETTINGS) {
+        return <AddRuleModalConfigureSettings {...formik} selectedApp={selectedApp} />;
+    }
+    if (currentStep === TWizardStep.CONFIGURE_INPUTS) return <AddRuleModalConfigureInputs {...formik} />;
+    if (currentStep === TWizardStep.CONFIGURE_OUTPUTS) return <AddRuleModalConfigureOutputs {...formik} />;
+    return null;
+}
+
 function AddRuleModalConfigure({
     formik,
     isPending,
@@ -36,13 +53,11 @@ function AddRuleModalConfigure({
                         <PageSection>
                             <DisplayAppSummary app={selectedApp} />
                         </PageSection>
-                        {currentStep === TWizardStep.CONFIGURE_SETTINGS ? (
-                            <AddRuleModalConfigureSettings {...formik} selectedApp={selectedApp} />
-                        ) : currentStep === TWizardStep.CONFIGURE_INPUTS ? (
-                            <AddRuleModalConfigureInputs {...formik} />
-                        ) : currentStep === TWizardStep.CONFIGURE_OUTPUTS ? (
-                            <AddRuleModalConfigureOutputs {...formik} />
-                        ) : null}
+                        <AddRuleModalConfigureStep
+                            formik={formik}
+                            selectedApp={selectedApp}
+                            currentStep={currentStep}
+                        />
                     </Stack>
                 </Page>
             </DialogContent>

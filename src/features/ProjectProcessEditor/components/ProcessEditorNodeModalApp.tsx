@@ -2,6 +2,7 @@ import { useAuth } from '@/app/AuthContext';
 import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import ExpandableText from '@/ui/ExpandableText';
 import Product from '@/domains/task/Product';
+import type { IProduct } from '@/domains/task/Product.model';
 import SidePanelTaskRun from '@/domains/taskRun/SidePanelTaskRun';
 import { appQueries } from '@/domains/app/appQueries';
 import useGetProductByTaskId from '@/domains/task/useGetProductByTaskId';
@@ -21,6 +22,46 @@ import { useState } from 'react';
 import type { IProcessEditorAppNodeData } from '@/domains/instance/ProcessGraph.model';
 
 type AppNodeModalView = 'result' | 'run';
+
+function ProcessEditorNodeModalAppResult({
+    product,
+    isLoading,
+    isError,
+}: {
+    product: IProduct | null | undefined;
+    isLoading: boolean;
+    isError: boolean;
+}) {
+    if (isLoading) {
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+                <CircularProgress color="primary" size={20} />
+            </Box>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Typography color="error" variant="body2">
+                There was an error retrieving the result for this app
+            </Typography>
+        );
+    }
+
+    if (product) {
+        return (
+            <Box sx={{ width: '100%' }}>
+                <Product product={product} />
+            </Box>
+        );
+    }
+
+    return (
+        <Typography variant="body2" color="text.secondary">
+            No result for this app
+        </Typography>
+    );
+}
 
 function ProcessEditorNodeModalApp({ data }: { data: IProcessEditorAppNodeData }) {
     const { auth } = useAuth();
@@ -106,23 +147,11 @@ function ProcessEditorNodeModalApp({ data }: { data: IProcessEditorAppNodeData }
                     <ToggleButton value="run">Run config and logs</ToggleButton>
                 </ToggleButtonGroup>
                 {selectedView === 'result' ? (
-                    productIsLoading ? (
-                        <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
-                            <CircularProgress color="primary" size={20} />
-                        </Box>
-                    ) : productIsError ? (
-                        <Typography color="error" variant="body2">
-                            There was an error retrieving the result for this app
-                        </Typography>
-                    ) : product ? (
-                        <Box sx={{ width: '100%' }}>
-                            <Product product={product} />
-                        </Box>
-                    ) : (
-                        <Typography variant="body2" color="text.secondary">
-                            No result for this app
-                        </Typography>
-                    )
+                    <ProcessEditorNodeModalAppResult
+                        product={product}
+                        isLoading={productIsLoading}
+                        isError={productIsError}
+                    />
                 ) : (
                     <SidePanelTaskRun appTask={data.task} token={auth.jwt} />
                 )}

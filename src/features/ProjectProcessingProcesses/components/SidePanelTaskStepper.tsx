@@ -27,8 +27,12 @@ function SidePanelTaskStepper({
     appTask: ITask;
     onSetSelectedView: (selectedView: ESidePanelTaskView) => void;
 }) {
-    const currentActiveStep =
-        selectedView === ESidePanelTaskView.SETUP ? 0 : selectedView === ESidePanelTaskView.RUN ? 1 : 2;
+    let currentActiveStep = 2;
+    if (selectedView === ESidePanelTaskView.SETUP) {
+        currentActiveStep = 0;
+    } else if (selectedView === ESidePanelTaskView.RUN) {
+        currentActiveStep = 1;
+    }
 
     return (
         <Box
