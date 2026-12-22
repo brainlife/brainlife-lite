@@ -25,7 +25,7 @@ src/features/<Feature>/<Section>/<File>
 -   The 30-file cap counts each section on its own. A feature's count leaves its sections out.
 -   Make a section only when one screen embeds a sub-screen big enough to push the feature past the cap and a sibling feature will not do.
 
-`.eslintrc.cjs` enforces this with a `section` element type in `eslint-plugin-boundaries`, dependency policies that name the fix, and the folder-shape override. The cap itself is still a review item.
+`eslint.config.js` enforces this with a `section` element type in `eslint-plugin-boundaries`, dependency policies that name the fix, and the folder-shape block. The cap itself is still a review item.
 
 ## Consequences
 
