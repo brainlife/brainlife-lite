@@ -23,3 +23,14 @@ it('lists the branches of BIDS Apps only, even when the warehouse ignores the ki
 
     expect(branches).toEqual(['brainlife/bids-mriqc#v26.1.1']);
 });
+
+it('asks for only the given app ids, and waits until there are some', async () => {
+    mocks.get.mockResolvedValue({ data: { count: 0, apps: [] } });
+
+    await new QueryClient().fetchQuery(appQueries.byIds.ids(['app-1', 'app-2']));
+
+    expect(mocks.get).toHaveBeenCalledWith(expect.stringMatching(/app\?$/), {
+        params: { find: JSON.stringify({ _id: { $in: ['app-1', 'app-2'] } }) },
+    });
+    expect(appQueries.byIds.ids([]).enabled).toBe(false);
+});

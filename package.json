@@ -66,6 +66,7 @@
         "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
         "@eslint/js": "^9.39.5",
         "@playwright/test": "1.63.0",
+        "@tanstack/eslint-plugin-query": "^5.108.9",
         "@testing-library/jest-dom": "^7.0.1",
         "@testing-library/react": "^16.0.0",
         "@types/md5": "^2.3.5",
@@ -99,6 +100,9 @@
         "vitest": "^5.1.1"
     },
     "overrides": {
+        "@tanstack/eslint-plugin-query": {
+            "typescript": "$typescript"
+        },
         "@babel/plugin-transform-runtime": "^7.29.0"
     }
 }

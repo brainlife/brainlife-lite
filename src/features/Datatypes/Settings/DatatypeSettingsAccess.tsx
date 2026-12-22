@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 function DatatypeSettingsAccess({ editForm }: { editForm: DatatypeEditApi }) {
     const { draft, updateDraft } = editForm;
     const { data: usersData, isLoading: isLoadingUsers } = useQuery({
-        ...userQueries.byIds.ids(draft.admins, false),
+        ...userQueries.byIds.ids(draft.admins),
         placeholderData: keepPreviousData,
     });
     const selectedAdmins = useMemo(() => {

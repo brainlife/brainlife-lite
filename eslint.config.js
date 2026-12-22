@@ -1,6 +1,7 @@
 import path from 'node:path';
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
 import js from '@eslint/js';
+import tanstackQuery from '@tanstack/eslint-plugin-query';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import vitest from '@vitest/eslint-plugin';
@@ -157,6 +158,7 @@ export default defineConfig([
             prettier,
             '@eslint-community/eslint-comments': eslintComments,
             'react-you-might-not-need-an-effect': noUnneededEffect,
+            '@tanstack/query': tanstackQuery,
         },
         settings: {
             'import/resolver': { typescript: { project: path.join(rootDir, 'tsconfig.json') } },
@@ -220,6 +222,7 @@ export default defineConfig([
             'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
             'react-you-might-not-need-an-effect/no-initialize-state': 'error',
             'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',
+            '@tanstack/query/exhaustive-deps': 'error',
         },
     },
     {

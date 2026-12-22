@@ -78,7 +78,7 @@ function AppsPageListView({
         data: usersData,
         isLoading: isLoadingUsers,
         isError: isUsersError,
-    } = useQuery(userQueries.byIds.ids(adminIds, false));
+    } = useQuery(userQueries.byIds.ids(adminIds));
     const usersById = useMemo(() => {
         const usersById = new Map<string, IAvatarProfileUser>();
         for (const profile of usersData?.profiles ?? []) {
