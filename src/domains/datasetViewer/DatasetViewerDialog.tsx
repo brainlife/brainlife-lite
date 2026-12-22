@@ -8,7 +8,7 @@ import DatasetViewerPanel from './DatasetViewerPanel';
 import { MAX_COMPARE_DATASETS } from './datasetViewer.consts';
 import { DatasetViewer } from './useDatasetViewer';
 
-export default function DatasetViewerDialog({ viewer }: { viewer: DatasetViewer }) {
+function DatasetViewerContent({ viewer }: { viewer: DatasetViewer }) {
     const {
         viewerModal,
         selectedDataset,
@@ -19,6 +19,90 @@ export default function DatasetViewerDialog({ viewer }: { viewer: DatasetViewer 
         isPresentationMode,
         isDenseCompareView,
     } = viewer;
+
+    if (selectedDataset && bossDBOverlayPath) {
+        return (
+            <iframe
+                key={bossDBOverlayPath}
+                title={`${viewerModal.title || 'Neuroglancer'} - BossDB overlay`}
+                src={bossDBOverlayPath}
+                style={{ width: '100%', height: '100%', border: 'none' }}
+                allow="clipboard-read; clipboard-write; fullscreen"
+            />
+        );
+    }
+    if (selectedDataset) {
+        let panelSpacing = 1;
+        if (isPresentationMode) panelSpacing = 0.25;
+        else if (isDenseCompareView) panelSpacing = 0.5;
+
+        return (
+            <Box
+                sx={{
+                    display: 'grid',
+                    ...viewer.panelGridTemplate,
+                    gap: panelSpacing,
+                    p: panelSpacing,
+                    height: '100%',
+                    boxSizing: 'border-box',
+                }}
+            >
+                {viewer.renderedDatasetIds.map((itemId) => {
+                    const item = viewer.compatibleDatasetById.get(itemId);
+                    if (!item) return null;
+
+                    return (
+                        <DatasetViewerPanel
+                            key={itemId}
+                            itemId={itemId}
+                            item={item}
+                            frame={viewer.viewerFrames[itemId]}
+                            selectedIndex={viewer.selectedDatasetIds.indexOf(itemId)}
+                            renderedCount={viewer.renderedDatasetIds.length}
+                            panelCount={viewer.panelCount}
+                            focusedDatasetId={viewer.focusedDatasetId}
+                            isPresentationMode={isPresentationMode}
+                            isDenseCompareView={isDenseCompareView}
+                            comparisonCode={viewer.comparisonCodesByDatasetId[itemId]}
+                            viewerTitle={viewerModal.title}
+                            onFocusToggle={viewer.handlePanelFocusToggle}
+                            onFocusToggleRef={viewer.handlePanelFocusToggleRef}
+                            onDisplayMenuOpen={viewer.handleDisplayMenuOpen}
+                            onFrameLoad={viewer.handlePanelFrameLoad}
+                            onFrameError={viewer.handlePanelFrameError}
+                        />
+                    );
+                })}
+            </Box>
+        );
+    }
+    if (directJson) return <JsonDatatypeViewer files={directJson} />;
+    if (directTaskNiiVue) return <NiiVueViewer {...directTaskNiiVue} />;
+    if (directAws) {
+        return (
+            <AwsBatchOutputViewer
+                key={`${directAws.taskId}:${directAws.subdir}:${directAws.mode}`}
+                source={directAws}
+            />
+        );
+    }
+    if (viewerModal.path) {
+        return (
+            <iframe
+                title={viewerModal.title || 'Dataset Viewer'}
+                src={viewerModal.path}
+                style={{ width: '100%', height: '100%', border: 'none' }}
+                allow="clipboard-read; clipboard-write; fullscreen"
+                onLoad={viewer.handleModalFrameLoad}
+                onError={viewer.handleModalFrameError}
+            />
+        );
+    }
+    return null;
+}
+
+export default function DatasetViewerDialog({ viewer }: { viewer: DatasetViewer }) {
+    const { viewerModal, selectedDataset, isPresentationMode, isDenseCompareView } = viewer;
 
     return (
         <Modal
@@ -98,71 +182,7 @@ export default function DatasetViewerDialog({ viewer }: { viewer: DatasetViewer 
                                     <Alert severity="error">{viewer.viewerError}</Alert>
                                 </Box>
                             ) : null}
-                            {selectedDataset && bossDBOverlayPath ? (
-                                <iframe
-                                    key={bossDBOverlayPath}
-                                    title={`${viewerModal.title || 'Neuroglancer'} - BossDB overlay`}
-                                    src={bossDBOverlayPath}
-                                    style={{ width: '100%', height: '100%', border: 'none' }}
-                                    allow="clipboard-read; clipboard-write; fullscreen"
-                                />
-                            ) : selectedDataset ? (
-                                <Box
-                                    sx={{
-                                        display: 'grid',
-                                        ...viewer.panelGridTemplate,
-                                        gap: isPresentationMode ? 0.25 : isDenseCompareView ? 0.5 : 1,
-                                        p: isPresentationMode ? 0.25 : isDenseCompareView ? 0.5 : 1,
-                                        height: '100%',
-                                        boxSizing: 'border-box',
-                                    }}
-                                >
-                                    {viewer.renderedDatasetIds.map((itemId) => {
-                                        const item = viewer.compatibleDatasetById.get(itemId);
-                                        if (!item) return null;
-
-                                        return (
-                                            <DatasetViewerPanel
-                                                key={itemId}
-                                                itemId={itemId}
-                                                item={item}
-                                                frame={viewer.viewerFrames[itemId]}
-                                                selectedIndex={viewer.selectedDatasetIds.indexOf(itemId)}
-                                                renderedCount={viewer.renderedDatasetIds.length}
-                                                panelCount={viewer.panelCount}
-                                                focusedDatasetId={viewer.focusedDatasetId}
-                                                isPresentationMode={isPresentationMode}
-                                                isDenseCompareView={isDenseCompareView}
-                                                comparisonCode={viewer.comparisonCodesByDatasetId[itemId]}
-                                                viewerTitle={viewerModal.title}
-                                                onFocusToggle={viewer.handlePanelFocusToggle}
-                                                onFocusToggleRef={viewer.handlePanelFocusToggleRef}
-                                                onDisplayMenuOpen={viewer.handleDisplayMenuOpen}
-                                                onFrameLoad={viewer.handlePanelFrameLoad}
-                                                onFrameError={viewer.handlePanelFrameError}
-                                            />
-                                        );
-                                    })}
-                                </Box>
-                            ) : directJson ? (
-                                <JsonDatatypeViewer files={directJson} />
-                            ) : directTaskNiiVue ? (
-                                <NiiVueViewer {...directTaskNiiVue} />
-                            ) : directAws ? (
-                                <AwsBatchOutputViewer
-                                    key={`${directAws.taskId}:${directAws.subdir}:${directAws.mode}`}
-                                    source={directAws}
-                                />
-                            ) : viewerModal.path ? (
-                                <iframe
-                                    title={viewerModal.title || 'Dataset Viewer'}
-                                    src={viewerModal.path}
-                                    style={{ width: '100%', height: '100%', border: 'none' }}
-                                    allow="clipboard-read; clipboard-write; fullscreen"
-                                    onLoad={viewer.handleModalFrameLoad}
-                                    onError={viewer.handleModalFrameError}
-                                />
-                            ) : null}
+                            <DatasetViewerContent viewer={viewer} />
                         </Box>
                     </Box>
                 </Box>

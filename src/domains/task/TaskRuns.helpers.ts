@@ -185,7 +185,9 @@ export function latestRuns(tasks: TaskHistoryItem[], limit = 20): LatestRun[] {
     const ended: LatestRun[] = [];
     for (const task of tasks) {
         const finished = task.status === ETaskStatus.FINISHED;
-        const date = finished ? task.finish_date : task.status === ETaskStatus.FAILED ? task.fail_date : undefined;
+        let date: string | undefined;
+        if (finished) date = task.finish_date;
+        else if (task.status === ETaskStatus.FAILED) date = task.fail_date;
         if (!date || !task.service) continue;
         ended.push({
             id: task._id ?? `${task.service}-${date}`,
