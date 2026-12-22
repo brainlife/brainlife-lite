@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import prettyBytes from 'pretty-bytes';
+import { openRemoteFile } from '@/lib/remoteFile';
 import { MAX_PREVIEW_BYTES, PreviewKind, isProbablyBinary, prepareTextPreview } from './TextPreviewDialog.helpers';
 
 export interface TextPreviewContent {
@@ -23,18 +24,17 @@ interface LoadedPreview {
 }
 
 export async function loadPreviewFromUrl(sourceUrl: string): Promise<LoadedPreview> {
-    const response = await fetch(sourceUrl);
-    if (!response.ok) {
-        throw new Error(`Failed to load preview (${response.status})`);
+    const { ok, status, contentType, size, body } = await openRemoteFile(sourceUrl);
+    if (!ok) {
+        throw new Error(`Failed to load preview (${status})`);
     }
 
-    const contentType = response.headers.get('content-type') || '';
-    const contentLength = Number(response.headers.get('content-length') || 0);
-    if (contentLength && contentLength > MAX_PREVIEW_BYTES) {
+    if (size > MAX_PREVIEW_BYTES) {
+        body?.cancel().catch(() => undefined);
         throw new Error(`Preview limited to files smaller than ${prettyBytes(MAX_PREVIEW_BYTES)}.`);
     }
 
-    const buffer = await response.arrayBuffer();
+    const buffer = await new Response(body).arrayBuffer();
     if (buffer.byteLength > MAX_PREVIEW_BYTES) {
         throw new Error(`Preview limited to files smaller than ${prettyBytes(MAX_PREVIEW_BYTES)}.`);
     }

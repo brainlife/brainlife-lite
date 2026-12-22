@@ -41,3 +41,19 @@ export async function readRemoteText(
     });
     return { ok: isOk(status), status, text: data };
 }
+
+/** Returns once the headers arrive, so the caller can check them and cancel `body` before it downloads. */
+export async function openRemoteFile(url: string) {
+    const { status, headers, data } = await plainHttp.get<ReadableStream<Uint8Array> | null>(url, {
+        adapter: 'fetch',
+        responseType: 'stream',
+        validateStatus: acceptAnyStatus,
+    });
+    return {
+        ok: isOk(status),
+        status,
+        contentType: String(headers['content-type'] ?? ''),
+        size: Number(headers['content-length']) || 0,
+        body: data,
+    };
+}

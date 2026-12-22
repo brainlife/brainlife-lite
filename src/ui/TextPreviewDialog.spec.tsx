@@ -1,6 +1,15 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import plainHttp from '@/lib/plainHttp';
 import TextPreviewDialog from './TextPreviewDialog';
+
+vi.mock('@/lib/plainHttp', () => ({ default: { get: vi.fn() } }));
+const get = vi.mocked(plainHttp.get);
+const textResponse = (text: string, contentType: string) => ({
+    status: 200,
+    headers: { 'content-type': contentType },
+    data: new Response(text).body,
+});
 
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: vi.fn() }) }));
 vi.mock('@monaco-editor/react', () => ({
@@ -12,19 +21,13 @@ vi.mock('@monaco-editor/react', () => ({
 }));
 afterEach(() => {
     cleanup();
+    get.mockReset();
     vi.unstubAllGlobals();
 });
 
 it('uses the same expandable JSON and raw view inside a dataset viewer', async () => {
     const json = JSON.stringify({ voxel: { dice: 0.92 }, topology: { valid: true }, components: null });
-    vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue({
-            ok: true,
-            headers: new Headers({ 'content-type': 'application/json' }),
-            arrayBuffer: async () => new TextEncoder().encode(json).buffer,
-        })
-    );
+    get.mockResolvedValue(textResponse(json, 'application/json'));
     render(
         <TextPreviewDialog
             embedded
@@ -44,7 +47,7 @@ it('uses the same expandable JSON and raw view inside a dataset viewer', async (
 });
 
 it('shows file download failures in the embedded preview', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
+    get.mockResolvedValue({ status: 404, headers: {}, data: null });
     render(
         <TextPreviewDialog
             embedded
@@ -58,8 +61,6 @@ it('shows file download failures in the embedded preview', async () => {
 });
 
 it('renders supplied JSON with the same tree and raw controls without fetching the source URL', async () => {
-    const fetch = vi.fn();
-    vi.stubGlobal('fetch', fetch);
     render(
         <TextPreviewDialog
             embedded
@@ -74,14 +75,12 @@ it('renders supplied JSON with the same tree and raw controls without fetching t
     fireEvent.click(screen.getByRole('button', { name: 'View raw' }));
     expect(screen.getByRole('button', { name: 'View tree' })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Find')).toBeInTheDocument();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
 });
 
 it('renders supplied log text with Find, Copy, and an explicit download action', async () => {
-    const fetch = vi.fn();
     const copy = vi.fn().mockResolvedValue(undefined);
     const onDownload = vi.fn();
-    vi.stubGlobal('fetch', fetch);
     vi.stubGlobal('navigator', { clipboard: { writeText: copy } });
     const content = 'worker started\nworker stopped';
     render(
@@ -106,12 +105,10 @@ it('renders supplied log text with Find, Copy, and an explicit download action',
     expect(onDownload).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Download' }));
     expect(onDownload).toHaveBeenCalledOnce();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
 });
 
 it('updates supplied content and clears it on close without fetching', async () => {
-    const fetch = vi.fn();
-    vi.stubGlobal('fetch', fetch);
     const { rerender } = render(
         <TextPreviewDialog
             embedded
@@ -147,12 +144,10 @@ it('updates supplied content and clears it on close without fetching', async () 
     );
     expect(screen.queryByText('first file')).toBeNull();
     expect(screen.queryByText('second file')).toBeNull();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
 });
 
 it('does not reinterpret or reformat a bounded JSON excerpt', async () => {
-    const fetch = vi.fn();
-    vi.stubGlobal('fetch', fetch);
     const excerpt = '{"partial":true}';
     render(
         <TextPreviewDialog
@@ -168,12 +163,10 @@ it('does not reinterpret or reformat a bounded JSON excerpt', async () => {
     expect((await screen.findByLabelText('Text editor')).textContent).toBe(excerpt);
     expect(screen.queryByRole('button', { name: 'View raw' })).toBeNull();
     expect(screen.queryByText('partial:')).toBeNull();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
 });
 
 it('renders an empty supplied file without attempting a URL request', async () => {
-    const fetch = vi.fn();
-    vi.stubGlobal('fetch', fetch);
     render(
         <TextPreviewDialog
             embedded
@@ -186,18 +179,17 @@ it('renders an empty supplied file without attempting a URL request', async () =
     );
     expect((await screen.findByLabelText('Text editor')).textContent).toBe('');
     expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
 });
 
 it('ignores an old URL response after switching to supplied content', async () => {
     let finishFetch: (response: unknown) => void = () => {};
-    const fetch = vi.fn(
+    get.mockImplementation(
         () =>
             new Promise((resolve) => {
                 finishFetch = resolve;
             })
     );
-    vi.stubGlobal('fetch', fetch);
     const { rerender } = render(
         <TextPreviewDialog
             embedded
@@ -207,7 +199,7 @@ it('ignores an old URL response after switching to supplied content', async () =
             sourceUrl="https://storage.example/old.txt"
         />
     );
-    expect(fetch).toHaveBeenCalledOnce();
+    expect(get).toHaveBeenCalledOnce();
     rerender(
         <TextPreviewDialog
             embedded
@@ -218,20 +210,13 @@ it('ignores an old URL response after switching to supplied content', async () =
             preview={{ content: 'current run' }}
         />
     );
-    await act(async () =>
-        finishFetch({
-            ok: true,
-            headers: new Headers({ 'content-type': 'text/plain' }),
-            arrayBuffer: async () => new TextEncoder().encode('old run').buffer,
-        })
-    );
+    await act(async () => finishFetch(textResponse('old run', 'text/plain')));
     expect(screen.getByLabelText('Text editor').textContent).toBe('current run');
     expect(screen.queryByText('old run')).toBeNull();
-    expect(fetch).toHaveBeenCalledOnce();
+    expect(get).toHaveBeenCalledOnce();
 });
 
 it('keeps HTML-looking strings inert in supplied JSON tree and raw views', async () => {
-    vi.stubGlobal('fetch', vi.fn());
     const unsafe = '<img src=x onerror=alert(1)><script>run()</script>';
     const { container } = render(
         <TextPreviewDialog
@@ -251,8 +236,6 @@ it('keeps HTML-looking strings inert in supplied JSON tree and raw views', async
 });
 
 it('preserves Markdown rendering and its source toggle for supplied text', async () => {
-    const fetch = vi.fn();
-    vi.stubGlobal('fetch', fetch);
     render(
         <TextPreviewDialog
             embedded
@@ -267,5 +250,5 @@ it('preserves Markdown rendering and its source toggle for supplied text', async
     fireEvent.click(screen.getByRole('button', { name: 'View source' }));
     expect(screen.getByRole('button', { name: 'View rendered' })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Find')).toBeInTheDocument();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
 });

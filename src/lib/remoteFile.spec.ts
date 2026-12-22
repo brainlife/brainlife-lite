@@ -2,7 +2,7 @@
 import { createServer, type IncomingMessage, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readRemoteBytes, readRemoteFileInfo, readRemoteText } from './remoteFile';
+import { openRemoteFile, readRemoteBytes, readRemoteFileInfo, readRemoteText } from './remoteFile';
 
 let server: Server;
 let requests: IncomingMessage[] = [];
@@ -78,5 +78,17 @@ describe('readRemoteText', () => {
         await vi.waitFor(() => expect(requests).toHaveLength(1));
         controller.abort();
         await reading;
+    });
+});
+
+describe('openRemoteFile', () => {
+    it('returns the headers while the body is still arriving', async () => {
+        const url = await serve((_request, response) => {
+            response.writeHead(200, { 'content-type': 'text/plain', 'content-length': '10' });
+            response.write('start');
+        });
+        const file = await openRemoteFile(url);
+        expect(file).toMatchObject({ ok: true, status: 200, contentType: 'text/plain', size: 10 });
+        await file.body?.cancel();
     });
 });
