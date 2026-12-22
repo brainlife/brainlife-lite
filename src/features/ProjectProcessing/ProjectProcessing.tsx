@@ -44,6 +44,31 @@ const processingViewTabs: { label: ReactNode; value: ProcessingView }[] = [
     },
 ];
 
+function ProcessingViewContent({
+    isLoading,
+    datasetCount,
+    dataPath,
+}: {
+    isLoading: boolean;
+    datasetCount: number | undefined;
+    dataPath: string;
+}) {
+    if (isLoading) return <CircularProgress />;
+
+    if (datasetCount === 0) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                No datasets have been added to the project yet. To get started,{' '}
+                <MuiLink component={Link} to={dataPath} underline="hover">
+                    go to Data
+                </MuiLink>
+            </Typography>
+        );
+    }
+
+    return <Outlet />;
+}
+
 function ProjectProcessingContent() {
     const { projectId } = useParams<{ projectId: string }>();
     const { currentView, goToSummary, goToPipeline, goToProcesses } = useProjectProcessingNavigation();
@@ -65,18 +90,11 @@ function ProjectProcessingContent() {
     return (
         <Stack spacing={2}>
             <Tabs variant="dense" tabs={processingViewTabs} value={currentView} onChange={handleSelectView} />
-            {getDatasetsIsLoading ? (
-                <CircularProgress />
-            ) : datasetCount?.count === 0 ? (
-                <Typography variant="body2" color="text.secondary">
-                    No datasets have been added to the project yet. To get started,{' '}
-                    <MuiLink component={Link} to={dataPath} underline="hover">
-                        go to Data
-                    </MuiLink>
-                </Typography>
-            ) : (
-                <Outlet />
-            )}
+            <ProcessingViewContent
+                isLoading={getDatasetsIsLoading}
+                datasetCount={datasetCount?.count}
+                dataPath={dataPath}
+            />
         </Stack>
     );
 }

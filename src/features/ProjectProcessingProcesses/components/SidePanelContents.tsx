@@ -4,6 +4,8 @@ import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigatio
 import CreateProcessModal from '@/domains/instance/CreateProcessModal';
 import { instanceQueries } from '@/domains/instance/instanceQueries';
 import useUpdateInstanceById from '@/domains/instance/useUpdateInstanceById';
+import type { ITask } from '@/domains/instance/Instance.model';
+import type { ProcessGraph } from '@/domains/instance/ProcessGraph.model';
 import { Box, CircularProgress, IconButton, Stack, Stepper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Pencil, XIcon } from 'lucide-react';
@@ -12,6 +14,60 @@ import { memo, useMemo, useState } from 'react';
 import SidePanelContentsActions from './SidePanelContentsActions';
 import SidePanelNoAppTasks from './SidePanelNoAppTasks';
 import SidePanelAppTask from './SidePanelTask';
+
+function SidePanelTaskList({
+    isLoading,
+    appTasks,
+    stagingTasks,
+    graph,
+    tasksById,
+    selectedTaskIds,
+    onTaskSelect,
+}: {
+    isLoading: boolean;
+    appTasks: ITask[];
+    stagingTasks: ITask[];
+    graph: ProcessGraph;
+    tasksById: Map<string, ITask>;
+    selectedTaskIds: string[];
+    onTaskSelect: (taskId: string, selected: boolean) => void;
+}) {
+    if (isLoading) return <CircularProgress />;
+
+    if (appTasks.length > 0) {
+        return (
+            <Stepper
+                orientation="vertical"
+                nonLinear
+                sx={{
+                    width: '100%',
+                    marginBottom: '10rem',
+                    '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
+                }}
+            >
+                {appTasks.map((appTask, index) => {
+                    const taskId = appTask._id ?? String(index);
+                    return (
+                        <SidePanelAppTask
+                            key={taskId}
+                            isSelected={selectedTaskIds.includes(taskId)}
+                            onSelect={(selected) => onTaskSelect(taskId, selected)}
+                            appTask={appTask}
+                            graph={graph}
+                            tasksById={tasksById}
+                        />
+                    );
+                })}
+            </Stepper>
+        );
+    }
+
+    return (
+        <Box>
+            <SidePanelNoAppTasks stagingTasks={stagingTasks} />
+        </Box>
+    );
+}
 
 function SidePanelContents({
     selectedInstanceId,
@@ -123,37 +179,15 @@ function SidePanelContents({
                 onClose={() => setRenameOpen(false)}
                 onSubmit={handleRename}
             />
-            {isLoading ? (
-                <CircularProgress />
-            ) : appTasks.length > 0 ? (
-                <Stepper
-                    orientation="vertical"
-                    nonLinear
-                    sx={{
-                        width: '100%',
-                        marginBottom: '10rem',
-                        '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
-                    }}
-                >
-                    {appTasks.map((appTask, index) => {
-                        const taskId = appTask._id ?? String(index);
-                        return (
-                            <SidePanelAppTask
-                                key={taskId}
-                                isSelected={processesSelectedTaskIds.includes(taskId)}
-                                onSelect={(selected) => toggleProcessesSelectedTask(taskId, selected)}
-                                appTask={appTask}
-                                graph={graph}
-                                tasksById={tasksById}
-                            />
-                        );
-                    })}
-                </Stepper>
-            ) : (
-                <Box>
-                    <SidePanelNoAppTasks stagingTasks={stagingTasks} />
-                </Box>
-            )}
+            <SidePanelTaskList
+                isLoading={isLoading}
+                appTasks={appTasks}
+                stagingTasks={stagingTasks}
+                graph={graph}
+                tasksById={tasksById}
+                selectedTaskIds={processesSelectedTaskIds}
+                onTaskSelect={toggleProcessesSelectedTask}
+            />
         </Box>
     );
 }
