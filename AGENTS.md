@@ -37,7 +37,7 @@ A `.ts` file must not exceed 600 lines.
 
 Tests (`*.spec.*`, `*.test.*`, and files under `tests/`) have no line limit.
 
-`npm run lint` enforces these limits. Older files over them are exempted in `.eslintrc.cjs`.
+`npm run lint` enforces these limits. Older files over them are exempted in `eslint.config.js`.
 
 A one-off child that only the parent renders may live in the parent file. Anything reused, or anything that would push the file toward the limit, moves to its own sibling file in the same directory. Do not create a new folder just to hold the split, and do not split a file you are not already changing.
 
@@ -82,7 +82,7 @@ Take the first rule that fits:
 
 `npm run lint` fails when a file in `domains/` or `composites/` is used by exactly one feature and nothing in `app/`, except queries, models, files that call the backend or the network, and what they import.
 
-`composites/` is a last resort. Before adding to it, put the component in the feature that uses it. Add it to `composites/` only when leaving it out would mean copying a large block of code into several features; "two features might use this someday" is not enough. `npm run lint` fails on any top-level entry in `src/composites/` that is not in `compositesAllowlist` in `.eslintrc.cjs`. A pull request that adds an entry gives it a one-line reason in a comment and explains the choice in its description, so a reviewer can push back.
+`composites/` is a last resort. Before adding to it, put the component in the feature that uses it. Add it to `composites/` only when leaving it out would mean copying a large block of code into several features; "two features might use this someday" is not enough. `npm run lint` fails on any top-level entry in `src/composites/` that is not in `compositesAllowlist` in `eslint.config.js`. A pull request that adds an entry gives it a one-line reason in a comment and explains the choice in its description, so a reviewer can push back.
 
 Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. A section counts on its own, and its feature's count leaves it out. Make a section when one screen embeds a sub-screen big enough to push the feature past the cap and a sibling feature will not do. A section is flat: it has no `components/`, `hooks/`, `contexts/` or nested sections, and cannot be imported by another feature. `ui/` has no cap. `npm run lint` checks this.
 
@@ -109,7 +109,7 @@ Every layer except `lib` may import `assets/`, and `app`, features, composites a
 
 All backend calls live in `domains/`, in query factories and write hooks. Only a domain's non-UI files (and `app` itself) import the shared axios client. Only `lib/` files and a domain's non-UI files import the plain one, `src/lib/plainHttp.ts`. Everything else calls a query, a hook or a `lib/` helper instead. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
 
-`npm run lint` enforces the folder shapes and the import rules (`boundaries/*` in `.eslintrc.cjs`), and its error message names the fix. Files that still break a rule are listed in `.eslintrc.cjs` with the reason; do not add to those lists.
+`npm run lint` enforces the folder shapes and the import rules (`boundaries/*` in `eslint.config.js`), and its error message names the fix. Files that still break a rule are listed in `eslint.config.js` with the reason; do not add to those lists.
 
 ## One job per file
 
@@ -178,7 +178,7 @@ Every request goes through axios. There are two clients:
 -   The shared client, `@/app/axios.config`, is for brainlife's backend. It sends the user's token.
 -   The plain client, `@/lib/plainHttp`, is for S3, presigned links and other sites, so the user's token never leaves brainlife.
 
-Do not call `fetch`, `XMLHttpRequest`, `EventSource` or `navigator.sendBeacon`. Import `isAxiosError` and `AxiosError` from `axios` by name, never its default export. `npm run lint` checks this. The files that still break these rules are in temporary lists at the top of `.eslintrc.cjs`, and those lists only shrink.
+Do not call `fetch`, `XMLHttpRequest`, `EventSource` or `navigator.sendBeacon`. Import `isAxiosError` and `AxiosError` from `axios` by name, never its default export. `npm run lint` checks this. The files that still break these rules are in temporary lists at the top of `eslint.config.js`, and those lists only shrink.
 
 Only a person may decide to add another axios client. An agent does not add one, disable or loosen these rules, or add to the temporary lists. If one of those seems needed, stop and ask a person.
 
@@ -217,7 +217,7 @@ Browser tests in `e2e/` are TypeScript (`.ts`), so `npm run verify` type-checks 
 
 ## Lint and format
 
-ESLint and Prettier are how files get cleaned up. Prettier is enforced as an ESLint error (`prettier/prettier` in `.eslintrc.cjs`). Config is `.prettierrc.json`: single quotes, semicolons, ES5 trailing commas, 4-space indent, print width 120.
+ESLint and Prettier are how files get cleaned up. Prettier is enforced as an ESLint error (`prettier/prettier` in `eslint.config.js`). Config is `.prettierrc.json`: single quotes, semicolons, ES5 trailing commas, 4-space indent, print width 120.
 
 After editing, format and lint the files you changed. Do not reformat the rest of the repo.
 
@@ -248,7 +248,7 @@ The work is done when `npm run verify` exits 0 in your worktree. Run it before y
 
 Get to green by fixing code. Keep the checks as strong as you found them:
 
--   Leave verification config unchanged unless the issue asks for the change: `.eslintrc.cjs`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
+-   Leave verification config unchanged unless the issue asks for the change: `eslint.config.js`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
 -   Leave `scripts/build.sh` alone. It builds production on the server.
 -   Keep every existing assertion. When a test fails, fix the code or explain on the PR why the expectation changed.
 -   When a lint rule must be disabled, use a single-line disable with a reason: `// eslint-disable-next-line some-rule -- reason`. Use `@ts-expect-error -- reason` in place of `@ts-ignore`, and run every test instead of using `.skip` or `.only`. `npm run verify` fails on these patterns.
