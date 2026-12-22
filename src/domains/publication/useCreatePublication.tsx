@@ -6,7 +6,10 @@ import { IPublicationRequest } from './Publication.model';
 function useCreatePublication() {
     return useMutation<IPublicationRequest, AxiosError, Partial<IPublicationRequest>, [string]>({
         mutationFn: async (publication: Partial<IPublicationRequest>) => {
-            const res = await axiosInstance.post(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`, publication);
+            const res = await axiosInstance.post<IPublicationRequest>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
+                publication
+            );
             return res.data;
         },
         mutationKey: ['publications'],

@@ -9,6 +9,108 @@ import TaskFile, { TaskFileSelection } from './TaskFile';
 import { getDownloadURLForFile } from './TaskFile.helpers';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
 
+function TaskDirectoryRows({
+    files,
+    taskId,
+    path,
+    directoryName,
+    depth,
+    selectedPath,
+    onSelectFile,
+    token,
+    ...runProps
+}: TaskFileRunProps &
+    TaskFileSelection & {
+        files: ReturnType<typeof useTaskFileList>;
+        token: string | undefined;
+        taskId: string;
+        path: string;
+        directoryName: string | undefined;
+        depth: number;
+    }) {
+    const run = { taskId, ...runProps };
+
+    if (files.loading || files.refreshing) {
+        return (
+            <TableRow>
+                <TableCell sx={[TaskFilesTableCell, { padding: '0px' }]} colSpan={4}>
+                    <Skeleton
+                        height="20px"
+                        sx={{
+                            borderRadius: '0px',
+                            transformOrigin: '0 0',
+                            transform: 'none',
+                        }}
+                    />
+                </TableCell>
+            </TableRow>
+        );
+    }
+    if (files.error || files.invalidated) {
+        return (
+            <TableRow>
+                <TableCell sx={TaskFilesTableCell} colSpan={4}>
+                    <Typography
+                        color="error"
+                        variant="body2"
+                        sx={{ paddingLeft: `${(depth + 1) * 2}rem`, fontSize: '10px' }}
+                    >
+                        {files.invalidated ? 'These task files changed. Refresh the task.' : files.error}
+                    </Typography>
+                </TableCell>
+            </TableRow>
+        );
+    }
+
+    return (
+        <>
+            {files.available && files.files.length === 0 && (
+                <TableRow>
+                    <TableCell>
+                        <Typography>No files</Typography>
+                    </TableCell>
+                </TableRow>
+            )}
+            {files.files.map((file) => (
+                <Fragment key={file.filename}>
+                    {file.directory ? (
+                        <TaskDirectory
+                            {...run}
+                            token={token}
+                            selectedPath={selectedPath}
+                            onSelectFile={onSelectFile}
+                            depth={depth + 1}
+                            taskId={taskId || ''}
+                            path={`${path}/${file.filename}`}
+                            file={file}
+                        />
+                    ) : (
+                        <TaskFile
+                            {...run}
+                            token={token}
+                            selectedPath={selectedPath}
+                            onSelectFile={onSelectFile}
+                            taskId={taskId || ''}
+                            path={`${path}/${file.filename}`}
+                            depth={depth + 1}
+                            file={file}
+                        />
+                    )}
+                </Fragment>
+            ))}
+            {files.hasMore && (
+                <TableRow>
+                    <TableCell colSpan={4} sx={TaskFilesTableCell}>
+                        <Button size="small" disabled={files.loadingMore} onClick={files.loadMore}>
+                            {files.loadingMore ? 'Loading…' : `Load more in ${directoryName}`}
+                        </Button>
+                    </TableCell>
+                </TableRow>
+            )}
+        </>
+    );
+}
+
 function TaskDirectory({
     taskId,
     path,
@@ -102,79 +204,18 @@ function TaskDirectory({
                     </Typography>
                 </TableCell>
             </TableRow>
-            {loadDirectory &&
-                (files.loading || files.refreshing ? (
-                    <TableRow>
-                        <TableCell sx={[TaskFilesTableCell, { padding: '0px' }]} colSpan={4}>
-                            <Skeleton
-                                height="20px"
-                                sx={{
-                                    borderRadius: '0px',
-                                    transformOrigin: '0 0',
-                                    transform: 'none',
-                                }}
-                            />
-                        </TableCell>
-                    </TableRow>
-                ) : files.error || files.invalidated ? (
-                    <TableRow>
-                        <TableCell sx={TaskFilesTableCell} colSpan={4}>
-                            <Typography
-                                color="error"
-                                variant="body2"
-                                sx={{ paddingLeft: `${(depth + 1) * 2}rem`, fontSize: '10px' }}
-                            >
-                                {files.invalidated ? 'These task files changed. Refresh the task.' : files.error}
-                            </Typography>
-                        </TableCell>
-                    </TableRow>
-                ) : (
-                    <>
-                        {files.available && files.files.length === 0 && (
-                            <TableRow>
-                                <TableCell>
-                                    <Typography>No files</Typography>
-                                </TableCell>
-                            </TableRow>
-                        )}
-                        {files.files.map((file) => (
-                            <Fragment key={file.filename}>
-                                {file.directory ? (
-                                    <TaskDirectory
-                                        {...run}
-                                        token={token}
-                                        selectedPath={selectedPath}
-                                        onSelectFile={onSelectFile}
-                                        depth={depth + 1}
-                                        taskId={taskId || ''}
-                                        path={`${path}/${file.filename}`}
-                                        file={file}
-                                    />
-                                ) : (
-                                    <TaskFile
-                                        {...run}
-                                        token={token}
-                                        selectedPath={selectedPath}
-                                        onSelectFile={onSelectFile}
-                                        taskId={taskId || ''}
-                                        path={`${path}/${file.filename}`}
-                                        depth={depth + 1}
-                                        file={file}
-                                    />
-                                )}
-                            </Fragment>
-                        ))}
-                        {files.hasMore && (
-                            <TableRow>
-                                <TableCell colSpan={4} sx={TaskFilesTableCell}>
-                                    <Button size="small" disabled={files.loadingMore} onClick={files.loadMore}>
-                                        {files.loadingMore ? 'Loading…' : `Load more in ${file.filename}`}
-                                    </Button>
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </>
-                ))}
+            {loadDirectory && (
+                <TaskDirectoryRows
+                    {...run}
+                    files={files}
+                    path={path}
+                    directoryName={file.filename}
+                    depth={depth}
+                    selectedPath={selectedPath}
+                    onSelectFile={onSelectFile}
+                    token={token}
+                />
+            )}
         </>
     );
 }

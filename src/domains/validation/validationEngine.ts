@@ -100,7 +100,7 @@ export function formatMetric(value: unknown) {
 }
 
 export function engineError(error: unknown) {
-    if (isAxiosError(error)) {
+    if (isAxiosError<{ message?: string }>(error)) {
         if (error.response?.status === 404 || error.response?.status === 503)
             return error.response?.data?.message || 'The validation engine service is not available yet.';
         return error.response?.data?.message || 'The request failed. Please try again.';

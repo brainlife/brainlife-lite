@@ -20,14 +20,15 @@ const MAX_AGE = 24 * 60 * 60 * 1000;
 const namespace = `v1:${import.meta.env.VITE_WAREHOUSE_API_URL}:`;
 type CatalogSnapshot = { data: unknown; updatedAt: number };
 export interface CatalogStorage {
-    read(key: string): Promise<CatalogSnapshot | undefined>;
+    /** Whatever is stored under the key; check it with isCatalogSnapshot before use. */
+    read(key: string): Promise<unknown>;
     write(key: string, snapshot: CatalogSnapshot): Promise<void>;
 }
 
 // IndexedDB keeps the few MB of metadata off localStorage's synchronous path.
 const indexedDBStorage: CatalogStorage = {
     async read(key) {
-        return transact('readonly', (store) => store.get(key));
+        return transact<unknown>('readonly', (store) => store.get(key));
     },
     async write(key, snapshot) {
         await transact('readwrite', (store) => store.put(snapshot, key));
@@ -60,6 +61,16 @@ function transact<T>(mode: IDBTransactionMode, request: (store: IDBObjectStore) 
             }
         };
     });
+}
+
+function isCatalogSnapshot(value: unknown): value is CatalogSnapshot {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        'data' in value &&
+        'updatedAt' in value &&
+        Number.isFinite(value.updatedAt)
+    );
 }
 
 function validData(key: QueryKey, data: unknown) {
@@ -107,8 +118,7 @@ export function startPublicCatalogCache(client: QueryClient, storage: CatalogSto
                 const snapshot = await storage.read(namespace + JSON.stringify(key));
                 if (
                     !active ||
-                    !snapshot ||
-                    !Number.isFinite(snapshot.updatedAt) ||
+                    !isCatalogSnapshot(snapshot) ||
                     snapshot.updatedAt > Date.now() ||
                     Date.now() - snapshot.updatedAt > MAX_AGE ||
                     !validData(key, snapshot.data) ||

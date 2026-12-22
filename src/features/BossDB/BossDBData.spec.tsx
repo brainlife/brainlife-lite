@@ -89,7 +89,8 @@ describe('BossDB data table', () => {
             }
             if (String(url).endsWith('/channels/query')) {
                 const experiment = body.Experiment?.split('/').pop() ?? '';
-                const channels = experiment === 'empty' ? [] : experiment === 'scan' ? ['em', 'seg'] : ['em'];
+                const channelsByExperiment: Record<string, string[]> = { empty: [], scan: ['em', 'seg'] };
+                const channels = channelsByExperiment[experiment] ?? ['em'];
                 return Promise.resolve({
                     data: {
                         count: channels.length,

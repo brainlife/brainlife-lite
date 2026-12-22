@@ -92,6 +92,10 @@ describe('persistent public catalog cache', () => {
             { data, updatedAt: Date.now() - 25 * 60 * 60 * 1000 },
             { data: [null], updatedAt: Date.now() },
             { data, updatedAt: Date.now() + 60_000 },
+            { data, updatedAt: 'yesterday' },
+            { updatedAt: Date.now() },
+            'not a snapshot',
+            null,
         ]) {
             const client = new QueryClient();
             const cache = startPublicCatalogCache(

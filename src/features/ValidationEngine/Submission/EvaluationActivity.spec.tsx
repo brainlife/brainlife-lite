@@ -52,3 +52,27 @@ describe('EvaluationActivity submission choice', () => {
         expect(shownTeam()).toBe('Team C');
     });
 });
+
+describe('EvaluationActivity update label', () => {
+    it.each([
+        ['Updates paused', { error: 'Offline', loading: true }],
+        ['Loading', { loading: true }],
+        ['Saved', {}],
+        ['Auto-updating', { batches: [{ ...batches[0], status: 'evaluating' }] }],
+    ])('shows %s', (label, props) => {
+        render(
+            <MemoryRouter>
+                <EvaluationActivity
+                    batches={batches}
+                    loading={false}
+                    busy={false}
+                    progress={{}}
+                    uploadErrors={{}}
+                    renderResume={() => null}
+                    {...props}
+                />
+            </MemoryRouter>
+        );
+        expect(screen.getByText(label)).toBeTruthy();
+    });
+});

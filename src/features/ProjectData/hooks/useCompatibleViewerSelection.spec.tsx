@@ -25,24 +25,24 @@ const mask = dataset('mask-extra', 'neuro/mask');
 
 const dwi = dataset('diffusion', 'neuro/dwi');
 
+const filesByDatasetId: [string, string[]][] = [
+    ['anatomy', ['t1.nii.gz']],
+    ['tensor', ['fa.nii.gz', 'rd.nii.gz']],
+    ['mask', ['mask.nii.gz']],
+    ['diffusion', ['dwi.nii.gz']],
+];
+
+function filesForUrl(url: string, overrides: Record<string, string[]>) {
+    const match = [...Object.entries(overrides), ...filesByDatasetId].find(([datasetId]) => url.includes(datasetId));
+    return match?.[1] ?? ['track.tck'];
+}
+
 function mockApi(overrides: Record<string, string[]> = {}) {
     vi.mocked(api.get).mockImplementation(async (url) => {
         if (url.endsWith('/mrview-files')) {
-            const id = Object.keys(overrides).find((key) => url.includes(key));
             return {
                 data: {
-                    files: (id
-                        ? overrides[id]
-                        : url.includes('anatomy')
-                          ? ['t1.nii.gz']
-                          : url.includes('tensor')
-                            ? ['fa.nii.gz', 'rd.nii.gz']
-                            : url.includes('mask')
-                              ? ['mask.nii.gz']
-                              : url.includes('diffusion')
-                                ? ['dwi.nii.gz']
-                                : ['track.tck']
-                    ).map((name) => ({ name, size: 1024 })),
+                    files: filesForUrl(url, overrides).map((name) => ({ name, size: 1024 })),
                 },
             } as never;
         }

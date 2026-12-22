@@ -8,7 +8,10 @@ function useUpdateRuleById() {
     const queryClient = useQueryClient();
     return useMutation<IRule, AxiosError, { rule: Partial<IRule>; projectId: string }, [string]>({
         mutationFn: async ({ rule }) => {
-            const res = await axiosInstance.put(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule/${rule._id}`, rule);
+            const res = await axiosInstance.put<IRule>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/${rule._id}`,
+                rule
+            );
             return res.data;
         },
         mutationKey: ['rule'],

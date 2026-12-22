@@ -20,6 +20,8 @@ function ProcessEditorDataNode(props: NodeProps<IProcessEditorDataNodeData>) {
     const subjectSession = formatSubjectSession(data.subject, data.session);
 
     const sourceFailed = data.producerStatus === ETaskStatus.FAILED;
+    let borderColor = sourceFailed ? 'red.400' : color;
+    if (selected) borderColor = 'blue.900';
 
     useEffect(() => {
         updateNodeInternals(id);
@@ -46,8 +48,8 @@ function ProcessEditorDataNode(props: NodeProps<IProcessEditorDataNodeData>) {
                     cursor: 'pointer',
                     overflow: 'visible',
                     backgroundColor: sourceFailed ? 'red.50' : 'background.paper',
-                    border: selected ? '3px solid' : sourceFailed ? '3px dashed' : '3px solid',
-                    borderColor: selected ? 'blue.900' : sourceFailed ? 'red.400' : color,
+                    border: !selected && sourceFailed ? '3px dashed' : '3px solid',
+                    borderColor,
                     boxShadow: selected ? 3 : 0,
                     transition: 'border-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease',
                     '&:hover': {

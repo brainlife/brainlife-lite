@@ -9,6 +9,80 @@ import { sleekScrollbarSx } from '@/ui/sx.helpers';
 const SHOWN = 6;
 const FILL_MIN_HEIGHT = 200;
 
+function DatatypeTotals({
+    totals,
+    nameOf,
+    emptyText,
+    fillHeight,
+}: Pick<ReturnType<typeof useDashboardDatatypes>, 'totals' | 'nameOf'> & {
+    emptyText: string;
+    fillHeight: boolean;
+}) {
+    if (totals.length === 0) {
+        return (
+            <Typography variant="data" color="text.secondary">
+                {emptyText}
+            </Typography>
+        );
+    }
+
+    const limit = fillHeight ? totals.length : SHOWN;
+    const shown = totals.slice(0, limit);
+    const rest = totals.slice(limit);
+    const largest = shown[0]?.size || 1;
+
+    return (
+        <Box sx={fillHeight ? { flex: 1, minHeight: FILL_MIN_HEIGHT, position: 'relative' } : undefined}>
+            <Stack
+                spacing={1}
+                sx={
+                    fillHeight
+                        ? {
+                              ...sleekScrollbarSx,
+                              position: 'absolute',
+                              inset: 0,
+                              overflowY: 'auto',
+                              pr: 0.5,
+                          }
+                        : undefined
+                }
+            >
+                {shown.map((total) => {
+                    const name = nameOf(total.datatypeId);
+                    const color = legacyBrainlifeStringToColor(name);
+                    return (
+                        <Box key={total.datatypeId} sx={{ minWidth: 0 }}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                                <Typography variant="data" sx={{ color }} noWrap>
+                                    {name}
+                                </Typography>
+                                <Typography variant="data" sx={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+                                    {prettyBytes(total.size)} ({total.subjects.toLocaleString()})
+                                </Typography>
+                            </Box>
+                            <Box
+                                sx={{
+                                    mt: 0.25,
+                                    height: 6,
+                                    borderRadius: 1,
+                                    bgcolor: color,
+                                    opacity: 0.85,
+                                    width: `${Math.max(2, (total.size / largest) * 100)}%`,
+                                }}
+                            />
+                        </Box>
+                    );
+                })}
+                {rest.length > 0 && (
+                    <Typography variant="caption" color="text.secondary">
+                        + {rest.length} more datatypes · {prettyBytes(rest.reduce((sum, t) => sum + t.size, 0))}
+                    </Typography>
+                )}
+            </Stack>
+        </Box>
+    );
+}
+
 /**
  * Size per datatype across the user's projects, or one project with `scope`
  * (subjects in parentheses), largest first.
@@ -29,10 +103,6 @@ function CardDatatypes({
 }) {
     const { projects } = useDashboardProjects(userId, scope);
     const { totals, nameOf, isLoading } = useDashboardDatatypes(userId, scope);
-    const limit = fillHeight ? totals.length : SHOWN;
-    const shown = totals.slice(0, limit);
-    const rest = totals.slice(limit);
-    const largest = shown[0]?.size || 1;
 
     return (
         <PageSection title={title}>
@@ -44,63 +114,8 @@ function CardDatatypes({
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={160} />
-                ) : totals.length === 0 ? (
-                    <Typography variant="data" color="text.secondary">
-                        {emptyText}
-                    </Typography>
                 ) : (
-                    <Box sx={fillHeight ? { flex: 1, minHeight: FILL_MIN_HEIGHT, position: 'relative' } : undefined}>
-                        <Stack
-                            spacing={1}
-                            sx={
-                                fillHeight
-                                    ? {
-                                          ...sleekScrollbarSx,
-                                          position: 'absolute',
-                                          inset: 0,
-                                          overflowY: 'auto',
-                                          pr: 0.5,
-                                      }
-                                    : undefined
-                            }
-                        >
-                            {shown.map((total) => {
-                                const name = nameOf(total.datatypeId);
-                                const color = legacyBrainlifeStringToColor(name);
-                                return (
-                                    <Box key={total.datatypeId} sx={{ minWidth: 0 }}>
-                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                                            <Typography variant="data" sx={{ color }} noWrap>
-                                                {name}
-                                            </Typography>
-                                            <Typography
-                                                variant="data"
-                                                sx={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}
-                                            >
-                                                {prettyBytes(total.size)} ({total.subjects.toLocaleString()})
-                                            </Typography>
-                                        </Box>
-                                        <Box
-                                            sx={{
-                                                mt: 0.25,
-                                                height: 6,
-                                                borderRadius: 1,
-                                                bgcolor: color,
-                                                opacity: 0.85,
-                                                width: `${Math.max(2, (total.size / largest) * 100)}%`,
-                                            }}
-                                        />
-                                    </Box>
-                                );
-                            })}
-                            {rest.length > 0 && (
-                                <Typography variant="caption" color="text.secondary">
-                                    + {rest.length} more datatypes ·{' '}
-                                    {prettyBytes(rest.reduce((sum, t) => sum + t.size, 0))}
-                                </Typography>
-                            )}
-                        </Stack>
-                    </Box>
+                    <DatatypeTotals totals={totals} nameOf={nameOf} emptyText={emptyText} fillHeight={fillHeight} />
                 )}
             </Stack>
         </PageSection>

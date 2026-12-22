@@ -9,7 +9,7 @@ function useSetProjectProtocols(projectId: string) {
     const queryClient = useQueryClient();
     return useMutation<{ protocols: IProjectProtocolEntry[] }, AxiosError, IProjectProtocolEntry[]>({
         mutationFn: async (protocols) => {
-            const res = await axiosInstance.put(
+            const res = await axiosInstance.put<{ protocols: IProjectProtocolEntry[] }>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}project/${encodeURIComponent(projectId)}/protocols`,
                 { protocols }
             );

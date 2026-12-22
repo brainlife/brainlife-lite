@@ -138,15 +138,17 @@ it('shows a missing-file error without substituting or highlighting another log'
     expect(await screen.findByText('original CloudWatch output')).toBeInTheDocument();
 });
 it('does not attribute legacy saved logs to a cached error target', async () => {
-    mocks.get.mockImplementation((url: string) =>
-        Promise.resolve({
-            data: url.includes('/s3preview')
-                ? { ...savedLog, provenance: 'legacy', uploadStatus: 'unknown', runId: 'job' }
-                : url.includes('/awslogs')
-                  ? { events: [{ timestamp: 1, message: 'original CloudWatch output' }] }
-                  : { status: 'FAILED' },
-        })
-    );
+    mocks.get.mockImplementation((url: string) => {
+        if (url.includes('/s3preview')) {
+            return Promise.resolve({
+                data: { ...savedLog, provenance: 'legacy', uploadStatus: 'unknown', runId: 'job' },
+            });
+        }
+        if (url.includes('/awslogs')) {
+            return Promise.resolve({ data: { events: [{ timestamp: 1, message: 'original CloudWatch output' }] } });
+        }
+        return Promise.resolve({ data: { status: 'FAILED' } });
+    });
     const onRunInvalidated = vi.fn();
     render(<AwsBatchTask task={task} logTarget={evidence} onRunInvalidated={onRunInvalidated} />, { wrapper });
     expect(await screen.findByText(/Open it in Files\/Logs to inspect it/)).toBeInTheDocument();

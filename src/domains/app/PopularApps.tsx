@@ -29,6 +29,11 @@ function PopularAppCard({
           }
         : { component: RouterLink, to: `/apps/${app._id}` };
 
+    let cursor: string | undefined;
+    if (onSelect) cursor = isDisabled ? 'not-allowed' : 'pointer';
+    let hoverBgcolor: string | undefined;
+    if (!isDisabled) hoverBgcolor = isSelected ? 'action.selected' : 'surfaceMuted';
+
     return (
         <Paper
             elevation={0}
@@ -42,11 +47,11 @@ function PopularAppCard({
                 p: 1.5,
                 textDecoration: 'none',
                 color: 'inherit',
-                cursor: onSelect ? (isDisabled ? 'not-allowed' : 'pointer') : undefined,
+                cursor,
                 opacity: isDisabled ? 0.5 : undefined,
                 bgcolor: isSelected ? 'action.selected' : undefined,
                 '&:hover': {
-                    bgcolor: isDisabled ? undefined : isSelected ? 'action.selected' : 'surfaceMuted',
+                    bgcolor: hoverBgcolor,
                 },
             }}
         >

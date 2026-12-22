@@ -12,6 +12,52 @@ import type { IProcessEditorAppNodeData, IProcessEditorDataNodeData } from '@/do
 import ProcessEditorNodeModalApp from './ProcessEditorNodeModalApp';
 import ProcessEditorNodeModalData from './ProcessEditorNodeModalData';
 
+function ProcessEditorNodeModalContent({
+    selectedNode,
+    tasksById,
+}: {
+    selectedNode: Node | undefined;
+    tasksById: Map<string, ITask>;
+}) {
+    if (!selectedNode) {
+        return (
+            <>
+                <DialogTitle sx={{ pr: 6 }}>
+                    <Skeleton width="60%" />
+                </DialogTitle>
+                <DialogContent dividers>
+                    <Skeleton width="100%" height={240} sx={{ transform: 'none' }} />
+                </DialogContent>
+            </>
+        );
+    }
+
+    if (selectedNode.type === PROCESS_EDITOR_APP_NODE_TYPE && selectedNode.data) {
+        return (
+            <ProcessEditorNodeModalApp key={selectedNode.id} data={selectedNode.data as IProcessEditorAppNodeData} />
+        );
+    }
+
+    if (selectedNode.type === PROCESS_EDITOR_DATA_NODE_TYPE && selectedNode.data) {
+        return (
+            <ProcessEditorNodeModalData
+                key={selectedNode.id}
+                data={selectedNode.data as IProcessEditorDataNodeData}
+                tasksById={tasksById}
+            />
+        );
+    }
+
+    return (
+        <>
+            <DialogTitle sx={{ pr: 6 }}>
+                <Typography color="error">Could not load this node</Typography>
+            </DialogTitle>
+            <DialogContent dividers />
+        </>
+    );
+}
+
 function ProcessEditorNodeModal({
     isOpen,
     onClose,
@@ -30,34 +76,9 @@ function ProcessEditorNodeModal({
         [nodes, processEditorNodeId]
     );
 
-    const isAppNode = selectedNode?.type === PROCESS_EDITOR_APP_NODE_TYPE;
-    const isDataNode = selectedNode?.type === PROCESS_EDITOR_DATA_NODE_TYPE;
-    const appNodeData = isAppNode ? (selectedNode.data as IProcessEditorAppNodeData) : null;
-    const dataNodeData = isDataNode ? (selectedNode.data as IProcessEditorDataNodeData) : null;
-
     return (
         <Dialog open={isOpen} onClose={onClose} fullWidth maxWidth="md" scroll="paper">
-            {!selectedNode ? (
-                <>
-                    <DialogTitle sx={{ pr: 6 }}>
-                        <Skeleton width="60%" />
-                    </DialogTitle>
-                    <DialogContent dividers>
-                        <Skeleton width="100%" height={240} sx={{ transform: 'none' }} />
-                    </DialogContent>
-                </>
-            ) : isAppNode && appNodeData ? (
-                <ProcessEditorNodeModalApp key={processEditorNodeId} data={appNodeData} />
-            ) : isDataNode && dataNodeData ? (
-                <ProcessEditorNodeModalData key={processEditorNodeId} data={dataNodeData} tasksById={tasksById} />
-            ) : (
-                <>
-                    <DialogTitle sx={{ pr: 6 }}>
-                        <Typography color="error">Could not load this node</Typography>
-                    </DialogTitle>
-                    <DialogContent dividers />
-                </>
-            )}
+            <ProcessEditorNodeModalContent selectedNode={selectedNode} tasksById={tasksById} />
             <IconButton
                 onMouseDown={(event) => {
                     event.preventDefault();

@@ -39,6 +39,39 @@ function ResourceMeta({ icon, children }: { icon: ReactNode; children: ReactNode
     );
 }
 
+function ResourceStatusChip({ resource }: { resource: IResource }) {
+    if (!resource.active) {
+        return (
+            <Chip size="small" label="Inactive" icon={<PauseCircle size={12} />} variant="filled" sx={statusChipSx} />
+        );
+    }
+    if (resource.status === 'failed') {
+        return (
+            <Chip
+                size="small"
+                color="error"
+                label="Failed"
+                icon={<AlertTriangle size={12} />}
+                variant="filled"
+                sx={statusChipSx}
+            />
+        );
+    }
+    if (resource.status === 'ok') {
+        return (
+            <Chip
+                size="small"
+                color="success"
+                label="Healthy"
+                icon={<CheckCircle2 size={12} />}
+                variant="filled"
+                sx={statusChipSx}
+            />
+        );
+    }
+    return <Chip size="small" label="Unknown" variant="filled" sx={statusChipSx} />;
+}
+
 function ResourcesPageListItem({
     resource,
     users,
@@ -55,30 +88,6 @@ function ResourcesPageListItem({
     );
     const runningJobCount = resource.active ? taskData?.running.length ?? 0 : 0;
     const maxTasks = resource.config?.maxtask;
-
-    const statusChip = !resource.active ? (
-        <Chip size="small" label="Inactive" icon={<PauseCircle size={12} />} variant="filled" sx={statusChipSx} />
-    ) : resource.status === 'failed' ? (
-        <Chip
-            size="small"
-            color="error"
-            label="Failed"
-            icon={<AlertTriangle size={12} />}
-            variant="filled"
-            sx={statusChipSx}
-        />
-    ) : resource.status === 'ok' ? (
-        <Chip
-            size="small"
-            color="success"
-            label="Healthy"
-            icon={<CheckCircle2 size={12} />}
-            variant="filled"
-            sx={statusChipSx}
-        />
-    ) : (
-        <Chip size="small" label="Unknown" variant="filled" sx={statusChipSx} />
-    );
 
     return (
         <PageSectionListItem to={resource._id ? `/resources/${resource._id}` : undefined}>
@@ -104,7 +113,7 @@ function ResourcesPageListItem({
                         >
                             {resource.name}
                         </Typography>
-                        {statusChip}
+                        <ResourceStatusChip resource={resource} />
                     </Box>
 
                     {resource.config?.desc && (

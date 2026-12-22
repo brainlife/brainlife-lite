@@ -173,11 +173,13 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
             setSearchParams(
                 (prev) => {
                     const currentIds = searchParamsToProcessesSelectedTaskIds(prev);
-                    const nextIds = selected
-                        ? currentIds.includes(taskId)
-                            ? currentIds
-                            : [...currentIds, taskId]
-                        : currentIds.filter((id) => id !== taskId);
+                    if (!selected) {
+                        return processesSelectedTaskIdsToSearchParams(
+                            prev,
+                            currentIds.filter((id) => id !== taskId)
+                        );
+                    }
+                    const nextIds = currentIds.includes(taskId) ? currentIds : [...currentIds, taskId];
                     return processesSelectedTaskIdsToSearchParams(prev, nextIds);
                 },
                 { replace: true }

@@ -47,6 +47,7 @@ function ProcessEditorEdge({
     const datatypeLabel = data?.datatypeName ? formatDatatypeToShortName(data.datatypeName) : undefined;
 
     const sourceFailed = sourceStatus === ETaskStatus.FAILED;
+    const defaultOpacity = targetIsArchived ? 1 : 0.4;
 
     return (
         <>
@@ -58,7 +59,7 @@ function ProcessEditorEdge({
                     ...style,
                     stroke: sourceFailed ? 'red' : edgeColor,
                     strokeWidth: typeof style.strokeWidth === 'number' ? style.strokeWidth : 2,
-                    opacity: typeof style.opacity === 'number' ? style.opacity : targetIsArchived ? 1 : 0.4,
+                    opacity: typeof style.opacity === 'number' ? style.opacity : defaultOpacity,
                     strokeDasharray: sourceFailed ? '8 6' : style.strokeDasharray,
                     strokeLinecap: 'round',
                     strokeLinejoin: 'round',

@@ -7,12 +7,58 @@ import {
 } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeAtAGlance from '@/features/Datatypes/components/DatatypeAtAGlance';
 import DatatypeUploadHints from '@/features/Datatypes/components/DatatypeUploadHints';
-import { datasetQueries } from '@/domains/dataset/datasetQueries';
+import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
 import { Link as RouterLink } from 'react-router-dom';
+
+function SampleDatasets({
+    sampleIds,
+    datasets,
+    isLoading,
+    isError,
+}: {
+    sampleIds: string[];
+    datasets: IDatasetWithDatatypeAndUIs[] | undefined;
+    isLoading: boolean;
+    isError: boolean;
+}) {
+    if (sampleIds.length === 0) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                No sample datasets
+            </Typography>
+        );
+    }
+    if (isLoading) return <Skeleton variant="rectangular" height={80} sx={{ borderRadius: 1 }} />;
+
+    const samplesById = new Map((datasets ?? []).map((dataset) => [dataset._id, dataset]));
+    return (
+        <Stack spacing={1}>
+            {isError && (
+                <Typography variant="body2" color="error">
+                    Sample datasets could not be loaded.
+                </Typography>
+            )}
+            {sampleIds.map((sampleId) => {
+                const dataset = samplesById.get(sampleId);
+                const label = getSampleDatasetLabel(dataset, sampleId);
+                const path = getSampleDatasetPath(dataset);
+                return path ? (
+                    <Link key={sampleId} component={RouterLink} to={path} variant="body2">
+                        {label}
+                    </Link>
+                ) : (
+                    <Typography key={sampleId} variant="body2">
+                        {label}
+                    </Typography>
+                );
+            })}
+        </Stack>
+    );
+}
 
 function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
     const maintainerIds = [...new Set(datatype.admins ?? [])].filter(Boolean);
@@ -23,7 +69,6 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
         isLoading: samplesLoading,
         isError: samplesError,
     } = useQuery(datasetQueries.byIds.ids(sampleIds));
-    const samplesById = new Map((sampleDatasets ?? []).map((dataset) => [dataset._id, dataset]));
 
     return (
         <Stack spacing={2}>
@@ -85,35 +130,12 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
             </PageSection>
 
             <PageSection title="Sample Data">
-                {sampleIds.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary">
-                        No sample datasets
-                    </Typography>
-                ) : samplesLoading ? (
-                    <Skeleton variant="rectangular" height={80} sx={{ borderRadius: 1 }} />
-                ) : (
-                    <Stack spacing={1}>
-                        {samplesError && (
-                            <Typography variant="body2" color="error">
-                                Sample datasets could not be loaded.
-                            </Typography>
-                        )}
-                        {sampleIds.map((sampleId) => {
-                            const dataset = samplesById.get(sampleId);
-                            const label = getSampleDatasetLabel(dataset, sampleId);
-                            const path = getSampleDatasetPath(dataset);
-                            return path ? (
-                                <Link key={sampleId} component={RouterLink} to={path} variant="body2">
-                                    {label}
-                                </Link>
-                            ) : (
-                                <Typography key={sampleId} variant="body2">
-                                    {label}
-                                </Typography>
-                            );
-                        })}
-                    </Stack>
-                )}
+                <SampleDatasets
+                    sampleIds={sampleIds}
+                    datasets={sampleDatasets}
+                    isLoading={samplesLoading}
+                    isError={samplesError}
+                />
             </PageSection>
 
             <DatatypeUploadHints datatype={datatype} />

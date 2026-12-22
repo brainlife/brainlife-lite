@@ -14,7 +14,7 @@ function useCopyProtocol() {
     const queryClient = useQueryClient();
     return useMutation<IProtocolDetail, AxiosError, ICopyProtocol>({
         mutationFn: async ({ protocolId, owner, name }) => {
-            const res = await axiosInstance.post(
+            const res = await axiosInstance.post<IProtocolDetail>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}protocol/${encodeURIComponent(protocolId)}/copy`,
                 name === undefined ? { owner } : { owner, name }
             );

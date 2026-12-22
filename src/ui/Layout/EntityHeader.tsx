@@ -29,7 +29,7 @@ function EntityHeader({
         );
 
     return (
-        <Paper elevation={0} sx={[{ minWidth: 0, p: 2 }, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]}>
+        <Paper elevation={0} sx={[{ minWidth: 0, p: 2 }, ...(Array.isArray(sx) ? sx : [sx])]}>
             <Stack direction="row" spacing={2} useFlexGap alignItems="flex-start">
                 {avatar ? (
                     <Box

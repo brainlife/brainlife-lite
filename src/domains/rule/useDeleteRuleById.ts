@@ -40,7 +40,9 @@ function useDeleteRuleById() {
 
             await removeJobsFromRule(ruleId);
 
-            const res = await axiosInstance.delete(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule/${ruleId}`);
+            const res = await axiosInstance.delete<{ status: string }>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/${ruleId}`
+            );
             return res.data;
         },
         onSuccess: (_, { ruleId, projectId }) => {

@@ -12,7 +12,7 @@ function useSendChatFeedback() {
             messageId: string;
             feedback: 'up' | 'down';
         }) => {
-            const res = await axiosInstance.post(
+            const res = await axiosInstance.post<unknown>(
                 `${import.meta.env.VITE_ASSISTANT_API_URL}/sessions/${sessionId}/messages/${messageId}/feedback`,
                 { feedback }
             );

@@ -14,11 +14,9 @@ function ProjectsList({ projects }: { projects: IProject[] }) {
     const [scrollMargin, setScrollMargin] = useState(0);
     const mdDown = useMediaQuery((theme) => theme.breakpoints.down('md'), { noSsr: true });
     const smDown = useMediaQuery((theme) => theme.breakpoints.down('sm'), { noSsr: true });
-    const rowHeight = smDown
-        ? EXTRA_NARROW_PROJECT_ROW_HEIGHT
-        : mdDown
-          ? NARROW_PROJECT_ROW_HEIGHT
-          : PROJECT_ROW_HEIGHT;
+    let rowHeight = PROJECT_ROW_HEIGHT;
+    if (smDown) rowHeight = EXTRA_NARROW_PROJECT_ROW_HEIGHT;
+    else if (mdDown) rowHeight = NARROW_PROJECT_ROW_HEIGHT;
 
     useLayoutEffect(() => {
         const listElement = listRef.current;

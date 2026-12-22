@@ -13,7 +13,7 @@ export const SidePanelValuesContext = createContext<SidePanelValues | undefined>
 });
 
 function openWidth(size: number) {
-    const percentage = size >= 1 ? 1 : size <= 0 ? 0 : size;
+    const percentage = Math.min(Math.max(size, 0), 1);
     return Math.min(Math.max(MAX_SIZE * percentage, MIN_SIZE), MAX_SIZE);
 }
 

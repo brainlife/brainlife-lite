@@ -26,7 +26,7 @@ function useUpdateProjectPipelines() {
             try {
                 const updatedPipeline = removeUnwantedFields(pipeline);
 
-                const res = await axiosInstance.put(
+                const res = await axiosInstance.put<{ status: string }>(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,
                     updatedPipeline
                 );

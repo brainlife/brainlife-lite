@@ -164,11 +164,9 @@ function PublicDatasetsAggregateFilters({
                                 : matchingDatasets.filter((dataset) => dataset.source === source).length;
                         const loading = source === 'all' ? isLoading : loadingSources.includes(source);
                         const failed = source === 'all' ? isError : failedSources.includes(source);
-                        const countLabel = failed
-                            ? 'Unavailable'
-                            : loading
-                              ? '…'
-                              : `${count.toLocaleString()}${source === 'all' && hasPartialError ? ' available' : ''}`;
+                        let countLabel = `${count.toLocaleString()}${source === 'all' && hasPartialError ? ' available' : ''}`;
+                        if (failed) countLabel = 'Unavailable';
+                        else if (loading) countLabel = '…';
                         return (
                             <ToggleButton
                                 key={source}

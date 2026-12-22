@@ -78,12 +78,10 @@ export function subjectKey(dataset: IDataset) {
     return dataset.meta?.subject || '';
 }
 export function isCompatibleSelection(datasets: IDataset[], viewer: ComboViewer = 'mrview') {
-    const imageBases = datasets.filter((dataset) => BASE_TYPES.includes(datatypeName(dataset)));
-    const bases = imageBases.length
-        ? imageBases
-        : viewer === 'mrview' && datasets.some((dataset) => roleFor(dataset, viewer) === 'odf')
-          ? datasets.filter((dataset) => isBaseCandidate(dataset, viewer)).slice(0, 1)
-          : [];
+    let bases = datasets.filter((dataset) => BASE_TYPES.includes(datatypeName(dataset)));
+    if (!bases.length && viewer === 'mrview' && datasets.some((dataset) => roleFor(dataset, viewer) === 'odf')) {
+        bases = datasets.filter((dataset) => isBaseCandidate(dataset, viewer)).slice(0, 1);
+    }
     const kinds = bases.map((dataset) => datatypeName(dataset).replace(/^neuro\//, ''));
     const roles = datasets.map((dataset) => roleFor(dataset, viewer, bases[0]?._id));
     return (
