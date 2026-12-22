@@ -32,6 +32,7 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
         apps,
         statuses,
     } = useProjectListItem(project);
+    const sizeSuffix = dataObjectSize ? ` (${prettyBytes(dataObjectSize)})` : '';
     const membershipMeta = membershipRole ? MEMBERSHIP_ROLE_META[membershipRole] : null;
 
     return (
@@ -164,15 +165,7 @@ function ProjectListItem({ height, ...project }: IProject & { height?: number })
                             />
                             <MetaStat
                                 icon={<BrainCog size={13} />}
-                                label={
-                                    isMediumOrSmaller
-                                        ? dataObjectSize
-                                            ? `${dataObjectCount} (${prettyBytes(dataObjectSize)})`
-                                            : `${dataObjectCount}`
-                                        : `${dataObjectCount} data objects${
-                                              dataObjectSize ? ` (${prettyBytes(dataObjectSize)})` : ''
-                                          }`
-                                }
+                                label={`${dataObjectCount}${isMediumOrSmaller ? '' : ' data objects'}${sizeSuffix}`}
                             />
                             <MetaStat
                                 icon={<Workflow size={13} />}

@@ -5,6 +5,19 @@ import PanelPlot from './PanelPlot';
 
 const PLOT_HEIGHT = 300;
 
+function PhenotypePlot({ phenotype }: { phenotype: ReturnType<typeof usePhenotypeCard> }) {
+    if (phenotype.isLoading) return <Skeleton variant="rounded" height={PLOT_HEIGHT} />;
+    if (phenotype.isError) return <Alert severity="info">Could not load the phenotype tables.</Alert>;
+    if (!phenotype.panel || phenotype.panel.series.length === 0) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                No values to plot in this column.
+            </Typography>
+        );
+    }
+    return <PanelPlot panel={phenotype.panel} height={PLOT_HEIGHT} />;
+}
+
 export default function PhenotypeSection({
     projectId,
     canReadTables,
@@ -69,17 +82,7 @@ export default function PhenotypeSection({
                     ))}
                 </TextField>
             </Stack>
-            {phenotype.isLoading ? (
-                <Skeleton variant="rounded" height={PLOT_HEIGHT} />
-            ) : phenotype.isError ? (
-                <Alert severity="info">Could not load the phenotype tables.</Alert>
-            ) : !phenotype.panel || phenotype.panel.series.length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
-                    No values to plot in this column.
-                </Typography>
-            ) : (
-                <PanelPlot panel={phenotype.panel} height={PLOT_HEIGHT} />
-            )}
+            <PhenotypePlot phenotype={phenotype} />
             {phenotype.panel && phenotype.panel.missing > 0 && (
                 <Typography variant="caption" color="text.secondary">
                     Subjects without a value: {phenotype.panel.missing}
