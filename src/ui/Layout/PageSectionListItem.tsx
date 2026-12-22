@@ -1,6 +1,7 @@
 import { Box, type SxProps, type Theme } from '@mui/material';
 import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { toSxArray } from '@/ui/sx.helpers';
 
 const itemSx = {
     p: 2,
@@ -16,7 +17,7 @@ const linkSx = {
 } as const;
 
 function PageSectionListItem({ children, to, sx }: { children: ReactNode; to?: string; sx?: SxProps<Theme> }) {
-    const sxItems = Array.isArray(sx) ? sx : [sx];
+    const sxItems = toSxArray(sx);
 
     if (to) {
         return (

@@ -102,7 +102,7 @@ function isViewerFilePending(error: unknown): boolean {
     if (status !== 500) return false;
     // Amaretti forwards SFTP stat errors through its generic HTTP 500 handler.
     // Only retry the known missing-connection-file case, not every server error.
-    const data = error.response?.data;
+    const data: unknown = error.response?.data;
     const message = typeof data === 'string' ? data : JSON.stringify(data || '');
     return /url\.txt/i.test(message) && /no such file|ENOENT/i.test(message);
 }

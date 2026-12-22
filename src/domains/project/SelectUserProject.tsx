@@ -20,7 +20,7 @@ function SelectUserProject({
     fullWidth = true,
     userId,
 }: {
-    value: string | undefined;
+    value: string | null | undefined;
     onChange: (projectId: string | undefined, project: IProject | undefined) => void;
     /** Which membership buckets to include. Defaults to owner, admin, and member. */
     memberships?: UserProjectMembership[];

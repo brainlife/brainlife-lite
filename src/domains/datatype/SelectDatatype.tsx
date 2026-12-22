@@ -5,6 +5,7 @@ import { getId } from '@/lib/mongoId';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
 function SelectDatatype({
     value,
@@ -46,7 +47,7 @@ function SelectDatatype({
             isOptionEqualToValue={(option, selected) => getId(option) === getId(selected)}
             getOptionLabel={(option) => option?.name || ''}
             onChange={(_, newValue) => onChange(newValue)}
-            renderOption={(props, option) => {
+            renderOption={(props: AutocompleteOptionProps, option) => {
                 const { key, ...optionProps } = props;
                 return (
                     <Box key={key} component="li" {...optionProps}>

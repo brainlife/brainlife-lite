@@ -132,7 +132,7 @@ function useWebSocket<T>({
 
             refState.ws.onmessage = (message: MessageEvent<string>) => {
                 try {
-                    const parsedData: T = JSON.parse(message.data);
+                    const parsedData = JSON.parse(message.data) as T;
                     onMessageRef.current?.(parsedData, controller);
                 } catch (err) {
                     console.error('WebSocket message parse error:', err);

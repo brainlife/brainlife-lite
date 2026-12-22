@@ -1,6 +1,7 @@
 import { Button, ButtonProps, Menu, MenuItem } from '@mui/material';
 import { Check, ChevronDown } from 'lucide-react';
 import { ReactNode, useState } from 'react';
+import { toSxArray } from '@/ui/sx.helpers';
 
 export type SortByOption<Value extends string> = {
     value: Value;
@@ -43,7 +44,7 @@ function SortBy<Value extends string>({
                         fontWeight: 500,
                         px: 1.5,
                     },
-                    ...(Array.isArray(sx) ? sx : [sx]),
+                    ...toSxArray(sx),
                 ]}
                 {...buttonProps}
                 aria-haspopup="menu"

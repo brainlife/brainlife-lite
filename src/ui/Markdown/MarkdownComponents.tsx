@@ -3,7 +3,7 @@ import type { SxProps, Theme, TypographyProps } from '@mui/material';
 import { createContext, useContext } from 'react';
 import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import type { Components, ExtraProps } from 'react-markdown';
-import { sleekScrollbarSx } from '@/ui/sx.helpers';
+import { sleekScrollbarSx, toSxArray } from '@/ui/sx.helpers';
 
 export type TagProps<Tag extends keyof React.JSX.IntrinsicElements> = ComponentPropsWithoutRef<Tag> & ExtraProps;
 
@@ -31,7 +31,7 @@ export function makeElement<Tag extends keyof React.JSX.IntrinsicElements>(
 export function makeScrollableTable(scrollSx: SxProps<Theme>, MuiComponent: ElementType, tableStyle: IElementStyle) {
     return function ScrollableTable(props: TagProps<'table'>) {
         return (
-            <Box sx={[sleekScrollbarSx, ...(Array.isArray(scrollSx) ? scrollSx : [scrollSx])]}>
+            <Box sx={[sleekScrollbarSx, ...toSxArray(scrollSx)]}>
                 <MuiComponent component="table" {...tableStyle} {...withoutNode(props)} />
             </Box>
         );

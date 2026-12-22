@@ -147,7 +147,7 @@ function isJsonFile(fileName: string, contentType: string) {
 
 function tryFormatJson(content: string) {
     try {
-        const parsed = JSON.parse(content);
+        const parsed = JSON.parse(content) as unknown;
         return JSON.stringify(parsed, null, 2);
     } catch {
         return null;

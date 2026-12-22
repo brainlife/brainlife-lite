@@ -62,7 +62,7 @@ function PipelineAppNodeModalSummary({
                     All automations
                 </Button>
                 <Box sx={{ p: 1 }}>
-                    {[...Array(4)].map((_, index) => (
+                    {Array.from({ length: 4 }, (_, index) => (
                         <Box key={index} display="flex" mb={2}>
                             <Skeleton variant="circular" width={40} height={40} sx={{ mr: 2 }} />
                             <Box display="flex" flexDirection="column" width="100%">

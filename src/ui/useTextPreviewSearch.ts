@@ -13,7 +13,7 @@ export function useTextPreviewSearch({ content, previewKind, showMarkdownRaw, ha
     const [searchQuery, setSearchQuery] = useState('');
     const [activeMatchIndex, setActiveMatchIndex] = useState(0);
     const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
-    const monacoRef = useRef<Parameters<OnMount>[1] | null>(null);
+    const monacoRef = useRef<unknown>(null);
     const decorationsRef = useRef<ReturnType<Parameters<OnMount>[0]['createDecorationsCollection']> | null>(null);
     const preContainerRef = useRef<HTMLPreElement | null>(null);
 
