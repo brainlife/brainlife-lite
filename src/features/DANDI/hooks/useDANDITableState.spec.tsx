@@ -11,12 +11,13 @@ const state = vi.hoisted(() => ({
     dataTableFilters: { version: 'draft', pageIndex: 0, pageSize: 20, searchTerm: '', fileType: '' },
     assets: [] as { asset_id: string; path: string }[],
     placeholder: false,
+    count: 40,
 }));
 vi.mock('../contexts/DANDINavigationContext', () => ({
     useDANDINavigation: () => ({ ...state, updateDataTableFilter: vi.fn() }),
 }));
 vi.mock('@tanstack/react-query', () => ({
-    useQuery: () => ({ data: { assets: state.assets, count: 40 }, isPlaceholderData: state.placeholder }),
+    useQuery: () => ({ data: { assets: state.assets, count: state.count }, isPlaceholderData: state.placeholder }),
 }));
 vi.mock('@/domains/dandi/dandiQueries', () => ({ dandiQueries: { assets: vi.fn() } }));
 
@@ -25,6 +26,7 @@ describe('DANDI selection and mapping state', () => {
         state.identifier = '000724';
         state.dataTableFilters.version = 'draft';
         state.placeholder = false;
+        state.count = 40;
         state.assets = [
             {
                 asset_id: 'raw',
@@ -150,5 +152,17 @@ describe('DANDI selection and mapping state', () => {
         expect(result.current.table.getRow('dwi').getCanSelect()).toBe(true);
         expect(result.current.table.getRow('json').getCanSelect()).toBe(false);
         expect(result.current.table.getRow('nwb').getCanSelect()).toBe(true);
+    });
+
+    it('counts the assets on screen while the next page loads, and the new count once it arrives', () => {
+        state.count = 40;
+        state.placeholder = true;
+        const { result, rerender } = renderHook(() => useDANDITableState({ defaultVersion: 'draft' }));
+        expect(result.current.assetCount).toBe(40);
+        state.count = 3;
+        state.placeholder = false;
+        rerender();
+        expect(result.current.assetCount).toBe(3);
+        expect(result.current.table.getPageCount()).toBe(1);
     });
 });

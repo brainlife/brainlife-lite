@@ -6,10 +6,10 @@ import { deleteAutomationGroup, updateAutomationGroup } from '@/domains/rule/use
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useParams } from 'react-router-dom';
-import { resolveGroupColor } from './PipelineGroupNode';
+import { resolveGroupColor } from '@/features/ProjectProcessingPipeline/Graph/PipelineGroupNode';
 
 function EditAutomationGroupDialog({
     isOpen,
@@ -32,13 +32,6 @@ function EditAutomationGroupDialog({
     const [name, setName] = useState(initialName);
     const [color, setColor] = useState(resolveGroupColor(initialColor));
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        setName(initialName);
-        setColor(resolveGroupColor(initialColor));
-        setDeleteConfirmOpen(false);
-    }, [isOpen, initialName, initialColor]);
 
     const handleClose = () => {
         if (updatePipelinesIsPending) return;

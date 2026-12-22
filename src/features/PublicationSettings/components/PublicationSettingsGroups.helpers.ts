@@ -7,7 +7,9 @@ import {
     IPublicationGroupSubject,
 } from '@/domains/publication/Publication.model';
 
-export type MediaDraftType = 'interactive' | 'viewer-link' | 'image' | 'video' | 'asset';
+import type { NonInteractiveMediaType } from '@/features/PublicationSettings/components/publicationGroupMedia.helpers';
+
+export type MediaDraftType = 'interactive' | NonInteractiveMediaType;
 
 function formatBytes(bytes?: number) {
     if (!bytes || bytes <= 0) return '0 B';
@@ -264,4 +266,54 @@ export function moveItem<T>(items: T[], fromIndex: number, delta: number) {
     const [item] = next.splice(fromIndex, 1);
     next.splice(nextIndex, 0, item);
     return next;
+}
+
+export function normalizeAuthor(author: string | IPublicationGroupAuthor): IPublicationGroupAuthor {
+    return typeof author === 'string' ? { name: author, aff: [] } : author;
+}
+
+export function affiliationNamesFor(author: IPublicationGroupAuthor, affiliations: string[] | undefined) {
+    return (author.aff || []).map((affiliationIndex) => {
+        const name = affiliations?.[affiliationIndex];
+        return name?.trim() || `Affiliation ${affiliationIndex + 1}`;
+    });
+}
+
+export function summarizeAffiliationNames(names: string[]) {
+    if (names.length === 0) return 'No affiliations';
+    if (names.length === 1) return names[0];
+    return `${names.length} affiliations`;
+}
+
+/** Drops an affiliation and shifts the affiliation indexes that authors hold. */
+export function removeAffiliationAt(
+    group: Pick<IPublicationGroup, 'affiliations' | 'authors'>,
+    affiliationIndex: number
+): Pick<IPublicationGroup, 'affiliations' | 'authors'> {
+    const affiliations = [...(group.affiliations || [])];
+    affiliations.splice(affiliationIndex, 1);
+    const authors = (group.authors || []).map((author) => {
+        const normalized = normalizeAuthor(author);
+        return {
+            ...normalized,
+            aff: (normalized.aff || [])
+                .filter((idx) => idx !== affiliationIndex)
+                .map((idx) => (idx > affiliationIndex ? idx - 1 : idx)),
+        };
+    });
+    return { affiliations, authors };
+}
+
+export function toggleAuthorAffiliation(
+    authors: NonNullable<IPublicationGroup['authors']>,
+    authorIndex: number,
+    affiliationIndex: number
+) {
+    const normalized = normalizeAuthor(authors[authorIndex]);
+    // Older publications may store affiliation indexes as strings.
+    const current = (normalized.aff || []).map(Number);
+    const selected = current.includes(affiliationIndex)
+        ? current.filter((item) => item !== affiliationIndex)
+        : [...current, affiliationIndex];
+    return updateAt(authors, authorIndex, { ...normalized, aff: selected.sort((a, b) => a - b) });
 }

@@ -1,5 +1,5 @@
 import { SkaiIcon } from '@/ui/SkaiIcon';
-import { useAssistantContext } from '@/domains/assistant/AssistantContext';
+import { useAssistantContext } from '@/domains/assistantChat/AssistantContext';
 import { EMessageType } from '@/domains/assistant/Assistant.model';
 import { appQueries } from '@/domains/app/appQueries';
 import { Box, Chip, IconButton, InputAdornment, Link, Paper, Stack, TextField, Typography } from '@mui/material';

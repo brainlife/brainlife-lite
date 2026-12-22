@@ -1,4 +1,3 @@
-import type { IConfigureAppConfig } from '@/domains/app/App.model';
 import { appConfigsAsList } from '@/domains/app/App.helpers';
 import { buildRule } from '@/domains/rule/Rule.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
@@ -6,16 +5,16 @@ import { ruleQueries } from '@/domains/rule/ruleQueries';
 import useUpdateRuleById from '@/domains/rule/useUpdateRuleById';
 import { IApp } from '@/domains/app/App.model';
 import { ITaskConfig } from '@/domains/instance/Instance.model';
-import { IRule, IRuleInputControl } from '@/domains/rule/Rule.model';
+import { IRule } from '@/domains/rule/Rule.model';
 import { composeOutputTag } from '@/domains/rule/Rule.utils';
 import { Box, Button, Stack, Tab, Tabs, TextField } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { Formik } from 'formik';
 import { ArrowLeft } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { IRuleModalConfigureState, IRuleOutputControl, TWizardStep } from './AddRuleModal.types';
+import { IRuleModalConfigureState, TWizardStep } from '../hooks/useAddRuleForm';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
@@ -36,40 +35,21 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
     const currentStepIndex = tabs.findIndex((tab) => tab.key === currentStep);
     const [ruleName, setRuleName] = useState(rule.name || '');
 
-    const [appConfigs, setAppConfigs] = useState<IConfigureAppConfig[]>([]);
-    const [globalInputSubjectFilter, setGlobalInputSubjectFilter] = useState<string>();
-    const [globalInputSessionFilter, setGlobalInputSessionFilter] = useState<string>();
-    const [ruleInputSettings, setRuleInputSettings] = useState<
-        {
-            value: IRuleInputControl;
-            input: IApp['inputs'][0];
-        }[]
-    >([]);
-    const [ruleOutputSettings, setRuleOutputSettings] = useState<
-        {
-            value: IRuleOutputControl;
-            output: IApp['outputs'][0];
-        }[]
-    >([]);
-
-    useEffect(() => {
-        if (!rule || !app) return;
-
+    const [prevRule, setPrevRule] = useState(rule);
+    if (prevRule !== rule) {
+        setPrevRule(rule);
         setRuleName(rule.name || '');
+    }
 
-        const configsAsList = appConfigsAsList(app);
-        setAppConfigs(
-            configsAsList.map((config) => ({
+    const initialValues: IRuleModalConfigureState = useMemo(
+        () => ({
+            appConfigs: appConfigsAsList(app).map((config) => ({
                 ...config,
                 value: rule.config?.[config.configKey] ?? config.value,
-            }))
-        );
-
-        setGlobalInputSubjectFilter(rule.subject_match);
-        setGlobalInputSessionFilter(rule.session_match);
-
-        setRuleInputSettings(
-            app.inputs.map((input) => {
+            })),
+            globalInputSubjectFilter: rule.subject_match,
+            globalInputSessionFilter: rule.session_match,
+            ruleInputSettings: app.inputs.map((input) => {
                 const inputId = input.id as string;
                 return {
                     input: { ...input },
@@ -84,11 +64,8 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                         filterByTags: rule.input_tags?.[inputId] || [],
                     },
                 };
-            })
-        );
-
-        setRuleOutputSettings(
-            app.outputs.map((output) => {
+            }),
+            ruleOutputSettings: app.outputs.map((output) => {
                 const outputId = output.id as string;
                 return {
                     output: { ...output },
@@ -98,9 +75,10 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                         includeOutput: rule.archive?.[outputId]?.do ?? !!output.archive,
                     },
                 };
-            })
-        );
-    }, [app, rule]);
+            }),
+        }),
+        [app, rule]
+    );
 
     const handleTabChange = useCallback((_event: React.SyntheticEvent, newValue: number) => {
         setCurrentStep(tabs[newValue].key);
@@ -178,7 +156,7 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                     onBack();
                 },
                 onError: (err) => {
-                    console.log({ err });
+                    console.error(err);
                     enqueueSnackbar('There was an error updating the automation', {
                         variant: 'error',
                         anchorOrigin: { vertical: 'top', horizontal: 'right' },
@@ -218,13 +196,7 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
             </Tabs>
 
             <Formik
-                initialValues={{
-                    appConfigs,
-                    ruleInputSettings,
-                    globalInputSubjectFilter,
-                    globalInputSessionFilter,
-                    ruleOutputSettings,
-                }}
+                initialValues={initialValues}
                 enableReinitialize
                 validateOnMount
                 validate={addRuleValidationFunction}

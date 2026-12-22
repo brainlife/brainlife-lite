@@ -35,10 +35,13 @@ function DebouncedFreeSoloFilter({
     const onCommitRef = useRef(onCommit);
     onCommitRef.current = onCommit;
 
-    useEffect(() => {
+    const [prevValue, setPrevValue] = useState(value);
+
+    if (value !== prevValue) {
+        setPrevValue(value);
         setInputValue(value ?? '');
         lastEmitted.current = value ?? '';
-    }, [value]);
+    }
 
     const emit = (nextValue: string) => {
         const next = nextValue.trim();

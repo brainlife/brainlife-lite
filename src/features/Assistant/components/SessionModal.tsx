@@ -18,9 +18,9 @@ import { assistantQueries } from '@/domains/assistant/assistantQueries';
 import { useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
+import { ReadOnlyAssistantProvider } from '@/domains/assistantChat/AssistantContext';
 import { IChatSessionSummary } from '@/domains/assistant/Assistant.model';
-import ChatContent from '@/domains/assistant/ChatContent';
+import ChatContent from '@/domains/assistantChat/ChatContent';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 function formatDate(dateStr?: string): string {

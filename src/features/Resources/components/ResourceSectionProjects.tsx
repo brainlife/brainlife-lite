@@ -136,15 +136,13 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
             )}
 
             {!isLoading && filteredProjects.length > 0 && (
-                <>
-                    <List disablePadding sx={{ ...sleekScrollbarSx, maxHeight: 300, overflow: 'auto' }}>
-                        {filteredProjects.map((project) => (
-                            <Box key={project._id} sx={{ pb: 1, pr: 1 }}>
-                                <ResourceProjectListItem project={project} />
-                            </Box>
-                        ))}
-                    </List>
-                </>
+                <List disablePadding sx={{ ...sleekScrollbarSx, maxHeight: 300, overflow: 'auto' }}>
+                    {filteredProjects.map((project) => (
+                        <Box key={project._id} sx={{ pb: 1, pr: 1 }}>
+                            <ResourceProjectListItem project={project} />
+                        </Box>
+                    ))}
+                </List>
             )}
 
             {!isLoading && filteredPrivateGroupIds.length > 0 && (

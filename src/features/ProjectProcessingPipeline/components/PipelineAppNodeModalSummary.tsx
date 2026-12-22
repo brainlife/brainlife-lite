@@ -1,28 +1,12 @@
 import ConfirmationDialog from '@/ui/ConfirmationDialog';
-import { getLogStatusGroupsForRuleLog } from '@/domains/rule/Flowchart.helpers';
-import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
-import { projectQueries } from '@/domains/project/projectQueries';
-import { ruleQueries } from '@/domains/rule/ruleQueries';
-import useDeleteRuleById from '@/domains/rule/useDeleteRuleById';
-import useGetRuleLogByRuleId from '@/domains/rule/useGetRuleLog';
-import useUpdateProjectPipelines from '@/domains/rule/useUpdateProjectPipelines';
-import { moveRuleInPipeline, type MoveRuleTarget } from '@/domains/rule/useUpdateProjectPipelines.helpers';
-import { IApp } from '@/domains/app/App.model';
-import { IProjectPipelineGroup } from '@/domains/rule/Pipeline.model';
+import RuleLogFinishedGroups from '@/features/ProjectProcessingPipeline/RuleDetails/RuleLogFinishedGroups';
+import RuleLogProcessingGroups from '@/features/ProjectProcessingPipeline/RuleDetails/RuleLogProcessingGroups';
 import { Alert, Box, Button, Menu, MenuItem, Skeleton, Tab, Tabs, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowLeftRight, Pencil, Trash } from 'lucide-react';
 import ProcessesListIcon from '@/ui/ProcessesListIcon';
-import { useSnackbar } from 'notistack';
-import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import usePipelineAppNodeModalSummary, { type SummaryTab } from '../hooks/usePipelineAppNodeModalSummary';
 import PipelineAppNodeModalSummaryAttention from './PipelineAppNodeModalSummaryAttention';
-import PipelineAppNodeModalSummaryFinished from './PipelineAppNodeModalSummaryFinished';
-import PipelineAppNodeModalSummaryProcessing from './PipelineAppNodeModalSummaryProcessing';
 import PipelineAppNodeModalSummaryWaiting from './PipelineAppNodeModalSummaryWaiting';
-
-type SummaryTab = 'waiting' | 'attention' | 'processing' | 'complete';
 
 function PipelineAppNodeModalSummary({
     ruleId,
@@ -33,100 +17,30 @@ function PipelineAppNodeModalSummary({
     onBack: () => void;
     onEdit: () => void;
 }) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const { data: rule, isLoading: ruleIsLoading } = useQuery(ruleQueries.detail(ruleId));
-    const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { data: ruleLog, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
-    const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
-    const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
-    const { closePipelineModal, goToProcesses } = useProjectProcessingNavigation();
-    const { enqueueSnackbar } = useSnackbar();
-    const [activeTab, setActiveTab] = useState<SummaryTab>('waiting');
-    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-    const [moveMenuAnchor, setMoveMenuAnchor] = useState<HTMLElement | null>(null);
-
-    const { waitingGroups, completeGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
-        return getLogStatusGroupsForRuleLog(ruleLog);
-    }, [ruleLog]);
-
-    const attentionGroupsCount = failedGroups.length + ambiguousGroups.length;
-    const tabCounts: Record<SummaryTab, number> = {
-        waiting: waitingGroups.length,
-        attention: attentionGroupsCount,
-        processing: processingGroups.length,
-        complete: completeGroups.length,
-    };
-
-    const pipelineGroupOptions = useMemo((): PipelineGroupOption[] => {
-        return (project?.pipelines?.items || []).flatMap((item, itemIndex) => {
-            if (item.type !== 'group') return [];
-            const group = item as IProjectPipelineGroup;
-            return [
-                {
-                    itemIndex,
-                    id: group.id,
-                    name: group.name || `Group ${itemIndex + 1}`,
-                },
-            ];
-        });
-    }, [project?.pipelines?.items]);
-
-    const currentGroupId = useMemo(() => {
-        if (!ruleId || !project?.pipelines?.items) return undefined;
-        for (const item of project.pipelines.items) {
-            if (item.type !== 'group') continue;
-            const group = item as IProjectPipelineGroup;
-            if ((group.items || []).some((groupItem) => groupItem.ruleId === ruleId)) {
-                return group.id;
-            }
-        }
-        return undefined;
-    }, [project?.pipelines?.items, ruleId]);
-
-    const goToRuleProcesses = (options?: { selectedInstance?: string | null }) => {
-        if (!rule) return;
-        const github = (rule.app as IApp)?.github;
-        goToProcesses({
-            filters: { ...(github ? { app: github } : {}) },
-            ...(options?.selectedInstance ? { selectedInstance: options.selectedInstance } : {}),
-        });
-    };
-
-    const handleMoveToGroup = (target: MoveRuleTarget) => {
-        if (!projectId || !project?.pipelines || !ruleId) return;
-        updatePipelines(
-            { projectId, pipeline: moveRuleInPipeline(project.pipelines, ruleId, target) },
-            {
-                onSuccess: () => {
-                    enqueueSnackbar({ variant: 'success', message: 'Automation moved' });
-                    setMoveMenuAnchor(null);
-                },
-                onError: () => {
-                    enqueueSnackbar({ variant: 'error', message: 'There was an error moving the automation' });
-                },
-            }
-        );
-    };
-
-    const handleDeleteRule = () => {
-        if (!rule?._id) return;
-        deleteRule(
-            {
-                ruleId: rule._id,
-                projectId: rule.project as string,
-            },
-            {
-                onSuccess: () => {
-                    enqueueSnackbar({ variant: 'success', message: 'Automation deleted' });
-                    setDeleteDialogOpen(false);
-                    closePipelineModal();
-                },
-                onError: () => {
-                    enqueueSnackbar({ variant: 'error', message: 'There was an error' });
-                },
-            }
-        );
-    };
+    const {
+        rule,
+        isLoading,
+        isError,
+        activeTab,
+        setActiveTab,
+        tabCounts,
+        waitingGroups,
+        completeGroups,
+        ambiguousGroups,
+        processingGroups,
+        failedGroups,
+        pipelineGroupOptions,
+        currentGroupId,
+        updatePipelinesIsPending,
+        deleteRuleIsPending,
+        deleteDialogOpen,
+        setDeleteDialogOpen,
+        moveMenuAnchor,
+        setMoveMenuAnchor,
+        handleProcessesOpen,
+        handleMoveToGroup,
+        handleDeleteConfirm,
+    } = usePipelineAppNodeModalSummary(ruleId);
 
     if (isError) {
         return (
@@ -141,7 +55,7 @@ function PipelineAppNodeModalSummary({
         );
     }
 
-    if (isLoading || ruleIsLoading) {
+    if (isLoading) {
         return (
             <Box>
                 <Button size="small" startIcon={<ArrowLeft size={16} />} onClick={onBack} sx={{ mb: 2 }}>
@@ -184,7 +98,7 @@ function PipelineAppNodeModalSummary({
                         size="small"
                         variant="outlined"
                         color="primary"
-                        onClick={() => goToRuleProcesses()}
+                        onClick={() => handleProcessesOpen()}
                         startIcon={<ProcessesListIcon size={14} />}
                     >
                         Processes
@@ -289,17 +203,11 @@ function PipelineAppNodeModalSummary({
                     )}
 
                     {activeTab === 'processing' && (
-                        <PipelineAppNodeModalSummaryProcessing
-                            groups={processingGroups}
-                            onGoToProcesses={goToRuleProcesses}
-                        />
+                        <RuleLogProcessingGroups groups={processingGroups} onGoToProcesses={handleProcessesOpen} />
                     )}
 
                     {activeTab === 'complete' && (
-                        <PipelineAppNodeModalSummaryFinished
-                            groups={completeGroups}
-                            onGoToProcesses={goToRuleProcesses}
-                        />
+                        <RuleLogFinishedGroups groups={completeGroups} onGoToProcesses={handleProcessesOpen} />
                     )}
                 </>
             )}
@@ -312,7 +220,7 @@ function PipelineAppNodeModalSummary({
                             setDeleteDialogOpen(false);
                             return;
                         }
-                        handleDeleteRule();
+                        handleDeleteConfirm();
                     }}
                     isLoading={deleteRuleIsPending}
                     title="Delete Automation"

@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { Settings2 } from 'lucide-react';
 import { useState } from 'react';
-import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
+import { IGraphViewSettings } from '@/features/ProjectProcessingPipeline/Graph/usePipelineViewSettings';
 
 type PipelineGroupBy = 'ruleGroup' | 'subjectMatch' | 'sessionMatch' | 'subjectAndSessionMatch';
 

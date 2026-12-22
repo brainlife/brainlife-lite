@@ -4,7 +4,7 @@ import useUpdateProjectById from '@/domains/project/useUpdateProjectById';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsDescription() {
@@ -12,15 +12,11 @@ function EditProjectDetailsDescription() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
-    const [projectDescription, setProjectDescription] = useState('');
-
-    useEffect(() => {
-        if (!data) return;
-        setProjectDescription(data.desc || '');
-    }, [data]);
+    const [editedProjectDescription, setEditedProjectDescription] = useState<string>();
+    const projectDescription = editedProjectDescription ?? (data?.desc || '');
 
     const handleChange = (text: string) => {
-        setProjectDescription(text);
+        setEditedProjectDescription(text);
     };
 
     const handleSave = () => {
@@ -57,7 +53,7 @@ function EditProjectDetailsDescription() {
                     value={projectDescription}
                     onChange={(e) => handleChange(e.target.value)}
                     onSave={handleSave}
-                    onCancel={() => setProjectDescription(data?.desc || '')}
+                    onCancel={() => setEditedProjectDescription(undefined)}
                     isError={projectDescription === ''}
                     errorMessage="Description is required"
                     isLoading={isPending}

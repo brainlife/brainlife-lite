@@ -10,7 +10,7 @@ function AdminRouteGuard({ children }: PropsWithChildren) {
         return <Navigate replace to="/notallowed" />;
     }
 
-    return <>{children}</>;
+    return children;
 }
 
 export default AdminRouteGuard;

@@ -4,46 +4,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as pathSx from '@/ui/pathBrowser.consts';
 import * as s3Sx from './PublicS3PathBrowser.consts';
 import { flashingRowSx } from './PublicS3PathBrowser.flash';
+import {
+    buildBreadcrumbs,
+    formatDate,
+    normalizePrefix,
+    parentPathWithinRoot,
+    parentPrefix,
+    parseS3Listing,
+    type PublicS3Object,
+} from './PublicS3PathBrowser.helpers';
 import PublicS3SelectedPaths from './PublicS3SelectedPaths';
-
-interface PublicS3Object {
-    key: string;
-    size?: number;
-    lastModified?: string;
-    isFolder: boolean;
-}
 
 interface PublicS3PathBrowserProps {
     bucketName: string;
     rootPrefix: string;
     selectedPaths: string[];
     onChange: (paths: string[]) => void;
-}
-
-function normalizePrefix(prefix: string) {
-    const trimmed = prefix.trim().replace(/^\/+/, '');
-    if (!trimmed) return '';
-    return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
-}
-
-function formatDate(date?: string) {
-    if (!date) return '';
-    const parsed = new Date(date);
-    if (Number.isNaN(parsed.getTime())) return '';
-    return parsed.toLocaleDateString();
-}
-
-function buildBreadcrumbs(rootPrefix: string, currentPath: string) {
-    const root = normalizePrefix(rootPrefix);
-    const relative = currentPath.startsWith(root) ? currentPath.slice(root.length) : currentPath;
-    const parts = relative.split('/').filter(Boolean);
-    const breadcrumbs = [{ label: root.replace(/\/$/, '') || 'root', path: root }];
-    let running = root;
-    parts.forEach((part) => {
-        running += `${part}/`;
-        breadcrumbs.push({ label: part, path: running });
-    });
-    return breadcrumbs;
 }
 
 function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }: PublicS3PathBrowserProps) {
@@ -60,9 +36,11 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
     const flashTimerRef = useRef<number | null>(null);
     const loadRequestRef = useRef(0);
 
-    useEffect(() => {
+    const [prevNormalizedRoot, setPrevNormalizedRoot] = useState(normalizedRoot);
+    if (prevNormalizedRoot !== normalizedRoot) {
+        setPrevNormalizedRoot(normalizedRoot);
         setCurrentPath(normalizedRoot);
-    }, [normalizedRoot]);
+    }
 
     const loadObjects = useCallback(async () => {
         if (!bucketName) return;
@@ -77,40 +55,10 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
             const response = await fetch(url);
             if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
 
-            const xmlText = await response.text();
-            const xml = new DOMParser().parseFromString(xmlText, 'text/xml');
-            const xmlError = xml.querySelector('Error > Message')?.textContent;
-            if (xmlError) throw new Error(xmlError);
-
-            const nextItems: PublicS3Object[] = [];
-            xml.querySelectorAll('CommonPrefixes').forEach((element) => {
-                const prefix = element.querySelector('Prefix')?.textContent || '';
-                if (!prefix || prefix === currentPath) return;
-                const name = prefix.slice(currentPath.length).replace(/\/$/, '');
-                if (!name) return;
-                nextItems.push({ key: name, isFolder: true });
-            });
-
-            xml.querySelectorAll('Contents').forEach((element) => {
-                const key = element.querySelector('Key')?.textContent || '';
-                if (!key || key === currentPath || key.endsWith('/')) return;
-                const name = key.slice(currentPath.length);
-                if (!name || name.includes('/')) return;
-                nextItems.push({
-                    key: name,
-                    isFolder: false,
-                    size: Number(element.querySelector('Size')?.textContent || 0),
-                    lastModified: element.querySelector('LastModified')?.textContent || undefined,
-                });
-            });
+            const nextItems = parseS3Listing(await response.text(), currentPath);
 
             if (requestId !== loadRequestRef.current) return;
-            setItems(
-                nextItems.sort((left, right) => {
-                    if (left.isFolder !== right.isFolder) return left.isFolder ? -1 : 1;
-                    return left.key.localeCompare(right.key);
-                })
-            );
+            setItems(nextItems);
             setLoadedPath(currentPath);
         } catch (caught) {
             if (requestId !== loadRequestRef.current) return;
@@ -145,22 +93,21 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
 
     const jumpToPath = (path: string) => {
         if (!path.startsWith(normalizedRoot)) return;
-        const trimmed = path.replace(/\/$/, '');
-        const separatorIndex = trimmed.lastIndexOf('/');
-        const parentPath = separatorIndex >= 0 ? trimmed.slice(0, separatorIndex + 1) : normalizedRoot;
         setSearch('');
         setFlashPath(null);
         setPendingJumpPath(path);
-        setCurrentPath(parentPath.startsWith(normalizedRoot) ? parentPath : normalizedRoot);
+        setCurrentPath(parentPrefix(path, normalizedRoot));
     };
 
     useEffect(() => {
         if (!pendingJumpPath || isLoading || loadedPath !== currentPath) return;
         const row = rowRefs.current.get(pendingJumpPath);
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- the jump waits for the new folder's rows to be in the DOM before it scrolls
         setPendingJumpPath(null);
         if (!row) return;
 
         if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- the flash starts with the scroll, once the row is in the DOM, and a timer ends it
         setFlashPath(pendingJumpPath);
         window.requestAnimationFrame(() => row.scrollIntoView({ behavior: 'smooth', block: 'center' }));
         flashTimerRef.current = window.setTimeout(() => {
@@ -180,15 +127,7 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
 
     const navigateUp = () => {
         if (!canNavigateUp) return;
-        const trimmed = currentPath.replace(/\/$/, '');
-        const parts = trimmed.split('/').filter(Boolean);
-        parts.pop();
-        const nextPath = parts.length ? `${parts.join('/')}/` : '';
-        if (nextPath.length >= normalizedRoot.length && nextPath.startsWith(normalizedRoot)) {
-            setCurrentPath(nextPath);
-        } else {
-            setCurrentPath(normalizedRoot);
-        }
+        setCurrentPath(parentPathWithinRoot(currentPath, normalizedRoot));
     };
 
     return (

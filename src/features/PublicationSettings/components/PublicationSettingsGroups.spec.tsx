@@ -541,6 +541,64 @@ describe('PublicationSettingsGroups interactive viewers', () => {
         expect(latestGroup?.usageNotes).toBe('Handle with care');
     });
 
+    it('tells the parent the new selected group when the selected last group is deleted', () => {
+        const onSelectedGroupIndexChange = vi.fn();
+
+        function Harness() {
+            const [value, setValue] = useState<IPublicationDetail>({
+                ...publication,
+                groups: [{ name: 'Group 1' }, { name: 'Group 2' }],
+            } as IPublicationDetail);
+            const [groupIndex, setGroupIndex] = useState(0);
+            return (
+                <PublicationSettingsGroups
+                    publication={value}
+                    onPublicationChange={setValue}
+                    selectedGroupIndex={groupIndex}
+                    onSelectedGroupIndexChange={(nextIndex) => {
+                        onSelectedGroupIndexChange(nextIndex);
+                        setGroupIndex(nextIndex);
+                    }}
+                />
+            );
+        }
+
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <ThemeProvider theme={theme}>
+                    <Harness />
+                </ThemeProvider>
+            </QueryClientProvider>
+        );
+        fireEvent.click(screen.getByRole('button', { name: '2 Group 2' }));
+        expect(screen.getByDisplayValue('Group 2')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Actions for Group 2' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete group' }));
+
+        expect(onSelectedGroupIndexChange).toHaveBeenLastCalledWith(0);
+        expect(screen.getByDisplayValue('Group 1')).toBeInTheDocument();
+    });
+
+    it('shows the last group when the selected index is past the end', () => {
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <ThemeProvider theme={theme}>
+                    <PublicationSettingsGroups
+                        publication={
+                            { ...publication, groups: [{ name: 'Group 1' }, { name: 'Group 2' }] } as IPublicationDetail
+                        }
+                        onPublicationChange={vi.fn()}
+                        selectedGroupIndex={5}
+                    />
+                </ThemeProvider>
+            </QueryClientProvider>
+        );
+
+        expect(screen.getByDisplayValue('Group 2')).toBeInTheDocument();
+    });
+
     it('does not reset the selected group while an empty publication draft initializes', () => {
         const onSelectedGroupIndexChange = vi.fn();
         renderExternallyNavigatedEditor({
@@ -549,5 +607,27 @@ describe('PublicationSettingsGroups interactive viewers', () => {
         });
 
         expect(onSelectedGroupIndexChange).not.toHaveBeenCalled();
+    });
+
+    it('shows no group form when the publication has no groups', () => {
+        renderEditor(vi.fn(), { ...publication, groups: [] });
+
+        expect(screen.getByText('Add groups to organize your publication into sub-sections.')).toBeInTheDocument();
+        expect(screen.queryByPlaceholderText('Describe how to work with this dataset.')).not.toBeInTheDocument();
+    });
+
+    it('selects the new last group after the selected last of three groups is deleted', () => {
+        renderControlledEditor({
+            ...publication,
+            groups: [{ name: 'Group 1' }, { name: 'Group 2' }, { name: 'Group 3' }],
+        } as IPublicationDetail);
+        fireEvent.click(screen.getByRole('button', { name: '3 Group 3' }));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Actions for Group 3' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete group' }));
+
+        expect(screen.getByDisplayValue('Group 2')).toBeInTheDocument();
+        expect(screen.queryByDisplayValue('Group 1')).not.toBeInTheDocument();
     });
 });

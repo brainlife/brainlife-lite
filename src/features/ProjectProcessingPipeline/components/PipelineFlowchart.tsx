@@ -16,12 +16,16 @@ import ReactFlow, {
 // eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
-import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
-import { PIPELINE_APP_NODE_TYPE, PIPELINE_EDGE_TYPE, PIPELINE_GROUP_NODE_TYPE } from '../hooks/usePipelineGraph.defs';
+import { focusSelectedNode } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.canvas';
+import {
+    PIPELINE_APP_NODE_TYPE,
+    PIPELINE_EDGE_TYPE,
+    PIPELINE_GROUP_NODE_TYPE,
+} from '@/features/ProjectProcessingPipeline/Graph/pipelineGraph.defs';
 import useGraphHover from '@/lib/useGraphHover';
-import type { IPipelineAppNodeData, IPipelineEdgeData } from '../pipeline.types';
-import PipelineEdge from './PipelineEdge';
-import PipelineGroupNode from './PipelineGroupNode';
+import type { IPipelineAppNodeData, IPipelineEdgeData } from '@/domains/pipeline/PipelineGraph.model';
+import PipelineEdge from '@/features/ProjectProcessingPipeline/Graph/PipelineEdge';
+import PipelineGroupNode from '@/features/ProjectProcessingPipeline/Graph/PipelineGroupNode';
 
 const nodeTypes = {
     [PIPELINE_APP_NODE_TYPE]: PipelineAppNode,
@@ -39,7 +43,7 @@ type PipelineFlowchartProps = PropsWithChildren<{
     onEdgesChange: (edges: Edge<IPipelineEdgeData>[]) => void;
 }>;
 
-function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEdgesChange }: PipelineFlowchartProps) {
+function PipelineFlowchart({ children, nodes, edges, onNodesChange, onEdgesChange }: PipelineFlowchartProps) {
     const { fitView, getNode, setCenter } = useReactFlow();
     const { pipelineModal, openPipelineModal, closePipelineModal } = useProjectProcessingNavigation();
     const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = useGraphHover(nodes, edges);

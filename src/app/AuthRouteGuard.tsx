@@ -13,7 +13,7 @@ function AuthRouteGuard({ children }: PropsWithChildren) {
         );
     }
 
-    return <>{children}</>;
+    return children;
 }
 
 export default AuthRouteGuard;

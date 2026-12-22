@@ -1,27 +1,21 @@
 import { datasetQueries } from '@/domains/dataset/datasetQueries';
 import useProjectPrivileges from '@/domains/project/useProjectPrivileges';
-import useUpdateDatasetById from '@/domains/dataset/useUpdateDatasetById';
 import { formatSubjectSession } from '@/domains/dataset/Dataset.helpers';
 import {
     Alert,
     AlertTitle,
     Box,
     Button,
-    Dialog,
     DialogActions,
     DialogContent,
-    DialogTitle,
     Divider,
-    IconButton,
     Skeleton,
     Tab,
     Tabs,
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { XIcon } from 'lucide-react';
-import { enqueueSnackbar } from 'notistack';
-import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DatasetProvenanceGraph from '@/composites/DatasetProvenanceGraph/DatasetProvenanceGraph';
 import Datatype from '@/domains/datatype/Datatype';
@@ -29,6 +23,8 @@ import JSONEditor from '@/ui/JSONEditor';
 import DatasetModalActions from './DatasetModalActions';
 import DatasetModalAlerts from './DatasetModalAlerts';
 import DatasetModalDetails from './DatasetModalDetails';
+import DatasetModalDialog from './DatasetModalDialog';
+import useDatasetModalForm from './useDatasetModalForm';
 
 interface IDatasetModal {
     open: boolean;
@@ -42,74 +38,6 @@ const tabSx = {
     minHeight: 40,
     px: 1.5,
 } as const;
-
-function BaseDatasetModalDialog({
-    open,
-    onClose,
-    children,
-    title,
-    actions,
-    compact = false,
-}: PropsWithChildren<
-    IDatasetModal & {
-        title: React.ReactNode;
-        actions?: React.ReactNode;
-        compact?: boolean;
-    }
->) {
-    return (
-        <Dialog
-            open={open}
-            onClose={onClose}
-            maxWidth={compact ? 'xs' : 'md'}
-            fullWidth
-            slotProps={{
-                paper: {
-                    elevation: 0,
-                    sx: {
-                        borderRadius: 0.5,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        ...(compact
-                            ? {}
-                            : {
-                                  height: '90vh',
-                                  maxHeight: '90vh',
-                              }),
-                    },
-                },
-            }}
-        >
-            {open && (
-                <>
-                    <DialogTitle
-                        sx={{
-                            px: 2.5,
-                            pt: 2.5,
-                            pb: 1,
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            justifyContent: 'space-between',
-                            gap: 1,
-                        }}
-                    >
-                        <Box sx={{ minWidth: 0, pr: 1, width: '100%' }}>{title}</Box>
-                        <IconButton
-                            size="small"
-                            onClick={onClose}
-                            aria-label="Close"
-                            sx={{ color: 'text.secondary', mt: -0.5, mr: -0.5 }}
-                        >
-                            <XIcon size={18} />
-                        </IconButton>
-                    </DialogTitle>
-                    {children}
-                    {actions}
-                </>
-            )}
-        </Dialog>
-    );
-}
 
 function DatasetModal({
     open,
@@ -131,129 +59,38 @@ function DatasetModal({
         enabled: open && !!projectId && !!data?._id,
     });
     const [selectedTab, setSelectedTab] = useState(0);
-    const [isValidJSON, setIsValidJSON] = useState(true);
-    const [isDirty, setIsDirty] = useState(false);
-    const { mutate, isPending: updateDatsetIsPending } = useUpdateDatasetById();
     const { isAdmin, isMember, isLoading: projectPrivilegesIsLoading } = useProjectPrivileges(projectId, userId);
     const userCanEdit = (isAdmin || isMember) && !projectPrivilegesIsLoading;
+    const {
+        datasetForm,
+        isDirty,
+        isValidJSON,
+        isSaving,
+        handleSubjectChange,
+        handleSessionChange,
+        handleAnnotationsChange,
+        handleDescriptionChange,
+        handleMetaChange,
+        handleJSONValidate,
+        handleSave,
+        handleReset,
+    } = useDatasetModalForm(data, projectId);
 
     const handleClose = () => {
         setSelectedTab(0);
         onClose();
     };
 
-    const [datasetForm, setDatasetForm] = useState<{
-        metaWithoutSubjectOrSession: string;
-        subject: string;
-        session: string;
-        annotations: string[]; // formerly known a tags
-        description: string;
-    }>({
-        metaWithoutSubjectOrSession: '',
-        subject: '',
-        session: '',
-        annotations: [],
-        description: '',
-    });
-
-    const handleInitializeForm = useCallback(() => {
-        setIsValidJSON(true);
-        setIsDirty(false);
-        const meta = { ...(data?.meta || {}) };
-        // It's too annoying to manage separate state for subject and session AS WELL AS
-        // maintaining the meta state via the JSONEditor (what if the JSON is invalid and the subject changes?)
-        // so lets just take them out and add them back in at the end
-        if (meta.subject) delete meta.subject;
-        if (meta.session) delete meta.session;
-
-        setDatasetForm({
-            metaWithoutSubjectOrSession: JSON.stringify(meta, undefined, 4),
-            subject: data?.meta?.subject ?? '',
-            session: data?.meta?.session ?? '',
-            annotations: data?.tags ?? [],
-            description: data?.desc ?? '',
-        });
-    }, [data]);
-
-    useEffect(() => {
-        handleInitializeForm(); // this will be triggered whenever the data changes
-    }, [handleInitializeForm]);
-
-    const handleChangeSubject = (newSubject: string) => {
-        setIsDirty(true);
-        setDatasetForm((prev) => ({ ...prev, subject: newSubject }));
-    };
-
-    const handleChangeSession = (newSession: string) => {
-        setIsDirty(true);
-        setDatasetForm((prev) => ({ ...prev, session: newSession }));
-    };
-
-    const handleChangeAnnotations = (newAnnotations: string[]) => {
-        setIsDirty(true);
-        setDatasetForm((prev) => ({ ...prev, annotations: newAnnotations }));
-    };
-
-    const handleChangeDescription = (newDescription: string) => {
-        setIsDirty(true);
-        setDatasetForm((prev) => ({ ...prev, description: newDescription }));
-    };
-
-    const handleChangeMeta = (newMeta: string | undefined) => {
-        setIsDirty(true);
-        setDatasetForm((prev) => ({ ...prev, metaWithoutSubjectOrSession: newMeta ?? '{}' }));
-    };
-
-    const handleJSONValidate = (isValid: boolean) => {
-        setIsValidJSON(isValid);
-    };
-
-    const handleSave = () => {
-        if (!data?._id || !projectId) return;
-
-        try {
-            const meta = JSON.parse(datasetForm.metaWithoutSubjectOrSession);
-            meta.subject = datasetForm.subject;
-            if (datasetForm.session === '') delete meta.session;
-
-            mutate(
-                {
-                    dataset: {
-                        _id: data._id,
-                        meta: meta,
-                        tags: datasetForm.annotations,
-                        desc: datasetForm.description,
-                    },
-                    projectId: projectId,
-                },
-                {
-                    onSuccess: () => {
-                        enqueueSnackbar('Updated dataset', { variant: 'success' });
-                        handleInitializeForm();
-                    },
-                    onError: () => {
-                        enqueueSnackbar('There was an error', { variant: 'error' });
-                    },
-                }
-            );
-        } catch {
-            enqueueSnackbar('There was an error', { variant: 'error' });
-            return;
-        }
-    };
-
-    const handleCancel = () => {
-        handleInitializeForm();
-    };
+    const closeButton = (
+        <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={handleClose}>
+            Close
+        </Button>
+    );
 
     const closeActions = (
         <>
             <Divider />
-            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>
-                <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={handleClose}>
-                    Close
-                </Button>
-            </DialogActions>
+            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>{closeButton}</DialogActions>
         </>
     );
 
@@ -261,16 +98,14 @@ function DatasetModal({
         <>
             <Divider />
             <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted', justifyContent: 'space-between' }}>
-                <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={handleClose}>
-                    Close
-                </Button>
+                {closeButton}
                 <Box sx={{ display: 'flex', gap: 1 }}>
                     <Button
                         size="small"
                         color="inherit"
                         sx={{ color: 'text.secondary' }}
                         disabled={!isDirty || !userCanEdit}
-                        onClick={handleCancel}
+                        onClick={handleReset}
                     >
                         Undo
                     </Button>
@@ -278,7 +113,7 @@ function DatasetModal({
                         size="small"
                         variant="contained"
                         disabled={!isDirty || !isValidJSON || datasetForm.subject === '' || !userCanEdit}
-                        loading={updateDatsetIsPending}
+                        loading={isSaving}
                         onClick={handleSave}
                     >
                         Save
@@ -290,10 +125,9 @@ function DatasetModal({
 
     if (isError) {
         return (
-            <BaseDatasetModalDialog
+            <DatasetModalDialog
                 open={open}
                 onClose={handleClose}
-                datasetId={datasetId}
                 compact
                 title={
                     <Typography variant="subtitle1" component="div" sx={{ fontWeight: 600, lineHeight: 1.35 }}>
@@ -307,33 +141,31 @@ function DatasetModal({
                         <AlertTitle>There was an error retrieving the dataset</AlertTitle>
                     </Alert>
                 </DialogContent>
-            </BaseDatasetModalDialog>
+            </DatasetModalDialog>
         );
     }
 
     if (isLoading) {
         return (
-            <BaseDatasetModalDialog
+            <DatasetModalDialog
                 open={open}
                 onClose={handleClose}
-                datasetId={datasetId}
                 title={<Skeleton width="60%" height={28} sx={{ transform: 'none' }} />}
                 actions={closeActions}
             >
                 <DialogContent sx={{ px: 2.5, pt: 1, pb: 2.5, flex: 1, minHeight: 0 }}>
                     <Skeleton variant="rounded" height="100%" sx={{ transform: 'none' }} />
                 </DialogContent>
-            </BaseDatasetModalDialog>
+            </DatasetModalDialog>
         );
     }
 
     const subjectSession = formatSubjectSession(datasetForm.subject, datasetForm.session);
 
     return (
-        <BaseDatasetModalDialog
+        <DatasetModalDialog
             open={open}
             onClose={handleClose}
-            datasetId={datasetId}
             title={
                 <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1, gap: 0.5, minWidth: 0 }}>
                     <Datatype
@@ -411,10 +243,10 @@ function DatasetModal({
                         session={datasetForm.session}
                         annotations={datasetForm.annotations}
                         description={datasetForm.description}
-                        onChangeSubject={handleChangeSubject}
-                        onChangeSession={handleChangeSession}
-                        onChangeAnnotations={handleChangeAnnotations}
-                        onChangeDescription={handleChangeDescription}
+                        onChangeSubject={handleSubjectChange}
+                        onChangeSession={handleSessionChange}
+                        onChangeAnnotations={handleAnnotationsChange}
+                        onChangeDescription={handleDescriptionChange}
                     />
                 )}
                 {selectedTab === 1 && <DatasetProvenanceGraph dataset={data ?? undefined} />}
@@ -433,7 +265,7 @@ function DatasetModal({
                             value={datasetForm.metaWithoutSubjectOrSession}
                             onValidate={handleJSONValidate}
                             disabled={!userCanEdit}
-                            onChange={handleChangeMeta}
+                            onChange={handleMetaChange}
                         />
                     </Box>
                 )}
@@ -443,7 +275,7 @@ function DatasetModal({
                     Invalid JSON
                 </Typography>
             )}
-        </BaseDatasetModalDialog>
+        </DatasetModalDialog>
     );
 }
 

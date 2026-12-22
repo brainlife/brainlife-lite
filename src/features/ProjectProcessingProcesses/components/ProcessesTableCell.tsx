@@ -1,4 +1,4 @@
-import TaskStatusIcon from '@/domains/task/TaskStatusIcon';
+import TaskStatusIcon from '@/domains/taskRun/TaskStatusIcon';
 import { useProjectProcessingNavigation } from '@/app/ProjectProcessingNavigationContext';
 import { getChartColorForTaskStatus, getMuiPaletteColorForTaskStatus } from '@/domains/task/useTaskStatusColor';
 import { ETaskStatus } from '@/domains/task/Task.model';

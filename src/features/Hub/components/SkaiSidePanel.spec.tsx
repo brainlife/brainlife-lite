@@ -1,4 +1,4 @@
-import { ReadOnlyAssistantProvider } from '@/domains/assistant/AssistantContext';
+import { ReadOnlyAssistantProvider } from '@/domains/assistantChat/AssistantContext';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { SnackbarProvider } from 'notistack';
 import { MemoryRouter } from 'react-router-dom';

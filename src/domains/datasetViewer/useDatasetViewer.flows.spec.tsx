@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IDataset } from '@/domains/dataset/Dataset.model';
 import type { ITask } from '@/domains/instance/Instance.model';
+import { useEffect } from 'react';
 import useDatasetViewer from './useDatasetViewer';
 
 const mocks = vi.hoisted(() => ({
@@ -297,6 +298,85 @@ describe('useDatasetViewer root dataset', () => {
         expect(result.current.selectedDatasetIds).toEqual(['B']);
         expect(result.current.selectedDataset).toBe(datasetB);
         expect(result.current.viewerFrames).toEqual({});
+    });
+
+    it('never shows the old comparison for a new root dataset, or four panels outside presentation mode', async () => {
+        const committed: { selectedIds: string[]; panelCount: number; presentation: boolean }[] = [];
+        const { result, rerender } = renderHook(
+            ({ dataset }) => {
+                const viewer = useDatasetViewer({
+                    dataset,
+                    availableDatasets: [datasetB, datasetC, datasetD, datasetE],
+                });
+                useEffect(() => {
+                    committed.push({
+                        selectedIds: viewer.selectedDatasetIds,
+                        panelCount: viewer.panelCount,
+                        presentation: viewer.isPresentationMode,
+                    });
+                });
+                return viewer;
+            },
+            { initialProps: { dataset: datasetA } }
+        );
+        await openViewer(result);
+        await toggle(result, datasetB);
+        await toggle(result, datasetC);
+        await toggle(result, datasetD);
+        expect(committed.filter((entry) => entry.panelCount >= 4 && !entry.presentation)).toEqual([]);
+        expect(result.current.isPresentationMode).toBe(true);
+
+        committed.length = 0;
+        rerender({ dataset: datasetB });
+        expect(committed.length).toBeGreaterThan(0);
+        expect(committed.filter((entry) => entry.selectedIds.join() !== 'B')).toEqual([]);
+        expect(result.current.isPresentationMode).toBe(false);
+    });
+
+    it('keeps datasets from an earlier list and adds the new ones on the same render the list changes', async () => {
+        const committedRenderedIds: string[][] = [];
+        const { result, rerender } = renderHook(
+            ({ availableDatasets }) => {
+                const viewer = useDatasetViewer({ dataset: datasetA, availableDatasets });
+                useEffect(() => {
+                    committedRenderedIds.push([...viewer.renderedDatasetIds].sort());
+                });
+                return viewer;
+            },
+            { initialProps: { availableDatasets: [datasetB, datasetC] } }
+        );
+        await openViewer(result);
+        expect(result.current.renderedDatasetIds).toEqual(expect.arrayContaining(['A', 'B', 'C']));
+
+        committedRenderedIds.length = 0;
+        rerender({ availableDatasets: [datasetD, datasetE] });
+        expect(committedRenderedIds.length).toBeGreaterThan(0);
+        expect(committedRenderedIds.filter((ids) => ids.join() !== 'A,B,C,D,E')).toEqual([]);
+    });
+
+    it('keeps the same cache when a new list brings no new datasets', async () => {
+        const { result, rerender } = renderHook(
+            ({ availableDatasets }) => useDatasetViewer({ dataset: datasetA, availableDatasets }),
+            { initialProps: { availableDatasets: [datasetB, datasetC] } }
+        );
+        await openViewer(result);
+        const renderedIdsBefore = result.current.renderedDatasetIds;
+
+        rerender({ availableDatasets: [datasetB] });
+        expect(result.current.compatibleDatasets.map((item) => item._id)).toEqual(['B', 'A']);
+        expect(result.current.renderedDatasetIds).toBe(renderedIdsBefore);
+    });
+
+    it('refills the cache from the current list when the root dataset changes', async () => {
+        const { result, rerender } = renderHook(
+            ({ dataset }) => useDatasetViewer({ dataset, availableDatasets: [datasetA, datasetB, datasetC] }),
+            { initialProps: { dataset: datasetA } }
+        );
+        await openViewer(result);
+        expect([...result.current.renderedDatasetIds].sort()).toEqual(['A', 'B', 'C']);
+
+        rerender({ dataset: datasetB });
+        expect([...result.current.renderedDatasetIds].sort()).toEqual(['A', 'B', 'C']);
     });
 
     it('runs the viewer-compatible query only once a viewer is chosen', async () => {

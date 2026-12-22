@@ -52,18 +52,20 @@ function useProcessesTableState(
     onClearFilters?: () => void
 ) {
     // Table UI state
-    const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
+    const [sorting, setSorting] = useState<SortingState>(() =>
+        projectId ? ProcessesTableLocalStorage.getData(projectId).sorting : DEFAULT_SORTING
+    );
+    const [prevProjectId, setPrevProjectId] = useState(projectId);
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
         pageSize: DEFAULT_PAGE_SIZE,
     });
 
-    useEffect(() => {
-        if (!projectId) return;
-        const localStorageState = ProcessesTableLocalStorage.getData(projectId);
-        setSorting(localStorageState.sorting);
-    }, [projectId]);
+    if (prevProjectId !== projectId) {
+        setPrevProjectId(projectId);
+        if (projectId) setSorting(ProcessesTableLocalStorage.getData(projectId).sorting);
+    }
 
     // Paginated instance query
     const sort = useMemo(() => {

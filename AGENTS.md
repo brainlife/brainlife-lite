@@ -37,13 +37,13 @@ A `.ts` file must not exceed 600 lines.
 
 Tests (`*.spec.*`, `*.test.*`, and files under `tests/`) have no line limit.
 
-`npm run lint` enforces these limits. Older files over them are exempted in `.eslintrc.cjs`.
+`npm run lint` enforces these limits. Older files over them are exempted in `eslint.config.js`.
 
 A one-off child that only the parent renders may live in the parent file. Anything reused, or anything that would push the file toward the limit, moves to its own sibling file in the same directory. Do not create a new folder just to hold the split, and do not split a file you are not already changing.
 
 ## Folder structure
 
-`src/` holds six layers plus assets (ADR 0011):
+`src/` holds six layers plus assets ([ADR 0011](docs/adr/0011-domain-layout.md)):
 
 ```text
 src/app/<File>                  the shell: entry, routes, theme, axios client, auth, guards, ScopePage, Sidenav, CommandPalette
@@ -52,6 +52,7 @@ src/features/<Feature>/<File>   a page area: its pages and the helpers they use
 src/features/<Feature>/components/<File>
 src/features/<Feature>/hooks/<File>
 src/features/<Feature>/contexts/<File>
+src/features/<Feature>/<Section>/<File>          a section: a flat PascalCase folder inside a feature
 src/composites/<File>           UI about two or more entities at once, used by two or more features
 src/composites/<Group>/<File>
 src/domains/<entity>/<File>     one flat camelCase folder per backend resource
@@ -67,40 +68,48 @@ A domain folder holds that resource's types (`Project.model.ts`), its `queryOpti
 
 The Features section of `GLOSSARY.md` says what each `src/features/*` folder owns. Read it to find where a change goes. A pull request that adds a `src/features/*` folder also adds its entry there.
 
+The Domains section of `GLOSSARY.md` says which backend resource each `src/domains/*` folder is and what it owns. A pull request that adds a `src/domains/*` folder also adds its entry there.
+
 ### Where a new file goes
 
 Take the first rule that fits:
 
 1. Used by one feature, directly or through other files: that feature.
 2. Knows about no entity: `ui/` (components) or `lib/` (functions and hooks).
-3. About one entity, shared by two or more features: that entity's domain, even when it uses other domains' code.
+3. About one entity, shared by two or more features: that entity's domain, even when it uses other domains' code. When it is unclear which entity a file is about, its domain is the entity its main input describes. When it takes no entity as input, its domain is the entity whose API it calls.
 4. About two or more entities at once (moves or links one into another, or shows one through another), shared by two or more features: `composites/`. A component that renders another domain's component is in this group.
 5. A hook that makes sense without the screen: a domain. A hook that shapes one screen's flow: its feature.
 
-`composites/` is a last resort. Before adding to it, put the component in the feature that uses it. Add it to `composites/` only when leaving it out would mean copying a large block of code into several features; "two features might use this someday" is not enough. `npm run lint` fails on any top-level entry in `src/composites/` that is not in `compositesAllowlist` in `.eslintrc.cjs`. A pull request that adds an entry gives it a one-line reason in a comment and explains the choice in its description, so a reviewer can push back.
+`npm run lint` fails when a file in `domains/` or `composites/` is used by exactly one feature and nothing in `app/`, except queries, models, files that call the backend or the network, and what they import.
 
-Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. `ui/` has no cap. Lint does not check this; review does.
+`composites/` is a last resort. Before adding to it, put the component in the feature that uses it. Add it to `composites/` only when leaving it out would mean copying a large block of code into several features; "two features might use this someday" is not enough. `npm run lint` fails on any top-level entry in `src/composites/` that is not in `compositesAllowlist` in `eslint.config.js`. A pull request that adds an entry gives it a one-line reason in a comment and explains the choice in its description, so a reviewer can push back.
 
-Some folders are over it today: `domains/task`, `domains/assistant`, `features/ProjectProcessingPipeline`, `features/Apps`, `features/Datatypes` and `features/Publications`. A change that adds a file to one of these splits the folder sideways into a sibling feature or domain at the same depth, or flags the overflow in the pull request. Splitting only moves the files the change touches, so it follows "do not split a file you are not already changing" under File size.
+Keep every folder under `src/features/` and `src/domains/` at 30 non-spec files or fewer, counting its `components/`, `hooks/` and `contexts/`. A section counts on its own, and its feature's count leaves it out. Make a section when one screen embeds a sub-screen big enough to push the feature past the cap and a sibling feature will not do. A section is flat: it has no `components/`, `hooks/`, `contexts/` or nested sections, and cannot be imported by another feature. `ui/` has no cap. `npm run lint` checks this.
+
+Code used by one feature stays in that feature, even when the feature is full. Do not move it into a domain to make room: domains hold code that two or more features share. When a new file would push a feature over 30:
+
+1. Put the new file, or files the change already touches, in a section folder of the same feature ([ADR 0012](docs/adr/0012-feature-sections.md)).
+2. When a section will not work, flag it in the pull request and stop. A person decides.
 
 Placement is a review item. These rules may be loosened or tightened as the layout settles.
 
 ### Import rules
 
-| From         | May import                                                                               |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `app`        | everything                                                                               |
-| a feature    | itself, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
-| `composites` | `composites`, `domains`, `ui`, `lib`                                                     |
-| a domain     | itself, other domains' non-UI files, `ui`, `lib`; its non-UI files also the axios client |
-| `ui`         | `ui`, `lib`, the theme                                                                   |
-| `lib`        | `lib`                                                                                    |
+| From         | May import                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| `app`        | everything                                                                                                |
+| a feature    | itself and its sections, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
+| a section    | itself, its parent feature's own files, and what a feature may import; no sibling section                 |
+| `composites` | `composites`, `domains`, `ui`, `lib`                                                                      |
+| a domain     | itself, other domains' non-UI files, `ui`, `lib`; its non-UI files also the axios client                  |
+| `ui`         | `ui`, `lib`, the theme                                                                                    |
+| `lib`        | `lib`                                                                                                     |
 
 Every layer except `lib` may import `assets/`, and `app`, features, composites and domains may import mock fixtures (`src/mocks`, `__mocks__`, `__fixtures__`). A spec may also import the theme and the axios client (to mock it). A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
 
 All backend calls live in `domains/`, in query factories and write hooks. Only a domain's non-UI files import the axios client; features, composites, `ui` and a domain's own components import the hook or query instead. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
 
-`npm run lint` enforces the folder shapes and the import rules (`boundaries/*` in `.eslintrc.cjs`), and its error message names the fix. Files that still break a rule are listed in `.eslintrc.cjs` with the reason; do not add to those lists.
+`npm run lint` enforces the folder shapes and the import rules (`boundaries/*` in `eslint.config.js`), and its error message names the fix. Files that still break a rule are listed in `eslint.config.js` with the reason; do not add to those lists.
 
 ## One job per file
 
@@ -119,6 +128,15 @@ Put feature-specific hooks in `src/features/<Feature>/hooks/` and entity hooks i
 A hook returns state and callbacks. JSX it needs, such as table cells, lives in a component file that the hook imports. `npm run lint` checks every `use*` file in `features/`, `domains/`, `composites/`, `ui/`, `app/` and `lib/`, and everything in `features/*/hooks/`.
 
 Do not extract a one-line property read, a field rename, or a wrapper with no branching. Inline it.
+
+Do not use an effect to move data between pieces of state. `npm run lint` flags the misuses from React's [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect). Use these fixes:
+
+-   A value that comes from props or state: compute it during render, or with `useMemo` when it is costly.
+-   A reset when a prop, record or tab changes: do it in the event handler that made the change, or remount the component with a `key`. Only when neither fits, compare against the previous value during render (`if (datasetId !== prevDatasetId) { setPrevDatasetId(datasetId); setDraft(...) }`). Name the tracker state `prev<Thing>`, such as `prevDatasetId`.
+-   A form loaded from server data: remount it with a `key` on the record id, or keep the edits apart from the server data (`editedName ?? data.name`).
+-   Data a parent needs: call the parent's callback from the event that changed the data.
+
+An effect that sets state is fine only when it syncs with something outside React: React Flow's controlled nodes, the DOM (scroll, focus, measuring), or an outside store, socket or server (such as starting uploads to a server). Mark it with a single-line `// eslint-disable-next-line <rule> -- <reason>` that names that outside thing.
 
 Prefer a direct `if` at the call site over layers of pass-through helpers. Do not add identity mappers, remappers that return the same id, or duplicate old/new snapshots when nothing changed.
 
@@ -190,7 +208,7 @@ Browser tests in `e2e/` are TypeScript (`.ts`), so `npm run verify` type-checks 
 
 ## Lint and format
 
-ESLint and Prettier are how files get cleaned up. Prettier is enforced as an ESLint error (`prettier/prettier` in `.eslintrc.cjs`). Config is `.prettierrc.json`: single quotes, semicolons, ES5 trailing commas, 4-space indent, print width 120.
+ESLint and Prettier are how files get cleaned up. Prettier is enforced as an ESLint error (`prettier/prettier` in `eslint.config.js`). Config is `.prettierrc.json`: single quotes, semicolons, ES5 trailing commas, 4-space indent, print width 120.
 
 After editing, format and lint the files you changed. Do not reformat the rest of the repo.
 
@@ -221,7 +239,7 @@ The work is done when `npm run verify` exits 0 in your worktree. Run it before y
 
 Get to green by fixing code. Keep the checks as strong as you found them:
 
--   Leave verification config unchanged unless the issue asks for the change: `.eslintrc.cjs`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
+-   Leave verification config unchanged unless the issue asks for the change: `eslint.config.js`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
 -   Leave `scripts/build.sh` alone. It builds production on the server.
 -   Keep every existing assertion. When a test fails, fix the code or explain on the PR why the expectation changed.
 -   When a lint rule must be disabled, use a single-line disable with a reason: `// eslint-disable-next-line some-rule -- reason`. Use `@ts-expect-error -- reason` in place of `@ts-ignore`, and run every test instead of using `.skip` or `.only`. `npm run verify` fails on these patterns.
@@ -260,6 +278,10 @@ End every piece of work with a report that someone can check without rerunning e
 -   the tests you added or changed, by name
 -   what you verified, and what you did not
 -   any assumption you made, and anything in the issue you could not do
+
+A pull request description has a Placement section with one line for each new or moved file in `src/`. The line names the folder, the rule number from [Where a new file goes](#where-a-new-file-goes), and the features that use the file: "`useFoo` → `domains/task`, rule 3, used by ProjectProcessingProcesses and ProjectProcessingPipeline".
+
+A pull request that touches the UI includes screenshots of the change in its description.
 
 ## Adding to this guide
 

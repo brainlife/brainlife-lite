@@ -1,5 +1,5 @@
 import EditFormSection from '@/ui/Layout/EditFormSection';
-import { getPublicationReleaseNameError } from '@/features/PublicationSettings/publicationReleases.helpers';
+import { getPublicationReleaseNameError } from '@/domains/publication/Publication.helpers';
 import { IPublicationDetail, IPublicationDetailRelease } from '@/domains/publication/Publication.model';
 import { Box, Button } from '@mui/material';
 import { Plus } from 'lucide-react';

@@ -6,6 +6,8 @@ import {
     addRuleToPipeline,
     canReorderPipelineItem,
     deleteAutomationGroup,
+    findRuleGroupId,
+    getPipelineGroupOptions,
     isCanvasSafeGroupId,
     moveRuleInPipeline,
     removeRuleFromPipeline,
@@ -358,5 +360,57 @@ describe('removeRuleFromPipeline', () => {
     it('is a no-op when the rule is missing', () => {
         const source = pipeline([rule('r1'), group('g1', 'Group', [rule('r2')])]);
         expect(removeRuleFromPipeline(source, 'missing').items).toEqual(source.items);
+    });
+});
+
+describe('getPipelineGroupOptions', () => {
+    it('returns an empty list when there is no pipeline', () => {
+        expect(getPipelineGroupOptions(undefined)).toEqual([]);
+    });
+
+    it('lists only groups with their item index and a fallback name', () => {
+        const pipelines: IProjectPipeline = {
+            items: [
+                { type: 'rule', ruleId: 'r1' },
+                { type: 'group', id: 'g1', name: 'Preprocessing', items: [] },
+                { type: 'group', id: 'g2', items: [] },
+            ],
+        };
+        expect(getPipelineGroupOptions(pipelines)).toEqual([
+            { itemIndex: 1, id: 'g1', name: 'Preprocessing' },
+            { itemIndex: 2, id: 'g2', name: 'Group 3' },
+        ]);
+    });
+});
+
+describe('findRuleGroupId', () => {
+    const pipelines: IProjectPipeline = {
+        items: [
+            { type: 'rule', ruleId: 'free' },
+            { type: 'group', id: 'g1', items: [{ type: 'rule', ruleId: 'inGroup' }] },
+        ],
+    };
+
+    it('returns the id of the group holding the rule', () => {
+        expect(findRuleGroupId(pipelines, 'inGroup')).toBe('g1');
+    });
+
+    it('returns undefined for a free rule, an unknown rule, or missing input', () => {
+        expect(findRuleGroupId(pipelines, 'free')).toBeUndefined();
+        expect(findRuleGroupId(pipelines, 'nope')).toBeUndefined();
+        expect(findRuleGroupId(pipelines, undefined)).toBeUndefined();
+        expect(findRuleGroupId(undefined, 'inGroup')).toBeUndefined();
+    });
+
+    it('returns undefined without a rule id even when a group holds an item with no rule id', () => {
+        const withBareItem = { items: [{ type: 'group', id: 'g1', items: [{ type: 'rule' }] }] } as IProjectPipeline;
+        expect(findRuleGroupId(withBareItem, undefined)).toBeUndefined();
+    });
+
+    it('returns undefined when the first group does not hold the rule and has an id', () => {
+        const noMatch: IProjectPipeline = {
+            items: [{ type: 'group', id: 'g1', items: [{ type: 'rule', ruleId: 'other' }] }],
+        };
+        expect(findRuleGroupId(noMatch, 'inGroup')).toBeUndefined();
     });
 });
