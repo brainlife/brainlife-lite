@@ -84,7 +84,7 @@ function validateBidsExport(value: unknown): string | null {
     if (!Array.isArray(bids.maps)) return 'BIDS export maps must be an array';
 
     for (let index = 0; index < bids.maps.length; index++) {
-        const map = bids.maps[index];
+        const map = bids.maps[index] as unknown;
         const label = `BIDS map ${index + 1}`;
         if (!map || typeof map !== 'object' || Array.isArray(map)) return `${label} must be an object`;
 

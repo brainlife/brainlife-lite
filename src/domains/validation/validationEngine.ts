@@ -239,8 +239,8 @@ export const engineApi = {
                 const response = await putUploadPart(target, file.slice(start, start + data.partSize), (loaded) =>
                     progress(Math.round((100 * (start + loaded)) / file.size))
                 );
-                const etag = response.headers.etag;
-                if (!etag)
+                const etag: unknown = response.headers.etag;
+                if (typeof etag !== 'string' || !etag)
                     throw new Error('Storage did not expose its upload ETag. Check the bucket CORS configuration.');
                 parts.push({ ETag: etag, PartNumber: index + 1 });
             }

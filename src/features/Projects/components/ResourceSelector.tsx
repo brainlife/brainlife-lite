@@ -12,6 +12,7 @@ import { IResource } from '@/domains/resource/Resource.model';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import { lineClampSx } from '@/ui/sx.helpers';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
 function getResourceLabel(resource: IResource): string {
     return resource.name || resource._id || 'Unknown resource';
@@ -87,7 +88,7 @@ function ResourceSelector({
                     />
                 ))
             }
-            renderOption={(props, resource) => {
+            renderOption={(props: AutocompleteOptionProps, resource) => {
                 const { key, ...optionProps } = props;
                 return (
                     <Box key={key} component="li" {...optionProps} width="100%" minWidth={0}>

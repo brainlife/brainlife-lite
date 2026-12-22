@@ -1,4 +1,5 @@
 import { Box, BoxProps } from '@mui/material';
+import { toSxArray } from '@/ui/sx.helpers';
 
 function DatasetProvenanceGraphDetailBoxFrame({ sx, ...boxProps }: Omit<BoxProps, 'component'>) {
     return (
@@ -16,7 +17,7 @@ function DatasetProvenanceGraphDetailBoxFrame({ sx, ...boxProps }: Omit<BoxProps
             overflow="auto"
             bgcolor="white"
             {...boxProps}
-            sx={[{ borderWidth: '4px', borderStyle: 'solid' }, ...(Array.isArray(sx) ? sx : [sx])]}
+            sx={[{ borderWidth: '4px', borderStyle: 'solid' }, ...toSxArray(sx)]}
         />
     );
 }

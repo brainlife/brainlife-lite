@@ -11,7 +11,7 @@ export function updateRuleWithInputs(
         extra_datatype_tags?: string[];
         input_selection?: boolean;
         input_multicount?: number | undefined;
-        input_project_override?: string | undefined;
+        input_project_override?: string | null | undefined;
         input_subject?: string | undefined;
         input_session?: string | undefined;
         input_tags?: string[];
@@ -94,7 +94,7 @@ export function buildRule(
         extra_datatype_tags?: string[];
         input_selection?: boolean;
         input_multicount?: number | undefined;
-        input_project_override?: string | undefined;
+        input_project_override?: string | null | undefined;
         input_subject?: string | undefined;
         input_session?: string | undefined;
         input_tags?: string[];
@@ -132,7 +132,7 @@ function initRulePropertiesFromAppInputOutputs(
         extra_datatype_tags?: string[];
         input_selection?: boolean;
         input_multicount?: number | undefined;
-        input_project_override?: string | undefined;
+        input_project_override?: string | null | undefined;
         input_subject?: string | undefined;
         input_session?: string | undefined;
         input_tags?: string[];

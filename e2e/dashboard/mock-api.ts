@@ -194,9 +194,9 @@ const PHENOTYPE_TABLE = {
 const TABLES = [{ _id: 'participants', name: 'participants', kind: 'participants', read_only: true }, PHENOTYPE_TABLE];
 
 function phenotypeRows() {
-    const participants: { subjects: { participant_id: string; group: string }[] } = JSON.parse(
-        read('participants.json').toString()
-    );
+    const participants = JSON.parse(read('participants.json').toString()) as {
+        subjects: { participant_id: string; group: string }[];
+    };
     return participants.subjects.flatMap(({ participant_id, group }, index) =>
         ['1', '2'].map((session) => {
             const moca = 28 - (group === 'patient' ? 4 : 0) - (index % 5) - (session === '2' ? 1 : 0);

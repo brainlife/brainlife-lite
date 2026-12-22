@@ -21,7 +21,7 @@ async function fetchCatalogPage<T>(url: string): Promise<CatalogPage<T>> {
             const transient = status != null && [429, 502, 503, 504].includes(status);
             const timedOut = failure.code === 'ECONNABORTED' || failure.code === 'ETIMEDOUT';
             if (attempt >= 1 || (!transient && !timedOut)) throw error;
-            const retryAfter = failure.response?.headers?.['retry-after'];
+            const retryAfter: unknown = failure.response?.headers?.['retry-after'];
             const retryAfterMs =
                 retryAfter == null
                     ? 0

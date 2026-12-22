@@ -1,6 +1,7 @@
 import pageStyles from './Page.styles';
 import { Box, Stack, Typography, type SxProps, type Theme } from '@mui/material';
 import { ReactNode } from 'react';
+import { toSxArray } from '@/ui/sx.helpers';
 
 function Page({
     title,
@@ -27,7 +28,7 @@ function Page({
                 fillViewport
                     ? { boxSizing: 'border-box', display: 'flex', flexDirection: 'column', minHeight: '100vh' }
                     : {},
-                ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+                ...toSxArray(sx),
             ]}
         >
             {hasHeader ? (
