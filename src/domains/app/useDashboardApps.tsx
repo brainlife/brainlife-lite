@@ -9,7 +9,7 @@ import useDashboardProjects, { type DashboardScope } from '@/domains/project/use
 // usage (runs per month) is loaded for the apps the card lists
 export const APPS_WITH_USAGE = 5;
 
-interface DashboardAppRow {
+export interface DashboardAppRow {
     key: string;
     appId: string | undefined;
     name: string;

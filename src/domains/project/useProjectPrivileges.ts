@@ -33,11 +33,15 @@ function useProjectPrivileges(
         return data.guests.includes(userId);
     }, [data, userId]);
 
+    let projectAccess: 'public' | 'listed' | 'private' = 'private';
+    if (data?.access === 'public') projectAccess = 'public';
+    else if (data?.listed) projectAccess = 'listed';
+
     return {
         isAdmin,
         isMember,
         isGuest,
-        projectAccess: data?.access === 'public' ? 'public' : data?.listed ? 'listed' : 'private',
+        projectAccess,
         canEdit: (isAdmin || isMember) && !isLoading,
         isLoading: isLoading,
     };

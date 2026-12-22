@@ -9,6 +9,79 @@ import CompactRows from '@/ui/CompactRows';
 
 const SHOWN = 6;
 
+function ComputeRows({
+    totals,
+    resourcesById,
+    trends,
+    emptyText,
+}: Pick<ReturnType<typeof useDashboardResources>, 'totals' | 'resourcesById' | 'trends'> & { emptyText: string }) {
+    if (totals.length === 0) {
+        return (
+            <Typography variant="data" color="text.secondary">
+                {emptyText}
+            </Typography>
+        );
+    }
+
+    return (
+        <CompactRows
+            columns="minmax(0, 1fr) 72px 64px"
+            header={['Resource', 'Trend', 'Hours']}
+            rows={totals.slice(0, SHOWN).map((total) => {
+                const resource = resourcesById.get(total.resourceId);
+                const healthy = resource?.status === 'ok';
+                let healthLabel = 'Unknown';
+                let healthColor = 'text.disabled';
+                if (resource) {
+                    healthLabel = healthy ? 'Healthy' : `Status: ${resource.status}`;
+                    healthColor = healthy ? 'success.main' : 'error.main';
+                }
+                const trend = trends.get(total.resourceId) ?? [];
+                return {
+                    key: total.resourceId,
+                    cells: [
+                        <Stack key="name" direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+                            <Tooltip title={healthLabel}>
+                                <Box
+                                    sx={{
+                                        width: 8,
+                                        height: 8,
+                                        borderRadius: '50%',
+                                        flexShrink: 0,
+                                        bgcolor: healthColor,
+                                    }}
+                                />
+                            </Tooltip>
+                            <Link
+                                component={RouterLink}
+                                to={`/resources/${total.resourceId}`}
+                                underline="hover"
+                                variant="data"
+                                noWrap
+                            >
+                                {total.name}
+                            </Link>
+                        </Stack>,
+                        trend.length > 1 ? (
+                            <SparkLineChart
+                                key="trend"
+                                data={trend}
+                                height={20}
+                                width={72}
+                                color={healthy ? statusColors.running : statusColors.failure}
+                                curve="natural"
+                            />
+                        ) : null,
+                        <Box key="hours" sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                            {Math.round(total.hours).toLocaleString()}
+                        </Box>,
+                    ],
+                };
+            })}
+        />
+    );
+}
+
 /**
  * Hours per resource across the user's projects, or one project with `scope`,
  * with each resource's health and recent job trend.
@@ -43,78 +116,8 @@ function CardCompute({
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={160} />
-                ) : totals.length === 0 ? (
-                    <Typography variant="data" color="text.secondary">
-                        {emptyText}
-                    </Typography>
                 ) : (
-                    <CompactRows
-                        columns="minmax(0, 1fr) 72px 64px"
-                        header={['Resource', 'Trend', 'Hours']}
-                        rows={totals.slice(0, SHOWN).map((total) => {
-                            const resource = resourcesById.get(total.resourceId);
-                            const healthy = resource?.status === 'ok';
-                            const trend = trends.get(total.resourceId) ?? [];
-                            return {
-                                key: total.resourceId,
-                                cells: [
-                                    <Stack
-                                        key="name"
-                                        direction="row"
-                                        alignItems="center"
-                                        spacing={1}
-                                        sx={{ minWidth: 0 }}
-                                    >
-                                        <Tooltip
-                                            title={
-                                                resource
-                                                    ? healthy
-                                                        ? 'Healthy'
-                                                        : `Status: ${resource.status}`
-                                                    : 'Unknown'
-                                            }
-                                        >
-                                            <Box
-                                                sx={{
-                                                    width: 8,
-                                                    height: 8,
-                                                    borderRadius: '50%',
-                                                    flexShrink: 0,
-                                                    bgcolor: resource
-                                                        ? healthy
-                                                            ? 'success.main'
-                                                            : 'error.main'
-                                                        : 'text.disabled',
-                                                }}
-                                            />
-                                        </Tooltip>
-                                        <Link
-                                            component={RouterLink}
-                                            to={`/resources/${total.resourceId}`}
-                                            underline="hover"
-                                            variant="data"
-                                            noWrap
-                                        >
-                                            {total.name}
-                                        </Link>
-                                    </Stack>,
-                                    trend.length > 1 ? (
-                                        <SparkLineChart
-                                            key="trend"
-                                            data={trend}
-                                            height={20}
-                                            width={72}
-                                            color={healthy ? statusColors.running : statusColors.failure}
-                                            curve="natural"
-                                        />
-                                    ) : null,
-                                    <Box key="hours" sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                                        {Math.round(total.hours).toLocaleString()}
-                                    </Box>,
-                                ],
-                            };
-                        })}
-                    />
+                    <ComputeRows totals={totals} resourcesById={resourcesById} trends={trends} emptyText={emptyText} />
                 )}
             </Stack>
         </PageSection>
