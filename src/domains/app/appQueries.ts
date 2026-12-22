@@ -223,18 +223,17 @@ export const appQueries = {
         }),
     byIds: {
         root: () => [...appQueries.all(), 'byIds'],
-        ids: (appIds: string[], retrieveAll: boolean) =>
+        ids: (appIds: string[]) =>
             queryOptions({
                 queryKey: [...appQueries.byIds.root(), ...appIds],
                 queryFn: async () => {
-                    const query = retrieveAll ? { limit: 0 } : { find: JSON.stringify({ _id: { $in: appIds } }) };
                     const response = await axiosInstance.get<{ count: number; apps: IApp[] }>(
                         `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
-                        { params: query }
+                        { params: { find: JSON.stringify({ _id: { $in: appIds } }) } }
                     );
                     return response.data;
                 },
-                enabled: appIds.length > 0 || retrieveAll,
+                enabled: appIds.length > 0,
             }),
     },
     byGithubServices: {

@@ -64,7 +64,7 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
         [draft.admins, draft.guests, draft.members]
     );
     const { data: usersData, isLoading: isLoadingUsers } = useQuery({
-        ...userQueries.byIds.ids(collaboratorIds, false),
+        ...userQueries.byIds.ids(collaboratorIds),
         placeholderData: keepPreviousData,
     });
     const [addedProfilesBySub, setAddedProfilesBySub] = useState<Map<string, IBrainlifeLiteProfile>>(() => new Map());

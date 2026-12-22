@@ -28,7 +28,7 @@ function AppRecentJobsTable({ github }: { github: string | undefined }) {
         data: usersData,
         isLoading: isLoadingUsers,
         isError: isUsersError,
-    } = useQuery(userQueries.byIds.ids(userIds, false));
+    } = useQuery(userQueries.byIds.ids(userIds));
     const usersById = useMemo(() => {
         const usersById = new Map<string, IAvatarProfileUser>();
 

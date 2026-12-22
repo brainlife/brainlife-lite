@@ -112,7 +112,7 @@ function useSearchMyProjects() {
     );
     const { data: datatypesMap, isLoading: isLoadingDatatypeMap } = useQuery(datatypeQueries.datatypeMap());
     const { data: resourcesData, isLoading: isLoadingResources } = useQuery(resourceQueries.list());
-    const { data: appsData, isLoading: isLoadingAppsById } = useQuery(appQueries.byIds.ids(appIds, false));
+    const { data: appsData, isLoading: isLoadingAppsById } = useQuery(appQueries.byIds.ids(appIds));
     const projects = data?.projects ?? [];
     const count = data?.count ?? 0;
 

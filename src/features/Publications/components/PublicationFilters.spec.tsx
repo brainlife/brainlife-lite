@@ -34,7 +34,7 @@ function renderFilters(filters: IPublicationFilters = EMPTY_PUBLICATION_FILTERS)
     const queryClient = new QueryClient({
         defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
     });
-    queryClient.setQueryData(userQueries.byIds.ids(authorIds, false).queryKey, {
+    queryClient.setQueryData(userQueries.byIds.ids(authorIds).queryKey, {
         count: 2,
         profiles: [ada, bob],
     });
