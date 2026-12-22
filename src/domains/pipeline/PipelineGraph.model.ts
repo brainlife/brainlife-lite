@@ -1,4 +1,4 @@
-export type PipelineNode = {
+type PipelineNode = {
     id: string;
     appId: string;
     active: boolean;

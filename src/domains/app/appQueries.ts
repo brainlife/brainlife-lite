@@ -11,7 +11,7 @@ export interface IAppMonthlyUsage {
     users: number;
 }
 
-export interface IAppGithubBranch {
+interface IAppGithubBranch {
     commit?: {
         sha?: string;
         url?: string;

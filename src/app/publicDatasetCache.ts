@@ -18,7 +18,7 @@ const PUBLIC_KEYS: QueryKey[] = [
 ];
 const MAX_AGE = 24 * 60 * 60 * 1000;
 const namespace = `v1:${import.meta.env.VITE_WAREHOUSE_API_URL}:`;
-export type CatalogSnapshot = { data: unknown; updatedAt: number };
+type CatalogSnapshot = { data: unknown; updatedAt: number };
 export interface CatalogStorage {
     read(key: string): Promise<CatalogSnapshot | undefined>;
     write(key: string, snapshot: CatalogSnapshot): Promise<void>;

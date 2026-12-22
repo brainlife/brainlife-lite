@@ -3,9 +3,9 @@ import axios from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { retryUnlessRefused } from '@/lib/queryRetry';
 
-export type DashboardCard = 'tractmeasures' | 'parcstats' | 'conmat' | 'reports';
+type DashboardCard = 'tractmeasures' | 'parcstats' | 'conmat' | 'reports';
 
-export interface IDashboardCombo {
+interface IDashboardCombo {
     key: string;
     app_id: string;
     app_name: string;
@@ -19,7 +19,7 @@ export interface IDashboardCombo {
     user_tags?: Record<string, number>;
 }
 
-export interface IDashboardDatatype {
+interface IDashboardDatatype {
     datatype_id: string;
     name: string;
     card: DashboardCard | null;

@@ -28,7 +28,7 @@ export interface ITaskInput {
     source?: ITaskOutputSource;
 }
 
-export interface ITaskOutputSource {
+interface ITaskOutputSource {
     type: 'remote';
     provider: 'dandi' | 'ember' | 'bossdb' | string;
     access?: string;
@@ -66,28 +66,6 @@ export enum EBrainlifeServiceName {
     BRAINLIFEAPPSTAGEREFERENCE = 'brainlife/app-stage-reference',
     BRAINLIFEGALAUNCHER = 'brainlife/ga-launcher',
 }
-
-// task config that is outputted for brainlife/app-secondary-archive
-export type ITaskSecondaryArchiveConfig = {
-    requests: {
-        app: { commit_id?: string; name?: string; service?: string };
-        finish_date?: string;
-        group_id?: number;
-        instance_id?: string;
-        output: Omit<ITaskOutput, 'dataset_id' | 'project' | 'archive'>;
-    }[];
-};
-
-export type ITaskArchiveConfig = {
-    datasets: {
-        create_date?: string;
-        dataset_id?: string;
-        dir?: string;
-        project?: string;
-        storage?: string;
-        storage_config?: { [key: string]: unknown };
-    }[];
-};
 
 /**
  * This complicated config property represents the information involved in the input, processing, and output of the task.
@@ -212,9 +190,4 @@ export interface IInstance {
     group_id?: number;
     __v?: number;
     _status_changed?: boolean;
-}
-
-export interface IInstanceAndTasks {
-    instance: IInstance;
-    tasks: ITask[];
 }

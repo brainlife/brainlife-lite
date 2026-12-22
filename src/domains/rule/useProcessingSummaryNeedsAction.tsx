@@ -4,7 +4,7 @@ import { RuleWithApp } from '@/domains/rule/ruleQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useMemo } from 'react';
 
-export type NeedsActionKind = 'ambiguous' | 'waiting';
+type NeedsActionKind = 'ambiguous' | 'waiting';
 
 export type NeedsActionMissingInput = {
     inputId: string;

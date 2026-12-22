@@ -18,7 +18,7 @@ export interface IDandiNamedType {
     identifier?: string;
 }
 
-export interface IDandiAccessRequirements {
+interface IDandiAccessRequirements {
     status: string;
     schemaKey: string;
     embargoedUntil?: string;
@@ -28,7 +28,7 @@ export interface IDandiAccessRequirements {
     };
 }
 
-export interface IDandiAffiliation {
+interface IDandiAffiliation {
     name: string;
     schemaKey: string;
     identifier?: string;
@@ -46,7 +46,7 @@ export interface IDandiContributor {
     affiliation?: IDandiAffiliation[];
 }
 
-export interface IDandiRelatedResource {
+interface IDandiRelatedResource {
     name?: string;
     url?: string;
     relation?: string;

@@ -22,7 +22,7 @@ export const SIDENAV_SIDE_PADDING = 1.25;
 
 const NAV_ICON_SIZE = 15;
 
-export type ProjectListScope = 'mine' | 'public';
+type ProjectListScope = 'mine' | 'public';
 
 export interface ISidenavNavLink {
     name: string;

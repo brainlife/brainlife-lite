@@ -3,7 +3,7 @@ import { AxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { IProtocolDetail } from './protocolQueries';
 
-export interface ICopyProtocol {
+interface ICopyProtocol {
     protocolId: string;
     owner: { kind: 'organization' | 'project'; id: string };
     /** the new protocol's name; the warehouse keeps the source's name when left out */

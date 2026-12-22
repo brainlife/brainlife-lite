@@ -7,7 +7,7 @@ import useSetProjectProtocols from '@/domains/protocol/useSetProjectProtocols';
 
 const LABEL_RE = /^[A-Za-z0-9 _.-]{1,40}$/;
 
-export interface IProtocolOption {
+interface IProtocolOption {
     id: string;
     name: string;
     scope: ProtocolScope;
@@ -16,7 +16,7 @@ export interface IProtocolOption {
 
 export const MAX_VISIT_TYPES = 20;
 
-export interface IVisitTypeRow {
+interface IVisitTypeRow {
     /** stable React key, not sent to the server */
     key: string;
     label: string;

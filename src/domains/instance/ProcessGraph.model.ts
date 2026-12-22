@@ -4,7 +4,7 @@ import { IDataset } from '@/domains/dataset/Dataset.model';
 import { ITask, ITaskOutput } from '@/domains/instance/Instance.model';
 
 /** Unused staged data vs consumed staged input vs app-produced derivative */
-export type ProcessDataNodeRole = 'staging' | 'input' | 'output';
+type ProcessDataNodeRole = 'staging' | 'input' | 'output';
 
 export type ProcessEditorNodeHandle = {
     id: string;
@@ -49,7 +49,7 @@ export type ProcessGraphDataNode = {
     output: ITaskOutput;
 };
 
-export type ProcessGraphNode = ProcessGraphAppNode | ProcessGraphDataNode;
+type ProcessGraphNode = ProcessGraphAppNode | ProcessGraphDataNode;
 
 export type ProcessGraphEdge = {
     id: string;

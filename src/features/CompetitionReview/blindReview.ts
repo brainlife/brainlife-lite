@@ -3,7 +3,7 @@ import { ReviewConfig } from './review';
 
 // Presentation aliases, not a security boundary: source URLs remain public.
 // Derived from the entry ID so votes keep the same identifier after uploads or reloads.
-export function entryCode(id: string) {
+function entryCode(id: string) {
     return md5(`competition-entry:${id}`).slice(0, 10).toUpperCase();
 }
 

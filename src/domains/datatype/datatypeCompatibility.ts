@@ -1,5 +1,4 @@
 import { IDataType } from './Datatype.model';
-import hash from 'object-hash';
 import { getId } from '@/lib/mongoId';
 
 export function normalizeDatatypeTagList(tags: (string | { datatype_tag?: string })[] | undefined): string[] {
@@ -52,11 +51,3 @@ export const tagsMatch = (inputTags: string[], tagsToCompare: string[], exact: b
         }
     });
 };
-
-// this combination of inputs ensures uniqueness across all data types: DatatypeId x DatatypeTags. Multiple datasets may have the same identifier
-export function createDatatypeIdentifier(datatypeId: string, datatypeTags: string[], taskId?: string) {
-    return hash(
-        { datatypeId, taskId: taskId || '', datatypeTags: datatypeTags || [] },
-        { unorderedArrays: true, unorderedObjects: true }
-    );
-}

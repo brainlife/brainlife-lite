@@ -24,8 +24,6 @@ import {
     extractProjectUserIds,
 } from './useSearchMyProjects.helpers';
 
-export type { ProjectAccessFilter, ProjectSortBy, ProjectSortDirection };
-
 export interface IMyProjectsFilters {
     search: string;
     apps: IApp[];

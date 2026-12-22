@@ -4,9 +4,6 @@ import useGetDatasetsForCollection from '@/domains/collection/useGetDatasetsForC
 import { ICollectionDataset } from '@/domains/dataset/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
 import {
-    CellContext,
-    HeaderContext,
-    Table,
     createColumnHelper,
     getCoreRowModel,
     getExpandedRowModel,
@@ -25,10 +22,6 @@ import CollectionDataTableDatatypeCell from '../components/CollectionDataTableDa
 import CollectionsDataTableAnnotationsCell from '../components/CollectionsDataTableAnnotationsCell';
 import CollectionsDataTableCell from '../components/CollectionsDataTableCell';
 import CollectionsDataTableHeader from '../components/CollectionsDataTableHeader';
-
-export type CollectionTableInstance = Table<ICollectionDataset>;
-export type CollectionTableCellContext<TValue = unknown> = CellContext<ICollectionDataset, TValue>;
-export type CollectionTableHeaderContext<TValue = unknown> = HeaderContext<ICollectionDataset, TValue>;
 
 const columnHelper = createColumnHelper<ICollectionDataset>();
 const groupingState = [SUBJECT_SESSION_COLUMN_ID];

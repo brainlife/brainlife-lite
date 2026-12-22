@@ -3,14 +3,14 @@ import { AxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { IProtocolDetail } from './protocolQueries';
 
-export interface ICreateProtocol {
+interface ICreateProtocol {
     organizationId: string;
     name: string;
     desc?: string;
 }
 
 /** A new protocol starts with no acquisitions; they are added in dicompare. */
-export const emptyProtocolSchema = (name: string, description: string) => ({
+const emptyProtocolSchema = (name: string, description: string) => ({
     name,
     description,
     version: '1.0',

@@ -44,7 +44,7 @@ export function SubmissionInstructionsModal({
     );
 }
 
-export function SubmissionInstructions({ aliases }: { aliases: string[] }) {
+function SubmissionInstructions({ aliases }: { aliases: string[] }) {
     return (
         <Stack
             spacing={2}
