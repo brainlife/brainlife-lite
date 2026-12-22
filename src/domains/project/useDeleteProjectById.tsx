@@ -11,7 +11,7 @@ function useDeleteProjectById(userId: string | undefined) {
             const res = await axiosInstance.delete<unknown>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}project/${projectId}`
             );
-            if (isAxiosError(res)) {
+            if (isAxiosError<{ message?: string }>(res)) {
                 throw new Error(res.response?.data?.message);
             } else {
                 return res.data;

@@ -13,7 +13,7 @@ function useGetTaskFilesByTaskIdImperative() {
                 { timeout: 20000 }
             );
 
-            if (isAxiosError(res)) {
+            if (isAxiosError<{ message?: string }>(res)) {
                 if (res.response?.data?.message) {
                     throw new Error(res.response.data.message);
                 } else {

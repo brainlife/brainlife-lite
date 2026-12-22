@@ -11,7 +11,7 @@ import DatasetProvenanceGraphDetailBoxFrame from './DatasetProvenanceGraphDetail
  */
 function DatasetProvenanceGraphDetailBoxEdge({ edge }: { edge: IProv['edges'][0] | undefined }) {
     const datatypes = useStore((store) => {
-        const allEdgesBetweenTheseNodes = store.edges.filter((e) => {
+        const allEdgesBetweenTheseNodes = store.edges.filter((e: Edge<Partial<IProv['edges'][0]>>) => {
             if (edge === undefined || e.data?.from === undefined || e.data?.to === undefined) return false;
             return e.data.from === edge.from && e.data.to === edge.to;
         });

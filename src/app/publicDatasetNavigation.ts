@@ -74,7 +74,8 @@ export function useRestoreDatasetSearch(ready: boolean) {
     const url = location.pathname + location.search;
     const pending = useRef<SearchContext | null | undefined>(undefined);
     if (pending.current === undefined) {
-        const context = location.state?.publicDatasetScroll ?? (navigationType === 'POP' ? readContexts()[url] : null);
+        const state = location.state as { publicDatasetScroll?: unknown } | null;
+        const context = state?.publicDatasetScroll ?? (navigationType === 'POP' ? readContexts()[url] : null);
         pending.current = validContext(context) && context.url === url ? context : null;
     }
     useEffect(() => {

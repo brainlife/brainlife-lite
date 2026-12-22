@@ -29,7 +29,7 @@ function EditMarkdown({
     return (
         <Box>
             <Box sx={{ display: 'flex', mb: '-1px' }}>
-                <Tabs value={tabIndex} onChange={(_, nextTab) => setTabIndex(nextTab)}>
+                <Tabs value={tabIndex} onChange={(_, nextTab: number) => setTabIndex(nextTab)}>
                     <Tab label="Edit" />
                     <Tab label="Preview" />
                 </Tabs>

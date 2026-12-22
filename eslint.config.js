@@ -259,7 +259,9 @@ export default defineConfig([
             'react/no-unstable-nested-components': 'error',
             '@typescript-eslint/await-thenable': 'error',
             '@typescript-eslint/no-misused-promises': 'error',
+            '@typescript-eslint/no-unsafe-argument': 'error',
             '@typescript-eslint/no-unsafe-call': 'error',
+            '@typescript-eslint/no-unsafe-member-access': 'error',
             '@typescript-eslint/no-unsafe-return': 'error',
             '@typescript-eslint/switch-exhaustiveness-check': 'error',
             '@typescript-eslint/no-floating-promises': [
@@ -644,7 +646,9 @@ export default defineConfig([
         rules: {
             'max-lines': 'off',
             // Mock calls and matchers are typed `any`, and a wrong type here fails the test, not the app
+            '@typescript-eslint/no-unsafe-argument': 'off',
             '@typescript-eslint/no-unsafe-call': 'off',
+            '@typescript-eslint/no-unsafe-member-access': 'off',
             '@typescript-eslint/no-unsafe-return': 'off',
             '@vitest/expect-expect': 'error',
             '@vitest/no-focused-tests': 'error',
