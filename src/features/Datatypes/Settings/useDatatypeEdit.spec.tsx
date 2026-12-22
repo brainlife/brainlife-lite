@@ -96,6 +96,15 @@ describe('useDatatypeEdit', () => {
         expect(getApi(hook).isDirty).toBe(false);
     });
 
+    it('adds a visualizer once and removes it', async () => {
+        const hook = await renderReadyForm(buildDatatype());
+        act(() => getApi(hook).setVisualizerSelected('ui-2', true));
+        act(() => getApi(hook).setVisualizerSelected('ui-2', true));
+        expect(getApi(hook).draft.uis).toEqual(['ui-1', 'ui-2']);
+        act(() => getApi(hook).setVisualizerSelected('ui-1', false));
+        expect(getApi(hook).draft.uis).toEqual(['ui-2']);
+    });
+
     it('blocks submit when validation fails', async () => {
         const hook = await renderReadyForm(buildDatatype());
 

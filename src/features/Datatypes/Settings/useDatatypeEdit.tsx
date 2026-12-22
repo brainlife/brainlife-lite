@@ -117,11 +117,8 @@ function useDatatypeEdit(datatype: IDataType | undefined): DatatypeEditApi | nul
         setIsDirty(true);
         setDraft((current) => {
             if (!current) return current;
-            const uis = selected
-                ? current.uis.includes(uiId)
-                    ? current.uis
-                    : [...current.uis, uiId]
-                : current.uis.filter((id) => id !== uiId);
+            if (!selected) return { ...current, uis: current.uis.filter((id) => id !== uiId) };
+            const uis = current.uis.includes(uiId) ? current.uis : [...current.uis, uiId];
             return { ...current, uis };
         });
     }, []);

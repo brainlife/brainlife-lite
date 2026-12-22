@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { AxiosError } from 'axios';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -13,6 +13,7 @@ vi.mock('@/app/AuthContext.helpers', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/app/AuthContext.helpers')>()),
     redirectToBrainlifeLogin: vi.fn(),
 }));
+vi.mock('./components/OrganizationPipelines', () => ({ default: () => <div>pipelines content</div> }));
 vi.mock('@/ui/DicompareEmbed', () => ({ DicompareEmbed: () => <div>view</div> }));
 
 const refused = (status: number, message: string) =>
@@ -263,4 +264,22 @@ it('shows where the lab sits, with names from warehouse, and what the page cover
     expect(screen.getByText('Part of')).toBeInTheDocument();
     expect(screen.getByText('Lab-wide view')).toBeInTheDocument();
     expect(screen.queryByText('Parent organization')).toBeNull();
+});
+
+it('shows the pipelines in the Pipelines tab and the protocols in the Protocols tab', async () => {
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.endsWith('/summary')) throw refused(401, 'not allowed to read this summary');
+        return {
+            data: {
+                organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: null },
+                can_edit: false,
+                protocols: [],
+            },
+        };
+    });
+    setup();
+    fireEvent.click(await screen.findByRole('button', { name: 'Pipelines' }));
+    expect(screen.getByText('pipelines content')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Protocols' }));
+    expect(screen.queryByText('pipelines content')).not.toBeInTheDocument();
 });
