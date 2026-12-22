@@ -10,7 +10,7 @@ export function utcDay(value: string) {
     const date = new Date(value);
     return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : '';
 }
-export function activityWindow(period: ActivityPeriod, now = new Date()) {
+function activityWindow(period: ActivityPeriod, now = new Date()) {
     const end = Date.parse(`${utcDay(now.toISOString())}T00:00:00Z`);
     return { start: period === 'all' ? -Infinity : end - (Number(period) - 1) * DAY, end: end + DAY };
 }

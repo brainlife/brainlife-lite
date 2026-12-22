@@ -87,4 +87,3 @@ class ImageCache {
 
 // Export singleton instance
 export const imageCache = new ImageCache();
-export default ImageCache;

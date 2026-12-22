@@ -23,7 +23,6 @@ export type {
     DANDISearchOptions,
     DANDISearchRequest,
     DANDITableFiltersState,
-    DANDIView,
 } from './DANDINavigationContext.defs';
 
 export interface DANDINavigationContextValue {

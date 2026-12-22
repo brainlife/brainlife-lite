@@ -1,8 +1,8 @@
 import type { PipelineGraphNode } from '@/domains/pipeline/PipelineGraph.model';
 
 /** Avoid `:` / `.` in node ids — ELK port parsing and React Flow selectors are brittle with them */
-export const APP_NODE_ID_PREFIX = 'app_';
-export const GROUP_NODE_ID_PREFIX = 'grp_';
+const APP_NODE_ID_PREFIX = 'app_';
+const GROUP_NODE_ID_PREFIX = 'grp_';
 
 /**
  * Canvas node id for a rule: one node per app within a group (or among free-floating

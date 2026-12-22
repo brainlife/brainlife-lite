@@ -25,7 +25,7 @@ import DatasetProvenanceGraphNodeStorage from './DatasetProvenanceGraphNodeStora
 import DatasetProvenanceGraphNodeTask from './DatasetProvenanceGraphNodeTask';
 import DatasetProvenanceGraphNodeUser from './DatasetProvenanceGraphNodeUser';
 
-export const provenanceFlowchartNodeTypes = {
+const provenanceFlowchartNodeTypes = {
     [EProvenanceFlowchartType.DATASET]: DatasetProvenanceGraphNodeDataset,
     [EProvenanceFlowchartType.OUTPUT]: DatasetProvenanceGraphNodeOutput,
     [EProvenanceFlowchartType.TASK]: DatasetProvenanceGraphNodeTask,
@@ -33,7 +33,7 @@ export const provenanceFlowchartNodeTypes = {
     [EProvenanceFlowchartType.USER]: DatasetProvenanceGraphNodeUser,
 };
 
-export const provenanceFlowchartEdgeTypes = {
+const provenanceFlowchartEdgeTypes = {
     simpleGraphEdge: DatasetProvenanceGraphEdgeSimple,
 };
 

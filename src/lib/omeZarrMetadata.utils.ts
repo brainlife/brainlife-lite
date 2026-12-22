@@ -1,7 +1,7 @@
 import type { NeuroglancerLayout } from './neuroglancer.utils';
 import { sampleOmeZarrChannels, sampleOmeZarrScalar, type SampleWindow } from './omeZarrSampling.utils';
 
-export interface OmeZarrChannel {
+interface OmeZarrChannel {
     index: number;
     label: string;
     color: string;

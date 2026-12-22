@@ -4,7 +4,7 @@ import { Typography } from '@mui/material';
 import { TrafficCone } from 'lucide-react';
 import SecondaryAnat from './SecondaryAnat';
 
-export enum ESecondaryDatatypeIds {
+enum ESecondaryDatatypeIds {
     ANATT1W = '58c33bcee13a50849b25879a',
     ANATT2W = '594c0325fa1d2e5a1f0beda5',
     ANATFLAIR = '5d9cf81c0eed545f51bf75df',

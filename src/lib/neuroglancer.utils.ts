@@ -1,7 +1,7 @@
 // Neuroglancer URL generation utilities
 // Based on the Python scripts for generating Neuroglancer viewer URLs
 
-export interface NeuroglancerPresets {
+interface NeuroglancerPresets {
     bold: { range: [number, number]; window: [number, number] };
     t1: { range: [number, number]; window: [number, number] };
     t2: { range: [number, number]; window: [number, number] };
@@ -11,7 +11,7 @@ export interface NeuroglancerPresets {
     tractTracing: { range: [number, number]; window: [number, number] };
 }
 
-export const NEUROGLANCER_PRESETS: NeuroglancerPresets = {
+const NEUROGLANCER_PRESETS: NeuroglancerPresets = {
     bold: { range: [0, 2000], window: [-400, 2000] },
     t1: { range: [0, 1500], window: [0, 1500] },
     t2: { range: [0, 3000], window: [0, 3000] },
@@ -22,7 +22,7 @@ export const NEUROGLANCER_PRESETS: NeuroglancerPresets = {
     tractTracing: { range: [111, 416], window: [111, 416] },
 };
 
-export type NeuroglancerPreset = keyof NeuroglancerPresets;
+type NeuroglancerPreset = keyof NeuroglancerPresets;
 export type NeuroglancerLayout = 'xy' | 'yz' | 'xz' | 'xy-3d' | '4panel';
 
 export interface NeuroglancerOptions {

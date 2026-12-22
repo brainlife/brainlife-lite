@@ -15,8 +15,6 @@ import useProcessesTableState from './hooks/useProcessesTableState';
 import { useProcessesTableFilters } from './hooks/useProcessesTableFilters';
 import { WrenchIcon } from 'lucide-react';
 
-export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
-
 function ProjectProcessingProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
     if (!projectId) throw new Error('Project ID is required');

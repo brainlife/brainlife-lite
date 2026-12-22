@@ -48,7 +48,7 @@ const UNFILTERED_USER_PROJECTS_FIND: Pick<
     userIds: [],
 };
 
-export function buildUserProjectsFind(
+function buildUserProjectsFind(
     userSub: string,
     params: Pick<UserProjectsListParams, 'search' | 'access' | 'appIds' | 'datatypeIds' | 'userIds' | 'resourceFilter'>
 ): Record<string, unknown> {
@@ -117,7 +117,7 @@ const PROJECT_SORT_FIELD: Record<ProjectSortBy, string> = {
     data_objects: 'stats.datasets.count',
 };
 
-export function buildUserProjectsSort(sortBy: ProjectSortBy, sortDirection: ProjectSortDirection): string {
+function buildUserProjectsSort(sortBy: ProjectSortBy, sortDirection: ProjectSortDirection): string {
     const field = PROJECT_SORT_FIELD[sortBy];
     return sortDirection === 'desc' ? `-${field}` : field;
 }

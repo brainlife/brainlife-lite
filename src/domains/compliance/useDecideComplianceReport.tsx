@@ -3,7 +3,7 @@ import { AxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { IComplianceReportRow } from './complianceQueries';
 
-export interface IDecideComplianceReport {
+interface IDecideComplianceReport {
     reportId: string;
     status: 'accepted' | 'rejected';
     note: string;

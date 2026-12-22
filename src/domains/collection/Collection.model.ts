@@ -1,4 +1,4 @@
-export interface IParticipantInfo {
+interface IParticipantInfo {
     [key: string]: {
         Description?: string;
         Units?: string;

@@ -108,5 +108,3 @@ export function UserSearchField({
         />
     );
 }
-
-export default UserSearchField;

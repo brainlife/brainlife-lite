@@ -3,7 +3,7 @@ import { AxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { IProtocolDetail } from './protocolQueries';
 
-export interface IUpdateProtocol {
+interface IUpdateProtocol {
     protocolId: string;
     name?: string;
     desc?: string;

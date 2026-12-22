@@ -1,4 +1,4 @@
-export interface IBrainlifeProductImagePNG {
+interface IBrainlifeProductImagePNG {
     base64?: string;
     name?: string;
 }
@@ -36,7 +36,7 @@ export interface IBrainlifeProductPlotly {
     };
 }
 
-export interface IBrainlifeProductAlert {
+interface IBrainlifeProductAlert {
     msg?: string;
 }
 

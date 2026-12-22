@@ -66,7 +66,7 @@ Run `npm run verify` before calling work done or opening a pull request. It is t
 
 ## 🗂️ Layout
 
-`src/features/<Feature>` holds one folder per screen (Projects, ProjectData, Apps, Publications, PublicDatasets, ValidationEngine, …); shared layout and inputs live in `src/ui`, and entity components live in `src/domains`; the MUI theme is `src/app/theme.ts`. Design notes are in [`docs/`](docs).
+`src/features/<Feature>` holds one folder per screen (Projects, ProjectData, Apps, Publications, PublicDatasetsAggregate, ValidationEngine, …); shared layout and inputs live in `src/ui`, and entity components live in `src/domains`; the MUI theme is `src/app/theme.ts`. Design notes are in [`docs/`](docs).
 
 <details>
 <summary><b>🔬 NiiVue viewer notes</b></summary>

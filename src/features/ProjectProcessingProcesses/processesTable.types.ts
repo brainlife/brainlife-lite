@@ -1,6 +1,5 @@
 import { ETaskStatus } from '@/domains/task/Task.model';
 import { IInstance } from '@/domains/instance/Instance.model';
-import { ProcessesTableFiltersState } from '@/app/ProjectProcessingNavigationContext.helpers';
 
 export type ProcessesTableAppPreview = {
     name: string;
@@ -22,8 +21,6 @@ export type ProcessesTableFilterOptions = {
     names: string[];
     // resources: string[];
 };
-
-export const EMPTY_PROCESSES_TABLE_FILTERS: ProcessesTableFiltersState = {};
 
 /** Columns kept when the side panel is open (plus select for bulk actions). */
 const SIDE_PANEL_VISIBLE_COLUMNS = new Set(['select', 'automation', 'Status', 'Process Name', 'App']);
