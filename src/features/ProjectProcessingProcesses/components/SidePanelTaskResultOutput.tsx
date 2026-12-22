@@ -2,7 +2,7 @@ import { useAuth } from '@/app/AuthContext';
 import BaseConfigTable, { IConfigRow } from '@/ui/BaseConfigTable/BaseConfigTable';
 import Datatype from '@/domains/datatype/Datatype';
 import DataStatusIcon from '@/composites/DataStatusIcon';
-import TaskStatus from '@/domains/task/TaskStatus';
+import TaskStatus from '@/domains/taskRun/TaskStatus';
 import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { EDatasetStatus } from '@/domains/dataset/Dataset.model';
 import { ETaskStatus } from '@/domains/task/Task.model';
@@ -164,9 +164,7 @@ function SidePanelTaskResultOutput({
                                     />
                                 </AccordionDetails>
                             </Accordion>
-                        ) : (
-                            <></>
-                        )}
+                        ) : null}
                         <Accordion
                             disableGutters
                             slotProps={{ transition: { unmountOnExit: true } }}

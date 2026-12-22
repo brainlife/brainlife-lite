@@ -7,7 +7,7 @@ import {
     IPublicationGroupSubject,
 } from '@/domains/publication/Publication.model';
 
-import type { NonInteractiveMediaType } from '@/domains/publication/publicationGroupMedia.helpers';
+import type { NonInteractiveMediaType } from '@/features/PublicationSettings/components/publicationGroupMedia.helpers';
 
 export type MediaDraftType = 'interactive' | NonInteractiveMediaType;
 

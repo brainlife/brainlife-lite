@@ -18,6 +18,13 @@ export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | undefined)
         case ETaskStatus.STOPPED:
         case ETaskStatus.STOP_REQUESTED:
             return '#ffe3b1';
+        case ETaskStatus.OK:
+        case ETaskStatus.RUNNING_SYNC:
+        case ETaskStatus.WAITING:
+        case ETaskStatus.EMPTY:
+        case ETaskStatus.REMOVE_REQUESTED:
+        case ETaskStatus.REMOVED:
+        case undefined:
         default:
             return undefined;
     }
@@ -37,6 +44,15 @@ export function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
             return 'darkyellow';
         case ETaskStatus.STOPPED:
             return 'orange';
+        case ETaskStatus.OK:
+        case ETaskStatus.RUNNING_SYNC:
+        case ETaskStatus.WAITING:
+        case ETaskStatus.EMPTY:
+        case ETaskStatus.UNKNOWN:
+        case ETaskStatus.STOP_REQUESTED:
+        case ETaskStatus.REMOVE_REQUESTED:
+        case ETaskStatus.REMOVED:
+        case undefined:
         default:
             return 'gray';
     }
@@ -61,6 +77,11 @@ export function getChartColorForTaskStatus(taskStatus: ETaskStatus | undefined) 
         case ETaskStatus.STOPPED:
             return 'gray';
         case ETaskStatus.UNKNOWN:
+        case ETaskStatus.AMBIGUOUS:
+        case ETaskStatus.EMPTY:
+        case ETaskStatus.REMOVE_REQUESTED:
+        case ETaskStatus.REMOVED:
+        case undefined:
         default:
             return '#c2c2c2';
     }
@@ -85,6 +106,8 @@ export function getMuiPaletteColorForTaskStatus(taskStatus: ETaskStatus | undefi
             return 'error';
         case ETaskStatus.UNKNOWN:
         case ETaskStatus.EMPTY:
+        case ETaskStatus.AMBIGUOUS:
+        case undefined:
         default:
             return 'info';
     }

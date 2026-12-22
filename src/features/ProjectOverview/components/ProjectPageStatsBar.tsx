@@ -55,30 +55,28 @@ function ProjectPageStatsBar({ project }: { project: IProject }) {
     }
 
     return (
-        <>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                {chips.map((chip) => (
-                    <Chip
-                        key={chip.key}
-                        size="small"
-                        icon={chip.icon}
-                        label={chip.label}
-                        variant={chip.onClick || chip.color === 'primary' ? 'filled' : 'outlined'}
-                        color={chip.color}
-                        onClick={chip.onClick}
-                        sx={{
-                            borderRadius: '14px',
-                            py: 0.5,
-                            px: 1,
-                            height: 'auto',
-                            ...(chip.onClick && {
-                                ':hover': { bgcolor: 'primary.light' },
-                            }),
-                        }}
-                    />
-                ))}
-            </Box>
-        </>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            {chips.map((chip) => (
+                <Chip
+                    key={chip.key}
+                    size="small"
+                    icon={chip.icon}
+                    label={chip.label}
+                    variant={chip.onClick || chip.color === 'primary' ? 'filled' : 'outlined'}
+                    color={chip.color}
+                    onClick={chip.onClick}
+                    sx={{
+                        borderRadius: '14px',
+                        py: 0.5,
+                        px: 1,
+                        height: 'auto',
+                        ...(chip.onClick && {
+                            ':hover': { bgcolor: 'primary.light' },
+                        }),
+                    }}
+                />
+            ))}
+        </Box>
     );
 }
 

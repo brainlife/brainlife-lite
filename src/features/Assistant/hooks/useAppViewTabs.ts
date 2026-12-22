@@ -1,28 +1,36 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { IPanel } from '@/domains/assistant/Assistant.model';
 import { APP_PANEL_ID } from '@/domains/assistant/useAssistant.consts';
 
 /** Which tab the app area shows: the app, or another panel opened beside it. */
 function useAppViewTabs(panels: IPanel[], focusedPanel: { id: string; nonce: number } | null) {
-    const [selectedId, setSelectedId] = useState(APP_PANEL_ID);
-    const seenPanelIds = useRef(new Set(panels.map((panel) => panel.id)));
+    const [selectedId, setSelectedId] = useState(focusedPanel ? focusedPanel.id : APP_PANEL_ID);
     const appUrl = (panels.find((panel) => panel.id === APP_PANEL_ID)?.content as { url?: string } | undefined)?.url;
 
+    // the tab follows changes to the props, adjusted during render rather than in effects
+    const [prevPanels, setPrevPanels] = useState(panels);
+    const [prevAppUrl, setPrevAppUrl] = useState(appUrl);
+    const [prevFocusedPanel, setPrevFocusedPanel] = useState(focusedPanel);
+
     // a panel the agent opens while the app is showing comes to the front
-    useEffect(() => {
-        const addedPanel = panels.find((panel) => !seenPanelIds.current.has(panel.id));
-        seenPanelIds.current = new Set(panels.map((panel) => panel.id));
+    if (panels !== prevPanels) {
+        const seenPanelIds = new Set(prevPanels.map((panel) => panel.id));
+        const addedPanel = panels.find((panel) => !seenPanelIds.has(panel.id));
+        setPrevPanels(panels);
         if (addedPanel) setSelectedId(addedPanel.id);
-    }, [panels]);
+    }
 
     // and so does the app when the agent moves it
-    useEffect(() => {
+    if (appUrl !== prevAppUrl) {
+        setPrevAppUrl(appUrl);
         setSelectedId(APP_PANEL_ID);
-    }, [appUrl]);
+    }
 
-    useEffect(() => {
+    // and so does a panel the user asks to see
+    if (focusedPanel !== prevFocusedPanel) {
+        setPrevFocusedPanel(focusedPanel);
         if (focusedPanel) setSelectedId(focusedPanel.id);
-    }, [focusedPanel]);
+    }
 
     const selectedPanelId = panels.some((panel) => panel.id === selectedId) ? selectedId : APP_PANEL_ID;
     return { selectedPanelId, handleTabChange: setSelectedId };

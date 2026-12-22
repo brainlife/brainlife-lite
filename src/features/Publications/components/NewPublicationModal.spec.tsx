@@ -58,7 +58,10 @@ function renderModal() {
         );
     }
 
-    return render(<NewPublicationModal isOpen onClose={vi.fn()} projectId="project-1" />, { wrapper: Wrapper });
+    const view = render(<NewPublicationModal isOpen onClose={vi.fn()} projectId="project-1" />, { wrapper: Wrapper });
+    const rerenderOpen = (isOpen: boolean) =>
+        view.rerender(<NewPublicationModal isOpen={isOpen} onClose={vi.fn()} projectId="project-1" />);
+    return { ...view, rerenderOpen };
 }
 
 describe('NewPublicationModal authors', () => {
@@ -110,5 +113,28 @@ describe('NewPublicationModal authors', () => {
                 expect.any(Object)
             )
         );
+    });
+
+    it('keeps the signed-in author after a submit that fails validation', async () => {
+        renderModal();
+        expect(await screen.findByText('Ada Author')).toBeInTheDocument();
+
+        fireEvent.submit(document.querySelector('form')!);
+
+        expect(screen.getByText('Ada Author')).toBeInTheDocument();
+        expect(screen.queryByText('At least one author is required')).not.toBeInTheDocument();
+    });
+
+    it('starts with the signed-in author again after cancel and reopen', async () => {
+        const { rerenderOpen } = renderModal();
+        const authorChip = (await screen.findByText('Ada Author')).closest('.MuiChip-root');
+        fireEvent.click(authorChip!.querySelector('.MuiChip-deleteIcon')!);
+        expect(screen.queryByText('Ada Author')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        rerenderOpen(false);
+        rerenderOpen(true);
+
+        expect(await screen.findByText('Ada Author')).toBeInTheDocument();
     });
 });

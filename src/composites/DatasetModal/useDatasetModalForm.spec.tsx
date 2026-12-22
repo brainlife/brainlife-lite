@@ -1,6 +1,7 @@
 import type { IDatasetDetail } from '@/domains/dataset/datasetQueries';
 import { act, renderHook } from '@testing-library/react';
 import { enqueueSnackbar } from 'notistack';
+import { useEffect } from 'react';
 import useDatasetModalForm from './useDatasetModalForm';
 
 const { mutate } = vi.hoisted(() => ({ mutate: vi.fn() }));
@@ -97,5 +98,27 @@ describe('useDatasetModalForm', () => {
         act(() => result.current.handleSave());
         expect(enqueueSnackbar).toHaveBeenCalledWith('There was an error', { variant: 'error' });
         expect(result.current.isDirty).toBe(true);
+    });
+
+    it('reloads the form from a new dataset and drops unsaved edits', () => {
+        const committedDescriptions: string[] = [];
+        const { result, rerender } = renderHook(
+            ({ current }) => {
+                const form = useDatasetModalForm(current, 'p1');
+                useEffect(() => {
+                    committedDescriptions.push(form.datasetForm.description);
+                });
+                return form;
+            },
+            { initialProps: { current: dataset } }
+        );
+        act(() => result.current.handleDescriptionChange('draft'));
+        act(() => result.current.handleJSONValidate(false));
+        committedDescriptions.length = 0;
+        rerender({ current: { ...dataset, desc: 'from server' } as IDatasetDetail });
+        expect(committedDescriptions).toEqual(['from server']);
+        expect(result.current.datasetForm.description).toBe('from server');
+        expect(result.current.isDirty).toBe(false);
+        expect(result.current.isValidJSON).toBe(true);
     });
 });

@@ -125,38 +125,34 @@ function SidePanelContents({
             />
             {isLoading ? (
                 <CircularProgress />
+            ) : appTasks.length > 0 ? (
+                <Stepper
+                    orientation="vertical"
+                    nonLinear
+                    sx={{
+                        width: '100%',
+                        marginBottom: '10rem',
+                        '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
+                    }}
+                >
+                    {appTasks.map((appTask, index) => {
+                        const taskId = appTask._id ?? String(index);
+                        return (
+                            <SidePanelAppTask
+                                key={taskId}
+                                isSelected={processesSelectedTaskIds.includes(taskId)}
+                                onSelect={(selected) => toggleProcessesSelectedTask(taskId, selected)}
+                                appTask={appTask}
+                                graph={graph}
+                                tasksById={tasksById}
+                            />
+                        );
+                    })}
+                </Stepper>
             ) : (
-                <>
-                    {appTasks.length > 0 ? (
-                        <Stepper
-                            orientation="vertical"
-                            nonLinear
-                            sx={{
-                                width: '100%',
-                                marginBottom: '10rem',
-                                '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
-                            }}
-                        >
-                            {appTasks.map((appTask, index) => {
-                                const taskId = appTask._id ?? String(index);
-                                return (
-                                    <SidePanelAppTask
-                                        key={taskId}
-                                        isSelected={processesSelectedTaskIds.includes(taskId)}
-                                        onSelect={(selected) => toggleProcessesSelectedTask(taskId, selected)}
-                                        appTask={appTask}
-                                        graph={graph}
-                                        tasksById={tasksById}
-                                    />
-                                );
-                            })}
-                        </Stepper>
-                    ) : (
-                        <Box>
-                            <SidePanelNoAppTasks stagingTasks={stagingTasks} />
-                        </Box>
-                    )}
-                </>
+                <Box>
+                    <SidePanelNoAppTasks stagingTasks={stagingTasks} />
+                </Box>
             )}
         </Box>
     );

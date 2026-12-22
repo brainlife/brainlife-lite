@@ -36,9 +36,11 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
     const flashTimerRef = useRef<number | null>(null);
     const loadRequestRef = useRef(0);
 
-    useEffect(() => {
+    const [prevNormalizedRoot, setPrevNormalizedRoot] = useState(normalizedRoot);
+    if (prevNormalizedRoot !== normalizedRoot) {
+        setPrevNormalizedRoot(normalizedRoot);
         setCurrentPath(normalizedRoot);
-    }, [normalizedRoot]);
+    }
 
     const loadObjects = useCallback(async () => {
         if (!bucketName) return;
@@ -100,10 +102,12 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
     useEffect(() => {
         if (!pendingJumpPath || isLoading || loadedPath !== currentPath) return;
         const row = rowRefs.current.get(pendingJumpPath);
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- the jump waits for the new folder's rows to be in the DOM before it scrolls
         setPendingJumpPath(null);
         if (!row) return;
 
         if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- the flash starts with the scroll, once the row is in the DOM, and a timer ends it
         setFlashPath(pendingJumpPath);
         window.requestAnimationFrame(() => row.scrollIntoView({ behavior: 'smooth', block: 'center' }));
         flashTimerRef.current = window.setTimeout(() => {

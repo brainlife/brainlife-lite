@@ -4,7 +4,7 @@ import useUpdateTaskById from '@/domains/task/useUpdateTaskById';
 import { Alert, Button, Skeleton, Stack, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
 
 function ProjectAnalysisListItemModalEdit({
     taskId,
@@ -18,13 +18,10 @@ function ProjectAnalysisListItemModalEdit({
     const { data, isLoading, isError } = useQuery(taskQueries.detail(taskId));
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useUpdateTaskById();
-    const [name, setName] = useState(data?.name);
-    const [description, setDescription] = useState('');
-
-    useEffect(() => {
-        if (data?.name) setName(data.name);
-        if (data?.desc) setDescription(data.desc);
-    }, [data]);
+    const [editedName, setEditedName] = useState<string>();
+    const [editedDescription, setEditedDescription] = useState<string>();
+    const name = editedName ?? data?.name;
+    const description = editedDescription ?? data?.desc ?? '';
 
     const nameIsInvalid = !(name || '').trim();
 
@@ -73,7 +70,7 @@ function ProjectAnalysisListItemModalEdit({
                                 required
                                 fullWidth
                                 value={name ?? ''}
-                                onChange={(event) => setName(event.target.value)}
+                                onChange={(event) => setEditedName(event.target.value)}
                                 error={nameIsInvalid}
                                 helperText={nameIsInvalid ? 'Name cannot be empty' : undefined}
                                 placeholder="Analysis name"
@@ -85,7 +82,7 @@ function ProjectAnalysisListItemModalEdit({
                                 multiline
                                 minRows={3}
                                 value={description}
-                                onChange={(event) => setDescription(event.target.value)}
+                                onChange={(event) => setEditedDescription(event.target.value)}
                                 placeholder="Analysis description"
                                 disabled={isPending}
                             />

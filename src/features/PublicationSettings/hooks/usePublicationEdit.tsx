@@ -1,4 +1,4 @@
-import { getPublicationDetailsFieldErrors } from '@/domains/publication/publicationDetails.helpers';
+import { getPublicationDetailsFieldErrors } from '@/features/PublicationSettings/Details/publicationDetails.helpers';
 import { getPublicationReleaseNameError } from '@/domains/publication/Publication.helpers';
 import useUpdatePublicationById from '@/domains/publication/useUpdatePublicationById';
 import { IPublication, IPublicationDetail } from '@/domains/publication/Publication.model';
@@ -75,24 +75,20 @@ function usePublicationEdit(
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: updatePublicationById, isPending: isSubmitting } = useUpdatePublicationById();
-    const [draft, setDraft] = useState<IPublicationDetail | null>(null);
+    const [draft, setDraft] = useState<IPublicationDetail | null>(publication ?? null);
     const [isDirty, setIsDirty] = useState(false);
     const [slugError, setSlugError] = useState<string | null>(null);
     const publicationPath = `/publications/${encodeURIComponent(publication?.slug || publication?._id || '')}`;
 
-    useEffect(() => {
-        if (!publication) {
-            setDraft(null);
-            setIsDirty(false);
-            setSlugError(null);
-            return;
-        }
-        setDraft(publication);
+    // Reset only when the saved publication changes, not on every refetch of the same version.
+    const savedVersion = publication ? `${publication._id}|${publication.__v}` : null;
+    const [prevSavedVersion, setPrevSavedVersion] = useState(savedVersion);
+    if (prevSavedVersion !== savedVersion) {
+        setPrevSavedVersion(savedVersion);
+        setDraft(publication ?? null);
         setIsDirty(false);
         setSlugError(null);
-        // Reset only when the saved publication changes, not on every refetch of the same version.
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- depending on `publication` itself would discard the user's unsaved draft on every refetch
-    }, [publication?._id, publication?.__v]);
+    }
 
     useEffect(() => {
         if (!isDirty) return;

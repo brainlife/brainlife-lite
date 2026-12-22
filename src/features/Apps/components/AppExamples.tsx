@@ -5,7 +5,7 @@ import { appQueries } from '@/domains/app/appQueries';
 import { IApp } from '@/domains/app/App.model';
 import { Alert, Box, Skeleton, Tab, Tabs, ToggleButton } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ReactFlowProvider } from 'reactflow';
 
 function AppExamples({ app }: { app: IApp }) {
@@ -16,17 +16,12 @@ function AppExamples({ app }: { app: IApp }) {
 
     const isAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
 
-    useEffect(() => {
+    const [prevAppId, setPrevAppId] = useState(app._id);
+    if (app._id !== prevAppId) {
+        setPrevAppId(app._id);
         setSelected(0);
         setShowFull(false);
-    }, [app._id]);
-
-    useEffect(() => {
-        if (!provs?.length) return;
-        if (selected >= provs.length) {
-            setSelected(0);
-        }
-    }, [provs, selected]);
+    }
 
     if (isLoading) {
         return <Skeleton variant="rectangular" height={400} sx={{ borderRadius: 1 }} />;
@@ -36,7 +31,8 @@ function AppExamples({ app }: { app: IApp }) {
         return <Alert severity="info">No example workflows found</Alert>;
     }
 
-    const selectedProv = provs[selected];
+    const selectedIndex = selected < provs.length ? selected : 0;
+    const selectedProv = provs[selectedIndex];
 
     return (
         <Box>
@@ -51,7 +47,7 @@ function AppExamples({ app }: { app: IApp }) {
                 }}
             >
                 <Tabs
-                    value={selected}
+                    value={selectedIndex}
                     onChange={(_, value) => setSelected(value)}
                     variant="scrollable"
                     scrollButtons="auto"

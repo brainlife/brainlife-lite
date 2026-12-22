@@ -23,6 +23,7 @@ function ProjectAnalysisListItemAlert({ status_msg, status }: { status_msg?: str
             case 'stopped':
             case 'not running':
                 return '';
+            case undefined:
             default:
                 return status_msg;
         }

@@ -66,7 +66,7 @@ function ProjectRouteGuard({
         );
     }
 
-    return <>{children}</>;
+    return children;
 }
 
 export default ProjectRouteGuard;

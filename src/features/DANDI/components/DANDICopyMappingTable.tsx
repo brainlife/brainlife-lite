@@ -7,6 +7,7 @@ import {
     getExpandedRowModel,
     getGroupedRowModel,
     useReactTable,
+    type CellContext,
     type RowSelectionState,
 } from '@tanstack/react-table';
 import { AlertCircle, ChevronDown, X } from 'lucide-react';
@@ -92,6 +93,51 @@ function MappingDatatypeCell({
     );
 }
 
+type MappingTableMeta = {
+    mappings: Record<string, string>;
+    disabled: boolean;
+    onMappingsChange: (mappings: Record<string, string>) => void;
+};
+
+function MappingDatatypeTableCell({ row, table }: CellContext<IDandiAsset, unknown>) {
+    const { mappings, disabled, onMappingsChange } = table.options.meta as MappingTableMeta;
+    const filename = row.original.path.split('/').pop() || row.original.path;
+    return (
+        <MappingDatatypeCell
+            filename={filename}
+            datatypeId={mappings[row.original.asset_id]}
+            disabled={disabled}
+            onChange={(datatypeId) => onMappingsChange({ ...mappings, [row.original.asset_id]: datatypeId })}
+        />
+    );
+}
+
+const columns = [
+    columnHelper.accessor((row) => subjectSessionLabel(row.path), {
+        id: SUBJECT_SESSION_COLUMN_ID,
+        header: DANDITableHeader,
+        cell: DANDITableCell,
+        enableGrouping: true,
+    }),
+    columnHelper.display({
+        id: 'select',
+        size: 44,
+        header: () => null,
+        cell: DANDITableSelectCell,
+    }),
+    columnHelper.display({
+        id: 'Datatype',
+        size: 220,
+        header: DANDITableHeader,
+        cell: MappingDatatypeTableCell,
+    }),
+    columnHelper.accessor((row) => row.path.split('/').pop() || row.path, {
+        id: 'Asset',
+        header: DANDITableHeader,
+        cell: DANDITableCell,
+    }),
+];
+
 function DANDICopyMappingTable({
     identifier,
     assets,
@@ -115,47 +161,6 @@ function DANDICopyMappingTable({
         [assets, identifier]
     );
 
-    const columns = useMemo(
-        () => [
-            columnHelper.accessor((row) => subjectSessionLabel(row.path), {
-                id: SUBJECT_SESSION_COLUMN_ID,
-                header: DANDITableHeader,
-                cell: DANDITableCell,
-                enableGrouping: true,
-            }),
-            columnHelper.display({
-                id: 'select',
-                size: 44,
-                header: () => null,
-                cell: DANDITableSelectCell,
-            }),
-            columnHelper.display({
-                id: 'Datatype',
-                size: 220,
-                header: DANDITableHeader,
-                cell: ({ row }) => {
-                    const filename = row.original.path.split('/').pop() || row.original.path;
-                    return (
-                        <MappingDatatypeCell
-                            filename={filename}
-                            datatypeId={mappings[row.original.asset_id]}
-                            disabled={disabled}
-                            onChange={(datatypeId) =>
-                                onMappingsChange({ ...mappings, [row.original.asset_id]: datatypeId })
-                            }
-                        />
-                    );
-                },
-            }),
-            columnHelper.accessor((row) => row.path.split('/').pop() || row.path, {
-                id: 'Asset',
-                header: DANDITableHeader,
-                cell: DANDITableCell,
-            }),
-        ],
-        [disabled, mappings, onMappingsChange]
-    );
-
     const table = useReactTable({
         data: unmappedAssets,
         columns,
@@ -172,6 +177,7 @@ function DANDICopyMappingTable({
         defaultColumn,
         onRowSelectionChange: setRowSelection,
         state: { rowSelection, grouping: groupingState, expanded: true },
+        meta: { mappings, disabled, onMappingsChange } satisfies MappingTableMeta,
     });
 
     const assignDatatype = (datatypeId: string) => {

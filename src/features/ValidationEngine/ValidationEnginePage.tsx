@@ -15,16 +15,19 @@ import { Clock3 } from 'lucide-react';
 import Tabs from '@/ui/Tabs';
 import { useAuth } from '@/app/AuthContext';
 import { Batch, engineError } from '@/domains/validation/validationEngine';
-import { ActivityScope, activityCounts, activityRows } from '@/domains/validation/dashboardData';
-import { SubmissionInstructionsModal } from './SubmissionGuide';
-import EngineLeaderboard from './EngineLeaderboard';
-import EvaluationHistory from './EvaluationHistory';
-import EvaluationOverview from './EvaluationOverview';
+import { ActivityScope, activityCounts, activityRows } from '@/features/ValidationEngine/dashboardData';
+import { SubmissionInstructionsModal } from '@/features/ValidationEngine/Submission/SubmissionGuide';
+import EngineLeaderboard from '@/features/ValidationEngine/Leaderboard/EngineLeaderboard';
+import EvaluationHistory from '@/features/ValidationEngine/Evaluations/EvaluationHistory';
+import EvaluationOverview from '@/features/ValidationEngine/Evaluations/EvaluationOverview';
 import ValidationEngineIntro from './ValidationEngineIntro';
-import SubmissionModal, { ModalContent } from './SubmissionModal';
-import { withSubmittedBatch } from '@/domains/validation/validationEngine.helpers';
-import { useLeaderboardRefresh, useValidationEngineData } from '@/domains/validation/useValidationEngineData';
-import { useValidationSubmission } from '@/domains/validation/useValidationSubmission';
+import SubmissionModal, { ModalContent } from '@/features/ValidationEngine/Submission/SubmissionModal';
+import { withSubmittedBatch } from '@/features/ValidationEngine/validationEngine.helpers';
+import {
+    useLeaderboardRefresh,
+    useValidationEngineData,
+} from '@/features/ValidationEngine/hooks/useValidationEngineData';
+import { useValidationSubmission } from '@/features/ValidationEngine/hooks/useValidationSubmission';
 
 export default function ValidationEnginePage() {
     const { auth } = useAuth();

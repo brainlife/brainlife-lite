@@ -48,7 +48,6 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     const [panels, setPanels] = useState<IPanel[]>([]);
     const [taskStatuses, setTaskStatuses] = useState<ITaskStatus[]>([]);
 
-    const [pendingToolCalls, setPendingToolCalls] = useState<(IMessage | IToolCall)[]>([]);
     const [focusedPanel, setFocusedPanel] = useState<{ id: string; nonce: number } | null>(null);
 
     const queryClient = useQueryClient();
@@ -77,6 +76,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     }, [resetGetOrCreateSession]);
 
     const pendingMessages = useRef<IMessage[]>([]);
+    const sendMessageRef = useRef<(type: EMessageType, content: unknown) => void>(() => {});
 
     const openSession = useCallback(async () => {
         try {
@@ -172,8 +172,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     );
 
     const handleOnOpen = useCallback(
-        (e: Event, ws: IWebSocketController) => {
-            console.log('ONOPEN', e);
+        (_e: Event, ws: IWebSocketController) => {
             if (!auth.payload.id || !sessionId) return;
 
             const subscribeMessage: IMessage = {
@@ -224,7 +223,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
                 // Handle panel manipulation tools
                 if (isPanelTool(clientTool)) {
                     setPanels((prev) => applyPanelTool(prev, clientTool.tool, clientTool.arguments ?? {}));
-                    setPendingToolCalls((prev) => [...prev, buildPanelToolAck(clientTool)]);
+                    sendMessageRef.current(EMessageType.TOOL_CALL, buildPanelToolAck(clientTool));
                     break;
                 }
 
@@ -243,7 +242,7 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
                     if ('type' in result) {
                         setMessages((prev) => [...prev, result]);
                     } else {
-                        setPendingToolCalls((prev) => [...prev, result]);
+                        sendMessageRef.current(EMessageType.TOOL_CALL, result);
                     }
                 }
                 break;
@@ -262,18 +261,22 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
             case EMessageType.PLOT:
                 setMessages((prev) => appendAgentMessage(prev, message));
                 break;
+            case EMessageType.CLIENT_CAPABILITIES:
+            case EMessageType.CONTEXT:
+            case EMessageType.FORM_RESPONSE:
+            case EMessageType.PLAN:
+            case EMessageType.REASONING:
+            case EMessageType.SUBSCRIBE:
+            case EMessageType.TOOL_CALL:
+            case EMessageType.VISUALIZATION:
             default:
                 console.warn('Unknown message type', message.type);
                 break;
         }
     }, []);
 
-    const handleOnClose = useCallback((e?: CloseEvent) => {
-        console.log('ONCLOSE', e);
-    }, []);
-
     const handleOnError = useCallback((e: Event) => {
-        console.log('ONERROR', e);
+        console.error('Assistant WebSocket error', e);
     }, []);
 
     const wsURL = useMemo(() => {
@@ -291,7 +294,6 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
         url: wsURL,
         onMessage: handleOnMessage,
         onOpen: handleOnOpen,
-        onClose: handleOnClose,
         onError: handleOnError,
     });
 
@@ -338,12 +340,8 @@ function useAssistant({ auth, url }: { auth: AssistantAuth; url?: AssistantUrlSy
     );
 
     useEffect(() => {
-        if (pendingToolCalls.length === 0) return;
-        for (const toolCall of pendingToolCalls) {
-            sendMessage(EMessageType.TOOL_CALL, toolCall);
-        }
-        setPendingToolCalls([]);
-    }, [pendingToolCalls, sendMessage]);
+        sendMessageRef.current = sendMessage;
+    }, [sendMessage]);
 
     const removePanel = useCallback((id: string) => {
         setPanels((prev) => prev.filter((p) => p.id !== id));

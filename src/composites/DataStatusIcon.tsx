@@ -4,7 +4,7 @@ import { ETaskStatus } from '@/domains/task/Task.model';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
 import { Database, ShieldCheck, ShieldX } from 'lucide-react';
 import { useMemo } from 'react';
-import TaskStatusIcon from '@/domains/task/TaskStatusIcon';
+import TaskStatusIcon from '@/domains/taskRun/TaskStatusIcon';
 
 function DataStatusIcon({
     datasetStatus,
@@ -41,6 +41,7 @@ function DataStatusIcon({
         const isArchiving = archiveStatus === ETaskStatus.RUNNING;
         const isValidating = validateStatus === ETaskStatus.RUNNING;
 
+        // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check -- switch (true) is a chain of conditions, so there are no values to list
         switch (true) {
             case !shouldValidate && !shouldArchive && !isArchived:
                 return 'Data has been generated and is active (if you do not save the data, it will be automatically deleted)';

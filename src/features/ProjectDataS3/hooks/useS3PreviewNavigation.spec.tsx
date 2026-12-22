@@ -94,3 +94,9 @@ it('shows loading again and clears the error after previous, next, a thumbnail c
         expect(result.current.iframeError).toBeNull();
     }
 });
+
+it('moves to a new initial file while the preview stays open', () => {
+    const { result, rerender, onClose } = setup();
+    rerender({ isOpen: true, files, initialFileIndex: 2, onClose });
+    expect(result.current.currentFileIndex).toBe(2);
+});

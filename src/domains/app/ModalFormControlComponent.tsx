@@ -140,6 +140,8 @@ function ModalFormControlComponent({
                 </EditFormField>
             );
         case 'string':
+        case 'input':
+        case undefined:
         default:
             return (
                 <EditFormField

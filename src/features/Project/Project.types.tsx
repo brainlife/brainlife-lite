@@ -1,9 +1,10 @@
+import { ReactNode } from 'react';
 import { BarChart3, BookOpenText, BrainCircuit, NotepadText } from 'lucide-react';
 
 interface IProjectTab {
     name: string;
     link: string;
-    icon: JSX.Element;
+    icon: ReactNode;
     description: string;
     matchPath: string;
     allowedRoles?: string[];
@@ -31,7 +32,7 @@ export const PROJECT_TABS: IProjectTab[] = [
             {
                 name: 'Data',
                 link: 'workflow/data',
-                icon: <></>,
+                icon: null,
                 description: '',
                 matchPath: '/projects/:projectId/workflow/data/*',
                 allowedRoles: undefined,
@@ -40,7 +41,7 @@ export const PROJECT_TABS: IProjectTab[] = [
             {
                 name: 'Pipelines',
                 link: 'workflow/pipelines',
-                icon: <></>,
+                icon: null,
                 description: '',
                 matchPath: '/projects/:projectId/workflow/pipelines',
                 allowedRoles: undefined,

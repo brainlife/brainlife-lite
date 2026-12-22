@@ -126,6 +126,7 @@ export default function useDatasetViewer({
     const [directAws, setDirectAws] = useState<AwsBatchOutputSource>();
     const [viewerError, setViewerError] = useState<string | null>(null);
     const [viewerDatasetCache, setViewerDatasetCache] = useState<Record<string, IDataset>>({});
+    const [prevCompatibleDatasets, setPrevCompatibleDatasets] = useState<IDataset[]>([]);
     const [showSidebar, setShowSidebar] = useState(true);
     const [isPresentationMode, setIsPresentationMode] = useState(false);
     const viewerName = selectedOption?.name ?? selectedOption?.ui ?? 'viewer';
@@ -140,26 +141,24 @@ export default function useDatasetViewer({
     } = useDatasetViewerFocus(selectedDatasetIds);
 
     const rootDatasetId = useMemo(() => (dataset ? getDatasetId(dataset) : null), [dataset]);
-    const previousRootDatasetIdRef = useRef<string | null>(rootDatasetId);
+    const [prevRootDatasetId, setPrevRootDatasetId] = useState(rootDatasetId);
+    if (prevRootDatasetId !== rootDatasetId) {
+        setPrevRootDatasetId(rootDatasetId);
+        setSelectedDataset(dataset);
+        setSelectedDatasetIds(dataset ? [getDatasetId(dataset)] : []);
+        setViewerFrames({});
+        setViewerDatasetCache({});
+        setPrevCompatibleDatasets([]);
+        setFocusedDatasetId(null);
+        setShowSidebar(true);
+        setIsPresentationMode(false);
+    }
 
     const comparisonDatatypeId = getId(dataset?.datatype);
     const { data: projectCompatibleDatasets = [] } = useQuery({
         ...datasetQueries.project.viewerCompatible(datasetProjectId, comparisonDatatypeId),
         enabled: !!selectedOption && !!datasetProjectId && !!comparisonDatatypeId,
     });
-
-    useEffect(() => {
-        if (previousRootDatasetIdRef.current === rootDatasetId) return;
-
-        previousRootDatasetIdRef.current = rootDatasetId;
-        setSelectedDataset(dataset);
-        setSelectedDatasetIds(dataset ? [getDatasetId(dataset)] : []);
-        setViewerFrames({});
-        setViewerDatasetCache({});
-        setFocusedDatasetId(null);
-        setShowSidebar(true);
-        setIsPresentationMode(false);
-    }, [dataset, rootDatasetId, setFocusedDatasetId, setViewerFrames]);
 
     const datasetPool = useMemo(
         () => buildDatasetPool(projectCompatibleDatasets, availableDatasets, dataset),
@@ -177,23 +176,28 @@ export default function useDatasetViewer({
     const comparisonCodesByDatasetId = useMemo(() => buildComparisonCodes(compatibleDatasets), [compatibleDatasets]);
 
     const selectedDatasetIdSet = useMemo(() => new Set(selectedDatasetIds), [selectedDatasetIds]);
-    useEffect(() => {
-        if (compatibleDatasets.length === 0) return;
+    // Compared by item, because the list is rebuilt with a new identity on most renders.
+    const compatibleDatasetsChanged =
+        prevCompatibleDatasets.length !== compatibleDatasets.length ||
+        compatibleDatasets.some((item, index) => item !== prevCompatibleDatasets[index]);
+    if (compatibleDatasetsChanged) {
+        setPrevCompatibleDatasets(compatibleDatasets);
+        if (compatibleDatasets.length > 0) {
+            setViewerDatasetCache((current) => {
+                let changed = false;
+                const next = { ...current };
+                compatibleDatasets.forEach((item) => {
+                    const id = getDatasetId(item);
+                    if (next[id] !== item) {
+                        next[id] = item;
+                        changed = true;
+                    }
+                });
 
-        setViewerDatasetCache((current) => {
-            let changed = false;
-            const next = { ...current };
-            compatibleDatasets.forEach((item) => {
-                const id = getDatasetId(item);
-                if (next[id] !== item) {
-                    next[id] = item;
-                    changed = true;
-                }
+                return changed ? next : current;
             });
-
-            return changed ? next : current;
-        });
-    }, [compatibleDatasets]);
+        }
+    }
 
     const compatibleDatasetById = useMemo(
         () => buildCompatibleDatasetById(viewerDatasetCache, compatibleDatasets),
@@ -214,6 +218,7 @@ export default function useDatasetViewer({
         setViewerIsLoading(false);
         setViewerFrames({});
         setViewerDatasetCache({});
+        setPrevCompatibleDatasets([]);
         setFocusedDatasetId(null);
         setShowSidebar(true);
         setIsPresentationMode(false);
@@ -382,6 +387,7 @@ export default function useDatasetViewer({
             setSelectedDatasetIds([rootDatasetId]);
             setViewerFrames({});
             setViewerDatasetCache({ [rootDatasetId]: dataset });
+            setPrevCompatibleDatasets([]);
             setFocusedDatasetId(null);
             setShowSidebar(true);
             setIsPresentationMode(false);
@@ -427,16 +433,12 @@ export default function useDatasetViewer({
     const panelCount = selectedDatasetsForView.length;
     const isDenseCompareView = panelCount >= 3;
 
-    useEffect(() => {
-        if (panelCount >= 4) {
-            setIsPresentationMode(true);
-            return;
-        }
-
-        if (panelCount < 3) {
-            setIsPresentationMode(false);
-        }
-    }, [panelCount]);
+    const [prevPanelCount, setPrevPanelCount] = useState<number | null>(null);
+    if (prevPanelCount !== panelCount) {
+        setPrevPanelCount(panelCount);
+        if (panelCount >= 4) setIsPresentationMode(true);
+        else if (panelCount < 3) setIsPresentationMode(false);
+    }
 
     const hasLoadingFrames = useMemo(
         () => selectedDatasetIds.some((datasetId) => Boolean(viewerFrames[datasetId]?.loading)),

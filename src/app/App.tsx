@@ -1,7 +1,7 @@
 import AppRoutes from './AppRoutes';
 import { Box, CssBaseline, IconButton, ThemeProvider, useMediaQuery } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { closeSnackbar, SnackbarProvider } from 'notistack';
+import { closeSnackbar, SnackbarProvider, type SnackbarKey } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
 import CommandPalette from './CommandPalette';
@@ -18,6 +18,14 @@ import { PublicCatalogCacheReadyContext, startPublicCatalogCache } from './publi
 const queryClient = new QueryClient();
 const publicCatalogCache = startPublicCatalogCache(queryClient);
 if (import.meta.hot) import.meta.hot.dispose(() => publicCatalogCache.stop());
+
+function renderSnackbarAction(key: SnackbarKey) {
+    return (
+        <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
+            <XIcon />
+        </IconButton>
+    );
+}
 
 function AppLayout() {
     const { pathname } = useLocation();
@@ -56,11 +64,7 @@ function AppLayout() {
             anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
             autoHideDuration={8000}
             maxSnack={5}
-            action={(key) => (
-                <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
-                    <XIcon />
-                </IconButton>
-            )}
+            action={renderSnackbarAction}
         >
             {!isPublicationViewer && (
                 <Sidenav

@@ -5,7 +5,7 @@ import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
 import { AnalysisNotebookTemplate } from '@/domains/instance/useCreateAnalysisTaskById';
 import useCreateTaskById from '@/domains/instance/useCreateAnalysisTaskById';
-import useGetOrCreateAnalysisInstance from '@/domains/instance/useGetOrCreateAnalysisInstance';
+import useGetOrCreateAnalysisInstance from '@/features/ProjectAnalyses/hooks/useGetOrCreateAnalysisInstance';
 import { IGAArchive, IPublication, IPublicationRelease } from '@/domains/publication/Publication.model';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
