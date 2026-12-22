@@ -82,7 +82,7 @@ function buildProjectDatasetsFind(projectId: string, subjectId: string | undefin
 }
 
 /** Maps data-table filters to a warehouse dataset `find` query. */
-export function buildProjectDatasetsListFind(
+function buildProjectDatasetsListFind(
     projectId: string,
     filters: ProjectDatasetsListFilters = {}
 ): Record<string, unknown> {
@@ -156,7 +156,7 @@ function splitPositiveNegativeTags(tags: string[]) {
 }
 
 /** Builds the warehouse `find` used by legacy `queryMatchingDatasetsAndGetInputTagsCount`. */
-export function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
+function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
     const find: Record<string, unknown> = {
         project: params.projectId,
         datatype: params.datatypeId,

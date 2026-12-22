@@ -1,8 +1,6 @@
 import { Box, Checkbox, Stack, Typography } from '@mui/material';
 import { ReactNode, useId } from 'react';
 
-export const EDIT_FORM_MAX_WIDTH = 900;
-
 export type EditFormFieldProps = {
     label: string;
     required?: boolean;

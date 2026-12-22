@@ -4,7 +4,7 @@ import { Autocomplete, TextField, TextFieldProps } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-export type UserProjectMembership = 'owner' | 'admin' | 'member' | 'guest';
+type UserProjectMembership = 'owner' | 'admin' | 'member' | 'guest';
 
 const DEFAULT_MEMBERSHIPS: UserProjectMembership[] = ['owner', 'admin', 'member'];
 

@@ -51,7 +51,7 @@ function commonParent(entries: DownloadEntry[]): string {
     return common.length ? `${common.join('/')}/` : '';
 }
 
-export function saveDownload(blob: Blob, filename: string) {
+function saveDownload(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;

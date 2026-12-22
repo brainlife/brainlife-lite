@@ -11,7 +11,6 @@ import { IApp } from '@/domains/app/App.model';
 import { ITask } from '@/domains/instance/Instance.model';
 
 export const NODE_SIZE = 80;
-export const MAX_NUM_OF_LINES = 4;
 
 export const toUserFriendlyServiceName = (serviceName: string) => {
     if (serviceName === 'brainlife/app-noop') {

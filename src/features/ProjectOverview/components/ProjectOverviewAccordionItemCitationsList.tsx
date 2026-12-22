@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
-export type ProjectOverviewCitationListItem = {
+type ProjectOverviewCitationListItem = {
     key: string;
     name: string;
     href?: string;

@@ -2,7 +2,7 @@ import { Batch, MetricGroup, MetricSummary } from '@/domains/validation/validati
 import { statusColors } from '@/domains/task/Task.consts';
 
 // Shared presentation rules: never assign a direction to a diagnostic count.
-export const metricNames: Record<string, string> = {
+const metricNames: Record<string, string> = {
     tp_fraction: 'True positive fraction',
     tn_fraction: 'True negative fraction',
     fp_fraction: 'False positive fraction',

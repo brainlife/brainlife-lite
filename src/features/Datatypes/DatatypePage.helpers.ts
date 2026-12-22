@@ -34,7 +34,7 @@ export function getVisualizerLabel(ui: NonNullable<IDataType['uis']>[number]): s
 }
 
 /** Warehouse UI key for the file browser (`name`: File Viewer). */
-export const FILE_VIEWER_UI_KEY = 'raw';
+const FILE_VIEWER_UI_KEY = 'raw';
 
 export function getFileViewerId(
     visualizers: { _id: string; ui?: string; name?: string }[] | undefined

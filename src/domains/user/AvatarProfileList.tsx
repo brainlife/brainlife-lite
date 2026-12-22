@@ -17,7 +17,7 @@ function AvatarProfileList({
 }) {
     const orderedUserIds = useMemo(() => [...new Set(userIds.filter(Boolean))], [userIds]);
     const queryUserIds = useMemo(() => [...orderedUserIds].sort(), [orderedUserIds]);
-    const { data, isLoading, isError } = useQuery(userQueries.byIds.ids(queryUserIds, false));
+    const { data, isLoading, isError } = useQuery(userQueries.byIds.ids(queryUserIds));
     const usersById = useMemo(() => {
         const profilesById = new Map<string, IAvatarProfileUser>();
 

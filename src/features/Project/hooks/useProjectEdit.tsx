@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 export type ProjectUserRole = keyof Pick<IProject, 'admins' | 'members' | 'guests'>;
 
-export type ProjectAgreement = NonNullable<IProject['agreements']>[number];
+type ProjectAgreement = NonNullable<IProject['agreements']>[number];
 
 export type ProjectEditFormApi = {
     draft: IProject;

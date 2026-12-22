@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 
-export type SheetValue = string | number | boolean | null | undefined;
+type SheetValue = string | number | boolean | null | undefined;
 
 export interface Sheet {
     name: string;

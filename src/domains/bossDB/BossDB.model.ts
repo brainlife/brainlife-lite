@@ -1,4 +1,4 @@
-export interface IBossDBLocation {
+interface IBossDBLocation {
     protocol: string;
     server: string;
     uri: string;
@@ -16,12 +16,12 @@ export interface IBossDBPublication {
     DOI: string;
 }
 
-export interface IBossDBLink {
+interface IBossDBLink {
     name: string;
     url: string;
 }
 
-export interface IBossDBNeuroglancer {
+interface IBossDBNeuroglancer {
     Name: string;
     URI: string;
 }
@@ -31,7 +31,7 @@ export interface IBossDBChannel {
     type?: string;
 }
 
-export interface IBossDBExperiment {
+interface IBossDBExperiment {
     id: string;
     name: string;
     bossdb_uri: string;
@@ -93,17 +93,17 @@ export interface IBossDBMetadataContributor {
     AffiliationIdentifierScheme?: string;
 }
 
-export interface IBossDBMetadataLicense {
+interface IBossDBMetadataLicense {
     Rights?: string;
     Rights_URI?: string;
 }
 
-export interface IBossDBMetadataLink {
+interface IBossDBMetadataLink {
     Name?: string;
     URI?: string;
 }
 
-export interface IBossDBMetadataTaxonomy {
+interface IBossDBMetadataTaxonomy {
     TaxonomyID?: string;
     CurrentName?: string;
     GenbankCommonName?: string;
@@ -114,13 +114,13 @@ export interface IBossDBMetadataTaxonomy {
     CommonName?: string[];
 }
 
-export interface IBossDBMetadataImage {
+interface IBossDBMetadataImage {
     ImageBanner?: string;
     ImageTile?: string;
     ImageHero?: string;
 }
 
-export interface IBossDBMetadataPublication {
+interface IBossDBMetadataPublication {
     Name?: string;
     URI?: string;
     Authors?: string[];
@@ -130,7 +130,7 @@ export interface IBossDBMetadataPublication {
     Citation?: string;
 }
 
-export interface IBossDBMetadataFunding {
+interface IBossDBMetadataFunding {
     FundingEntity?: string;
     AwardIdentifier?: string;
     FundingReferenceIdentifier?: string;
@@ -138,25 +138,25 @@ export interface IBossDBMetadataFunding {
     AwardTitle?: string;
 }
 
-export interface IBossDBMetadataCoordinateFrame {
+interface IBossDBMetadataCoordinateFrame {
     Name?: string;
     Xs?: number[];
     Ys?: number[];
     Zs?: number[];
 }
 
-export interface IBossDBMetadataVoxelSize {
+interface IBossDBMetadataVoxelSize {
     X?: number;
     Y?: number;
     Z?: number;
 }
 
-export interface IBossDBMetadataImageResolution {
+interface IBossDBMetadataImageResolution {
     VoxelSize?: IBossDBMetadataVoxelSize;
     VoxelUnit?: string;
 }
 
-export interface IBossDBMetadataBrainLocation {
+interface IBossDBMetadataBrainLocation {
     Name?: string;
     Location?: string;
     BrainRegionName?: string[];
@@ -257,10 +257,10 @@ export interface IBossDBMetadataExperimentAttributes {
     ImageResolution?: IBossDBMetadataImageResolution | null;
 }
 
-export type BossDBMetadataChannelType = 'Image' | 'Segmentation' | 'Annotation';
-export type BossDBMetadataDataType = 'Imagery' | 'Segmentation' | 'Skeletons' | 'Connectome' | 'Other';
+type BossDBMetadataChannelType = 'Image' | 'Segmentation' | 'Annotation';
+type BossDBMetadataDataType = 'Imagery' | 'Segmentation' | 'Skeletons' | 'Connectome' | 'Other';
 
-export interface IBossDBMetadataLightMicroscopyAttributes {
+interface IBossDBMetadataLightMicroscopyAttributes {
     MicroscopeType?: string;
     MicroscopeManufacturerAndModel?: string;
     ObjectiveManufacturerAndModel?: string;
@@ -284,7 +284,7 @@ export interface IBossDBMetadataLightMicroscopyAttributes {
     Landmark?: string;
 }
 
-export interface IBossDBMetadataElectronMicroscopyAttributes {
+interface IBossDBMetadataElectronMicroscopyAttributes {
     MicroscopeType?: string;
     MicroscopeManufacturerAndModel?: string;
     ObjectiveManufacturerAndModel?: string;

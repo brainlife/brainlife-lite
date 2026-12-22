@@ -4,7 +4,7 @@ import { parseS3Level, type S3Level } from './publicationStorage.helpers';
 /** Names a publication group by id, or by its index for groups saved before ids existed. */
 export type PublicationGroupRef = { groupId?: string; groupIndex?: number };
 
-export interface PublicationS3Entry {
+interface PublicationS3Entry {
     name: string;
     key: string;
     size?: number;

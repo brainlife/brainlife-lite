@@ -8,7 +8,7 @@ export interface IResourceTestResponse {
     status_msg?: string;
 }
 
-export type ResourceTestError = AxiosError<{ message?: string }>;
+type ResourceTestError = AxiosError<{ message?: string }>;
 
 interface IUseTestResourceOptions {
     onSuccess?: (result: IResourceTestResponse) => void;

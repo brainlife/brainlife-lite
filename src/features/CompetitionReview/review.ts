@@ -25,9 +25,9 @@ export type ReviewScene = {
 
 export const REVIEW_VIEWER = 'fsleyes-review';
 export const reviewConfigs = configuredReviews as Record<string, ReviewConfig>;
-export const subjectLabels: Record<Subject, string> = { M: 'Subject M', V: 'Subject V' };
+const subjectLabels: Record<Subject, string> = { M: 'Subject M', V: 'Subject V' };
 
-export function reviewLabels(subject: Subject, direction: Direction, submission: string, mode: DisplayMode) {
+function reviewLabels(subject: Subject, direction: Direction, submission: string, mode: DisplayMode) {
     const target = direction === 'PSOCT_to_DMRI' ? 'DMRI' : 'PSOCT';
     const source = direction === 'PSOCT_to_DMRI' ? 'PSOCT' : 'DMRI';
     return {

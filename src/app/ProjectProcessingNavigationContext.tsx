@@ -25,10 +25,8 @@ import { createContext, PropsWithChildren, useCallback, useContext, useMemo } fr
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 export type {
-    PipelineModalSelection,
     ProcessingPipelineModalView as PipelineModalView,
     ProcessingView,
-    ProjectProcessingSearchOptions,
 } from './ProjectProcessingNavigationContext.helpers';
 
 export interface ProjectProcessingNavigationContextValue {

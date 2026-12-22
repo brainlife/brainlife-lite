@@ -226,6 +226,8 @@ npx eslint --fix src/path/to/File.tsx
 
 `npm run lint` checks the whole project and fails on any warning. Use it when you need a full pass. Fix problems in the files you touched; leave pre-existing issues in other files alone.
 
+`npm run lint` also runs Knip (`npm run lint:knip`), which fails on files, exports, types and packages that nothing uses, and on packages that are imported but not in `package.json`. Delete what it reports. If the code is used only inside its own file, drop the `export` instead. Do not export something, or keep an old version, in case it is needed later. When Knip is wrong because a file is started some other way, add it to `entry` in `knip.jsonc`; use an ignore only as a last resort. Either one needs a comment that gives the reason.
+
 `npm run verify` is the gate every change must pass before it is reported done. Its steps are the `verify` script in `package.json`. `npm run verify:e2e` runs the Playwright tests separately.
 
 ## Agent workflow

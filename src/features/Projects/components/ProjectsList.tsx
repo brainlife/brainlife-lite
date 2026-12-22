@@ -5,9 +5,9 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { useLayoutEffect, useRef, useState } from 'react';
 import ProjectListItem from './ProjectListItem';
 
-export const PROJECT_ROW_HEIGHT = 120;
-export const NARROW_PROJECT_ROW_HEIGHT = 170;
-export const EXTRA_NARROW_PROJECT_ROW_HEIGHT = 230;
+const PROJECT_ROW_HEIGHT = 120;
+const NARROW_PROJECT_ROW_HEIGHT = 170;
+const EXTRA_NARROW_PROJECT_ROW_HEIGHT = 230;
 
 function ProjectsList({ projects }: { projects: IProject[] }) {
     const listRef = useRef<HTMLDivElement>(null);

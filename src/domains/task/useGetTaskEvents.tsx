@@ -3,7 +3,7 @@ import { ETaskStatus } from './Task.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-export interface ITaskEvent {
+interface ITaskEvent {
     date: string;
     service: string;
     service_branch: string;

@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { taskQueries } from '@/domains/task/taskQueries';
 
-export enum AnalysisNotebookTemplateApp {
+enum AnalysisNotebookTemplateApp {
     PYTHON_APP = 'brainlife/ga-python',
     MATLAB_APP = 'brainlife/ga-octave',
 }

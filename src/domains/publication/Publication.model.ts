@@ -3,7 +3,7 @@ import { IDataType } from '@/domains/datatype/Datatype.model';
 import { IApp } from '@/domains/app/App.model';
 import { IProject, IRelatedPaper } from '@/domains/project/Project.model';
 
-export interface IPublicationReleaseApp {
+interface IPublicationReleaseApp {
     app?: string | IApp;
     count?: number;
     task?: ITask;
@@ -125,7 +125,7 @@ export interface IPublicationGroup {
     removed?: boolean;
 }
 
-export interface IPublicationDatasetFilter {
+interface IPublicationDatasetFilter {
     selectedItems?: Record<string, boolean>;
 }
 
@@ -191,7 +191,7 @@ export interface IPublicationContact {
     };
 }
 
-export interface IPublicationDua {
+interface IPublicationDua {
     enabled?: boolean;
     title?: string;
     content?: string;
@@ -203,11 +203,11 @@ export interface IPublicationDua {
     allowedDownloadRules?: unknown[];
 }
 
-export interface IPublicationDetailGroupAuthor extends IPublicationGroupAuthor {
+interface IPublicationDetailGroupAuthor extends IPublicationGroupAuthor {
     _id?: string;
 }
 
-export interface IPublicationDetailGroupSubject extends IPublicationGroupSubject {
+interface IPublicationDetailGroupSubject extends IPublicationGroupSubject {
     _id?: string;
 }
 
@@ -218,7 +218,7 @@ export interface IPublicationDetailGroup extends Omit<IPublicationGroup, 'author
     dua?: IPublicationDua;
 }
 
-export interface IPublicationDetailReleaseApp extends Omit<IPublicationReleaseApp, 'app'> {
+interface IPublicationDetailReleaseApp extends Omit<IPublicationReleaseApp, 'app'> {
     app?: IApp;
 }
 

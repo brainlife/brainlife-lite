@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
-export const PUBLIC_DATASETS_PATH = '/public-datasets';
+const PUBLIC_DATASETS_PATH = '/public-datasets';
 const STORAGE_KEY = 'public-dataset-navigation-v1';
 const MAX_AGE = 12 * 60 * 60 * 1000;
 type SearchContext = { url: string; scrollY: number; savedAt: number };
