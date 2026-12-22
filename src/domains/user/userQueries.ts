@@ -111,16 +111,11 @@ export const userQueries = {
         }),
     byIds: {
         root: () => [...userQueries.all(), 'byIds'],
-        ids: (userIds: string[], retrieveAll: boolean) =>
+        ids: (userIds: string[]) =>
             queryOptions({
                 queryKey: [...userQueries.byIds.root(), ...userIds],
-                queryFn: async () => {
-                    const query = retrieveAll
-                        ? { limit: 0 }
-                        : { find: JSON.stringify({ sub: { $in: userIds } }), limit: userIds.length };
-                    return queryUsers(query);
-                },
-                enabled: userIds.length > 0 || retrieveAll,
+                queryFn: () => queryUsers({ find: JSON.stringify({ sub: { $in: userIds } }), limit: userIds.length }),
+                enabled: userIds.length > 0,
             }),
     },
     search: (query: string) => {

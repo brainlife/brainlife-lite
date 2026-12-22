@@ -128,9 +128,10 @@ describe('persistent public catalog cache', () => {
     });
 });
 
+const counts = { bloss18: 3 };
+
 it('persists and restores compact BossDB channel counts', async () => {
     const countsKey = ['bossDB', 'channel-counts'];
-    const counts = { bloss18: 3 };
     const client = new QueryClient();
     const disk = storage();
     const cache = startPublicCatalogCache(client, disk);

@@ -108,7 +108,7 @@ function ResourceProcesses() {
         data: usersData,
         isLoading: isLoadingUsers,
         isError: isUsersError,
-    } = useQuery(userQueries.byIds.ids(userIds, false));
+    } = useQuery(userQueries.byIds.ids(userIds));
 
     const projectByGroupId = useMemo(() => {
         const map = new Map<number, IProjectLite>();

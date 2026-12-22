@@ -46,7 +46,7 @@ function useSearchPublicProjects() {
     const queriedProjects = useMemo(() => data ?? [], [data]);
 
     const appIds = useMemo(() => extractProjectAppIds(queriedProjects), [queriedProjects]);
-    const { data: appsData, isLoading: isLoadingApps } = useQuery(appQueries.byIds.ids(appIds, false));
+    const { data: appsData, isLoading: isLoadingApps } = useQuery(appQueries.byIds.ids(appIds));
     const appFilterOptions = useMemo(
         () => buildProjectAppFilterOptions(appIds, appsData?.apps ?? []),
         [appIds, appsData?.apps]

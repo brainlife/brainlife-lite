@@ -134,6 +134,7 @@ module.exports = {
         'prettier',
         '@eslint-community/eslint-comments',
         'react-you-might-not-need-an-effect',
+        '@tanstack/query',
     ],
     settings: {
         'import/resolver': { typescript: { project: path.join(__dirname, 'tsconfig.json') } },
@@ -195,6 +196,7 @@ module.exports = {
         'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
         'react-you-might-not-need-an-effect/no-initialize-state': 'error',
         'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',
+        '@tanstack/query/exhaustive-deps': 'error',
     },
     overrides: [
         {

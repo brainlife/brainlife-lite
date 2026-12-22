@@ -24,6 +24,23 @@ it('reads the images named in a visualization manifest', async () => {
     expect(mocks.get.mock.calls[0][0]).toMatch(/viz-data\/g\/1\/images\.json$/);
 });
 
+it('fetches again when a visualization names a different manifest', async () => {
+    mocks.get
+        .mockResolvedValueOnce({ data: { images: [{ filename: 'old.png' }] } })
+        .mockResolvedValueOnce({ data: { images: [{ filename: 'new.png' }] } });
+    const queryClient = client();
+    const fetchImages = (manifestFilename: string) =>
+        queryClient.fetchQuery({
+            ...publicationQueries.visualizationImages('pub', 'g', 1, manifestFilename),
+            staleTime: Infinity,
+        });
+
+    await expect(fetchImages('old.json')).resolves.toEqual([{ filename: 'old.png' }]);
+    await expect(fetchImages('new.json')).resolves.toEqual([{ filename: 'new.png' }]);
+    await expect(fetchImages('old.json')).resolves.toEqual([{ filename: 'old.png' }]);
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+});
+
 it('reads the Zarr address from a pointer file as trimmed text', async () => {
     mocks.get.mockResolvedValue({ data: ' s3://bucket/image.zarr\n' });
     await expect(

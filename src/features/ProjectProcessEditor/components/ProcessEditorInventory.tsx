@@ -41,7 +41,7 @@ function ProcessEditorInventory({ graph }: { graph: ProcessGraph }) {
     );
 
     const appIds = useMemo(() => [...new Set(appNodes.map((node) => node.appId).filter(Boolean))], [appNodes]);
-    const { data: appsData } = useQuery(appQueries.byIds.ids(appIds, false));
+    const { data: appsData } = useQuery(appQueries.byIds.ids(appIds));
     const appIdApp = useMemo(() => {
         const map = new Map<string, IApp>();
         for (const app of appsData?.apps ?? []) {
