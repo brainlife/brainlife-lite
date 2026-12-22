@@ -31,6 +31,7 @@ function emotionRulesFor(element: Element) {
 
 describe('PublicS3PathBrowser', () => {
     const scrollIntoView = vi.fn();
+    const fetchMock = vi.fn<(url: string) => Promise<object>>();
 
     beforeEach(() => {
         vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
@@ -41,17 +42,15 @@ describe('PublicS3PathBrowser', () => {
             configurable: true,
             value: scrollIntoView,
         });
-        vi.stubGlobal(
-            'fetch',
-            vi.fn(async (input: RequestInfo | URL) => {
-                const prefix = new URL(String(input)).searchParams.get('prefix');
-                const xml =
-                    prefix === 'root/analysis/'
-                        ? s3Level({ files: ['root/analysis/result.nii.gz'] })
-                        : s3Level({ folders: ['root/analysis/'] });
-                return { ok: true, text: async () => xml };
-            })
-        );
+        fetchMock.mockImplementation(async (url) => {
+            const prefix = new URL(url).searchParams.get('prefix');
+            const xml =
+                prefix === 'root/analysis/'
+                    ? s3Level({ files: ['root/analysis/result.nii.gz'] })
+                    : s3Level({ folders: ['root/analysis/'] });
+            return { ok: true, text: async () => xml };
+        });
+        vi.stubGlobal('fetch', fetchMock);
     });
 
     afterEach(() => {
@@ -67,7 +66,7 @@ describe('PublicS3PathBrowser', () => {
         },
         { state: 'a failed request', response: { ok: false, status: 403 }, text: 'Failed to load S3 objects (403)' },
     ])('shows loading and then a notice for $state', async ({ response, text }) => {
-        vi.mocked(fetch).mockResolvedValue(response as never);
+        fetchMock.mockResolvedValue(response);
         render(<PublicS3PathBrowser bucketName="bucket" rootPrefix="root/" selectedPaths={[]} onChange={vi.fn()} />);
         expect(screen.getByText('Loading objects...')).toBeInTheDocument();
         expect(await screen.findByText(text)).toBeInTheDocument();
@@ -84,7 +83,9 @@ describe('PublicS3PathBrowser', () => {
             />
         );
         fireEvent.click(await screen.findByText('analysis'));
-        await waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F')));
+        await waitFor(() =>
+            expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F'))
+        );
 
         rerender(
             <PublicS3PathBrowser
@@ -95,7 +96,7 @@ describe('PublicS3PathBrowser', () => {
             />
         );
 
-        await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('prefix=other%2F')));
+        await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith(expect.stringContaining('prefix=other%2F')));
     });
 
     it('navigates to a selected path and briefly highlights its row', async () => {
@@ -115,19 +116,16 @@ describe('PublicS3PathBrowser', () => {
         const row = fileName.closest('[data-testid="path-browser-row"]');
         expect(emotionRulesFor(row as Element)).toMatch(/animation:[^;]*1\.5s/);
         await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' }));
-        expect(fetch).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F'));
+        expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F'));
         expect(onChange).not.toHaveBeenCalled();
     });
 
     describe('with two files in the root', () => {
         beforeEach(() => {
-            vi.stubGlobal(
-                'fetch',
-                vi.fn(async () => ({
-                    ok: true,
-                    text: async () => s3Level({ files: ['root/a.txt', 'root/b.txt'] }),
-                }))
-            );
+            fetchMock.mockImplementation(async () => ({
+                ok: true,
+                text: async () => s3Level({ files: ['root/a.txt', 'root/b.txt'] }),
+            }));
         });
 
         const renderBrowser = (selectedPaths: string[], onChange = vi.fn()) => {
