@@ -165,7 +165,10 @@ export function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
     };
 
     if (params.subjectMatch) {
-        find['meta.subject'] = { $regex: params.subjectMatch };
+        // same conversion as the warehouse rule handler (subjectMatchPattern), so "sub-"
+        // in the pattern also matches subjects stored without it
+        const pattern = params.subjectMatch.replace(/sub-/gi, (prefix) => `(?:${prefix}|^)`);
+        find['meta.subject'] = { $regex: pattern };
     }
     if (params.sessionMatch) {
         find['meta.session'] = { $regex: params.sessionMatch };

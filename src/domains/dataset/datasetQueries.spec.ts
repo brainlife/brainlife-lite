@@ -145,6 +145,20 @@ describe('buildMatchingDatasetsFind', () => {
         });
     });
 
+    it('matches a subject pattern with "sub-" in either spelling, as the rule handler does', () => {
+        const find = buildMatchingDatasetsFind({ ...base, subjectMatch: '^sub-01' });
+        const regex = new RegExp((find['meta.subject'] as { $regex: string }).$regex);
+        expect(regex.test('01')).toBe(true);
+        expect(regex.test('sub-01')).toBe(true);
+        expect(regex.test('101')).toBe(false);
+    });
+
+    it('sends a subject pattern without "sub-" unchanged', () => {
+        expect(buildMatchingDatasetsFind({ ...base, subjectMatch: '^0[1-5]' })['meta.subject']).toEqual({
+            $regex: '^0[1-5]',
+        });
+    });
+
     it('leaves the subject unconstrained without a rule subject', () => {
         expect(buildMatchingDatasetsFind(base)['meta.subject']).toBeUndefined();
     });
