@@ -1,6 +1,7 @@
 import { Box, Checkbox, CircularProgress } from '@mui/material';
 import { File, Folder, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readRemoteText } from '@/lib/remoteFile';
 import * as pathSx from '@/ui/pathBrowser.consts';
 import * as s3Sx from './PublicS3PathBrowser.consts';
 import { flashingRowSx } from './PublicS3PathBrowser.flash';
@@ -64,10 +65,10 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
 
         try {
             const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(currentPath)}&delimiter=/`;
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
+            const { ok, status, text } = await readRemoteText(url);
+            if (!ok) throw new Error(`Failed to load S3 objects (${status})`);
 
-            const nextItems = parseS3Listing(await response.text(), currentPath);
+            const nextItems = parseS3Listing(text, currentPath);
 
             if (requestId !== loadRequestRef.current) return;
             setItems(nextItems);

@@ -1,5 +1,6 @@
 import type { NeuroglancerLayout } from './neuroglancer.utils';
 import { sampleOmeZarrChannels, sampleOmeZarrScalar, type SampleWindow } from './omeZarrSampling.utils';
+import { readRemoteText } from './remoteFile';
 
 interface OmeZarrChannel {
     index: number;
@@ -56,9 +57,8 @@ function numberOrUndefined(value: unknown): number | undefined {
 
 async function fetchJsonIfPresent(url: string): Promise<JsonRecord | undefined> {
     try {
-        const response = await fetch(url, { mode: 'cors' });
-        if (!response.ok) return undefined;
-        return asRecord(await response.json());
+        const { ok, text } = await readRemoteText(url);
+        return ok ? asRecord(JSON.parse(text)) : undefined;
     } catch {
         return undefined;
     }

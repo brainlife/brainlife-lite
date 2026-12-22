@@ -21,14 +21,8 @@ const axiosClientFiles = ['src/app/axios.config.ts', 'src/lib/plainHttp.ts'];
 
 // Temporary: files that still call fetch. Only remove entries; never add one.
 const fetchFiles = [
-    'src/domains/datasetViewer/AwsBatchOutputViewer.tsx',
     'src/domains/publication/publicationDownloads.ts',
-    'src/domains/publication/publicationStorage.ts',
-    'src/features/CompetitionReview/discoverSubmissions.ts',
     'src/features/ProjectDataS3/components/S3PreviewModal.tiff.helpers.ts',
-    'src/features/ProjectDataS3/components/ZarrThumbnail.tsx',
-    'src/features/PublicationSettings/components/PublicS3PathBrowser.tsx',
-    'src/lib/omeZarrMetadata.utils.ts',
     'src/ui/TiffImageViewer.tsx',
     'src/ui/useTextPreviewLoader.ts',
 ];

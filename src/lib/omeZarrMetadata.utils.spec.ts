@@ -4,6 +4,11 @@ import {
     inspectOmeZarrDisplayMetadata,
     type OmeZarrDisplayMetadata,
 } from './omeZarrMetadata.utils';
+import plainHttp from './plainHttp';
+
+vi.mock('./plainHttp', () => ({ default: { get: vi.fn() } }));
+const get = vi.mocked(plainHttp.get);
+const json = (document: unknown, status = 200) => ({ status, data: JSON.stringify(document) });
 
 const sampling = vi.hoisted(() => ({ channels: vi.fn(), scalar: vi.fn() }));
 vi.mock('./omeZarrSampling.utils', () => ({
@@ -18,16 +23,14 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.restoreAllMocks();
+    get.mockReset();
 });
 
 // Serve JSON documents by URL suffix; anything else is a 404.
 const serveDocuments = (documents: Record<string, unknown>) =>
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-        const url = String(input);
+    get.mockImplementation(async (url) => {
         const match = Object.keys(documents).find((suffix) => url === `https://example.org/s.zarr/${suffix}`);
-        return match
-            ? new Response(JSON.stringify(documents[match]), { status: 200 })
-            : new Response('', { status: 404 });
+        return match ? json(documents[match]) : { status: 404, data: '' };
     });
 
 const channelGroup = (attributes: Record<string, unknown>, shape = [3, 20, 30]) => ({
@@ -53,35 +56,32 @@ const channelGroup = (attributes: Record<string, unknown>, shape = [3, 20, 30]) 
 
 describe('inspectOmeZarrDisplayMetadata', () => {
     it('derives axes and conservative channel defaults from root metadata only', async () => {
-        const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-            new Response(
-                JSON.stringify({
-                    attributes: {
-                        ome: {
-                            multiscales: [
-                                {
-                                    axes: [
-                                        { name: 'c', type: 'channel' },
-                                        { name: 'y', type: 'space' },
-                                        { name: 'x', type: 'space' },
-                                    ],
-                                    datasets: [{ path: 'scale0/image' }],
-                                },
-                            ],
-                        },
+        const fetchMock = get.mockResolvedValue(
+            json({
+                attributes: {
+                    ome: {
+                        multiscales: [
+                            {
+                                axes: [
+                                    { name: 'c', type: 'channel' },
+                                    { name: 'y', type: 'space' },
+                                    { name: 'x', type: 'space' },
+                                ],
+                                datasets: [{ path: 'scale0/image' }],
+                            },
+                        ],
                     },
-                    consolidated_metadata: {
-                        metadata: { 'scale0/image': { shape: [4, 8500, 11000], data_type: 'float32' } },
-                    },
-                }),
-                { status: 200 }
-            )
+                },
+                consolidated_metadata: {
+                    metadata: { 'scale0/image': { shape: [4, 8500, 11000], data_type: 'float32' } },
+                },
+            })
         );
 
         const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/image.ome.zarr', { sample: false });
 
         expect(fetchMock).toHaveBeenCalledTimes(1);
-        expect(fetchMock).toHaveBeenCalledWith('https://example.org/image.ome.zarr/zarr.json', { mode: 'cors' });
+        expect(fetchMock).toHaveBeenCalledWith('https://example.org/image.ome.zarr/zarr.json', expect.anything());
         expect(metadata).toMatchObject({
             axes: ['c', 'y', 'x'],
             shape: [4, 8500, 11000],
@@ -107,7 +107,7 @@ describe('inspectOmeZarrDisplayMetadata', () => {
     });
 
     it('returns null when the metadata cannot be fetched', async () => {
-        vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('CORS'));
+        get.mockRejectedValue(new TypeError('CORS'));
 
         expect(await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr/')).toBeNull();
     });
@@ -399,13 +399,11 @@ describe('inspectOmeZarrDisplayMetadata axes', () => {
 
         await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr/', { sample: false });
 
-        expect(fetchMock).toHaveBeenNthCalledWith(1, 'https://example.org/s.zarr/zarr.json', { mode: 'cors' });
+        expect(fetchMock).toHaveBeenNthCalledWith(1, 'https://example.org/s.zarr/zarr.json', expect.anything());
     });
 
     it('ignores a document served with an error status', async () => {
-        vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-            new Response(JSON.stringify(axesGroup(['y', 'x'], [20, 30])['zarr.json']), { status: 404 })
-        );
+        get.mockResolvedValue(json(axesGroup(['y', 'x'], [20, 30])['zarr.json'], 404));
 
         expect(await inspectOmeZarrDisplayMetadata('https://example.org/s.zarr', { sample: false })).toBeNull();
     });

@@ -1,4 +1,5 @@
 import axiosInstance from '@/app/axios.config';
+import { readRemoteText } from '@/lib/remoteFile';
 import { parseS3Level, type S3Level } from './publicationStorage.helpers';
 
 /** Names a publication group by id, or by its index for groups saved before ids existed. */
@@ -100,9 +101,9 @@ export async function loadPublicationS3Level({
         } else {
             if (!bucketName) return { folders: [], files: [] };
             const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(prefix)}&delimiter=/${continuationToken ? `&continuation-token=${encodeURIComponent(continuationToken)}` : ''}`;
-            const response = await fetch(url, { signal });
-            if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
-            level = parseS3Level(await response.text(), prefix);
+            const { ok, status, text } = await readRemoteText(url, { signal });
+            if (!ok) throw new Error(`Failed to load S3 objects (${status})`);
+            level = parseS3Level(text, prefix);
         }
         result.folders.push(...level.folders);
         result.files.push(...level.files);

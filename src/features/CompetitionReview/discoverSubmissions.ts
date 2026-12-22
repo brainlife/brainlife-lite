@@ -1,3 +1,4 @@
+import { readRemoteText } from '@/lib/remoteFile';
 import { Direction, ReviewConfig, Subject, validateSourceUrl } from './review';
 
 const origin = 'https://brainlife.s3.us-east-2.amazonaws.com';
@@ -33,9 +34,9 @@ export async function discoverSubmissions(signal: AbortSignal): Promise<ReviewCo
         url.searchParams.set('prefix', prefix);
         url.searchParams.set('encoding-type', 'url');
         if (token) url.searchParams.set('continuation-token', token);
-        const response = await fetch(url, { signal, credentials: 'omit', cache: 'no-store' });
-        if (!response.ok) throw new Error(`Unable to list competition results (HTTP ${response.status}).`);
-        const document = new DOMParser().parseFromString(await response.text(), 'application/xml');
+        const { ok, status, text } = await readRemoteText(url.href, { signal, cache: 'no-store' });
+        if (!ok) throw new Error(`Unable to list competition results (HTTP ${status}).`);
+        const document = new DOMParser().parseFromString(text, 'application/xml');
         if (document.querySelector('parsererror') || document.documentElement.localName !== 'ListBucketResult')
             throw new Error('The competition bucket returned an invalid listing.');
         for (const content of document.getElementsByTagName('Contents')) {
