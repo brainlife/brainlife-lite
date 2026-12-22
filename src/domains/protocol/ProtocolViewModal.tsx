@@ -18,6 +18,21 @@ interface ProtocolViewModalProps {
     onClose: () => void;
 }
 
+function ProtocolViewBody({
+    view,
+    isLoading,
+    isError,
+}: {
+    view: DicompareView | null;
+    isLoading: boolean;
+    isError: boolean;
+}) {
+    if (isLoading) return <CircularProgress size={24} />;
+    if (isError) return <Alert severity="error">There was an error loading this protocol.</Alert>;
+    if (!view) return <Alert severity="info">You don't have access to this protocol.</Alert>;
+    return <DicompareEmbed view={view} />;
+}
+
 function ProtocolViewModal({
     protocolId,
     version,
@@ -65,17 +80,7 @@ function ProtocolViewModal({
             onClose={onClose}
             maxWidth="lg"
             title={data ? `${data.name} v${data.version.version}` : 'Protocol'}
-            body={
-                isLoading ? (
-                    <CircularProgress size={24} />
-                ) : isError ? (
-                    <Alert severity="error">There was an error loading this protocol.</Alert>
-                ) : !view ? (
-                    <Alert severity="info">You don't have access to this protocol.</Alert>
-                ) : (
-                    <DicompareEmbed view={view} />
-                )
-            }
+            body={<ProtocolViewBody view={view} isLoading={isLoading} isError={isError} />}
             actions={
                 <>
                     {action ? (

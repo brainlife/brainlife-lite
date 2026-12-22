@@ -42,23 +42,22 @@ describe('publication collection downloads', () => {
     });
 
     it('preserves nested paths and empty folders, deduplicates overlap, and ignores out-of-scope entries', async () => {
-        loadLevel.mockImplementation(async (prefix: string) =>
-            prefix === 'project/subject/'
-                ? {
-                      folders: [
-                          folder('project/subject/nested/'),
-                          folder('project/subject/empty/'),
-                          folder('elsewhere/'),
-                      ],
-                      files: [file('project/subject/data.txt'), file('elsewhere/secret.txt')],
-                  }
-                : prefix === 'project/subject/nested/'
-                  ? {
-                        folders: [],
-                        files: [file('project/subject/nested/data.txt')],
-                    }
-                  : { folders: [], files: [] }
-        );
+        loadLevel.mockImplementation(async (prefix: string) => {
+            if (prefix === 'project/subject/') {
+                return {
+                    folders: [
+                        folder('project/subject/nested/'),
+                        folder('project/subject/empty/'),
+                        folder('elsewhere/'),
+                    ],
+                    files: [file('project/subject/data.txt'), file('elsewhere/secret.txt')],
+                };
+            }
+            if (prefix === 'project/subject/nested/') {
+                return { folders: [], files: [file('project/subject/nested/data.txt')] };
+            }
+            return { folders: [], files: [] };
+        });
 
         await downloadCollection({
             ...options(),
