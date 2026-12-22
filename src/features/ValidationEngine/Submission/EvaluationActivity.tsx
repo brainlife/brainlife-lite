@@ -24,6 +24,12 @@ import MetricResults from '@/features/ValidationEngine/MetricResults';
 import ActivityFilesDrawer from './ActivityFilesDrawer';
 import ActivityStatus from './ActivityStatus';
 
+function updateLabel(loading: boolean, complete: boolean, error?: string) {
+    if (error) return 'Updates paused';
+    if (loading) return 'Loading';
+    return complete ? 'Saved' : 'Auto-updating';
+}
+
 export default function EvaluationActivity({
     batches,
     preferredId,
@@ -82,7 +88,7 @@ export default function EvaluationActivity({
                     size="small"
                     variant="outlined"
                     sx={{ fontSize: '0.7rem', flexShrink: 0 }}
-                    label={error ? 'Updates paused' : loading ? 'Loading' : complete ? 'Saved' : 'Auto-updating'}
+                    label={updateLabel(loading, complete, error)}
                     icon={
                         <Box
                             component="span"

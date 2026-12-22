@@ -28,6 +28,22 @@ import {
 import { engineFilterSx, engineTableSx } from '@/features/ValidationEngine/enginePresentation';
 import { statusColors } from '@/domains/task/Task.consts';
 
+function ActivityPlaceholder({ loading, error }: { loading: boolean; error?: string }) {
+    if (loading)
+        return (
+            <Box role="status" sx={{ minHeight: 152, display: 'grid', placeItems: 'center', color: 'text.secondary' }}>
+                Loading activity…
+            </Box>
+        );
+    return (
+        <Box sx={{ minHeight: 152, display: 'grid', placeItems: 'center' }}>
+            <Typography variant="body2" color="text.secondary">
+                {error ? 'Activity is unavailable.' : 'No submissions in this period.'}
+            </Typography>
+        </Box>
+    );
+}
+
 export default function EvaluationOverview({
     batches,
     loading,
@@ -139,19 +155,8 @@ export default function EvaluationOverview({
                     </Button>
                 ))}
             </Stack>
-            {loading ? (
-                <Box
-                    role="status"
-                    sx={{ minHeight: 152, display: 'grid', placeItems: 'center', color: 'text.secondary' }}
-                >
-                    Loading activity…
-                </Box>
-            ) : !rows.length ? (
-                <Box sx={{ minHeight: 152, display: 'grid', placeItems: 'center' }}>
-                    <Typography variant="body2" color="text.secondary">
-                        {error ? 'Activity is unavailable.' : 'No submissions in this period.'}
-                    </Typography>
-                </Box>
+            {loading || !rows.length ? (
+                <ActivityPlaceholder loading={loading} error={error} />
             ) : (
                 <Box sx={{ height: 152, width: '100%', minWidth: 0 }}>
                     <BarChart

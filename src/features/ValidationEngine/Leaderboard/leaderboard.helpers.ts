@@ -17,9 +17,11 @@ export function deriveLeaderboard({ batches, isAdmin, showHidden, comparison, gr
     const listed = isAdmin && showHidden ? batches : batches.filter((batch) => !batch.leaderboardHidden);
     // A comparison key includes the challenge revision, anonymous subjects, datatypes and image metadata.
     // Never mix different comparison keys in a ranked table, including legacy results without a key.
-    const sets = [...new Set(listed.map((batch) => batch.comparisonKey || ''))].sort((a, b) =>
-        !a ? 1 : !b ? -1 : a.localeCompare(b)
-    );
+    const sets = [...new Set(listed.map((batch) => batch.comparisonKey || ''))].sort((a, b) => {
+        if (!a) return 1;
+        if (!b) return -1;
+        return a.localeCompare(b);
+    });
     const selectedSet = sets.includes(comparison) ? comparison : sets[0];
     const sameSet = listed.filter((batch) => (batch.comparisonKey || '') === selectedSet);
     const shown = rankedBatches(sameSet, group, sort).filter((batch) =>
