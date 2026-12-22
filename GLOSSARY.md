@@ -40,7 +40,7 @@ UI about two or more entities at once, used by two or more features, in `src/com
 Components that know no entity, in `src/ui`.
 
 **Lib**:
-Pure generic functions and hooks that know no entity and no UI, in `src/lib`.
+Pure generic functions and hooks that know no entity and no UI, and the plain axios client, in `src/lib`.
 
 ## Features
 

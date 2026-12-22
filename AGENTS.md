@@ -97,7 +97,7 @@ Placement is a review item. These rules may be loosened or tightened as the layo
 
 | From         | May import                                                                                                |
 | ------------ | --------------------------------------------------------------------------------------------------------- |
-| `app`        | everything except the plain axios client                                                                  |
+| `app`        | everything                                                                                                |
 | a feature    | itself and its sections, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
 | a section    | itself, its parent feature's own files, and what a feature may import; no sibling section                 |
 | `composites` | `composites`, `domains`, `ui`, `lib`                                                                      |
@@ -105,9 +105,11 @@ Placement is a review item. These rules may be loosened or tightened as the layo
 | `ui`         | `ui`, `lib`, the theme                                                                                    |
 | `lib`        | `lib`                                                                                                     |
 
+The plain axios client is the exception to every row: only `lib/` files and a domain's non-UI files (and specs, to mock it) import `src/lib/plainHttp.ts`.
+
 Every layer except `lib` may import `assets/`, and `app`, features, composites and domains may import mock fixtures (`src/mocks`, `__mocks__`, `__fixtures__`). A spec may also import the theme and both axios clients (to mock them). A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
 
-All backend calls live in `domains/`, in query factories and write hooks. Only a domain's non-UI files (and `app` itself) import the shared axios client. Only `lib/` files and a domain's non-UI files import the plain one, `src/lib/plainHttp.ts`. Everything else calls a query, a hook or a `lib/` helper instead. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
+All backend calls live in `domains/`, in query factories and write hooks. Only a domain's non-UI files (and `app` itself) import the shared axios client. Everything else calls a query, a hook or a `lib/` helper instead. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
 
 `npm run lint` enforces the folder shapes and the import rules (`boundaries/*` in `eslint.config.js`), and its error message names the fix. Files that still break a rule are listed in `eslint.config.js` with the reason; do not add to those lists.
 
