@@ -7,12 +7,88 @@ import PublicDatasetsAggregateAlerts from './components/PublicDatasetsAggregateA
 import PublicDatasetsResultsHeader from './components/PublicDatasetsResultsHeader';
 import PublicDatasetListItem from './components/PublicDatasetListItem';
 import PublicDatasetsAggregateFilters from './components/PublicDatasetsAggregateFilters';
-import useGetPublicDatasets, { PublicDatasetSource, SOURCE_LABELS } from './hooks/useGetPublicDatasets';
+import useGetPublicDatasets, { PublicDataset, PublicDatasetSource, SOURCE_LABELS } from './hooks/useGetPublicDatasets';
 import usePublicDatasetKeywords from './hooks/usePublicDatasetKeywords';
 import { useRestoreDatasetSearch } from '@/app/publicDatasetNavigation';
 import { filterDatasetsBySearch, getDatatypeOptions, getPageWindow } from './PublicDatasetsAggregatePage.helpers';
 
 const PAGE_SIZES = [10, 20, 50, 100];
+
+function DatasetResults({
+    datasets,
+    keywordsByKey,
+    isFetching,
+    showSkeleton,
+    scopeUnavailable,
+    scopePartial,
+    hasActiveFilters,
+    onFiltersClear,
+}: {
+    datasets: PublicDataset[];
+    keywordsByKey: Map<string, string[]>;
+    isFetching: boolean;
+    showSkeleton: boolean;
+    scopeUnavailable: boolean;
+    scopePartial: boolean;
+    hasActiveFilters: boolean;
+    onFiltersClear: () => void;
+}) {
+    if (showSkeleton) {
+        return (
+            <Paper elevation={0} sx={{ overflow: 'hidden' }}>
+                <Stack divider={<Divider />}>
+                    {[0, 1, 2].map((index) => (
+                        <Box key={index} sx={{ display: 'flex', gap: 1.5, p: 2 }}>
+                            <Skeleton variant="rounded" width={40} height={40} />
+                            <Stack spacing={0.5} sx={{ flex: 1 }}>
+                                <Skeleton variant="text" width="48%" height={22} />
+                                <Skeleton variant="text" width="80%" height={16} />
+                            </Stack>
+                        </Box>
+                    ))}
+                </Stack>
+            </Paper>
+        );
+    }
+    if (datasets.length > 0) {
+        return (
+            <Box
+                aria-label="Dataset results"
+                aria-busy={isFetching}
+                sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 0.15s ease' }}
+            >
+                <PageSectionList>
+                    {datasets.map((dataset) => (
+                        <PublicDatasetListItem
+                            key={dataset.key}
+                            dataset={dataset}
+                            keywords={keywordsByKey.get(dataset.key)}
+                        />
+                    ))}
+                </PageSectionList>
+            </Box>
+        );
+    }
+    if (scopeUnavailable) return null;
+
+    let emptyMessage = 'No datasets are available from the loaded sources.';
+    if (scopePartial) emptyMessage = 'No matches in available sources.';
+    else if (hasActiveFilters) emptyMessage = 'No datasets found. Try a broader search or remove a filter.';
+    return (
+        <Alert
+            severity="info"
+            action={
+                hasActiveFilters ? (
+                    <Button color="inherit" size="small" onClick={onFiltersClear}>
+                        Clear filters
+                    </Button>
+                ) : undefined
+            }
+        >
+            {emptyMessage}
+        </Alert>
+    );
+}
 
 function PublicDatasetsAggregatePage() {
     const [params, setParams] = useSearchParams();
@@ -131,54 +207,16 @@ function PublicDatasetsAggregatePage() {
                     scopePartial={scopePartial}
                     onPageChange={changePage}
                 />
-                {showSkeleton ? (
-                    <Paper elevation={0} sx={{ overflow: 'hidden' }}>
-                        <Stack divider={<Divider />}>
-                            {[0, 1, 2].map((index) => (
-                                <Box key={index} sx={{ display: 'flex', gap: 1.5, p: 2 }}>
-                                    <Skeleton variant="rounded" width={40} height={40} />
-                                    <Stack spacing={0.5} sx={{ flex: 1 }}>
-                                        <Skeleton variant="text" width="48%" height={22} />
-                                        <Skeleton variant="text" width="80%" height={16} />
-                                    </Stack>
-                                </Box>
-                            ))}
-                        </Stack>
-                    </Paper>
-                ) : totalItems > 0 ? (
-                    <Box
-                        aria-label="Dataset results"
-                        aria-busy={isFetching}
-                        sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 0.15s ease' }}
-                    >
-                        <PageSectionList>
-                            {paginatedDatasets.map((dataset) => (
-                                <PublicDatasetListItem
-                                    key={dataset.key}
-                                    dataset={dataset}
-                                    keywords={keywordsByKey.get(dataset.key)}
-                                />
-                            ))}
-                        </PageSectionList>
-                    </Box>
-                ) : !scopeLoading && !scopeFailed ? (
-                    <Alert
-                        severity="info"
-                        action={
-                            hasActiveFilters ? (
-                                <Button color="inherit" size="small" onClick={clearFilters}>
-                                    Clear filters
-                                </Button>
-                            ) : undefined
-                        }
-                    >
-                        {scopePartial
-                            ? 'No matches in available sources.'
-                            : hasActiveFilters
-                              ? 'No datasets found. Try a broader search or remove a filter.'
-                              : 'No datasets are available from the loaded sources.'}
-                    </Alert>
-                ) : null}
+                <DatasetResults
+                    datasets={paginatedDatasets}
+                    keywordsByKey={keywordsByKey}
+                    isFetching={isFetching}
+                    showSkeleton={showSkeleton}
+                    scopeUnavailable={scopeLoading || scopeFailed}
+                    scopePartial={scopePartial}
+                    hasActiveFilters={hasActiveFilters}
+                    onFiltersClear={clearFilters}
+                />
                 {!showSkeleton && totalItems > 0 && (
                     <Box sx={{ display: 'flex', alignItems: 'center', pt: 1 }}>
                         <TablePagination

@@ -205,3 +205,12 @@ describe('PublicationPagePub2 footer wiring', () => {
         expect(screen.getByText('Publication Readme')).toBeInTheDocument();
     });
 });
+
+it('says when the publication has no groups', () => {
+    const notice = 'No groups have been added to this publication yet.';
+    const { unmount } = renderPage();
+    expect(screen.getByText(notice)).toBeInTheDocument();
+    unmount();
+    renderPage(groupedPublication);
+    expect(screen.queryByText(notice)).not.toBeInTheDocument();
+});

@@ -16,7 +16,9 @@ function EmberVersionListItem({
     const emberFilesUrl = `${emberPageUrl}/files`;
     const isDraft = version.version === 'draft';
     const statusLabel = isDraft ? 'Draft' : version.status;
-    const statusColor = isDraft ? 'warning' : version.status.toLocaleLowerCase() === 'valid' ? 'success' : 'default';
+    let statusColor: 'warning' | 'success' | 'default' = 'default';
+    if (isDraft) statusColor = 'warning';
+    else if (version.status.toLocaleLowerCase() === 'valid') statusColor = 'success';
 
     return (
         <Paper

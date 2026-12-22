@@ -12,6 +12,34 @@ type PublicDatasetsResultsHeaderProps = {
     onPageChange: (page: number) => void;
 };
 
+function ResultsCount({
+    totalItems,
+    startIndex,
+    itemsPerPage,
+    scopeFailed,
+    scopePartial,
+}: Pick<
+    PublicDatasetsResultsHeaderProps,
+    'totalItems' | 'startIndex' | 'itemsPerPage' | 'scopeFailed' | 'scopePartial'
+>) {
+    if (totalItems > 0) {
+        let sourceNote = '';
+        if (scopeFailed) sourceNote = ' from cache';
+        else if (scopePartial) sourceNote = ' from available sources';
+        return (
+            <>
+                <Box component="span" fontWeight={600} color="text.primary">
+                    {totalItems.toLocaleString()} {totalItems === 1 ? 'dataset' : 'datasets'}
+                    {sourceNote}
+                </Box>{' '}
+                · Showing {startIndex + 1}–{Math.min(startIndex + itemsPerPage, totalItems)}
+            </>
+        );
+    }
+    if (scopeFailed) return 'Dataset count unavailable';
+    return scopePartial ? '0 matches in available sources' : '0 datasets';
+}
+
 function PublicDatasetsResultsHeader({
     isLoading,
     totalItems,
@@ -55,21 +83,13 @@ function PublicDatasetsResultsHeader({
                         color="text.secondary"
                         sx={{ ml: 'auto' }}
                     >
-                        {totalItems > 0 ? (
-                            <>
-                                <Box component="span" fontWeight={600} color="text.primary">
-                                    {totalItems.toLocaleString()} {totalItems === 1 ? 'dataset' : 'datasets'}
-                                    {scopeFailed ? ' from cache' : scopePartial ? ' from available sources' : ''}
-                                </Box>{' '}
-                                · Showing {startIndex + 1}–{Math.min(startIndex + itemsPerPage, totalItems)}
-                            </>
-                        ) : scopeFailed ? (
-                            'Dataset count unavailable'
-                        ) : scopePartial ? (
-                            '0 matches in available sources'
-                        ) : (
-                            '0 datasets'
-                        )}
+                        <ResultsCount
+                            totalItems={totalItems}
+                            startIndex={startIndex}
+                            itemsPerPage={itemsPerPage}
+                            scopeFailed={scopeFailed}
+                            scopePartial={scopePartial}
+                        />
                     </Typography>
                 </>
             )}
