@@ -1,6 +1,6 @@
 import axiosInstance from '@/app/axios.config';
 import { IChatSession, IChatSessionSummary } from './Assistant.model';
-import { normalizeSession, normalizeSessionSummary } from './normalize';
+import { normalizeSession, normalizeSessionSummary, type TRawSession } from './normalize';
 import { queryOptions } from '@tanstack/react-query';
 
 export const assistantQueries = {
@@ -30,7 +30,10 @@ export const assistantQueries = {
         queryOptions({
             queryKey: [...assistantQueries.all(), 'shared', shareToken],
             queryFn: async () => {
-                const res = await axiosInstance.get(`${import.meta.env.VITE_ASSISTANT_API_URL}/shared/${shareToken}`);
+                // The session comes either wrapped in `session` or bare
+                const res = await axiosInstance.get<{ session?: TRawSession } & TRawSession>(
+                    `${import.meta.env.VITE_ASSISTANT_API_URL}/shared/${shareToken}`
+                );
                 return normalizeSession(res.data?.session ?? res.data);
             },
             enabled: !!shareToken,

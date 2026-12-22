@@ -41,7 +41,7 @@ const ZarrThumbnail = memo(
                         setThumbnailState('loaded');
                         onLoad?.();
                     })
-                    .catch((error) => {
+                    .catch((error: Error) => {
                         console.error('Failed to generate Zarr thumbnail:', { src, fileName, error: error.message });
                         setThumbnailState('error');
                         onError?.();

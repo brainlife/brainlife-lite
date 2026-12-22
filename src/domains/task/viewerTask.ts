@@ -58,7 +58,7 @@ export async function authorizeViewerManifest(body: ViewerManifestRequest, confi
     const { data } = await api
         .post<ViewerManifest>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/mrview/manifest`, body, config)
         .catch((reason: unknown) => {
-            if (isAxiosError(reason) && typeof reason.response?.data?.message === 'string') {
+            if (isAxiosError<{ message?: unknown }>(reason) && typeof reason.response?.data?.message === 'string') {
                 throw new Error(reason.response.data.message);
             }
             throw reason;

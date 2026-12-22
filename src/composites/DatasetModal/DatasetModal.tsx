@@ -205,7 +205,7 @@ function DatasetModal({
             >
                 <Tabs
                     value={selectedTab}
-                    onChange={(_, value) => setSelectedTab(value)}
+                    onChange={(_, value: number) => setSelectedTab(value)}
                     sx={{ minHeight: 40, flex: 1, minWidth: 0 }}
                 >
                     <Tab value={0} label="Details" sx={tabSx} />

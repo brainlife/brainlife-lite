@@ -101,7 +101,7 @@ export default function EngineLeaderboard({
                 <Stack direction="row" gap={0.5} alignItems="center" flexWrap="wrap">
                     <Tabs
                         value={group}
-                        onChange={(_, value) => setGroup(value)}
+                        onChange={(_, value: MetricGroup) => setGroup(value)}
                         aria-label="Metric results"
                         sx={metricTabsSx}
                     >
