@@ -19,9 +19,6 @@ const rootDir = import.meta.dirname;
 
 const axiosClientFiles = ['src/app/axios.config.ts', 'src/lib/plainHttp.ts'];
 
-// Temporary: files that still call fetch. Only remove entries; never add one.
-const fetchFiles = ['src/domains/publication/publicationDownloads.ts', 'src/ui/useTextPreviewLoader.ts'];
-
 const newClientMessage =
     'Only src/app/axios.config.ts and src/lib/plainHttp.ts create an axios client. Use one of them; adding another is a decision for a person, not an agent (AGENTS.md: Network requests).';
 const axiosPackageMessage =
@@ -49,25 +46,22 @@ const restrictedAxiosImports = ({ allowDefault = false, paths = [], patterns = [
 ];
 
 const rawRequestGlobals = ['fetch', 'XMLHttpRequest', 'EventSource'];
-const restrictedRequests = ({ allowFetch = false, allowCreateCalls = false } = {}) => {
-    const names = rawRequestGlobals.filter((name) => !(allowFetch && name === 'fetch'));
-    return {
-        'no-restricted-globals': ['error', ...names.map((name) => ({ name, message: rawRequestMessage }))],
-        'no-restricted-properties': [
-            'error',
-            ...['window', 'globalThis', 'self'].flatMap((object) =>
-                names.map((property) => ({ object, property, message: rawRequestMessage }))
-            ),
-            { object: 'navigator', property: 'sendBeacon', message: rawRequestMessage },
-            ...(allowCreateCalls
-                ? []
-                : [
-                      { property: 'create', allowObjects: ['Object'], message: newClientMessage },
-                      { property: 'Axios', message: newClientMessage },
-                  ]),
-        ],
-    };
-};
+const restrictedRequests = ({ allowCreateCalls = false } = {}) => ({
+    'no-restricted-globals': ['error', ...rawRequestGlobals.map((name) => ({ name, message: rawRequestMessage }))],
+    'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis', 'self'].flatMap((object) =>
+            rawRequestGlobals.map((property) => ({ object, property, message: rawRequestMessage }))
+        ),
+        { object: 'navigator', property: 'sendBeacon', message: rawRequestMessage },
+        ...(allowCreateCalls
+            ? []
+            : [
+                  { property: 'create', allowObjects: ['Object'], message: newClientMessage },
+                  { property: 'Axios', message: newClientMessage },
+              ]),
+    ],
+});
 
 const noDynamicAxiosImport = {
     create: (context) => ({
@@ -564,7 +558,6 @@ export default defineConfig([
         ignores: ['src/domains/*/[A-Z]*.tsx'],
         rules: restrictedRequests(),
     },
-    { files: fetchFiles, rules: restrictedRequests({ allowFetch: true }) },
     {
         files: axiosClientFiles,
         rules: {
