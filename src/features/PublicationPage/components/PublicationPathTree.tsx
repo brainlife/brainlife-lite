@@ -81,6 +81,18 @@ function PathActions({
     );
 }
 
+function PathTreeNotice({ isLoading, error }: { isLoading: boolean; error: string | null }) {
+    if (isLoading) {
+        return (
+            <Box sx={pb.pathBrowserNoticeSx}>
+                <CircularProgress size={16} color="inherit" />
+                <span>Loading objects...</span>
+            </Box>
+        );
+    }
+    return <Box sx={pb.pathBrowserNoticeSx}>{error || 'No files found in this location.'}</Box>;
+}
+
 function PublicationPathTree({
     paths,
     emptyMessage = 'No dataset files configured.',
@@ -250,15 +262,8 @@ function PublicationPathTree({
                     <span>Name</span>
                     <span>Size</span>
                 </Box>
-                {browser.isLoading ? (
-                    <Box sx={pb.pathBrowserNoticeSx}>
-                        <CircularProgress size={16} color="inherit" />
-                        <span>Loading objects...</span>
-                    </Box>
-                ) : browser.error ? (
-                    <Box sx={pb.pathBrowserNoticeSx}>{browser.error}</Box>
-                ) : visibleItems.length === 0 ? (
-                    <Box sx={pb.pathBrowserNoticeSx}>No files found in this location.</Box>
+                {browser.isLoading || browser.error || visibleItems.length === 0 ? (
+                    <PathTreeNotice isLoading={browser.isLoading} error={browser.error} />
                 ) : (
                     visibleItems.map((item, itemIndex) => (
                         <Box key={item.key} sx={itemIndex > 0 ? treeSx.followingRow : treeSx.row}>

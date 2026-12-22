@@ -61,6 +61,11 @@ function PublicationSettingsGroupData({
     addSubject,
     removeSubject,
 }: PublicationSettingsGroupDataProps) {
+    const hasNoAllowedCohorts = group.cohortRestrict && !group.allowedCohorts?.length;
+    let cohortNote = 'Every cohort in this project is published.';
+    if (hasNoAllowedCohorts) cohortNote = 'No cohorts selected. Cohort-tagged datasets will be hidden.';
+    else if (group.cohortRestrict) cohortNote = 'Only checked cohorts appear in the public dataset tree.';
+
     return (
         <EditFormSection title="Data" description="Files and usage notes for this group." showDivider={false}>
             <PageSection layout="dualColumn">
@@ -118,18 +123,10 @@ function PublicationSettingsGroupData({
                             )}
                             <Typography
                                 variant="caption"
-                                color={
-                                    group.cohortRestrict && !group.allowedCohorts?.length
-                                        ? 'error.main'
-                                        : 'text.secondary'
-                                }
+                                color={hasNoAllowedCohorts ? 'error.main' : 'text.secondary'}
                                 sx={{ display: 'block', mt: 1 }}
                             >
-                                {group.cohortRestrict
-                                    ? group.allowedCohorts?.length
-                                        ? 'Only checked cohorts appear in the public dataset tree.'
-                                        : 'No cohorts selected. Cohort-tagged datasets will be hidden.'
-                                    : 'Every cohort in this project is published.'}
+                                {cohortNote}
                             </Typography>
                         </Box>
                     )}

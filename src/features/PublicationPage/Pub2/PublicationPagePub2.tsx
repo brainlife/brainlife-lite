@@ -21,6 +21,15 @@ interface PublicationPagePub2Props {
     resolvedProjectId?: string;
 }
 
+function NoGroupsNotice({ groupCount }: { groupCount: number }) {
+    if (groupCount > 0) return null;
+    return (
+        <Box sx={hero.contentSectionSx}>
+            <Typography color="text.secondary">No groups have been added to this publication yet.</Typography>
+        </Box>
+    );
+}
+
 function PublicationPagePub2({ publication, project, publicationId, resolvedProjectId }: PublicationPagePub2Props) {
     const publicationPage = usePublicationPagePub2(publication, resolvedProjectId);
     const { currentGroup, activeGroupTab } = publicationPage;
@@ -44,13 +53,7 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
 
             <Box sx={hero.contentSx}>
                 <Box sx={hero.contentInnerSx}>
-                    {!publicationPage.groups.length ? (
-                        <Box sx={hero.contentSectionSx}>
-                            <Typography color="text.secondary">
-                                No groups have been added to this publication yet.
-                            </Typography>
-                        </Box>
-                    ) : currentGroup ? (
+                    {currentGroup ? (
                         <Box sx={hero.contentGroupSx}>
                             <PublicationPagePub2Overview
                                 publication={publication}
@@ -114,7 +117,9 @@ function PublicationPagePub2({ publication, project, publicationId, resolvedProj
                             <PublicationPagePub2PipelinesAndAssets currentGroup={currentGroup} />
                             <PublicationPagePub2LegacyReleases releases={publication?.releases} />
                         </Box>
-                    ) : null}
+                    ) : (
+                        <NoGroupsNotice groupCount={publicationPage.groups.length} />
+                    )}
                 </Box>
             </Box>
             <PublicationPageFooter

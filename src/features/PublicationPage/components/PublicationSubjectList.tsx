@@ -41,6 +41,69 @@ interface PublicationSubjectListProps {
     renderFileActions: (file: SubjectFile) => ReactNode;
 }
 
+function SubjectListNotice({ isLoading, error }: { isLoading: boolean; error: string | null }) {
+    if (isLoading) {
+        return (
+            <Box sx={pb.pathBrowserNoticeSx}>
+                <CircularProgress size={16} color="inherit" />
+                <span>Discovering subjects...</span>
+            </Box>
+        );
+    }
+    return <Box sx={pb.pathBrowserNoticeSx}>{error || 'No dataset folders with subject metadata were found.'}</Box>;
+}
+
+function SubjectFileRows({
+    files,
+    isLoading,
+    renderFileActions,
+}: {
+    files: SubjectFile[];
+    isLoading: boolean;
+    renderFileActions: PublicationSubjectListProps['renderFileActions'];
+}) {
+    if (isLoading) {
+        return (
+            <Box sx={treeSx.subjectChildNotice}>
+                <CircularProgress size={16} color="inherit" />
+                <span>Loading files...</span>
+            </Box>
+        );
+    }
+    if (files.length === 0) return <Box sx={treeSx.subjectChildNotice}>No files found.</Box>;
+    return files.map((file) => (
+        <Box sx={treeSx.subjectChildRow} key={file.key}>
+            <Box sx={treeSx.subjectName}>
+                <Box component="span" sx={pb.pathBrowserItemSx}>
+                    <File size={14} />
+                    <Box component="span" title={file.key} sx={pb.pathBrowserItemLabelSx}>
+                        {file.name}
+                    </Box>
+                </Box>
+                {renderFileActions(file)}
+            </Box>
+            <Box component="span" sx={treeSx.datatypeCell}>
+                {file.datatype ? (
+                    <Box
+                        component="span"
+                        sx={datatypePillSx(file.datatype)}
+                        title={datatypeTitle(file.datatype, file.datatypeTags)}
+                    >
+                        {datatypeLabel(file.datatype)}
+                    </Box>
+                ) : (
+                    <Box component="span" sx={treeSx.datatypeEmpty}>
+                        Unknown
+                    </Box>
+                )}
+            </Box>
+            <Box component="span" sx={treeSx.subjectCount}>
+                {formatSize(file.size)}
+            </Box>
+        </Box>
+    ));
+}
+
 function PublicationSubjectList({
     subjects,
     search,
@@ -109,15 +172,8 @@ function PublicationSubjectList({
                     <span>Dataset type</span>
                     <span>Size</span>
                 </Box>
-                {loadingSubjects ? (
-                    <Box sx={pb.pathBrowserNoticeSx}>
-                        <CircularProgress size={16} color="inherit" />
-                        <span>Discovering subjects...</span>
-                    </Box>
-                ) : visibleSubjects.length === 0 ? (
-                    <Box sx={pb.pathBrowserNoticeSx}>
-                        {subjectError || 'No dataset folders with subject metadata were found.'}
-                    </Box>
+                {loadingSubjects || visibleSubjects.length === 0 ? (
+                    <SubjectListNotice isLoading={loadingSubjects} error={subjectError} />
                 ) : (
                     visibleSubjects.map(([subject, datasets], subjectIndex) => {
                         const expanded = !!expandedSubjects[subject];
@@ -183,51 +239,13 @@ function PublicationSubjectList({
                                             : formatCount(datasets.length, 'dataset')}
                                     </Box>
                                 </Box>
-                                {expanded &&
-                                    (loadingSubjectFiles[subject] ? (
-                                        <Box sx={treeSx.subjectChildNotice}>
-                                            <CircularProgress size={16} color="inherit" />
-                                            <span>Loading files...</span>
-                                        </Box>
-                                    ) : files.length === 0 ? (
-                                        <Box sx={treeSx.subjectChildNotice}>No files found.</Box>
-                                    ) : (
-                                        files.map((file) => (
-                                            <Box sx={treeSx.subjectChildRow} key={file.key}>
-                                                <Box sx={treeSx.subjectName}>
-                                                    <Box component="span" sx={pb.pathBrowserItemSx}>
-                                                        <File size={14} />
-                                                        <Box
-                                                            component="span"
-                                                            title={file.key}
-                                                            sx={pb.pathBrowserItemLabelSx}
-                                                        >
-                                                            {file.name}
-                                                        </Box>
-                                                    </Box>
-                                                    {renderFileActions(file)}
-                                                </Box>
-                                                <Box component="span" sx={treeSx.datatypeCell}>
-                                                    {file.datatype ? (
-                                                        <Box
-                                                            component="span"
-                                                            sx={datatypePillSx(file.datatype)}
-                                                            title={datatypeTitle(file.datatype, file.datatypeTags)}
-                                                        >
-                                                            {datatypeLabel(file.datatype)}
-                                                        </Box>
-                                                    ) : (
-                                                        <Box component="span" sx={treeSx.datatypeEmpty}>
-                                                            Unknown
-                                                        </Box>
-                                                    )}
-                                                </Box>
-                                                <Box component="span" sx={treeSx.subjectCount}>
-                                                    {formatSize(file.size)}
-                                                </Box>
-                                            </Box>
-                                        ))
-                                    ))}
+                                {expanded && (
+                                    <SubjectFileRows
+                                        files={files}
+                                        isLoading={loadingSubjectFiles[subject]}
+                                        renderFileActions={renderFileActions}
+                                    />
+                                )}
                             </Box>
                         );
                     })

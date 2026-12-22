@@ -59,6 +59,21 @@ describe('PublicS3PathBrowser', () => {
         vi.clearAllMocks();
     });
 
+    it.each([
+        {
+            state: 'an empty prefix',
+            response: { ok: true, text: async () => s3Level({}) },
+            text: 'No files found in this prefix.',
+        },
+        { state: 'a failed request', response: { ok: false, status: 403 }, text: 'Failed to load S3 objects (403)' },
+    ])('shows loading and then a notice for $state', async ({ response, text }) => {
+        vi.mocked(fetch).mockResolvedValue(response as never);
+        render(<PublicS3PathBrowser bucketName="bucket" rootPrefix="root/" selectedPaths={[]} onChange={vi.fn()} />);
+        expect(screen.getByText('Loading objects...')).toBeInTheDocument();
+        expect(await screen.findByText(text)).toBeInTheDocument();
+        expect(screen.queryByText('Loading objects...')).not.toBeInTheDocument();
+    });
+
     it('goes back to the new root when the root prefix changes', async () => {
         const { rerender } = render(
             <PublicS3PathBrowser
