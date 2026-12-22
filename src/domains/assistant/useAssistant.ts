@@ -34,7 +34,7 @@ export interface AssistantAuth {
     payload: { id: string | undefined; sub: number | string | undefined };
 }
 
-export interface AssistantUrlSync {
+interface AssistantUrlSync {
     sessionId: string | undefined;
     navigate: (path: string, options: { replace: boolean }) => void | Promise<void>;
 }

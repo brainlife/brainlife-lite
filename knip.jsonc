@@ -1,0 +1,27 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+    // Knip finds the rest by itself: index.html (so src/app/main.tsx), the Vite, Vitest and Playwright configs with
+    // their setup files and specs, and scripts named in package.json.
+    "entry": [
+        // A second Playwright config, run by hand with --config.
+        "playwright.niivue.config.mjs",
+        // Run by hand: opens the project dashboard in a browser against the mock API.
+        "e2e/dashboard/live.ts",
+        // Run by hand to bring old branches onto the current folder layout (docs/adr/0011-domain-layout.md).
+        "scripts/reorg/*.mjs",
+    ],
+    "project": [
+        "src/**/*.{ts,tsx}",
+        "e2e/**/*.ts",
+        "tests/**/*.{ts,tsx}",
+        "dev/**/*.ts",
+        "scripts/**/*.mjs",
+        "*.{ts,mjs,cjs}",
+    ],
+    "ignoreFiles": [
+        // Parked: its use in AddRuleModalGlobalSubjectSessionFilter is commented out with a TODO to redo it.
+        "src/features/ProjectProcessingSummary/components/FilteredSubjectSessionDisplayTable.tsx",
+        // Parked: its use in ProjectAnalysisListItem is commented out.
+        "src/features/ProjectAnalyses/components/ProjectAnalysisListItemAlert.tsx",
+    ],
+}

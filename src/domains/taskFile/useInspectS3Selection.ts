@@ -2,7 +2,7 @@ import axiosInstance from '@/app/axios.config';
 import { IDataType } from '@/domains/datatype/Datatype.model';
 import { useMutation } from '@tanstack/react-query';
 
-export interface S3InspectionSuggestion {
+interface S3InspectionSuggestion {
     datatype: IDataType;
     confidence: number;
     mapping: Record<string, { kind: 'object' | 'prefix'; path: string }>;

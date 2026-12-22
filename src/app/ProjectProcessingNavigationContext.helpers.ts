@@ -37,7 +37,7 @@ const PROCESSES_FILTER_STATE_KEYS = Object.keys(PROCESSES_FILTER_PARAMS) as Arra
 export const PROCESSES_SIDE_PANEL_INSTANCE_PARAM = 'processtable_sidePanelInstance';
 export const PROCESSES_SELECTED_TASK_IDS_PARAM = 'processtable_selectedTaskIds';
 
-export type ProjectProcessingSearchOptions = {
+type ProjectProcessingSearchOptions = {
     pipelineModal?: PipelineModalSelection | null;
     processesFilters?: ProcessesTableFiltersState;
     processesSidePanelInstance?: string | null;
@@ -168,16 +168,6 @@ export function processesSelectedTaskIdsToSearchParams(
         next.delete(PROCESSES_SELECTED_TASK_IDS_PARAM);
     } else {
         next.set(PROCESSES_SELECTED_TASK_IDS_PARAM, uniqueIds.join(','));
-    }
-    return next;
-}
-
-export function processEditorNodeIdToSearchParams(prev: URLSearchParams, nodeId: string | null): URLSearchParams {
-    const next = new URLSearchParams(prev);
-    if (!nodeId) {
-        next.delete(PROCESS_EDITOR_NODE_ID_PARAM);
-    } else {
-        next.set(PROCESS_EDITOR_NODE_ID_PARAM, nodeId);
     }
     return next;
 }

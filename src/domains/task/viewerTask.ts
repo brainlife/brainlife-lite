@@ -3,7 +3,7 @@ import { ITask } from '@/domains/instance/Instance.model';
 import type { ITaskFile } from '@/domains/taskFile/taskFileQueries';
 import { isAxiosError } from 'axios';
 
-export const amaretti = () => import.meta.env.VITE_AMARETTI_API_URL;
+const amaretti = () => import.meta.env.VITE_AMARETTI_API_URL;
 export const terminalTaskStatuses = new Set([
     'failed',
     'stopped',
@@ -95,7 +95,7 @@ export async function stopReviewTask(taskId: string) {
     await api.put(`${amaretti()}task/stop/${encodeURIComponent(taskId)}`);
 }
 
-export function isViewerFilePending(error: unknown): boolean {
+function isViewerFilePending(error: unknown): boolean {
     if (!isAxiosError(error)) return false;
     const status = error.response?.status;
     if ([404, 409, 503].includes(status || 0)) return true;

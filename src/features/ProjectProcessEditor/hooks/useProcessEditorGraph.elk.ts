@@ -31,7 +31,7 @@ export function inputPortId(nodeId: string, edgeId: string): string {
     return `${nodeId}:in:${edgeId}`;
 }
 
-export function isInputPort(portId: string): boolean {
+function isInputPort(portId: string): boolean {
     return portId.includes(':in:');
 }
 
@@ -39,7 +39,7 @@ export function outputPortId(nodeId: string, edgeId: string): string {
     return `${nodeId}:out:${edgeId}`;
 }
 
-export function isOutputPort(portId: string): boolean {
+function isOutputPort(portId: string): boolean {
     return portId.includes(':out:');
 }
 

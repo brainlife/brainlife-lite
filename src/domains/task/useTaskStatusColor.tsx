@@ -30,7 +30,7 @@ export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | undefined)
     }
 }
 
-export function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
+function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
     switch (taskStatus) {
         case ETaskStatus.FINISHED:
             return 'green';

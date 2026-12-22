@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,
-    Column,
     HeaderContext,
     OnChangeFn,
     PaginationState,
@@ -36,7 +35,6 @@ export type DataTableRow = DatasetPaginationApi['datasets'][number];
 export type DataTableCellContext<TValue = unknown> = CellContext<DataTableRow, TValue>;
 export type DataTableHeaderContext<TValue = unknown> = HeaderContext<DataTableRow, TValue>;
 export type DataTableInstance = Table<DataTableRow>;
-export type DataTableColumn<TValue = unknown> = Column<DataTableRow, TValue>;
 export type DataTableRowInstance = Row<DataTableRow>;
 
 export const SUBJECT_SESSION_COLUMN_ID = 'Subject / Session';

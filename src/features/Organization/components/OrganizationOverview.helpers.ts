@@ -148,7 +148,7 @@ export function rowPath(row: Pick<IOrganizationSummaryRow, 'kind' | 'id'>): stri
     return row.kind === 'lab' ? `/organizations/${row.id}` : `/projects/${row.id}`;
 }
 
-export type Severity = 'error' | 'warning' | 'info';
+type Severity = 'error' | 'warning' | 'info';
 
 export interface AttentionItem {
     key: string;

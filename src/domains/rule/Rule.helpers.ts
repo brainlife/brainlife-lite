@@ -62,7 +62,7 @@ export function updateRuleWithInputs(
     return rule;
 }
 
-export function initEmptyRule(): IRule {
+function initEmptyRule(): IRule {
     return {
         // app tab stuff
         config: {},
@@ -125,7 +125,7 @@ export function buildRule(
     return rule;
 }
 
-export function initRulePropertiesFromAppInputOutputs(
+function initRulePropertiesFromAppInputOutputs(
     app: IApp,
     taskConfigInputs: {
         id?: string;
@@ -150,7 +150,7 @@ export function initRulePropertiesFromAppInputOutputs(
     return rule;
 }
 
-export function updateRuleWithOutputs(
+function updateRuleWithOutputs(
     rule: IRule,
     app: IApp,
     updatedTaskConfigOutputs: {

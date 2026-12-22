@@ -45,7 +45,7 @@ export function downResources<T extends { _id?: string; status?: string; active?
     );
 }
 
-export type AttentionSeverity = 'error' | 'warning' | 'info';
+type AttentionSeverity = 'error' | 'warning' | 'info';
 export interface AttentionItem {
     key: string;
     severity: AttentionSeverity;

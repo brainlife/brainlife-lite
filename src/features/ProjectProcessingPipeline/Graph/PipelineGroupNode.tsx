@@ -8,7 +8,7 @@ import type { IPipelineGroupNodeData, IPipelineNodeHandle } from '@/domains/pipe
 const HANDLE_SIZE = 15;
 
 /** Blue-grey default when the group has no color — readable for dashed border + fill. */
-export const DEFAULT_GROUP_FILL = '#546e7a';
+const DEFAULT_GROUP_FILL = '#546e7a';
 
 export function resolveGroupColor(color: string | undefined): string {
     if (!color || color === 'inherit') return DEFAULT_GROUP_FILL;

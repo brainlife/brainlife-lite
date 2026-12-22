@@ -3,7 +3,7 @@ import { Alert, Button, Stack, TextField } from '@mui/material';
 import BaseModal from '@/ui/Layout/BaseModal';
 
 export const MAX_NAME = 200;
-export const MAX_DESC = 5000;
+const MAX_DESC = 5000;
 
 interface Props {
     title: string;

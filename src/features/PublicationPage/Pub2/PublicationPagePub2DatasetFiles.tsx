@@ -44,7 +44,7 @@ function PublicationPagePub2DatasetFiles({
             </Box>
 
             {hasSubjectPaths && !!currentGroup.subjects?.length && (
-                <Box sx={styles.subjectSelectorSx}>
+                <Box sx={styles.pillRowSx}>
                     {currentGroup.subjects.map((subject, index) => (
                         <Box
                             component="button"

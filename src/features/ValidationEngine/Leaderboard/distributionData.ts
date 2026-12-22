@@ -45,7 +45,7 @@ export function imageDistribution(cases: CaseScore[], group: MetricGroup, metric
 }
 
 // Match the precision displayed in the leaderboard, but only for equal case counts.
-export function distributionMatchesSummary(data: { mean: number; n: number }, summary: MetricSummary | undefined) {
+function distributionMatchesSummary(data: { mean: number; n: number }, summary: MetricSummary | undefined) {
     return (
         !!summary &&
         summary.n === data.n &&
@@ -57,7 +57,7 @@ export function distributionMatchesSummary(data: { mean: number; n: number }, su
 
 // Resolve shared anonymous identities only through the API's declared comparison-set manifest.
 // Unmapped scores keep submission-local labels and must not imply a cross-team match.
-export function distributionCaseLabels(cases: CaseScore[], benchmarkCases?: { id: string; label: string }[]) {
+function distributionCaseLabels(cases: CaseScore[], benchmarkCases?: { id: string; label: string }[]) {
     const sharedLabels = new Map((benchmarkCases || []).map((item) => [item.id, item.label]));
     return new Map(
         cases.map((item, index) => {
@@ -87,5 +87,3 @@ export function distributionChartRows(
         };
     });
 }
-
-export type DistributionChartRow = ReturnType<typeof distributionChartRows>[number];

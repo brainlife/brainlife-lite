@@ -3,7 +3,6 @@ import type { IRule } from '@/domains/rule/Rule.model';
 import type { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem } from '@/domains/rule/Pipeline.model';
 import type {
     PipelineCanvasGraph,
-    PipelineGraph,
     PipelineGraphEdge,
     PipelineGraphIoLink,
     PipelineGraphNode,
@@ -12,7 +11,6 @@ import type {
 export const DATATYPE_T1 = '58c33bcee13a50849b25879a';
 export const DATATYPE_BOLD = '59b685a08e5d38b0b331ddc5';
 export const DATATYPE_FREESURFER = '58cb22c8e13a50849b25882e';
-export const DATATYPE_TIMESERIES = '604a4553ebfe4559de3af944';
 
 type MakeAppArgs = {
     id: string;
@@ -148,16 +146,6 @@ export function makeGraphEdge(
         sourceNodeId,
         targetNodeId,
         ioLinks,
-    };
-}
-
-export function emptyPipelineGraph(overrides: Partial<PipelineGraph> = {}): PipelineGraph {
-    return {
-        nodes: [],
-        edges: [],
-        groups: [],
-        listEntries: [],
-        ...overrides,
     };
 }
 

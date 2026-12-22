@@ -3,7 +3,7 @@ import { getId } from '@/lib/mongoId';
 import { datatypesAreCompatible } from '@/domains/datatype/datatypeCompatibility';
 import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 
-export function dataNodeMatchesAppInput(input: IApp['inputs'][0], node: ProcessGraphDataNode): boolean {
+function dataNodeMatchesAppInput(input: IApp['inputs'][0], node: ProcessGraphDataNode): boolean {
     const inputDatatypeId = getId(input.datatype);
     if (!inputDatatypeId || !node.datatypeId) return false;
     return datatypesAreCompatible(

@@ -3,7 +3,7 @@ import { ETaskStatus } from '@/domains/task/Task.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-export interface ILog {
+interface ILog {
     type: 'debug' | 'info';
     message: string;
 }

@@ -15,7 +15,7 @@ import {
     filterMyProjects,
 } from './useSearchMyProjects.helpers';
 
-export interface IPublicProjectsFilters {
+interface IPublicProjectsFilters {
     search: string;
     apps: IApp[];
     datatypes: IDataType[];
@@ -24,7 +24,7 @@ export interface IPublicProjectsFilters {
     sortDirection: ProjectSortDirection;
 }
 
-export const EMPTY_PUBLIC_PROJECTS_FILTERS: IPublicProjectsFilters = {
+const EMPTY_PUBLIC_PROJECTS_FILTERS: IPublicProjectsFilters = {
     search: '',
     apps: [],
     datatypes: [],

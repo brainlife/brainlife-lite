@@ -5,7 +5,7 @@ export type SceneLayer = { datasetId: string; path: string; label: string; role:
 export type ComboViewer = 'mrview' | 'itksnap';
 export const viewerName = (viewer: ComboViewer) => (viewer === 'itksnap' ? 'ITK-SNAP' : 'MrView');
 export type MrViewScene = { version: 1; layers: SceneLayer[]; showTensorOnStart?: boolean };
-export const BASE_TYPES = ['anat/t1w', 'neuro/anat/t1w', 'dwi', 'neuro/dwi'];
+const BASE_TYPES = ['anat/t1w', 'neuro/anat/t1w', 'dwi', 'neuro/dwi'];
 export function isBaseCandidate(dataset: IDataset, viewer: ComboViewer = 'mrview') {
     return (
         BASE_TYPES.includes(datatypeName(dataset)) ||
@@ -104,7 +104,7 @@ export function datasetLabel(dataset: IDataset) {
         datatypeName(dataset)
     );
 }
-export function relativePath(path: string) {
+function relativePath(path: string) {
     if (
         !path ||
         path.startsWith('/') ||

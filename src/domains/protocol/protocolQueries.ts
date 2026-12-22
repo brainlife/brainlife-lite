@@ -6,7 +6,7 @@ import { IProjectProtocolEntry } from '@/domains/project/Project.model';
 
 export type ProtocolScope = 'center' | 'lab' | 'project';
 
-export interface IProtocolBasedOn {
+interface IProtocolBasedOn {
     protocol: string;
     version: number;
     /** null when the viewer cannot see the source */
@@ -55,7 +55,7 @@ export interface IProtocolProjects {
     projects: IProtocolProjectRow[];
 }
 
-export interface IProjectProtocolEntryRow extends IProjectProtocolEntry {
+interface IProjectProtocolEntryRow extends IProjectProtocolEntry {
     /** null for a removed protocol */
     name: string | null;
     current_version: number | null;
