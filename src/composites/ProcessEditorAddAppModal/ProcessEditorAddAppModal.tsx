@@ -1,6 +1,7 @@
 import DisplayAppSummary from '@/composites/DisplayAppSummary';
 import Page from '@/ui/Layout/Page';
 import PageSection from '@/ui/Layout/PageSection';
+import { IApp } from '@/domains/app/App.model';
 import { IInstance, ITask } from '@/domains/instance/Instance.model';
 import type { ProcessGraphDataNode } from '@/domains/instance/ProcessGraph.model';
 import { Box, Button, Dialog, DialogActions, DialogContent, Slide, Stack } from '@mui/material';
@@ -23,6 +24,60 @@ const Transition = forwardRef(function Transition(
 ) {
     return <Slide direction="up" ref={ref} {...props} />;
 });
+
+type WizardState = ReturnType<typeof useProcessEditorAddAppWizard>;
+
+type WizardStepProps = Pick<WizardState, 'currentStep' | 'appConfig' | 'inputsConfig' | 'outputsConfig' | 'errors'> & {
+    selectedApp: IApp;
+    dataNodes: ProcessGraphDataNode[];
+    tasksById: Map<string, ITask>;
+    onAppConfigChange: WizardState['handleAppConfigChange'];
+    onInputsConfigChange: WizardState['handleInputsConfigChange'];
+    onOutputsConfigChange: WizardState['handleOutputsConfigChange'];
+};
+
+function ProcessEditorAddAppModalStep({
+    currentStep,
+    selectedApp,
+    appConfig,
+    inputsConfig,
+    outputsConfig,
+    errors,
+    dataNodes,
+    tasksById,
+    onAppConfigChange,
+    onInputsConfigChange,
+    onOutputsConfigChange,
+}: WizardStepProps) {
+    if (currentStep === ProcessEditorAddAppStep.CONFIGURE_SETTINGS) {
+        return (
+            <ProcessEditorAddAppModalSettings
+                selectedApp={selectedApp}
+                appConfig={appConfig}
+                errors={errors.appConfig}
+                onChange={onAppConfigChange}
+            />
+        );
+    }
+    if (currentStep === ProcessEditorAddAppStep.SELECT_INPUTS) {
+        return (
+            <ProcessEditorAddAppModalInputs
+                inputsConfig={inputsConfig}
+                dataNodes={dataNodes}
+                tasksById={tasksById}
+                errors={errors.inputsConfig}
+                onChange={onInputsConfigChange}
+            />
+        );
+    }
+    return (
+        <ProcessEditorAddAppModalOutputs
+            selectedApp={selectedApp}
+            outputsConfig={outputsConfig}
+            onChange={onOutputsConfigChange}
+        />
+    );
+}
 
 function ProcessEditorAddAppModal({
     isOpen,
@@ -102,28 +157,19 @@ function ProcessEditorAddAppModal({
                                             outputAnnotations={outputsConfig.archive ? outputsConfig.annotations : []}
                                         />
                                     </PageSection>
-                                    {currentStep === ProcessEditorAddAppStep.CONFIGURE_SETTINGS ? (
-                                        <ProcessEditorAddAppModalSettings
-                                            selectedApp={selectedApp}
-                                            appConfig={appConfig}
-                                            errors={errors.appConfig}
-                                            onChange={handleAppConfigChange}
-                                        />
-                                    ) : currentStep === ProcessEditorAddAppStep.SELECT_INPUTS ? (
-                                        <ProcessEditorAddAppModalInputs
-                                            inputsConfig={inputsConfig}
-                                            dataNodes={dataNodes}
-                                            tasksById={tasksById}
-                                            errors={errors.inputsConfig}
-                                            onChange={handleInputsConfigChange}
-                                        />
-                                    ) : (
-                                        <ProcessEditorAddAppModalOutputs
-                                            selectedApp={selectedApp}
-                                            outputsConfig={outputsConfig}
-                                            onChange={handleOutputsConfigChange}
-                                        />
-                                    )}
+                                    <ProcessEditorAddAppModalStep
+                                        currentStep={currentStep}
+                                        selectedApp={selectedApp}
+                                        appConfig={appConfig}
+                                        inputsConfig={inputsConfig}
+                                        outputsConfig={outputsConfig}
+                                        errors={errors}
+                                        dataNodes={dataNodes}
+                                        tasksById={tasksById}
+                                        onAppConfigChange={handleAppConfigChange}
+                                        onInputsConfigChange={handleInputsConfigChange}
+                                        onOutputsConfigChange={handleOutputsConfigChange}
+                                    />
                                 </Stack>
                             </Page>
                         </DialogContent>

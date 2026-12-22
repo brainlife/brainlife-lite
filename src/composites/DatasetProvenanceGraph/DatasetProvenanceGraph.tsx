@@ -8,6 +8,12 @@ import dandiLogo from '@/assets/dandi.png';
 import bossdbLogo from '@/assets/bossdb.png';
 import emberLogo from '@/assets/ember.png';
 
+const VIRTUAL_DATASET_PROVIDERS = new Map([
+    ['dandi', { logo: dandiLogo, label: 'DANDI' }],
+    ['ember', { logo: emberLogo, label: 'EMBER' }],
+    ['bossdb', { logo: bossdbLogo, label: 'BossDB' }],
+]);
+
 function InternalDatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail }) {
     const { isLoading, data } = useGetDatasetProvenance(dataset._id);
 
@@ -25,15 +31,14 @@ function InternalDatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail }
 }
 
 function DatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail | null | undefined }) {
-    const provider = dataset?.storage_config?.provider;
-    if (!dataset || !['dandi', 'ember', 'bossdb'].includes(provider || '')) {
+    const provider = VIRTUAL_DATASET_PROVIDERS.get(dataset?.storage_config?.provider || '');
+    if (!dataset || !provider) {
         return dataset ? <InternalDatasetProvenanceGraph dataset={dataset} /> : null;
     }
 
     const locator = dataset.storage_config?.locator as Record<string, string> | undefined;
     const access = dataset.storage_config?.access as { url?: string; cloudpath?: string } | undefined;
-    const logo = provider === 'dandi' ? dandiLogo : provider === 'ember' ? emberLogo : bossdbLogo;
-    const label = provider === 'dandi' ? 'DANDI' : provider === 'ember' ? 'EMBER' : 'BossDB';
+    const { logo, label } = provider;
 
     return (
         <Box sx={{ p: 2 }}>
