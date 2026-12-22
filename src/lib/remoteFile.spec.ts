@@ -2,7 +2,7 @@
 import { createServer, type IncomingMessage, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readRemoteFileInfo, readRemoteText } from './remoteFile';
+import { readRemoteBytes, readRemoteFileInfo, readRemoteText } from './remoteFile';
 
 let server: Server;
 let requests: IncomingMessage[] = [];
@@ -35,6 +35,22 @@ describe('readRemoteFileInfo', () => {
     it('returns a failure instead of throwing, with no size or range support when the server names none', async () => {
         const url = await serve((_request, response) => response.writeHead(404).end());
         expect(await readRemoteFileInfo(url)).toEqual({ ok: false, status: 404, size: 0, supportsRanges: false });
+    });
+});
+
+describe('readRemoteBytes', () => {
+    it('reads the named range', async () => {
+        const url = await serve((_request, response) => response.writeHead(206).end(Buffer.from([1, 2])));
+        const { ok, bytes } = await readRemoteBytes(url, 'bytes=0-1');
+        expect(ok).toBe(true);
+        expect([...new Uint8Array(bytes)]).toEqual([1, 2]);
+        expect(requests[0].headers.range).toBe('bytes=0-1');
+    });
+
+    it('sends no Range header for a whole file', async () => {
+        const url = await serve((_request, response) => response.end('abc'));
+        await readRemoteBytes(url);
+        expect(requests[0].headers.range).toBeUndefined();
     });
 });
 

@@ -15,6 +15,16 @@ export async function readRemoteFileInfo(url: string) {
     };
 }
 
+/** Reads a whole file, or the part that a `Range` value such as `bytes=0-99` names. */
+export async function readRemoteBytes(url: string, range?: string) {
+    const { status, data } = await plainHttp.get<ArrayBuffer>(url, {
+        responseType: 'arraybuffer',
+        headers: range ? { Range: range } : {},
+        validateStatus: acceptAnyStatus,
+    });
+    return { ok: isOk(status), status, bytes: data };
+}
+
 /** Reads a file as UTF-8 text, without cookies. */
 export async function readRemoteText(
     url: string,

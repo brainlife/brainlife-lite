@@ -20,12 +20,7 @@ const rootDir = import.meta.dirname;
 const axiosClientFiles = ['src/app/axios.config.ts', 'src/lib/plainHttp.ts'];
 
 // Temporary: files that still call fetch. Only remove entries; never add one.
-const fetchFiles = [
-    'src/domains/publication/publicationDownloads.ts',
-    'src/features/ProjectDataS3/components/S3PreviewModal.tiff.helpers.ts',
-    'src/ui/TiffImageViewer.tsx',
-    'src/ui/useTextPreviewLoader.ts',
-];
+const fetchFiles = ['src/domains/publication/publicationDownloads.ts', 'src/ui/useTextPreviewLoader.ts'];
 
 const newClientMessage =
     'Only src/app/axios.config.ts and src/lib/plainHttp.ts create an axios client. Use one of them; adding another is a decision for a person, not an agent (AGENTS.md: Network requests).';
