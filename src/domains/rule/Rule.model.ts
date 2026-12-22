@@ -31,8 +31,8 @@ export interface IRule {
     };
     handle_date?: string;
     input_multicount?: { [key: string]: number | null };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values are null or a project id; the rule edit form types the override as string | undefined, so a precise type would force a null-to-undefined conversion that changes the saved payload
-    input_project_override?: { [key: string]: any };
+    // a project id, or null for no override; a null must stay null, since changing it to undefined changes the saved payload
+    input_project_override?: { [key: string]: string | null };
     // false unintuitively means that the input is to be used, "ignore" means to skip
     input_selection?: { [key: string]: 'ignore' | false };
     input_session?: { [key: string]: string | null };
@@ -78,7 +78,7 @@ export interface IRuleInputControl {
     // This is really counterintuitive but basically the backend expects either: boolean = use the input, "ignore" = don't use the input
     includeInput: boolean;
     inputMultiCount: number | undefined;
-    inputProjectOverride: string | undefined; // source project override for this input
+    inputProjectOverride: string | null | undefined; // source project override for this input
     inputSubject: string | undefined; // constrain to using just one subject
     inputSession: string | undefined; // constrain to using just one session
     filterByTags: string[]; // maps to input_tags, filter by object tags

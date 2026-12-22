@@ -9,7 +9,7 @@ export default defineConfig(({ mode, command }) => {
     const env = loadEnv(mode, process.cwd(), '');
 
     return {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call -- TypeScript 5.3 cannot parse the types of @vitejs/plugin-react 6; TypeScript 5.6 can
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call -- TypeScript 5.3 cannot parse the types of @vitejs/plugin-react 6; TypeScript 5.6 can
         plugins: [react(), svgr(), validationEngineUploadProxy()],
         define: { 'import.meta.env.VALIDATION_ENGINE_DEV_PROXY': JSON.stringify(command === 'serve') },
         server: {

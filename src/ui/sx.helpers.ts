@@ -1,5 +1,16 @@
 import type { SxProps, Theme } from '@mui/material/styles';
 
+type SxArray = Extract<SxProps<Theme>, readonly unknown[]>;
+
+// Array.isArray alone narrows a readonly array to any[]
+const isSxArray = (sx: SxProps<Theme>): sx is SxArray => Array.isArray(sx);
+
+/** The `sx` a component was given as a list, to spread after the component's own styles. */
+export const toSxArray = (sx: SxProps<Theme> | undefined): SxArray => {
+    if (!sx) return [];
+    return isSxArray(sx) ? sx : [sx];
+};
+
 export const lineClampSx = (lines: number) =>
     ({
         WebkitLineClamp: String(lines),

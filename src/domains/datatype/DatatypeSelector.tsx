@@ -3,6 +3,7 @@ import { formatDatatypeToShortName, legacyBrainlifeStringToColor } from './datat
 import { Autocomplete, Box, TextField } from '@mui/material';
 import Datatype, { CHIP_STYLES } from './Datatype';
 import DatatypeOutlineChip from './DatatypeOutlineChip';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
 function DatatypeSelector({
     options,
@@ -55,7 +56,7 @@ function DatatypeSelector({
                     />
                 ))
             }
-            renderOption={(props, option) => {
+            renderOption={(props: AutocompleteOptionProps, option) => {
                 const { key, ...optionProps } = props;
                 return (
                     <Box key={key} component="li" {...optionProps}>
