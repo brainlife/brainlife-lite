@@ -1,3 +1,5 @@
+import plainHttp from '@/lib/plainHttp';
+
 export interface DownloadEntry {
     key: string;
     isFolder: boolean;
@@ -142,21 +144,26 @@ export async function downloadCollection({
         }
         onProgress(`Downloading ${relative} · ${count} files downloaded`);
         const url = await getUrl(entry, signal);
-        const response = await fetch(url, { signal });
-        if (!response.ok) throw new Error(`Could not download ${relative} (${response.status}).`);
+        const { status, data: body } = await plainHttp.get<ReadableStream<Uint8Array> | null>(url, {
+            adapter: 'fetch',
+            responseType: 'stream',
+            signal,
+            validateStatus: () => true,
+        });
+        if (status < 200 || status >= 300) throw new Error(`Could not download ${relative} (${status}).`);
         if (destination) {
             const handle = await getDirectory(parts.slice(0, -1));
             const file = await handle.getFileHandle(parts[parts.length - 1], { create: true });
             const writable = await file.createWritable();
-            if (!response.body) {
+            if (!body) {
                 await writable.abort();
                 throw new Error(`No download data for ${relative}.`);
             }
-            await response.body.pipeTo(writable, { signal });
+            await body.pipeTo(writable, { signal });
         } else {
             // Enforce the memory limit while reading, including objects with missing/incorrect sizes.
-            if (!response.body) throw new Error(`No download data for ${relative}.`);
-            const reader = response.body.getReader();
+            if (!body) throw new Error(`No download data for ${relative}.`);
+            const reader = body.getReader();
             const chunks: Uint8Array[] = [];
             try {
                 while (!signal.aborted) {
@@ -168,7 +175,8 @@ export async function downloadCollection({
                     chunks.push(value);
                 }
             } finally {
-                await reader.cancel();
+                // Not awaited: axios's stream only finishes cancelling when the server sends more or the request aborts.
+                reader.cancel().catch(() => undefined);
                 reader.releaseLock();
             }
             signal.throwIfAborted();
