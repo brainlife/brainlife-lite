@@ -163,4 +163,14 @@ describe('CommandPalette', () => {
         fireEvent.click(screen.getByRole('button', { name: 'ABCD subset' }));
         expect(navigate).toHaveBeenCalledWith('/projects/p2');
     });
+
+    it('gives each kind of item its own icon', () => {
+        render(<CommandPalette />);
+        pressShortcut();
+        type('hcp');
+        const icons = options().map((option) => option.querySelector('svg'));
+        expect(icons[0]).toHaveClass('lucide-skai');
+        expect(icons[1]).toHaveClass('lucide-folder-open');
+        expect(icons[2]).toHaveClass('lucide-message-square');
+    });
 });

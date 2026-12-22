@@ -27,7 +27,7 @@ function Page({
                 fillViewport
                     ? { boxSizing: 'border-box', display: 'flex', flexDirection: 'column', minHeight: '100vh' }
                     : {},
-                ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+                ...(Array.isArray(sx) ? sx : [sx]),
             ]}
         >
             {hasHeader ? (
