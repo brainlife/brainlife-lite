@@ -13,7 +13,7 @@ import { isPlatformAdmin, redirectToBrainlifeLogin } from '@/app/AuthContext.hel
 import { scopeText, trailItems } from '@/domains/organization/organizationPath';
 import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { organizationRole, roleWords } from '@/domains/organization/organizationRoles';
-import { protocolQueries } from '@/domains/protocol/protocolQueries';
+import { IOrganizationProtocols, protocolQueries } from '@/domains/protocol/protocolQueries';
 import { isStaleSignInError } from '@/lib/queryRetry';
 import OrganizationOverview from './components/OrganizationOverview';
 import OrganizationProtocols from './components/OrganizationProtocols';
@@ -21,6 +21,39 @@ import OrganizationPipelines from './components/OrganizationPipelines';
 import { standardPipelineQueries } from '@/domains/pipeline/standardPipelineQueries';
 
 type OrganizationTab = 'overview' | 'protocols' | 'pipelines';
+
+function OrganizationTabContent({
+    tab,
+    data,
+    onProtocolsOpen,
+}: {
+    tab: OrganizationTab;
+    data: IOrganizationProtocols;
+    onProtocolsOpen: () => void;
+}) {
+    const { organization, protocols } = data;
+    if (tab === 'overview') {
+        return (
+            <OrganizationOverview
+                organizationId={organization.id}
+                kind={organization.kind}
+                protocolCount={protocols.filter((p) => p.scope === organization.kind).length}
+                onProtocolsOpen={onProtocolsOpen}
+            />
+        );
+    }
+    if (tab === 'pipelines') {
+        return <OrganizationPipelines organizationId={organization.id} kind={organization.kind} />;
+    }
+    return (
+        <OrganizationProtocols
+            organizationId={organization.id}
+            kind={organization.kind}
+            canEdit={data.can_edit}
+            protocols={protocols}
+        />
+    );
+}
 
 function OrganizationPage() {
     const { organizationId = '' } = useParams<{ organizationId: string }>();
@@ -78,11 +111,9 @@ function OrganizationPage() {
     const labRole = roleWords(organization.kind, organizationRole(self.data, userId));
     // a center administrator can open a lab page while the lab lookup is refused: keep the parts that exist
     const parts = [labRole, organization.kind === 'lab' ? centerRole : null].filter(Boolean);
-    const roleText = parts.length
-        ? `You: ${parts.join(' · ')}`
-        : isPlatformAdmin(auth.payload)
-          ? 'You: platform administrator'
-          : null;
+    let roleText: string | null = null;
+    if (parts.length) roleText = `You: ${parts.join(' · ')}`;
+    else if (isPlatformAdmin(auth.payload)) roleText = 'You: platform administrator';
     // only a refusal hides the overview; other errors keep the tab and show them inside it
     const summaryStatus = (summary.error as { response?: { status?: number } } | null)?.response?.status;
     const hasOverview = summaryStatus !== 401 && summaryStatus !== 403;
@@ -146,23 +177,7 @@ function OrganizationPage() {
                     </Stack>
                 </EntityHeader>
                 <Tabs tabs={tabs} value={tab} onChange={setChosenTab} />
-                {tab === 'overview' ? (
-                    <OrganizationOverview
-                        organizationId={organization.id}
-                        kind={organization.kind}
-                        protocolCount={data.protocols.filter((p) => p.scope === organization.kind).length}
-                        onProtocolsOpen={() => setChosenTab('protocols')}
-                    />
-                ) : tab === 'pipelines' ? (
-                    <OrganizationPipelines organizationId={organization.id} kind={organization.kind} />
-                ) : (
-                    <OrganizationProtocols
-                        organizationId={organization.id}
-                        kind={organization.kind}
-                        canEdit={data.can_edit}
-                        protocols={data.protocols}
-                    />
-                )}
+                <OrganizationTabContent tab={tab} data={data} onProtocolsOpen={() => setChosenTab('protocols')} />
             </Stack>
         </Page>
     );

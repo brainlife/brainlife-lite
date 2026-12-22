@@ -31,6 +31,12 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
     const isGithubBranchError = githubBranch.trim().length === 0;
     const showMainBranchWarning = githubBranch === 'master' || githubBranch === 'main';
 
+    let githubHelperText = 'Source code used to run this app.';
+    if (isGithubError && githubTouched) {
+        githubHelperText =
+            trimmedGithub.length === 0 ? 'A GitHub repository is required' : "Use the 'orgname/reponame' format";
+    }
+
     const resetForm = () => {
         setName('');
         setNameTouched(false);
@@ -125,13 +131,7 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
                             required
                             disabled={isPending}
                             error={isGithubError && githubTouched}
-                            helperText={
-                                isGithubError && githubTouched
-                                    ? trimmedGithub.length === 0
-                                        ? 'A GitHub repository is required'
-                                        : "Use the 'orgname/reponame' format"
-                                    : 'Source code used to run this app.'
-                            }
+                            helperText={githubHelperText}
                         />
                         {isGithubBranchError && githubBranchTouched && (
                             <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>

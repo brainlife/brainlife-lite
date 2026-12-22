@@ -120,6 +120,8 @@ export function buildScene(
 ): ReviewScene {
     const psoctResult = direction === 'PSOCT_to_DMRI';
     const labels = submissionLabel ? reviewLabels(subject, direction, submissionLabel, mode) : undefined;
+    let resultRange: [number, number] = [0, 0.7];
+    if (psoctResult) resultRange = subject === 'M' ? [0, 40] : [0, 1];
     return {
         version: 1,
         ...(labels ? { title: labels.title } : {}),
@@ -131,7 +133,7 @@ export function buildScene(
         result: {
             path: validateRelativePath(resultPath),
             ...(labels ? { name: labels.result } : {}),
-            range: psoctResult ? (subject === 'M' ? [0, 40] : [0, 1]) : [0, 0.7],
+            range: resultRange,
             threshold: psoctResult && subject === 'M' ? [15, 50] : [0.3, 1],
         },
         mode,
