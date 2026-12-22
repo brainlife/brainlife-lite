@@ -216,6 +216,7 @@ export default defineConfig([
             '@eslint-community/eslint-comments/require-description': 'error',
             'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
             'no-console': ['error', { allow: ['warn', 'error'] }],
+            'no-nested-ternary': 'error',
             'max-lines': ['error', { max: 600 }],
             'no-restricted-imports': restrictedImports({ axios: true }),
             'react-you-might-not-need-an-effect/no-derived-state': 'error',

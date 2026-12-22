@@ -138,6 +138,13 @@ Do not use an effect to move data between pieces of state. `npm run lint` flags 
 
 An effect that sets state is fine only when it syncs with something outside React: React Flow's controlled nodes, the DOM (scroll, focus, measuring), or an outside store, socket or server (such as starting uploads to a server). Mark it with a single-line `// eslint-disable-next-line <rule> -- <reason>` that names that outside thing.
 
+Do not nest ternaries; `npm run lint` fails on them. A single ternary is fine. Use the plainest of these fixes, and do not swap the nesting for `&&` chains, which can render `0`:
+
+-   In a function or hook: `if` with an early `return`.
+-   A value needed later in the same function: `let` with the default, then `if` / `else if`.
+-   A value picked from a fixed set of cases, such as a status to a color: a lookup object, in the page's `.consts.ts` file if it has one.
+-   Which JSX to render: early returns in the component, or a small child component that does the early returns.
+
 Prefer a direct `if` at the call site over layers of pass-through helpers. Do not add identity mappers, remappers that return the same id, or duplicate old/new snapshots when nothing changed.
 
 Name things for what they hold. Name a variable for the underlying data, not a vague adjective: `recentSessions`, not `recent`; `selectedProject`, not `selected`. Reuse domain words already in the file or in the glossary. Avoid one- and two-letter locals except for obvious indexes, type parameters, or one liners such as simple map/reduce functions.
