@@ -23,6 +23,8 @@ export function useProjectListItem(project: IProject) {
     const isMediumOrSmaller = useMediaQuery((theme) => theme.breakpoints.down('lg'), { noSsr: true });
 
     const isPrivate = access === 'private';
+    let accessLabel = 'Public';
+    if (isPrivate) accessLabel = listed ? 'Private · Listed' : 'Private';
 
     const datatypes = useMemo(
         () => resolveProjectDatatypes(stats?.datasets?.datatypes_detail, stats?.datasets?.datatypes, datatypesMap),
@@ -51,7 +53,7 @@ export function useProjectListItem(project: IProject) {
         agreementCount: agreements?.length || 0,
         canUsePublicResources: !noPublicResource,
         isPrivate,
-        accessLabel: isPrivate ? (listed ? 'Private · Listed' : 'Private') : 'Public',
+        accessLabel,
         updatedLabel: formatProjectDate(update_date),
         membershipRole: getProjectMembershipRole(project, auth.payload.sub?.toString()),
         datatypes,

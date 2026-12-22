@@ -78,8 +78,10 @@ export const filterAndSortS3Items = (
     return filtered;
 };
 
-export const getNextSortDirection = (current: SortDirection): SortDirection =>
-    current === 'desc' ? undefined : current === 'asc' ? 'desc' : 'asc';
+export const getNextSortDirection = (current: SortDirection): SortDirection => {
+    if (current === 'desc') return undefined;
+    return current === 'asc' ? 'desc' : 'asc';
+};
 
 export const mapS3ListingToItems = (listing: Pick<IS3Response, 'folders' | 'objects'>): S3Item[] => [
     ...listing.folders.map((folder) => ({
@@ -123,9 +125,7 @@ export const toDownloadProgress = (
     percentageComplete: total ? Math.round(100 * (loaded / total)) : undefined,
 });
 
-export const getDownloadSelectedLabel = (selectedItems: S3Item[]): string =>
-    selectedItems.length > 1
-        ? `${selectedItems.length} as .tar`
-        : selectedItems[0].type === 'file'
-          ? `${selectedItems[0].name}`
-          : `${selectedItems[0].name} folder`;
+export const getDownloadSelectedLabel = (selectedItems: S3Item[]): string => {
+    if (selectedItems.length > 1) return `${selectedItems.length} as .tar`;
+    return selectedItems[0].type === 'file' ? `${selectedItems[0].name}` : `${selectedItems[0].name} folder`;
+};

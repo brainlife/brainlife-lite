@@ -25,6 +25,58 @@ import ComplianceReportModal, { sessionName } from './ComplianceReportModal';
 
 const PAGE_SIZE = 20;
 
+function ComplianceReportList({
+    reports,
+    isLoading,
+    isError,
+    error,
+    onReportOpen,
+}: {
+    reports: IComplianceReportRow[];
+    isLoading: boolean;
+    isError: boolean;
+    error: unknown;
+    onReportOpen: (report: IComplianceReportRow) => void;
+}) {
+    if (isLoading) return <Skeleton variant="rounded" height={80} />;
+    if (isStaleSignInError(error)) return <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />;
+    if (isError) return <Alert severity="info">Could not load the compliance reports.</Alert>;
+    if (reports.length === 0) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                No sessions have been checked yet.
+            </Typography>
+        );
+    }
+    return (
+        <Stack spacing={0.5} component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+            {reports.map((report) => {
+                const chip = statusChip(report.status);
+                return (
+                    <Stack
+                        key={report._id}
+                        component="li"
+                        direction="row"
+                        spacing={1}
+                        alignItems="center"
+                        flexWrap="wrap"
+                        useFlexGap
+                    >
+                        <Button size="small" onClick={() => onReportOpen(report)}>
+                            {sessionName(report.session)}
+                        </Button>
+                        <Chip size="small" variant="outlined" label={report.label} />
+                        <Chip size="small" color={chip.color} label={chip.label} />
+                        <Typography variant="body2" color="text.secondary">
+                            {summaryText(report.summary)}
+                        </Typography>
+                    </Stack>
+                );
+            })}
+        </Stack>
+    );
+}
+
 export default function CardProtocolCompliance({ project }: { project: IProject }) {
     const projectId = project._id;
     const { auth } = useAuth();
@@ -102,43 +154,13 @@ export default function CardProtocolCompliance({ project }: { project: IProject 
                         </Stack>
                     ))}
                 </Stack>
-                {list.isLoading ? (
-                    <Skeleton variant="rounded" height={80} />
-                ) : isStaleSignInError(list.error) ? (
-                    <SignInExpiredAlert onSignIn={redirectToBrainlifeLogin} />
-                ) : list.isError ? (
-                    <Alert severity="info">Could not load the compliance reports.</Alert>
-                ) : reports.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary">
-                        No sessions have been checked yet.
-                    </Typography>
-                ) : (
-                    <Stack spacing={0.5} component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-                        {reports.map((report) => {
-                            const chip = statusChip(report.status);
-                            return (
-                                <Stack
-                                    key={report._id}
-                                    component="li"
-                                    direction="row"
-                                    spacing={1}
-                                    alignItems="center"
-                                    flexWrap="wrap"
-                                    useFlexGap
-                                >
-                                    <Button size="small" onClick={() => setOpened(report)}>
-                                        {sessionName(report.session)}
-                                    </Button>
-                                    <Chip size="small" variant="outlined" label={report.label} />
-                                    <Chip size="small" color={chip.color} label={chip.label} />
-                                    <Typography variant="body2" color="text.secondary">
-                                        {summaryText(report.summary)}
-                                    </Typography>
-                                </Stack>
-                            );
-                        })}
-                    </Stack>
-                )}
+                <ComplianceReportList
+                    reports={reports}
+                    isLoading={list.isLoading}
+                    isError={list.isError}
+                    error={list.error}
+                    onReportOpen={setOpened}
+                />
                 {count > PAGE_SIZE && (
                     <Stack direction="row" spacing={1} alignItems="center">
                         <Button size="small" disabled={page === 0} onClick={() => setPage(page - 1)}>

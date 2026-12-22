@@ -6,7 +6,8 @@ import ProjectPageStatsBar from './ProjectPageStatsBar';
 
 function ProjectPageHeader({ project }: { project: IProject }) {
     const isPrivate = project.access === 'private';
-    const accessLabel = isPrivate ? (project.listed ? 'Private (listed)' : 'Private') : 'Public';
+    let accessLabel = 'Public';
+    if (isPrivate) accessLabel = project.listed ? 'Private (listed)' : 'Private';
 
     return (
         <EntityHeader
