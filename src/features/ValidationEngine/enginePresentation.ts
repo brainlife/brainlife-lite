@@ -27,12 +27,10 @@ export const metricDirection = (key: string) => {
     if (['fpr', 'fdr', 'fp_fraction', 'fn_fraction'].includes(key)) return 'lower';
     return undefined;
 };
-export const metricUnit = (key: string) =>
-    ['tp', 'tn', 'fp', 'fn'].includes(key) || key.includes('voxels')
-        ? 'voxels'
-        : metricDirection(key) || key.includes('fraction')
-          ? '0–1'
-          : '—';
+export const metricUnit = (key: string) => {
+    if (['tp', 'tn', 'fp', 'fn'].includes(key) || key.includes('voxels')) return 'voxels';
+    return metricDirection(key) || key.includes('fraction') ? '0–1' : '—';
+};
 export const scoreValue = (value?: MetricSummary) =>
     value && value.n > 0 && typeof value.mean === 'number' && Number.isFinite(value.mean) ? value.mean : undefined;
 export function rankedBatches(batches: Batch[], group: MetricGroup, metric: string) {

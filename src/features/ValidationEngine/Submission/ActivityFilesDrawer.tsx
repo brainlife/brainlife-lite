@@ -18,6 +18,11 @@ import { fileLabels, filterActivityFiles } from '@/features/ValidationEngine/eva
 import type { EvaluationActivityView } from '@/features/ValidationEngine/evaluationProgress.helpers';
 import type { RetryBatchStorage } from '@/features/ValidationEngine/Submission/useRetryBatchStorage';
 
+function fileStatusColor(file: Submission, uploadError?: string) {
+    if (file.status === 'complete') return 'success';
+    return ['failed', 'needs_attention'].includes(file.status) || uploadError ? 'error' : 'default';
+}
+
 export default function ActivityFilesDrawer({
     open,
     onClose,
@@ -139,13 +144,7 @@ export default function ActivityFilesDrawer({
                                         ? 'Retrying storage'
                                         : fileLabels[file.status] || 'In progress'
                                 }
-                                color={
-                                    file.status === 'complete'
-                                        ? 'success'
-                                        : ['failed', 'needs_attention'].includes(file.status) || uploadErrors[file.id]
-                                          ? 'error'
-                                          : 'default'
-                                }
+                                color={fileStatusColor(file, uploadErrors[file.id])}
                             />
                         </Stack>
                         <Typography variant="body2" sx={{ overflowWrap: 'anywhere', my: 1 }}>

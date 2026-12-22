@@ -40,6 +40,7 @@ export default function LeaderboardDrawer({
 }) {
     const [confirmHide, setConfirmHide] = useState(false);
     const [saving, setSaving] = useState(false);
+    const visibilityLabel = openedBatch?.leaderboardHidden ? 'Restore to leaderboard' : 'Hide from leaderboard';
     const handleVisibilityChange = async (id: string, hidden: boolean) => {
         if (!onVisibilityChange || saving) return;
         setSaving(true);
@@ -163,11 +164,7 @@ export default function LeaderboardDrawer({
                                         else setConfirmHide(true);
                                     }}
                                 >
-                                    {saving
-                                        ? 'Saving…'
-                                        : openedBatch.leaderboardHidden
-                                          ? 'Restore to leaderboard'
-                                          : 'Hide from leaderboard'}
+                                    {saving ? 'Saving…' : visibilityLabel}
                                 </Button>
                                 {visibilityError && !confirmHide && <Alert severity="error">{visibilityError}</Alert>}
                             </Box>

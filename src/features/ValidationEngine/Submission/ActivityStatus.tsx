@@ -17,6 +17,27 @@ const motion = {
     '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
 };
 
+function statusBackground(failed: boolean, complete: boolean) {
+    if (failed) return 'error.main';
+    return complete ? 'success.main' : 'action.hover';
+}
+
+function stageBackground(index: number, phase: number, failed: boolean) {
+    if (index < phase) return 'success.main';
+    if (index > phase) return 'action.hover';
+    return failed ? 'error.main' : 'primary.main';
+}
+
+function StatusIcon({ failed, complete, working }: { failed: boolean; complete: boolean; working: boolean }) {
+    if (failed) return <CircleAlert size={25} />;
+    if (complete) return <CheckCheck size={27} />;
+    return (
+        <Box sx={working ? motion : {}}>
+            <Settings size={28} />
+        </Box>
+    );
+}
+
 export default function ActivityStatus({
     batch,
     view,
@@ -41,19 +62,11 @@ export default function ActivityStatus({
                         width: 44,
                         height: 44,
                         borderRadius: 2,
-                        bgcolor: failed ? 'error.main' : complete ? 'success.main' : 'action.hover',
+                        bgcolor: statusBackground(failed, complete),
                         color: failed || complete ? 'white' : 'primary.main',
                     }}
                 >
-                    {failed ? (
-                        <CircleAlert size={25} />
-                    ) : complete ? (
-                        <CheckCheck size={27} />
-                    ) : (
-                        <Box sx={batch && !waiting ? motion : {}}>
-                            <Settings size={28} />
-                        </Box>
-                    )}
+                    <StatusIcon failed={failed} complete={complete} working={!!batch && !waiting} />
                 </Box>
                 <Box minWidth={0} role="status" aria-live="polite">
                     <Typography fontWeight={750} fontSize="1.15rem">
@@ -134,14 +147,7 @@ export default function ActivityStatus({
                                     width: 38,
                                     height: 38,
                                     borderRadius: '50%',
-                                    bgcolor:
-                                        complete || index < phase
-                                            ? 'success.main'
-                                            : index === phase
-                                              ? failed
-                                                  ? 'error.main'
-                                                  : 'primary.main'
-                                              : 'action.hover',
+                                    bgcolor: complete ? 'success.main' : stageBackground(index, phase, failed),
                                     color: complete || index <= phase ? 'white' : 'text.secondary',
                                 }}
                             >

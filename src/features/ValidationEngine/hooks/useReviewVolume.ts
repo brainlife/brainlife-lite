@@ -4,6 +4,7 @@ import type { ReviewOverlay } from '@/domains/validation/ValidationImageReview.m
 import {
     agreementLabels,
     assertReviewGeometry,
+    crosshairAxis,
     foreground,
 } from '@/features/ValidationEngine/hooks/useReviewVolume.helpers';
 const colors = {
@@ -100,11 +101,11 @@ export function useReviewVolume(files: File[] | undefined, mode: ReviewOverlay, 
                 nv.crosshairPos = savedView.current.crosshair;
                 nv.pan2Dxyzmm = savedView.current.pan;
                 setZoom(savedView.current.pan[3]);
-                const axis = orientationRef.current === 0 ? 2 : orientationRef.current === 1 ? 1 : 0;
+                const axis = crosshairAxis(orientationRef.current);
                 setSlice(savedView.current.crosshair[axis]);
                 nv.addEventListener('locationChange', (event) => {
                     if (!cancelled) {
-                        const axis = orientationRef.current === 0 ? 2 : orientationRef.current === 1 ? 1 : 0;
+                        const axis = crosshairAxis(orientationRef.current);
                         setSlice(event.detail.frac[axis]);
                     }
                 });
@@ -136,7 +137,7 @@ export function useReviewVolume(files: File[] | undefined, mode: ReviewOverlay, 
         const nv = viewer.current;
         if (nv && !loading) {
             nv.sliceType = value;
-            setSlice(nv.crosshairPos[value === 0 ? 2 : value === 1 ? 1 : 0]);
+            setSlice(nv.crosshairPos[crosshairAxis(value)]);
         }
     };
     const changeSlice = (value: number) => {
@@ -144,7 +145,7 @@ export function useReviewVolume(files: File[] | undefined, mode: ReviewOverlay, 
         const nv = viewer.current;
         if (nv && !loading) {
             const position = [...nv.crosshairPos] as [number, number, number];
-            position[orientation === 0 ? 2 : orientation === 1 ? 1 : 0] = value;
+            position[crosshairAxis(orientation)] = value;
             nv.crosshairPos = position;
         }
     };

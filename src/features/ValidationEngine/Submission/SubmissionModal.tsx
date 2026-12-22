@@ -45,6 +45,17 @@ function ResumeUploadButton({ row, submission }: { row: Submission; submission: 
     );
 }
 
+function modalDescription(content: ModalContent, viewedBatch?: Batch) {
+    if (content === 'submission') return 'Axonal segmentation · NIfTI masks (.nii.gz)';
+    return viewedBatch?.status === 'complete' ? 'Completed evaluation · saved results' : 'Live evaluation tracking';
+}
+
+function SubmissionStep({ submission, config, onOpenGuide }: Pick<Props, 'submission' | 'config' | 'onOpenGuide'>) {
+    if (submission.step === 0) return <SubmissionTeamStep submission={submission} onOpenGuide={onOpenGuide} />;
+    if (submission.step === 1) return <SubmissionFilesStep submission={submission} config={config} />;
+    return <SubmissionReviewStep submission={submission} />;
+}
+
 /** The new-submission wizard and the evaluation view, which share one dialog. */
 export default function SubmissionModal({
     open,
@@ -66,13 +77,7 @@ export default function SubmissionModal({
             onClose={onClose}
             maxWidth="md"
             title={content === 'submission' ? 'New submission' : viewedBatch?.team || 'Evaluation'}
-            description={
-                content === 'submission'
-                    ? 'Axonal segmentation · NIfTI masks (.nii.gz)'
-                    : viewedBatch?.status === 'complete'
-                      ? 'Completed evaluation · saved results'
-                      : 'Live evaluation tracking'
-            }
+            description={modalDescription(content, viewedBatch)}
             body={
                 <>
                     {error && (
@@ -108,13 +113,7 @@ export default function SubmissionModal({
                                     </StepButton>
                                 </Step>
                             </Stepper>
-                            {step === 0 ? (
-                                <SubmissionTeamStep submission={submission} onOpenGuide={onOpenGuide} />
-                            ) : step === 1 ? (
-                                <SubmissionFilesStep submission={submission} config={config} />
-                            ) : (
-                                <SubmissionReviewStep submission={submission} />
-                            )}
+                            <SubmissionStep submission={submission} config={config} onOpenGuide={onOpenGuide} />
                         </>
                     ) : (
                         <EvaluationActivity

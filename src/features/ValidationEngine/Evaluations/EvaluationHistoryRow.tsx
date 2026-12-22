@@ -5,6 +5,8 @@ import { scoreValue } from '@/features/ValidationEngine/enginePresentation';
 import { deriveHistoryRow } from '@/features/ValidationEngine/Evaluations/evaluationHistory.helpers';
 import ImageInspectButton from '@/features/ValidationEngine/components/ImageInspectButton';
 
+const statusIcons = { complete: CheckCheck, attention: CircleAlert, active: Clock3 };
+
 export default function EvaluationHistoryRow({
     batch,
     uploadErrors,
@@ -15,7 +17,7 @@ export default function EvaluationHistoryRow({
     onOpen: (id: string) => void;
 }) {
     const { status, done, score } = deriveHistoryRow(batch, uploadErrors);
-    const Icon = status.kind === 'complete' ? CheckCheck : status.kind === 'attention' ? CircleAlert : Clock3;
+    const Icon = statusIcons[status.kind];
     return (
         <TableRow hover>
             <TableCell component="th" scope="row" sx={{ minWidth: 0 }}>
