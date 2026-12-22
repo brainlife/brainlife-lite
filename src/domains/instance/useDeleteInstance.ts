@@ -8,7 +8,9 @@ function useDeleteInstance() {
     const queryClient = useQueryClient();
     return useMutation<{ status: string }, AxiosError, { instanceId: string }, [string]>({
         mutationFn: async ({ instanceId }) => {
-            const res = await axiosInstance.delete(`${import.meta.env.VITE_AMARETTI_API_URL}instance/${instanceId}`);
+            const res = await axiosInstance.delete<{ status: string }>(
+                `${import.meta.env.VITE_AMARETTI_API_URL}instance/${instanceId}`
+            );
             return res.data;
         },
         onSuccess: (_res, { instanceId }) => {

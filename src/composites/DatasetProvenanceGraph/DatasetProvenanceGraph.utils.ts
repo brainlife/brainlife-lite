@@ -29,7 +29,7 @@ const isNoop = (serviceName: string) => {
 };
 
 const deepCopy = <T>(obj: T[]): T[] => {
-    return JSON.parse(JSON.stringify(obj));
+    return JSON.parse(JSON.stringify(obj)) as T[];
 };
 
 const getLayoutedElements = (

@@ -35,7 +35,7 @@ export function buildDatasetForm(dataset: IDatasetDetail | null | undefined): ID
 
 /** Throws when the meta JSON in the form does not parse. */
 export function buildDatasetMetaForSave(form: IDatasetForm) {
-    const meta = JSON.parse(form.metaWithoutSubjectOrSession);
+    const meta = JSON.parse(form.metaWithoutSubjectOrSession) as NonNullable<IDatasetDetail['meta']>;
     meta.subject = form.subject;
     if (form.session === '') delete meta.session;
     else meta.session = form.session;

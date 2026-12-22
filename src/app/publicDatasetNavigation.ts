@@ -7,23 +7,30 @@ const MAX_AGE = 12 * 60 * 60 * 1000;
 type SearchContext = { url: string; scrollY: number; savedAt: number };
 let memory: Record<string, SearchContext> = {};
 
-function validContext(value: SearchContext | undefined): value is SearchContext {
+function validContext(value: unknown): value is SearchContext {
     return (
-        !!value &&
+        typeof value === 'object' &&
+        value !== null &&
+        'url' in value &&
+        'scrollY' in value &&
+        'savedAt' in value &&
         typeof value.url === 'string' &&
         (value.url === PUBLIC_DATASETS_PATH || value.url.startsWith(`${PUBLIC_DATASETS_PATH}?`)) &&
+        typeof value.scrollY === 'number' &&
         Number.isFinite(value.scrollY) &&
         value.scrollY >= 0 &&
+        typeof value.savedAt === 'number' &&
         Number.isFinite(value.savedAt) &&
         value.savedAt <= Date.now() &&
         Date.now() - value.savedAt < MAX_AGE
     );
 }
 
-function readContexts(): Record<string, SearchContext> {
+/** The stored entries, unchecked: pass each one through validContext before using it. */
+function readContexts(): Record<string, unknown> {
     try {
-        const value = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}');
-        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        const value = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}') as unknown;
+        return value && typeof value === 'object' && !Array.isArray(value) ? { ...value } : {};
     } catch {
         return memory;
     }
@@ -36,7 +43,9 @@ function detailRoot(path: string) {
 export function rememberDatasetSearch(detailPath: string, url: string, scrollY = window.scrollY) {
     const context = { url, scrollY, savedAt: Date.now() };
     if (!validContext(context)) return;
-    const entries = Object.entries(readContexts()).filter(([, value]) => validContext(value));
+    const entries = Object.entries(readContexts()).filter((entry): entry is [string, SearchContext] =>
+        validContext(entry[1])
+    );
     memory = Object.fromEntries(entries.sort((a, b) => a[1].savedAt - b[1].savedAt).slice(-58));
     memory[url] = context;
     memory[detailRoot(detailPath)] = context;

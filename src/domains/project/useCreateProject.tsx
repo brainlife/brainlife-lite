@@ -8,7 +8,9 @@ function useCreateProject({ userId, refreshJwt }: { userId: string | undefined; 
     const queryClient = useQueryClient();
     return useMutation<IProject, AxiosError, Partial<IProject>, unknown>({
         mutationFn: async (project) => {
-            const res = await axiosInstance.post(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, { ...project });
+            const res = await axiosInstance.post<IProject>(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
+                ...project,
+            });
             return res.data;
         },
         onSuccess: async (res) => {
