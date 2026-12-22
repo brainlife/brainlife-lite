@@ -89,6 +89,24 @@ it('opens nested AWS logs in place, paginates folders, and downloads only with t
     }
 });
 
+it('shows a placeholder row while a folder loads', async () => {
+    let resolveFolder: (value: ReturnType<typeof page>) => void = () => undefined;
+    mocks.get.mockImplementation((_url: string, options: { params: { p: string } }) =>
+        options.params.p === 'output'
+            ? new Promise((resolve) => {
+                  resolveFolder = resolve;
+              })
+            : Promise.resolve(page([file('output', true)]))
+    );
+    const { container } = setup();
+    fireEvent.click(await screen.findByText('output'));
+    await waitFor(() => expect(container.querySelectorAll('.MuiSkeleton-root')).toHaveLength(1));
+    expect(screen.queryByText('stats.log')).not.toBeInTheDocument();
+    await act(async () => resolveFolder(page([file('stats.log')])));
+    expect(await screen.findByText('stats.log')).toBeInTheDocument();
+    expect(container.querySelector('.MuiSkeleton-root')).toBeNull();
+});
+
 it('preserves the SSH file tree and legacy download URL', async () => {
     mocks.get.mockResolvedValue({ data: { files: [file('slurm.err'), file('output', true)] } });
     setup({ taskId: 'ssh' });

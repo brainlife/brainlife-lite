@@ -50,13 +50,12 @@ export function buildVisualizerOptions({
         options = [];
     }
 
-    options = options.map((option) =>
-        option.ui === JSON_VIEWER_UI && !option.avatar
-            ? { ...option, avatar: jsonViewerLogo }
-            : option.ui === NEUROSIFT_OPTION.ui && !option.avatar
-              ? { ...option, avatar: neurosiftLogo }
-              : option
-    );
+    options = options.map((option) => {
+        if (option.avatar) return option;
+        if (option.ui === JSON_VIEWER_UI) return { ...option, avatar: jsonViewerLogo };
+        if (option.ui === NEUROSIFT_OPTION.ui) return { ...option, avatar: neurosiftLogo };
+        return option;
+    });
 
     const datatypeName = typeof dataset?.datatype === 'string' ? undefined : dataset?.datatype?.name;
     options = options.filter((option) => option.ui !== ZARR_VECTORS_UI);
