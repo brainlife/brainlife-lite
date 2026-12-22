@@ -1,7 +1,7 @@
 import axiosInstance from '@/app/axios.config';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { projectQueries } from './projectQueries';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 
 function useDeleteProjectById(userId: string | undefined) {
     const queryClient = useQueryClient();
@@ -11,7 +11,7 @@ function useDeleteProjectById(userId: string | undefined) {
             const res = await axiosInstance.delete<unknown>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}project/${projectId}`
             );
-            if (axios.isAxiosError(res)) {
+            if (isAxiosError(res)) {
                 throw new Error(res.response?.data?.message);
             } else {
                 return res.data;

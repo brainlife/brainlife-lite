@@ -1,7 +1,7 @@
 import axiosInstance from '@/app/axios.config';
 import { IInstance } from './Instance.model';
 import { useMutation } from '@tanstack/react-query';
-import axios, { AxiosError } from 'axios';
+import { AxiosError, isAxiosError } from 'axios';
 
 function useCreateInstance() {
     return useMutation<IInstance, AxiosError, { description?: string; groupId?: number; name?: string }, undefined>({
@@ -17,7 +17,7 @@ function useCreateInstance() {
                 group_id: groupId,
             });
 
-            if (axios.isAxiosError(res)) {
+            if (isAxiosError(res)) {
                 throw new Error(res.response?.data.message || res.message || 'Failed to create instance');
             }
 

@@ -37,14 +37,6 @@ const fetchSpecFiles = [
     'src/features/PublicationSettings/components/PublicS3PathBrowser.spec.tsx',
 ];
 
-// Temporary: domain files that still import the axios package's default export. Only remove entries; never add one.
-const defaultAxiosOtherFiles = [
-    'src/domains/instance/useCreateInstance.ts',
-    'src/domains/project/useDeleteProjectById.tsx',
-    'src/domains/taskFile/useGetTaskFilesByTaskIdImperative.tsx',
-    'src/domains/validation/validationEngineUpload.ts',
-];
-
 const newClientMessage =
     'Only src/app/axios.config.ts and src/lib/plainHttp.ts create an axios client. Use one of them; adding another is a decision for a person, not an agent (AGENTS.md: Network requests).';
 const axiosPackageMessage =
@@ -595,10 +587,6 @@ export default defineConfig([
             ...restrictedRequests({ allowCreateCalls: true }),
             '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({ allowDefault: true }),
         },
-    },
-    {
-        files: defaultAxiosOtherFiles,
-        rules: { '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({ allowDefault: true }) },
     },
     {
         // A domain's hooks, queries, helpers and models never render. Domain components (PascalCase .tsx) may
