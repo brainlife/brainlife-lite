@@ -89,12 +89,32 @@ describe('downloadCollection over a real connection', () => {
         expect(abortFile).toHaveBeenCalledTimes(mode === 'folder' ? 1 : 0);
     });
 
-    it('stops at the ZIP limit even when the server sends nothing more', async () => {
+    it('reports a disk failure and closes the connection even when the server has gone quiet', async () => {
+        const connectionClosed = vi.fn();
+        const url = await serve((_request, response) => {
+            response.on('close', connectionClosed);
+            response.write('first');
+        });
+        let failWrite: (error: Error) => void = () => {};
+        const write = vi.fn(() => new Promise<void>((_resolve, reject) => (failWrite = reject)));
+        // Room for more than one chunk, so the pipe is already waiting on the server when the write fails.
+        const directory = directoryWritingTo(new WritableStream({ write }, { highWaterMark: 4 }));
+        const rejection = expect(download(url, { directory })).rejects.toThrow('disk full');
+        await vi.waitFor(() => expect(write).toHaveBeenCalled());
+        failWrite(new Error('disk full'));
+        await rejection;
+        await vi.waitFor(() => expect(connectionClosed).toHaveBeenCalled());
+    });
+
+    it('stops at the ZIP limit and closes the connection even when the server sends nothing more', async () => {
+        const connectionClosed = vi.fn();
         const eightMegabytes = Buffer.alloc(8 * 1024 * 1024);
         const url = await serve((_request, response) => {
+            response.on('close', connectionClosed);
             for (let sent = 0; sent < 256 * 1024 * 1024; sent += eightMegabytes.length) response.write(eightMegabytes);
             response.write('!');
         });
         await expect(download(url)).rejects.toThrow('too large for a browser ZIP');
+        await vi.waitFor(() => expect(connectionClosed).toHaveBeenCalled());
     });
 });
