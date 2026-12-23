@@ -82,6 +82,27 @@ describe('filterMyApps', () => {
         ).toEqual(['override']);
     });
 
+    it('search also matches the GitHub repository and the DOI', () => {
+        const apps = [
+            buildApp({
+                _id: 'etzel',
+                name: 'Task fMRI QC (fMRIPrep) - Etzel 2023',
+                github: 'brainlife/app-qc-task-etzel',
+            }),
+            buildApp({
+                _id: 'other',
+                name: 'Other',
+                github: 'brainlife/app-other',
+                doi: '10.25663/brainlife.app.1001',
+            }),
+        ];
+        expect(filterMyApps(apps, filters({ search: 'app-qc-task-etzel' })).map((app) => app._id)).toEqual(['etzel']);
+        expect(filterMyApps(apps, filters({ search: 'Brainlife/App-QC-Task' })).map((app) => app._id)).toEqual([
+            'etzel',
+        ]);
+        expect(filterMyApps(apps, filters({ search: 'brainlife.app.1001' })).map((app) => app._id)).toEqual(['other']);
+    });
+
     it('filters by type', () => {
         expect(filterMyApps(sampleApps, filters({ types: ['MRI', 'Other'] })).map((app) => app._id)).toEqual([
             '2',
