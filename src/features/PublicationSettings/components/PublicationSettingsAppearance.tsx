@@ -141,11 +141,10 @@ function PublicationSettingsAppearance({
                     placeholder="brainlife-neuroscience"
                     error={!slugIsValid}
                     helperText={
-                        slugError
-                            ? slugError
-                            : !slugIsValid
-                              ? 'Only letters, numbers, hyphens (-), and underscores (_) are allowed.'
-                              : undefined
+                        slugError ||
+                        (slugIsValid
+                            ? undefined
+                            : 'Only letters, numbers, hyphens (-), and underscores (_) are allowed.')
                     }
                     onChange={(event) => {
                         onClearSlugError?.();

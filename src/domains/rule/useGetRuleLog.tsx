@@ -3,7 +3,7 @@ import { ETaskStatus } from '@/domains/task/Task.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-export interface ILog {
+interface ILog {
     type: 'debug' | 'info';
     message: string;
 }
@@ -43,7 +43,9 @@ function useGetRuleLogByRuleId(ruleId?: string) {
         queryKey: ['rulelog', ruleId],
         queryFn: async () => {
             try {
-                const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule/log/${ruleId}`);
+                const res = await axiosInstance.get<IRuleLog | null>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/log/${ruleId}`
+                );
                 return res.data ?? null;
             } catch {
                 return null;

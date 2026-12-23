@@ -23,7 +23,7 @@ import { TransitionProps } from '@mui/material/transitions';
 import { useQuery } from '@tanstack/react-query';
 import { XIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef, ReactNode, useEffect, useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 
 const Transition = forwardRef(function Transition(
@@ -34,6 +34,37 @@ const Transition = forwardRef(function Transition(
 ) {
     return <Slide direction="up" ref={ref} {...props} />;
 });
+
+function AddDataModalContent({
+    isLoading,
+    projectHasData,
+    projectId,
+    children,
+}: {
+    isLoading: boolean;
+    projectHasData: boolean | undefined;
+    projectId: string | undefined;
+    children: ReactNode;
+}) {
+    if (isLoading) return <TableSkeleton />;
+    if (projectHasData) return children;
+
+    return (
+        <Box sx={{ fontSize: 'body1.fontSize' }}>
+            <Typography component="span" color="warning.main" sx={{ display: 'inline' }}>
+                This project doesn't have any data yet.{' '}
+            </Typography>
+            <Link
+                component={RouterLink}
+                to={`/projects/${projectId}/workflow/data`}
+                color="primary"
+                sx={{ display: 'inline' }}
+            >
+                Click here to import data
+            </Link>
+        </Box>
+    );
+}
 
 function AddDataModal({
     instanceId,
@@ -140,45 +171,31 @@ function AddDataModal({
 
             <DialogContent sx={{ padding: '0 4rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ flex: 1, width: '100%', overflow: 'hidden' }}>
-                    {hasOneIsLoading || hasOneIsRefetching ? (
-                        <TableSkeleton />
-                    ) : projectHasData ? (
-                        <>
-                            <DatasetModal
-                                open={!!openedDatasetModal}
-                                onClose={() => setOpenedDatasetModal(undefined)}
-                                datasetId={openedDatasetModal}
-                                userId={userId}
-                                token={token}
-                                refreshJwt={refreshJwt}
-                            />
-                            <DataTable
-                                filters={filters}
-                                updateFilter={updateFilter}
-                                clearFilters={() => setFilters(EMPTY_DATA_TABLE_FILTERS)}
-                                onRowClick={handleRowClick}
-                                tableContainerProps={{
-                                    sx: { height: `calc(100vh - 290px)` },
-                                }}
-                                onSelectItems={setSelectedRows}
-                                AddToProcessDialog={DataTableActionAddToProcessDialog}
-                            />
-                        </>
-                    ) : (
-                        <Box sx={{ fontSize: 'body1.fontSize' }}>
-                            <Typography component="span" color="warning.main" sx={{ display: 'inline' }}>
-                                This project doesn't have any data yet.{' '}
-                            </Typography>
-                            <Link
-                                component={RouterLink}
-                                to={`/projects/${projectId}/workflow/data`}
-                                color="primary"
-                                sx={{ display: 'inline' }}
-                            >
-                                Click here to import data
-                            </Link>
-                        </Box>
-                    )}
+                    <AddDataModalContent
+                        isLoading={hasOneIsLoading || hasOneIsRefetching}
+                        projectHasData={projectHasData}
+                        projectId={projectId}
+                    >
+                        <DatasetModal
+                            open={!!openedDatasetModal}
+                            onClose={() => setOpenedDatasetModal(undefined)}
+                            datasetId={openedDatasetModal}
+                            userId={userId}
+                            token={token}
+                            refreshJwt={refreshJwt}
+                        />
+                        <DataTable
+                            filters={filters}
+                            updateFilter={updateFilter}
+                            clearFilters={() => setFilters(EMPTY_DATA_TABLE_FILTERS)}
+                            onRowClick={handleRowClick}
+                            tableContainerProps={{
+                                sx: { height: `calc(100vh - 290px)` },
+                            }}
+                            onSelectItems={setSelectedRows}
+                            AddToProcessDialog={DataTableActionAddToProcessDialog}
+                        />
+                    </AddDataModalContent>
                 </Box>
             </DialogContent>
 

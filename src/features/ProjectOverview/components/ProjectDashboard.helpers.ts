@@ -36,7 +36,7 @@ export interface NumericSeries {
     showPoints: boolean;
 }
 
-export interface CategoricalSeries {
+interface CategoricalSeries {
     label: string;
     color: string;
     /** subjects per level, in the order of the panel's levels */

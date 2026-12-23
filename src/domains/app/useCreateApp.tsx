@@ -11,7 +11,7 @@ function useCreateApp(userId: string | undefined) {
         mutationFn: async (app) => {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars -- _id is destructured out to leave it off the create request body
             const { _id: _unusedId, ...appWithoutId } = app;
-            const res = await axiosInstance.post(`${import.meta.env.VITE_WAREHOUSE_API_URL}app`, appWithoutId);
+            const res = await axiosInstance.post<IApp>(`${import.meta.env.VITE_WAREHOUSE_API_URL}app`, appWithoutId);
             return res.data;
         },
         onSuccess: (createdApp) => {

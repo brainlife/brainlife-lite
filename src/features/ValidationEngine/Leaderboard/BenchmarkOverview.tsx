@@ -106,7 +106,7 @@ export default function BenchmarkOverview({
             )}
             <Tabs
                 value={view}
-                onChange={(_, v) => setView(v)}
+                onChange={(_, v: string) => setView(v)}
                 aria-label="Results view"
                 variant="scrollable"
                 scrollButtons="auto"

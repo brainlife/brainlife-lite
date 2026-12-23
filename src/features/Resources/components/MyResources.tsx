@@ -84,7 +84,7 @@ function MyResources() {
         data: usersData,
         isLoading: isLoadingUsers,
         isError: isUsersError,
-    } = useQuery(userQueries.byIds.ids(referencedUserIds, false));
+    } = useQuery(userQueries.byIds.ids(referencedUserIds));
     const usersById = useMemo(() => {
         const usersById = new Map<string, IAvatarProfileUser>();
 

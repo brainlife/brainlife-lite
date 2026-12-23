@@ -1,45 +1,6 @@
 import useShiftClickSelection from '@/lib/useShiftClickSelection';
 import { Box, Checkbox } from '@mui/material';
-import type { Row } from '@tanstack/react-table';
-import type { BossDBTableRow } from '../BossDB.helpers';
-import type {
-    BossDBTableCellContext,
-    BossDBTableHeaderContext,
-    BossDBTableInstance,
-} from '../hooks/useBossDBTableState';
-
-function selectableChannelRows(table: BossDBTableInstance): Row<BossDBTableRow>[] {
-    return table
-        .getGroupedRowModel()
-        .rows.flatMap((group) => (group.getIsGrouped() ? group.subRows : [group]))
-        .filter((row) => row.getCanSelect());
-}
-
-export function BossDBTableSelectHeader({ table }: BossDBTableHeaderContext) {
-    const selectableOnPage = selectableChannelRows(table);
-    const allPageSelected = selectableOnPage.length > 0 && selectableOnPage.every((row) => row.getIsSelected());
-    const somePageSelected = selectableOnPage.some((row) => row.getIsSelected());
-
-    return (
-        <Checkbox
-            size="small"
-            sx={{ padding: '2px' }}
-            checked={allPageSelected}
-            indeterminate={somePageSelected && !allPageSelected}
-            disabled={selectableOnPage.length === 0}
-            onChange={() => {
-                table.setRowSelection((current) => {
-                    const next = { ...current };
-                    for (const row of selectableOnPage) {
-                        if (allPageSelected) delete next[row.id];
-                        else next[row.id] = true;
-                    }
-                    return next;
-                });
-            }}
-        />
-    );
-}
+import type { BossDBTableCellContext } from '../hooks/useBossDBTableState';
 
 export function BossDBTableSelectCell({ row, table }: BossDBTableCellContext) {
     const { handleSelectClick } = useShiftClickSelection(table);

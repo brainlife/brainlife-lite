@@ -23,7 +23,6 @@ export type {
     BossDBSearchOptions,
     BossDBSearchRequest,
     BossDBTableFiltersState,
-    BossDBView,
 } from './BossDBNavigationContext.defs';
 
 export interface BossDBNavigationContextValue {

@@ -3,7 +3,7 @@ import { ETaskStatus } from './Task.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-export interface ITaskEvent {
+interface ITaskEvent {
     date: string;
     service: string;
     service_branch: string;
@@ -20,7 +20,9 @@ function useGetTaskEvents(taskId: string | undefined) {
     return useQuery<ITaskEvent[], AxiosError, ITaskEvent[], [string, string | undefined]>({
         queryKey: ['taskEvents', taskId],
         queryFn: async () => {
-            const res = await axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}taskevent/${taskId}`);
+            const res = await axiosInstance.get<{ taskevents?: ITaskEvent[] }>(
+                `${import.meta.env.VITE_AMARETTI_API_URL}taskevent/${taskId}`
+            );
             return res.data?.taskevents || [];
         },
         enabled: !!taskId,

@@ -8,7 +8,7 @@ function useUpdateInstanceById() {
     const queryClient = useQueryClient();
     return useMutation<IInstance, AxiosError, IInstance, [string]>({
         mutationFn: async (instance) => {
-            const res = await axiosInstance.put(
+            const res = await axiosInstance.put<IInstance>(
                 `${import.meta.env.VITE_AMARETTI_API_URL}instance/${instance._id}`,
                 instance
             );

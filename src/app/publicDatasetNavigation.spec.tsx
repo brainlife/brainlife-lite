@@ -69,6 +69,27 @@ describe('return to universal dataset search', () => {
         rerender(page(true));
         await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith({ top: 900, behavior: 'instant' }));
     });
+    it.each([
+        ['a string', 'text'],
+        ['null', null],
+        ['an entry with no saved time', { url, scrollY: 10 }],
+        ['a scroll position that is not a number', { url, scrollY: '10', savedAt: Date.now() }],
+    ])('ignores a stored entry that is %s', (_, entry) => {
+        sessionStorage.setItem(
+            'public-dataset-navigation-v1',
+            JSON.stringify({ '/public-datasets/dandi/123': entry, [url]: entry })
+        );
+        render(
+            <MemoryRouter initialEntries={['/public-datasets/dandi/123']}>
+                <Detail />
+            </MemoryRouter>
+        );
+        expect(screen.getByRole('link', { name: 'Public datasets' })).toHaveAttribute('href', '/public-datasets');
+
+        rememberDatasetSearch('/public-datasets/library/456', url, 20);
+        const stored = JSON.parse(sessionStorage.getItem('public-dataset-navigation-v1') ?? '{}') as object;
+        expect(Object.keys(stored)).toEqual([url, '/public-datasets/library/456']);
+    });
     it('uses the universal page for direct links and ignores invalid or external return URLs', () => {
         rememberDatasetSearch('/public-datasets/dandi/123', 'https://example.com', 10);
         sessionStorage.setItem('public-dataset-navigation-v1', 'null');

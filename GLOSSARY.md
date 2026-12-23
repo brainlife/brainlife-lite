@@ -25,7 +25,7 @@ _Avoid_: Research filters
 The `src/` layers from [ADR 0011](docs/adr/0011-domain-layout.md). The import rules between them are in `AGENTS.md` and checked by `npm run lint`.
 
 **App**:
-The shell in `src/app`: entry, routes, theme, axios client, auth, route guards and the navigation.
+The shell in `src/app`: entry, routes, theme, shared axios client, auth, route guards and the navigation.
 
 **Feature**:
 A page area in `src/features/<Feature>`: its pages and the pieces only it uses. A feature never imports another feature.
@@ -40,7 +40,7 @@ UI about two or more entities at once, used by two or more features, in `src/com
 Components that know no entity, in `src/ui`.
 
 **Lib**:
-Pure generic functions and hooks that know no entity and no UI, in `src/lib`.
+Pure generic functions and hooks that know no entity and no UI, and the plain axios client, in `src/lib`.
 
 ## Features
 
@@ -117,7 +117,7 @@ The default tab of a project, which shows the project's description and readme, 
 _Avoid_: confusing with ProjectOverviewEdit, which is not used.
 
 **ProjectOverviewEdit**:
-Six edit fields for a project's avatar, name, description, readme, access policy and participant info. Nothing imports them.
+Four edit fields for a project's avatar, name, description and readme. Only their own specs import them.
 _Avoid_: confusing with the settings components in Project, which the project settings page uses.
 
 **ProjectProcessEditor**:
@@ -142,13 +142,8 @@ The default Summary sub-tab of processing. It lists what needs action, helps the
 The project list at `/projects`, with my-project and public-project views and their filters.
 _Avoid_: confusing with Project, the page for one project.
 
-**PublicDatasets**:
-A landing page that links to each public dataset source: the library, DANDI, EMBER and BossDB. Nothing imports it.
-_Avoid_: confusing with PublicDatasetsAggregate, which owns `/public-datasets`.
-
 **PublicDatasetsAggregate**:
 The public datasets page at `/public-datasets`, which searches the library, DANDI, EMBER and BossDB in one list.
-_Avoid_: confusing with PublicDatasets, which is not used.
 
 **PublicationPage**:
 One publication's public page, including its dataset file browser and downloads, and the visualization viewer at `/pub-view`.

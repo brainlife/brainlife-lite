@@ -44,7 +44,7 @@ export const steps = [
     { key: TWizardStep.CONFIGURE_OUTPUTS, label: 'Configure Outputs' },
 ];
 
-export const emptyRuleFormValues: IRuleModalConfigureState = {
+const emptyRuleFormValues: IRuleModalConfigureState = {
     appConfigs: [],
     ruleInputSettings: [],
     ruleOutputSettings: [],
@@ -52,7 +52,7 @@ export const emptyRuleFormValues: IRuleModalConfigureState = {
     globalInputSessionFilter: undefined,
 };
 
-export function buildRuleFormValuesFromApp(app: IApp): IRuleModalConfigureState {
+function buildRuleFormValuesFromApp(app: IApp): IRuleModalConfigureState {
     return {
         appConfigs: appConfigsAsList(app),
         globalInputSubjectFilter: undefined,

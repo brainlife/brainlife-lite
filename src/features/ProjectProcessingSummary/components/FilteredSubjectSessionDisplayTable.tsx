@@ -87,60 +87,68 @@ function FilteredSubjectSessionDisplayTable({
         return <CircularProgress />;
     }
 
-    return (
-        <Box>
-            {invalidRegex ? (
+    if (invalidRegex) {
+        return (
+            <Box>
                 <Typography color="error" variant="body2">
                     Invalid regex!
                 </Typography>
-            ) : subjects.length === 0 ? (
+            </Box>
+        );
+    }
+
+    if (subjects.length === 0) {
+        return (
+            <Box>
                 <Typography color="warning.main" variant="body2">
                     No subjects
                 </Typography>
-            ) : (
-                <Box>
-                    <TableContainer sx={{ height: '100%', overflow: 'auto', maxHeight: '600px' }}>
-                        <Table size="small">
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>
-                                        <Typography variant="caption" fontSize="10px">
-                                            Subject
-                                        </Typography>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Typography variant="caption" fontSize="10px">
-                                            Session
-                                        </Typography>
-                                    </TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {subjects.map(({ subjectSession, subjectString, sessionString, isIncluded }) => {
-                                    const rowColor = isIncluded
-                                        ? getPastelColorForTaskStatus(ETaskStatus.FINISHED)
-                                        : '';
+            </Box>
+        );
+    }
 
-                                    return (
-                                        <TableRow
-                                            key={subjectSession}
-                                            sx={{
-                                                backgroundColor: rowColor,
-                                                '&:hover': {
-                                                    opacity: 0.8,
-                                                },
-                                            }}
-                                        >
-                                            <TableCell>{subjectString}</TableCell>
-                                            <TableCell>{sessionString}</TableCell>
-                                        </TableRow>
-                                    );
-                                })}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                </Box>
-            )}
+    return (
+        <Box>
+            <Box>
+                <TableContainer sx={{ height: '100%', overflow: 'auto', maxHeight: '600px' }}>
+                    <Table size="small">
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>
+                                    <Typography variant="caption" fontSize="10px">
+                                        Subject
+                                    </Typography>
+                                </TableCell>
+                                <TableCell>
+                                    <Typography variant="caption" fontSize="10px">
+                                        Session
+                                    </Typography>
+                                </TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {subjects.map(({ subjectSession, subjectString, sessionString, isIncluded }) => {
+                                const rowColor = isIncluded ? getPastelColorForTaskStatus(ETaskStatus.FINISHED) : '';
+
+                                return (
+                                    <TableRow
+                                        key={subjectSession}
+                                        sx={{
+                                            backgroundColor: rowColor,
+                                            '&:hover': {
+                                                opacity: 0.8,
+                                            },
+                                        }}
+                                    >
+                                        <TableCell>{subjectString}</TableCell>
+                                        <TableCell>{sessionString}</TableCell>
+                                    </TableRow>
+                                );
+                            })}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Box>
         </Box>
     );
 }

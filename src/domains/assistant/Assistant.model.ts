@@ -72,7 +72,7 @@ export interface IMcpCall {
     args?: Record<string, unknown>;
 }
 
-export interface IPlanStep {
+interface IPlanStep {
     label: string;
     calls: IMcpCall[];
 }
@@ -95,7 +95,7 @@ export interface IProvenanceSource {
     success: boolean;
 }
 
-export interface IProvenanceSegment {
+interface IProvenanceSegment {
     text: string;
     evidence_ids: string[];
 }
@@ -141,7 +141,7 @@ export interface IFormResponse {
     value: TFormValue;
 }
 
-export interface IFormResponses {
+interface IFormResponses {
     reference: string; // id of the FORM message
     responses: IFormResponse[];
 }
@@ -190,12 +190,12 @@ export interface IToolCall {
     tool_call_id: string | null;
 }
 
-export interface IContextObject {
+interface IContextObject {
     hash: string;
     object: unknown;
 }
 
-export type ISessionContext = {
+type ISessionContext = {
     token: string;
 };
 
@@ -210,7 +210,7 @@ export type TPlotMessageContent = {
     }[];
 };
 
-export type TContext = { [key: string]: IContextObject } & { session: ISessionContext } & TPlotMessageContent;
+type TContext = { [key: string]: IContextObject } & { session: ISessionContext } & TPlotMessageContent;
 
 export interface IChatSession {
     id: string;

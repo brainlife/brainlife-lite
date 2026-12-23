@@ -5,7 +5,7 @@ export type SceneLayer = { datasetId: string; path: string; label: string; role:
 export type ComboViewer = 'mrview' | 'itksnap';
 export const viewerName = (viewer: ComboViewer) => (viewer === 'itksnap' ? 'ITK-SNAP' : 'MrView');
 export type MrViewScene = { version: 1; layers: SceneLayer[]; showTensorOnStart?: boolean };
-export const BASE_TYPES = ['anat/t1w', 'neuro/anat/t1w', 'dwi', 'neuro/dwi'];
+const BASE_TYPES = ['anat/t1w', 'neuro/anat/t1w', 'dwi', 'neuro/dwi'];
 export function isBaseCandidate(dataset: IDataset, viewer: ComboViewer = 'mrview') {
     return (
         BASE_TYPES.includes(datatypeName(dataset)) ||
@@ -78,12 +78,10 @@ export function subjectKey(dataset: IDataset) {
     return dataset.meta?.subject || '';
 }
 export function isCompatibleSelection(datasets: IDataset[], viewer: ComboViewer = 'mrview') {
-    const imageBases = datasets.filter((dataset) => BASE_TYPES.includes(datatypeName(dataset)));
-    const bases = imageBases.length
-        ? imageBases
-        : viewer === 'mrview' && datasets.some((dataset) => roleFor(dataset, viewer) === 'odf')
-          ? datasets.filter((dataset) => isBaseCandidate(dataset, viewer)).slice(0, 1)
-          : [];
+    let bases = datasets.filter((dataset) => BASE_TYPES.includes(datatypeName(dataset)));
+    if (!bases.length && viewer === 'mrview' && datasets.some((dataset) => roleFor(dataset, viewer) === 'odf')) {
+        bases = datasets.filter((dataset) => isBaseCandidate(dataset, viewer)).slice(0, 1);
+    }
     const kinds = bases.map((dataset) => datatypeName(dataset).replace(/^neuro\//, ''));
     const roles = datasets.map((dataset) => roleFor(dataset, viewer, bases[0]?._id));
     return (
@@ -104,7 +102,7 @@ export function datasetLabel(dataset: IDataset) {
         datatypeName(dataset)
     );
 }
-export function relativePath(path: string) {
+function relativePath(path: string) {
     if (
         !path ||
         path.startsWith('/') ||

@@ -44,7 +44,7 @@ function uniqueNonEmpty(values: Array<string | undefined | null>): string[] {
     return Array.from(new Set(values.filter((value): value is string => !!value)));
 }
 
-export function appTasksFromSummary(instance: IInstance): ProcessesTableAppPreview[] {
+function appTasksFromSummary(instance: IInstance): ProcessesTableAppPreview[] {
     return (instance.config?.summary ?? [])
         .filter((entry) => !!entry.service)
         .map((entry) => ({

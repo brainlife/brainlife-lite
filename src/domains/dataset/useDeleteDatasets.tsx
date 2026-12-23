@@ -7,9 +7,12 @@ function useDeleteDatasets() {
     const queryClient = useQueryClient();
     return useMutation<{ status: string }, AxiosError, { datasetIds: string[]; projectId: string }, [string]>({
         mutationFn: async ({ datasetIds }) => {
-            const res = await axiosInstance.delete(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
-                data: { ids: datasetIds },
-            });
+            const res = await axiosInstance.delete<{ status: string }>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
+                {
+                    data: { ids: datasetIds },
+                }
+            );
             return res.data;
         },
         onSuccess: (_, { datasetIds, projectId }) => {

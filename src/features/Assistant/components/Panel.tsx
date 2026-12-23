@@ -95,6 +95,10 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
     const [glow, setGlow] = useState(false);
     const [collapsed, setCollapsed] = useState(true);
 
+    let contentHeight: string | number = height;
+    if (contentSized) contentHeight = 'auto';
+    else if (fill) contentHeight = '100%';
+
     // On first mount, start collapsed and animate open on the next frame,
     // then scroll the new panel into view once it has finished expanding.
     // Reasoning panels stream in while the user reads elsewhere — don't yank the scroll.
@@ -230,7 +234,7 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
                 }
             >
                 {/* Content */}
-                <Box sx={{ height: contentSized ? 'auto' : fill ? '100%' : height, overflow: 'auto', flexShrink: 0 }}>
+                <Box sx={{ height: contentHeight, overflow: 'auto', flexShrink: 0 }}>
                     <PanelContent panel={panel} />
                 </Box>
 

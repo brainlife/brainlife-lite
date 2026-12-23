@@ -122,8 +122,8 @@ export function windowSummary(tasks: TaskHistoryItem[], now: Date, days = 30): W
         computeHours: 0,
         previousRuns: 0,
         previousComputeHours: 0,
-        dailyRuns: Array(days).fill(0),
-        dailyHours: Array(days).fill(0),
+        dailyRuns: Array<number>(days).fill(0),
+        dailyHours: Array<number>(days).fill(0),
     };
     for (const task of tasks) {
         const ended = endTime(task);
@@ -185,7 +185,9 @@ export function latestRuns(tasks: TaskHistoryItem[], limit = 20): LatestRun[] {
     const ended: LatestRun[] = [];
     for (const task of tasks) {
         const finished = task.status === ETaskStatus.FINISHED;
-        const date = finished ? task.finish_date : task.status === ETaskStatus.FAILED ? task.fail_date : undefined;
+        let date: string | undefined;
+        if (finished) date = task.finish_date;
+        else if (task.status === ETaskStatus.FAILED) date = task.fail_date;
         if (!date || !task.service) continue;
         ended.push({
             id: task._id ?? `${task.service}-${date}`,
@@ -219,7 +221,7 @@ export function appRunsByMonth(tasks: TaskHistoryItem[], now: Date, months = 12)
         if (index === undefined || !task.service) continue;
         const app = byService.get(task.service) ?? {
             service: task.service,
-            months: Array(months).fill(0),
+            months: Array<number>(months).fill(0),
             finished: 0,
             failed: 0,
             successRate: null,
@@ -247,7 +249,7 @@ export function runsByResource(tasks: TaskHistoryItem[], now: Date, weeks = 8): 
         if (!task.resource_id) continue;
         const resource = byResource.get(task.resource_id) ?? {
             resourceId: task.resource_id,
-            weekly: Array(weeks).fill(0),
+            weekly: Array<number>(weeks).fill(0),
             running: 0,
         };
         byResource.set(task.resource_id, resource);

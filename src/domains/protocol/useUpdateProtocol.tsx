@@ -3,7 +3,7 @@ import { AxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { IProtocolDetail } from './protocolQueries';
 
-export interface IUpdateProtocol {
+interface IUpdateProtocol {
     protocolId: string;
     name?: string;
     desc?: string;
@@ -14,7 +14,7 @@ function useUpdateProtocol() {
     const queryClient = useQueryClient();
     return useMutation<IProtocolDetail, AxiosError, IUpdateProtocol>({
         mutationFn: async ({ protocolId, ...fields }) => {
-            const res = await axiosInstance.put(
+            const res = await axiosInstance.put<IProtocolDetail>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}protocol/${encodeURIComponent(protocolId)}`,
                 fields
             );

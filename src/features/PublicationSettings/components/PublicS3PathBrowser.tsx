@@ -1,6 +1,7 @@
 import { Box, Checkbox, CircularProgress } from '@mui/material';
 import { File, Folder, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readRemoteText } from '@/lib/remoteFile';
 import * as pathSx from '@/ui/pathBrowser.consts';
 import * as s3Sx from './PublicS3PathBrowser.consts';
 import { flashingRowSx } from './PublicS3PathBrowser.flash';
@@ -20,6 +21,18 @@ interface PublicS3PathBrowserProps {
     rootPrefix: string;
     selectedPaths: string[];
     onChange: (paths: string[]) => void;
+}
+
+function PathBrowserNotice({ isLoading, error }: { isLoading: boolean; error: string | null }) {
+    if (isLoading) {
+        return (
+            <Box sx={pathSx.pathBrowserNoticeSx}>
+                <CircularProgress size={16} />
+                <span>Loading objects...</span>
+            </Box>
+        );
+    }
+    return <Box sx={pathSx.pathBrowserNoticeSx}>{error || 'No files found in this prefix.'}</Box>;
 }
 
 function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }: PublicS3PathBrowserProps) {
@@ -52,10 +65,10 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
 
         try {
             const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(currentPath)}&delimiter=/`;
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
+            const { ok, status, text } = await readRemoteText(url);
+            if (!ok) throw new Error(`Failed to load S3 objects (${status})`);
 
-            const nextItems = parseS3Listing(await response.text(), currentPath);
+            const nextItems = parseS3Listing(text, currentPath);
 
             if (requestId !== loadRequestRef.current) return;
             setItems(nextItems);
@@ -182,15 +195,8 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                     <span>Name</span>
                     <span>Modified</span>
                 </Box>
-                {isLoading ? (
-                    <Box sx={pathSx.pathBrowserNoticeSx}>
-                        <CircularProgress size={16} />
-                        <span>Loading objects...</span>
-                    </Box>
-                ) : error ? (
-                    <Box sx={pathSx.pathBrowserNoticeSx}>{error}</Box>
-                ) : filteredItems.length === 0 ? (
-                    <Box sx={pathSx.pathBrowserNoticeSx}>No files found in this prefix.</Box>
+                {isLoading || error || filteredItems.length === 0 ? (
+                    <PathBrowserNotice isLoading={isLoading} error={error} />
                 ) : (
                     filteredItems.map((item) => {
                         const absolutePath = `${currentPath}${item.key}${item.isFolder ? '/' : ''}`;

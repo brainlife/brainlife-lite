@@ -121,4 +121,22 @@ describe('FormPrompt', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Send' }));
         expect(onSubmit).toHaveBeenCalledWith([{ id: 'q1', value: 'a,b' }]);
     });
+
+    it.each([
+        [EInputType.TEXT_INPUT, false, 'text', '7', '7'],
+        [EInputType.NUMERIC_INPUT, false, 'number', '7', 7],
+        [EInputType.NUMERIC_INPUT, true, 'password', '7', 7],
+        [EInputType.TEXT_INPUT, false, 'text', '', ''],
+        [EInputType.NUMERIC_INPUT, false, 'number', '', null],
+    ])('submits a %s field (secret: %s) shown as %s with "%s" as %o', (type, secret, inputType, text, value) => {
+        const onSubmit = vi.fn();
+        const form: IForm = { fields: [{ id: 'q1', type, label: 'Answer', secret, placeholder: 'answer' }] };
+        render(<FormPrompt form={form} onSubmit={onSubmit} />);
+        const input = screen.getByPlaceholderText('answer');
+        expect(input).toHaveAttribute('type', inputType);
+        fireEvent.change(input, { target: { value: '1' } });
+        fireEvent.change(input, { target: { value: text } });
+        fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+        expect(onSubmit).toHaveBeenCalledWith([{ id: 'q1', value }]);
+    });
 });

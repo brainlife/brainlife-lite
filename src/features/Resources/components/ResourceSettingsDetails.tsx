@@ -51,7 +51,7 @@ function ResourceSettingsDetails({
     const adminsId = useId();
     const adminIds = draft.admins ?? [];
     const { data: usersData, isLoading: isLoadingUsers } = useQuery({
-        ...userQueries.byIds.ids(adminIds, false),
+        ...userQueries.byIds.ids(adminIds),
         placeholderData: keepPreviousData,
     });
     const selectedAdmins = useMemo(() => {

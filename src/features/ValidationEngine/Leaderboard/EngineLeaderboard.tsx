@@ -30,6 +30,17 @@ import ScoringModeHelp from '@/features/ValidationEngine/ScoringModeHelp';
 import LeaderboardDrawer from './LeaderboardDrawer';
 import LeaderboardTable from './LeaderboardTable';
 
+function TeamCount({ batches, loading, error }: { batches: Batch[]; loading: boolean; error?: string }) {
+    if (loading) return <Skeleton width={48} />;
+    if (error) return null;
+    const count = batches.filter((batch) => !batch.leaderboardHidden).length;
+    return (
+        <Typography variant="caption" color="text.secondary">
+            {count} {count === 1 ? 'team' : 'teams'}
+        </Typography>
+    );
+}
+
 export default function EngineLeaderboard({
     batches,
     loading,
@@ -85,14 +96,7 @@ export default function EngineLeaderboard({
                         <Typography component="h2" fontSize="1.05rem" fontWeight={700}>
                             Team rankings
                         </Typography>
-                        {loading ? (
-                            <Skeleton width={48} />
-                        ) : !error ? (
-                            <Typography variant="caption" color="text.secondary">
-                                {shown.filter((row) => !row.leaderboardHidden).length}{' '}
-                                {shown.filter((row) => !row.leaderboardHidden).length === 1 ? 'team' : 'teams'}
-                            </Typography>
-                        ) : null}
+                        <TeamCount batches={shown} loading={loading} error={error} />
                     </Stack>
                     <Typography variant="body2" color="text.secondary" mt={0.5}>
                         Latest complete submission per team.
@@ -101,7 +105,7 @@ export default function EngineLeaderboard({
                 <Stack direction="row" gap={0.5} alignItems="center" flexWrap="wrap">
                     <Tabs
                         value={group}
-                        onChange={(_, value) => setGroup(value)}
+                        onChange={(_, value: MetricGroup) => setGroup(value)}
                         aria-label="Metric results"
                         sx={metricTabsSx}
                     >

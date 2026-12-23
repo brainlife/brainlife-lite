@@ -17,11 +17,6 @@ import DataTableLoadingSkeleton from './DataTableLoadingSkeleton';
 import type { AddToProcessDialogComponent } from './DataTableAction';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
-export interface IDataTableNavigation {
-    rowsPerPage?: number;
-    pageIndex?: number;
-}
-
 function DataTable({
     filters,
     updateFilter,

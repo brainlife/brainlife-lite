@@ -5,20 +5,18 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { useLayoutEffect, useRef, useState } from 'react';
 import ProjectListItem from './ProjectListItem';
 
-export const PROJECT_ROW_HEIGHT = 120;
-export const NARROW_PROJECT_ROW_HEIGHT = 170;
-export const EXTRA_NARROW_PROJECT_ROW_HEIGHT = 230;
+const PROJECT_ROW_HEIGHT = 120;
+const NARROW_PROJECT_ROW_HEIGHT = 170;
+const EXTRA_NARROW_PROJECT_ROW_HEIGHT = 230;
 
 function ProjectsList({ projects }: { projects: IProject[] }) {
     const listRef = useRef<HTMLDivElement>(null);
     const [scrollMargin, setScrollMargin] = useState(0);
     const mdDown = useMediaQuery((theme) => theme.breakpoints.down('md'), { noSsr: true });
     const smDown = useMediaQuery((theme) => theme.breakpoints.down('sm'), { noSsr: true });
-    const rowHeight = smDown
-        ? EXTRA_NARROW_PROJECT_ROW_HEIGHT
-        : mdDown
-          ? NARROW_PROJECT_ROW_HEIGHT
-          : PROJECT_ROW_HEIGHT;
+    let rowHeight = PROJECT_ROW_HEIGHT;
+    if (smDown) rowHeight = EXTRA_NARROW_PROJECT_ROW_HEIGHT;
+    else if (mdDown) rowHeight = NARROW_PROJECT_ROW_HEIGHT;
 
     useLayoutEffect(() => {
         const listElement = listRef.current;

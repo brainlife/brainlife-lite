@@ -64,7 +64,7 @@ function EmberDownloadDialog({
                     </Alert>
                     <Tabs
                         value={tab}
-                        onChange={(_, value) => setTab(value)}
+                        onChange={(_, value: number) => setTab(value)}
                         sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
                     >
                         <Tab label="Command Line" sx={{ textTransform: 'none' }} />

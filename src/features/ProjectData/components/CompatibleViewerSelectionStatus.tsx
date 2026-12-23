@@ -34,7 +34,8 @@ export default function CompatibleViewerSelectionStatus({
             )}
             {files.isError && (
                 <Alert severity="error" action={<Button onClick={() => void files.refetch()}>Retry</Button>}>
-                    {isAxiosError(files.error) && typeof files.error.response?.data?.message === 'string'
+                    {isAxiosError<{ message?: unknown }>(files.error) &&
+                    typeof files.error.response?.data?.message === 'string'
                         ? files.error.response.data.message
                         : 'Could not read the selected dataset files.'}
                 </Alert>

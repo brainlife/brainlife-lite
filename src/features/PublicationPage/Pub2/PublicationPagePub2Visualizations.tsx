@@ -34,7 +34,7 @@ function PublicationPagePub2Visualizations({
                 </Box>
             </Box>
 
-            <Box sx={styles.vizTabStripSx}>
+            <Box sx={styles.pillRowSx}>
                 {hasImageVisualizations && (
                     <Box
                         component="button"

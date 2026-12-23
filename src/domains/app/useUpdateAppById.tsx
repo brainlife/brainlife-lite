@@ -9,7 +9,7 @@ function useUpdateAppById(userId: string | undefined) {
 
     return useMutation<IApp, AxiosError, IApp>({
         mutationFn: async (app) => {
-            const res = await axiosInstance.put(`${import.meta.env.VITE_WAREHOUSE_API_URL}app/${app._id}`, app);
+            const res = await axiosInstance.put<IApp>(`${import.meta.env.VITE_WAREHOUSE_API_URL}app/${app._id}`, app);
             return res.data;
         },
         onSuccess: (updatedApp) => {

@@ -16,6 +16,43 @@ export enum ESidePanelTaskView {
     RESULTS = 'RESULTS',
 }
 
+function SidePanelTaskView({
+    currentView,
+    onViewChange,
+    inputTasks,
+    appTask,
+    graph,
+    tasksById,
+    token,
+}: {
+    currentView: ESidePanelTaskView;
+    onViewChange: (view: ESidePanelTaskView) => void;
+    inputTasks: ITask[];
+    appTask: ITask;
+    graph: ProcessGraph;
+    tasksById: Map<string, ITask>;
+    token: string | undefined;
+}) {
+    if (currentView === ESidePanelTaskView.SETUP) return <SidePanelTaskSetup inputTasks={inputTasks} />;
+    if (currentView === ESidePanelTaskView.RUN) return <SidePanelTaskRun appTask={appTask} token={token} />;
+
+    return (
+        <>
+            {appTask.aws_job_id && (
+                <Button
+                    variant="outlined"
+                    size="small"
+                    sx={{ mb: 1 }}
+                    onClick={() => onViewChange(ESidePanelTaskView.RUN)}
+                >
+                    View CloudWatch logs
+                </Button>
+            )}
+            <SidePanelTaskResults appTask={appTask} graph={graph} tasksById={tasksById} />
+        </>
+    );
+}
+
 function SidePanelAppTask({
     isSelected,
     onSelect,
@@ -47,11 +84,12 @@ function SidePanelAppTask({
 
     const resultsStepEnabled = appTask.status === ETaskStatus.FINISHED && appRunStepEnabled;
 
-    const defaultView = resultsStepEnabled
-        ? ESidePanelTaskView.RESULTS
-        : appRunStepEnabled
-          ? ESidePanelTaskView.RUN
-          : ESidePanelTaskView.SETUP;
+    let defaultView = ESidePanelTaskView.SETUP;
+    if (resultsStepEnabled) {
+        defaultView = ESidePanelTaskView.RESULTS;
+    } else if (appRunStepEnabled) {
+        defaultView = ESidePanelTaskView.RUN;
+    }
     const [currentView, setCurrentView] = useState(defaultView);
     const [prevDefaultView, setPrevDefaultView] = useState(defaultView);
     if (prevDefaultView !== defaultView) {
@@ -81,25 +119,15 @@ function SidePanelAppTask({
                         selectedView={currentView}
                     />
                 </Box>
-                {currentView === ESidePanelTaskView.SETUP ? (
-                    <SidePanelTaskSetup inputTasks={inputTasks} />
-                ) : currentView === ESidePanelTaskView.RUN ? (
-                    <SidePanelTaskRun appTask={appTask} token={auth.jwt} />
-                ) : (
-                    <>
-                        {appTask.aws_job_id && (
-                            <Button
-                                variant="outlined"
-                                size="small"
-                                sx={{ mb: 1 }}
-                                onClick={() => setCurrentView(ESidePanelTaskView.RUN)}
-                            >
-                                View CloudWatch logs
-                            </Button>
-                        )}
-                        <SidePanelTaskResults appTask={appTask} graph={graph} tasksById={tasksById} />
-                    </>
-                )}
+                <SidePanelTaskView
+                    currentView={currentView}
+                    onViewChange={setCurrentView}
+                    inputTasks={inputTasks}
+                    appTask={appTask}
+                    graph={graph}
+                    tasksById={tasksById}
+                    token={auth.jwt}
+                />
             </StepContent>
         </Step>
     );

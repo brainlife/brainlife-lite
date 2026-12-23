@@ -15,9 +15,7 @@ import { useSnackbar } from 'notistack';
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, TWizardStep } from '../hooks/useAddRuleForm';
-import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
-import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
-import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
+import { AddRuleModalConfigureStep } from './AddRuleModalConfigure';
 
 const tabs = [
     { key: TWizardStep.CONFIGURE_SETTINGS, label: 'Settings' },
@@ -213,13 +211,11 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                         }}
                     >
                         <Box sx={{ overflow: 'auto', px: 2, py: 4, maxHeight: '55vh' }}>
-                            {currentStep === TWizardStep.CONFIGURE_SETTINGS ? (
-                                <AddRuleModalConfigureSettings {...formikProps} selectedApp={app} />
-                            ) : currentStep === TWizardStep.CONFIGURE_INPUTS ? (
-                                <AddRuleModalConfigureInputs {...formikProps} />
-                            ) : currentStep === TWizardStep.CONFIGURE_OUTPUTS ? (
-                                <AddRuleModalConfigureOutputs {...formikProps} />
-                            ) : null}
+                            <AddRuleModalConfigureStep
+                                formik={formikProps}
+                                selectedApp={app}
+                                currentStep={currentStep}
+                            />
                         </Box>
 
                         <Stack

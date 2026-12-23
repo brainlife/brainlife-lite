@@ -26,12 +26,8 @@ function ResourcePageHeader({
     const registeredDate = resource.create_date ? new Date(resource.create_date).toLocaleDateString() : undefined;
     const updatedDate = resource.update_date ? new Date(resource.update_date).toLocaleDateString() : undefined;
     const maxTasks = resource.config?.maxtask;
-    const runningLabel =
-        runningJobCount === undefined
-            ? undefined
-            : isAwsBatch
-              ? `${runningJobCount} running`
-              : `${runningJobCount}${maxTasks ? ` / ${maxTasks}` : ''} running`;
+    const taskLimit = !isAwsBatch && maxTasks ? ` / ${maxTasks}` : '';
+    const runningLabel = runningJobCount === undefined ? undefined : `${runningJobCount}${taskLimit} running`;
     const finishedCount = resource.stats?.total?.finished;
     const failedCount = resource.stats?.total?.failed;
     const showStatusChips = !resource.active || isPrivate;

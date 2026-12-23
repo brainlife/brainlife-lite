@@ -34,30 +34,6 @@ export const ruleQueries = {
                 enabled: !!projectId,
             });
         },
-        ids: (projectIds: string[], activeOnly?: boolean, timePeriodSinceISOString?: string) =>
-            queryOptions({
-                queryKey: [...ruleQueries.projects.root(), activeOnly, ...projectIds],
-                queryFn: async () => {
-                    const params = {
-                        find: JSON.stringify({
-                            project: { $in: projectIds },
-                            active: activeOnly ? { $ne: false } : undefined,
-                            removed: activeOnly ? { $ne: true } : undefined,
-                            update_date: timePeriodSinceISOString ? { $gte: timePeriodSinceISOString } : undefined,
-                        }),
-                        populate: 'app',
-                        sort: 'create_date',
-                        limit: 1000,
-                    };
-
-                    const res = await axiosInstance.get<{ count: number; rules: IRule[] }>(
-                        `${import.meta.env.VITE_WAREHOUSE_API_URL}rule`,
-                        { params: params }
-                    );
-                    return res?.data?.rules ?? [];
-                },
-                enabled: projectIds.length > 0,
-            }),
     },
     details: () => [...ruleQueries.all(), 'details'],
     detail: (ruleId: string | undefined) => {

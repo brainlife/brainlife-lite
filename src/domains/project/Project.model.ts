@@ -24,7 +24,7 @@ export interface IProjectInstanceStat {
     stopped: number;
 }
 
-export interface IProjectResourceStat {
+interface IProjectResourceStat {
     resource_id?: string;
     name?: string;
     services?: string[];
@@ -49,7 +49,7 @@ export interface IRelatedPaper {
     _id?: string;
 }
 
-export interface IImportedDLDataset {
+interface IImportedDLDataset {
     dataset_id?: string;
     path?: string;
     dataset_description?: {
@@ -72,7 +72,7 @@ export interface IImportedDLDataset {
     _id?: string;
 }
 
-export interface IProjectDataset {
+interface IProjectDataset {
     type: 'dandi' | 'bossdb';
     id: string;
     metadata: {

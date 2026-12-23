@@ -132,7 +132,8 @@ export function useAwsBatchLogs(
                 setStream(data.logStreamName || '');
                 setError('');
                 setCanRetry(false);
-                setPhase(hasMore ? 'loading' : active ? 'live' : 'complete');
+                if (hasMore) setPhase('loading');
+                else setPhase(active ? 'live' : 'complete');
                 if (hasMore || active) timer = setTimeout(() => void poll(), hasMore ? 100 : 5000);
             } catch (err) {
                 if (cancelled) return;

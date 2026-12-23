@@ -1,6 +1,6 @@
 /** Avoid `:` / `.` in node ids — ELK port parsing and React Flow selectors are brittle with them */
-export const APP_NODE_ID_PREFIX = 'app_';
-export const DATA_NODE_ID_PREFIX = 'data_';
+const APP_NODE_ID_PREFIX = 'app_';
+const DATA_NODE_ID_PREFIX = 'data_';
 
 export const PROCESS_EDITOR_APP_NODE_TYPE = 'ProcessEditorAppNode';
 export const PROCESS_EDITOR_DATA_NODE_TYPE = 'ProcessEditorDataNode';
@@ -12,7 +12,7 @@ export const APP_NODE_HEIGHT = 300;
 export const DATA_NODE_WIDTH = 220;
 export const DATA_NODE_HEIGHT = 150;
 
-export function sanitizeIdPart(value: string): string {
+function sanitizeIdPart(value: string): string {
     return value.replace(/[:.]/g, '_');
 }
 

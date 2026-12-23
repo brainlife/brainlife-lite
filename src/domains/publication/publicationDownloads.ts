@@ -1,3 +1,5 @@
+import plainHttp from '@/lib/plainHttp';
+
 export interface DownloadEntry {
     key: string;
     isFolder: boolean;
@@ -51,7 +53,7 @@ function commonParent(entries: DownloadEntry[]): string {
     return common.length ? `${common.join('/')}/` : '';
 }
 
-export function saveDownload(blob: Blob, filename: string) {
+function saveDownload(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -142,37 +144,51 @@ export async function downloadCollection({
         }
         onProgress(`Downloading ${relative} · ${count} files downloaded`);
         const url = await getUrl(entry, signal);
-        const response = await fetch(url, { signal });
-        if (!response.ok) throw new Error(`Could not download ${relative} (${response.status}).`);
-        if (destination) {
-            const handle = await getDirectory(parts.slice(0, -1));
-            const file = await handle.getFileHandle(parts[parts.length - 1], { create: true });
-            const writable = await file.createWritable();
-            if (!response.body) {
-                await writable.abort();
-                throw new Error(`No download data for ${relative}.`);
-            }
-            await response.body.pipeTo(writable, { signal });
-        } else {
-            // Enforce the memory limit while reading, including objects with missing/incorrect sizes.
-            if (!response.body) throw new Error(`No download data for ${relative}.`);
-            const reader = response.body.getReader();
-            const chunks: Uint8Array[] = [];
-            try {
-                while (!signal.aborted) {
-                    signal.throwIfAborted();
-                    const { value, done } = await reader.read();
-                    if (done) break;
-                    bytes += value.byteLength;
-                    if (bytes > MAX_ZIP_BYTES) throw new Error(ZIP_LIMIT_MESSAGE);
-                    chunks.push(value);
+        signal.throwIfAborted();
+        const request = new AbortController();
+        const stopRequest = () => request.abort(signal.reason);
+        signal.addEventListener('abort', stopRequest);
+        try {
+            const { status, data: body } = await plainHttp.get<ReadableStream<Uint8Array> | null>(url, {
+                adapter: 'fetch',
+                responseType: 'stream',
+                signal: request.signal,
+                validateStatus: () => true,
+            });
+            if (status < 200 || status >= 300) throw new Error(`Could not download ${relative} (${status}).`);
+            if (destination) {
+                const handle = await getDirectory(parts.slice(0, -1));
+                const file = await handle.getFileHandle(parts[parts.length - 1], { create: true });
+                const writable = await file.createWritable();
+                if (!body) {
+                    await writable.abort();
+                    throw new Error(`No download data for ${relative}.`);
                 }
-            } finally {
-                await reader.cancel();
-                reader.releaseLock();
+                // Without preventCancel, a disk failure waits for axios's stream to cancel, which can take forever.
+                await body.pipeTo(writable, { signal, preventCancel: true });
+            } else {
+                // Enforce the memory limit while reading, including objects with missing/incorrect sizes.
+                if (!body) throw new Error(`No download data for ${relative}.`);
+                const reader = body.getReader();
+                const chunks: Uint8Array[] = [];
+                try {
+                    while (!signal.aborted) {
+                        signal.throwIfAborted();
+                        const { value, done } = await reader.read();
+                        if (done) break;
+                        bytes += value.byteLength;
+                        if (bytes > MAX_ZIP_BYTES) throw new Error(ZIP_LIMIT_MESSAGE);
+                        chunks.push(value);
+                    }
+                } finally {
+                    reader.releaseLock();
+                }
+                signal.throwIfAborted();
+                zip!.file(relative, new Blob(chunks));
             }
-            signal.throwIfAborted();
-            zip!.file(relative, new Blob(chunks));
+        } finally {
+            signal.removeEventListener('abort', stopRequest);
+            stopRequest();
         }
         count++;
     }

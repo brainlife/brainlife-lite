@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/app/axios.config';
 import { retryUnlessRefused } from '@/lib/queryRetry';
 
-export type TableCell = string | number | boolean | null;
+type TableCell = string | number | boolean | null;
 
 /** A project table (GET /table/:projectId): participants.tsv first, then phenotype, samples, sessions, ... */
 export interface IProjectTable {
@@ -30,7 +30,7 @@ export interface ITableRow {
 }
 
 /** The warehouse caps one page of rows at this many. */
-export const TABLE_ROWS_LIMIT = 10000;
+const TABLE_ROWS_LIMIT = 10000;
 
 const tablesUrl = (projectId: string) => `${import.meta.env.VITE_WAREHOUSE_API_URL}table/${projectId}`;
 

@@ -24,7 +24,7 @@ interface Props {
     showMarkdownRaw: boolean;
 }
 
-export default function TextPreviewContent({
+function TextPreviewBody({
     compact = false,
     loading,
     error,
@@ -41,6 +41,166 @@ export default function TextPreviewContent({
     highlightedJsonHtml,
     showMarkdownRaw,
 }: Props) {
+    if (loading) {
+        return (
+            <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                <CircularProgress size={24} />
+                <Typography variant="body2" color="text.secondary">
+                    Loading preview...
+                </Typography>
+            </Box>
+        );
+    }
+    if (error) {
+        return (
+            <Box sx={{ p: 2 }}>
+                <Alert severity="warning">{error}</Alert>
+            </Box>
+        );
+    }
+    if (previewKind === 'text' || previewKind === 'code') {
+        return (
+            <Box sx={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+                <Editor
+                    height="100%"
+                    language={getMonacoLanguage(fileName)}
+                    value={content}
+                    onMount={handleEditorMount}
+                    options={{
+                        readOnly: true,
+                        lineNumbers,
+                        minimap: { enabled: false },
+                        scrollBeyondLastLine: false,
+                        wordWrap: 'on',
+                        fontSize: compact ? 11 : 13,
+                        lineHeight: compact ? 16 : 20,
+                        lineNumbersMinChars: compact ? 3 : 5,
+                        lineDecorationsWidth: compact ? 4 : 10,
+                        renderLineHighlight: 'line',
+                        folding: previewKind === 'code',
+                        glyphMargin: false,
+                        contextmenu: false,
+                        automaticLayout: true,
+                    }}
+                />
+            </Box>
+        );
+    }
+    if (previewKind === 'json' && showJsonTree && parsedJson !== null) {
+        return (
+            <Box sx={{ flex: 1, overflowY: 'auto', p: 2, bgcolor: 'background.default' }}>
+                <JsonTreeView value={parsedJson} compact={compact} />
+            </Box>
+        );
+    }
+    if (previewKind === 'json') {
+        return (
+            <Box
+                component="pre"
+                ref={preContainerRef}
+                sx={{
+                    m: 0,
+                    p: 2,
+                    flex: 1,
+                    minWidth: 0,
+                    overflowX: 'hidden',
+                    overflowY: 'auto',
+                    bgcolor: 'background.default',
+                    fontFamily: 'Monaco, Menlo, Consolas, monospace',
+                    fontSize: compact ? 11 : 13,
+                    lineHeight: 1.6,
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    overflowWrap: 'anywhere',
+                    '& .json-key': {
+                        color: 'primary.main',
+                        fontWeight: 600,
+                    },
+                    '& .json-string': {
+                        color: 'success.dark',
+                    },
+                    '& .json-number': {
+                        color: 'warning.dark',
+                    },
+                    '& .json-boolean': {
+                        color: 'secondary.main',
+                        fontWeight: 600,
+                    },
+                    '& .json-null': {
+                        color: 'text.secondary',
+                        fontStyle: 'italic',
+                    },
+                }}
+                dangerouslySetInnerHTML={{
+                    __html: canHighlightPre ? searchHighlightedHtml : highlightedJsonHtml,
+                }}
+            />
+        );
+    }
+    if (showMarkdownRaw) {
+        return (
+            <Box
+                component="pre"
+                ref={preContainerRef}
+                sx={{
+                    m: 0,
+                    p: 2,
+                    flex: 1,
+                    minWidth: 0,
+                    overflowX: 'hidden',
+                    overflowY: 'auto',
+                    bgcolor: 'background.default',
+                    fontFamily: 'Monaco, Menlo, Consolas, monospace',
+                    fontSize: compact ? 11 : 13,
+                    lineHeight: 1.6,
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    overflowWrap: 'anywhere',
+                }}
+                dangerouslySetInnerHTML={canHighlightPre ? { __html: searchHighlightedHtml } : undefined}
+            >
+                {canHighlightPre ? undefined : content}
+            </Box>
+        );
+    }
+    return (
+        <Box
+            sx={{
+                p: 3,
+                flex: 1,
+                overflow: 'auto',
+                bgcolor: 'background.default',
+                '& img': {
+                    maxWidth: '100%',
+                },
+                '& pre': {
+                    overflowX: 'auto',
+                    p: 2,
+                    borderRadius: 1,
+                    bgcolor: 'grey.100',
+                },
+                '& code': {
+                    fontFamily: 'Monaco, Menlo, Consolas, monospace',
+                    fontSize: compact ? 11 : 13,
+                },
+                '& table': {
+                    borderCollapse: 'collapse',
+                    width: '100%',
+                },
+                '& th, & td': {
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    p: 1,
+                    textAlign: 'left',
+                },
+            }}
+        >
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+        </Box>
+    );
+}
+
+export default function TextPreviewContent(props: Props) {
     return (
         <>
             <GlobalStyles
@@ -58,150 +218,7 @@ export default function TextPreviewContent({
                 }}
             />
             <DialogContent sx={{ p: 0, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                {loading ? (
-                    <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                        <CircularProgress size={24} />
-                        <Typography variant="body2" color="text.secondary">
-                            Loading preview...
-                        </Typography>
-                    </Box>
-                ) : error ? (
-                    <Box sx={{ p: 2 }}>
-                        <Alert severity="warning">{error}</Alert>
-                    </Box>
-                ) : previewKind === 'text' || previewKind === 'code' ? (
-                    <Box sx={{ flex: 1, minWidth: 0, minHeight: 0 }}>
-                        <Editor
-                            height="100%"
-                            language={getMonacoLanguage(fileName)}
-                            value={content}
-                            onMount={handleEditorMount}
-                            options={{
-                                readOnly: true,
-                                lineNumbers,
-                                minimap: { enabled: false },
-                                scrollBeyondLastLine: false,
-                                wordWrap: 'on',
-                                fontSize: compact ? 11 : 13,
-                                lineHeight: compact ? 16 : 20,
-                                lineNumbersMinChars: compact ? 3 : 5,
-                                lineDecorationsWidth: compact ? 4 : 10,
-                                renderLineHighlight: 'line',
-                                folding: previewKind === 'code',
-                                glyphMargin: false,
-                                contextmenu: false,
-                                automaticLayout: true,
-                            }}
-                        />
-                    </Box>
-                ) : previewKind === 'json' ? (
-                    showJsonTree && parsedJson !== null ? (
-                        <Box sx={{ flex: 1, overflowY: 'auto', p: 2, bgcolor: 'background.default' }}>
-                            <JsonTreeView value={parsedJson} compact={compact} />
-                        </Box>
-                    ) : (
-                        <Box
-                            component="pre"
-                            ref={preContainerRef}
-                            sx={{
-                                m: 0,
-                                p: 2,
-                                flex: 1,
-                                minWidth: 0,
-                                overflowX: 'hidden',
-                                overflowY: 'auto',
-                                bgcolor: 'background.default',
-                                fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                                fontSize: compact ? 11 : 13,
-                                lineHeight: 1.6,
-                                whiteSpace: 'pre-wrap',
-                                wordBreak: 'break-word',
-                                overflowWrap: 'anywhere',
-                                '& .json-key': {
-                                    color: 'primary.main',
-                                    fontWeight: 600,
-                                },
-                                '& .json-string': {
-                                    color: 'success.dark',
-                                },
-                                '& .json-number': {
-                                    color: 'warning.dark',
-                                },
-                                '& .json-boolean': {
-                                    color: 'secondary.main',
-                                    fontWeight: 600,
-                                },
-                                '& .json-null': {
-                                    color: 'text.secondary',
-                                    fontStyle: 'italic',
-                                },
-                            }}
-                            dangerouslySetInnerHTML={{
-                                __html:
-                                    canHighlightPre && previewKind === 'json'
-                                        ? searchHighlightedHtml
-                                        : highlightedJsonHtml,
-                            }}
-                        />
-                    )
-                ) : showMarkdownRaw ? (
-                    <Box
-                        component="pre"
-                        ref={preContainerRef}
-                        sx={{
-                            m: 0,
-                            p: 2,
-                            flex: 1,
-                            minWidth: 0,
-                            overflowX: 'hidden',
-                            overflowY: 'auto',
-                            bgcolor: 'background.default',
-                            fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                            fontSize: compact ? 11 : 13,
-                            lineHeight: 1.6,
-                            whiteSpace: 'pre-wrap',
-                            wordBreak: 'break-word',
-                            overflowWrap: 'anywhere',
-                        }}
-                        dangerouslySetInnerHTML={canHighlightPre ? { __html: searchHighlightedHtml } : undefined}
-                    >
-                        {canHighlightPre ? undefined : content}
-                    </Box>
-                ) : (
-                    <Box
-                        sx={{
-                            p: 3,
-                            flex: 1,
-                            overflow: 'auto',
-                            bgcolor: 'background.default',
-                            '& img': {
-                                maxWidth: '100%',
-                            },
-                            '& pre': {
-                                overflowX: 'auto',
-                                p: 2,
-                                borderRadius: 1,
-                                bgcolor: 'grey.100',
-                            },
-                            '& code': {
-                                fontFamily: 'Monaco, Menlo, Consolas, monospace',
-                                fontSize: compact ? 11 : 13,
-                            },
-                            '& table': {
-                                borderCollapse: 'collapse',
-                                width: '100%',
-                            },
-                            '& th, & td': {
-                                border: '1px solid',
-                                borderColor: 'divider',
-                                p: 1,
-                                textAlign: 'left',
-                            },
-                        }}
-                    >
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-                    </Box>
-                )}
+                <TextPreviewBody {...props} />
             </DialogContent>
         </>
     );

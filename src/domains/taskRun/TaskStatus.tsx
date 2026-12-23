@@ -33,12 +33,9 @@ function TaskStatus({ task }: { task: ITask }) {
     const { data: app } = useQuery(appQueries.detail(task.config?._app));
     const remaining = calculateRemain(task, app || undefined);
     const dependencyFailure = getTaskDependencyFailure(task);
-    const statusMessage =
-        dependencyFailure === 'removed'
-            ? 'An input task was removed.'
-            : dependencyFailure === 'failed'
-              ? 'An input task failed.'
-              : task.status_msg;
+    let statusMessage = task.status_msg;
+    if (dependencyFailure === 'removed') statusMessage = 'An input task was removed.';
+    else if (dependencyFailure === 'failed') statusMessage = 'An input task failed.';
 
     return (
         <Alert

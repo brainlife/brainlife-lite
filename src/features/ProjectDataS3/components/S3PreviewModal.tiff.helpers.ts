@@ -1,3 +1,4 @@
+import { readRemoteBytes, readRemoteFileInfo } from '@/lib/remoteFile';
 import {
     isBigTiffBuffer,
     TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES,
@@ -11,10 +12,8 @@ export const loadTiffPreviewDataUrl = async (fileUrl: string, listedFileSize: nu
         throw new Error('Could not generate a URL for this TIFF file.');
     }
 
-    const headResponse = await fetch(fileUrl, { method: 'HEAD' });
-    const headerSize = Number(headResponse.headers.get('content-length') ?? 0);
-    const fileSize = headerSize || listedFileSize || 0;
-    const supportsRanges = /bytes/i.test(headResponse.headers.get('accept-ranges') ?? '');
+    const { size, supportsRanges } = await readRemoteFileInfo(fileUrl);
+    const fileSize = size || listedFileSize || 0;
 
     if (!supportsRanges && fileSize > TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES) {
         throw new Error('TIFF is very large and byte-range preview is unavailable. Please use Download.');
@@ -27,15 +26,11 @@ export const loadTiffPreviewDataUrl = async (fileUrl: string, listedFileSize: nu
             const endByte = fileSize ? Math.min(fileSize, rangeSize) - 1 : rangeSize - 1;
             if (endByte < 0) continue;
 
-            const partialResponse = await fetch(fileUrl, {
-                headers: { Range: `bytes=0-${endByte}` },
-            });
+            const { ok, status, bytes: partialBuffer } = await readRemoteBytes(fileUrl, `bytes=0-${endByte}`);
 
-            if (!partialResponse.ok) {
-                throw new Error(`Failed to fetch TIFF preview bytes (${partialResponse.status}).`);
+            if (!ok) {
+                throw new Error(`Failed to fetch TIFF preview bytes (${status}).`);
             }
-
-            const partialBuffer = await partialResponse.arrayBuffer();
 
             // UTIF does not support BigTIFF. More importantly, a non-pyramidal
             // gigabyte-scale BigTIFF cannot be rendered safely into one browser canvas.
@@ -55,12 +50,11 @@ export const loadTiffPreviewDataUrl = async (fileUrl: string, listedFileSize: nu
 
     // Fallback for small files or storage endpoints without range support.
     if (!previewDataUrl && fileSize > 0 && fileSize <= TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES) {
-        const response = await fetch(fileUrl);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch TIFF file (${response.status}).`);
+        const { ok, status, bytes } = await readRemoteBytes(fileUrl);
+        if (!ok) {
+            throw new Error(`Failed to fetch TIFF file (${status}).`);
         }
-        const buffer = await response.arrayBuffer();
-        previewDataUrl = tryDecodeTiffToPngDataUrl(buffer);
+        previewDataUrl = tryDecodeTiffToPngDataUrl(bytes);
     }
 
     if (!previewDataUrl) {

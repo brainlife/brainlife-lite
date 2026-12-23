@@ -36,6 +36,11 @@ describe('SidePanelProvider', () => {
         expect(shownWidth()).toBeCloseTo(MIN_SIZE);
     });
 
+    it('never opens wider than the maximum width', () => {
+        render(renderPanel(true, 1.5));
+        expect(shownWidth()).toBeCloseTo(MAX_SIZE);
+    });
+
     it('keeps a dragged width until open or size changes', () => {
         const { container, rerender } = render(renderPanel(true, 0.8));
         const grip = container.querySelector('svg')?.closest('div') as HTMLElement;

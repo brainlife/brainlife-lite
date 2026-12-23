@@ -88,3 +88,7 @@ It runs as one stack under #466, with one sub-issue per phase and several PRs pe
 ## Since then (2026-12-17)
 
 -   The CSS import list closed with #503–#505, and the long-file list is empty. Of the items above, only the `useEffect` lint (#489) is still open.
+
+## Since then (2026-12-21)
+
+-   There is a second axios client, `src/lib/plainHttp.ts`, for S3, presigned links and other sites. It never sends the user's token. Only `lib/` files and a domain's non-UI files import it, so `app/` no longer imports everything. The rules are in `AGENTS.md` under Network requests.

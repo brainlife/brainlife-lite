@@ -8,8 +8,53 @@ import { formatDatatypeToShortName } from '@/domains/datatype/datatypeDisplay';
 import BaseModal from '@/ui/Layout/BaseModal';
 import { Box, Button, CircularProgress, InputAdornment, Stack, TablePagination, Typography } from '@mui/material';
 import { Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ComponentProps, useEffect, useState } from 'react';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
+
+function SamplesDialogMessage({ message, color = 'text.secondary' }: { message: string; color?: string }) {
+    return (
+        <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 3 }}>
+            <Typography variant="body2" color={color} textAlign="center">
+                {message}
+            </Typography>
+        </Box>
+    );
+}
+
+function SamplesDialogResults({
+    hasProject,
+    isLoading,
+    isError,
+    search,
+    ...listProps
+}: ComponentProps<typeof DatatypeSettingsSamplesDialogList> & {
+    hasProject: boolean;
+    isLoading: boolean;
+    isError: boolean;
+    search: string;
+}) {
+    if (!hasProject) return <SamplesDialogMessage message="Choose a project to browse its datasets." />;
+    if (isLoading) {
+        return (
+            <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <CircularProgress size={24} />
+            </Box>
+        );
+    }
+    if (isError) return <SamplesDialogMessage message="Datasets for this project could not be loaded." color="error" />;
+    if (listProps.datasets.length === 0) {
+        return (
+            <SamplesDialogMessage
+                message={
+                    search
+                        ? `No datasets match "${search}".`
+                        : `This project has no ${formatDatatypeToShortName(listProps.datatypeName)} datasets.`
+                }
+            />
+        );
+    }
+    return <DatatypeSettingsSamplesDialogList {...listProps} />;
+}
 
 function DatatypeSettingsSamplesDialog({
     open,
@@ -62,14 +107,6 @@ function DatatypeSettingsSamplesDialog({
             current.includes(datasetId) ? current.filter((id) => id !== datasetId) : [...current, datasetId]
         );
     };
-
-    const renderEmptyState = (message: string, color = 'text.secondary') => (
-        <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 3 }}>
-            <Typography variant="body2" color={color} textAlign="center">
-                {message}
-            </Typography>
-        </Box>
-    );
 
     return (
         <BaseModal
@@ -133,31 +170,17 @@ function DatatypeSettingsSamplesDialog({
                             transition: 'opacity 0.15s ease',
                         }}
                     >
-                        {!project ? (
-                            renderEmptyState('Choose a project to browse its datasets.')
-                        ) : datasetsLoading ? (
-                            <Box
-                                sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                            >
-                                <CircularProgress size={24} />
-                            </Box>
-                        ) : datasetsError ? (
-                            renderEmptyState('Datasets for this project could not be loaded.', 'error')
-                        ) : datasets.length === 0 ? (
-                            renderEmptyState(
-                                search
-                                    ? `No datasets match "${search}".`
-                                    : `This project has no ${datatypeShortName} datasets.`
-                            )
-                        ) : (
-                            <DatatypeSettingsSamplesDialogList
-                                datatypeName={datatypeName}
-                                datasets={datasets}
-                                existing={existing}
-                                selectedIds={selectedIds}
-                                onToggle={toggleDataset}
-                            />
-                        )}
+                        <SamplesDialogResults
+                            hasProject={!!project}
+                            isLoading={datasetsLoading}
+                            isError={datasetsError}
+                            search={search}
+                            datatypeName={datatypeName}
+                            datasets={datasets}
+                            existing={existing}
+                            selectedIds={selectedIds}
+                            onToggle={toggleDataset}
+                        />
                     </Box>
 
                     {project && !datasetsLoading && !datasetsError && (

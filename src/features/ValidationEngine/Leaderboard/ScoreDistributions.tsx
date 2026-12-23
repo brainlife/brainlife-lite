@@ -1,16 +1,5 @@
 import { useState } from 'react';
-import {
-    Alert,
-    Box,
-    Button,
-    Checkbox,
-    FormControlLabel,
-    Pagination,
-    Skeleton,
-    Stack,
-    Typography,
-    useMediaQuery,
-} from '@mui/material';
+import { Box, Button, Checkbox, FormControlLabel, Pagination, Stack, Typography, useMediaQuery } from '@mui/material';
 import { useAuth } from '@/app/AuthContext';
 import { Batch, formatMetric, MetricGroup } from '@/domains/validation/validationEngine';
 import { metricLabel } from '@/features/ValidationEngine/enginePresentation';
@@ -21,6 +10,7 @@ import DotBoxPlot from '@/ui/DotBoxPlot';
 import InfoDialog from '@/ui/InfoDialog';
 import PinnableColumnLabels from '@/ui/PinnableColumnLabels';
 import { appPrimary, brandColors } from '@/app/theme';
+import ScoreDistributionsPlaceholder from './ScoreDistributionsPlaceholder';
 
 const distributionGuideParagraphs = [
     'Each dot is one image’s score. Every image has equal weight. The diamond shows their mean; the line inside the box shows their median.',
@@ -114,25 +104,12 @@ export default function ScoreDistributions({
                     {label} · {group === 'raw' ? 'Raw' : 'Neighbor-corrected'} · One dot per image
                 </Typography>
             </Box>
-            {!source.length ? (
-                <Typography variant="body2" color="text.secondary" py={4}>
-                    No eligible teams match these filters.
-                </Typography>
-            ) : query.isError ? (
-                <Alert
-                    severity="info"
-                    sx={{ my: 2 }}
-                    action={
-                        <Button size="small" onClick={() => void query.refetch()}>
-                            Retry
-                        </Button>
-                    }
-                >
-                    Per-image scores are unavailable. This view requires the warehouse distributions API. The
-                    leaderboard and history remain available.
-                </Alert>
-            ) : query.isPending ? (
-                <Skeleton variant="rectangular" height={300} sx={{ my: 2 }} />
+            {!source.length || query.isError || query.isPending ? (
+                <ScoreDistributionsPlaceholder
+                    hasTeams={!!source.length}
+                    isError={query.isError}
+                    onRetry={() => void query.refetch()}
+                />
             ) : (
                 <>
                     {width > 0 && (

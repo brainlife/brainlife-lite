@@ -1,7 +1,8 @@
 import type { NeuroglancerLayout } from './neuroglancer.utils';
 import { sampleOmeZarrChannels, sampleOmeZarrScalar, type SampleWindow } from './omeZarrSampling.utils';
+import { readRemoteText } from './remoteFile';
 
-export interface OmeZarrChannel {
+interface OmeZarrChannel {
     index: number;
     label: string;
     color: string;
@@ -56,9 +57,8 @@ function numberOrUndefined(value: unknown): number | undefined {
 
 async function fetchJsonIfPresent(url: string): Promise<JsonRecord | undefined> {
     try {
-        const response = await fetch(url, { mode: 'cors' });
-        if (!response.ok) return undefined;
-        return asRecord(await response.json());
+        const { ok, text } = await readRemoteText(url);
+        return ok ? asRecord(JSON.parse(text)) : undefined;
     } catch {
         return undefined;
     }
@@ -179,28 +179,29 @@ export async function inspectOmeZarrDisplayMetadata(
         const start = numberOrUndefined(window?.start);
         const end = numberOrUndefined(window?.end);
         const sampled = sampledChannels.get(index);
+
+        let active = index === (bestSampledChannel ?? 0);
+        if (typeof publisher.active === 'boolean') active = publisher.active;
+        else if (rgbLike) active = index < 3;
+
+        let displayWindow: OmeZarrChannel['window'];
+        if (start !== undefined && end !== undefined) {
+            displayWindow = {
+                min: numberOrUndefined(window?.min),
+                max: numberOrUndefined(window?.max),
+                start,
+                end,
+            };
+        } else if (sampled) {
+            displayWindow = { start: sampled.start, end: sampled.end };
+        }
+
         return {
             index,
             label: typeof publisher.label === 'string' && publisher.label ? publisher.label : `Channel ${index + 1}`,
             color: normalizeHexColor(publisher.color, OME_CHANNEL_COLORS[index % OME_CHANNEL_COLORS.length]),
-            active:
-                typeof publisher.active === 'boolean'
-                    ? publisher.active
-                    : rgbLike
-                      ? index < 3
-                      : index === (bestSampledChannel ?? 0),
-            ...(start !== undefined && end !== undefined
-                ? {
-                      window: {
-                          min: numberOrUndefined(window?.min),
-                          max: numberOrUndefined(window?.max),
-                          start,
-                          end,
-                      },
-                  }
-                : sampled
-                  ? { window: { start: sampled.start, end: sampled.end } }
-                  : {}),
+            active,
+            ...(displayWindow ? { window: displayWindow } : {}),
         };
     });
 

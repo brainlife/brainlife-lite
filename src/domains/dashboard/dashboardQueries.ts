@@ -1,11 +1,11 @@
 import { queryOptions } from '@tanstack/react-query';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { retryUnlessRefused } from '@/lib/queryRetry';
 
-export type DashboardCard = 'tractmeasures' | 'parcstats' | 'conmat' | 'reports';
+type DashboardCard = 'tractmeasures' | 'parcstats' | 'conmat' | 'reports';
 
-export interface IDashboardCombo {
+interface IDashboardCombo {
     key: string;
     app_id: string;
     app_name: string;
@@ -19,7 +19,7 @@ export interface IDashboardCombo {
     user_tags?: Record<string, number>;
 }
 
-export interface IDashboardDatatype {
+interface IDashboardDatatype {
     datatype_id: string;
     name: string;
     card: DashboardCard | null;
@@ -55,7 +55,7 @@ export const dashboardQueries = {
                 } catch (err) {
                     // No summary yet (404), or a private project the user is not a member of (401/403):
                     // the spec gives non-members nothing, so both read as "no dashboard" rather than an error.
-                    const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+                    const status = isAxiosError(err) ? err.response?.status : undefined;
                     if (status === 404 || status === 401 || status === 403) return null;
                     throw err;
                 }

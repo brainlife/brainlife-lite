@@ -172,7 +172,7 @@ export function isPanelTool(clientTool: IClientTool): boolean {
 
 // Panel content comes through LLM tool arguments, which may stringify an object as JSON or a Python repr.
 // ponytail: quote-swapping handles a simple repr only; anything else stays a string and Panel renders nothing
-function parsePanelContent(type: IPanel['type'] | undefined, content: unknown) {
+function parsePanelContent(type: IPanel['type'] | undefined, content: unknown): unknown {
     if (type === 'TEXT' || typeof content !== 'string' || !content.startsWith('{')) return content;
     for (const candidate of [content, content.replace(/'/g, '"')]) {
         try {

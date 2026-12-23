@@ -1,5 +1,5 @@
-export type DiagnosticUploadStatus = 'pending' | 'complete' | 'partial' | 'failed' | 'unknown';
-export type DiagnosticProvenance = 'current' | 'legacy' | 'unavailable';
+type DiagnosticUploadStatus = 'pending' | 'complete' | 'partial' | 'failed' | 'unknown';
+type DiagnosticProvenance = 'current' | 'legacy' | 'unavailable';
 
 export interface ITaskDiagnosticEvidence {
     path: string;
@@ -24,7 +24,7 @@ export interface ITaskDiagnostics {
     } | null;
 }
 
-export interface ITaskDiagnosticFile {
+interface ITaskDiagnosticFile {
     filename: string;
     directory: boolean;
     attrs: { size?: number; mtime?: number };

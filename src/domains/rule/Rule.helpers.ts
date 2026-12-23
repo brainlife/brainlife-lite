@@ -11,7 +11,7 @@ export function updateRuleWithInputs(
         extra_datatype_tags?: string[];
         input_selection?: boolean;
         input_multicount?: number | undefined;
-        input_project_override?: string | undefined;
+        input_project_override?: string | null | undefined;
         input_subject?: string | undefined;
         input_session?: string | undefined;
         input_tags?: string[];
@@ -62,7 +62,7 @@ export function updateRuleWithInputs(
     return rule;
 }
 
-export function initEmptyRule(): IRule {
+function initEmptyRule(): IRule {
     return {
         // app tab stuff
         config: {},
@@ -94,7 +94,7 @@ export function buildRule(
         extra_datatype_tags?: string[];
         input_selection?: boolean;
         input_multicount?: number | undefined;
-        input_project_override?: string | undefined;
+        input_project_override?: string | null | undefined;
         input_subject?: string | undefined;
         input_session?: string | undefined;
         input_tags?: string[];
@@ -125,14 +125,14 @@ export function buildRule(
     return rule;
 }
 
-export function initRulePropertiesFromAppInputOutputs(
+function initRulePropertiesFromAppInputOutputs(
     app: IApp,
     taskConfigInputs: {
         id?: string;
         extra_datatype_tags?: string[];
         input_selection?: boolean;
         input_multicount?: number | undefined;
-        input_project_override?: string | undefined;
+        input_project_override?: string | null | undefined;
         input_subject?: string | undefined;
         input_session?: string | undefined;
         input_tags?: string[];
@@ -150,7 +150,7 @@ export function initRulePropertiesFromAppInputOutputs(
     return rule;
 }
 
-export function updateRuleWithOutputs(
+function updateRuleWithOutputs(
     rule: IRule,
     app: IApp,
     updatedTaskConfigOutputs: {

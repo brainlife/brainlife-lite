@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 const DEFAULT_PAGE_SIZE = 50;
 
-export type DatasetPaginationOptions = {
+type DatasetPaginationOptions = {
     filters?: ProjectDatasetsListFilters;
     initialPageSize?: number;
     enabled?: boolean;

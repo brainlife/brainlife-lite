@@ -64,6 +64,18 @@ async function clickFile(datasetId: string, filename: string) {
         .querySelector('input')!;
     await act(async () => file.click());
 }
+const filesByDatasetId: [string, string[]][] = [
+    ['anatomy', ['t1.nii.gz']],
+    ['csd', ['lmax6.nii.gz', 'lmax8.nii.gz', 'response.txt']],
+    ['dwi', ['dwi.nii.gz', 'dwi.bvals', 'dwi.bvecs']],
+    ['tensor', ['fa.nii.gz', 'rd.nii.gz']],
+    ['mask', ['mask.nii.gz']],
+    ['parc', ['parc.nii.gz']],
+    ['bundles', ['tracts/left.tck', 'tracts/right.tck', 'tracts/index.json']],
+];
+function filesForUrl(url: string) {
+    return filesByDatasetId.find(([datasetId]) => url.includes(datasetId))?.[1] ?? ['track.tck'];
+}
 async function render(initialDatasets = [base, tensor, tract], viewer: ComboViewer = 'mrview') {
     vi.mocked(api.get).mockImplementation(async (url) => {
         if (url.endsWith('mrview-preflight.json'))
@@ -82,22 +94,7 @@ async function render(initialDatasets = [base, tensor, tract], viewer: ComboView
         if (url.endsWith('/mrview-files'))
             return {
                 data: {
-                    files: (url.includes('anatomy')
-                        ? ['t1.nii.gz']
-                        : url.includes('csd')
-                          ? ['lmax6.nii.gz', 'lmax8.nii.gz', 'response.txt']
-                          : url.includes('dwi')
-                            ? ['dwi.nii.gz', 'dwi.bvals', 'dwi.bvecs']
-                            : url.includes('tensor')
-                              ? ['fa.nii.gz', 'rd.nii.gz']
-                              : url.includes('mask')
-                                ? ['mask.nii.gz']
-                                : url.includes('parc')
-                                  ? ['parc.nii.gz']
-                                  : url.includes('bundles')
-                                    ? ['tracts/left.tck', 'tracts/right.tck', 'tracts/index.json']
-                                    : ['track.tck']
-                    ).map((name) => ({ name, size: 1024 ** 3 })),
+                    files: filesForUrl(url).map((name) => ({ name, size: 1024 ** 3 })),
                 },
             } as never;
         return {

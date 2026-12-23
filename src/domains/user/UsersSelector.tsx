@@ -81,7 +81,7 @@ function UsersSelector({
     }, [searchQuery]);
 
     const { data: restrictedUsersData, isLoading: restrictedUsersAreLoading } = useQuery(
-        userQueries.byIds.ids(idsToQuery, false)
+        userQueries.byIds.ids(idsToQuery)
     );
     const trimmedSearchQuery = searchQuery.trim();
     const { data: searchedUsersData, isLoading: searchedUsersAreLoading } = useQuery(

@@ -8,6 +8,67 @@ import DatasetViewerPanelHeader from './DatasetViewerPanelHeader';
 import { ComparisonCode } from './datasetViewer.helpers';
 import { DatasetViewerFrameState } from './useDatasetViewerFrames';
 
+function DatasetViewerFrame({
+    itemId,
+    frame,
+    viewerTitle,
+    onFrameLoad,
+    onFrameError,
+}: {
+    itemId: string;
+    frame: DatasetViewerFrameState | undefined;
+    viewerTitle: string;
+    onFrameLoad: (datasetId: string) => void;
+    onFrameError: (datasetId: string) => void;
+}) {
+    if (frame?.directJson) {
+        return <JsonDatatypeViewer key={`${itemId}-${frame.reloadToken || 0}`} files={frame.directJson} />;
+    }
+    if (frame?.directAws) {
+        return <AwsBatchOutputViewer key={`${itemId}-${frame.reloadToken || 0}`} source={frame.directAws} />;
+    }
+    if (frame?.directNiiVue) {
+        return (
+            <NiiVueViewer
+                fileUrl={frame.directNiiVue.fileUrl}
+                fileName={frame.directNiiVue.fileName}
+                isMask={frame.directNiiVue.isMask}
+                isCsd={frame.directNiiVue.isCsd}
+                isOmeZarr={frame.directNiiVue.isOmeZarr}
+                meshSources={frame.directNiiVue.meshSources}
+                meshCollectionLabel={frame.directNiiVue.meshCollectionLabel}
+            />
+        );
+    }
+    if (frame?.directTiff) {
+        return (
+            <TiffImageViewer
+                fileUrl={frame.directTiff.fileUrl}
+                fileName={frame.directTiff.fileName}
+                fileSize={frame.directTiff.fileSize}
+            />
+        );
+    }
+    if (frame?.path) {
+        return (
+            <iframe
+                key={`${itemId}-${frame.reloadToken || 0}`}
+                title={`${viewerTitle || 'Dataset Viewer'} - ${itemId}`}
+                src={frame.path}
+                style={{
+                    width: '100%',
+                    height: '100%',
+                    border: 'none',
+                }}
+                allow="clipboard-read; clipboard-write; fullscreen"
+                onLoad={() => onFrameLoad(itemId)}
+                onError={() => onFrameError(itemId)}
+            />
+        );
+    }
+    return null;
+}
+
 export default function DatasetViewerPanel({
     itemId,
     item,
@@ -118,41 +179,13 @@ export default function DatasetViewerPanel({
                         <Alert severity="error">{frame.error}</Alert>
                     </Box>
                 ) : null}
-                {frame?.directJson ? (
-                    <JsonDatatypeViewer key={`${itemId}-${frame.reloadToken || 0}`} files={frame.directJson} />
-                ) : frame?.directAws ? (
-                    <AwsBatchOutputViewer key={`${itemId}-${frame.reloadToken || 0}`} source={frame.directAws} />
-                ) : frame?.directNiiVue ? (
-                    <NiiVueViewer
-                        fileUrl={frame.directNiiVue.fileUrl}
-                        fileName={frame.directNiiVue.fileName}
-                        isMask={frame.directNiiVue.isMask}
-                        isCsd={frame.directNiiVue.isCsd}
-                        isOmeZarr={frame.directNiiVue.isOmeZarr}
-                        meshSources={frame.directNiiVue.meshSources}
-                        meshCollectionLabel={frame.directNiiVue.meshCollectionLabel}
-                    />
-                ) : frame?.directTiff ? (
-                    <TiffImageViewer
-                        fileUrl={frame.directTiff.fileUrl}
-                        fileName={frame.directTiff.fileName}
-                        fileSize={frame.directTiff.fileSize}
-                    />
-                ) : frame?.path ? (
-                    <iframe
-                        key={`${itemId}-${frame.reloadToken || 0}`}
-                        title={`${viewerTitle || 'Dataset Viewer'} - ${itemId}`}
-                        src={frame.path}
-                        style={{
-                            width: '100%',
-                            height: '100%',
-                            border: 'none',
-                        }}
-                        allow="clipboard-read; clipboard-write; fullscreen"
-                        onLoad={() => onFrameLoad(itemId)}
-                        onError={() => onFrameError(itemId)}
-                    />
-                ) : null}
+                <DatasetViewerFrame
+                    itemId={itemId}
+                    frame={frame}
+                    viewerTitle={viewerTitle}
+                    onFrameLoad={onFrameLoad}
+                    onFrameError={onFrameError}
+                />
             </Box>
         </Box>
     );

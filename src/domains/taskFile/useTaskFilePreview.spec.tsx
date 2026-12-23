@@ -261,3 +261,19 @@ it('tells the parent once when the run changed, and stays closed for another fil
     expect(mocks.get).toHaveBeenCalledTimes(1);
     expect(onRunInvalidated).toHaveBeenCalledTimes(1);
 });
+
+it('does not offer a retry for a file that is too large, but does for other failures', async () => {
+    const { result, rerender } = renderHook(
+        ({ size }) => useTaskFilePreview({ taskId: 'ssh', path: 'big.log', size }),
+        { wrapper: Wrapper, initialProps: { size: TASK_FILE_PREVIEW_MAX_BYTES + 1 } }
+    );
+    await waitFor(() => expect(result.current.error).toBeTruthy());
+    expect(result.current.canRetry).toBe(false);
+
+    mocks.get.mockRejectedValue({ response: { status: 500, data: {} } });
+    rerender({ size: 10 });
+    await waitFor(() =>
+        expect(result.current.error).toBe('We couldn’t load this file preview. Try again in a moment.')
+    );
+    expect(result.current.canRetry).toBe(true);
+});

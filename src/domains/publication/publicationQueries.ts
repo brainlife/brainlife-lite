@@ -168,7 +168,13 @@ export const publicationQueries = {
         manifestFilename: string
     ) =>
         queryOptions({
-            queryKey: ['publication-visualization-images', publicationId, groupRef, visualizationIndex],
+            queryKey: [
+                'publication-visualization-images',
+                publicationId,
+                groupRef,
+                visualizationIndex,
+                manifestFilename,
+            ],
             queryFn: async () => {
                 const response = await axiosInstance.get<IImageManifest>(
                     buildVisualizationDataUrl(publicationId, groupRef, visualizationIndex, manifestFilename)

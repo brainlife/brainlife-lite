@@ -25,10 +25,8 @@ import { createContext, PropsWithChildren, useCallback, useContext, useMemo } fr
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 export type {
-    PipelineModalSelection,
     ProcessingPipelineModalView as PipelineModalView,
     ProcessingView,
-    ProjectProcessingSearchOptions,
 } from './ProjectProcessingNavigationContext.helpers';
 
 export interface ProjectProcessingNavigationContextValue {
@@ -175,11 +173,13 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
             setSearchParams(
                 (prev) => {
                     const currentIds = searchParamsToProcessesSelectedTaskIds(prev);
-                    const nextIds = selected
-                        ? currentIds.includes(taskId)
-                            ? currentIds
-                            : [...currentIds, taskId]
-                        : currentIds.filter((id) => id !== taskId);
+                    if (!selected) {
+                        return processesSelectedTaskIdsToSearchParams(
+                            prev,
+                            currentIds.filter((id) => id !== taskId)
+                        );
+                    }
+                    const nextIds = currentIds.includes(taskId) ? currentIds : [...currentIds, taskId];
                     return processesSelectedTaskIdsToSearchParams(prev, nextIds);
                 },
                 { replace: true }

@@ -10,6 +10,13 @@ const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 const read = (rel: string) => readFileSync(path.join(FIX, rel));
 
+// The `find` queries the dashboard sends, as far as this mock reads them
+type AppFind = { github?: { $in?: string[] } };
+type TaskFind = {
+    _group_id?: number | { $in?: number[] };
+    $or?: { finish_date?: { $gte?: string } }[];
+};
+
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
 export const FAKE_JWT = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
     exp: 4102444800,
@@ -187,9 +194,9 @@ const PHENOTYPE_TABLE = {
 const TABLES = [{ _id: 'participants', name: 'participants', kind: 'participants', read_only: true }, PHENOTYPE_TABLE];
 
 function phenotypeRows() {
-    const participants: { subjects: { participant_id: string; group: string }[] } = JSON.parse(
-        read('participants.json').toString()
-    );
+    const participants = JSON.parse(read('participants.json').toString()) as {
+        subjects: { participant_id: string; group: string }[];
+    };
     return participants.subjects.flatMap(({ participant_id, group }, index) =>
         ['1', '2'].map((session) => {
             const moca = 28 - (group === 'patient' ? 4 : 0) - (index % 5) - (session === '2' ? 1 : 0);
@@ -234,7 +241,7 @@ export async function mockApi(context: BrowserContext, options: MockApiOptions =
             return json(route, { table: PHENOTYPE_TABLE, rows: phenotypeRows() });
         if (warehousePath === 'rule') return json(route, { count: 0, rules: [] });
         if (warehousePath === 'app') {
-            const find = JSON.parse(url.searchParams.get('find') ?? '{}');
+            const find = JSON.parse(url.searchParams.get('find') ?? '{}') as AppFind;
             const services = find.github?.$in;
             return json(route, {
                 count: 0,
@@ -266,7 +273,7 @@ export async function mockApi(context: BrowserContext, options: MockApiOptions =
         if (amarettiPath === 'resource') return json(route, { count: RESOURCES.length, resources: RESOURCES });
         if (amarettiPath === 'task/monthly') return json(route, {}, 404);
         if (amarettiPath === 'task') {
-            const find = JSON.parse(url.searchParams.get('find') ?? '{}');
+            const find = JSON.parse(url.searchParams.get('find') ?? '{}') as TaskFind;
             if (!find._group_id) return json(route, { tasks: [] });
             const since = find.$or?.[0]?.finish_date?.$gte ?? '1970';
             const groups = typeof find._group_id === 'number' ? [find._group_id] : find._group_id.$in ?? [];

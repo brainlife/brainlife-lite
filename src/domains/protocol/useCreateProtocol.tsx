@@ -3,14 +3,14 @@ import { AxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { IProtocolDetail } from './protocolQueries';
 
-export interface ICreateProtocol {
+interface ICreateProtocol {
     organizationId: string;
     name: string;
     desc?: string;
 }
 
 /** A new protocol starts with no acquisitions; they are added in dicompare. */
-export const emptyProtocolSchema = (name: string, description: string) => ({
+const emptyProtocolSchema = (name: string, description: string) => ({
     name,
     description,
     version: '1.0',
@@ -22,7 +22,7 @@ function useCreateProtocol() {
     const queryClient = useQueryClient();
     return useMutation<IProtocolDetail, AxiosError, ICreateProtocol>({
         mutationFn: async ({ organizationId, name, desc = '' }) => {
-            const res = await axiosInstance.post(`${import.meta.env.VITE_WAREHOUSE_API_URL}protocol`, {
+            const res = await axiosInstance.post<IProtocolDetail>(`${import.meta.env.VITE_WAREHOUSE_API_URL}protocol`, {
                 owner: { kind: 'organization', id: organizationId },
                 name,
                 desc,

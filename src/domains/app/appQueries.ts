@@ -2,6 +2,7 @@ import axiosInstance from '@/app/axios.config';
 import { IProv } from '@/domains/dataset/useGetDatasetProvenance';
 import { IApp, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from './App.model';
 import { getId } from '@/lib/mongoId';
+import plainHttp from '@/lib/plainHttp';
 import { queryOptions } from '@tanstack/react-query';
 
 /** One month of runs for an app, from amaretti GET /service/usage */
@@ -11,7 +12,7 @@ export interface IAppMonthlyUsage {
     users: number;
 }
 
-export interface IAppGithubBranch {
+interface IAppGithubBranch {
     commit?: {
         sha?: string;
         url?: string;
@@ -169,9 +170,11 @@ export const appQueries = {
             queryKey: [...appQueries.details(), getId(app), 'readme', app?.github, app?.github_branch],
             queryFn: async () => {
                 const branch = app?.github_branch || 'master';
-                const res = await fetch(`https://raw.githubusercontent.com/${app?.github}/${branch}/README.md`);
-                if (res.status !== 200) return null;
-                return res.text();
+                const res = await plainHttp.get<string>(
+                    `https://raw.githubusercontent.com/${app?.github}/${branch}/README.md`,
+                    { responseType: 'text', validateStatus: () => true }
+                );
+                return res.status === 200 ? res.data : null;
             },
             enabled: !!app?.github,
         }),
@@ -220,18 +223,17 @@ export const appQueries = {
         }),
     byIds: {
         root: () => [...appQueries.all(), 'byIds'],
-        ids: (appIds: string[], retrieveAll: boolean) =>
+        ids: (appIds: string[]) =>
             queryOptions({
                 queryKey: [...appQueries.byIds.root(), ...appIds],
                 queryFn: async () => {
-                    const query = retrieveAll ? { limit: 0 } : { find: JSON.stringify({ _id: { $in: appIds } }) };
                     const response = await axiosInstance.get<{ count: number; apps: IApp[] }>(
                         `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
-                        { params: query }
+                        { params: { find: JSON.stringify({ _id: { $in: appIds } }) } }
                     );
                     return response.data;
                 },
-                enabled: appIds.length > 0 || retrieveAll,
+                enabled: appIds.length > 0,
             }),
     },
     byGithubServices: {

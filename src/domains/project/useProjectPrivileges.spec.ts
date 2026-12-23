@@ -41,4 +41,17 @@ describe('useProjectPrivileges', () => {
         const privileges = renderPrivileges(undefined);
         expect(privileges).toMatchObject({ isAdmin: false, isMember: false, isGuest: false, canEdit: false });
     });
+
+    it.each([
+        ['public', { access: 'public', listed: true }],
+        ['public', { access: 'public', listed: false }],
+        ['listed', { access: 'private', listed: true }],
+        ['private', { access: 'private', listed: false }],
+        ['private', undefined],
+    ])('reports %s access for %o', (projectAccess, data) => {
+        useQuery.mockReturnValue({ data, isLoading: false });
+        expect(renderHook(() => useProjectPrivileges('p1', undefined)).result.current.projectAccess).toBe(
+            projectAccess
+        );
+    });
 });

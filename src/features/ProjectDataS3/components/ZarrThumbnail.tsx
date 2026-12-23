@@ -1,6 +1,7 @@
 import { useState, useEffect, memo } from 'react';
 import { Box, Typography, Skeleton } from '@mui/material';
 import { generateZarrNeuroglancerUrl } from '@/lib/neuroglancer.utils';
+import { readRemoteFileInfo } from '@/lib/remoteFile';
 
 interface ZarrThumbnailProps {
     src: string;
@@ -41,7 +42,7 @@ const ZarrThumbnail = memo(
                         setThumbnailState('loaded');
                         onLoad?.();
                     })
-                    .catch((error) => {
+                    .catch((error: Error) => {
                         console.error('Failed to generate Zarr thumbnail:', { src, fileName, error: error.message });
                         setThumbnailState('error');
                         onError?.();
@@ -145,8 +146,8 @@ async function generateZarrThumbnail(_neuroglancerUrl: string, zarrSrc: string):
     const previewImageUrl = zarrSrc.replace(/\/$/, '') + '/preview.png';
 
     try {
-        const response = await fetch(previewImageUrl, { method: 'HEAD' });
-        if (response.ok) {
+        const { ok } = await readRemoteFileInfo(previewImageUrl);
+        if (ok) {
             return previewImageUrl;
         }
     } catch {
