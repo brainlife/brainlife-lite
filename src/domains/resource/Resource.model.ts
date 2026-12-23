@@ -58,6 +58,8 @@ export interface IResource {
             finished?: number;
             running?: number;
         };
+        // Per-project totals; _id is the project's group_id, total_walltime is in milliseconds.
+        projects?: { _id: number; count: number; total_walltime: number }[];
     };
     status?: 'failed' | 'ok';
     status_msg?: string;
