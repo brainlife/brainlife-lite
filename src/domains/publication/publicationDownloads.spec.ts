@@ -7,6 +7,7 @@ const file = (key: string): DownloadEntry => ({ key, isFolder: false, size: 4 })
 
 describe('publication collection downloads', () => {
     let savedBlob: Blob;
+    const fetchMock = vi.fn<() => Promise<Response>>();
     const getUrl = vi.fn(async (entry: DownloadEntry) => `https://signed.example/${entry.key}`);
     const onProgress = vi.fn();
     const loadLevel = vi.fn();
@@ -21,10 +22,8 @@ describe('publication collection downloads', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.stubGlobal(
-            'fetch',
-            vi.fn(async () => new Response('data'))
-        );
+        fetchMock.mockReset().mockImplementation(async () => new Response('data'));
+        vi.stubGlobal('fetch', fetchMock);
         Object.defineProperty(URL, 'createObjectURL', {
             configurable: true,
             value: vi.fn((blob: Blob) => {
@@ -78,7 +77,7 @@ describe('publication collection downloads', () => {
             'subject/nested/data.txt',
         ]);
         expect(await zip.file('subject/nested/data.txt')!.async('string')).toBe('data');
-        expect(fetch).toHaveBeenCalledTimes(2);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(onProgress).toHaveBeenLastCalledWith('Downloaded 2 files.');
     });
 
@@ -92,16 +91,16 @@ describe('publication collection downloads', () => {
         const getFileHandle = vi.fn(async () => ({ createWritable: async () => writable }));
         const child = { name: 'subject', getDirectoryHandle: vi.fn(), getFileHandle };
         child.getDirectoryHandle.mockResolvedValue(child);
-        const directory = {
-            getDirectoryHandle: vi.fn(async (_name, config) => {
-                if (!config?.create) throw new DOMException('missing', 'NotFoundError');
-                return child;
-            }),
-        } as unknown as FileSystemDirectoryHandle;
+        const getDirectoryHandle = vi
+            .fn()
+            .mockRejectedValueOnce(new DOMException('missing', 'NotFoundError'))
+            .mockResolvedValue(child);
+        const directory = { getDirectoryHandle } as unknown as FileSystemDirectoryHandle;
         loadLevel.mockResolvedValue({ folders: [], files: [file('project/subject/data.txt')] });
 
         await downloadCollection({ ...options(), directory });
 
+        expect(getDirectoryHandle).toHaveBeenLastCalledWith('subject', { create: true });
         expect(new TextDecoder().decode(writes[0])).toBe('data');
         expect(getFileHandle).toHaveBeenCalledWith('data.txt', { create: true });
         expect(URL.createObjectURL).not.toHaveBeenCalled();
@@ -115,12 +114,12 @@ describe('publication collection downloads', () => {
         await expect(
             downloadCollection({ ...options(), entries: [{ ...file('project/large'), size: 300 * 1024 * 1024 }] })
         ).rejects.toThrow('Chrome or Edge');
-        expect(fetch).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
         expect(URL.createObjectURL).not.toHaveBeenCalled();
     });
 
     it('does not save a partial ZIP after a download failure or cancellation', async () => {
-        vi.mocked(fetch).mockResolvedValue(new Response('denied', { status: 403 }));
+        fetchMock.mockResolvedValue(new Response('denied', { status: 403 }));
         await expect(downloadCollection({ ...options(), entries: [file('project/data')] })).rejects.toThrow('403');
         const controller = new AbortController();
         controller.abort();

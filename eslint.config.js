@@ -32,10 +32,6 @@ const fetchFiles = [
     'src/ui/TiffImageViewer.tsx',
     'src/ui/useTextPreviewLoader.ts',
 ];
-const fetchSpecFiles = [
-    'src/domains/publication/publicationDownloads.spec.ts',
-    'src/features/PublicationSettings/components/PublicS3PathBrowser.spec.tsx',
-];
 
 const newClientMessage =
     'Only src/app/axios.config.ts and src/lib/plainHttp.ts create an axios client. Use one of them; adding another is a decision for a person, not an agent (AGENTS.md: Network requests).';
@@ -580,7 +576,6 @@ export default defineConfig([
         rules: restrictedRequests(),
     },
     { files: fetchFiles, rules: restrictedRequests({ allowFetch: true }) },
-    { files: fetchSpecFiles, rules: restrictedRequests({ allowFetch: true, allowCreateCalls: true }) },
     {
         files: axiosClientFiles,
         rules: {
