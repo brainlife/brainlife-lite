@@ -156,7 +156,7 @@ function splitPositiveNegativeTags(tags: string[]) {
 }
 
 /** Builds the warehouse `find` used by legacy `queryMatchingDatasetsAndGetInputTagsCount`. */
-function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
+export function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
     const find: Record<string, unknown> = {
         project: params.projectId,
         datatype: params.datatypeId,
