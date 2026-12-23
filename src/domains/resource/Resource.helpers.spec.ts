@@ -9,8 +9,10 @@ import {
     isPublicResource,
     isResourceAdmin,
     isResourceOwner,
+    organizationProjectOptions,
     ownedResources,
     projectResources,
+    resourceSettingsPath,
     summarizeComputeByResource,
 } from './Resource.helpers';
 
@@ -347,5 +349,30 @@ describe('resource list partitioning', () => {
         expect([...publicIds, ...mineIds, ...administratedIds, ...sharedIds].sort()).toEqual(
             resources.map((item) => item._id).sort()
         );
+    });
+});
+
+const organizationProject = (overrides: Partial<IProject>) => ({ admins: [], user_id: '9', ...overrides }) as IProject;
+
+describe('organizationProjectOptions', () => {
+    it('offers projects the user owns or administers, and keeps already enabled ones', () => {
+        const owned = organizationProject({ group_id: 1, user_id: '42' });
+        const administered = organizationProject({ group_id: 2, admins: ['42'] });
+        const enabled = organizationProject({ group_id: 3 });
+        const other = organizationProject({ group_id: 4, members: ['42'] } as Partial<IProject>);
+
+        expect(organizationProjectOptions([owned, administered, enabled, other], [3], '42')).toEqual([
+            owned,
+            administered,
+            enabled,
+        ]);
+        expect(organizationProjectOptions([owned, enabled], [3], undefined)).toEqual([enabled]);
+    });
+});
+
+describe('resourceSettingsPath', () => {
+    it('leads through the organization for an organization resource', () => {
+        expect(resourceSettingsPath({ _id: 'r1', organization: 'o1' })).toBe('/organizations/o1/resources/r1/settings');
+        expect(resourceSettingsPath({ _id: 'r2' })).toBe('/resources/r2/settings');
     });
 });

@@ -74,10 +74,6 @@ const {
     };
 });
 
-vi.mock('@/app/AuthContext', () => ({
-    useAuth: () => ({ auth: { payload: { sub: USER_SUB } } }),
-}));
-
 vi.mock('@/domains/project/projectQueries', () => ({
     projectQueries: {
         list: {
@@ -95,7 +91,7 @@ vi.mock('@tanstack/react-query', () => ({
 function renderEditor(groupIds: number[] = [], onChange = vi.fn()) {
     return render(
         <ThemeProvider theme={theme}>
-            <ResourceProjectsEditor groupIds={groupIds} onChange={onChange} />
+            <ResourceProjectsEditor groupIds={groupIds} userSub={String(USER_SUB)} onChange={onChange} />
         </ThemeProvider>
     );
 }
@@ -146,7 +142,12 @@ describe('ResourceProjectsEditor', () => {
         const onChange = vi.fn();
         render(
             <ThemeProvider theme={theme}>
-                <ResourceProjectsEditor groupIds={[60]} onChange={onChange} organizationId="org-1" />
+                <ResourceProjectsEditor
+                    groupIds={[60]}
+                    userSub={String(USER_SUB)}
+                    onChange={onChange}
+                    organizationId="org-1"
+                />
             </ThemeProvider>
         );
 

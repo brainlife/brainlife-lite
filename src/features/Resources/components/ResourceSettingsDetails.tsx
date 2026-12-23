@@ -25,7 +25,7 @@ import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ResourceProjectsEditor from './ResourceProjectsEditor';
+import ResourceProjectsEditor from '@/domains/resource/ResourceProjectsEditor';
 import { organizationMemberIds } from '../Organizations/ResourceOrganization.helpers';
 import ResourceSettingsOrganization from '../Organizations/ResourceSettingsOrganization';
 
@@ -222,6 +222,7 @@ function ResourceSettingsDetails({
                     <Stack spacing={2}>
                         <ResourceProjectsEditor
                             groupIds={projectGroupIds}
+                            userSub={auth.payload.sub?.toString()}
                             onChange={handleProjectGroupIdsChange}
                             organizationId={draft.organization}
                         />

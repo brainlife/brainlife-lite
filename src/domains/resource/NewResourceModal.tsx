@@ -1,6 +1,5 @@
 import BaseModal from '@/ui/Layout/BaseModal';
 import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
-import { useAuth } from '@/app/AuthContext';
 import useCreateResource from '@/domains/resource/useCreateResource';
 import { ResourceType } from '@/domains/resource/Resource.model';
 import { Box, Button, FormControl, FormControlLabel, Radio, RadioGroup, TextField, Typography } from '@mui/material';
@@ -8,13 +7,19 @@ import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
+import { resourceSettingsPath } from './Resource.helpers';
 
 interface NewResourceModalProps {
     isOpen: boolean;
     onClose: () => void;
+    /** sub of the signed-in user, who becomes the resource's first admin */
+    userSub: string | undefined;
+    /** creates the resource inside this organization, as the classic organization page's New button did */
+    organizationId?: string;
+    organizationName?: string;
 }
 
-function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
+function NewResourceModal({ isOpen, onClose, userSub, organizationId, organizationName }: NewResourceModalProps) {
     const [name, setName] = useState('');
     const [nameTouched, setNameTouched] = useState(false);
     const [resourceType, setResourceType] = useState<ResourceType>('ssh');
@@ -23,7 +28,6 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
     const [active, setActive] = useState(true);
 
     const navigate = useNavigate();
-    const { auth } = useAuth();
     const { mutate: createResource, isPending } = useCreateResource();
 
     const isNameError = name.trim().length === 0;
@@ -45,10 +49,11 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
         setProjectsTouched(true);
         if (isNameError || isProjectsError || isPending) return;
 
-        const sub = auth.payload.sub?.toString();
+        const sub = userSub;
         createResource(
             {
                 name: name.trim(),
+                ...(organizationId ? { organization: organizationId } : {}),
                 resource_type: resourceType,
                 active,
                 admins: sub ? [sub] : [],
@@ -59,7 +64,7 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                 onSuccess: (newResource) => {
                     enqueueSnackbar('Resource created successfully!', { variant: 'success' });
                     handleClose();
-                    navigate(`/resources/${newResource._id}/settings`);
+                    navigate(resourceSettingsPath(newResource));
                 },
                 onError: (error) => {
                     console.error('Failed to create resource:', error);
@@ -74,6 +79,7 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
             open={isOpen}
             onClose={handleClose}
             title="Create New Resource"
+            description={organizationName ? `The resource will belong to ${organizationName}.` : undefined}
             component="form"
             onSubmit={handleCreateResource}
             body={
@@ -124,6 +130,8 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                         </Typography>
                         <ResourceProjectsEditor
                             groupIds={selectedGroupIds}
+                            userSub={userSub}
+                            organizationId={organizationId}
                             onChange={(groupIds) => {
                                 setProjectsTouched(true);
                                 setSelectedGroupIds(groupIds);

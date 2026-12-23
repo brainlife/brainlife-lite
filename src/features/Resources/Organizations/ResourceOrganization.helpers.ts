@@ -1,5 +1,4 @@
 import type { IOrganization, OrganizationKind } from '@/domains/organization/organizationQueries';
-import type { IProject } from '@/domains/project/Project.model';
 import type { IResource } from '@/domains/resource/Resource.model';
 import { isPublicResource } from '@/domains/resource/Resource.helpers';
 
@@ -73,23 +72,6 @@ export function organizationMemberIds(organization: Pick<IOrganization, 'roles' 
     return new Set(memberIds.map(String));
 }
 
-/**
- * The organization's projects a resource can be enabled on: those the user administers (amaretti drops any other
- * new project on save), and those already enabled, which amaretti keeps.
- */
-export function organizationProjectOptions(
-    projects: IProject[],
-    groupIds: number[],
-    userSub: string | undefined
-): IProject[] {
-    const enabledGroupIds = new Set(groupIds);
-    return projects.filter(
-        (project) =>
-            enabledGroupIds.has(project.group_id) ||
-            (!!userSub && (project.user_id === userSub || (project.admins ?? []).includes(userSub)))
-    );
-}
-
 /** Organizations › organization › resource › tail when the organization is known, else Resources › resource › tail. */
 export function resourceSettingsBreadcrumbs(
     resource: Pick<IResource, '_id' | 'name' | 'organization'>,
@@ -105,10 +87,4 @@ export function resourceSettingsBreadcrumbs(
         ];
     }
     return [{ name: 'Resources', path: '/resources' }, ...resourceCrumbs];
-}
-
-/** Where the resource page's Edit button goes: under the organization for an organization's resource. */
-export function resourceSettingsPath(resource: Pick<IResource, '_id' | 'organization'>): string {
-    if (resource.organization) return `/organizations/${resource.organization}/resources/${resource._id}/settings`;
-    return `/resources/${resource._id}/settings`;
 }

@@ -283,3 +283,34 @@ it('shows the pipelines in the Pipelines tab and the protocols in the Protocols 
     fireEvent.click(screen.getByRole('button', { name: 'Protocols' }));
     expect(screen.queryByText('pipelines content')).not.toBeInTheDocument();
 });
+
+function mockLab(roles: { role: string; members: string[] }[]) {
+    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => {
+        if (url.endsWith('/summary')) throw refused(401, 'not allowed to read this summary');
+        if (url.endsWith('organization/l1')) return { data: { _id: 'l1', name: 'Lab', kind: 'lab', roles } };
+        if (url.endsWith('/resource')) return { data: { resources: [{ _id: 'r1', name: 'Lab cluster' }] } };
+        return {
+            data: {
+                organization: { id: 'l1', name: 'Lab', kind: 'lab', parent: null },
+                can_edit: false,
+                protocols: [],
+            },
+        };
+    });
+}
+
+it("gives the organization's administrators a Resources tab with a New resource button", async () => {
+    vi.stubEnv('VITE_AMARETTI_API_URL', 'https://amaretti.test/');
+    mockLab([{ role: 'admin', members: ['7'] }]);
+    setup();
+    fireEvent.click(await screen.findByRole('button', { name: 'Resources' }));
+    expect(await screen.findByRole('link', { name: /Lab cluster/ })).toHaveAttribute('href', '/resources/r1');
+    expect(screen.getByRole('button', { name: 'New resource' })).toBeInTheDocument();
+});
+
+it('shows no Resources tab to an organization member, as the classic page did', async () => {
+    mockLab([{ role: 'member', members: ['7'] }]);
+    setup();
+    expect(await screen.findByText('You: lab member')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Resources' })).toBeNull();
+});

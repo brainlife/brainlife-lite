@@ -106,3 +106,26 @@ export function projectResources(resources: IResource[], project: IProject): IRe
         )
         .sort((a, b) => runs(b) - runs(a) || (a.name ?? '').localeCompare(b.name ?? ''));
 }
+
+/**
+ * The organization's projects a resource can be enabled on: those the user administers (amaretti drops any other
+ * new project on save), and those already enabled, which amaretti keeps.
+ */
+export function organizationProjectOptions(
+    projects: IProject[],
+    groupIds: number[],
+    userSub: string | undefined
+): IProject[] {
+    const enabledGroupIds = new Set(groupIds);
+    return projects.filter(
+        (project) =>
+            enabledGroupIds.has(project.group_id) ||
+            (!!userSub && (project.user_id === userSub || (project.admins ?? []).includes(userSub)))
+    );
+}
+
+/** Where the resource page's Edit button goes: under the organization for an organization's resource. */
+export function resourceSettingsPath(resource: Pick<IResource, '_id' | 'organization'>): string {
+    if (resource.organization) return `/organizations/${resource.organization}/resources/${resource._id}/settings`;
+    return `/resources/${resource._id}/settings`;
+}
