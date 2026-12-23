@@ -4,6 +4,7 @@ import EditFormContainer from '@/ui/Layout/EditFormContainer';
 import useEditFormSection from '@/ui/Layout/useEditFormSection';
 import Tabs from '@/ui/Tabs';
 import { resourceQueries } from '@/domains/resource/resourceQueries';
+import { organizationQueries } from '@/domains/organization/organizationQueries';
 import { Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router-dom';
@@ -11,6 +12,7 @@ import ResourcePageSkeleton from './components/ResourcePageSkeleton';
 import ResourceSettingsApps from './components/ResourceSettingsApps';
 import ResourceSettingsDetails from './components/ResourceSettingsDetails';
 import useResourceEdit from './hooks/useResourceEdit';
+import { resourceSettingsBreadcrumbs } from './Organizations/ResourceOrganization.helpers';
 
 type ResourceSettingsSection = 'details' | 'apps';
 
@@ -20,6 +22,7 @@ function ResourceSettings() {
     const { resourceId } = useParams<{ resourceId: string }>();
     const { data: resource, isLoading, isError } = useQuery(resourceQueries.resource.byId(resourceId));
     const editForm = useResourceEdit(resource);
+    const { data: organization } = useQuery(organizationQueries.detail(resource?.organization));
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
 
     if (isError) {
@@ -47,11 +50,7 @@ function ResourceSettings() {
         return (
             <Page>
                 <Breadcrumbs
-                    breadcrumbs={[
-                        { name: 'Resources', path: '/resources' },
-                        { name: resource.name, path: `/resources/${resource._id}` },
-                        { name: 'Settings' },
-                    ]}
+                    breadcrumbs={resourceSettingsBreadcrumbs(resource, organization?.name, 'Settings')}
                     sx={{ mb: 2 }}
                 />
                 <Typography color="error" variant="body2">
@@ -64,11 +63,7 @@ function ResourceSettings() {
     return (
         <Page fillViewport sx={{ paddingBottom: '0 !important' }}>
             <Breadcrumbs
-                breadcrumbs={[
-                    { name: 'Resources', path: '/resources' },
-                    { name: resource.name, path: `/resources/${resource._id}` },
-                    { name: 'Edit' },
-                ]}
+                breadcrumbs={resourceSettingsBreadcrumbs(resource, organization?.name, 'Edit')}
                 sx={{ mb: 2 }}
             />
             <EditFormContainer

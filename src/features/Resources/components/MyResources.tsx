@@ -18,6 +18,8 @@ import MyResourcesFilters from './MyResourcesFilters';
 import NewResourceModal from './NewResourceModal';
 import ResourcesPageListView from './ResourcesPageListView';
 import ResourcesPageSkeleton from './ResourcesPageSkeleton';
+import OrganizationResourcesList from '../Organizations/OrganizationResourcesList';
+import { splitOrganizationResources } from '../Organizations/ResourceOrganization.helpers';
 
 function MyResources() {
     const { auth } = useAuth();
@@ -62,24 +64,31 @@ function MyResources() {
         );
     }, [auth.payload.sub, canCreate, enqueueSnackbar, searchParams, setSearchParams]);
 
-    const myResources = useMemo(() => getMyResources(data?.resources, userId), [data?.resources, userId]);
-    const administratedResources = useMemo(
-        () => getAdministratedResources(data?.resources, userId),
-        [data?.resources, userId]
+    // an organization's private resources get their own lists, out of My, Administrated and Shared
+    const { organizationResources, otherResources } = useMemo(
+        () => splitOrganizationResources(data?.resources),
+        [data?.resources]
     );
-    const sharedResources = useMemo(() => getSharedResources(data?.resources, userId), [data?.resources, userId]);
+    const myResources = useMemo(() => getMyResources(otherResources, userId), [otherResources, userId]);
+    const administratedResources = useMemo(
+        () => getAdministratedResources(otherResources, userId),
+        [otherResources, userId]
+    );
+    const sharedResources = useMemo(() => getSharedResources(otherResources, userId), [otherResources, userId]);
     const referencedUserIds = useMemo(() => {
         const userIds = new Set<string>();
 
-        [...myResources, ...administratedResources, ...sharedResources].forEach((resource) => {
-            if (resource.user_id) userIds.add(resource.user_id);
-            (resource.admins ?? []).forEach((adminId) => {
-                if (adminId) userIds.add(adminId);
-            });
-        });
+        [...myResources, ...administratedResources, ...sharedResources, ...organizationResources].forEach(
+            (resource) => {
+                if (resource.user_id) userIds.add(resource.user_id);
+                (resource.admins ?? []).forEach((adminId) => {
+                    if (adminId) userIds.add(adminId);
+                });
+            }
+        );
 
         return Array.from(userIds).sort();
-    }, [myResources, administratedResources, sharedResources]);
+    }, [myResources, administratedResources, sharedResources, organizationResources]);
     const {
         data: usersData,
         isLoading: isLoadingUsers,
@@ -108,6 +117,7 @@ function MyResources() {
         mine: myResources,
         administrated: administratedResources,
         shared: sharedResources,
+        organization: organizationResources,
     });
 
     const hasNoResources =
@@ -115,10 +125,15 @@ function MyResources() {
         !isError &&
         myResources.length === 0 &&
         administratedResources.length === 0 &&
-        sharedResources.length === 0;
-    const totalCount = myResources.length + administratedResources.length + sharedResources.length;
+        sharedResources.length === 0 &&
+        organizationResources.length === 0;
+    const totalCount =
+        myResources.length + administratedResources.length + sharedResources.length + organizationResources.length;
     const filteredCount =
-        filteredResources.mine.length + filteredResources.administrated.length + filteredResources.shared.length;
+        filteredResources.mine.length +
+        filteredResources.administrated.length +
+        filteredResources.shared.length +
+        filteredResources.organization.length;
 
     return (
         <>
@@ -220,6 +235,15 @@ function MyResources() {
                             filtersActive={filtersActive}
                             emptyMessage="You do not have access to any shared resources yet."
                             description="Resources that are enabled on projects that you are part of"
+                            usersById={usersById}
+                            isLoadingUsers={isLoadingUsers}
+                            isUsersError={isUsersError}
+                        />
+                        <OrganizationResourcesList
+                            resources={organizationResources}
+                            filteredResources={filteredResources.organization}
+                            searchTerm={filters.search}
+                            filtersActive={filtersActive}
                             usersById={usersById}
                             isLoadingUsers={isLoadingUsers}
                             isUsersError={isUsersError}
