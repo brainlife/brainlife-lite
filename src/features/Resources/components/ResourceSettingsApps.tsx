@@ -8,6 +8,11 @@ import { Plus } from 'lucide-react';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import ResourceSettingsAppsList from './ResourceSettingsAppsList';
 
+const REPOSITORY_NAME_PATTERN = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+const INVALID_NAME_MESSAGE = 'Use the GitHub repository name, owner/repo';
+const DUPLICATE_NAME_MESSAGE = 'Already allowed';
+const ADD_HINT = 'Type a GitHub repository (owner/repo) to allow an App that is not registered yet.';
+
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
 
 function ResourceSettingsApps({
@@ -27,6 +32,7 @@ function ResourceSettingsApps({
     const services = draft.config?.services ?? [];
     const isAwsBatch = draft.resource_type === 'aws_batch';
     const [addAppInputValue, setAddAppInputValue] = useState('');
+    const [addAppError, setAddAppError] = useState<string | null>(null);
 
     const serviceNameOptions = useMemo(() => {
         if (!apps) return [];
@@ -40,8 +46,18 @@ function ResourceSettingsApps({
     }, [draft.config?.services, serviceNameOptions]);
 
     const handleAddApp = (_: SyntheticEvent, value: string | null) => {
-        if (!value) return;
-        onAddService({ name: value, score: 10 });
+        const name = value?.trim();
+        if (!name) return;
+        if (!REPOSITORY_NAME_PATTERN.test(name)) {
+            setAddAppError(INVALID_NAME_MESSAGE);
+            return;
+        }
+        if (services.some((service) => service.name === name)) {
+            setAddAppError(DUPLICATE_NAME_MESSAGE);
+            return;
+        }
+        onAddService({ name, score: 10 });
+        setAddAppError(null);
         setAddAppInputValue('');
     };
 
@@ -112,15 +128,20 @@ function ResourceSettingsApps({
                             options={availableAppOptions}
                             value={null}
                             inputValue={addAppInputValue}
-                            onInputChange={(_, newInputValue) => setAddAppInputValue(newInputValue)}
+                            onInputChange={(_, newInputValue) => {
+                                setAddAppInputValue(newInputValue);
+                                setAddAppError(null);
+                            }}
                             onChange={handleAddApp}
+                            freeSolo
                             blurOnSelect
-                            disabled={availableAppOptions.length === 0}
                             sx={{ maxWidth: 280 }}
                             renderInput={(params) => (
                                 <TextField
                                     {...params}
                                     size="small"
+                                    error={!!addAppError}
+                                    helperText={addAppError ?? ADD_HINT}
                                     placeholder={
                                         availableAppOptions.length === 0 ? 'All apps added' : 'Add allowed apps...'
                                     }
