@@ -4,7 +4,7 @@ import Page from '@/ui/Layout/Page';
 import PageSection from '@/ui/Layout/PageSection';
 import Markdown from '@/ui/Markdown/Markdown';
 import { useAuth } from '@/app/AuthContext';
-import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
+import { canEditDatatype, formatAppsCount } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeApps from '@/features/Datatypes/components/DatatypeApps';
 import DatatypeFiles from '@/features/Datatypes/components/DatatypeFiles';
 import DatatypeOfficialTags from '@/features/Datatypes/components/DatatypeOfficialTags';
@@ -129,7 +129,12 @@ function DatatypePage() {
 
                             <PageSection
                                 title="Apps"
-                                description="Apps that take this datatype as input, or product this datatype as output"
+                                description={[
+                                    'Apps that take this datatype as input, or produce it as output.',
+                                    formatAppsCount(datatype.apps),
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ')}
                             >
                                 <DatatypeApps datatypeId={datatype._id || ''} />
                             </PageSection>

@@ -5,7 +5,7 @@ import {
     getSampleDatasetPath,
     getVisualizerLabel,
 } from '@/features/Datatypes/DatatypePage.helpers';
-import DatatypeAtAGlance from '@/features/Datatypes/components/DatatypeAtAGlance';
+import DatatypeStandardsGovernance from '@/features/Datatypes/components/DatatypeStandardsGovernance';
 import DatatypeUploadHints from '@/features/Datatypes/components/DatatypeUploadHints';
 import { datasetQueries, IDatasetWithDatatypeAndUIs } from '@/domains/dataset/datasetQueries';
 import { IDataType } from '@/domains/datatype/Datatype.model';
@@ -72,7 +72,7 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
 
     return (
         <Stack spacing={2}>
-            <DatatypeAtAGlance datatype={datatype} />
+            <DatatypeStandardsGovernance datatype={datatype} />
 
             <PageSection title="Maintainers">
                 {maintainerIds.length === 0 ? (
