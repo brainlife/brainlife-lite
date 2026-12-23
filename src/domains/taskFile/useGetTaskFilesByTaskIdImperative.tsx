@@ -1,6 +1,6 @@
 import axiosInstance from '@/app/axios.config';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axios, { AxiosError } from 'axios';
+import { AxiosError, isAxiosError } from 'axios';
 import { ITaskFile, taskFileQueries } from './taskFileQueries';
 
 function useGetTaskFilesByTaskIdImperative() {
@@ -13,7 +13,7 @@ function useGetTaskFilesByTaskIdImperative() {
                 { timeout: 20000 }
             );
 
-            if (axios.isAxiosError(res)) {
+            if (isAxiosError(res)) {
                 if (res.response?.data?.message) {
                     throw new Error(res.response.data.message);
                 } else {

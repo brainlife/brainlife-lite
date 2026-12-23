@@ -1,8 +1,7 @@
-import axios from 'axios';
+import plainHttp from '@/lib/plainHttp';
 
-// Bare axios: never send the Brainlife bearer token to object storage.
 export function putUploadPart(target: string, part: Blob, onUploadProgress: (loaded: number) => void) {
-    return axios.put(target, part, {
+    return plainHttp.put(target, part, {
         headers: { 'Content-Type': 'application/octet-stream' },
         onUploadProgress: (event) => onUploadProgress(event.loaded),
     });
