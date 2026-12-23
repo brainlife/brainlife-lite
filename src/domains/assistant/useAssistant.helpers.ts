@@ -248,16 +248,18 @@ export function replayPanels(history: IMessage[]): IPanel[] {
     return panels;
 }
 
+function panelToolError(tool: string, args: Record<string, unknown>): string | null {
+    if (tool in NAVIGATE_TOOLS && !NAVIGATE_TOOLS[tool](args))
+        return 'Invalid arguments: a valid projectId is required.';
+    if (tool === 'ui_open_app') return openAppError(args);
+    return null;
+}
+
 // navigate tools with bad args (e.g. missing projectId) change nothing —
 // tell the agent so it retries instead of narrating a panel nobody sees
 export function buildPanelToolAck(clientTool: IClientTool): IToolCall {
     const args = clientTool.arguments ?? {};
-    const failedNavigation = clientTool.tool in NAVIGATE_TOOLS && !NAVIGATE_TOOLS[clientTool.tool](args);
-    const error = failedNavigation
-        ? 'Invalid arguments: a valid projectId is required.'
-        : clientTool.tool === 'ui_open_app'
-          ? openAppError(args)
-          : null;
+    const error = panelToolError(clientTool.tool, args);
     return {
         tool: 'noop',
         arguments: error ? { success: 'false', error } : { success: 'true' },

@@ -2,7 +2,7 @@ import { useMediaQuery } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { IPanel } from '@/domains/assistant/Assistant.model';
 
-export type TNarrowPane = 'chat' | 'app';
+type TNarrowPane = 'chat' | 'app';
 
 /** Page layout while a dedicated app is open: side by side, or one at a time on a narrow screen. */
 function useAppLayout(panels: IPanel[]) {

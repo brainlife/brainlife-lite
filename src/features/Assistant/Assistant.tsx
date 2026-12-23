@@ -66,6 +66,10 @@ function Assistant() {
     const hasPanels = panels.length > 0;
     // a narrow screen shows one of chat and app at a time, each taking the whole width
     const isSplit = hasPanels && !isNarrow;
+    // beside the chat a plain panel takes the space the chat leaves; an app panel, or a narrow screen, flexes instead
+    let panelAreaWidth: string | undefined;
+    if (isSplit && !appPanel) panelAreaWidth = `${100 - chatWidthPct}%`;
+    else if (!hasPanels) panelAreaWidth = '0%';
 
     if (isLoading && messages.length === 0) {
         return (
@@ -232,7 +236,7 @@ function Assistant() {
                 <Box
                     sx={{
                         display: showPanels ? 'block' : 'none',
-                        width: isSplit && !appPanel ? `${100 - chatWidthPct}%` : hasPanels ? undefined : '0%',
+                        width: panelAreaWidth,
                         flex: hasPanels && (appPanel || isNarrow) ? 1 : undefined,
                         minWidth: 0,
                         flexShrink: 0,
