@@ -19,8 +19,19 @@ import { useMemo, useState } from 'react';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
 
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
+type ResourceServiceStats = NonNullable<NonNullable<IResource['stats']>['services']>[string];
 
-function ResourceAppListItem({ service }: { service: ResourceService }) {
+// Same numbers as classic resource.vue: `stats.services[name].running` is the request count, and the success rate
+// is finished / (finished + failed).
+function getSuccessRate(stats: ResourceServiceStats | undefined): string | null {
+    const finished = stats?.finished ?? 0;
+    const failed = stats?.failed ?? 0;
+    if (finished + failed === 0) return null;
+    return `${((finished / (finished + failed)) * 100).toFixed(1)}%`;
+}
+
+function ResourceAppListItem({ service, stats }: { service: ResourceService; stats?: ResourceServiceStats }) {
+    const successRate = getSuccessRate(stats);
     const serviceName = service.name ?? '';
     const githubUrl = serviceName ? `https://github.com/${serviceName}` : undefined;
 
@@ -59,6 +70,11 @@ function ResourceAppListItem({ service }: { service: ResourceService }) {
                         primary: { variant: 'body2', color: 'primary.main', noWrap: true },
                     }}
                 />
+                {stats?.running !== undefined && (
+                    <Typography variant="caption" color="text.secondary" sx={{ mr: 1, whiteSpace: 'nowrap' }}>
+                        {stats.running} requests{successRate ? ` · ${successRate} success` : ''}
+                    </Typography>
+                )}
                 {service.score !== undefined && (
                     <Chip
                         size="small"
@@ -164,7 +180,10 @@ function ResourceSectionApps({ resource }: { resource: IResource }) {
                 <List disablePadding sx={{ ...sleekScrollbarSx, maxHeight: 300, overflow: 'auto' }}>
                     {filteredServices.map((service) => (
                         <Box key={service.name ?? ''} sx={{ pb: 0.5 }}>
-                            <ResourceAppListItem service={service} />
+                            <ResourceAppListItem
+                                service={service}
+                                stats={resource.stats?.services?.[service.name ?? '']}
+                            />
                         </Box>
                     ))}
                 </List>

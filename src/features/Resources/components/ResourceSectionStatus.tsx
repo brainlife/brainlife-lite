@@ -74,6 +74,11 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
                         </Typography>
                     )}
                 </Box>
+                {resource.lastok_date && (
+                    <Typography variant="body2" color="text.secondary">
+                        Last OK {new Date(resource.lastok_date).toLocaleDateString()}
+                    </Typography>
+                )}
                 {resource.status !== 'ok' && resource.status_msg && (
                     <Typography
                         variant="body2"
