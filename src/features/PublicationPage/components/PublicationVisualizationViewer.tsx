@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import PrfViewer from './PrfViewer';
+import NiiVueTractViewer from './NiiVueTractViewer';
 import {
     filterMeshFiles,
     getListedFileName,
@@ -176,6 +177,11 @@ export default function PublicationVisualizationViewer({
         if (listQuery.isError) return <ViewerMessage>Unable to list the visualization files.</ViewerMessage>;
         if (meshSources.length === 0)
             return <ViewerMessage>No supported tract or surface files were found.</ViewerMessage>;
+
+        if (visualization.viewer !== 'surfaces') {
+            // Tracts open in brainlife's NiiVue tract viewer (brainlife.io/ui/niivue).
+            return <NiiVueTractViewer datatype={visualization.datatype || 'neuro/tcks'} files={meshSources} />;
+        }
 
         return (
             <NiiVueViewer
