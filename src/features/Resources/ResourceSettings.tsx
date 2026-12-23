@@ -96,6 +96,7 @@ function ResourceSettings() {
                         draft={editForm.draft}
                         onUpdateField={editForm.updateField}
                         onUpdateConfig={editForm.updateConfig}
+                        onEnvsErrorChange={editForm.setEnvsHasError}
                     />
                 )}
                 {activeSection === 'apps' && (

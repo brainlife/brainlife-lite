@@ -25,6 +25,7 @@ import { useSnackbar } from 'notistack';
 import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
+import ResourceSettingsEnvsCitation from '../ResourceExtras/ResourceSettingsEnvsCitation';
 import ResourceSettingsConnection from '../ResourceConnection/ResourceSettingsConnection';
 
 const PUBLIC_RESOURCE_GROUP_ID = 1;
@@ -33,10 +34,12 @@ function ResourceSettingsDetails({
     draft,
     onUpdateField,
     onUpdateConfig,
+    onEnvsErrorChange,
 }: {
     draft: IResource;
     onUpdateField: <K extends keyof IResource>(field: K, value: IResource[K]) => void;
     onUpdateConfig: (updates: Partial<NonNullable<IResource['config']>>) => void;
+    onEnvsErrorChange: (hasError: boolean) => void;
 }) {
     const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false);
     const navigate = useNavigate();
@@ -175,6 +178,13 @@ function ResourceSettingsDetails({
             {draft.resource_type !== 'aws_batch' && (
                 <ResourceSettingsConnection config={draft.config ?? {}} onUpdateConfig={onUpdateConfig} />
             )}
+
+            <ResourceSettingsEnvsCitation
+                key={`${draft._id}:${draft.__v}`}
+                draft={draft}
+                onUpdateField={onUpdateField}
+                onEnvsErrorChange={onEnvsErrorChange}
+            />
 
             <EditFormSection
                 title="Access"

@@ -17,6 +17,7 @@ export type ResourceEditApi = {
     handleSubmit: () => void;
     isSubmitting: boolean;
     isDirty: boolean;
+    setEnvsHasError: (hasError: boolean) => void;
 };
 
 function useResourceEdit(resource: IResource | undefined): ResourceEditApi | null {
@@ -25,6 +26,7 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
     const { mutate: updateResource, isPending: isSubmitting } = useUpdateResource();
     const [draft, setDraft] = useState<IResource | null>(resource ?? null);
     const [isDirty, setIsDirty] = useState(false);
+    const [envsHasError, setEnvsHasError] = useState(false);
 
     const draftKey = resource ? `${resource._id}:${resource.__v}` : null;
     const [syncedDraftKey, setSyncedDraftKey] = useState(draftKey);
@@ -32,6 +34,7 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
         setSyncedDraftKey(draftKey);
         setDraft(resource);
         setIsDirty(false);
+        setEnvsHasError(false);
     }
 
     const updateField = useCallback(<K extends keyof IResource>(field: K, value: IResource[K]) => {
@@ -84,6 +87,10 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
             enqueueSnackbar({ variant: 'error', message: 'Please enter a resource name' });
             return;
         }
+        if (envsHasError) {
+            enqueueSnackbar({ variant: 'error', message: 'ENV must be a valid JSON object' });
+            return;
+        }
         if (!draft.gids?.length) {
             enqueueSnackbar({ variant: 'error', message: 'Please select at least one project to use this resource' });
             return;
@@ -114,7 +121,7 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
                 },
             }
         );
-    }, [draft, enqueueSnackbar, updateResource]);
+    }, [draft, enqueueSnackbar, envsHasError, updateResource]);
 
     if (!draft) return null;
 
@@ -129,6 +136,7 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
         handleSubmit,
         isSubmitting,
         isDirty,
+        setEnvsHasError,
     };
 }
 
