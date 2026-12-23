@@ -1,8 +1,10 @@
 import axiosInstance from '@/app/axios.config';
+import plainHttp from '@/lib/plainHttp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { listPublicationS3Level, loadPublicationS3Level, signedPublicationDownloadUrl } from './publicationStorage';
 
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/lib/plainHttp', () => ({ default: { get: vi.fn() } }));
 afterEach(() => vi.resetAllMocks());
 
 describe('listPublicationS3Level', () => {
@@ -50,7 +52,7 @@ describe('signedPublicationDownloadUrl', () => {
 
 describe('loadPublicationS3Level', () => {
     const xml = (body: string) => `<ListBucketResult>${body}</ListBucketResult>`;
-    const textResponse = (body: string) => ({ ok: true, status: 200, text: async () => body });
+    const textResponse = (body: string) => ({ status: 200, data: body });
 
     it('collects every page from the publication API and marks folders and files', async () => {
         vi.mocked(axiosInstance.get)
@@ -73,8 +75,7 @@ describe('loadPublicationS3Level', () => {
     });
 
     it('lists the public bucket page by page', async () => {
-        const fetchMock = vi
-            .fn()
+        vi.mocked(plainHttp.get)
             .mockResolvedValueOnce(
                 textResponse(
                     xml(
@@ -83,12 +84,11 @@ describe('loadPublicationS3Level', () => {
                 )
             )
             .mockResolvedValueOnce(textResponse(xml('<Contents><Key>p/b.txt</Key><Size>2</Size></Contents>')));
-        vi.stubGlobal('fetch', fetchMock);
         const level = await loadPublicationS3Level({ bucketName: 'bkt', group: {}, prefix: 'p/' });
         expect(level.files.map((file) => file.name)).toEqual(['a.txt', 'b.txt']);
-        expect(fetchMock.mock.calls[0][0]).toBe('https://bkt.s3.amazonaws.com/?list-type=2&prefix=p%2F&delimiter=/');
-        expect(fetchMock.mock.calls[1][0]).toContain('&continuation-token=a%20b');
-        vi.unstubAllGlobals();
+        const { calls } = vi.mocked(plainHttp.get).mock;
+        expect(calls[0][0]).toBe('https://bkt.s3.amazonaws.com/?list-type=2&prefix=p%2F&delimiter=/');
+        expect(calls[1][0]).toContain('&continuation-token=a%20b');
     });
 
     it('does not follow a continuation token when the listing is not truncated', async () => {
@@ -104,11 +104,10 @@ describe('loadPublicationS3Level', () => {
     });
 
     it('fails when the bucket answers with an error status', async () => {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403 }));
+        vi.mocked(plainHttp.get).mockResolvedValue({ status: 403, data: '' });
         await expect(loadPublicationS3Level({ bucketName: 'bkt', group: {}, prefix: 'p/' })).rejects.toThrow(
             'Failed to load S3 objects (403)'
         );
-        vi.unstubAllGlobals();
     });
 
     it('fails when a truncated listing repeats its token or gives none', async () => {

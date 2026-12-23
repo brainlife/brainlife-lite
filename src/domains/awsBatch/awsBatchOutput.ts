@@ -1,5 +1,6 @@
 import axiosInstance from '@/app/axios.config';
 import type { ITaskFile } from '@/domains/taskFile/taskFileQueries';
+import { readRemoteText } from '@/lib/remoteFile';
 const api = (taskId: string, endpoint: string) => `${import.meta.env.VITE_AMARETTI_API_URL}task/${taskId}/${endpoint}`;
 export async function signedTaskFile(taskId: string, path: string, signal?: AbortSignal) {
     const { data } = await axiosInstance.get<{ url: string }>(api(taskId, 's3download'), {
@@ -18,6 +19,12 @@ export async function listTaskS3Files(taskId: string, path: string, signal: Abor
         timeout: 20000,
     });
     return data.files || [];
+}
+
+export async function downloadTaskHtml(url: string, signal: AbortSignal) {
+    const { ok, status, text } = await readRemoteText(url, { signal });
+    if (!ok) throw new Error(`Report download failed (HTTP ${status}).`);
+    return text;
 }
 
 // Resolve static report links against the task folder, never the frontend origin.

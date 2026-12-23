@@ -1,6 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import plainHttp from '@/lib/plainHttp';
 import PublicS3PathBrowser from './PublicS3PathBrowser';
+
+vi.mock('@/lib/plainHttp', () => ({ default: { get: vi.fn() } }));
+const get = vi.mocked(plainHttp.get);
 
 function s3Level({ folders = [], files = [] }: { folders?: string[]; files?: string[] }) {
     return `<?xml version="1.0" encoding="UTF-8"?>
@@ -41,17 +45,14 @@ describe('PublicS3PathBrowser', () => {
             configurable: true,
             value: scrollIntoView,
         });
-        vi.stubGlobal(
-            'fetch',
-            vi.fn(async (input: RequestInfo | URL) => {
-                const prefix = new URL(String(input)).searchParams.get('prefix');
-                const xml =
-                    prefix === 'root/analysis/'
-                        ? s3Level({ files: ['root/analysis/result.nii.gz'] })
-                        : s3Level({ folders: ['root/analysis/'] });
-                return { ok: true, text: async () => xml };
-            })
-        );
+        get.mockImplementation(async (url) => {
+            const prefix = new URL(url).searchParams.get('prefix');
+            const xml =
+                prefix === 'root/analysis/'
+                    ? s3Level({ files: ['root/analysis/result.nii.gz'] })
+                    : s3Level({ folders: ['root/analysis/'] });
+            return { status: 200, data: xml };
+        });
     });
 
     afterEach(() => {
@@ -62,12 +63,12 @@ describe('PublicS3PathBrowser', () => {
     it.each([
         {
             state: 'an empty prefix',
-            response: { ok: true, text: async () => s3Level({}) },
+            response: { status: 200, data: s3Level({}) },
             text: 'No files found in this prefix.',
         },
-        { state: 'a failed request', response: { ok: false, status: 403 }, text: 'Failed to load S3 objects (403)' },
+        { state: 'a failed request', response: { status: 403, data: '' }, text: 'Failed to load S3 objects (403)' },
     ])('shows loading and then a notice for $state', async ({ response, text }) => {
-        vi.mocked(fetch).mockResolvedValue(response as never);
+        get.mockResolvedValue(response);
         render(<PublicS3PathBrowser bucketName="bucket" rootPrefix="root/" selectedPaths={[]} onChange={vi.fn()} />);
         expect(screen.getByText('Loading objects...')).toBeInTheDocument();
         expect(await screen.findByText(text)).toBeInTheDocument();
@@ -84,7 +85,9 @@ describe('PublicS3PathBrowser', () => {
             />
         );
         fireEvent.click(await screen.findByText('analysis'));
-        await waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F')));
+        await waitFor(() =>
+            expect(get).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F'), expect.anything())
+        );
 
         rerender(
             <PublicS3PathBrowser
@@ -95,7 +98,9 @@ describe('PublicS3PathBrowser', () => {
             />
         );
 
-        await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('prefix=other%2F')));
+        await waitFor(() =>
+            expect(get).toHaveBeenLastCalledWith(expect.stringContaining('prefix=other%2F'), expect.anything())
+        );
     });
 
     it('navigates to a selected path and briefly highlights its row', async () => {
@@ -115,19 +120,16 @@ describe('PublicS3PathBrowser', () => {
         const row = fileName.closest('[data-testid="path-browser-row"]');
         expect(emotionRulesFor(row as Element)).toMatch(/animation:[^;]*1\.5s/);
         await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' }));
-        expect(fetch).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F'));
+        expect(get).toHaveBeenCalledWith(expect.stringContaining('prefix=root%2Fanalysis%2F'), expect.anything());
         expect(onChange).not.toHaveBeenCalled();
     });
 
     describe('with two files in the root', () => {
         beforeEach(() => {
-            vi.stubGlobal(
-                'fetch',
-                vi.fn(async () => ({
-                    ok: true,
-                    text: async () => s3Level({ files: ['root/a.txt', 'root/b.txt'] }),
-                }))
-            );
+            get.mockImplementation(async () => ({
+                status: 200,
+                data: s3Level({ files: ['root/a.txt', 'root/b.txt'] }),
+            }));
         });
 
         const renderBrowser = (selectedPaths: string[], onChange = vi.fn()) => {

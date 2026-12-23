@@ -187,9 +187,9 @@ Every request goes through axios. There are two clients:
 -   The shared client, `@/app/axios.config`, is for brainlife's backend. It sends the user's token.
 -   The plain client, `@/lib/plainHttp`, is for S3, presigned links and other sites, so the user's token never leaves brainlife.
 
-Do not call `fetch`, `XMLHttpRequest`, `EventSource` or `navigator.sendBeacon`. Import `isAxiosError` and `AxiosError` from `axios` by name, never its default export. `npm run lint` checks this. The files that still break these rules are in temporary lists at the top of `eslint.config.js`, and those lists only shrink.
+Do not call `fetch`, `XMLHttpRequest`, `EventSource` or `navigator.sendBeacon`. Import `isAxiosError` and `AxiosError` from `axios` by name, never its default export. `npm run lint` checks this.
 
-Only a person may decide to add another axios client. An agent does not add one, disable or loosen these rules, or add to the temporary lists. If one of those seems needed, stop and ask a person.
+Only a person may decide to add another axios client. An agent does not add one, or disable or loosen these rules. If one of those seems needed, stop and ask a person.
 
 Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, which hold those factories and their types only. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
 

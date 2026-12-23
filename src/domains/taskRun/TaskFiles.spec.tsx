@@ -6,8 +6,9 @@ import { TaskFileRunProps } from '@/domains/taskFile/useTaskFileList';
 import TaskFiles from './TaskFiles';
 import { getDownloadURLForFile } from './TaskFile.helpers';
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), enqueueSnackbar: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), plainGet: vi.fn(), enqueueSnackbar: vi.fn() }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/lib/plainHttp', () => ({ default: { get: mocks.plainGet } }));
 vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mocks.enqueueSnackbar }),
     enqueueSnackbar: mocks.enqueueSnackbar,
@@ -34,13 +35,13 @@ function setup(props: TaskFileRunProps = { taskId: 'task', awsRunId: 'run' }) {
 beforeEach(() => {
     vi.stubEnv('VITE_AMARETTI_API_URL', '/api/');
     mocks.get.mockReset();
+    mocks.plainGet.mockReset();
     mocks.enqueueSnackbar.mockReset();
 });
 afterEach(() => {
     cleanup();
     clients.splice(0).forEach((client) => client.clear());
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
 });
 
 it('opens nested AWS logs in place, paginates folders, and downloads only with the explicit control', async () => {
@@ -243,8 +244,6 @@ it('hides earlier pages if later pagination can no longer verify the uploaded fi
 it.each(['task.log', 'notes.txt', 'slurm.err', 'slurm.out'])(
     'previews %s without requesting a download',
     async (filename) => {
-        const directFetch = vi.fn();
-        vi.stubGlobal('fetch', directFetch);
         mocks.get.mockImplementation((url: string) =>
             Promise.resolve(
                 url.includes('/s3preview') ? preview(filename, 'Saved application output') : page([file(filename)])
@@ -259,7 +258,7 @@ it.each(['task.log', 'notes.txt', 'slurm.err', 'slurm.out'])(
             expect.objectContaining({ params: { runId: 'run', p: filename, offset: 0 } })
         );
         expect(mocks.get.mock.calls.some(([url]) => url.includes('/s3download'))).toBe(false);
-        expect(directFetch).not.toHaveBeenCalled();
+        expect(mocks.plainGet).not.toHaveBeenCalled();
     }
 );
 

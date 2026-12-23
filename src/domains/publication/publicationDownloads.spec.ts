@@ -1,6 +1,11 @@
 import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import plainHttp from '@/lib/plainHttp';
 import { DownloadEntry, downloadCollection, downloadPath } from './publicationDownloads';
+
+vi.mock('@/lib/plainHttp', () => ({ default: { get: vi.fn() } }));
+const get = vi.mocked(plainHttp.get);
+const fileResponse = (body: BodyInit, status = 200) => ({ status, data: new Response(body).body });
 
 const folder = (key: string): DownloadEntry => ({ key, isFolder: true });
 const file = (key: string): DownloadEntry => ({ key, isFolder: false, size: 4 });
@@ -21,10 +26,7 @@ describe('publication collection downloads', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.stubGlobal(
-            'fetch',
-            vi.fn(async () => new Response('data'))
-        );
+        get.mockReset().mockImplementation(async () => fileResponse('data'));
         Object.defineProperty(URL, 'createObjectURL', {
             configurable: true,
             value: vi.fn((blob: Blob) => {
@@ -38,7 +40,6 @@ describe('publication collection downloads', () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
-        vi.unstubAllGlobals();
     });
 
     it('preserves nested paths and empty folders, deduplicates overlap, and ignores out-of-scope entries', async () => {
@@ -78,7 +79,7 @@ describe('publication collection downloads', () => {
             'subject/nested/data.txt',
         ]);
         expect(await zip.file('subject/nested/data.txt')!.async('string')).toBe('data');
-        expect(fetch).toHaveBeenCalledTimes(2);
+        expect(get).toHaveBeenCalledTimes(2);
         expect(onProgress).toHaveBeenLastCalledWith('Downloaded 2 files.');
     });
 
@@ -92,16 +93,16 @@ describe('publication collection downloads', () => {
         const getFileHandle = vi.fn(async () => ({ createWritable: async () => writable }));
         const child = { name: 'subject', getDirectoryHandle: vi.fn(), getFileHandle };
         child.getDirectoryHandle.mockResolvedValue(child);
-        const directory = {
-            getDirectoryHandle: vi.fn(async (_name, config) => {
-                if (!config?.create) throw new DOMException('missing', 'NotFoundError');
-                return child;
-            }),
-        } as unknown as FileSystemDirectoryHandle;
+        const getDirectoryHandle = vi
+            .fn()
+            .mockRejectedValueOnce(new DOMException('missing', 'NotFoundError'))
+            .mockResolvedValue(child);
+        const directory = { getDirectoryHandle } as unknown as FileSystemDirectoryHandle;
         loadLevel.mockResolvedValue({ folders: [], files: [file('project/subject/data.txt')] });
 
         await downloadCollection({ ...options(), directory });
 
+        expect(getDirectoryHandle).toHaveBeenLastCalledWith('subject', { create: true });
         expect(new TextDecoder().decode(writes[0])).toBe('data');
         expect(getFileHandle).toHaveBeenCalledWith('data.txt', { create: true });
         expect(URL.createObjectURL).not.toHaveBeenCalled();
@@ -115,17 +116,29 @@ describe('publication collection downloads', () => {
         await expect(
             downloadCollection({ ...options(), entries: [{ ...file('project/large'), size: 300 * 1024 * 1024 }] })
         ).rejects.toThrow('Chrome or Edge');
-        expect(fetch).not.toHaveBeenCalled();
+        expect(get).not.toHaveBeenCalled();
         expect(URL.createObjectURL).not.toHaveBeenCalled();
     });
 
     it('does not save a partial ZIP after a download failure or cancellation', async () => {
-        vi.mocked(fetch).mockResolvedValue(new Response('denied', { status: 403 }));
+        get.mockResolvedValue(fileResponse('denied', 403));
         await expect(downloadCollection({ ...options(), entries: [file('project/data')] })).rejects.toThrow('403');
         const controller = new AbortController();
         controller.abort();
         await expect(downloadCollection({ ...options(), signal: controller.signal })).rejects.toThrow();
         expect(URL.createObjectURL).not.toHaveBeenCalled();
+    });
+
+    it('reports the ZIP limit without waiting for the connection to close', async () => {
+        const chunk = new Uint8Array(64 * 1024 * 1024);
+        const body = new ReadableStream({
+            pull: (controller) => controller.enqueue(chunk),
+            cancel: () => new Promise(() => {}),
+        });
+        get.mockResolvedValue({ status: 200, data: body });
+        await expect(downloadCollection({ ...options(), entries: [file('project/data')] })).rejects.toThrow(
+            'too large for a browser ZIP'
+        );
     });
 });
 
