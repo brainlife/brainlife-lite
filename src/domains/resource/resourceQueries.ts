@@ -20,6 +20,8 @@ const sortConsideredResources = (data: IResourceBestResponse): IResourceBestResp
     considered: [...(data.considered ?? [])].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)),
 });
 
+export type IResourceUsagePoint = [number, number];
+
 export type IResourceTask = Pick<
     ITask,
     | 'create_date'
@@ -164,6 +166,21 @@ export const resourceQueries = {
                         running: IResourceTask[];
                     }>(`${import.meta.env.VITE_AMARETTI_API_URL}resource/tasks/${resourceId}`);
                     return res.data;
+                },
+                enabled: !!resourceId,
+            }),
+    },
+    // Running jobs averaged per 3-hour window over the last 30 days, as [unix seconds, value] pairs.
+    usage: {
+        root: () => [...resourceQueries.all(), 'usage'],
+        byResourceId: (resourceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...resourceQueries.usage.root(), resourceId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<IResourceUsagePoint[]>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource/usage/${resourceId}`
+                    );
+                    return res.data ?? [];
                 },
                 enabled: !!resourceId,
             }),
