@@ -2,6 +2,7 @@ import brainlifeLogo from '@/assets/logo.svg';
 import { Box, SxProps, Theme } from '@mui/material';
 import { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
+import { toSxArray } from '@/ui/sx.helpers';
 
 /**
  * An avatar image, or the brainlife.io logo with a small badge saying what the thing is (a gear for Apps, a
@@ -30,7 +31,7 @@ function BrandAvatar({
                 src={avatar}
                 alt={alt}
                 onError={() => setFailedAvatar(avatar)}
-                sx={[{ objectFit: 'cover' }, ...(Array.isArray(sx) ? sx : [sx])]}
+                sx={[{ objectFit: 'cover' }, ...toSxArray(sx)]}
             />
         );
     }
@@ -39,10 +40,7 @@ function BrandAvatar({
     return (
         <Box
             data-testid="brand-avatar-fallback"
-            sx={[
-                { position: 'relative', bgcolor: 'surfaceMuted', overflow: 'hidden' },
-                ...(Array.isArray(sx) ? sx : [sx]),
-            ]}
+            sx={[{ position: 'relative', bgcolor: 'surfaceMuted', overflow: 'hidden' }, ...toSxArray(sx)]}
         >
             <Box
                 component="img"

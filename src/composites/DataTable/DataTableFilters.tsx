@@ -10,6 +10,7 @@ import { Autocomplete, Box, Button, TextField, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query';
 import { memo, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
 const compactFieldSx = {
     '& .MuiOutlinedInput-root': {
@@ -129,7 +130,7 @@ function DataTableFilters({
                 value={datatypeOptions.find((option) => option._id === filters.datatype) ?? null}
                 onChange={(_event, value) => commitField('datatype', value?._id)}
                 slotProps={{ paper: { sx: { typography: 'data' } } }}
-                renderOption={(props, option) => {
+                renderOption={(props: AutocompleteOptionProps, option) => {
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" {...optionProps}>
@@ -154,7 +155,7 @@ function DataTableFilters({
                 value={filters.annotations ?? null}
                 onChange={(_event, value) => commitField('annotations', value ?? undefined)}
                 slotProps={{ paper: { sx: { typography: 'data' } } }}
-                renderOption={(props, option) => {
+                renderOption={(props: AutocompleteOptionProps, option) => {
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" sx={{ typography: 'data' }} {...optionProps}>

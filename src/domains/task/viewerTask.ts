@@ -58,7 +58,7 @@ export async function authorizeViewerManifest(body: ViewerManifestRequest, confi
     const { data } = await api
         .post<ViewerManifest>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/mrview/manifest`, body, config)
         .catch((reason: unknown) => {
-            if (isAxiosError(reason) && typeof reason.response?.data?.message === 'string') {
+            if (isAxiosError<{ message?: unknown }>(reason) && typeof reason.response?.data?.message === 'string') {
                 throw new Error(reason.response.data.message);
             }
             throw reason;
@@ -102,7 +102,7 @@ function isViewerFilePending(error: unknown): boolean {
     if (status !== 500) return false;
     // Amaretti forwards SFTP stat errors through its generic HTTP 500 handler.
     // Only retry the known missing-connection-file case, not every server error.
-    const data = error.response?.data;
+    const data: unknown = error.response?.data;
     const message = typeof data === 'string' ? data : JSON.stringify(data || '');
     return /url\.txt/i.test(message) && /no such file|ENOENT/i.test(message);
 }

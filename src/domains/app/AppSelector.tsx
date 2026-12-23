@@ -3,6 +3,7 @@ import { getAppLabel } from '@/domains/app/AppSelector.helpers';
 import { getId } from '@/lib/mongoId';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 import { lineClampSx } from '@/ui/sx.helpers';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
 function AppSelector({
     options,
@@ -46,7 +47,7 @@ function AppSelector({
                     <Chip {...getItemProps({ index })} key={app._id} size="small" label={getAppLabel(app)} />
                 ))
             }
-            renderOption={(props, app) => {
+            renderOption={(props: AutocompleteOptionProps, app) => {
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the MUI-provided `key` is pulled out so it is not spread into the JSX; `appId` is used as the key instead
                 const { key, ...optionProps } = props;
                 const appId = getId(app);

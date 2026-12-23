@@ -48,7 +48,7 @@ function AppExamples({ app }: { app: IApp }) {
             >
                 <Tabs
                     value={selectedIndex}
-                    onChange={(_, value) => setSelected(value)}
+                    onChange={(_, value: number) => setSelected(value)}
                     variant="scrollable"
                     scrollButtons="auto"
                 >

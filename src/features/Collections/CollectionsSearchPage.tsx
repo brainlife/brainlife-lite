@@ -30,6 +30,7 @@ import {
     CollectionOrdering,
     COLLECTION_SORT_OPTIONS,
 } from './contexts/CollectionsNavigationContext.defs';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
 function CollectionsLoadingSkeleton() {
     return (
@@ -158,7 +159,7 @@ function CollectionsSearchPageContent() {
                 onChange={(_event, value) => handleDatatypeChange(value)}
                 getOptionLabel={(option) => option.name ?? ''}
                 isOptionEqualToValue={(option, value) => (option._id ?? '') === (value._id ?? '')}
-                renderOption={(props, option) => {
+                renderOption={(props: AutocompleteOptionProps, option) => {
                     const { key, ...optionProps } = props;
                     return (
                         <Box key={key} component="li" {...optionProps}>

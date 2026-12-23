@@ -172,7 +172,7 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
                 <>
                     <Tabs
                         value={tab}
-                        onChange={(_, v) => setTab(v)}
+                        onChange={(_, v: number) => setTab(v)}
                         variant="scrollable"
                         scrollButtons="auto"
                         textColor="inherit"

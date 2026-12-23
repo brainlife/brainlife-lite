@@ -81,7 +81,7 @@ export const getFileExtension = (filename: string) => {
     return filename.substring(lastDotIndex + 1).toLowerCase();
 };
 
-export const getFilenameFromContentDisposition = (cd: string | null): string | null => {
+export const getFilenameFromContentDisposition = (cd: unknown): string | null => {
     if (!cd || typeof cd !== 'string') return null;
     // Try filename*= (RFC 5987)
     const rfc5987 = /filename\*=([^']*)'[^']*'([^;]+)$/i.exec(cd);

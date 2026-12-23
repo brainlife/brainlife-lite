@@ -40,7 +40,7 @@ const LazyThumbnail = memo(
                     setLoadResult({ src, status: 'loaded' });
                     onLoad?.();
                 })
-                .catch((error) => {
+                .catch((error: Error) => {
                     if (cancelled) return;
                     console.error('Failed to load thumbnail:', { src, fileName, error: error.message });
                     setLoadResult({ src, status: 'error' });

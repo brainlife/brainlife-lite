@@ -49,7 +49,7 @@ function Product({ product, skipFollow = true }: { product: IProduct | undefined
                 <Tabs
                     value={activeTab}
                     sx={{ minHeight: '20px' }}
-                    onChange={(_, value) => setSelectedTab(value)}
+                    onChange={(_, value: number) => setSelectedTab(value)}
                     variant="scrollable"
                 >
                     {tabs.map((item, index) => (

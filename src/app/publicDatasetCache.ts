@@ -73,6 +73,14 @@ function isCatalogSnapshot(value: unknown): value is CatalogSnapshot {
     );
 }
 
+function hasTextFields(entry: unknown, ...fields: string[]) {
+    return (
+        typeof entry === 'object' &&
+        entry !== null &&
+        fields.every((field) => typeof (entry as Record<string, unknown>)[field] === 'string')
+    );
+}
+
 function validData(key: QueryKey, data: unknown) {
     if ((key[0] === 'bossDB' && key[1] === 'channel-counts') || key[0] === 'openneuro')
         return (
@@ -86,13 +94,13 @@ function validData(key: QueryKey, data: unknown) {
             !!data &&
             typeof data === 'object' &&
             !Array.isArray(data) &&
-            Object.values(data).every((entry) => typeof entry?.id === 'string')
+            Object.values(data).every((entry) => hasTextFields(entry, 'id'))
         );
     if (!Array.isArray(data)) return false;
     if (key[2] === 'nwb-dataset-ids') return data.every((id) => typeof id === 'string');
-    if (key[0] === 'dandi' || key[0] === 'ember') return data.every((entry) => typeof entry?.identifier === 'string');
-    if (key[0] === 'collections') return data.every((entry) => typeof entry?._id === 'string');
-    return data.every((entry) => typeof entry?._id === 'string' && typeof entry?.name === 'string');
+    if (key[0] === 'dandi' || key[0] === 'ember') return data.every((entry) => hasTextFields(entry, 'identifier'));
+    if (key[0] === 'collections') return data.every((entry) => hasTextFields(entry, '_id'));
+    return data.every((entry) => hasTextFields(entry, '_id', 'name'));
 }
 
 export function startPublicCatalogCache(client: QueryClient, storage: CatalogStorage = indexedDBStorage) {
@@ -100,15 +108,17 @@ export function startPublicCatalogCache(client: QueryClient, storage: CatalogSto
     let active = true;
     const unsubscribe = client.getQueryCache().subscribe((event) => {
         if (event.type !== 'updated' || event.action.type !== 'success' || event.action.manual) return;
-        const key = JSON.stringify(event.query.queryKey);
+        const queryKey = event.query.queryKey as QueryKey;
+        const key = JSON.stringify(queryKey);
         if (!allowed.has(key)) return;
-        const { data, dataUpdatedAt } = event.query.state;
+        const { dataUpdatedAt } = event.query.state;
+        const data = event.query.state.data as unknown;
         // Only the datatype ID/name mapping is needed; omit other catalog fields.
         const persisted =
-            event.query.queryKey[0] === 'public-datasets' && Array.isArray(data)
-                ? data.map(({ _id, name }) => ({ _id, name }))
+            queryKey[0] === 'public-datasets' && Array.isArray(data)
+                ? (data as { _id: string; name: string }[]).map(({ _id, name }) => ({ _id, name }))
                 : data;
-        if (!validData(event.query.queryKey, persisted)) return;
+        if (!validData(queryKey, persisted)) return;
         void storage.write(namespace + key, { data: persisted, updatedAt: dataUpdatedAt }).catch(() => {});
     });
     // Restore concurrently with live requests, never delaying rendering or fetching.

@@ -7,7 +7,7 @@ type TRawSessionSummary = Partial<Omit<IChatSessionSummary, 'createdAt' | 'updat
     updatedAt?: unknown;
     updated_at?: unknown;
 };
-type TRawSession = TRawSessionSummary & { history?: TRawMessage[] };
+export type TRawSession = TRawSessionSummary & { history?: TRawMessage[] };
 
 // The API sends snake_case timestamps (created_at, updated_at, sent_at);
 // normalize them to camelCase as soon as they enter the app.

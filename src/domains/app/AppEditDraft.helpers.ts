@@ -309,7 +309,7 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
     const serializedOutputs: IApp['outputs'] = outputs.map((output) => {
         let parsedFiles: IApp['outputs'][number]['files'] = null;
         if (output.files) {
-            parsedFiles = JSON.parse(output.files);
+            parsedFiles = JSON.parse(output.files) as IApp['outputs'][number]['files'];
         }
 
         // eslint-disable-next-line @typescript-eslint/no-unused-vars -- pid and files are destructured out to leave the draft-only fields off the serialized app; the config has no ignoreRestSiblings

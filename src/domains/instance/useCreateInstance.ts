@@ -17,7 +17,7 @@ function useCreateInstance() {
                 group_id: groupId,
             });
 
-            if (isAxiosError(res)) {
+            if (isAxiosError<{ message?: string }>(res)) {
                 throw new Error(res.response?.data.message || res.message || 'Failed to create instance');
             }
 

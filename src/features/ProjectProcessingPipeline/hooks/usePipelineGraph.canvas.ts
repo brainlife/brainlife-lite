@@ -390,7 +390,7 @@ function getCanvasNodes(
     nodes.forEach((node) => {
         const handles = nodeIdToHandles.get(node.id);
         if (!handles) return;
-        node.data = { ...node.data, handles };
+        node.data = { ...(node.data as IPipelineAppNodeData | IPipelineGroupNodeData), handles };
     });
 
     return nodes;

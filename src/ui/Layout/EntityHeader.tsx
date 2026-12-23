@@ -1,6 +1,7 @@
 import ExpandableText from '@/ui/ExpandableText';
 import { Box, Paper, Stack, Typography, type SxProps, type Theme } from '@mui/material';
 import { ReactNode } from 'react';
+import { toSxArray } from '@/ui/sx.helpers';
 
 function EntityHeader({
     title,
@@ -29,7 +30,7 @@ function EntityHeader({
         );
 
     return (
-        <Paper elevation={0} sx={[{ minWidth: 0, p: 2 }, ...(Array.isArray(sx) ? sx : [sx])]}>
+        <Paper elevation={0} sx={[{ minWidth: 0, p: 2 }, ...toSxArray(sx)]}>
             <Stack direction="row" spacing={2} useFlexGap alignItems="flex-start">
                 {avatar ? (
                     <Box
