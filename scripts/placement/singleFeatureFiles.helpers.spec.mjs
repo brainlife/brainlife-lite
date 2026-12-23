@@ -170,6 +170,21 @@ describe('findSingleFeatureFiles', () => {
             expect(run([featureUses('src/domains/x/useWrite.tsx'), ['src/domains/x/useWrite.tsx', AXIOS]])).toEqual([]);
         });
 
+        it('never flags a domain file that imports the plain axios client', () => {
+            const plainClient = 'src/lib/plainHttp.ts';
+            const file = 'src/domains/x/download.ts';
+            expect(run([featureUses(file), [file, plainClient]])).toEqual([]);
+        });
+
+        it('flags a domain file that only reaches the plain client through a lib helper', () => {
+            const edges = [
+                featureUses('src/domains/x/download.ts'),
+                ['src/domains/x/download.ts', 'src/lib/readFile.ts'],
+                ['src/lib/readFile.ts', 'src/lib/plainHttp.ts'],
+            ];
+            expect(run(edges)).toEqual(['src/domains/x/download.ts']);
+        });
+
         it('does not pin a hook whose name merely ends in Queries', () => {
             expect(run([featureUses('src/domains/x/useXQueries.ts')])).toEqual(['src/domains/x/useXQueries.ts']);
         });

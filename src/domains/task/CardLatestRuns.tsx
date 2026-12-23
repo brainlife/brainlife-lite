@@ -1,5 +1,6 @@
 import PageSection from '@/ui/Layout/PageSection';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
+import { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { timeAgo } from '@/lib/timeAgo';
 import useDashboardLatestRuns from './useDashboardLatestRuns';
@@ -7,6 +8,85 @@ import type { DashboardScope } from '@/domains/project/useDashboardProjects';
 import CompactRows from '@/ui/CompactRows';
 
 const SHOWN = 8;
+
+function LatestRunsRows({
+    latest,
+    scope,
+    emptyText,
+}: Pick<ReturnType<typeof useDashboardLatestRuns>, 'latest'> & {
+    scope: DashboardScope | undefined;
+    emptyText: string;
+}) {
+    if (latest.length === 0) {
+        return (
+            <Typography variant="data" color="text.secondary">
+                {emptyText}
+            </Typography>
+        );
+    }
+
+    return (
+        <CompactRows
+            columns="minmax(0, 1.2fr) minmax(0, 1fr) 88px"
+            header={['App', scope ? 'Resource' : 'Project', 'Ended']}
+            rows={latest.slice(0, SHOWN).map((run) => {
+                const { project } = run;
+                let placeCell: ReactNode = null;
+                if (scope) {
+                    placeCell = (
+                        <Typography key="resource" variant="data" noWrap sx={{ display: 'block' }}>
+                            {run.resourceName || '—'}
+                        </Typography>
+                    );
+                } else if (project) {
+                    placeCell = (
+                        <Link
+                            key="project"
+                            component={RouterLink}
+                            to={`/projects/${project._id}/processing/processes`}
+                            underline="hover"
+                            variant="data"
+                            noWrap
+                            sx={{ display: 'block' }}
+                        >
+                            {project.name}
+                        </Link>
+                    );
+                }
+                return {
+                    key: run.id,
+                    cells: [
+                        <Stack key="app" direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+                            <Box
+                                aria-label={run.status}
+                                sx={{
+                                    width: 8,
+                                    height: 8,
+                                    borderRadius: '50%',
+                                    flexShrink: 0,
+                                    bgcolor: run.status === 'finished' ? 'success.main' : 'error.main',
+                                }}
+                            />
+                            <Typography variant="data" noWrap>
+                                {run.appName}
+                            </Typography>
+                        </Stack>,
+                        placeCell,
+                        <Typography
+                            key="ended"
+                            variant="data"
+                            color="text.secondary"
+                            noWrap
+                            sx={{ display: 'block', textAlign: 'right' }}
+                        >
+                            {timeAgo(run.ended)}
+                        </Typography>,
+                    ],
+                };
+            })}
+        />
+    );
+}
 
 /** The runs that most recently finished or failed across the user's projects, or in one project with `scope`. */
 function CardLatestRuns({
@@ -30,70 +110,8 @@ function CardLatestRuns({
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={180} />
-                ) : latest.length === 0 ? (
-                    <Typography variant="data" color="text.secondary">
-                        {emptyText}
-                    </Typography>
                 ) : (
-                    <CompactRows
-                        columns="minmax(0, 1.2fr) minmax(0, 1fr) 88px"
-                        header={['App', scope ? 'Resource' : 'Project', 'Ended']}
-                        rows={latest.slice(0, SHOWN).map((run) => {
-                            const { project } = run;
-                            return {
-                                key: run.id,
-                                cells: [
-                                    <Stack
-                                        key="app"
-                                        direction="row"
-                                        alignItems="center"
-                                        spacing={1}
-                                        sx={{ minWidth: 0 }}
-                                    >
-                                        <Box
-                                            aria-label={run.status}
-                                            sx={{
-                                                width: 8,
-                                                height: 8,
-                                                borderRadius: '50%',
-                                                flexShrink: 0,
-                                                bgcolor: run.status === 'finished' ? 'success.main' : 'error.main',
-                                            }}
-                                        />
-                                        <Typography variant="data" noWrap>
-                                            {run.appName}
-                                        </Typography>
-                                    </Stack>,
-                                    scope ? (
-                                        <Typography key="resource" variant="data" noWrap sx={{ display: 'block' }}>
-                                            {run.resourceName || '—'}
-                                        </Typography>
-                                    ) : project ? (
-                                        <Link
-                                            key="project"
-                                            component={RouterLink}
-                                            to={`/projects/${project._id}/processing/processes`}
-                                            underline="hover"
-                                            variant="data"
-                                            noWrap
-                                            sx={{ display: 'block' }}
-                                        >
-                                            {project.name}
-                                        </Link>
-                                    ) : null,
-                                    <Typography
-                                        key="ended"
-                                        variant="data"
-                                        color="text.secondary"
-                                        noWrap
-                                        sx={{ display: 'block', textAlign: 'right' }}
-                                    >
-                                        {timeAgo(run.ended)}
-                                    </Typography>,
-                                ],
-                            };
-                        })}
-                    />
+                    <LatestRunsRows latest={latest} scope={scope} emptyText={emptyText} />
                 )}
             </Stack>
         </PageSection>

@@ -1,10 +1,10 @@
 import { request } from 'node:https';
 import type { Plugin } from 'vite';
 
-export const engineUploadPath = '/api/validation-engine-upload';
+const engineUploadPath = '/api/validation-engine-upload';
 
 // Only relay already-authorized multipart uploads into this engine's incoming area.
-export function engineUploadTarget(value: string): URL {
+function engineUploadTarget(value: string): URL {
     const url = new URL(value);
     const signed =
         (url.searchParams.has('X-Amz-Signature') &&

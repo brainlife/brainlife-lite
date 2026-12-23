@@ -3,6 +3,7 @@ import AvatarBrainlife from '@/ui/AvatarBrainlife';
 import { Autocomplete, Box, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, useEffect } from 'react';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
 const SEARCH_DEBOUNCE_MS = 500;
 
@@ -55,7 +56,7 @@ function AppDeprecatedBySearch({
                 getOptionLabel={(option) => option.name}
                 onChange={(_, newValue) => onChange(newValue?._id)}
                 noOptionsText={noOptionsText}
-                renderOption={(props, option) => {
+                renderOption={(props: AutocompleteOptionProps, option) => {
                     const { key, ...optionProps } = props;
                     return (
                         <Box

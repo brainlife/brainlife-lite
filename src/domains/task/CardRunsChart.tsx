@@ -13,6 +13,46 @@ function monthLabel(month: string) {
     });
 }
 
+function RunsBarChart({ months, isError }: Pick<ReturnType<typeof useDashboardRuns>, 'months' | 'isError'>) {
+    if (isError) {
+        return (
+            <Typography variant="data" color="text.secondary">
+                Could not load runs. Please try again later.
+            </Typography>
+        );
+    }
+
+    return (
+        <BarChart
+            height={230}
+            margin={{ left: 0, right: 8, top: 8, bottom: 0 }}
+            xAxis={[{ data: months.map((m) => monthLabel(m.month)), scaleType: 'band' }]}
+            yAxis={[{ width: 44 }]}
+            series={[
+                {
+                    data: months.map((m) => m.finished),
+                    label: 'Finished',
+                    stack: 'runs',
+                    color: statusColors.success,
+                },
+                {
+                    data: months.map((m) => m.failed),
+                    label: 'Failed',
+                    stack: 'runs',
+                    color: statusColors.failure,
+                },
+                {
+                    data: months.map((m) => m.running),
+                    label: 'Running now',
+                    stack: 'runs',
+                    color: statusColors.running,
+                },
+            ]}
+            slotProps={{ legend: { position: { vertical: 'top', horizontal: 'end' } } }}
+        />
+    );
+}
+
 /** Finished / failed runs per month across the user's projects, or one project with `scope`, last 12 months. */
 function CardRunsChart({
     userId,
@@ -33,38 +73,8 @@ function CardRunsChart({
                 </Typography>
                 {isLoading ? (
                     <Skeleton variant="rounded" height={220} />
-                ) : isError ? (
-                    <Typography variant="data" color="text.secondary">
-                        Could not load runs. Please try again later.
-                    </Typography>
                 ) : (
-                    <BarChart
-                        height={230}
-                        margin={{ left: 0, right: 8, top: 8, bottom: 0 }}
-                        xAxis={[{ data: months.map((m) => monthLabel(m.month)), scaleType: 'band' }]}
-                        yAxis={[{ width: 44 }]}
-                        series={[
-                            {
-                                data: months.map((m) => m.finished),
-                                label: 'Finished',
-                                stack: 'runs',
-                                color: statusColors.success,
-                            },
-                            {
-                                data: months.map((m) => m.failed),
-                                label: 'Failed',
-                                stack: 'runs',
-                                color: statusColors.failure,
-                            },
-                            {
-                                data: months.map((m) => m.running),
-                                label: 'Running now',
-                                stack: 'runs',
-                                color: statusColors.running,
-                            },
-                        ]}
-                        slotProps={{ legend: { position: { vertical: 'top', horizontal: 'end' } } }}
-                    />
+                    <RunsBarChart months={months} isError={isError} />
                 )}
             </Stack>
         </PageSection>

@@ -164,7 +164,7 @@ export const resourceLinkSx = {
     '&:hover': { color: PRIMARY, textDecoration: 'underline' },
 } satisfies SxProps<Theme>;
 
-export const subjectSelectorSx = {
+export const pillRowSx = {
     display: 'flex',
     flexWrap: 'wrap',
     gap: '8px',
@@ -274,8 +274,6 @@ export const videoPlaylistErrorSx = {
     color: '#e2e8f0',
     textAlign: 'center',
 } satisfies SxProps<Theme>;
-
-export const vizTabStripSx = subjectSelectorSx;
 
 export const vizTabButtonSx = {
     display: 'inline-flex',

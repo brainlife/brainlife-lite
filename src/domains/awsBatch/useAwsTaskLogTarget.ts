@@ -8,7 +8,9 @@ export function diagnosticLogLines(preview: ITaskDiagnosticPreview, target: ITas
     const lines = preview.text.split('\n');
     const canMatchEvidence = preview.provenance !== 'legacy';
     const startsAtEvidence = canMatchEvidence && target.offset !== undefined && preview.offset === target.offset;
-    const firstLine = preview.offset === 0 ? 1 : startsAtEvidence ? target.line : undefined;
+    let firstLine: number | undefined;
+    if (preview.offset === 0) firstLine = 1;
+    else if (startsAtEvidence) firstLine = target.line;
     const evidenceText = target.text.trim();
     const offsetMismatch = target.offset !== undefined && !startsAtEvidence;
     let highlightedIndex = -1;
@@ -102,15 +104,16 @@ export function useAwsTaskLogTarget(
             if (request === currentRequest.current) setDownloading(false);
         }
     };
+    let errorMessage = '';
+    if (preview.error) errorMessage = awsBatchRequestError(preview.error, 'the saved log').message;
+    else if (legacyPreview) {
+        errorMessage = 'This saved file may be from an earlier run. Open it in Files/Logs to inspect it.';
+    }
     return {
         target: visibleTarget,
         data,
         lines: data && activeTarget && !data.binary ? diagnosticLogLines(data, activeTarget) : undefined,
-        error: preview.error
-            ? awsBatchRequestError(preview.error, 'the saved log').message
-            : legacyPreview
-              ? 'This saved file may be from an earlier run. Open it in Files/Logs to inspect it.'
-              : '',
+        error: errorMessage,
         retryable: !!preview.error && awsBatchRequestError(preview.error).retryable,
         loading: !!activeTarget && preview.isFetching,
         runChanged,

@@ -19,7 +19,7 @@ import {
 } from '../components/ProjectDashboard.helpers';
 
 /** Without a group-by column the card plots this many numeric and this many categorical columns. */
-export const MAX_PER_KIND = 2;
+const MAX_PER_KIND = 2;
 
 /** The participants.tsv columns that describe subjects, in sidecar order (or the first row's). */
 export function participantColumns(participants: IParticipants | undefined): string[] {

@@ -11,7 +11,7 @@ function useUpdateResource() {
 
     return useMutation<IResource, AxiosError, UpdateResourcePayload>({
         mutationFn: async (resource) => {
-            const res = await axiosInstance.put(
+            const res = await axiosInstance.put<IResource>(
                 `${import.meta.env.VITE_AMARETTI_API_URL}resource/${resource._id}`,
                 resource
             );

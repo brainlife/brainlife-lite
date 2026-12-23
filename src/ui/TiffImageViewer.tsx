@@ -1,4 +1,5 @@
 import { Alert, Box, CircularProgress } from '@mui/material';
+import { readRemoteBytes, readRemoteFileInfo } from '@/lib/remoteFile';
 import { useEffect, useState } from 'react';
 import {
     isBigTiffBuffer,
@@ -24,10 +25,9 @@ export default function TiffImageViewer({ fileUrl, fileName, fileSize: knownFile
             setPreviewUrl(null);
             setError(null);
             try {
-                const head = await fetch(fileUrl, { method: 'HEAD' });
-                if (!head.ok) throw new Error(`Could not access TIFF (${head.status}).`);
-                const fileSize = Number(head.headers.get('content-length') || 0) || knownFileSize;
-                const supportsRanges = /bytes/i.test(head.headers.get('accept-ranges') || '');
+                const { ok, status, size, supportsRanges } = await readRemoteFileInfo(fileUrl);
+                if (!ok) throw new Error(`Could not access TIFF (${status}).`);
+                const fileSize = size || knownFileSize;
                 if (!supportsRanges && fileSize > TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES) {
                     throw new Error('This TIFF is too large for a browser preview and does not support byte ranges.');
                 }
@@ -37,23 +37,22 @@ export default function TiffImageViewer({ fileUrl, fileName, fileSize: knownFile
                     for (const rangeSize of TIFF_PREVIEW_RANGE_STEPS) {
                         const end = fileSize ? Math.min(fileSize, rangeSize) - 1 : rangeSize - 1;
                         if (end < 0) continue;
-                        const response = await fetch(fileUrl, { headers: { Range: `bytes=0-${end}` } });
-                        if (!response.ok) throw new Error(`Could not read TIFF preview (${response.status}).`);
-                        const buffer = await response.arrayBuffer();
-                        if (isBigTiffBuffer(buffer)) {
+                        const { ok, status, bytes } = await readRemoteBytes(fileUrl, `bytes=0-${end}`);
+                        if (!ok) throw new Error(`Could not read TIFF preview (${status}).`);
+                        if (isBigTiffBuffer(bytes)) {
                             throw new Error(
                                 'This BigTIFF needs a pyramidal preview before it can be viewed efficiently in a browser.'
                             );
                         }
-                        result = tryDecodeTiffToPngDataUrl(buffer);
-                        if (result || (fileSize && buffer.byteLength >= fileSize)) break;
+                        result = tryDecodeTiffToPngDataUrl(bytes);
+                        if (result || (fileSize && bytes.byteLength >= fileSize)) break;
                     }
                 }
 
                 if (!result && fileSize > 0 && fileSize <= TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES) {
-                    const response = await fetch(fileUrl);
-                    if (!response.ok) throw new Error(`Could not read TIFF (${response.status}).`);
-                    result = tryDecodeTiffToPngDataUrl(await response.arrayBuffer());
+                    const { ok, status, bytes } = await readRemoteBytes(fileUrl);
+                    if (!ok) throw new Error(`Could not read TIFF (${status}).`);
+                    result = tryDecodeTiffToPngDataUrl(bytes);
                 }
                 if (!result) throw new Error('No browser-safe TIFF preview is available.');
                 if (!cancelled) setPreviewUrl(result);

@@ -150,14 +150,14 @@ function seedPublicationQueries(queryClient: QueryClient, userId?: string) {
         const projectIds = extractPublicationProjectIds(publicationSet);
 
         if (authorIds.length > 0) {
-            queryClient.setQueryData(userQueries.byIds.ids(authorIds, false).queryKey, {
+            queryClient.setQueryData(userQueries.byIds.ids(authorIds).queryKey, {
                 count: authorProfiles.length,
                 profiles: authorProfiles,
             });
         }
 
         if (appIds.length > 0) {
-            queryClient.setQueryData(appQueries.byIds.ids(appIds, false).queryKey, {
+            queryClient.setQueryData(appQueries.byIds.ids(appIds).queryKey, {
                 count: apps.length,
                 apps,
             });

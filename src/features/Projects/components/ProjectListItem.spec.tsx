@@ -46,6 +46,8 @@ function TestWrapper({ children }: PropsWithChildren) {
 }
 
 describe('ProjectListItem', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
     it('should render', () => {
         const { container } = render(<ProjectListItem {...project} />, { wrapper: TestWrapper });
         expect(container).not.toBeEmptyDOMElement();
@@ -64,6 +66,23 @@ describe('ProjectListItem', () => {
     it('should show the number of data objects', () => {
         render(<ProjectListItem {...project} />, { wrapper: TestWrapper });
         expect(screen.getByText('0 data objects')).toBeInTheDocument();
+    });
+
+    it.each([
+        { size: 1000, narrow: false, label: '7 data objects (1 kB)' },
+        { size: 1000, narrow: true, label: '7 (1 kB)' },
+        { size: 0, narrow: true, label: '7' },
+    ])('should shorten the data label on a narrow window: $label', ({ size, narrow, label }) => {
+        const listeners = {
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+            addListener: vi.fn(),
+            removeListener: vi.fn(),
+        };
+        vi.stubGlobal('matchMedia', () => ({ matches: narrow, ...listeners }));
+        const stats = { ...project.stats, datasets: { count: 7, size } };
+        render(<ProjectListItem {...project} stats={stats as never} />, { wrapper: TestWrapper });
+        expect(screen.getByText(label)).toBeInTheDocument();
     });
 
     it('should show private access', () => {

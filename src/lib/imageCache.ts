@@ -39,7 +39,7 @@ class ImageCache {
                 // Manage cache size
                 if (this.cache.size >= this.maxSize) {
                     // Remove oldest entry (simple LRU)
-                    const firstKey = this.cache.keys().next().value;
+                    const [firstKey] = this.cache.keys();
                     if (firstKey) {
                         this.cache.delete(firstKey);
                     }
@@ -87,4 +87,3 @@ class ImageCache {
 
 // Export singleton instance
 export const imageCache = new ImageCache();
-export default ImageCache;

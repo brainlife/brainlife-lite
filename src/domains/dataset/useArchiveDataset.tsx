@@ -1,19 +1,19 @@
 import axiosInstance from '@/app/axios.config';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 import { datasetQueries } from './datasetQueries';
 
 function useArchiveDataset() {
     const queryClient = useQueryClient();
 
     return useMutation<
-        AxiosResponse,
+        unknown,
         AxiosError,
         { projectId: string; outputId: string; taskId: string; desc?: string },
         unknown
     >({
         mutationFn: async ({ projectId, outputId, taskId, desc }) => {
-            const res = await axiosInstance.post(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
+            const res = await axiosInstance.post<unknown>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
                 project: projectId,
                 output_id: outputId,
                 task_id: taskId,

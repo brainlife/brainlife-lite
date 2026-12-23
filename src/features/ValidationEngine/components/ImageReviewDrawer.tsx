@@ -19,8 +19,8 @@ import {
 } from '@mui/material';
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
 import { useState } from 'react';
-import type { Batch, MetricGroup } from '@/domains/validation/validationEngine';
-import { formatMetric } from '@/domains/validation/validationEngine';
+import { formatMetric, type Batch, type MetricGroup } from '@/domains/validation/validationEngine';
+import type { ReviewOverlay } from '@/domains/validation/ValidationImageReview.model';
 import { useImageReview } from '../hooks/useImageReview';
 import ReviewVolume from './ReviewVolume';
 import ScoringModeHelp from '../ScoringModeHelp';
@@ -231,7 +231,7 @@ export default function ImageReviewDrawer({
                         >
                             <Tabs
                                 value={review.group}
-                                onChange={(_, value) => review.setGroup(value)}
+                                onChange={(_, value: MetricGroup) => review.setGroup(value)}
                                 aria-label="Image scoring mode"
                             >
                                 <Tab value="raw" label="Raw" />
@@ -262,7 +262,7 @@ export default function ImageReviewDrawer({
                                 exclusive
                                 size="small"
                                 value={review.overlay}
-                                onChange={(_, value) => {
+                                onChange={(_, value: ReviewOverlay | null) => {
                                     if (value) review.setOverlay(value);
                                 }}
                                 aria-label="Image overlay"

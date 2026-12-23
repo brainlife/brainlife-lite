@@ -1,7 +1,7 @@
 import type { Row, Table } from '@tanstack/react-table';
 import { useCallback } from 'react';
 
-export type ShiftClickSelectEvent = { shiftKey: boolean };
+type ShiftClickSelectEvent = { shiftKey: boolean };
 export type ShiftClickSelectHandler<TData = unknown> = (row: Row<TData>, event: ShiftClickSelectEvent) => void;
 
 const anchorByTable = new WeakMap<object, { current: string | null }>();

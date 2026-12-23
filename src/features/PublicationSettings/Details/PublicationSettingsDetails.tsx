@@ -29,7 +29,7 @@ function PublicationSettingsDetails({
         () => contactIdsFor(publication.authors, publication.contributors),
         [publication.authors, publication.contributors]
     );
-    const { data: usersData, isLoading: usersAreLoading } = useQuery(userQueries.byIds.ids(contactIds, false));
+    const { data: usersData, isLoading: usersAreLoading } = useQuery(userQueries.byIds.ids(contactIds));
     const selectedAuthors = useMemo(
         () => profilesForContacts(publication.authors, usersData?.profiles),
         [publication.authors, usersData?.profiles]

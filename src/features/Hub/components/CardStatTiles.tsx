@@ -17,7 +17,8 @@ import StatTile from '@/ui/StatTile';
 
 function greeting(now: Date) {
     const hour = now.getHours();
-    return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    if (hour < 12) return 'Good morning';
+    return hour < 18 ? 'Good afternoon' : 'Good evening';
 }
 
 /** Greeting, then `children` (the SKAI bar), then four totals: data, runs and compute in the last 30 days, publications. */

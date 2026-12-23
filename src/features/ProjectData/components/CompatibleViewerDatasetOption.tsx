@@ -111,11 +111,9 @@ export default function CompatibleViewerDatasetOption({
                                     borderColor: 'divider',
                                     borderRadius: 1,
                                     bgcolor:
-                                        isItk && role === 'segmentation'
-                                            ? 'transparent'
-                                            : isLayerEnabled(file)
-                                              ? 'action.selected'
-                                              : 'transparent',
+                                        !(isItk && role === 'segmentation') && isLayerEnabled(file)
+                                            ? 'action.selected'
+                                            : 'transparent',
                                     '& .MuiFormControlLabel-label': {
                                         flex: 1,
                                         minWidth: 0,

@@ -1,6 +1,6 @@
 export type ResourceType = 'ssh' | 'aws_batch';
 
-export interface IResourceAwsConfig {
+interface IResourceAwsConfig {
     region?: string;
     batch_queue?: string;
     batch_compute_environment?: string;

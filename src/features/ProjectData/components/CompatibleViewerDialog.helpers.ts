@@ -77,6 +77,16 @@ export function chooseBaseFileChoices(availableFiles: SceneLayer[], chosenKey: s
     );
 }
 
+function getDatasetProblem(initialDatasets: IDataset[], viewer: ComboViewer, selected: IDataset[]): string {
+    if (new Set(initialDatasets.map(subjectKey)).size !== 1) return 'Choose datasets from exactly one subject.';
+    if (initialDatasets.some((dataset) => !roleFor(dataset, viewer))) {
+        return viewer === 'itksnap'
+            ? 'Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.'
+            : 'Choose anat/t1w, dwi, tensor, track/tck, tcks, and csd datasets only.';
+    }
+    return selectionError(selected, viewer);
+}
+
 export function getSelectionProblem({
     initialDatasets,
     viewer,
@@ -92,14 +102,7 @@ export function getSelectionProblem({
     scene: MrViewScene;
     isFilesSettled: boolean;
 }): string {
-    let problem =
-        new Set(initialDatasets.map(subjectKey)).size !== 1
-            ? 'Choose datasets from exactly one subject.'
-            : initialDatasets.some((dataset) => !roleFor(dataset, viewer))
-              ? viewer === 'itksnap'
-                  ? 'Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.'
-                  : 'Choose anat/t1w, dwi, tensor, track/tck, tcks, and csd datasets only.'
-              : selectionError(selected, viewer);
+    let problem = getDatasetProblem(initialDatasets, viewer, selected);
     if (!problem && isFilesSettled) {
         const missing = selected.filter((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id));
         if (missing.length)
@@ -115,35 +118,35 @@ export function getSelectionProblem({
 }
 
 export function getLayerSectionText(role: LayerRole, isItk: boolean) {
+    if (role === 'overlay') {
+        return {
+            heading: 'Additional images',
+            description: 'Select a dataset, then choose the images to load.',
+            emptyLabel: isItk ? 'additional image' : 'tensor',
+        };
+    }
+    if (isItk) {
+        return {
+            heading: 'Masks and parcellations',
+            description: 'Choose how to open each mask or parcellation. Segmentation is selected by default.',
+            emptyLabel: 'segmentation',
+        };
+    }
+    if (role === 'odf') {
+        return {
+            heading: 'CSD fiber orientations',
+            description: 'Select CSD lmax files to display as spherical-harmonic ODFs over the background image.',
+            emptyLabel: 'CSD',
+        };
+    }
     return {
-        heading:
-            role === 'overlay'
-                ? 'Additional images'
-                : isItk
-                  ? 'Masks and parcellations'
-                  : role === 'odf'
-                    ? 'CSD fiber orientations'
-                    : 'Tractography',
-        description:
-            role === 'overlay'
-                ? 'Select a dataset, then choose the images to load.'
-                : isItk
-                  ? 'Choose how to open each mask or parcellation. Segmentation is selected by default.'
-                  : role === 'odf'
-                    ? 'Select CSD lmax files to display as spherical-harmonic ODFs over the background image.'
-                    : 'Select the bundles you want to explore alongside the anatomy.',
-        emptyLabel:
-            role === 'overlay'
-                ? isItk
-                    ? 'additional image'
-                    : 'tensor'
-                : isItk
-                  ? 'segmentation'
-                  : role === 'odf'
-                    ? 'CSD'
-                    : 'tract',
+        heading: 'Tractography',
+        description: 'Select the bundles you want to explore alongside the anatomy.',
+        emptyLabel: 'tract',
     };
 }
+
+const itkRoleLabels = { base: 'base image', overlay: 'additional image', segmentation: 'segmentation' };
 
 export function getSceneSummaryText(
     layers: SceneLayer[],
@@ -154,9 +157,7 @@ export function getSceneSummaryText(
         ? (['base', 'overlay', 'segmentation'] as const)
               .map((role) => {
                   const count = layers.filter((layer) => layer.role === role).length;
-                  const label =
-                      role === 'base' ? 'base image' : role === 'overlay' ? 'additional image' : 'segmentation';
-                  return `${count} ${label}${count === 1 ? '' : 's'}`;
+                  return `${count} ${itkRoleLabels[role]}${count === 1 ? '' : 's'}`;
               })
               .join(' · ')
         : `${layers.filter((layer) => layer.role !== 'base').length} images, CSD files, and tracts`;

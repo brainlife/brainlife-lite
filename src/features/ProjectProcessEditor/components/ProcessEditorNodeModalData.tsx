@@ -81,7 +81,7 @@ function SecondaryTaskAccordion({
     );
 }
 
-function ProcessEditorNodeModalData({
+function ProcessEditorNodeModalDataDetails({
     data,
     tasksById,
 }: {
@@ -96,7 +96,6 @@ function ProcessEditorNodeModalData({
     const secondaryArchiveTask = data.secondaryArchiveTaskId ? tasksById.get(data.secondaryArchiveTaskId) : undefined;
     const isInputOrStaging = data.role === 'input' || data.role === 'staging';
     const producerStatusFinished = data.producerStatus === ETaskStatus.FINISHED;
-    const subjectSession = formatSubjectSession(data.subject, data.session);
     const metaRows = useMemo((): IConfigRow[] => {
         return Object.entries(data.output?.meta || {}).map(([key, value]) => {
             let parsedValue;
@@ -115,6 +114,89 @@ function ProcessEditorNodeModalData({
             };
         });
     }, [data.output]);
+
+    if (!producerTask) {
+        return <Typography color="error">Could not find the task that produced this data</Typography>;
+    }
+
+    if (isInputOrStaging) {
+        return (
+            <Stack spacing={2}>
+                <SidePanelTaskActions
+                    datasetId={data.datasetId}
+                    task={producerTask}
+                    output={data.output}
+                    userId={auth.payload.sub?.toString()}
+                    token={auth.jwt}
+                    refreshJwt={refreshJwt}
+                />
+                {isStagingTask(producerTask) && <SidePanelTaskRun appTask={producerTask} token={auth.jwt} />}
+            </Stack>
+        );
+    }
+
+    return (
+        <Stack>
+            <Box sx={{ mb: 2 }}>
+                {producerStatusFinished ? (
+                    <SidePanelTaskActions
+                        datasetId={data.datasetId}
+                        task={producerTask}
+                        output={data.output}
+                        userId={auth.payload.sub?.toString()}
+                        token={auth.jwt}
+                        refreshJwt={refreshJwt}
+                        archive={{
+                            projectId,
+                            outputId: validatorTask ? validatorTask.config?._outputs?.[0]?.id : data.output.id,
+                            taskId: validatorTask ? validatorTask._id : producerTask._id,
+                            desc: validatorTask ? validatorTask.config?._outputs?.[0]?.desc : data.output.desc,
+                        }}
+                    />
+                ) : (
+                    <Typography variant="body2" color="warning.dark">
+                        This output has not been produced yet.
+                    </Typography>
+                )}
+            </Box>
+
+            <Box>
+                {validatorTask && (
+                    <SecondaryTaskAccordion title="Validation" task={validatorTask} defaultExpanded={true}>
+                        <DisplayValidatorResult
+                            token={auth.jwt}
+                            outputId={data.output.id}
+                            outputDatatype={data.output.datatype}
+                            validatorTask={validatorTask}
+                        />
+                    </SecondaryTaskAccordion>
+                )}
+                <DenseAccordion title="Metadata">
+                    {metaRows.length === 0 ? (
+                        <Typography variant="caption" color="text.secondary">
+                            No metadata
+                        </Typography>
+                    ) : (
+                        <BaseConfigTable configs={metaRows} />
+                    )}
+                </DenseAccordion>
+                {archiveTask && <SecondaryTaskAccordion title="Archive Status" task={archiveTask} />}
+                {secondaryArchiveTask && (
+                    <SecondaryTaskAccordion title="Secondary archive" task={secondaryArchiveTask} />
+                )}
+            </Box>
+        </Stack>
+    );
+}
+
+function ProcessEditorNodeModalData({
+    data,
+    tasksById,
+}: {
+    data: IProcessEditorDataNodeData;
+    tasksById: Map<string, ITask>;
+}) {
+    const subjectSession = formatSubjectSession(data.subject, data.session);
 
     return (
         <>
@@ -149,76 +231,7 @@ function ProcessEditorNodeModalData({
                 </Stack>
             </DialogTitle>
             <DialogContent dividers>
-                {!producerTask ? (
-                    <Typography color="error">Could not find the task that produced this data</Typography>
-                ) : isInputOrStaging ? (
-                    <Stack spacing={2}>
-                        <SidePanelTaskActions
-                            datasetId={data.datasetId}
-                            task={producerTask}
-                            output={data.output}
-                            userId={auth.payload.sub?.toString()}
-                            token={auth.jwt}
-                            refreshJwt={refreshJwt}
-                        />
-                        {isStagingTask(producerTask) && <SidePanelTaskRun appTask={producerTask} token={auth.jwt} />}
-                    </Stack>
-                ) : (
-                    <Stack>
-                        <Box sx={{ mb: 2 }}>
-                            {producerStatusFinished ? (
-                                <SidePanelTaskActions
-                                    datasetId={data.datasetId}
-                                    task={producerTask}
-                                    output={data.output}
-                                    userId={auth.payload.sub?.toString()}
-                                    token={auth.jwt}
-                                    refreshJwt={refreshJwt}
-                                    archive={{
-                                        projectId,
-                                        outputId: validatorTask
-                                            ? validatorTask.config?._outputs?.[0]?.id
-                                            : data.output.id,
-                                        taskId: validatorTask ? validatorTask._id : producerTask._id,
-                                        desc: validatorTask
-                                            ? validatorTask.config?._outputs?.[0]?.desc
-                                            : data.output.desc,
-                                    }}
-                                />
-                            ) : (
-                                <Typography variant="body2" color="warning.dark">
-                                    This output has not been produced yet.
-                                </Typography>
-                            )}
-                        </Box>
-
-                        <Box>
-                            {validatorTask && (
-                                <SecondaryTaskAccordion title="Validation" task={validatorTask} defaultExpanded={true}>
-                                    <DisplayValidatorResult
-                                        token={auth.jwt}
-                                        outputId={data.output.id}
-                                        outputDatatype={data.output.datatype}
-                                        validatorTask={validatorTask}
-                                    />
-                                </SecondaryTaskAccordion>
-                            )}
-                            <DenseAccordion title="Metadata">
-                                {metaRows.length === 0 ? (
-                                    <Typography variant="caption" color="text.secondary">
-                                        No metadata
-                                    </Typography>
-                                ) : (
-                                    <BaseConfigTable configs={metaRows} />
-                                )}
-                            </DenseAccordion>
-                            {archiveTask && <SecondaryTaskAccordion title="Archive Status" task={archiveTask} />}
-                            {secondaryArchiveTask && (
-                                <SecondaryTaskAccordion title="Secondary archive" task={secondaryArchiveTask} />
-                            )}
-                        </Box>
-                    </Stack>
-                )}
+                <ProcessEditorNodeModalDataDetails data={data} tasksById={tasksById} />
             </DialogContent>
         </>
     );

@@ -1,6 +1,6 @@
 import { isMock, isSpec } from './placementFiles.helpers.mjs';
 
-const AXIOS_CLIENT = 'src/app/axios.config.ts';
+const AXIOS_CLIENTS = ['src/app/axios.config.ts', 'src/lib/plainHttp.ts'];
 
 /** @param {string} file */
 const layerOf = (file) => file.split('/')[1];
@@ -14,7 +14,7 @@ const isBackendRoot = (file, importMap, networkFiles) =>
     layerOf(file) === 'domains' &&
     (/^(?!use[A-Z])[a-z]\w*Queries\.tsx?$/.test(file.split('/').pop()) ||
         /\.model\.tsx?$/.test(file) ||
-        importMap.get(file)?.has(AXIOS_CLIENT) ||
+        AXIOS_CLIENTS.some((client) => importMap.get(file)?.has(client)) ||
         networkFiles.has(file));
 
 /**

@@ -23,7 +23,6 @@ export type {
     EmberSearchOptions,
     EmberSearchRequest,
     EmberTableFiltersState,
-    EmberView,
 } from './EmberNavigationContext.defs';
 
 export interface EmberNavigationContextValue {

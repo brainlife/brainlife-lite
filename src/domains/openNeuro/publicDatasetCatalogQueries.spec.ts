@@ -1,17 +1,17 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
-import axios from 'axios';
+import plainHttp from '@/lib/plainHttp';
 import axiosInstance from '@/app/axios.config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { publicDatasetCatalogQueries } from './publicDatasetCatalogQueries';
 
-vi.mock('axios', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/lib/plainHttp', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 const catalogRequest = vi.fn();
 const nwbRequest = vi.fn();
 beforeEach(() => {
     catalogRequest.mockReset();
     nwbRequest.mockReset().mockResolvedValue({ data: { count: 0, next: null, results: [] } });
-    vi.mocked(axios.get)
+    vi.mocked(plainHttp.get)
         .mockReset()
         .mockImplementation((url, options) =>
             new URL(url).pathname.endsWith('/search/') ? nwbRequest(url, options) : catalogRequest(url, options)
@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe('datatype names', () => {
-    it('reads the warehouse datatype list through the shared client, not plain axios', async () => {
+    it('reads the warehouse datatype list through the shared client, not the plain client', async () => {
         vi.mocked(axiosInstance.get).mockResolvedValue({ data: { datatypes: [{ _id: '1', name: 'neuro/nwb' }] } });
         const client = new QueryClient();
         expect(await client.fetchQuery(publicDatasetCatalogQueries.datatypeNames())).toEqual([
@@ -33,7 +33,7 @@ describe('datatype names', () => {
             params: { find: {}, select: 'name', limit: 1000 },
             timeout: 30_000,
         });
-        expect(axios.get).not.toHaveBeenCalled();
+        expect(plainHttp.get).not.toHaveBeenCalled();
         client.clear();
     });
 });
@@ -181,7 +181,7 @@ describe('complete public catalogs', () => {
             const result = await fetch();
             expect(result).toHaveLength(31);
             expect(result[30].identifier).toBe('30');
-            const firstUrl = new URL(vi.mocked(axios.get).mock.calls[0][0]);
+            const firstUrl = new URL(vi.mocked(plainHttp.get).mock.calls[0][0]);
             expect(firstUrl.searchParams.get('draft')).toBe('true');
             expect(firstUrl.searchParams.get('empty')).toBe('true');
             expect(firstUrl.searchParams.get('embargoed')).toBe('false');

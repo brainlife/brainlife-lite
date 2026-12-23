@@ -12,12 +12,13 @@ import { IResource } from '@/domains/resource/Resource.model';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import { lineClampSx } from '@/ui/sx.helpers';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
-export function getResourceLabel(resource: IResource): string {
+function getResourceLabel(resource: IResource): string {
     return resource.name || resource._id || 'Unknown resource';
 }
 
-export function getResourceGroupLabel(resource: IResource, userId: string | undefined): string {
+function getResourceGroupLabel(resource: IResource, userId: string | undefined): string {
     if (isPublicResource(resource)) return 'Public';
     if (isResourceOwner(resource, userId)) return 'Owned';
     if (isResourceAdmin(resource, userId)) return 'Administrated';
@@ -87,7 +88,7 @@ function ResourceSelector({
                     />
                 ))
             }
-            renderOption={(props, resource) => {
+            renderOption={(props: AutocompleteOptionProps, resource) => {
                 const { key, ...optionProps } = props;
                 return (
                     <Box key={key} component="li" {...optionProps} width="100%" minWidth={0}>

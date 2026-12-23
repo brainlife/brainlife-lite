@@ -4,7 +4,7 @@ import { EMessageType, IForm, IFormResponse, SkaiLocationState } from '@/domains
 
 const consumedSkaiPromptIds = new Set<string>();
 
-export interface ChatComposerNavigation {
+interface ChatComposerNavigation {
     location: { pathname: string; state: unknown };
     navigate: (path: string, options: { replace: boolean; state: null }) => void | Promise<void>;
 }

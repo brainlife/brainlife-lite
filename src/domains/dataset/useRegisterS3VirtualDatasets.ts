@@ -4,7 +4,7 @@ import { IDataset } from '@/domains/dataset/Dataset.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-export interface S3DatatypeFileMapping {
+interface S3DatatypeFileMapping {
     id: string;
     path: string;
 }

@@ -5,6 +5,13 @@ import { Download } from 'lucide-react';
 import { useAuth } from '@/app/AuthContext';
 import { engineApi } from '@/domains/validation/validationEngine';
 
+function inputImagesHint(isLoading: boolean, isError: boolean) {
+    if (isLoading) return 'Checking available images…';
+    return isError
+        ? 'Input downloads are not available yet. Contact an administrator for the microscopy images.'
+        : 'Microscopy images only; reference masks stay undisclosed.';
+}
+
 export default function InputImagesDownload({ compact = false }: { compact?: boolean }) {
     const { auth } = useAuth();
     const manifest = useQuery({
@@ -87,11 +94,7 @@ export default function InputImagesDownload({ compact = false }: { compact?: boo
                     color: 'text.secondary',
                 }}
             >
-                {manifest.isLoading
-                    ? 'Checking available images…'
-                    : manifest.isError
-                      ? 'Input downloads are not available yet. Contact an administrator for the microscopy images.'
-                      : 'Microscopy images only; reference masks stay undisclosed.'}
+                {inputImagesHint(manifest.isLoading, manifest.isError)}
             </Typography>
             {manifest.isError && (
                 <Button

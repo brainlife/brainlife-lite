@@ -28,6 +28,12 @@ const GROUP_TITLES: Record<PaletteItem['kind'], string | null> = {
     conversation: 'SKAI conversations',
 };
 
+function PaletteItemIcon({ kind }: { kind: PaletteItem['kind'] }) {
+    if (kind === 'ask') return <SkaiIcon size={18} />;
+    if (kind === 'project') return <FolderOpen size={16} />;
+    return <MessageSquare size={16} />;
+}
+
 /** ⌘K / Ctrl+K anywhere: ask SKAI, or jump to one of your projects or SKAI conversations. */
 function CommandPalette() {
     const { auth } = useAuth();
@@ -130,13 +136,7 @@ function CommandPalette() {
                                     <ListItemIcon
                                         sx={{ minWidth: 32, color: item.kind === 'ask' ? 'primary.main' : undefined }}
                                     >
-                                        {item.kind === 'ask' ? (
-                                            <SkaiIcon size={18} />
-                                        ) : item.kind === 'project' ? (
-                                            <FolderOpen size={16} />
-                                        ) : (
-                                            <MessageSquare size={16} />
-                                        )}
+                                        <PaletteItemIcon kind={item.kind} />
                                     </ListItemIcon>
                                     <ListItemText primary={item.label} slotProps={{ primary: { noWrap: true } }} />
                                 </ListItemButton>

@@ -5,14 +5,6 @@ import { IApp } from '@/domains/app/App.model';
 import { getId } from '@/lib/mongoId';
 import { isValidatorService } from '@/domains/task/Task.helpers';
 
-export const getDatasetValidatorTaskId = (dataset: IDataset) => {
-    if (isValidatorService(dataset.prov?.task?.service || '')) {
-        return dataset.prov?.task_id;
-    } else {
-        return ''; // no validator
-    }
-};
-
 // retrieves the original task that generated this dataset
 export const getDatasetAppTaskId = (dataset: IDataset | undefined) => {
     if (!dataset) return '';

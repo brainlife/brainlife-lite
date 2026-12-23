@@ -147,7 +147,7 @@ function isJsonFile(fileName: string, contentType: string) {
 
 function tryFormatJson(content: string) {
     try {
-        const parsed = JSON.parse(content);
+        const parsed = JSON.parse(content) as unknown;
         return JSON.stringify(parsed, null, 2);
     } catch {
         return null;
@@ -171,10 +171,8 @@ export function prepareTextPreview(
         const formatted = tryFormatJson(content);
         if (formatted !== null) return { content: formatted, kind: 'json' };
     }
-    return {
-        content,
-        kind: isMarkdownFile(fileName) ? 'markdown' : getMonacoLanguage(fileName) !== 'plaintext' ? 'code' : 'text',
-    };
+    if (isMarkdownFile(fileName)) return { content, kind: 'markdown' };
+    return { content, kind: getMonacoLanguage(fileName) !== 'plaintext' ? 'code' : 'text' };
 }
 
 function escapeHtml(value: string) {

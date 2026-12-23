@@ -5,6 +5,12 @@ import { AlertCircle, CheckIcon, CopyIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 
+function CopyCitationIcon({ isFetching, showIsCopied }: { isFetching: boolean; showIsCopied: boolean }) {
+    if (isFetching) return <CircularProgress color="primary" size={16} />;
+    if (showIsCopied) return <CheckIcon color="green" size={16} />;
+    return <CopyIcon size={16} />;
+}
+
 function CopyButtonCitation({ doi }: { doi: string | undefined }) {
     const queryClient = useQueryClient();
     const { enqueueSnackbar } = useSnackbar();
@@ -61,13 +67,7 @@ function CopyButtonCitation({ doi }: { doi: string | undefined }) {
                 aria-label="Copy bibtext citation"
                 disabled={!doi || isFetching}
             >
-                {isFetching ? (
-                    <CircularProgress color="primary" size={16} />
-                ) : showIsCopied ? (
-                    <CheckIcon color="green" size={16} />
-                ) : (
-                    <CopyIcon size={16} />
-                )}
+                <CopyCitationIcon isFetching={isFetching} showIsCopied={showIsCopied} />
             </IconButton>
         </Tooltip>
     );

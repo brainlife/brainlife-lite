@@ -76,18 +76,21 @@ export function useTaskFileList({
             );
         } else files = ssh.data || [];
     }
+    let error = '';
+    if (query.error) {
+        error =
+            awsRunId && apiError(query.error).status === 409
+                ? awsBatchRequestError(query.error, 'task files').message
+                : apiError(query.error).message;
+    } else if (awsRunId && provenanceChanged) {
+        error = 'The saved file list changed while loading. Refresh to load it again.';
+    }
     return {
         files,
         available,
         metadata: awsRunId && !query.error && !invalid ? metadata : undefined,
         invalidated: invalid || runChanged,
-        error: query.error
-            ? awsRunId && apiError(query.error).status === 409
-                ? awsBatchRequestError(query.error, 'task files').message
-                : apiError(query.error).message
-            : awsRunId && provenanceChanged
-              ? 'The saved file list changed while loading. Refresh to load it again.'
-              : '',
+        error,
         loading: active && query.isLoading,
         refreshing: active && query.isRefetching,
         loadingMore: aws.isFetchingNextPage,

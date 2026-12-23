@@ -8,7 +8,7 @@ import type { IPipelineGroupNodeData, IPipelineNodeHandle } from '@/domains/pipe
 const HANDLE_SIZE = 15;
 
 /** Blue-grey default when the group has no color — readable for dashed border + fill. */
-export const DEFAULT_GROUP_FILL = '#546e7a';
+const DEFAULT_GROUP_FILL = '#546e7a';
 
 export function resolveGroupColor(color: string | undefined): string {
     if (!color || color === 'inherit') return DEFAULT_GROUP_FILL;
@@ -91,6 +91,9 @@ function PipelineGroupNode({ id, data }: NodeProps<IPipelineGroupNodeData>) {
     const fillColor = resolveGroupColor(color);
     const borderColor = isInactive ? theme.palette.grey[hasCustomColor ? 500 : 600] : fillColor;
 
+    const expandedFillOpacity = isInactive ? 0.08 : 0.12;
+    const collapsedFillOpacity = isInactive ? 0.16 : 0.28;
+
     const headerChips = (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, alignSelf: 'flex-start' }}>
             <Chip
@@ -134,7 +137,7 @@ function PipelineGroupNode({ id, data }: NodeProps<IPipelineGroupNodeData>) {
                 borderColor,
                 borderRadius: 8,
                 boxShadow: 'none',
-                bgcolor: alpha(fillColor, expanded ? (isInactive ? 0.08 : 0.12) : isInactive ? 0.16 : 0.28),
+                bgcolor: alpha(fillColor, expanded ? expandedFillOpacity : collapsedFillOpacity),
                 ...(expanded
                     ? {
                           width: '100%',

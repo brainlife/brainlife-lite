@@ -9,7 +9,10 @@ function useCreateResource() {
 
     return useMutation<IResource, AxiosError, Partial<IResource>>({
         mutationFn: async (resource) => {
-            const res = await axiosInstance.post(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, resource);
+            const res = await axiosInstance.post<IResource>(
+                `${import.meta.env.VITE_AMARETTI_API_URL}resource`,
+                resource
+            );
             return res.data;
         },
         onSuccess: () => {

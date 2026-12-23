@@ -1,5 +1,6 @@
 import { Box, Typography, TypographyOwnProps } from '@mui/material';
 import { GitBranch } from 'lucide-react';
+import { toSxArray } from '@/ui/sx.helpers';
 
 function DisplayService({
     service,
@@ -39,7 +40,7 @@ function DisplayService({
                             textOverflow: 'ellipsis',
                             maxWidth: '50%',
                         },
-                        ...(Array.isArray(serviceSx) ? serviceSx : serviceSx ? [serviceSx] : []),
+                        ...toSxArray(serviceSx),
                         (theme) => theme.applyStyles('dark', { color: 'secondary.contrastText' }),
                     ]}
                 >
@@ -59,7 +60,7 @@ function DisplayService({
                             textOverflow: 'ellipsis',
                             maxWidth: '50%',
                         },
-                        ...(Array.isArray(branchSx) ? branchSx : branchSx ? [branchSx] : []),
+                        ...toSxArray(branchSx),
                     ]}
                 >
                     <GitBranch size={10} style={{ verticalAlign: 'middle', marginRight: '6px' }} />

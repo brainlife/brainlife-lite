@@ -4,8 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import TaskFiles from './TaskFiles';
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), enqueueSnackbar: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), plainGet: vi.fn(), enqueueSnackbar: vi.fn() }));
 vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
+vi.mock('@/lib/plainHttp', () => ({ default: { get: mocks.plainGet } }));
 vi.mock('notistack', () => ({
     useSnackbar: () => ({ enqueueSnackbar: mocks.enqueueSnackbar }),
     enqueueSnackbar: mocks.enqueueSnackbar,
@@ -50,21 +51,19 @@ function setup(onRunInvalidated = vi.fn()) {
 beforeEach(() => {
     vi.stubEnv('VITE_AMARETTI_API_URL', '/api/');
     mocks.get.mockReset();
+    mocks.plainGet.mockReset();
     mocks.enqueueSnackbar.mockReset();
 });
 afterEach(() => {
     cleanup();
     clients.splice(0).forEach((client) => client.clear());
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
 });
 
 it.each([
     ['config.json', '{"threads":8}'],
     ['cloudwatch.log', 'A previous run recorded: Segmentation fault'],
 ])('previews and downloads legacy %s while retaining the selected run ID', async (filename, content) => {
-    const fetch = vi.fn();
-    vi.stubGlobal('fetch', fetch);
     const downloaded: string[] = [];
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
         downloaded.push(this.href);
@@ -105,7 +104,7 @@ it.each([
         expect(screen.queryByRole('alert')).toBeNull();
         expect(screen.queryByRole('button', { name: 'Jump to error' })).toBeNull();
         expect(onRunInvalidated).not.toHaveBeenCalled();
-        expect(fetch).not.toHaveBeenCalled();
+        expect(mocks.plainGet).not.toHaveBeenCalled();
     } finally {
         click.mockRestore();
     }

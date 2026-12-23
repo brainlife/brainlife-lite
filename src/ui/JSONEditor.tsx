@@ -1,9 +1,8 @@
 import Editor, { OnValidate } from '@monaco-editor/react';
 
 type IJSONPrimitive = string | number | boolean | null;
-export type IJSONObject = { [key: string]: IJSONPrimitive | IJSONObject | IJSONArray };
+type IJSONObject = { [key: string]: IJSONPrimitive | IJSONObject | IJSONArray };
 type IJSONArray = (IJSONPrimitive | IJSONObject | IJSONArray)[];
-export type IJSON = IJSONPrimitive | IJSONObject | IJSONArray;
 
 function JSONEditor({
     value,

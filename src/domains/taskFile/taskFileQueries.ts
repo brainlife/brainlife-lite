@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import axiosInstance from '@/app/axios.config';
-import axios from 'axios';
+import { CanceledError, isAxiosError } from 'axios';
 import { ITaskFilePreview } from './TaskFilePreview.model';
 
 export const TASK_FILE_PREVIEW_MAX_BYTES = 1024 * 1024;
@@ -43,7 +43,7 @@ export const taskFileQueries = {
                     `${import.meta.env.VITE_AMARETTI_API_URL}task/ls/${taskId}?p=${path}`
                 );
 
-                if (axios.isAxiosError(res)) {
+                if (isAxiosError<{ message?: string }>(res)) {
                     if (res.response?.data?.message) {
                         throw new Error(res.response.data.message);
                     } else {
@@ -69,7 +69,7 @@ export const taskFileQueries = {
                 if (size !== undefined && size > TASK_FILE_PREVIEW_MAX_BYTES) throw new TaskFilePreviewTooLargeError();
                 const controller = new AbortController();
                 const abort = () => controller.abort();
-                if (signal.aborted) throw new axios.CanceledError('Preview closed');
+                if (signal.aborted) throw new CanceledError('Preview closed');
                 signal.addEventListener('abort', abort, { once: true });
                 let tooLarge = false;
                 try {
@@ -91,7 +91,7 @@ export const taskFileQueries = {
                         }
                     );
                     if (tooLarge) throw new TaskFilePreviewTooLargeError();
-                    if (controller.signal.aborted) throw new axios.CanceledError('Preview closed');
+                    if (controller.signal.aborted) throw new CanceledError('Preview closed');
                     const bytes = new Uint8Array(response.data);
                     if (bytes.byteLength > TASK_FILE_PREVIEW_MAX_BYTES) throw new TaskFilePreviewTooLargeError();
                     let controlBytes = 0;

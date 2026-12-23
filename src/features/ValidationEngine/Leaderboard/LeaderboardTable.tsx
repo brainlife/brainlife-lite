@@ -51,6 +51,7 @@ export default function LeaderboardTable({
 }) {
     const [tablePage, setTablePage] = useState(0);
     const [tableSize, setTableSize] = useState(20);
+    const sortArrow = metricDirection(columns[0]) === 'lower' ? '↓' : '↑';
     const currentTablePage = Math.min(tablePage, Math.max(0, Math.ceil(shown.length / tableSize) - 1));
     useEffect(() => {
         setTablePage(0);
@@ -79,7 +80,7 @@ export default function LeaderboardTable({
                                         color: i === 0 ? 'primary.main' : undefined,
                                     }}
                                 >
-                                    {metricLabel(key)} {i === 0 ? (metricDirection(key) === 'lower' ? '↓' : '↑') : ''}
+                                    {metricLabel(key)} {i === 0 ? sortArrow : ''}
                                 </TableCell>
                             ))}
                             <TableCell sx={{ width: { xs: 28, sm: 42 } }}>

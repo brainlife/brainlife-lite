@@ -1,7 +1,6 @@
 export type ReviewMetricGroup = 'raw' | 'target_informed_neighbor_corrected';
-export type ReviewLayer = 'microscopy' | 'prediction' | 'reference';
 export type ReviewOverlay = 'prediction' | 'reference' | 'errors';
-export type ReviewImage = {
+type ReviewImage = {
     id: string;
     label: string;
     subject: string;

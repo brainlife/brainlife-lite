@@ -92,6 +92,10 @@ describe('persistent public catalog cache', () => {
             { data, updatedAt: Date.now() - 25 * 60 * 60 * 1000 },
             { data: [null], updatedAt: Date.now() },
             { data, updatedAt: Date.now() + 60_000 },
+            { data, updatedAt: 'yesterday' },
+            { updatedAt: Date.now() },
+            'not a snapshot',
+            null,
         ]) {
             const client = new QueryClient();
             const cache = startPublicCatalogCache(
@@ -114,6 +118,29 @@ describe('persistent public catalog cache', () => {
         cache.stop();
         client.clear();
     });
+    it.each([
+        [['ember', 'datasets', 'complete-public-catalog'], [{ identifier: 'a' }], [{ identifier: 1 }]],
+        [['bossDB', 'collections', 'catalog'], { bloss18: { id: 'a' } }, { bloss18: null }],
+        [['collections'], [{ _id: 'a' }], ['a']],
+        [['public-datasets', 'datatype-names'], [{ _id: 'a', name: 'dwi' }], [{ _id: 'a' }]],
+    ])('restores %j only when every entry has its text fields', async (queryKey, valid, malformed) => {
+        const restore = async (stored: unknown) => {
+            const client = new QueryClient();
+            const cache = startPublicCatalogCache(
+                client,
+                storage(async (id) =>
+                    id.endsWith(JSON.stringify(queryKey)) ? { data: stored, updatedAt: Date.now() } : undefined
+                )
+            );
+            await cache.restored;
+            const restored = client.getQueryData(queryKey);
+            cache.stop();
+            client.clear();
+            return restored;
+        };
+        expect(await restore(valid)).toEqual(valid);
+        expect(await restore(malformed)).toBeUndefined();
+    });
     it('tolerates unavailable storage without affecting live fetches', async () => {
         const client = new QueryClient();
         const disk = storage(async () => {
@@ -128,9 +155,10 @@ describe('persistent public catalog cache', () => {
     });
 });
 
+const counts = { bloss18: 3 };
+
 it('persists and restores compact BossDB channel counts', async () => {
     const countsKey = ['bossDB', 'channel-counts'];
-    const counts = { bloss18: 3 };
     const client = new QueryClient();
     const disk = storage();
     const cache = startPublicCatalogCache(client, disk);

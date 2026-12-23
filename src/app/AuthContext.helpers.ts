@@ -40,13 +40,13 @@ export const initialAuth: IAuth = {
 
 const POST_LOGIN_SEARCH_KEY = 'postLoginSearchParams';
 
-export const stashPostLoginSearch = () => {
+const stashPostLoginSearch = () => {
     const search = window.location.search;
     if (!search) return;
     sessionStorage.setItem(POST_LOGIN_SEARCH_KEY, search);
 };
 
-export const restorePostLoginSearch = () => {
+const restorePostLoginSearch = () => {
     const search = sessionStorage.getItem(POST_LOGIN_SEARCH_KEY);
     if (search === null) return;
     sessionStorage.removeItem(POST_LOGIN_SEARCH_KEY);
@@ -65,7 +65,7 @@ export const redirectToBrainlifeLogin = () => {
 export const isPlatformAdmin = (payload: Pick<IAuth['payload'], 'scopes'>) =>
     payload.scopes?.warehouse?.includes('admin') ?? false;
 
-export const jwtIsExpired = (jwtPayload: IAuth['payload']) => {
+const jwtIsExpired = (jwtPayload: IAuth['payload']) => {
     if (!jwtPayload.exp) return true;
     return Date.now() >= jwtPayload.exp * 1000;
 };
@@ -84,7 +84,7 @@ export const tryParseJWT = (jwt: string, doExpirationCheck: boolean): IAuth | nu
     }
 };
 
-export const stripJwtFromUrl = () => {
+const stripJwtFromUrl = () => {
     const searchParams = new URLSearchParams(window.location.search);
     if (!searchParams.has('jwt')) return;
 

@@ -34,7 +34,7 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
     const { app } = draft;
     const maintainerIds = app.admins ?? [];
     const { data: usersData, isLoading: isLoadingUsers } = useQuery({
-        ...userQueries.byIds.ids(maintainerIds, false),
+        ...userQueries.byIds.ids(maintainerIds),
         placeholderData: keepPreviousData,
     });
     const selectedMaintainers = useMemo(() => {

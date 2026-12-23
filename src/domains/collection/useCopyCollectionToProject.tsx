@@ -12,7 +12,7 @@ function useCopyCollectionToProject() {
         unknown
     >({
         mutationFn: async ({ collectionId, projectId, datatypeIds }) => {
-            const res = await axiosInstance.post(
+            const res = await axiosInstance.post<unknown>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}datalad/import/${collectionId}`,
                 {
                     project: projectId,

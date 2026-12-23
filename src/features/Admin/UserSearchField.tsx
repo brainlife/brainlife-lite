@@ -4,6 +4,7 @@ import { Autocomplete, Box, InputAdornment, Stack, TextField, Typography } from 
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { AutocompleteOptionProps } from '@/ui/autocompleteOption';
 
 /** Server-side (regex) user search, single-select. Shared by the Admin tabs. */
 export function UserSearchField({
@@ -65,7 +66,7 @@ export function UserSearchField({
             }
             filterOptions={(options) => options}
             noOptionsText={debouncedQuery.length > 0 ? 'No users found' : 'Type to search users'}
-            renderOption={(props, user) => {
+            renderOption={(props: AutocompleteOptionProps, user) => {
                 const { key, ...optionProps } = props;
                 return (
                     <Box key={key} component="li" {...optionProps} width="100%" minWidth={0}>
@@ -108,5 +109,3 @@ export function UserSearchField({
         />
     );
 }
-
-export default UserSearchField;

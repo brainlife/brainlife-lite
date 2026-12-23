@@ -4,7 +4,7 @@ import { Autocomplete, TextField, TextFieldProps } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-export type UserProjectMembership = 'owner' | 'admin' | 'member' | 'guest';
+type UserProjectMembership = 'owner' | 'admin' | 'member' | 'guest';
 
 const DEFAULT_MEMBERSHIPS: UserProjectMembership[] = ['owner', 'admin', 'member'];
 
@@ -20,7 +20,7 @@ function SelectUserProject({
     fullWidth = true,
     userId,
 }: {
-    value: string | undefined;
+    value: string | null | undefined;
     onChange: (projectId: string | undefined, project: IProject | undefined) => void;
     /** Which membership buckets to include. Defaults to owner, admin, and member. */
     memberships?: UserProjectMembership[];

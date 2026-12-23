@@ -11,7 +11,6 @@ import { IApp } from '@/domains/app/App.model';
 import { ITask } from '@/domains/instance/Instance.model';
 
 export const NODE_SIZE = 80;
-export const MAX_NUM_OF_LINES = 4;
 
 export const toUserFriendlyServiceName = (serviceName: string) => {
     if (serviceName === 'brainlife/app-noop') {
@@ -30,7 +29,7 @@ const isNoop = (serviceName: string) => {
 };
 
 const deepCopy = <T>(obj: T[]): T[] => {
-    return JSON.parse(JSON.stringify(obj));
+    return JSON.parse(JSON.stringify(obj)) as T[];
 };
 
 const getLayoutedElements = (
@@ -41,7 +40,6 @@ const getLayoutedElements = (
 ) => {
     const layoutedNodes = nodes.map((node) => {
         if (node.hidden) return node;
-        if (node.data?.ignoreLayout) return node;
         const nodeWithPosition = dagreGraph.node(node.id);
         const newNode = {
             ...node,

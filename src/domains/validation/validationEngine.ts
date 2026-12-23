@@ -1,15 +1,13 @@
 import { isAxiosError } from 'axios';
 import api from '@/app/axios.config';
 import { putUploadPart } from '@/domains/validation/validationEngineUpload';
-
-export const ENGINE_PATH = '/validation-engine';
 export function canUseValidationEngine(scopes?: string[]) {
     return !!scopes?.some((scope) => scope === 'admin' || scope === 'engine-teams');
 }
 
 export type Metadata = { subject?: string; stain?: string; crop?: string; modality?: string; method?: string };
 export type GroundTruth = Metadata & { id: string; datatype: string; filename: string };
-export type Datatype = {
+type Datatype = {
     id: string;
     name: string;
     label: string;
@@ -41,7 +39,7 @@ export type InputManifest = {
     subjectCount: number;
     files: { filename: string; path: string; predictionPath: string }[];
 };
-export type StorageRecovery = {
+type StorageRecovery = {
     state: 'waiting' | 'retrying' | 'ready' | 'exhausted' | 'blocked';
     canRetry: boolean;
     attempts?: number;
@@ -69,29 +67,6 @@ export type Submission = {
     labelRequired?: boolean;
 };
 export const TERMINAL = new Set(['complete', 'failed', 'needs_attention']);
-export const STAGES = [
-    'provisioning',
-    'awaiting_upload',
-    'queued',
-    'importing',
-    'staging',
-    'evaluating',
-    'archiving',
-    'complete',
-];
-export const STATUS_LABELS: Record<string, string> = {
-    provisioning: 'Preparing team projects',
-    aggregating: 'Calculating team averages',
-    awaiting_upload: 'Waiting for upload',
-    queued: 'Queued',
-    importing: 'Saving data',
-    staging: 'Preparing app inputs',
-    evaluating: 'Running evaluation',
-    archiving: 'Saving metrics',
-    complete: 'Complete',
-    failed: 'Failed',
-    needs_attention: 'Needs administrator attention',
-};
 export const METRICS = ['dice', 'accuracy', 'precision', 'recall', 'specificity', 'iou'] as const;
 
 // A filename can suggest semantics; .nii/.nii.gz alone cannot identify a datatype.
@@ -125,7 +100,7 @@ export function formatMetric(value: unknown) {
 }
 
 export function engineError(error: unknown) {
-    if (isAxiosError(error)) {
+    if (isAxiosError<{ message?: string }>(error)) {
         if (error.response?.status === 404 || error.response?.status === 503)
             return error.response?.data?.message || 'The validation engine service is not available yet.';
         return error.response?.data?.message || 'The request failed. Please try again.';
@@ -264,8 +239,8 @@ export const engineApi = {
                 const response = await putUploadPart(target, file.slice(start, start + data.partSize), (loaded) =>
                     progress(Math.round((100 * (start + loaded)) / file.size))
                 );
-                const etag = response.headers.etag;
-                if (!etag)
+                const etag: unknown = response.headers.etag;
+                if (typeof etag !== 'string' || !etag)
                     throw new Error('Storage did not expose its upload ETag. Check the bucket CORS configuration.');
                 parts.push({ ETag: etag, PartNumber: index + 1 });
             }
@@ -316,7 +291,7 @@ export type BatchRequest = {
 };
 export type TeamAccess = { status: 'new' | 'approved' | 'required' | 'pending' | 'rejected'; team?: string };
 export type TeamRequest = { id: string; team: string; requester: string; createdAt: string };
-export const PREDICTION_PATTERN =
+const PREDICTION_PATTERN =
     /^sub-(\d{2,})_stain-([A-Za-z0-9][A-Za-z0-9-]*)_seg-([A-Za-z0-9][A-Za-z0-9-]*(?:\+[A-Za-z0-9][A-Za-z0-9-]*)*)(?:_method-([A-Za-z0-9][A-Za-z0-9-]*))?_desc-pred_([A-Za-z0-9]+)\.nii\.gz$/;
 export function filenameIssue(filename: string): string | undefined {
     const parts = filename.split('/');

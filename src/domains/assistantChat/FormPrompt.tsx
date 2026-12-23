@@ -125,18 +125,25 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
         }
 
         const numeric = field.type === EInputType.NUMERIC_INPUT;
+        let inputType = 'text';
+        if (field.secret) inputType = 'password';
+        else if (numeric) inputType = 'number';
+
+        const handleInputChange = (text: string) => {
+            if (!numeric) setValue(field, text);
+            else setValue(field, text === '' ? null : Number(text));
+        };
+
         return (
             <TextField
                 fullWidth
                 autoFocus
                 size="small"
-                type={field.secret ? 'password' : numeric ? 'number' : 'text'}
+                type={inputType}
                 placeholder={field.placeholder}
                 disabled={field.disabled}
                 value={value ?? ''}
-                onChange={(e) =>
-                    setValue(field, numeric ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value)
-                }
+                onChange={(e) => handleInputChange(e.target.value)}
                 onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
@@ -165,7 +172,7 @@ function FormPrompt({ form, onSubmit }: { form: IForm; onSubmit: (responses: IFo
                 <>
                     <Tabs
                         value={tab}
-                        onChange={(_, v) => setTab(v)}
+                        onChange={(_, v: number) => setTab(v)}
                         variant="scrollable"
                         scrollButtons="auto"
                         textColor="inherit"

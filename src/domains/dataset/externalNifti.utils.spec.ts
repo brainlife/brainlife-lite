@@ -22,4 +22,12 @@ describe('external NIfTI file sources', () => {
         expect(state.layers[0].source).toBe(source.fileUrl + '|gzip:|nifti:');
         expect(state.dimensions).toBeUndefined();
     });
+    it.each([
+        ['neuro/mask', 'mask'],
+        ['neuro/microscopy/nifti', 'image'],
+        ['neuro/anat/t1w', undefined],
+    ])('reads the file slot of a %s dataset', (name, slot) => {
+        const external = { ...dataset('https://dandiarchive.s3.amazonaws.com/blob', slot), datatype: { name } };
+        expect(externalNiftiSource(external as IDataset)?.slot).toBe(slot);
+    });
 });

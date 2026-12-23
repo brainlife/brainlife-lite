@@ -46,6 +46,29 @@ function AppMeta({ icon, label, shrink = true }: { icon: ReactNode; label: strin
     );
 }
 
+function getInteractionProps({
+    appId,
+    isSelected,
+    isDisabled,
+    onSelect,
+}: {
+    appId: IApp['_id'];
+    isSelected: boolean;
+    isDisabled: boolean;
+    onSelect: (() => void) | undefined;
+}) {
+    if (onSelect) {
+        return {
+            role: 'button',
+            'aria-pressed': isSelected,
+            'aria-disabled': isDisabled,
+            onClick: isDisabled ? undefined : onSelect,
+        };
+    }
+    if (appId) return { component: RouterLink, to: `/apps/${appId}` };
+    return {};
+}
+
 function AppsPageListItem({
     app,
     datatypesMap,
@@ -76,16 +99,9 @@ function AppsPageListItem({
     const description = app.desc_override || app.desc;
     const tags = app.tags ?? [];
     const hasAuthorsOrGithub = admins.length > 0 || !!app.github || !!app.github_branch;
-    const interactionProps = onSelect
-        ? {
-              role: 'button',
-              'aria-pressed': isSelected,
-              'aria-disabled': isDisabled,
-              onClick: isDisabled ? undefined : onSelect,
-          }
-        : app._id
-          ? { component: RouterLink, to: `/apps/${app._id}` }
-          : {};
+    const interactionProps = getInteractionProps({ appId: app._id, isSelected, isDisabled, onSelect });
+    const selectableCursor = isDisabled ? 'not-allowed' : 'pointer';
+    const hoverBgcolor = isSelected ? 'action.selected' : 'surfaceMuted';
 
     return (
         <Paper
@@ -115,10 +131,10 @@ function AppsPageListItem({
                     boxSizing: 'border-box',
                     textDecoration: 'none',
                     color: 'inherit',
-                    cursor: onSelect ? (isDisabled ? 'not-allowed' : 'pointer') : undefined,
+                    cursor: onSelect ? selectableCursor : undefined,
                     opacity: isDisabled ? 0.5 : undefined,
                     bgcolor: isSelected ? 'action.selected' : undefined,
-                    '&:hover': { bgcolor: isDisabled ? undefined : isSelected ? 'action.selected' : 'surfaceMuted' },
+                    '&:hover': { bgcolor: isDisabled ? undefined : hoverBgcolor },
                 }}
             >
                 <Box

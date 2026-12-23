@@ -2,7 +2,9 @@ import type { IDataset } from '@/domains/dataset/Dataset.model';
 
 export function externalNiftiSource(dataset: IDataset) {
     const datatype = typeof dataset.datatype === 'string' ? undefined : dataset.datatype?.name;
-    const slot = datatype === 'neuro/mask' ? 'mask' : datatype === 'neuro/microscopy/nifti' ? 'image' : undefined;
+    let slot: 'mask' | 'image' | undefined;
+    if (datatype === 'neuro/mask') slot = 'mask';
+    else if (datatype === 'neuro/microscopy/nifti') slot = 'image';
     if (dataset.storage !== 'external' || !slot) return null;
     const config = dataset.storage_config as unknown as {
         provider?: string;

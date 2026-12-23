@@ -1,5 +1,22 @@
-import { describe, expect, it } from 'vitest';
+import { QueryClient } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
 import { buildUserSearchParams, userQueries } from './userQueries';
+
+const mocks = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('@/app/axios.config', () => ({ default: { get: mocks.get } }));
+
+describe('userQueries.byIds', () => {
+    it('asks for only the given user ids, and waits until there are some', async () => {
+        mocks.get.mockResolvedValue({ data: { count: 0, profiles: [] } });
+
+        await new QueryClient().fetchQuery(userQueries.byIds.ids(['1', '2']));
+
+        expect(mocks.get).toHaveBeenCalledWith(expect.stringMatching(/profile\/list$/), {
+            params: { find: JSON.stringify({ sub: { $in: ['1', '2'] } }), limit: 2 },
+        });
+        expect(userQueries.byIds.ids([]).enabled).toBe(false);
+    });
+});
 
 describe('userQueries.search', () => {
     it('waits for a non-empty query', () => {

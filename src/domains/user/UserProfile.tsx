@@ -2,7 +2,7 @@ import { Avatar, Box, Stack, StackProps, Typography } from '@mui/material';
 import { Mail } from 'lucide-react';
 import CopyButton from '@/ui/CopyButton/CopyButton';
 import ExpandableText from '@/ui/ExpandableText';
-import { sleekScrollbarSx } from '@/ui/sx.helpers';
+import { sleekScrollbarSx, toSxArray } from '@/ui/sx.helpers';
 
 interface UserProfileProps {
     bio?: string;
@@ -28,10 +28,7 @@ function UserProfile({ bio, institution, username, fullname, avatar, email, cont
             spacing={1.25}
             p={1.5}
             {...containerBoxProps}
-            sx={[
-                sleekScrollbarSx,
-                ...(Array.isArray(containerBoxProps?.sx) ? containerBoxProps.sx : [containerBoxProps?.sx]),
-            ]}
+            sx={[sleekScrollbarSx, ...toSxArray(containerBoxProps?.sx)]}
         >
             <Stack direction="row" spacing={1.5} alignItems="center">
                 <Avatar

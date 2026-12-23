@@ -1,4 +1,4 @@
-import { listTaskS3Files, prepareTaskHtml, signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
+import { downloadTaskHtml, listTaskS3Files, prepareTaskHtml, signedTaskFile } from '@/domains/awsBatch/awsBatchOutput';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { ITaskFile } from '@/domains/taskFile/taskFileQueries';
@@ -28,15 +28,8 @@ export default function AwsBatchOutputViewer({ source }: { source: AwsBatchOutpu
                 if (source.mode === 'html') {
                     const entry = [source.subdir, source.entry || 'index.html'].filter(Boolean).join('/');
                     const url = await signedTaskFile(source.taskId, entry, controller.signal);
-                    // Do not forward the Brainlife bearer token to S3.
-                    const response = await fetch(url, { signal: controller.signal, credentials: 'omit' });
-                    if (!response.ok) throw new Error(`Report download failed (HTTP ${response.status}).`);
-                    const result = await prepareTaskHtml(
-                        await response.text(),
-                        source.taskId,
-                        entry,
-                        controller.signal
-                    );
+                    const report = await downloadTaskHtml(url, controller.signal);
+                    const result = await prepareTaskHtml(report, source.taskId, entry, controller.signal);
                     if (!cancelled) setHtml(result);
                 } else {
                     const files = await listTaskS3Files(source.taskId, path, controller.signal);

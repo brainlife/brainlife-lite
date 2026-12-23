@@ -171,7 +171,8 @@ function mapCollection(
     const datatypes = Object.keys(collection.stats?.datatypes ?? {}).flatMap((id) => {
         const name = datatypeNames.get(id);
         // Older collections can store names directly; never display unresolved database IDs.
-        return name ? [name] : /^[a-f0-9]{24}$/i.test(id) ? [] : [id];
+        if (name) return [name];
+        return /^[a-f0-9]{24}$/i.test(id) ? [] : [id];
     });
 
     return {

@@ -10,14 +10,9 @@ export interface S3Item {
 
 // Supported file extensions for different purposes
 export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff', 'tif'];
-export const NIFTI_EXTENSIONS = ['nii', 'nii.gz', 'mgz', 'mgh'];
-export const NEUROIMAGING_EXTENSIONS = [...NIFTI_EXTENSIONS]; // Remove zarr from here since it's handled differently
-export const VISUALIZABLE_EXTENSIONS = [...IMAGE_EXTENSIONS, ...NEUROIMAGING_EXTENSIONS];
-
-// Zarr-specific detection functions
-export const isZarrDirectory = (fileName: string): boolean => {
-    return fileName.toLowerCase().endsWith('.zarr');
-};
+const NIFTI_EXTENSIONS = ['nii', 'nii.gz', 'mgz', 'mgh'];
+const NEUROIMAGING_EXTENSIONS = [...NIFTI_EXTENSIONS]; // Remove zarr from here since it's handled differently
+const VISUALIZABLE_EXTENSIONS = [...IMAGE_EXTENSIONS, ...NEUROIMAGING_EXTENSIONS];
 
 export const isZarrSlice = (fileName: string, parentPath?: string): boolean => {
     // Check if this is a slice folder inside a .zarr directory (PS-OCT data uses Slice_N pattern)
@@ -45,7 +40,7 @@ import { IProject } from '@/domains/project/Project.model';
 import { isTextPreviewableFile } from '@/ui/TextPreviewDialog.helpers';
 
 // Determine S3 prefix based on project configuration
-export const getS3Prefix = (project: IProject | null | undefined): string => {
+const getS3Prefix = (project: IProject | null | undefined): string => {
     if (!project) return '';
 
     // Use storage_config.prefix if available
@@ -86,7 +81,7 @@ export const getFileExtension = (filename: string) => {
     return filename.substring(lastDotIndex + 1).toLowerCase();
 };
 
-export const getFilenameFromContentDisposition = (cd: string | null): string | null => {
+export const getFilenameFromContentDisposition = (cd: unknown): string | null => {
     if (!cd || typeof cd !== 'string') return null;
     // Try filename*= (RFC 5987)
     const rfc5987 = /filename\*=([^']*)'[^']*'([^;]+)$/i.exec(cd);

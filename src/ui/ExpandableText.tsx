@@ -32,11 +32,8 @@ function ExpandableText({
             const style = getComputedStyle(element);
             const parsedLineHeight = Number.parseFloat(style.lineHeight);
             const fontSize = Number.parseFloat(style.fontSize);
-            const lineHeight = Number.isFinite(parsedLineHeight)
-                ? parsedLineHeight
-                : Number.isFinite(fontSize)
-                  ? fontSize * 1.2
-                  : 0;
+            const estimatedLineHeight = Number.isFinite(fontSize) ? fontSize * 1.2 : 0;
+            const lineHeight = Number.isFinite(parsedLineHeight) ? parsedLineHeight : estimatedLineHeight;
             if (lineHeight <= 0) return;
 
             const overflows = element.scrollHeight > lineHeight * noOfLines + 1;

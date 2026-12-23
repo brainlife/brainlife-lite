@@ -20,7 +20,7 @@ export default function MetricResults({ batch, initialGroup = 'raw' }: { batch: 
             <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1}>
                 <Tabs
                     value={group}
-                    onChange={(_, value) => setGroup(value)}
+                    onChange={(_, value: MetricGroup) => setGroup(value)}
                     aria-label="Result detail metrics"
                     sx={metricTabsSx}
                 >

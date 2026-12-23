@@ -1,12 +1,12 @@
 import { queryOptions } from '@tanstack/react-query';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import axiosInstance from '@/app/axios.config';
 import { isStaleSignInError, retryUnlessRefused } from '@/lib/queryRetry';
 import { IProjectProtocolEntry } from '@/domains/project/Project.model';
 
 export type ProtocolScope = 'center' | 'lab' | 'project';
 
-export interface IProtocolBasedOn {
+interface IProtocolBasedOn {
     protocol: string;
     version: number;
     /** null when the viewer cannot see the source */
@@ -55,7 +55,7 @@ export interface IProtocolProjects {
     projects: IProtocolProjectRow[];
 }
 
-export interface IProjectProtocolEntryRow extends IProjectProtocolEntry {
+interface IProjectProtocolEntryRow extends IProjectProtocolEntry {
     /** null for a removed protocol */
     name: string | null;
     current_version: number | null;
@@ -144,7 +144,7 @@ export const protocolQueries = {
                     return res.data;
                 } catch (err) {
                     // The warehouse answers 401 for a protocol the viewer may not see: read it as "not visible".
-                    const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+                    const status = isAxiosError(err) ? err.response?.status : undefined;
                     if ((status === 401 || status === 403) && !isStaleSignInError(err)) return null;
                     throw err;
                 }

@@ -5,9 +5,15 @@ import {
     type OmeZarrDisplayMetadata,
 } from './omeZarrMetadata.utils';
 import { generateOmeZarrNeuroglancerUrl } from './omeZarrNeuroglancer.utils';
+import plainHttp from './plainHttp';
+
+vi.mock('./plainHttp', () => ({ default: { get: vi.fn() } }));
+const get = vi.mocked(plainHttp.get);
+const json = (document: unknown, status = 200) => ({ status, data: JSON.stringify(document) });
 
 afterEach(() => {
     vi.restoreAllMocks();
+    get.mockReset();
 });
 
 const stateOf = (viewerUrl: string) => JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
@@ -97,41 +103,38 @@ describe('generateOmeZarrNeuroglancerUrl', () => {
     });
 
     it('falls back to the primary array when pyramid scale metadata is inconsistent', async () => {
-        vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-            new Response(
-                JSON.stringify({
-                    attributes: {
-                        ome: {
-                            multiscales: [
-                                {
-                                    axes: [
-                                        { name: 'c', type: 'channel' },
-                                        { name: 'y', type: 'space' },
-                                        { name: 'x', type: 'space' },
-                                    ],
-                                    datasets: [
-                                        {
-                                            path: 'scale0/image',
-                                            coordinateTransformations: [{ type: 'scale', scale: [1, 1, 1] }],
-                                        },
-                                        {
-                                            path: 'scale1/image',
-                                            coordinateTransformations: [{ type: 'scale', scale: [1, 16, 16] }],
-                                        },
-                                    ],
-                                },
-                            ],
-                        },
+        get.mockResolvedValue(
+            json({
+                attributes: {
+                    ome: {
+                        multiscales: [
+                            {
+                                axes: [
+                                    { name: 'c', type: 'channel' },
+                                    { name: 'y', type: 'space' },
+                                    { name: 'x', type: 'space' },
+                                ],
+                                datasets: [
+                                    {
+                                        path: 'scale0/image',
+                                        coordinateTransformations: [{ type: 'scale', scale: [1, 1, 1] }],
+                                    },
+                                    {
+                                        path: 'scale1/image',
+                                        coordinateTransformations: [{ type: 'scale', scale: [1, 16, 16] }],
+                                    },
+                                ],
+                            },
+                        ],
                     },
-                    consolidated_metadata: {
-                        metadata: {
-                            'scale0/image': { shape: [3, 800, 1000] },
-                            'scale1/image': { shape: [3, 100, 125] },
-                        },
+                },
+                consolidated_metadata: {
+                    metadata: {
+                        'scale0/image': { shape: [3, 800, 1000] },
+                        'scale1/image': { shape: [3, 100, 125] },
                     },
-                }),
-                { status: 200 }
-            )
+                },
+            })
         );
         const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/image.ome.zarr', { sample: false });
         expect(metadata).toMatchObject({ multiscaleValid: false, invalidScaleLevels: ['scale1/image'] });
@@ -160,37 +163,31 @@ describe('generateOmeZarrNeuroglancerUrl', () => {
             { path: '5', shape: [5, 256, 396], scale: [160, 160, 160] },
             { path: '6', shape: [2, 128, 198], scale: [320, 320, 320] },
         ];
-        vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-            const url = String(input);
+        get.mockImplementation(async (url) => {
             if (url.endsWith('/zarr.json') && !levels.some((level) => url.endsWith(`/${level.path}/zarr.json`))) {
-                return new Response(
-                    JSON.stringify({
-                        zarr_format: 3,
-                        node_type: 'group',
-                        attributes: {
-                            multiscales: [
-                                {
-                                    version: '0.4',
-                                    axes: [
-                                        { name: 'z', type: 'space' },
-                                        { name: 'y', type: 'space' },
-                                        { name: 'x', type: 'space' },
-                                    ],
-                                    datasets: levels.map((level) => ({
-                                        path: level.path,
-                                        coordinateTransformations: [{ type: 'scale', scale: level.scale }],
-                                    })),
-                                },
-                            ],
-                        },
-                    }),
-                    { status: 200 }
-                );
+                return json({
+                    zarr_format: 3,
+                    node_type: 'group',
+                    attributes: {
+                        multiscales: [
+                            {
+                                version: '0.4',
+                                axes: [
+                                    { name: 'z', type: 'space' },
+                                    { name: 'y', type: 'space' },
+                                    { name: 'x', type: 'space' },
+                                ],
+                                datasets: levels.map((level) => ({
+                                    path: level.path,
+                                    coordinateTransformations: [{ type: 'scale', scale: level.scale }],
+                                })),
+                            },
+                        ],
+                    },
+                });
             }
             const level = levels.find((candidate) => url.endsWith(`/${candidate.path}/zarr.json`));
-            return level
-                ? new Response(JSON.stringify({ shape: level.shape, data_type: 'float32' }), { status: 200 })
-                : new Response('', { status: 404 });
+            return level ? json({ shape: level.shape, data_type: 'float32' }) : { status: 404, data: '' };
         });
 
         const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/volume.ome.zarr', {

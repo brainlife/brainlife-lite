@@ -3,7 +3,7 @@ import { IResource } from '@/domains/resource/Resource.model';
 import { useMemo, useState } from 'react';
 import { isResourceAdmin, isResourceOwner } from '@/domains/resource/Resource.helpers';
 
-export type ResourceListStatus = 'healthy' | 'failed' | 'inactive' | 'unknown';
+type ResourceListStatus = 'healthy' | 'failed' | 'inactive' | 'unknown';
 export type ResourceStatusFilter = ResourceListStatus | '';
 
 export interface IMyResourcesFilters {
@@ -18,7 +18,7 @@ export const EMPTY_MY_RESOURCES_FILTERS: IMyResourcesFilters = {
     users: [],
 };
 
-export function getResourceListStatus(resource: IResource): ResourceListStatus {
+function getResourceListStatus(resource: IResource): ResourceListStatus {
     if (!resource.active) return 'inactive';
     if (resource.status === 'failed') return 'failed';
     if (resource.status === 'ok') return 'healthy';
@@ -51,7 +51,7 @@ export function filterMyResources(
     });
 }
 
-export function useResourcesFilter(resources: IResource[]) {
+function useResourcesFilter(resources: IResource[]) {
     const [searchTerm, setSearchTerm] = useState('');
     const [status, setStatus] = useState<ResourceStatusFilter>('');
 
