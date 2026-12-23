@@ -1,5 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import plainHttp from '@/lib/plainHttp';
+import { IApp } from './App.model';
 import { appQueries } from './appQueries';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
@@ -22,6 +24,50 @@ it('lists the branches of BIDS Apps only, even when the warehouse ignores the ki
     const branches = await new QueryClient().fetchQuery(appQueries.bidsAppBranches());
 
     expect(branches).toEqual(['brainlife/bids-mriqc#v26.1.1']);
+});
+
+describe('the app README', () => {
+    const app = { _id: 'app-1', github: 'brainlife/app-example', github_branch: 'v1' } as IApp;
+    const send = vi.fn<(request: Request) => Promise<Response>>();
+    const originalDefaults = { adapter: plainHttp.defaults.adapter, env: plainHttp.defaults.env };
+    const fetchReadme = (target = app) =>
+        new QueryClient({ defaultOptions: { queries: { retry: false } } }).fetchQuery(appQueries.readme(target));
+
+    beforeEach(() => {
+        send.mockReset();
+        plainHttp.defaults.adapter = 'fetch';
+        plainHttp.defaults.env = { fetch: (input, init) => send(new Request(input, init)) };
+    });
+    afterEach(() => {
+        Object.assign(plainHttp.defaults, originalDefaults);
+    });
+
+    it("reads the README of the app's branch from GitHub, or of master when it has none", async () => {
+        send.mockImplementation(async () => new Response('# Example'));
+
+        expect(await fetchReadme()).toBe('# Example');
+        await fetchReadme({ ...app, github_branch: undefined } as unknown as IApp);
+
+        expect(send.mock.calls.map(([request]) => request.url)).toEqual([
+            'https://raw.githubusercontent.com/brainlife/app-example/v1/README.md',
+            'https://raw.githubusercontent.com/brainlife/app-example/master/README.md',
+        ]);
+    });
+
+    it('keeps a README that looks like JSON as text', async () => {
+        send.mockResolvedValue(new Response('{"a": 1}', { headers: { 'Content-Type': 'application/json' } }));
+        expect(await fetchReadme()).toBe('{"a": 1}');
+    });
+
+    it.each([203, 404, 500])('is null when GitHub answers %i', async (status) => {
+        send.mockResolvedValue(new Response('nope', { status }));
+        expect(await fetchReadme()).toBeNull();
+    });
+
+    it('fails when the network fails', async () => {
+        send.mockRejectedValue(new TypeError('Failed to fetch'));
+        await expect(fetchReadme()).rejects.toThrow();
+    });
 });
 
 it('asks for only the given app ids, and waits until there are some', async () => {

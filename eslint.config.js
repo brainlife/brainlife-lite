@@ -17,12 +17,105 @@ import globals from 'globals';
 
 const rootDir = import.meta.dirname;
 
-const defaultAxiosMessage =
-    'Use the shared client from @/app/axios.config inside src/domains (AGENTS.md: Network requests). In tests, mock @/app/axios.config instead.';
-const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
+const axiosClientFiles = ['src/app/axios.config.ts', 'src/lib/plainHttp.ts'];
 
-const defaultAxiosImportRestriction = { name: 'axios', importNames: ['default'], message: defaultAxiosMessage };
-const defaultAxiosSubpathRestriction = { group: ['axios/*'], importNames: ['default'], message: defaultAxiosMessage };
+// Temporary: files that still call fetch. Only remove entries; never add one.
+const fetchFiles = [
+    'src/domains/datasetViewer/AwsBatchOutputViewer.tsx',
+    'src/domains/publication/publicationDownloads.ts',
+    'src/domains/publication/publicationStorage.ts',
+    'src/features/CompetitionReview/discoverSubmissions.ts',
+    'src/features/ProjectDataS3/components/S3PreviewModal.tiff.helpers.ts',
+    'src/features/ProjectDataS3/components/ZarrThumbnail.tsx',
+    'src/features/PublicationSettings/components/PublicS3PathBrowser.tsx',
+    'src/lib/omeZarrMetadata.utils.ts',
+    'src/ui/TiffImageViewer.tsx',
+    'src/ui/useTextPreviewLoader.ts',
+];
+const fetchSpecFiles = [
+    'src/domains/publication/publicationDownloads.spec.ts',
+    'src/features/PublicationSettings/components/PublicS3PathBrowser.spec.tsx',
+];
+
+// Temporary: domain files that still import the axios package's default export. Only remove entries; never add one.
+const defaultAxiosQueriesFiles = [
+    'src/domains/bossDB/bossDBQueries.ts',
+    'src/domains/compliance/complianceQueries.ts',
+    'src/domains/dandi/dandiQueries.ts',
+    'src/domains/dashboard/dashboardQueries.ts',
+    'src/domains/ember/emberQueries.ts',
+    'src/domains/openNeuro/openNeuroQueries.ts',
+    'src/domains/openNeuro/publicDatasetCatalogQueries.ts',
+    'src/domains/protocol/protocolQueries.ts',
+    'src/domains/task/taskQueries.ts',
+    'src/domains/taskFile/taskFileQueries.ts',
+];
+const defaultAxiosOtherFiles = [
+    'src/domains/bossDB/bossDBQueries.spec.tsx',
+    'src/domains/instance/useCreateInstance.ts',
+    'src/domains/openNeuro/openNeuroQueries.spec.ts',
+    'src/domains/openNeuro/publicDatasetCatalogQueries.spec.ts',
+    'src/domains/project/useDeleteProjectById.tsx',
+    'src/domains/taskFile/useGetTaskFilesByTaskIdImperative.tsx',
+    'src/domains/validation/validationEngineUpload.ts',
+];
+
+const newClientMessage =
+    'Only src/app/axios.config.ts and src/lib/plainHttp.ts create an axios client. Use one of them; adding another is a decision for a person, not an agent (AGENTS.md: Network requests).';
+const axiosPackageMessage =
+    "Use the shared client (@/app/axios.config) for brainlife's backend or the plain client (@/lib/plainHttp) for other sites, and import isAxiosError and AxiosError by name. In tests, mock those clients. Adding another client is a decision for a person, not an agent (AGENTS.md: Network requests).";
+const rawRequestMessage =
+    "Use axios: the shared client (@/app/axios.config) for brainlife's backend, or the plain client (@/lib/plainHttp) for S3, presigned links and other sites (AGENTS.md: Network requests).";
+
+const restrictedAxiosImports = ({ allowDefault = false, paths = [], patterns = [] } = {}) => [
+    'error',
+    {
+        paths: [
+            ...(allowDefault
+                ? []
+                : [{ name: 'axios', importNames: ['default'], allowTypeImports: true, message: axiosPackageMessage }]),
+            {
+                name: 'axios',
+                importNames: ['create', 'Axios', 'getAdapter'],
+                allowTypeImports: true,
+                message: newClientMessage,
+            },
+            ...paths,
+        ],
+        patterns: [{ group: ['axios/*'], allowTypeImports: true, message: newClientMessage }, ...patterns],
+    },
+];
+
+const rawRequestGlobals = ['fetch', 'XMLHttpRequest', 'EventSource'];
+const restrictedRequests = ({ allowFetch = false, allowCreateCalls = false } = {}) => {
+    const names = rawRequestGlobals.filter((name) => !(allowFetch && name === 'fetch'));
+    return {
+        'no-restricted-globals': ['error', ...names.map((name) => ({ name, message: rawRequestMessage }))],
+        'no-restricted-properties': [
+            'error',
+            ...['window', 'globalThis', 'self'].flatMap((object) =>
+                names.map((property) => ({ object, property, message: rawRequestMessage }))
+            ),
+            { object: 'navigator', property: 'sendBeacon', message: rawRequestMessage },
+            ...(allowCreateCalls
+                ? []
+                : [
+                      { property: 'create', allowObjects: ['Object'], message: newClientMessage },
+                      { property: 'Axios', message: newClientMessage },
+                  ]),
+        ],
+    };
+};
+
+const noDynamicAxiosImport = {
+    create: (context) => ({
+        ImportExpression(node) {
+            if (/^axios(\/|$)/.test(node.source.value)) context.report({ node, message: newClientMessage });
+        },
+    }),
+};
+
+const styledMessage = 'Use MUI props, a small sx object or a theme token instead of styled() (AGENTS.md: UI).';
 
 const styledImportRestrictions = [
     ...['@mui/material', '@mui/material/styles', '@mui/system'].map((name) => ({
@@ -50,17 +143,12 @@ const cssImportRestriction = {
 };
 
 // Options do not merge across config blocks: each block sets the full rule, and a later block replaces an
-// earlier one. `true` means restricted.
-const restrictedImports = ({ axios, domainLogic = false }) => [
+// earlier one.
+const restrictedImports = ({ domainLogic = false } = {}) => [
     'error',
     {
-        paths: [...(axios ? [defaultAxiosImportRestriction] : []), ...styledImportRestrictions],
-        patterns: [
-            ...(axios ? [defaultAxiosSubpathRestriction] : []),
-            styledSubpathRestriction,
-            cssImportRestriction,
-            ...(domainLogic ? [domainLogicRestriction] : []),
-        ],
+        paths: styledImportRestrictions,
+        patterns: [styledSubpathRestriction, cssImportRestriction, ...(domainLogic ? [domainLogicRestriction] : [])],
     },
 ];
 
@@ -118,6 +206,8 @@ const boundaryMessages = {
         'composites/ may not import from app/; take the user id, token or other app state as props from the feature that renders it.',
     axiosClient:
         'Backend calls live in src/domains/<entity>/ query factories or write hooks; import those instead of the axios client.',
+    plainClient:
+        "Only lib/ files and a domain's non-UI files import the plain axios client; call a query, hook or lib/ helper that uses it instead.",
     compositeFeature:
         'composites/ may not import features; move the shared piece down to domains/, ui/ or lib/, or pass it in as props.',
     lib: 'lib/ may import only lib/; move code that knows about an entity or the UI to that domain or to ui/.',
@@ -131,6 +221,19 @@ const domainLogicRestriction = {
     group: ['@mui/*', 'react-router', 'react-router-dom', 'notistack', 'lucide-react', 'reactflow'],
     message: domainLogicMessage,
 };
+
+const queriesImportRestrictions = [
+    {
+        name: 'react',
+        allowTypeImports: true,
+        message: 'Queries files hold queryOptions factories and their types only.',
+    },
+    {
+        name: '@tanstack/react-query',
+        importNames: ['useQuery', 'useMutation', 'useQueryClient', 'useSuspenseQuery'],
+        message: 'Queries files hold queryOptions factories only; call query hooks from a use*.tsx hook.',
+    },
+];
 
 export default defineConfig([
     // Only .ts and .tsx files are linted. ESLint skips node_modules by itself; dot folders can hold other checkouts.
@@ -188,6 +291,7 @@ export default defineConfig([
                 { category: 'app-entry', pattern: 'src/app/{main,App,AppRoutes}.tsx' },
                 { category: 'theme', pattern: 'src/app/theme.ts' },
                 { category: 'axios-client', pattern: 'src/app/axios.config.ts' },
+                { category: 'plain-client', pattern: 'src/lib/plainHttp.ts' },
                 { category: 'domain-ui', pattern: 'src/domains/*/[A-Z]*.tsx' },
                 { category: 'spec', pattern: '**/*.{spec,test}.{ts,tsx}' },
             ],
@@ -220,7 +324,8 @@ export default defineConfig([
             'no-console': ['error', { allow: ['warn', 'error'] }],
             'no-nested-ternary': 'error',
             'max-lines': ['error', { max: 600 }],
-            'no-restricted-imports': restrictedImports({ axios: true }),
+            'no-restricted-imports': restrictedImports(),
+            '@typescript-eslint/no-restricted-imports': restrictedAxiosImports(),
             'react-you-might-not-need-an-effect/no-derived-state': 'error',
             'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
             'react-you-might-not-need-an-effect/no-initialize-state': 'error',
@@ -458,14 +563,24 @@ export default defineConfig([
                             message: boundaryMessages.axiosClient,
                         },
                         {
+                            from: { element: { types: ['app', 'feature', 'section', 'composite', 'ui', 'mock'] } },
+                            disallow: { to: { file: { categories: 'plain-client' } } },
+                            message: boundaryMessages.plainClient,
+                        },
+                        {
+                            from: { element: { type: 'domain' }, file: { categories: 'domain-ui' } },
+                            disallow: { to: { file: { categories: 'plain-client' } } },
+                            message: boundaryMessages.plainClient,
+                        },
+                        {
                             from: { element: { types: ['domain', 'ui', 'lib'] } },
                             disallow: { to: { element: { type: 'composite' } } },
                             message: boundaryMessages.composite,
                         },
-                        // Specs wrap what they render in the app theme and mock or spy on the axios client.
+                        // Specs wrap what they render in the app theme and mock or spy on the axios clients.
                         {
                             from: { file: { categories: 'spec' } },
-                            allow: { to: { file: { categories: ['theme', 'axios-client'] } } },
+                            allow: { to: { file: { categories: ['theme', 'axios-client', 'plain-client'] } } },
                         },
                     ],
                 },
@@ -477,64 +592,75 @@ export default defineConfig([
         rules: { 'max-lines': ['error', { max: 300 }] },
     },
     {
-        files: ['src/domains/**', 'src/app/axios.config.ts'],
-        rules: { 'no-restricted-imports': restrictedImports({ axios: false }) },
+        files: ['src/**'],
+        plugins: { requests: { rules: { 'no-dynamic-axios-import': noDynamicAxiosImport } } },
+        rules: { ...restrictedRequests({ allowCreateCalls: true }), 'requests/no-dynamic-axios-import': 'error' },
     },
     {
-        // Components in src/domains (PascalCase .tsx files) render, so they may not import the axios package;
-        // they call a query or hook from their domain (AGENTS.md: Network requests).
-        files: ['src/domains/**/[A-Z]*.tsx'],
-        rules: { 'no-restricted-imports': restrictedImports({ axios: true }) },
+        // Only these files may import a client, so `create` keeps its ordinary meaning everywhere else.
+        files: ['src/{app,domains,lib}/**'],
+        ignores: ['src/domains/*/[A-Z]*.tsx'],
+        rules: restrictedRequests(),
+    },
+    { files: fetchFiles, rules: restrictedRequests({ allowFetch: true }) },
+    { files: fetchSpecFiles, rules: restrictedRequests({ allowFetch: true, allowCreateCalls: true }) },
+    {
+        files: axiosClientFiles,
+        rules: {
+            ...restrictedRequests({ allowCreateCalls: true }),
+            '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({ allowDefault: true }),
+        },
+    },
+    {
+        files: defaultAxiosOtherFiles,
+        rules: { '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({ allowDefault: true }) },
     },
     {
         // A domain's hooks, queries, helpers and models never render. Domain components (PascalCase .tsx) may
         // use notistack, so they are not covered here.
         files: ['src/domains/**/*.ts', 'src/domains/**/use*.tsx'],
         ignores: ['**/*.{spec,test}.{ts,tsx}'],
-        rules: { 'no-restricted-imports': restrictedImports({ axios: false, domainLogic: true }) },
+        rules: { 'no-restricted-imports': restrictedImports({ domainLogic: true }) },
     },
     {
         // Helpers and constants take and return plain data. no-restricted-syntax options do not merge, so a
         // use*.helpers.ts in hooks/ gets the same JSX ban from the hooks block below.
         files: ['src/**/*.{helpers,consts}.{ts,tsx}'],
         rules: {
-            '@typescript-eslint/no-restricted-imports': [
-                'error',
-                {
-                    patterns: [
-                        {
-                            group: ['react', 'react-dom', 'react-dom/*', '@mui/*'],
-                            allowTypeImports: true,
-                            message:
-                                'Helpers and constants take and return plain data; build elements in the component (AGENTS.md: Helpers and constants).',
-                        },
-                        {
-                            group: [
-                                '**/components/**',
-                                '@/ui/**',
-                                '@/composites/**',
-                                './[A-Z]*',
-                                '../[A-Z]*',
-                                '../**/[A-Z]*',
-                                '@/features/*/[A-Z]*',
-                                '@/app/**/[A-Z]*',
-                                ...plainDataFileSuffixes.flatMap((suffix) => [`!**/*.${suffix}`, `!**/*.${suffix}.ts`]),
-                            ],
-                            caseSensitive: true,
-                            allowTypeImports: true,
-                            message:
-                                'Helpers and constants do not import components; move the shared function into a sibling .helpers.ts and import that.',
-                        },
-                        {
-                            group: ['@/domains/*/[A-Z]*', '!@/domains/*/*.*'],
-                            caseSensitive: true,
-                            allowTypeImports: true,
-                            message:
-                                "Helpers and constants do not import a domain's components; import its .helpers or .model file.",
-                        },
-                    ],
-                },
-            ],
+            '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({
+                patterns: [
+                    {
+                        group: ['react', 'react-dom', 'react-dom/*', '@mui/*'],
+                        allowTypeImports: true,
+                        message:
+                            'Helpers and constants take and return plain data; build elements in the component (AGENTS.md: Helpers and constants).',
+                    },
+                    {
+                        group: [
+                            '**/components/**',
+                            '@/ui/**',
+                            '@/composites/**',
+                            './[A-Z]*',
+                            '../[A-Z]*',
+                            '../**/[A-Z]*',
+                            '@/features/*/[A-Z]*',
+                            '@/app/**/[A-Z]*',
+                            ...plainDataFileSuffixes.flatMap((suffix) => [`!**/*.${suffix}`, `!**/*.${suffix}.ts`]),
+                        ],
+                        caseSensitive: true,
+                        allowTypeImports: true,
+                        message:
+                            'Helpers and constants do not import components; move the shared function into a sibling .helpers.ts and import that.',
+                    },
+                    {
+                        group: ['@/domains/*/[A-Z]*', '!@/domains/*/*.*'],
+                        caseSensitive: true,
+                        allowTypeImports: true,
+                        message:
+                            "Helpers and constants do not import a domain's components; import its .helpers or .model file.",
+                    },
+                ],
+            }),
             'no-restricted-syntax': noJsx('Helpers and constants do not render; put JSX in a component.'),
         },
     },
@@ -552,24 +678,7 @@ export default defineConfig([
         // Queries files hold queryOptions factories and their types only.
         files: ['src/domains/**/*Queries.ts'],
         rules: {
-            '@typescript-eslint/no-restricted-imports': [
-                'error',
-                {
-                    paths: [
-                        {
-                            name: 'react',
-                            allowTypeImports: true,
-                            message: 'Queries files hold queryOptions factories and their types only.',
-                        },
-                        {
-                            name: '@tanstack/react-query',
-                            importNames: ['useQuery', 'useMutation', 'useQueryClient', 'useSuspenseQuery'],
-                            message:
-                                'Queries files hold queryOptions factories only; call query hooks from a use*.tsx hook.',
-                        },
-                    ],
-                },
-            ],
+            '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({ paths: queriesImportRestrictions }),
             'no-restricted-syntax': [
                 'error',
                 {
@@ -577,6 +686,15 @@ export default defineConfig([
                     message: 'Queries files hold queryOptions factories only; call query hooks from a use*.tsx hook.',
                 },
             ],
+        },
+    },
+    {
+        files: defaultAxiosQueriesFiles,
+        rules: {
+            '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({
+                allowDefault: true,
+                paths: queriesImportRestrictions,
+            }),
         },
     },
     {

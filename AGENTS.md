@@ -46,7 +46,7 @@ A one-off child that only the parent renders may live in the parent file. Anythi
 `src/` holds six layers plus assets ([ADR 0011](docs/adr/0011-domain-layout.md)):
 
 ```text
-src/app/<File>                  the shell: entry, routes, theme, axios client, auth, guards, ScopePage, Sidenav, CommandPalette
+src/app/<File>                  the shell: entry, routes, theme, shared axios client, auth, guards, ScopePage, Sidenav, CommandPalette
 src/app/<Group>/<File>
 src/features/<Feature>/<File>   a page area: its pages and the helpers they use
 src/features/<Feature>/components/<File>
@@ -58,7 +58,7 @@ src/composites/<Group>/<File>
 src/domains/<entity>/<File>     one flat camelCase folder per backend resource
 src/ui/<File>                   entity-agnostic UI
 src/ui/<Group>/<File>
-src/lib/<File>                  pure generic utilities and generic hooks
+src/lib/<File>                  pure generic utilities and generic hooks, and the plain axios client
 src/assets/
 ```
 
@@ -101,13 +101,15 @@ Placement is a review item. These rules may be loosened or tightened as the layo
 | a feature    | itself and its sections, `app` except `main`, `App` and `AppRoutes`, `composites`, `domains`, `ui`, `lib` |
 | a section    | itself, its parent feature's own files, and what a feature may import; no sibling section                 |
 | `composites` | `composites`, `domains`, `ui`, `lib`                                                                      |
-| a domain     | itself, other domains' non-UI files, `ui`, `lib`; its non-UI files also the axios client                  |
+| a domain     | itself, other domains' non-UI files, `ui`, `lib`; its non-UI files also the shared axios client           |
 | `ui`         | `ui`, `lib`, the theme                                                                                    |
 | `lib`        | `lib`                                                                                                     |
 
-Every layer except `lib` may import `assets/`, and `app`, features, composites and domains may import mock fixtures (`src/mocks`, `__mocks__`, `__fixtures__`). A spec may also import the theme and the axios client (to mock it). A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
+The plain axios client is the exception to every row: only `lib/` files and a domain's non-UI files (and specs, to mock it) import `src/lib/plainHttp.ts`.
 
-All backend calls live in `domains/`, in query factories and write hooks. Only a domain's non-UI files import the axios client; features, composites, `ui` and a domain's own components import the hook or query instead. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
+Every layer except `lib` may import `assets/`, and `app`, features, composites and domains may import mock fixtures (`src/mocks`, `__mocks__`, `__fixtures__`). A spec may also import the theme and both axios clients (to mock them). A feature shares code with another feature by moving it down a layer, into `domains/`, `composites/`, `ui/` or `lib/`.
+
+All backend calls live in `domains/`, in query factories and write hooks. Only a domain's non-UI files (and `app` itself) import the shared axios client. Everything else calls a query, a hook or a `lib/` helper instead. A domain's hooks, queries, helpers and models return data and never render: UI, routing and snackbars belong in the component that calls them. A domain's own components (PascalCase `.tsx`) may render and show snackbars.
 
 `npm run lint` enforces the folder shapes and the import rules (`boundaries/*` in `eslint.config.js`), and its error message names the fix. Files that still break a rule are listed in `eslint.config.js` with the reason; do not add to those lists.
 
@@ -180,11 +182,20 @@ When a helper or constant does not belong to one of those pages, put the file ne
 
 ## Network requests
 
-Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, which hold those factories and their types only, using the shared axios client from `@/app/axios.config`. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
+Every request goes through axios. There are two clients:
 
-Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. Do not add a second HTTP client. A `*Queries.ts` file does not call `useQuery` or `useMutation`, and imports nothing from `react` except types. `npm run lint` checks this.
+-   The shared client, `@/app/axios.config`, is for brainlife's backend. It sends the user's token.
+-   The plain client, `@/lib/plainHttp`, is for S3, presigned links and other sites, so the user's token never leaves brainlife.
 
-Shared response types live in `src/domains/<entity>/` and are imported from `@/domains/<entity>/`. Only a domain's non-UI files import the shared client.
+Do not call `fetch`, `XMLHttpRequest`, `EventSource` or `navigator.sendBeacon`. Import `isAxiosError` and `AxiosError` from `axios` by name, never its default export. `npm run lint` checks this. The files that still break these rules are in temporary lists at the top of `eslint.config.js`, and those lists only shrink.
+
+Only a person may decide to add another axios client. An agent does not add one, disable or loosen these rules, or add to the temporary lists. If one of those seems needed, stop and ask a person.
+
+Reads go through TanStack Query `queryOptions` factories in `src/domains/<entity>/<entity>Queries.ts`, which hold those factories and their types only. Examples: `publicationQueries.ts`, `projectQueries.ts`, `appQueries.ts`.
+
+Writes and imperative calls are hooks alongside them, such as `useUpdateProjectById.tsx` or `useCreatePublication.tsx`. A `*Queries.ts` file does not call `useQuery` or `useMutation`, and imports nothing from `react` except types. `npm run lint` checks this.
+
+Shared response types live in `src/domains/<entity>/` and are imported from `@/domains/<entity>/`.
 
 ## Types and interfaces
 
