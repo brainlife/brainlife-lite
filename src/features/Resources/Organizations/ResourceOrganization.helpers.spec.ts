@@ -1,17 +1,13 @@
-import type { IProject } from '@/domains/project/Project.model';
 import type { IResource } from '@/domains/resource/Resource.model';
 import { describe, expect, it } from 'vitest';
 import {
     groupResourcesByOrganization,
     organizationMemberIds,
-    organizationProjectOptions,
     resourceSettingsBreadcrumbs,
-    resourceSettingsPath,
     splitOrganizationResources,
 } from './ResourceOrganization.helpers';
 
 const resource = (overrides: Partial<IResource>): IResource => ({ _id: 'r', name: 'R', avatar: '', ...overrides });
-const project = (overrides: Partial<IProject>) => ({ admins: [], user_id: '9', ...overrides }) as IProject;
 
 describe('splitOrganizationResources', () => {
     it('takes private organization resources apart and leaves public and plain ones', () => {
@@ -66,23 +62,7 @@ describe('organizationMemberIds', () => {
     });
 });
 
-describe('organizationProjectOptions', () => {
-    it('offers projects the user owns or administers, and keeps already enabled ones', () => {
-        const owned = project({ group_id: 1, user_id: '42' });
-        const administered = project({ group_id: 2, admins: ['42'] });
-        const enabled = project({ group_id: 3 });
-        const other = project({ group_id: 4, members: ['42'] } as Partial<IProject>);
-
-        expect(organizationProjectOptions([owned, administered, enabled, other], [3], '42')).toEqual([
-            owned,
-            administered,
-            enabled,
-        ]);
-        expect(organizationProjectOptions([owned, enabled], [3], undefined)).toEqual([enabled]);
-    });
-});
-
-describe('resource settings routes', () => {
+describe('resourceSettingsBreadcrumbs', () => {
     it('leads through the organization when its name is known', () => {
         const orgResource = { _id: 'r1', name: 'Cluster', organization: 'o1' };
 
@@ -96,7 +76,5 @@ describe('resource settings routes', () => {
             name: 'Resources',
             path: '/resources',
         });
-        expect(resourceSettingsPath(orgResource)).toBe('/organizations/o1/resources/r1/settings');
-        expect(resourceSettingsPath({ _id: 'r2' })).toBe('/resources/r2/settings');
     });
 });

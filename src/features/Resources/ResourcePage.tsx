@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import ResourcePageSkeleton from './components/ResourcePageSkeleton';
-import { resourceSettingsPath } from './Organizations/ResourceOrganization.helpers';
+import { resourceSettingsPath } from '@/domains/resource/Resource.helpers';
 
 type ResourcePageTab = 'overview' | 'processes';
 

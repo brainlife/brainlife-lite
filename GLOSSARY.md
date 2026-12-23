@@ -94,7 +94,7 @@ The signed-in user's home page at `/dashboard`, with stat tiles, cards for proje
 _Avoid_: confusing with the stat tiles and cards on ProjectOverview, which show one project.
 
 **Organization**:
-The page for one center or lab at `/organizations/:organizationId`, with its header (name, kind, link to its center) and a Protocols tab that lists the organization's imaging protocols, opens them in the protocol viewer, and lets editors create, rename and copy them. The same folder holds the `/organizations` list page that groups the user's organizations into Centers and Labs.
+The page for one center or lab at `/organizations/:organizationId`, with its header (name, kind, link to its center) and a Protocols tab that lists the organization's imaging protocols, opens them in the protocol viewer, and lets editors create, rename and copy them, and, for the organization's administrators, a Resources tab that lists its compute resources and creates new ones in it. The same folder holds the `/organizations` list page that groups the user's organizations into Centers and Labs.
 _Avoid_: confusing with Project, which belongs to a lab.
 
 **Project**:
@@ -232,7 +232,7 @@ Imaging protocols from warehouse `protocol/` and `project/:id/protocols`: querie
 Publications from warehouse `pub/`: the model, queries, create and update hooks, and storage and download helpers.
 
 **resource**:
-Compute resources from Amaretti `resource/`: the model, queries, create, update, delete and test hooks, and the resource cards.
+Compute resources from Amaretti `resource/`: the model, queries, create, update, delete and test hooks, the resource cards, and the new-resource dialog and its project picker, which the Resources and Organization pages share.
 
 **rule**:
 Pipeline rules from warehouse `rule/` and `rule/log`: the rule and pipeline models, create, update and delete hooks, rule logs, and the processing summary's needs-action list.

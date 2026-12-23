@@ -55,6 +55,25 @@ export const resourceQueries = {
                 return res.data;
             },
         }),
+    // an organization's resources, as the classic organization page's Resources tab asked amaretti for them;
+    // amaretti still filters them to the ones the viewer can see
+    byOrganization: (organizationId: string | undefined) =>
+        queryOptions({
+            queryKey: [...resourceQueries.all(), 'organization', organizationId],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ count: number; resources: IResource[] }>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}resource`,
+                    {
+                        params: {
+                            find: JSON.stringify({ organization: organizationId, status: { $ne: 'removed' } }),
+                            select: 'resource_id config.desc config.maxtask name citation status status_msg lastok_date active gids stats avatar',
+                        },
+                    }
+                );
+                return res.data.resources ?? [];
+            },
+            enabled: !!organizationId,
+        }),
     resource: {
         root: () => [...resourceQueries.all(), 'resource'],
         byId: (resourceId: string | undefined) =>

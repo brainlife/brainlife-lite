@@ -15,7 +15,7 @@ import { canCreateResource, RESOURCE_REGISTRATION_DOCS_URL } from '../ResourcesP
 import { getAdministratedResources, getMyResources, getSharedResources } from '@/domains/resource/Resource.helpers';
 import { useMyResourcesFilter } from '../hooks/useResourcesFilter';
 import MyResourcesFilters from './MyResourcesFilters';
-import NewResourceModal from './NewResourceModal';
+import NewResourceModal from '@/domains/resource/NewResourceModal';
 import ResourcesPageListView from './ResourcesPageListView';
 import ResourcesPageSkeleton from './ResourcesPageSkeleton';
 import OrganizationResourcesList from '../Organizations/OrganizationResourcesList';
@@ -251,7 +251,11 @@ function MyResources() {
                     </>
                 )}
             </CatalogLayout>
-            <NewResourceModal isOpen={isNewResourceModalOpen} onClose={() => setIsNewResourceModalOpen(false)} />
+            <NewResourceModal
+                isOpen={isNewResourceModalOpen}
+                onClose={() => setIsNewResourceModalOpen(false)}
+                userSub={userId}
+            />
         </>
     );
 }

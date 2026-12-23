@@ -18,18 +18,21 @@ import { isStaleSignInError } from '@/lib/queryRetry';
 import OrganizationOverview from './components/OrganizationOverview';
 import OrganizationProtocols from './components/OrganizationProtocols';
 import OrganizationPipelines from './components/OrganizationPipelines';
+import OrganizationResources from './components/OrganizationResources';
 import { standardPipelineQueries } from '@/domains/pipeline/standardPipelineQueries';
 
-type OrganizationTab = 'overview' | 'protocols' | 'pipelines';
+type OrganizationTab = 'overview' | 'protocols' | 'pipelines' | 'resources';
 
 function OrganizationTabContent({
     tab,
     data,
     onProtocolsOpen,
+    userSub,
 }: {
     tab: OrganizationTab;
     data: IOrganizationProtocols;
     onProtocolsOpen: () => void;
+    userSub: string | undefined;
 }) {
     const { organization, protocols } = data;
     if (tab === 'overview') {
@@ -39,6 +42,17 @@ function OrganizationTabContent({
                 kind={organization.kind}
                 protocolCount={protocols.filter((p) => p.scope === organization.kind).length}
                 onProtocolsOpen={onProtocolsOpen}
+            />
+        );
+    }
+    if (tab === 'resources') {
+        // only the organization's administrators reach this tab, and amaretti lets them create its resources
+        return (
+            <OrganizationResources
+                organizationId={organization.id}
+                organizationName={organization.name}
+                canCreate
+                userSub={userSub}
             />
         );
     }
@@ -119,14 +133,21 @@ function OrganizationPage() {
     const hasOverview = summaryStatus !== 401 && summaryStatus !== 403;
     const pipelinesStatus = (pipelines.error as { response?: { status?: number } } | null)?.response?.status;
     const hasPipelines = pipelinesStatus !== 401 && pipelinesStatus !== 403;
-    const tab: OrganizationTab =
-        (chosenTab === 'overview' && !hasOverview) || (chosenTab === 'pipelines' && !hasPipelines)
-            ? 'protocols'
-            : chosenTab ?? (summary.isSuccess ? 'overview' : 'protocols');
+    // like the classic organization page, the Resources tab is for the organization's administrators (and owner)
+    const hasResources = organizationRole(self.data, userId) === 'admin';
+    const availableTabs: Record<OrganizationTab, boolean> = {
+        overview: hasOverview,
+        protocols: true,
+        pipelines: hasPipelines,
+        resources: hasResources,
+    };
+    let tab: OrganizationTab = summary.isSuccess ? 'overview' : 'protocols';
+    if (chosenTab) tab = availableTabs[chosenTab] ? chosenTab : 'protocols';
     const tabs = [
         ...(hasOverview ? [{ label: 'Overview', value: 'overview' as const }] : []),
         { label: 'Protocols', value: 'protocols' as const },
         ...(hasPipelines ? [{ label: 'Pipelines', value: 'pipelines' as const }] : []),
+        ...(hasResources ? [{ label: 'Resources', value: 'resources' as const }] : []),
     ];
     const center = path.data?.find((level) => level.kind === 'center' && level.id !== organization.id);
     const centerName = center?.name ?? parent.data?.name ?? 'its imaging center';
@@ -177,7 +198,12 @@ function OrganizationPage() {
                     </Stack>
                 </EntityHeader>
                 <Tabs tabs={tabs} value={tab} onChange={setChosenTab} />
-                <OrganizationTabContent tab={tab} data={data} onProtocolsOpen={() => setChosenTab('protocols')} />
+                <OrganizationTabContent
+                    tab={tab}
+                    data={data}
+                    onProtocolsOpen={() => setChosenTab('protocols')}
+                    userSub={auth.payload.sub?.toString()}
+                />
             </Stack>
         </Page>
     );

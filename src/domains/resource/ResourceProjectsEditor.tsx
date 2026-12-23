@@ -1,13 +1,13 @@
-import { useAuth } from '@/app/AuthContext';
 import { projectQueries } from '@/domains/project/projectQueries';
 import { IProject } from '@/domains/project/Project.model';
 import { Autocomplete, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { organizationProjectOptions } from '../Organizations/ResourceOrganization.helpers';
+import { organizationProjectOptions } from './Resource.helpers';
 
 function ResourceProjectsEditor({
     groupIds,
+    userSub,
     onChange,
     onBlur,
     disabled = false,
@@ -16,6 +16,8 @@ function ResourceProjectsEditor({
     organizationId,
 }: {
     groupIds: number[];
+    /** sub of the signed-in user: only projects they own or administer are offered */
+    userSub: string | undefined;
     onChange: (groupIds: number[]) => void;
     onBlur?: () => void;
     disabled?: boolean;
@@ -24,8 +26,6 @@ function ResourceProjectsEditor({
     /** an organization's resource lists only the organization's projects, as the classic organization page did */
     organizationId?: string;
 }) {
-    const { auth } = useAuth();
-    const userSub = auth.payload.sub?.toString();
     const { data, isLoading: isLoadingUserProjects } = useQuery({
         ...projectQueries.list.userProjects(userSub),
         enabled: !!userSub && !organizationId,
