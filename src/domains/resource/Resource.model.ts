@@ -1,5 +1,11 @@
 export type ResourceType = 'ssh' | 'aws_batch';
 
+// New AWS credentials to store. amaretti encrypts them and never sends them back.
+interface IAwsCredentials {
+    accessKeyId: string;
+    secretAccessKey: string;
+}
+
 interface IResourceAwsConfig {
     region?: string;
     batch_queue?: string;
@@ -10,6 +16,10 @@ interface IResourceAwsConfig {
     default_timeout?: number;
     log_group?: string;
     s3_bucket?: string;
+    job_role_arn?: string;
+    execution_role_arn?: string;
+    // The API sends `true` when credentials are stored; sending `true` back keeps them, an object replaces them.
+    enc_credentials?: true | IAwsCredentials;
 }
 
 export interface IResource {

@@ -25,3 +25,22 @@ it('only asks saved AWS Batch resources for capacity, without retrying', () => {
     expect(capacity.enabled).toBe(true);
     expect(capacity.retry).toBe(false);
 });
+
+it('polls the AWS Batch queue metrics of a resource every 30 seconds', async () => {
+    const metrics = { queue: 'q', region: 'us-east-1', counts: { RUNNING: 2 } };
+    mocks.get.mockResolvedValue({ data: metrics });
+    const options = resourceQueries.batchMetrics('r1');
+    expect(options.refetchInterval).toBe(30000);
+    expect(options.retry).toBe(false);
+    expect(resourceQueries.batchMetrics(undefined).enabled).toBe(false);
+    await expect(new QueryClient().fetchQuery(options)).resolves.toEqual(metrics);
+    expect(mocks.get.mock.calls[0][0]).toMatch(/resource\/r1\/batch\/metrics$/);
+});
+
+it('lists the job definitions of an AWS Batch resource, and an empty list when none come back', async () => {
+    const definitions = [{ name: 'brainlife-basic', arn: 'arn:jd', revision: 3 }];
+    mocks.get.mockResolvedValueOnce({ data: { definitions } }).mockResolvedValueOnce({ data: {} });
+    await expect(new QueryClient().fetchQuery(resourceQueries.batchJobDefinitions('r1'))).resolves.toEqual(definitions);
+    expect(mocks.get.mock.calls[0][0]).toMatch(/resource\/r1\/batch\/job-definitions$/);
+    await expect(new QueryClient().fetchQuery(resourceQueries.batchJobDefinitions('r1'))).resolves.toEqual([]);
+});
