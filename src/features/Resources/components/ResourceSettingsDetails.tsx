@@ -25,6 +25,7 @@ import { useSnackbar } from 'notistack';
 import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
+import ResourceSettingsConnection from '../ResourceConnection/ResourceSettingsConnection';
 
 const PUBLIC_RESOURCE_GROUP_ID = 1;
 
@@ -170,6 +171,10 @@ function ResourceSettingsDetails({
                     />
                 </PageSection>
             </EditFormSection>
+
+            {draft.resource_type !== 'aws_batch' && (
+                <ResourceSettingsConnection config={draft.config ?? {}} onUpdateConfig={onUpdateConfig} />
+            )}
 
             <EditFormSection
                 title="Access"
