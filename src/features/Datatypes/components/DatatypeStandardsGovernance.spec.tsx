@@ -21,7 +21,7 @@ const governance: NonNullable<IDataType['governance']> = {
     metadata_check: { tool: 'metaprivBIDS', applies: false },
 };
 
-it('is titled for what it shows, with group headings that are real headings', () => {
+it('is titled for what it shows, with each cluster in its own slot under a real heading', () => {
     render(
         <DatatypeStandardsGovernance
             datatype={{ standards: [{ name: 'BIDS', relation: 'equivalent', detail: 'anat/T1w' }], governance }}
@@ -46,9 +46,9 @@ it('shows each standard with what it corresponds to, or its relation', () => {
     );
     const standards = within(screen.getByRole('region', { name: 'Standards' }));
     expect(standards.getByText('BIDS')).toBeInTheDocument();
-    expect(standards.getByText('· anat/T1w, equivalent')).toBeInTheDocument();
+    expect(standards.getByText('anat/T1w · equivalent')).toBeInTheDocument();
     expect(standards.getByText('NIfTI')).toBeInTheDocument();
-    expect(standards.getByText('· file format')).toBeInTheDocument();
+    expect(standards.getByText('file format')).toBeInTheDocument();
 });
 
 it('says None when the catalog recorded no standard', () => {
@@ -60,14 +60,15 @@ it('shows the tier, its condition, and the identifiability with its scores and s
     render(<DatatypeStandardsGovernance datatype={{ governance }} />);
     const group = within(screen.getByRole('region', { name: 'Governance' }));
     expect(group.getByText('Tier 3')).toBeInTheDocument();
-    expect(group.getByText(/directly identifiable or traceable/)).toBeInTheDocument();
+    expect(group.getByText('directly identifiable or traceable')).toBeInTheDocument();
     expect(group.getByText('Tier 2 once defaced and header-scrubbed')).toBeInTheDocument();
     expect(group.getByText('Identifiable')).toBeInTheDocument();
     expect(group.getByRole('link', { name: 'Raw structural MRI or CT' })).toHaveAttribute(
         'href',
         governance.identifiability?.url
     );
-    expect(group.getByText('Re-identification 4 of 5, singling out 5 of 5')).toBeInTheDocument();
+    expect(group.getByLabelText('Re-identification: 4 of 5')).toBeInTheDocument();
+    expect(group.getByLabelText('Singling out: 5 of 5')).toBeInTheDocument();
     expect(group.getByLabelText(/separate scale from the sharing tier.*not yet checked/)).toBeInTheDocument();
     expect(screen.queryByText(/metaprivBIDS/)).not.toBeInTheDocument();
 });
@@ -81,7 +82,7 @@ it('leaves out the scores when the consensus does not rate the datatype', () => 
         />
     );
     expect(screen.getByText('Identifiability not rated')).toBeInTheDocument();
-    expect(screen.queryByText(/Re-identification/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Re-identification/)).not.toBeInTheDocument();
 });
 
 it('asks for a metadata check only when it applies', () => {
@@ -90,7 +91,7 @@ it('asks for a metadata check only when it applies', () => {
             datatype={{ governance: { ...governance, metadata_check: { tool: 'metaprivBIDS', applies: true } } }}
         />
     );
-    expect(screen.getByText('Check participant metadata with metaprivBIDS before sharing.')).toBeInTheDocument();
+    expect(screen.getByText(/Check participant metadata with metaprivBIDS before\s+sharing\./)).toBeInTheDocument();
 });
 
 it('leaves the Apps count to the Apps section', () => {

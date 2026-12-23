@@ -1,75 +1,62 @@
 import PageSection from '@/ui/Layout/PageSection';
 import { GovernanceColor, identifiabilityColor, tierColor } from '@/features/Datatypes/DatatypePage.helpers';
 import { IDataType, IDatatypeStandard } from '@/domains/datatype/Datatype.model';
-import { Box, Link, Stack, Tooltip, Typography } from '@mui/material';
-import { Info } from 'lucide-react';
+import { Box, Chip, Divider, Link, Stack, Tooltip, Typography } from '@mui/material';
+import { Blocks, Fingerprint, Info, ShieldCheck, TableProperties } from 'lucide-react';
 import { ReactNode } from 'react';
 
-/** A group heading, the same size as the text under it so the two read as one. */
-function Group({ label, children }: { label: string; children: ReactNode }) {
+/** A dedicated, outlined slot with a heading as large as its content, so each cluster reads on its own. */
+function Panel({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
     return (
-        <Box component="section" aria-label={label}>
-            <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 600, mb: 0.75 }}>
-                {label}
-            </Typography>
-            <Stack spacing={1}>{children}</Stack>
+        <Box
+            component="section"
+            aria-label={label}
+            sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 1.5, bgcolor: 'background.default' }}
+        >
+            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 1.25 }}>
+                <Box sx={{ display: 'inline-flex', color: 'primary.main' }}>{icon}</Box>
+                <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
+                    {label}
+                </Typography>
+            </Stack>
+            {children}
         </Box>
     );
 }
 
-/** One fact: an optional colored dot, the main text, and a quieter second line. */
-function Fact({
-    color,
-    children,
-    note,
-    info,
-}: {
-    color?: GovernanceColor | 'none';
-    children: ReactNode;
-    note?: ReactNode;
-    info?: string;
-}) {
+function InfoHint({ text }: { text: string }) {
     return (
-        <Stack direction="row" spacing={1} alignItems="flex-start">
-            {color && (
-                <Box
-                    aria-hidden
-                    sx={{
-                        width: 8,
-                        height: 8,
-                        mt: '7px',
-                        borderRadius: '50%',
-                        flexShrink: 0,
-                        bgcolor: color === 'none' ? 'transparent' : `${color}.main`,
-                    }}
-                />
-            )}
-            <Box sx={{ minWidth: 0 }}>
-                <Typography variant="body2" component="div">
-                    {children}
-                    {info && (
-                        <Tooltip title={info}>
-                            <Box
-                                component="span"
-                                aria-label={info}
-                                sx={{
-                                    ml: 0.5,
-                                    color: 'text.secondary',
-                                    verticalAlign: 'middle',
-                                    display: 'inline-flex',
-                                }}
-                            >
-                                <Info size={13} />
-                            </Box>
-                        </Tooltip>
-                    )}
-                </Typography>
-                {note && (
-                    <Typography variant="body2" color="text.secondary">
-                        {note}
-                    </Typography>
-                )}
+        <Tooltip title={text}>
+            <Box component="span" aria-label={text} sx={{ display: 'inline-flex', color: 'text.secondary' }}>
+                <Info size={14} />
             </Box>
+        </Tooltip>
+    );
+}
+
+/** A 1-5 consensus score as five segments, filled up to the score. */
+function Score({ label, value, color }: { label: string; value: number; color: GovernanceColor }) {
+    return (
+        <Stack direction="row" spacing={1} alignItems="center" aria-label={`${label}: ${value} of 5`}>
+            <Typography variant="body2" color="text.secondary" sx={{ width: 120, flexShrink: 0 }}>
+                {label}
+            </Typography>
+            <Stack direction="row" spacing={0.5} sx={{ flex: 1 }}>
+                {[1, 2, 3, 4, 5].map((step) => (
+                    <Box
+                        key={step}
+                        sx={{
+                            flex: 1,
+                            height: 6,
+                            borderRadius: 3,
+                            bgcolor: value >= step - 0.25 ? `${color}.main` : 'action.hover',
+                        }}
+                    />
+                ))}
+            </Stack>
+            <Typography variant="body2" sx={{ width: 16, textAlign: 'right', fontWeight: 600 }}>
+                {value}
+            </Typography>
         </Stack>
     );
 }
@@ -79,6 +66,23 @@ const RELATION: Record<IDatatypeStandard['relation'], string> = {
     partial: 'partial match',
     format: 'file format',
 };
+
+/** The standard as a chip, then what it corresponds to and how. */
+function StandardRow({ standard }: { standard: IDatatypeStandard }) {
+    return (
+        <Stack direction="row" spacing={1} alignItems="center">
+            <Chip
+                color="primary"
+                variant={standard.relation === 'format' ? 'outlined' : 'filled'}
+                label={standard.name}
+                sx={{ fontWeight: 700 }}
+            />
+            <Typography variant="body2" color="text.secondary">
+                {standard.detail ? `${standard.detail} · ${RELATION[standard.relation]}` : RELATION[standard.relation]}
+            </Typography>
+        </Stack>
+    );
+}
 
 function capitalize(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
@@ -91,10 +95,7 @@ function DatatypeStandardsGovernance({ datatype }: { datatype: IDataType }) {
     const identifiability = governance?.identifiability;
     if (!standards && !governance?.tier && !identifiability?.class) return null;
     const rated = !!identifiability?.class && identifiability.class !== 'not rated';
-    const scores = [
-        identifiability?.reid != null && `re-identification ${identifiability.reid} of 5`,
-        identifiability?.singleout != null && `singling out ${identifiability.singleout} of 5`,
-    ].filter(Boolean);
+    const classColor = identifiabilityColor(identifiability?.class);
     const provenance = [
         'Brain Imaging Privacy expert consensus: a separate scale from the sharing tier.',
         identifiability?.review === 'unverified' && 'Provisional: the match to this datatype is not yet checked.',
@@ -104,85 +105,100 @@ function DatatypeStandardsGovernance({ datatype }: { datatype: IDataType }) {
 
     return (
         <PageSection title="Standards and governance">
-            <Stack spacing={2}>
+            <Stack spacing={1.5}>
                 {standards && (
-                    <Group label="Standards">
+                    <Panel icon={<Blocks size={18} />} label="Standards">
                         {standards.length === 0 ? (
-                            <Fact>
-                                <Box component="span" sx={{ color: 'text.secondary' }}>
-                                    None
-                                </Box>
-                            </Fact>
+                            <Typography variant="body2" color="text.secondary">
+                                None
+                            </Typography>
                         ) : (
-                            standards.map((s) => (
-                                <Fact key={s.name}>
-                                    <Box component="span" sx={{ fontWeight: 600 }}>
-                                        {s.name}
-                                    </Box>
-                                    <Box component="span" sx={{ color: 'text.secondary' }}>
-                                        {` · ${s.detail ? `${s.detail}, ` : ''}${RELATION[s.relation]}`}
-                                    </Box>
-                                </Fact>
-                            ))
+                            <Stack spacing={1}>
+                                {standards.map((standard) => (
+                                    <StandardRow key={standard.name} standard={standard} />
+                                ))}
+                            </Stack>
                         )}
-                    </Group>
+                    </Panel>
                 )}
                 {(governance?.tier || identifiability?.class) && (
-                    <Group label="Governance">
-                        {governance?.tier ? (
-                            <Fact
-                                color={tierColor(governance.tier)}
-                                note={governance.tier_conditions?.join(' ')}
-                                info="The sharing tier used by default (MDTAA risk tiers 1 to 5)."
-                            >
-                                <Box component="span" sx={{ fontWeight: 600 }}>
-                                    Tier {governance.tier}
+                    <Panel icon={<ShieldCheck size={18} />} label="Governance">
+                        <Stack spacing={1.25} divider={<Divider flexItem />}>
+                            {governance?.tier ? (
+                                <Box>
+                                    <Stack direction="row" spacing={1} alignItems="center">
+                                        <Chip
+                                            color={tierColor(governance.tier)}
+                                            label={`Tier ${governance.tier}`}
+                                            sx={{ fontWeight: 700 }}
+                                        />
+                                        <Typography variant="body2" sx={{ flex: 1 }}>
+                                            {governance.tier_label}
+                                        </Typography>
+                                        <InfoHint text="The sharing tier used by default (MDTAA risk tiers 1 to 5)." />
+                                    </Stack>
+                                    {governance.tier_conditions?.map((condition) => (
+                                        <Typography
+                                            key={condition}
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ mt: 0.75 }}
+                                        >
+                                            {condition}
+                                        </Typography>
+                                    ))}
                                 </Box>
-                                {governance.tier_label && ` · ${governance.tier_label}`}
-                            </Fact>
-                        ) : null}
-                        {identifiability?.class && (
-                            <Fact
-                                color={rated ? identifiabilityColor(identifiability.class) : 'secondary'}
-                                note={scores.length ? capitalize(scores.join(', ')) : undefined}
-                                info={provenance}
-                            >
-                                {rated ? (
-                                    <>
-                                        <Box component="span" sx={{ fontWeight: 600 }}>
-                                            {capitalize(identifiability.class)}
-                                        </Box>
-                                        {identifiability.label && (
-                                            <>
-                                                {' · '}
-                                                {identifiability.url ? (
-                                                    <Link href={identifiability.url} target="_blank" rel="noopener">
-                                                        {identifiability.label}
-                                                    </Link>
-                                                ) : (
-                                                    identifiability.label
-                                                )}
-                                            </>
-                                        )}
-                                    </>
-                                ) : (
-                                    <Box component="span" sx={{ color: 'text.secondary' }}>
-                                        Identifiability not rated
+                            ) : null}
+                            {identifiability?.class && (
+                                <Box>
+                                    <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: rated ? 1 : 0 }}>
+                                        <Chip
+                                            color={classColor}
+                                            variant={rated ? 'filled' : 'outlined'}
+                                            icon={<Fingerprint size={15} />}
+                                            label={
+                                                rated ? capitalize(identifiability.class) : 'Identifiability not rated'
+                                            }
+                                            sx={{ fontWeight: rated ? 700 : 400 }}
+                                        />
+                                        <Typography variant="body2" sx={{ flex: 1 }}>
+                                            {rated && identifiability.url && identifiability.label && (
+                                                <Link href={identifiability.url} target="_blank" rel="noopener">
+                                                    {identifiability.label}
+                                                </Link>
+                                            )}
+                                            {rated && !identifiability.url && identifiability.label}
+                                        </Typography>
+                                        <InfoHint text={provenance} />
+                                    </Stack>
+                                    {rated && identifiability.reid != null && (
+                                        <Score
+                                            label="Re-identification"
+                                            value={identifiability.reid}
+                                            color={classColor}
+                                        />
+                                    )}
+                                    {rated && identifiability.singleout != null && (
+                                        <Score
+                                            label="Singling out"
+                                            value={identifiability.singleout}
+                                            color={classColor}
+                                        />
+                                    )}
+                                </Box>
+                            )}
+                            {governance?.metadata_check?.applies && (
+                                <Stack direction="row" spacing={1} alignItems="center">
+                                    <Box sx={{ display: 'inline-flex', color: 'text.secondary' }}>
+                                        <TableProperties size={16} />
                                     </Box>
-                                )}
-                            </Fact>
-                        )}
-                        {governance?.metadata_check?.applies && (
-                            <Fact
-                                color="none"
-                                note={`Check participant metadata with ${governance.metadata_check.tool} before sharing.`}
-                            >
-                                <Box component="span" sx={{ fontWeight: 600 }}>
-                                    Participant metadata
-                                </Box>
-                            </Fact>
-                        )}
-                    </Group>
+                                    <Typography variant="body2">
+                                        Check participant metadata with {governance.metadata_check.tool} before sharing.
+                                    </Typography>
+                                </Stack>
+                            )}
+                        </Stack>
+                    </Panel>
                 )}
             </Stack>
         </PageSection>
