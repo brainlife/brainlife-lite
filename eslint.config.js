@@ -151,10 +151,13 @@ const lockedRules = [
     'requests/*',
     'max-lines',
     '@eslint-community/eslint-comments/*',
-    '@vitest/no-disabled-tests',
-    '@vitest/no-focused-tests',
-    'playwright/no-skipped-test',
+    'no-warning-comments',
+    '@typescript-eslint/ban-ts-comment',
+    '@vitest/*',
+    'playwright/expect-expect',
     'playwright/no-focused-test',
+    'playwright/no-skipped-test',
+    'playwright/no-wait-for-timeout',
 ];
 
 const noJsx = (message) => ['error', { selector: 'JSXElement', message }, { selector: 'JSXFragment', message }];
@@ -295,6 +298,7 @@ export default defineConfig([
             'prettier/prettier': 2,
             '@eslint-community/eslint-comments/require-description': 'error',
             '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+            // lint:comments repeats this rule in a run that no comment can change.
             '@eslint-community/eslint-comments/no-use': ['error', { allow: ['eslint-disable-next-line'] }],
             '@eslint-community/eslint-comments/no-restricted-disable': ['error', ...lockedRules],
             'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
@@ -311,15 +315,15 @@ export default defineConfig([
         },
     },
     {
-        // Playwright runs in Node, where printing is how you debug a test (see the DBG logging in e2e specs).
         files: ['e2e/**'],
         extends: [playwright.configs['flat/recommended']],
         rules: {
+            // Playwright runs in Node, where printing is how you debug a test (see the DBG logging in e2e specs).
             'no-console': 'off',
             'playwright/expect-expect': 'error',
             'playwright/no-conditional-expect': 'error',
             'playwright/no-conditional-in-test': 'error',
-            'playwright/no-skipped-test': 'error',
+            'playwright/no-skipped-test': ['error', { disallowFixme: true }],
             'playwright/no-wait-for-timeout': 'error',
         },
     },
