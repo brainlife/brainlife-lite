@@ -2,7 +2,6 @@ import { Box, Dialog, IconButton, Paper, Stack, Typography } from '@mui/material
 import { Maximize2, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import ReactFlow, { Background, Edge, Handle, Node, NodeProps, Position } from 'reactflow';
-// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 import { EReactPhase, IReasoningStep } from '@/domains/assistant/Assistant.model';
 import PhaseIcon from '@/domains/assistantChat/PhaseIcon';
