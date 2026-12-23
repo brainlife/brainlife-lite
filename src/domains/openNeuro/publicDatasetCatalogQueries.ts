@@ -1,7 +1,8 @@
 import axiosInstance from '@/app/axios.config';
 import { IDandiset } from '@/domains/dandi/Dandi.model';
 import { queryOptions } from '@tanstack/react-query';
-import axios, { AxiosError } from 'axios';
+import plainHttp from '@/lib/plainHttp';
+import { AxiosError } from 'axios';
 
 export const PUBLIC_CATALOG_STALE_TIME = 5 * 60 * 1000;
 
@@ -14,7 +15,7 @@ interface CatalogPage<T> {
 async function fetchCatalogPage<T>(url: string): Promise<CatalogPage<T>> {
     for (let attempt = 0; ; attempt += 1) {
         try {
-            return (await axios.get<CatalogPage<T>>(url, { timeout: 30_000 })).data;
+            return (await plainHttp.get<CatalogPage<T>>(url, { timeout: 30_000 })).data;
         } catch (error) {
             const failure = error as AxiosError;
             const status = failure.response?.status;

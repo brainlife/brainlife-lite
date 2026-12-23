@@ -1,5 +1,5 @@
 import axiosInstance from '@/app/axios.config';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import { IQueryFilters, toAPIRequestParams } from '@/lib/apiRequestParams';
 import { ETaskStatus } from './Task.model';
 import { EBrainlifeServiceName, ITask } from '@/domains/instance/Instance.model';
@@ -311,7 +311,7 @@ export const taskQueries = {
                     );
                     return res.data;
                 } catch (error) {
-                    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+                    if (isAxiosError(error) && error.response?.status === 404) return null;
                     throw error;
                 }
             },
@@ -333,7 +333,7 @@ export const taskQueries = {
                     ).data;
                 } catch (reason) {
                     if (
-                        axios.isAxiosError(reason) &&
+                        isAxiosError(reason) &&
                         ([404, 409, 503].includes(reason.response?.status || 0) ||
                             (reason.response?.status === 500 &&
                                 /ENOENT|no such file/i.test(JSON.stringify(reason.response.data))))

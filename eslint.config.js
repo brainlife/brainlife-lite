@@ -37,29 +37,6 @@ const fetchSpecFiles = [
     'src/features/PublicationSettings/components/PublicS3PathBrowser.spec.tsx',
 ];
 
-// Temporary: domain files that still import the axios package's default export. Only remove entries; never add one.
-const defaultAxiosQueriesFiles = [
-    'src/domains/bossDB/bossDBQueries.ts',
-    'src/domains/compliance/complianceQueries.ts',
-    'src/domains/dandi/dandiQueries.ts',
-    'src/domains/dashboard/dashboardQueries.ts',
-    'src/domains/ember/emberQueries.ts',
-    'src/domains/openNeuro/openNeuroQueries.ts',
-    'src/domains/openNeuro/publicDatasetCatalogQueries.ts',
-    'src/domains/protocol/protocolQueries.ts',
-    'src/domains/task/taskQueries.ts',
-    'src/domains/taskFile/taskFileQueries.ts',
-];
-const defaultAxiosOtherFiles = [
-    'src/domains/bossDB/bossDBQueries.spec.tsx',
-    'src/domains/instance/useCreateInstance.ts',
-    'src/domains/openNeuro/openNeuroQueries.spec.ts',
-    'src/domains/openNeuro/publicDatasetCatalogQueries.spec.ts',
-    'src/domains/project/useDeleteProjectById.tsx',
-    'src/domains/taskFile/useGetTaskFilesByTaskIdImperative.tsx',
-    'src/domains/validation/validationEngineUpload.ts',
-];
-
 const newClientMessage =
     'Only src/app/axios.config.ts and src/lib/plainHttp.ts create an axios client. Use one of them; adding another is a decision for a person, not an agent (AGENTS.md: Network requests).';
 const axiosPackageMessage =
@@ -612,10 +589,6 @@ export default defineConfig([
         },
     },
     {
-        files: defaultAxiosOtherFiles,
-        rules: { '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({ allowDefault: true }) },
-    },
-    {
         // A domain's hooks, queries, helpers and models never render. Domain components (PascalCase .tsx) may
         // use notistack, so they are not covered here.
         files: ['src/domains/**/*.ts', 'src/domains/**/use*.tsx'],
@@ -686,15 +659,6 @@ export default defineConfig([
                     message: 'Queries files hold queryOptions factories only; call query hooks from a use*.tsx hook.',
                 },
             ],
-        },
-    },
-    {
-        files: defaultAxiosQueriesFiles,
-        rules: {
-            '@typescript-eslint/no-restricted-imports': restrictedAxiosImports({
-                allowDefault: true,
-                paths: queriesImportRestrictions,
-            }),
         },
     },
     {
