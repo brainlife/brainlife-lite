@@ -26,6 +26,7 @@ import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
 import ResourceSettingsConnection from '../ResourceConnection/ResourceSettingsConnection';
+import ResourceSettingsAwsBatch from '../ResourceAwsBatch/ResourceSettingsAwsBatch';
 
 const PUBLIC_RESOURCE_GROUP_ID = 1;
 
@@ -174,6 +175,14 @@ function ResourceSettingsDetails({
 
             {draft.resource_type !== 'aws_batch' && (
                 <ResourceSettingsConnection config={draft.config ?? {}} onUpdateConfig={onUpdateConfig} />
+            )}
+
+            {draft.resource_type === 'aws_batch' && (
+                <ResourceSettingsAwsBatch
+                    resourceId={draft._id}
+                    awsConfig={draft.aws_config ?? {}}
+                    onUpdateAwsConfig={(updates) => onUpdateField('aws_config', { ...draft.aws_config, ...updates })}
+                />
             )}
 
             <EditFormSection

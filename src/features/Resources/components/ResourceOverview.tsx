@@ -6,6 +6,7 @@ import ResourcePageHeader from './ResourcePageHeader';
 import ResourcePageSidebar from './ResourcePageSidebar';
 import ResourceSectionApps from './ResourceSectionApps';
 import ResourceSectionConfiguration from './ResourceSectionConfiguration';
+import ResourceQueueMetrics from '../ResourceAwsBatch/ResourceQueueMetrics';
 
 function ResourceOverview() {
     const { resourceId } = useParams<{ resourceId: string }>();
@@ -23,6 +24,7 @@ function ResourceOverview() {
                 <>
                     <ResourceSectionApps resource={resource} />
                     <ResourceSectionConfiguration resource={resource} />
+                    {resource.resource_type === 'aws_batch' && <ResourceQueueMetrics resourceId={resource._id} />}
                 </>
             }
             sidebar={<ResourcePageSidebar resource={resource} />}

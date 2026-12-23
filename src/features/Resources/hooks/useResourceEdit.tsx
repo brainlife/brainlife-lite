@@ -102,6 +102,20 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
             return;
         }
 
+        // amaretti stores the AWS key ID and secret together, so new credentials need both.
+        const awsCredentials = draft.aws_config?.enc_credentials;
+        if (
+            draft.resource_type === 'aws_batch' &&
+            typeof awsCredentials === 'object' &&
+            (!awsCredentials.accessKeyId || !awsCredentials.secretAccessKey)
+        ) {
+            enqueueSnackbar({
+                variant: 'error',
+                message: 'Please enter both the AWS access key ID and the secret access key',
+            });
+            return;
+        }
+
         updateResource(
             { ...draft, name: draft.name.trim() },
             {

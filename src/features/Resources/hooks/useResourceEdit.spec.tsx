@@ -458,6 +458,79 @@ describe('useResourceEdit', () => {
             expect(mockUpdateResource).toHaveBeenCalled();
         });
 
+        it('sends stored AWS credentials back as true with the edited AWS Batch settings', async () => {
+            const hook = await renderReadyForm(
+                buildResource({
+                    resource_type: 'aws_batch',
+                    config: { desc: '' },
+                    aws_config: { region: 'us-east-1', batch_queue: 'old-queue', enc_credentials: true },
+                })
+            );
+
+            act(() => {
+                getApi(hook).updateField('aws_config', {
+                    ...getApi(hook).draft.aws_config,
+                    batch_queue: 'new-queue',
+                    default_vcpus: 4,
+                });
+            });
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockUpdateResource).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    aws_config: {
+                        region: 'us-east-1',
+                        batch_queue: 'new-queue',
+                        default_vcpus: 4,
+                        enc_credentials: true,
+                    },
+                }),
+                expect.any(Object)
+            );
+        });
+
+        it('rejects new AWS credentials that are missing the key ID or the secret', async () => {
+            const hook = await renderReadyForm(
+                buildResource({
+                    resource_type: 'aws_batch',
+                    config: { desc: '' },
+                    aws_config: { enc_credentials: { accessKeyId: 'AKIANEW', secretAccessKey: '' } },
+                })
+            );
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockEnqueueSnackbar).toHaveBeenCalledWith({
+                variant: 'error',
+                message: 'Please enter both the AWS access key ID and the secret access key',
+            });
+            expect(mockUpdateResource).not.toHaveBeenCalled();
+        });
+
+        it('sends a full pair of new AWS credentials for amaretti to encrypt', async () => {
+            const credentials = { accessKeyId: 'AKIANEW', secretAccessKey: 'new-secret' };
+            const hook = await renderReadyForm(
+                buildResource({
+                    resource_type: 'aws_batch',
+                    config: { desc: '' },
+                    aws_config: { enc_credentials: credentials },
+                })
+            );
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockUpdateResource).toHaveBeenCalledWith(
+                expect.objectContaining({ aws_config: { enc_credentials: credentials } }),
+                expect.any(Object)
+            );
+        });
+
         it('sends a stored private key back as true, so the API keeps it', async () => {
             const resource = buildResource();
             const hook = await renderReadyForm({

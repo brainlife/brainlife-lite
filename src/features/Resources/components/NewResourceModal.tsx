@@ -26,6 +26,19 @@ const SSH_LOGIN_FIELDS: { field: keyof SshLogin; label: string; placeholder: str
     },
 ];
 
+// A new AWS Batch resource starts with the classic editor's defaults (resourceedit.vue, new resource); its settings
+// page, which opens after create, asks for the queue, bucket, job definition and credentials.
+const NEW_AWS_CONFIG: IResource['aws_config'] = {
+    region: 'us-east-1',
+    batch_queue: '',
+    s3_bucket: '',
+    log_group: '',
+    job_definition_name: '',
+    default_vcpus: 2,
+    default_memory: 4096,
+    default_timeout: 3600,
+};
+
 interface NewResourceModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -106,13 +119,14 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                 admins: sub ? [sub] : [],
                 gids: selectedGroupIds,
                 config,
+                ...(resourceType === 'aws_batch' ? { aws_config: NEW_AWS_CONFIG } : {}),
             },
             {
                 onSuccess: (newResource) => {
                     enqueueSnackbar(
                         resourceType === 'ssh'
                             ? 'Resource created. Add its public key to ~/.ssh/authorized_keys on the cluster.'
-                            : 'Resource created successfully!',
+                            : 'Resource created. Fill in its AWS Batch settings.',
                         { variant: 'success' }
                     );
                     handleClose();

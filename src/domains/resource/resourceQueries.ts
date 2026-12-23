@@ -9,6 +9,27 @@ export interface ComputeEnvironment {
     computeResources: { maxvCpus?: number } | null;
 }
 
+export interface IBatchJobDefinition {
+    name: string;
+    arn: string;
+    revision: number;
+}
+
+export type BatchQueueStatus = 'SUBMITTED' | 'PENDING' | 'RUNNABLE' | 'STARTING' | 'RUNNING';
+
+// A count is null when amaretti could not read it from AWS (live_error says why).
+export interface IBatchQueueMetrics {
+    queue: string;
+    counts: Partial<Record<BatchQueueStatus, number | null>>;
+    live_error?: string;
+}
+
+export interface IBatchMetricsResponse extends IBatchQueueMetrics {
+    region: string;
+    counts: IBatchQueueMetrics['counts'] & { SUCCEEDED_24H?: number; FAILED_24H?: number };
+    validation?: IBatchQueueMetrics;
+}
+
 export interface IResourceBestResponse {
     nomatch?: boolean;
     resource?: IResource;
@@ -181,6 +202,36 @@ export const resourceQueries = {
             enabled: resource.resource_type === 'aws_batch' && !!resource._id,
             staleTime: 30000,
             refetchInterval: 60000,
+            retry: false,
+        }),
+    // Queue depth and 24h outcomes of an AWS Batch resource, as the classic Queue Metrics tab polls it every 30s.
+    batchMetrics: (resourceId: string | undefined) =>
+        queryOptions({
+            queryKey: [...resourceQueries.all(), resourceId, 'batch-metrics'],
+            queryFn: async ({ signal }) =>
+                (
+                    await axiosInstance.get<IBatchMetricsResponse>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource/${resourceId}/batch/metrics`,
+                        { signal }
+                    )
+                ).data,
+            enabled: !!resourceId,
+            refetchInterval: 30000,
+            retry: false,
+        }),
+    // ACTIVE job definitions in the saved region of an AWS Batch resource (resource admins only).
+    batchJobDefinitions: (resourceId: string | undefined) =>
+        queryOptions({
+            queryKey: [...resourceQueries.all(), resourceId, 'batch-job-definitions'],
+            queryFn: async ({ signal }) =>
+                (
+                    await axiosInstance.get<{ definitions?: IBatchJobDefinition[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource/${resourceId}/batch/job-definitions`,
+                        { signal }
+                    )
+                ).data.definitions ?? [],
+            enabled: !!resourceId,
+            staleTime: 0,
             retry: false,
         }),
 };

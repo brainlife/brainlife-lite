@@ -113,6 +113,29 @@ describe('NewResourceModal', () => {
         expect(mockCreateResource.mock.calls[0][0].config).toEqual({ desc: '', services: [] });
     });
 
+    it('creates an AWS Batch resource with the classic editor defaults and no credentials', async () => {
+        renderModal();
+        fireEvent.click(screen.getByLabelText('AWS Batch'));
+        fillBaseFields();
+        fireEvent.click(screen.getByRole('button', { name: 'Create Resource' }));
+
+        await waitFor(() => expect(mockCreateResource).toHaveBeenCalled());
+        expect(mockCreateResource.mock.calls[0][0]).toMatchObject({
+            resource_type: 'aws_batch',
+            aws_config: {
+                region: 'us-east-1',
+                batch_queue: '',
+                s3_bucket: '',
+                log_group: '',
+                job_definition_name: '',
+                default_vcpus: 2,
+                default_memory: 4096,
+                default_timeout: 3600,
+            },
+        });
+        expect(mockCreateResource.mock.calls[0][0].aws_config).not.toHaveProperty('enc_credentials');
+    });
+
     it('does not create the resource when the key pair cannot be generated', async () => {
         mockGenerateSshKeyPair.mockRejectedValue(new Error('no crypto'));
         renderModal();
