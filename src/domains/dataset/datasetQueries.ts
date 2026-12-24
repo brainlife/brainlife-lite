@@ -132,7 +132,7 @@ export type MatchingDatasetsCountParams = {
     subjectMatch?: string;
     /** Global session regex filter (`session_match`). */
     sessionMatch?: string;
-    /** Exact subject override for this input (`input_subject`). */
+    /** Subject override for this input (`input_subject`), with or without "sub-". */
     inputSubject?: string;
     /** Exact session override for this input (`input_session`). */
     inputSession?: string;
@@ -156,7 +156,7 @@ function splitPositiveNegativeTags(tags: string[]) {
 }
 
 /** Builds the warehouse `find` used by legacy `queryMatchingDatasetsAndGetInputTagsCount`. */
-function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
+export function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
     const find: Record<string, unknown> = {
         project: params.projectId,
         datatype: params.datatypeId,
@@ -165,13 +165,18 @@ function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
     };
 
     if (params.subjectMatch) {
-        find['meta.subject'] = { $regex: params.subjectMatch };
+        // same conversion as the warehouse rule handler (subjectMatchPattern), so "sub-"
+        // in the pattern also matches subjects stored without it
+        const pattern = params.subjectMatch.replace(/sub-/gi, (prefix) => `(?:${prefix}|^)`);
+        find['meta.subject'] = { $regex: pattern };
     }
     if (params.sessionMatch) {
         find['meta.session'] = { $regex: params.sessionMatch };
     }
     if (params.inputSubject) {
-        find['meta.subject'] = params.inputSubject;
+        // meta.subject is stored without "sub-"; datasets saved before that may still have it
+        const subject = params.inputSubject.replace(/^sub-/i, '');
+        find['meta.subject'] = { $in: [subject, `sub-${subject}`] };
     }
     if (params.inputSession) {
         find['meta.session'] = params.inputSession;
