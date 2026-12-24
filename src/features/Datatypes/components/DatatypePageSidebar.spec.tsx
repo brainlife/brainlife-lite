@@ -8,7 +8,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@tanstack/react-query')>()),
     useQuery: () => samplesQuery.value,
 }));
-vi.mock('@/features/Datatypes/components/DatatypeAtAGlance', () => ({ default: () => null }));
+vi.mock('@/features/Datatypes/components/DatatypeStandardsGovernance', () => ({ default: () => null }));
 vi.mock('@/features/Datatypes/components/DatatypeUploadHints', () => ({ default: () => null }));
 
 const EMPTY = 'No sample datasets';
