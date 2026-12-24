@@ -124,7 +124,11 @@ export function filterMyApps(apps: IApp[], filters: IMyAppsFilters): IApp[] {
         if (githubs.size > 0 && !githubs.has(app.github ?? '')) return false;
         if (!normalizedSearch) return true;
 
-        const searchableText = [app.name, app.desc, app.desc_override].filter(Boolean).join(' ').toLowerCase();
+        // The repository and DOI let someone who starts from the code or a citation find the App.
+        const searchableText = [app.name, app.desc, app.desc_override, app.github, app.doi]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
         return searchableText.includes(normalizedSearch);
     });
 }

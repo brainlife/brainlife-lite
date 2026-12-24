@@ -73,7 +73,7 @@ function AppsListFilters({
                 debounceMs={250}
                 value={filters.search}
                 onDebouncedChange={(search) => updateFilters({ search })}
-                placeholder="Search by name or description..."
+                placeholder="Search by name, description, GitHub repository or DOI..."
                 slotProps={{
                     input: {
                         startAdornment: (
