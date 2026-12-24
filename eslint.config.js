@@ -7,6 +7,7 @@ import tsParser from '@typescript-eslint/parser';
 import vitest from '@vitest/eslint-plugin';
 import prettierConfig from 'eslint-config-prettier';
 import boundaries from 'eslint-plugin-boundaries';
+import playwright from 'eslint-plugin-playwright';
 import prettier from 'eslint-plugin-prettier';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -94,7 +95,7 @@ const styledSubpathRestriction = {
 };
 
 const cssImportRestriction = {
-    group: ['**/*.css', '**/*.css?*'],
+    group: ['**/*.css', '**/*.css?*', '!reactflow/dist/style.css'],
     message: 'Do not add new .css imports; use MUI props, sx or a theme token (AGENTS.md: UI).',
 };
 
@@ -140,6 +141,23 @@ const plainDataFileSuffixes = [
     'canvas',
     'elk',
     'graph',
+];
+
+// Rules no comment may switch off. An exception to one of these goes in this file, where a person reviews it.
+const lockedRules = [
+    'boundaries/*',
+    'no-restricted-*',
+    '@typescript-eslint/no-restricted-imports',
+    'requests/*',
+    'max-lines',
+    '@eslint-community/eslint-comments/*',
+    'no-warning-comments',
+    '@typescript-eslint/ban-ts-comment',
+    '@vitest/*',
+    'playwright/expect-expect',
+    'playwright/no-focused-test',
+    'playwright/no-skipped-test',
+    'playwright/no-wait-for-timeout',
 ];
 
 const noJsx = (message) => ['error', { selector: 'JSXElement', message }, { selector: 'JSXFragment', message }];
@@ -279,6 +297,10 @@ export default defineConfig([
             'no-inner-declarations': ['error', 'functions', { blockScopedFunctions: 'disallow' }],
             'prettier/prettier': 2,
             '@eslint-community/eslint-comments/require-description': 'error',
+            '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+            // lint:comments repeats this rule in a run that no comment can change.
+            '@eslint-community/eslint-comments/no-use': ['error', { allow: ['eslint-disable-next-line'] }],
+            '@eslint-community/eslint-comments/no-restricted-disable': ['error', ...lockedRules],
             'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'start' }],
             'no-console': ['error', { allow: ['warn', 'error'] }],
             'no-nested-ternary': 'error',
@@ -293,9 +315,17 @@ export default defineConfig([
         },
     },
     {
-        // Playwright runs in Node, where printing is how you debug a test (see the DBG logging in e2e specs).
         files: ['e2e/**'],
-        rules: { 'no-console': 'off' },
+        extends: [playwright.configs['flat/recommended']],
+        rules: {
+            // Playwright runs in Node, where printing is how you debug a test (see the DBG logging in e2e specs).
+            'no-console': 'off',
+            'playwright/expect-expect': 'error',
+            'playwright/no-conditional-expect': 'error',
+            'playwright/no-conditional-in-test': 'error',
+            'playwright/no-skipped-test': ['error', { disallowFixme: true }],
+            'playwright/no-wait-for-timeout': 'error',
+        },
     },
     {
         files: ['src/**'],

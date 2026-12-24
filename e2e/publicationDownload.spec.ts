@@ -82,6 +82,15 @@ const savedFileBytes = (page: Page) =>
         return (await handle.getFile()).size;
     });
 
+async function cancelPartway(page: Page, saveAs: 'folder' | 'zip') {
+    await openPublication(page, await startStorage('half, then wait'), saveAs);
+    await expect.poll(() => sentBytes).toBe(FILE_BYTES / 2);
+    await page.getByRole('status').getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('status')).toContainText('Download cancelled.');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect.poll(() => droppedByBrowser).toBe(true);
+}
+
 test.afterEach(() => {
     storage?.closeAllConnections();
     storage?.close();
@@ -102,18 +111,18 @@ test('saves a large publication file in a ZIP', async ({ page }) => {
     await expect(page.getByText('Downloaded 1 file.')).toBeVisible();
 });
 
-for (const saveAs of ['folder', 'zip'] as const) {
-    test(`cancels a ${saveAs} download partway`, async ({ page }) => {
-        await openPublication(page, await startStorage('half, then wait'), saveAs);
-        await expect.poll(() => sentBytes).toBe(FILE_BYTES / 2);
-        await page.getByRole('status').getByRole('button', { name: 'Cancel' }).click();
-        await expect(page.getByRole('status')).toContainText('Download cancelled.');
-        await expect(page.getByRole('alert')).toHaveCount(0);
-        await expect.poll(() => droppedByBrowser).toBe(true);
-        if (saveAs === 'folder') expect(await savedFileBytes(page)).toBe(0);
-        await expect(page.getByRole('button', { name: 'Download folder: data' })).toBeEnabled();
-    });
+test('cancels a folder download partway', async ({ page }) => {
+    await cancelPartway(page, 'folder');
+    expect(await savedFileBytes(page)).toBe(0);
+    await expect(page.getByRole('button', { name: 'Download folder: data' })).toBeEnabled();
+});
 
+test('cancels a zip download partway', async ({ page }) => {
+    await cancelPartway(page, 'zip');
+    await expect(page.getByRole('button', { name: 'Download folder: data' })).toBeEnabled();
+});
+
+for (const saveAs of ['folder', 'zip'] as const) {
     test(`reports an expired link in a ${saveAs} download`, async ({ page }) => {
         await openPublication(page, await startStorage('expired link'), saveAs);
         await expect(page.getByRole('alert')).toHaveText(/^Could not download (data\/)?scan\.nii \(403\)\.$/);

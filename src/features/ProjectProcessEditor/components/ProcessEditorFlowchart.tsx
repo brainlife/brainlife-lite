@@ -25,7 +25,6 @@ import ReactFlow, {
     NodeChange,
     useReactFlow,
 } from 'reactflow';
-// eslint-disable-next-line no-restricted-imports -- React Flow's required base stylesheet
 import 'reactflow/dist/style.css';
 
 const nodeTypes = {

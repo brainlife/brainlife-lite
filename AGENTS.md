@@ -222,7 +222,7 @@ Run a focused check with:
 npm run unit-test:ci -- src/features/Publications/hooks/useSearchPublications.spec.tsx
 ```
 
-Browser tests in `e2e/` are TypeScript (`.ts`), so `npm run verify` type-checks and lints them like `src`. They wait on conditions, never on time: a web-first `expect`, a role or label locator, or a helper that polls a condition (no request in flight). Do not use `page.waitForTimeout` or fixed sleeps, find elements by MUI classes such as `.MuiPaper-root`, or click through Plotly's private `_fullLayout`.
+Browser tests in `e2e/` are TypeScript (`.ts`), so `npm run verify` type-checks and lints them like `src`. They wait on conditions, never on time: a web-first `expect`, a role or label locator, or a helper that polls a condition (no request in flight). Do not use `page.waitForTimeout` or fixed sleeps, find elements by MUI classes such as `.MuiPaper-root`, or click through Plotly's private `_fullLayout`. Do not put an `if` or a conditional `expect` in a test: write a separate test, or give each case its own check. `eslint-plugin-playwright` checks for `page.waitForTimeout`, skipped tests, missing `await`s and conditionals. It does not catch a sleep written with `setTimeout`.
 
 ## Lint and format
 
@@ -259,10 +259,10 @@ The work is done when `npm run verify` exits 0 in your worktree. Run it before y
 
 Get to green by fixing code. Keep the checks as strong as you found them:
 
--   Leave verification config unchanged unless the issue asks for the change: `eslint.config.js`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
+-   Leave verification config unchanged unless the issue asks for the change: `eslint.config.js`, `eslint.comments.config.js`, `.github/workflows/**`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, and the `lint` and `verify*` scripts in `package.json`.
 -   Leave `scripts/build.sh` alone. It builds production on the server.
 -   Keep every existing assertion. When a test fails, fix the code or explain on the PR why the expectation changed.
--   When a lint rule must be disabled, use a single-line disable with a reason: `// eslint-disable-next-line some-rule -- reason`. Use `@ts-expect-error -- reason` in place of `@ts-ignore`, and run every test instead of using `.skip` or `.only`. `npm run verify` fails on these patterns.
+-   When a lint rule must be disabled, use a single-line disable with a reason: `// eslint-disable-next-line some-rule -- reason`. No other disable comment is allowed, and the rules in `lockedRules` in `eslint.config.js` (such as import boundaries, restricted imports and requests, file size, and skipped tests) cannot be disabled by a comment at all. Use `@ts-expect-error -- reason` in place of `@ts-ignore`, and run every test instead of using `.skip` or `.only`. `npm run verify` fails on these patterns.
 
 ### Labels and review
 

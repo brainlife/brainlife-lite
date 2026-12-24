@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page } from '@playwright/test';
+import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { PROJECT, FAKE_JWT, mockApi } from './mock-api.ts';
 import path from 'node:path';
@@ -51,12 +51,18 @@ async function settled(page: Page, pendingApiCalls: () => number) {
     await nextFrames(page);
 }
 
-const setups = [
-    { name: 'desktop-light', viewport: { width: 1440, height: 900 }, colorScheme: 'light' as const },
-    { name: 'desktop-dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' as const },
-    { name: 'phone-light', viewport: { width: 390, height: 844 }, colorScheme: 'light' as const },
-    { name: 'wide-light', viewport: { width: 1920, height: 1080 }, colorScheme: 'light' as const, fullPageOnly: true },
+interface Setup {
+    name: string;
+    viewport: { width: number; height: number };
+    colorScheme: 'light' | 'dark';
+}
+
+const setups: Setup[] = [
+    { name: 'desktop-light', viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
+    { name: 'desktop-dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
+    { name: 'phone-light', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
 ];
+const wideSetup: Setup = { name: 'wide-light', viewport: { width: 1920, height: 1080 }, colorScheme: 'light' };
 
 // Plotly draws its svg once its lazily loaded chunk is in, which no API call tracks
 const expectPlotDrawn = (figure: Locator) => expect(figure.locator('svg.main-svg').first()).toBeVisible();
@@ -95,54 +101,52 @@ async function expectLandingSections(page: Page) {
     await expect(page.getByText('Multi-site DWI study').first()).toBeVisible();
 }
 
+async function openDashboard(browser: Browser, setup: Setup) {
+    const context = await browser.newContext({ viewport: setup.viewport, colorScheme: setup.colorScheme });
+    await context.addInitScript((jwt) => {
+        try {
+            localStorage.setItem('jwt', jwt);
+            if (window.innerWidth < 600) localStorage.setItem('sidenav-expanded-state', 'false');
+        } catch {
+            // sandboxed report iframe has no storage
+        }
+    }, FAKE_JWT);
+    await mockApi(context);
+    const page = await context.newPage();
+    const pendingApiCalls = trackApiCalls(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    // a refused or unmocked call would be retried and land between screenshots
+    const failedApiCalls: string[] = [];
+    page.on('response', (r) => isApi(r.url()) && r.status() >= 400 && failedApiCalls.push(`${r.status()} ${r.url()}`));
+    const allUsersRequests: string[] = [];
+    page.on('request', (r) => r.url().includes('/service/usage') && allUsersRequests.push(r.url()));
+
+    const shot = async (name: string, locator?: Locator) => {
+        await settled(page, pendingApiCalls);
+        await (locator ?? page).screenshot({ path: shotFile(`${setup.name}-${name}`), animations: 'disabled' });
+        keepDocShot(`${setup.name}-${name}`);
+    };
+    const fullPage = async (name: string) => {
+        await settled(page, pendingApiCalls);
+        await page.screenshot({ path: shotFile(name), fullPage: true, animations: 'disabled' });
+        keepDocShot(name);
+    };
+    page.on('console', (m) => process.env.DBG && console.log('console', m.type(), m.text().slice(0, 200)));
+    page.on('requestfailed', (r) => process.env.DBG && console.log('failed', r.url()));
+    page.on('response', (r) => process.env.DBG && r.status() >= 400 && console.log(r.status(), r.url()));
+    await page.goto(`/projects/${PROJECT}`);
+    await expect(page.getByText('Data in this project', { exact: true })).toBeVisible({ timeout: 30000 });
+    await expectLandingSections(page);
+    return { context, page, shot, fullPage, errors, failedApiCalls, allUsersRequests };
+}
+
 for (const setup of setups) {
     test(`dashboard ${setup.name}`, async ({ browser }) => {
-        const context = await browser.newContext({ viewport: setup.viewport, colorScheme: setup.colorScheme });
-        await context.addInitScript((jwt) => {
-            try {
-                localStorage.setItem('jwt', jwt);
-                if (window.innerWidth < 600) localStorage.setItem('sidenav-expanded-state', 'false');
-            } catch {
-                // sandboxed report iframe has no storage
-            }
-        }, FAKE_JWT);
-        await mockApi(context);
-        const page = await context.newPage();
-        const pendingApiCalls = trackApiCalls(page);
-        const errors: string[] = [];
-        page.on('pageerror', (e) => errors.push(e.message));
-        // a refused or unmocked call would be retried and land between screenshots
-        const failedApiCalls: string[] = [];
-        page.on(
-            'response',
-            (r) => isApi(r.url()) && r.status() >= 400 && failedApiCalls.push(`${r.status()} ${r.url()}`)
+        const { context, page, shot, fullPage, errors, failedApiCalls, allUsersRequests } = await openDashboard(
+            browser,
+            setup
         );
-        const allUsersRequests: string[] = [];
-        page.on('request', (r) => r.url().includes('/service/usage') && allUsersRequests.push(r.url()));
-
-        const shot = async (name: string, locator?: Locator) => {
-            await settled(page, pendingApiCalls);
-            await (locator ?? page).screenshot({ path: shotFile(`${setup.name}-${name}`), animations: 'disabled' });
-            keepDocShot(`${setup.name}-${name}`);
-        };
-        const fullPage = async (name: string) => {
-            await settled(page, pendingApiCalls);
-            await page.screenshot({ path: shotFile(name), fullPage: true, animations: 'disabled' });
-            keepDocShot(name);
-        };
-        page.on('console', (m) => process.env.DBG && console.log('console', m.type(), m.text().slice(0, 200)));
-        page.on('requestfailed', (r) => process.env.DBG && console.log('failed', r.url()));
-        page.on('response', (r) => process.env.DBG && r.status() >= 400 && console.log(r.status(), r.url()));
-        await page.goto(`/projects/${PROJECT}`);
-        await expect(page.getByText('Data in this project', { exact: true })).toBeVisible({ timeout: 30000 });
-        await expectLandingSections(page);
-        if (setup.fullPageOnly) {
-            await fullPage(`${setup.name}-99-full-page`);
-            expect(errors, errors.join('\n')).toEqual([]);
-            expect(failedApiCalls).toEqual([]);
-            await context.close();
-            return;
-        }
         await page.evaluate(() => window.scrollTo(0, 0));
         await shot('00-overview-top');
         for (const name of [
@@ -175,6 +179,14 @@ for (const setup of setups) {
         await context.close();
     });
 }
+
+test(`dashboard ${wideSetup.name}`, async ({ browser }) => {
+    const { context, fullPage, errors, failedApiCalls } = await openDashboard(browser, wideSetup);
+    await fullPage(`${wideSetup.name}-99-full-page`);
+    expect(errors, errors.join('\n')).toEqual([]);
+    expect(failedApiCalls).toEqual([]);
+    await context.close();
+});
 
 test('dashboard signed out, makes no participants request', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });

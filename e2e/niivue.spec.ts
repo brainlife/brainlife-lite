@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // set by the test page below
 interface ViewerWindow extends Window {
@@ -7,26 +7,54 @@ interface ViewerWindow extends Window {
     hideViewer: () => void;
 }
 
-for (const isCsd of [false, true])
-    test(`NiiVue ${isCsd ? 'CSD overlay' : 'volume'} renders and survives StrictMode, file changes, and unmount`, async ({
-        page,
-    }) => {
+function niftiBytes(isCsd: boolean) {
+    const bytes = Buffer.alloc(352 + 8 ** 3 * (isCsd ? 6 : 1));
+    bytes.writeInt32LE(348, 0);
+    [isCsd ? 4 : 3, 8, 8, 8, isCsd ? 6 : 1, 1, 1, 1].forEach((value, index) =>
+        bytes.writeInt16LE(value, 40 + index * 2)
+    );
+    bytes.writeInt16LE(2, 70);
+    bytes.writeInt16LE(8, 72);
+    for (let i = 0; i < 8; i++) bytes.writeFloatLE(1, 76 + i * 4);
+    bytes.writeFloatLE(352, 108);
+    bytes.writeFloatLE(1, 112);
+    bytes.writeInt16LE(1, 254);
+    for (let row = 0; row < 3; row++) bytes.writeFloatLE(1, 280 + row * 20);
+    bytes.write('n+1\0', 344);
+    for (let i = 352; i < bytes.length; i++) bytes[i] = i < 352 + 512 ? 10 + (i % 8) : 0;
+    return bytes;
+}
+
+const expectGlyphs = (page: Page) => expect(page.locator('#csd-status')).toHaveText(/\d+ glyphs/);
+const expectNoCsdControls = (page: Page) => expect(page.locator('#csd-status')).toHaveCount(0);
+
+const viewers = [
+    {
+        name: 'volume',
+        isCsd: false,
+        screenshot: 'niivue-react',
+        checkOverlay: expectNoCsdControls,
+        checkOverlayToggle: expectNoCsdControls,
+    },
+    {
+        name: 'CSD overlay',
+        isCsd: true,
+        screenshot: 'niivue-react-csd',
+        checkOverlay: expectGlyphs,
+        checkOverlayToggle: async (page: Page) => {
+            await expectGlyphs(page);
+            await page.getByLabel('CSD glyphs').uncheck();
+            await page.getByLabel('CSD glyphs').check();
+            await expectGlyphs(page);
+        },
+    },
+];
+
+for (const { name, isCsd, screenshot, checkOverlay, checkOverlayToggle } of viewers)
+    test(`NiiVue ${name} renders and survives StrictMode, file changes, and unmount`, async ({ page }) => {
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
-        const bytes = Buffer.alloc(352 + 8 ** 3 * (isCsd ? 6 : 1));
-        bytes.writeInt32LE(348, 0);
-        [isCsd ? 4 : 3, 8, 8, 8, isCsd ? 6 : 1, 1, 1, 1].forEach((value, index) =>
-            bytes.writeInt16LE(value, 40 + index * 2)
-        );
-        bytes.writeInt16LE(2, 70);
-        bytes.writeInt16LE(8, 72);
-        for (let i = 0; i < 8; i++) bytes.writeFloatLE(1, 76 + i * 4);
-        bytes.writeFloatLE(352, 108);
-        bytes.writeFloatLE(1, 112);
-        bytes.writeInt16LE(1, 254);
-        for (let row = 0; row < 3; row++) bytes.writeFloatLE(1, 280 + row * 20);
-        bytes.write('n+1\0', 344);
-        for (let i = 352; i < bytes.length; i++) bytes[i] = i < 352 + 512 ? 10 + (i % 8) : 0;
+        const bytes = niftiBytes(isCsd);
         await page.route('**/fixture/*.nii', (route) =>
             route.fulfill({ body: bytes, contentType: 'application/octet-stream' })
         );
@@ -51,7 +79,7 @@ for (const isCsd of [false, true])
         );
         await page.goto('/niivue-test');
         await expect(page.locator('canvas')).toBeVisible();
-        if (isCsd) await expect(page.locator('#csd-status')).toHaveText(/\d+ glyphs/);
+        await checkOverlay(page);
         await expect.poll(() => page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(0);
         await expect(page.getByRole('combobox', { name: 'View' })).toHaveValue('3d');
         for (const mode of ['combined', 'slices', '3d']) {
@@ -64,13 +92,8 @@ for (const isCsd of [false, true])
         expect(
             await page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')?.isContextLost())
         ).toBe(false);
-        if (isCsd) {
-            await expect(page.locator('#csd-status')).toHaveText(/\d+ glyphs/);
-            await page.getByLabel('CSD glyphs').uncheck();
-            await page.getByLabel('CSD glyphs').check();
-            await expect(page.locator('#csd-status')).toHaveText(/\d+ glyphs/);
-        }
-        await page.screenshot({ path: `test-results/niivue-react${isCsd ? '-csd' : ''}.png` });
+        await checkOverlayToggle(page);
+        await page.screenshot({ path: `test-results/${screenshot}.png` });
         await page.evaluate(() => (window as unknown as ViewerWindow).hideViewer());
         await expect(page.locator('canvas')).toHaveCount(0);
         expect(errors).toEqual([]);
