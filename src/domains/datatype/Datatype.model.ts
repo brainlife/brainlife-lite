@@ -10,6 +10,8 @@ export interface IDatatypeVisualizerOption {
 export interface IDatatypeStandard {
     name: string;
     relation: 'equivalent' | 'partial' | 'format';
+    /** What it corresponds to in the standard, such as the BIDS "anat/T1w". */
+    detail?: string;
 }
 
 export interface IDatatypeGovernance {

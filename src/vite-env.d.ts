@@ -14,6 +14,7 @@ interface ImportMetaEnv {
     readonly VITE_EZBIDS_API_URL?: string;
     readonly VITE_EZBIDS_URL?: string;
     readonly VITE_DICOMPARE_URL?: string;
+    readonly VITE_INTEGRATION_TRACTSEXPLORER_URL?: string;
     /** Set by `define` in vite.config.ts, not by a .env file. */
     readonly VALIDATION_ENGINE_DEV_PROXY?: boolean;
 }

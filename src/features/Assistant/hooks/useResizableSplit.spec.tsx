@@ -60,4 +60,12 @@ describe('useResizableSplit', () => {
         fireEvent.mouseMove(window, { clientX: 300 });
         expect(result.current.firstPanePct).toBe(60);
     });
+
+    it('resets to a new starting width', () => {
+        const { result, rerender } = renderHook(({ initialPct }) => useResizableSplit(initialPct), {
+            initialProps: { initialPct: 60 },
+        });
+        rerender({ initialPct: 30 });
+        expect(result.current.firstPanePct).toBe(30);
+    });
 });

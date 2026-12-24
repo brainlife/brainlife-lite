@@ -14,7 +14,8 @@ import {
     ITaskStatus,
     IToolCall,
 } from './Assistant.model';
-import { NAVIGATOR_PANEL_ID, PANEL_TOOLS, PROJECT_TABS } from './useAssistant.consts';
+import { APP_PANEL_ID, INTEGRATIONS, NAVIGATOR_PANEL_ID, PANEL_TOOLS, PROJECT_TABS } from './useAssistant.consts';
+import { resolveIntegrationUrl } from './Panel.helpers';
 
 export function attachProvenance(messages: IMessage[], provenance: IMessage): IMessage[] {
     let i = -1;
@@ -154,6 +155,17 @@ export const NAVIGATE_TOOLS: Record<string, (args: Record<string, unknown>) => s
     ui_open_pipeline: (a) => (isMongoId(asText(a.projectId)) ? `/projects/${a.projectId}/processing/pipeline` : null),
 };
 
+// ui_open_app drives a single fixed-id 'APP' panel; null when the app is unknown or the address is not its own
+function buildAppPanel(args: Record<string, unknown>): IPanel | null {
+    const integration = INTEGRATIONS.find((candidate) => candidate.id === args.app);
+    const url = resolveIntegrationUrl(integration, args.url);
+    if (!integration || !url) return null;
+    return { id: APP_PANEL_ID, title: integration.title, type: 'APP', content: { app: integration.id, url } };
+}
+
+// Panels only their own tools may create or change
+const FIXED_PANEL_TYPES = new Set<IPanel['type']>(['ROUTE', 'APP']);
+
 export function isPanelTool(clientTool: IClientTool): boolean {
     return clientTool.platform === 'brainlife' && PANEL_TOOLS.has(clientTool.tool);
 }
@@ -172,6 +184,13 @@ function parsePanelContent(type: IPanel['type'] | undefined, content: unknown): 
     return content;
 }
 
+// update in place so repeat navigations don't reorder the panel stack
+function upsertInPlace(panels: IPanel[], panel: IPanel): IPanel[] {
+    return panels.some((p) => p.id === panel.id)
+        ? panels.map((p) => (p.id === panel.id ? panel : p))
+        : [...panels, panel];
+}
+
 export function applyPanelTool(panels: IPanel[], tool: string, args: Record<string, unknown>): IPanel[] {
     const toRoute = NAVIGATE_TOOLS[tool];
     if (toRoute) {
@@ -179,21 +198,22 @@ export function applyPanelTool(panels: IPanel[], tool: string, args: Record<stri
         if (!route) return panels; // bad args = no-op; buildPanelToolAck tells the agent
         // title = route: free orientation display in the panel Card header
         const panel: IPanel = { id: NAVIGATOR_PANEL_ID, title: route, type: 'ROUTE', content: { route } };
-        // update in place so repeat navigations don't reorder the panel stack
-        return panels.some((p) => p.id === panel.id)
-            ? panels.map((p) => (p.id === panel.id ? panel : p))
-            : [...panels, panel];
+        return upsertInPlace(panels, panel);
     }
     switch (tool) {
+        case 'ui_open_app': {
+            const panel = buildAppPanel(args);
+            return panel ? upsertInPlace(panels, panel) : panels; // refused = no-op; buildPanelToolAck says why
+        }
         case 'ui_add_panel': {
             const panel = args as unknown as IPanel;
-            if (panel.type === 'ROUTE') return panels;
+            if (FIXED_PANEL_TYPES.has(panel.type) || panel.id === APP_PANEL_ID) return panels;
             const added = { ...panel, content: parsePanelContent(panel.type, panel.content) };
             return [...panels.filter((p) => p.id !== panel.id), added];
         }
         case 'ui_update_panel':
             return panels.map((p) =>
-                p.id === args.id && p.type !== 'ROUTE'
+                p.id === args.id && !FIXED_PANEL_TYPES.has(p.type)
                     ? {
                           ...p,
                           ...(args.title !== undefined && { title: args.title as string }),
@@ -202,7 +222,7 @@ export function applyPanelTool(panels: IPanel[], tool: string, args: Record<stri
                     : p
             );
         case 'ui_remove_panel':
-            return panels.filter((p) => p.id !== args.id);
+            return panels.filter((p) => p.id !== args.id || p.type === 'APP');
         case 'ui_clear_panels':
             return [];
         default:
@@ -228,18 +248,33 @@ export function replayPanels(history: IMessage[]): IPanel[] {
     return panels;
 }
 
+function panelToolError(tool: string, args: Record<string, unknown>): string | null {
+    if (tool in NAVIGATE_TOOLS && !NAVIGATE_TOOLS[tool](args))
+        return 'Invalid arguments: a valid projectId is required.';
+    if (tool === 'ui_open_app') return openAppError(args);
+    return null;
+}
+
 // navigate tools with bad args (e.g. missing projectId) change nothing —
 // tell the agent so it retries instead of narrating a panel nobody sees
 export function buildPanelToolAck(clientTool: IClientTool): IToolCall {
-    const failedNavigation =
-        clientTool.tool in NAVIGATE_TOOLS && !NAVIGATE_TOOLS[clientTool.tool](clientTool.arguments ?? {});
+    const args = clientTool.arguments ?? {};
+    const error = panelToolError(clientTool.tool, args);
     return {
         tool: 'noop',
-        arguments: failedNavigation
-            ? { success: 'false', error: 'Invalid arguments: a valid projectId is required.' }
-            : { success: 'true' },
+        arguments: error ? { success: 'false', error } : { success: 'true' },
         tool_call_id: clientTool.tool_call_id,
     };
+}
+
+function openAppError(args: Record<string, unknown>): string | null {
+    const integration = INTEGRATIONS.find((candidate) => candidate.id === args.app);
+    if (!integration) {
+        const available = INTEGRATIONS.map((candidate) => candidate.id).join(', ') || 'none';
+        return `Unknown app "${String(args.app)}". Available apps: ${available}.`;
+    }
+    if (resolveIntegrationUrl(integration, args.url)) return null;
+    return `This address is not part of ${integration.title}. Pass a url the app's own tools returned (it starts with ${integration.prefix}), or leave url out to open its start page.`;
 }
 
 export function buildDandiTokenForm(tool: string, tool_call_id: string | null): IMessage {
