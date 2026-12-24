@@ -12,6 +12,17 @@ vi.mock('@/app/axios.config', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/ui/Plotly', () => ({ default: () => null }));
 vi.mock('@/app/NavigatorPanel', () => ({ default: () => null }));
 
+// The integration list comes from VITE_ variables that tests don't load; give the page one app
+vi.mock('@/domains/assistant/useAssistant.consts', async (importOriginal) => {
+    const prefix = 'https://connects.brainlife.io/tractsexplorer/';
+    return {
+        ...(await importOriginal<typeof import('@/domains/assistant/useAssistant.consts')>()),
+        INTEGRATIONS: [
+            { id: 'tractsexplorer', title: 'TractsExplorer', prefix, startUrl: `${prefix}explorer.html?embed=1` },
+        ],
+    };
+});
+
 const mockGet = vi.mocked(axiosInstance.get);
 
 const message = (id: string, type: EMessageType, content: unknown, author = 'AGENT') => ({
@@ -150,5 +161,23 @@ describe('SharedConversation panels', () => {
 
         expect(screen.getByText('Reasoning details')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'View details' })).toBeInTheDocument();
+    });
+});
+
+describe('a shared conversation with an app open', () => {
+    it('replays the app beside the chat, with the other panels as tabs', async () => {
+        const appUrl = 'https://connects.brainlife.io/tractsexplorer/explorer.html?embed=1#tract=leftArc';
+        renderShared([
+            panelStep('p1', textPanel),
+            reasoningStep('p2', EReactPhase.ACTION, {
+                tool_name: 'ui_open_app',
+                tool_arguments: { app: 'tractsexplorer', url: appUrl },
+            }),
+            answer,
+        ]);
+
+        const frame = await screen.findByTitle('TractsExplorer');
+        expect(frame).toHaveAttribute('src', appUrl);
+        expect(screen.getByRole('button', { name: 'Protein targets' })).toBeInTheDocument();
     });
 });

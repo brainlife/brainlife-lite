@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     EMessageType,
     EReactPhase,
@@ -24,6 +24,17 @@ import {
     replayPanels,
     upsertTaskStatus,
 } from './useAssistant.helpers';
+
+// The integration list comes from VITE_ variables that tests don't load; give the helpers one app
+vi.mock('./useAssistant.consts', async (importOriginal) => {
+    const prefix = 'https://connects.brainlife.io/tractsexplorer/';
+    return {
+        ...(await importOriginal<typeof import('./useAssistant.consts')>()),
+        INTEGRATIONS: [
+            { id: 'tractsexplorer', title: 'TractsExplorer', prefix, startUrl: `${prefix}explorer.html?embed=1` },
+        ],
+    };
+});
 
 const P = '64a1b2c3d4e5f60718293a4b';
 const D = '64a1b2c3d4e5f60718293a4c';
@@ -466,6 +477,87 @@ describe('PLATFORM_TOOLS', () => {
         expect(PLATFORM_TOOLS.dandi.get_client_credential('call')).toMatchObject({
             tool: 'dandi-set_token',
             arguments: { token: 'stored' },
+        });
+    });
+});
+
+describe('ui_open_app', () => {
+    const prefix = 'https://connects.brainlife.io/tractsexplorer/';
+    const view = `${prefix}explorer.html?embed=1#thr=thr-15&tab=tract&tract=leftArc`;
+    const textPanel = { id: 'a', type: 'TEXT' as const, content: 'body' };
+
+    it('opens the app at its start page', () => {
+        expect(applyPanelTool([], 'ui_open_app', { app: 'tractsexplorer' })).toEqual([
+            {
+                id: 'app',
+                type: 'APP',
+                title: 'TractsExplorer',
+                content: { app: 'tractsexplorer', url: `${prefix}explorer.html?embed=1` },
+            },
+        ]);
+    });
+
+    it('moves the open app in place instead of adding a second one', () => {
+        let panels = applyPanelTool([], 'ui_open_app', { app: 'tractsexplorer' });
+        panels = applyPanelTool(panels, 'ui_add_panel', textPanel);
+        panels = applyPanelTool(panels, 'ui_open_app', { app: 'tractsexplorer', url: view });
+        expect(panels.map((p) => p.id)).toEqual(['app', 'a']);
+        expect(panels[0].content).toEqual({ app: 'tractsexplorer', url: view });
+    });
+
+    it('changes nothing for an unknown app or an address outside the app', () => {
+        const panels = [textPanel];
+        expect(applyPanelTool(panels, 'ui_open_app', { app: 'neuroglancer' })).toBe(panels);
+        expect(
+            applyPanelTool(panels, 'ui_open_app', {
+                app: 'tractsexplorer',
+                url: 'https://tractsexplorer.neurodata.io/',
+            })
+        ).toBe(panels);
+    });
+
+    it('cannot be created, changed or removed through the ordinary panel tools', () => {
+        const open = applyPanelTool([], 'ui_open_app', { app: 'tractsexplorer' });
+        expect(applyPanelTool([], 'ui_add_panel', { id: 'x', type: 'APP', content: { url: view } })).toEqual([]);
+        expect(applyPanelTool(open, 'ui_add_panel', { id: 'app', type: 'TEXT', content: 'gone' })).toEqual(open);
+        expect(applyPanelTool(open, 'ui_update_panel', { id: 'app', content: { url: 'https://evil.com/' } })).toEqual(
+            open
+        );
+        expect(applyPanelTool(open, 'ui_remove_panel', { id: 'app' })).toEqual(open);
+    });
+
+    it('is closed by ui_clear_panels like every other panel', () => {
+        expect(
+            applyPanelTool(applyPanelTool([], 'ui_open_app', { app: 'tractsexplorer' }), 'ui_clear_panels', {})
+        ).toEqual([]);
+    });
+
+    it('comes back when a conversation is replayed, from a client tool or a reasoning step', () => {
+        const fromClientTool = replayPanels([clientTool('ui_open_app', { app: 'tractsexplorer', url: view })]);
+        const fromStep = replayPanels([
+            message('s', EMessageType.REASONING_STEP, {
+                phase: EReactPhase.ACTION,
+                iteration: 1,
+                content: '',
+                tool_name: 'ui_open_app',
+                tool_arguments: { app: 'tractsexplorer', url: view },
+            }),
+        ]);
+        expect(fromClientTool[0].content).toEqual({ app: 'tractsexplorer', url: view });
+        expect(fromStep).toEqual(fromClientTool);
+    });
+
+    it('tells the agent why an app did not open', () => {
+        const ack = (args: Record<string, unknown>) =>
+            buildPanelToolAck({ platform: 'brainlife', tool: 'ui_open_app', arguments: args, tool_call_id: 'c' });
+        expect(ack({ app: 'tractsexplorer', url: view }).arguments).toEqual({ success: 'true' });
+        expect(ack({ app: 'neuroglancer' }).arguments).toEqual({
+            success: 'false',
+            error: 'Unknown app "neuroglancer". Available apps: tractsexplorer.',
+        });
+        expect(ack({ app: 'tractsexplorer', url: 'https://tractsexplorer.neurodata.io/' }).arguments).toEqual({
+            success: 'false',
+            error: `This address is not part of TractsExplorer. Pass a url the app's own tools returned (it starts with ${prefix}), or leave url out to open its start page.`,
         });
     });
 });

@@ -9,7 +9,7 @@ import NavigatorPanel from '@/app/NavigatorPanel';
 import { safeIframeUrl } from '@/domains/assistant/Panel.helpers';
 import ReasoningPanel from './ReasoningPanel';
 
-function PanelContent({ panel }: { panel: IPanel }) {
+export function PanelContent({ panel }: { panel: IPanel }) {
     if (panel.type === 'PLOT') {
         const content = panel.content as Partial<TPlotMessageContent> | undefined;
         // Guard: panel content is agent-supplied, and a throw here would white-screen the whole SPA
