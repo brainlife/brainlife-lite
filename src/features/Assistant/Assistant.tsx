@@ -1,10 +1,11 @@
 import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
-import { CirclePlus, History, Send, Share2 } from 'lucide-react';
+import { AppWindow, CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ChatContent from '@/domains/assistantChat/ChatContent';
 import FormPrompt from '@/domains/assistantChat/FormPrompt';
+import AppView from './components/AppView';
 import PanelArea from './components/PanelArea';
 import SessionModal from './components/SessionModal';
 import TaskStatusBar from '@/domains/assistant/TaskStatusBar';
@@ -12,6 +13,7 @@ import { useAssistantContext } from '@/domains/assistantChat/AssistantContext';
 import { IForm } from '@/domains/assistant/Assistant.model';
 import useChatComposer from '@/domains/assistantChat/useChatComposer';
 import useResizableSplit from './hooks/useResizableSplit';
+import useAppLayout from './hooks/useAppLayout';
 import useAssistantActions from './hooks/useAssistantActions';
 import useHistoryModal from './hooks/useHistoryModal';
 import { sleekScrollbarSx } from '@/ui/sx.helpers';
@@ -39,12 +41,13 @@ function Assistant() {
     const { userMessage, setUserMessage, activeForm, loadingNextMessage, handleSubmit, handleFormSubmit } =
         useChatComposer({ location, navigate });
     const { modalOpen, openModal, closeModal } = useHistoryModal();
+    const { appPanel, isNarrow, setNarrowPane, showChat, showPanels } = useAppLayout(panels);
     const {
         containerRef,
         firstPanePct: chatWidthPct,
         isDragging: isDividerDragging,
         handleDividerMouseDown,
-    } = useResizableSplit(60);
+    } = useResizableSplit(appPanel ? 30 : 60);
     const { handleShare, handleNewChat, handleSessionDelete } = useAssistantActions({
         startNewChat,
         deleteSession,
@@ -61,6 +64,12 @@ function Assistant() {
     }, [messages]);
 
     const hasPanels = panels.length > 0;
+    // a narrow screen shows one of chat and app at a time, each taking the whole width
+    const isSplit = hasPanels && !isNarrow;
+    // beside the chat a plain panel takes the space the chat leaves; an app panel, or a narrow screen, flexes instead
+    let panelAreaWidth: string | undefined;
+    if (isSplit && !appPanel) panelAreaWidth = `${100 - chatWidthPct}%`;
+    else if (!hasPanels) panelAreaWidth = '0%';
 
     if (isLoading && messages.length === 0) {
         return (
@@ -87,9 +96,12 @@ function Assistant() {
                 {/* Chat panel */}
                 <Stack
                     sx={{
-                        width: hasPanels ? `${chatWidthPct}%` : undefined,
-                        flex: hasPanels ? undefined : 1,
-                        minWidth: 0,
+                        display: showChat ? 'flex' : 'none',
+                        width: isSplit ? `${chatWidthPct}%` : undefined,
+                        flex: isSplit ? undefined : 1,
+                        // beside an app the chat is a column: about 30%, within 360-560px
+                        minWidth: isSplit && appPanel ? 360 : 0,
+                        maxWidth: isSplit && appPanel ? 560 : undefined,
                         flexShrink: 0,
                         transition: isDividerDragging.current ? 'none' : 'width 350ms ease',
                     }}
@@ -103,6 +115,13 @@ function Assistant() {
                         justifyContent="flex-end"
                         sx={{ px: 1, pt: 1, flexShrink: 0 }}
                     >
+                        {isNarrow && appPanel && (
+                            <Tooltip title={`Show ${appPanel.title}`} placement="bottom">
+                                <IconButton size="small" onClick={() => setNarrowPane('app')}>
+                                    <AppWindow size={18} />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                         <Tooltip title="Share conversation" placement="bottom">
                             <IconButton size="small" onClick={() => void handleShare()}>
                                 <Share2 size={18} />
@@ -204,7 +223,7 @@ function Assistant() {
                     aria-label="Resize panels"
                     onMouseDown={handleDividerMouseDown}
                     sx={{
-                        width: hasPanels ? 6 : 0,
+                        width: isSplit ? 6 : 0,
                         flexShrink: 0,
                         cursor: 'col-resize',
                         backgroundColor: 'primary.dark',
@@ -216,16 +235,28 @@ function Assistant() {
                 {/* Panel area */}
                 <Box
                     sx={{
-                        width: hasPanels ? `${100 - chatWidthPct}%` : '0%',
+                        display: showPanels ? 'block' : 'none',
+                        width: panelAreaWidth,
+                        flex: hasPanels && (appPanel || isNarrow) ? 1 : undefined,
                         minWidth: 0,
                         flexShrink: 0,
                         overflow: 'hidden',
-                        borderLeft: hasPanels ? '1px solid' : 'none',
+                        borderLeft: isSplit ? '1px solid' : 'none',
                         transition: isDividerDragging.current ? 'none' : 'width 350ms ease',
                         borderColor: 'divider',
                     }}
                 >
-                    {hasPanels && <PanelArea panels={panels} onClosePanel={removePanel} focusedPanel={focusedPanel} />}
+                    {hasPanels &&
+                        (appPanel ? (
+                            <AppView
+                                panels={panels}
+                                onClosePanel={removePanel}
+                                focusedPanel={focusedPanel}
+                                onShowChat={isNarrow ? () => setNarrowPane('chat') : undefined}
+                            />
+                        ) : (
+                            <PanelArea panels={panels} onClosePanel={removePanel} focusedPanel={focusedPanel} />
+                        ))}
                 </Box>
             </Stack>
 

@@ -11,6 +11,13 @@ function useResizableSplit(initialPct: number) {
     const dragStartX = useRef(0);
     const dragStartPct = useRef(initialPct);
 
+    // a new starting width (the page switching into or out of the app view) resets the split
+    const [prevInitialPct, setPrevInitialPct] = useState(initialPct);
+    if (initialPct !== prevInitialPct) {
+        setPrevInitialPct(initialPct);
+        setFirstPanePct(initialPct);
+    }
+
     const handleDividerMouseDown = useCallback(
         (e: React.MouseEvent) => {
             isDragging.current = true;
