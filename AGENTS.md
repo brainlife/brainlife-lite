@@ -207,6 +207,15 @@ A type or interface lives in, or next to, the file it comes from. Do not create 
 -   A type may live in a component file only when the component is shared, or when the type is local and only that file uses it.
 -   Do not define a type in a consumer when its source file already owns the concept. Import it from the source.
 
+Do not use `as` to claim a type that TypeScript cannot confirm, such as `JSON.parse(text) as Project`. Give the value its real type where it comes from, or check it with a type guard that tests the fields the code reads. `npm run lint` fails on these casts (`no-unsafe-type-assertion`), except in unit tests.
+
+Files that had such casts before the rule are listed in `eslint-suppressions.json`, with a count for each. The list only shrinks:
+
+-   When your change touches a listed file, fix all of its unsafe casts in the same pull request. This is the one cleanup to do beyond the task.
+-   Then run `npx eslint <file> --prune-suppressions`, which takes the file off the list once no such cast is left. `npm run lint` fails until you do.
+-   When you rename, move or delete a listed file, fix the casts in its new files instead of listing the new path. Then run the same prune command on any file that still exists, which also removes entries for missing files. Lint does not catch those old entries.
+-   Do not add entries, raise a count, or run ESLint with `--suppress-all` or `--suppress-rule`.
+
 ## Tests
 
 Business logic needs tests. Cover hooks, helpers, and query functions that decide behavior. A presentational component with no logic does not need a test of its own.
