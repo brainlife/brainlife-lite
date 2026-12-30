@@ -226,4 +226,30 @@ describe('useMyResourcesFilter', () => {
         expect(result.current.filteredResources.mine.map((resource) => resource._id)).toEqual(['owned']);
         expect(result.current.filtersActive).toBe(true);
     });
+
+    it('filters organization resources with the same filters as the other sections', () => {
+        const organizationResources = [
+            buildResource({ _id: 'org-1', name: 'Lab Beta', active: true, status: 'ok', organization: 'o1' }),
+            buildResource({ _id: 'org-2', name: 'Lab Delta', active: true, status: 'ok', organization: 'o1' }),
+        ];
+        const { result } = renderHook(() =>
+            useMyResourcesFilter({
+                mine: mineResources,
+                administrated: administratedResources,
+                shared: sharedResources,
+                organization: organizationResources,
+            })
+        );
+
+        expect(result.current.filteredResources.organization.map((resource) => resource._id)).toEqual([
+            'org-1',
+            'org-2',
+        ]);
+
+        act(() => {
+            result.current.setFilters({ ...result.current.filters, search: 'beta' });
+        });
+
+        expect(result.current.filteredResources.organization.map((resource) => resource._id)).toEqual(['org-1']);
+    });
 });

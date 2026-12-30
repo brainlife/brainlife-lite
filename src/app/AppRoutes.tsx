@@ -138,6 +138,14 @@ function AppRoutes() {
                 }
             />
             <Route
+                path="/organizations/:organizationId/resources/:resourceId/settings"
+                element={
+                    <AuthRouteGuard>
+                        <ResourceSettings />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
                 path="/organizations/:organizationId"
                 element={
                     <AuthRouteGuard>

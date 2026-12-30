@@ -2,6 +2,7 @@ import axiosInstance from '@/app/axios.config';
 import { IApp } from '@/domains/app/App.model';
 import { IDatatypeDetail, IProject } from './Project.model';
 import { escapeRegExp } from '@/lib/escapeRegExp';
+import { retryUnlessRefused } from '@/lib/queryRetry';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type IProjectLite = Pick<IProject, 'name' | 'group_id' | '_id' | 'access'>;
@@ -316,6 +317,20 @@ export const projectQueries = {
                 enabled: ids.length > 0,
             }),
     },
+    /** Projects filed under an organization (warehouse answers 401 to people outside it). */
+    byOrganization: (organizationId: string | undefined) =>
+        queryOptions({
+            queryKey: [...projectQueries.all(), 'byOrganization', organizationId ?? ''],
+            queryFn: async ({ signal }) => {
+                const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}project/organization/${encodeURIComponent(organizationId ?? '')}`,
+                    { signal, params: { select: 'name desc group_id private admins members guests access user_id' } }
+                );
+                return res.data.projects ?? [];
+            },
+            enabled: !!organizationId,
+            retry: retryUnlessRefused,
+        }),
     byGroupIds: {
         root: () => [...projectQueries.all(), 'byGroupIds'],
         ids: (groupIds: number[]) =>

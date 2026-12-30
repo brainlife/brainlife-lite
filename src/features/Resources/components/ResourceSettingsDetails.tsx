@@ -7,6 +7,7 @@ import { useAuth } from '@/app/AuthContext';
 import useDeleteResource from '@/domains/resource/useDeleteResource';
 import { userQueries } from '@/domains/user/userQueries';
 import { IResource } from '@/domains/resource/Resource.model';
+import { organizationQueries } from '@/domains/organization/organizationQueries';
 import {
     Box,
     Button,
@@ -25,6 +26,8 @@ import { useSnackbar } from 'notistack';
 import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
+import { organizationMemberIds } from '../Organizations/ResourceOrganization.helpers';
+import ResourceSettingsOrganization from '../Organizations/ResourceSettingsOrganization';
 
 const PUBLIC_RESOURCE_GROUP_ID = 1;
 
@@ -58,6 +61,12 @@ function ResourceSettingsDetails({
         const adminIdSet = new Set(draft.admins ?? []);
         return (usersData?.profiles ?? []).filter((user) => user.sub != null && adminIdSet.has(String(user.sub)));
     }, [draft.admins, usersData?.profiles]);
+    // like the classic organization resource page, only the organization's people can administer its resource
+    const { data: organization } = useQuery(organizationQueries.detail(draft.organization));
+    const organizationMembers = useMemo(
+        () => (organization ? organizationMemberIds(organization) : null),
+        [organization]
+    );
     const currentGroupIds = draft.gids ?? [];
     const resourceIsAvailableToAllProjects = currentGroupIds.includes(PUBLIC_RESOURCE_GROUP_ID);
     const canConfigureAllProjects = isBrainlifeAdmin || resourceIsAvailableToAllProjects;
@@ -150,6 +159,8 @@ function ResourceSettingsDetails({
                 </PageSection>
             </EditFormSection>
 
+            {draft.organization && <ResourceSettingsOrganization organizationId={draft.organization} />}
+
             <EditFormSection
                 title="Status"
                 description="Uncheck this to temporarily disable this resource."
@@ -181,6 +192,7 @@ function ResourceSettingsDetails({
                         <FormLabel htmlFor={adminsId}>Admins</FormLabel>
                         <FormHelperText sx={{ mx: 0, lineHeight: 'normal' }}>
                             At least one admin is required.
+                            {organizationMembers && ' Only members of the organization can be chosen.'}
                         </FormHelperText>
                     </Box>
                     <UsersSelector
@@ -189,6 +201,9 @@ function ResourceSettingsDetails({
                         placeholder="add admins..."
                         isLoading={isLoadingUsers}
                         selectedUsers={selectedAdmins}
+                        excludeUser={
+                            organizationMembers ? (user) => !organizationMembers.has(String(user._id)) : undefined
+                        }
                         onSelectedUsersChange={(users) =>
                             onUpdateField(
                                 'admins',
@@ -201,10 +216,15 @@ function ResourceSettingsDetails({
                         <FormHelperText sx={{ mx: 0, lineHeight: 'normal' }}>
                             Any job submitted by a member of the selected projects can run on this resource. You must
                             administer a project to select it.
+                            {draft.organization && ' Only projects in the organization are listed.'}
                         </FormHelperText>
                     </Box>
                     <Stack spacing={2}>
-                        <ResourceProjectsEditor groupIds={projectGroupIds} onChange={handleProjectGroupIdsChange} />
+                        <ResourceProjectsEditor
+                            groupIds={projectGroupIds}
+                            onChange={handleProjectGroupIdsChange}
+                            organizationId={draft.organization}
+                        />
                         {canConfigureAllProjects && (
                             <EditFormCheckboxField
                                 label="Make this resource available to all projects (brainlife admins only)"

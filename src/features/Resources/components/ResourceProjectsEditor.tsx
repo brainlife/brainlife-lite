@@ -4,6 +4,7 @@ import { IProject } from '@/domains/project/Project.model';
 import { Autocomplete, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { organizationProjectOptions } from '../Organizations/ResourceOrganization.helpers';
 
 function ResourceProjectsEditor({
     groupIds,
@@ -12,6 +13,7 @@ function ResourceProjectsEditor({
     disabled = false,
     error = false,
     errorText,
+    organizationId,
 }: {
     groupIds: number[];
     onChange: (groupIds: number[]) => void;
@@ -19,13 +21,24 @@ function ResourceProjectsEditor({
     disabled?: boolean;
     error?: boolean;
     errorText?: string;
+    /** an organization's resource lists only the organization's projects, as the classic organization page did */
+    organizationId?: string;
 }) {
     const { auth } = useAuth();
-    const { data, isLoading } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
+    const userSub = auth.payload.sub?.toString();
+    const { data, isLoading: isLoadingUserProjects } = useQuery({
+        ...projectQueries.list.userProjects(userSub),
+        enabled: !!userSub && !organizationId,
+    });
+    const { data: organizationProjects, isLoading: isLoadingOrganizationProjects } = useQuery(
+        projectQueries.byOrganization(organizationId)
+    );
+    const isLoading = organizationId ? isLoadingOrganizationProjects : isLoadingUserProjects;
 
     const canAdministerProjects = useMemo(() => {
+        if (organizationId) return organizationProjectOptions(organizationProjects ?? [], groupIds, userSub);
         return [...(data?.adminOf ?? []), ...(data?.iOwn ?? [])];
-    }, [data]);
+    }, [data, organizationId, organizationProjects, groupIds, userSub]);
 
     const selectedProjects = useMemo(() => {
         const idSet = new Set(groupIds);

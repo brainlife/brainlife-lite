@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import ResourcePageSkeleton from './components/ResourcePageSkeleton';
+import { resourceSettingsPath } from './Organizations/ResourceOrganization.helpers';
 
 type ResourcePageTab = 'overview' | 'processes';
 
@@ -77,7 +78,7 @@ function ResourcePage() {
                     {canEdit && (
                         <Button
                             component={RouterLink}
-                            to={`/resources/${resource._id}/settings`}
+                            to={resourceSettingsPath(resource)}
                             variant="contained"
                             startIcon={<Settings />}
                             sx={{ flexShrink: 0 }}

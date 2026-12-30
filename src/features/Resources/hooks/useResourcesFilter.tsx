@@ -74,9 +74,18 @@ type MyResourcesSections = {
     mine: IResource[];
     administrated: IResource[];
     shared: IResource[];
+    /** an organization's private resources; none when left out */
+    organization?: IResource[];
 };
 
-export function useMyResourcesFilter({ mine, administrated, shared }: MyResourcesSections) {
+const NO_RESOURCES: IResource[] = [];
+
+export function useMyResourcesFilter({
+    mine,
+    administrated,
+    shared,
+    organization = NO_RESOURCES,
+}: MyResourcesSections) {
     const [filters, setFilters] = useState<IMyResourcesFilters>(EMPTY_MY_RESOURCES_FILTERS);
     const userIds = useMemo(
         () => filters.users.map((user) => user.sub?.toString() ?? '').filter(Boolean),
@@ -89,8 +98,9 @@ export function useMyResourcesFilter({ mine, administrated, shared }: MyResource
             mine: filterMyResources(mine, sectionFilters),
             administrated: filterMyResources(administrated, sectionFilters),
             shared: filterMyResources(shared, sectionFilters),
+            organization: filterMyResources(organization, sectionFilters),
         };
-    }, [mine, administrated, shared, filters.search, filters.status, userIds]);
+    }, [mine, administrated, shared, organization, filters.search, filters.status, userIds]);
 
     const clearFilters = () => setFilters(EMPTY_MY_RESOURCES_FILTERS);
 
