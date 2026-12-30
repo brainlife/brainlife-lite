@@ -27,6 +27,7 @@ import ResourceSettings from '@/features/Resources/ResourceSettings';
 import ResourcesPage from '@/features/Resources/ResourcesPage';
 import ResourceOverview from '@/features/Resources/components/ResourceOverview';
 import ResourceProcesses from '@/features/Resources/components/ResourceProcesses';
+import ResourceUsage from '@/features/Resources/Usage/ResourceUsage';
 import AdminRouteGuard from './AdminRouteGuard';
 import ValidationEngineRouteGuard from './ValidationEngineRouteGuard';
 import ValidationEnginePage from '@/features/ValidationEngine/ValidationEnginePage';
@@ -95,6 +96,7 @@ function AppRoutes() {
             >
                 <Route index element={<ResourceOverview />} />
                 <Route path="processes" element={<ResourceProcesses />} />
+                <Route path="usage" element={<ResourceUsage />} />
             </Route>
 
             <Route

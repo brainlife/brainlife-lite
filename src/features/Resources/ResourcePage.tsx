@@ -9,12 +9,19 @@ import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, usePar
 import { isPublicResource } from '@/domains/resource/Resource.helpers';
 import ResourcePageSkeleton from './components/ResourcePageSkeleton';
 
-type ResourcePageTab = 'overview' | 'processes';
+type ResourcePageTab = 'overview' | 'processes' | 'usage';
 
 const resourcePageTabs = [
     { label: 'Overview', value: 'overview' as const },
     { label: 'Processes', value: 'processes' as const },
+    { label: 'Usage', value: 'usage' as const },
 ];
+
+function tabFromPath(pathname: string): ResourcePageTab {
+    if (matchPath('/resources/:resourceId/processes', pathname)) return 'processes';
+    if (matchPath('/resources/:resourceId/usage', pathname)) return 'usage';
+    return 'overview';
+}
 
 function ResourcePage() {
     const { resourceId } = useParams<{ resourceId: string }>();
@@ -25,7 +32,7 @@ function ResourcePage() {
     const resourcesListPath = resource
         ? `/resources?scope=${isPublicResource(resource) ? 'public' : 'mine'}`
         : '/resources?scope=public';
-    const tab: ResourcePageTab = matchPath('/resources/:resourceId/processes', pathname) ? 'processes' : 'overview';
+    const tab = tabFromPath(pathname);
 
     if (isError) {
         return (
@@ -60,8 +67,8 @@ function ResourcePage() {
     }
 
     const handleTabChange = (nextTab: ResourcePageTab) => {
-        if (nextTab === 'processes') {
-            navigate(`/resources/${resourceId}/processes`);
+        if (nextTab !== 'overview') {
+            navigate(`/resources/${resourceId}/${nextTab}`);
             return;
         }
         navigate(`/resources/${resourceId}`);

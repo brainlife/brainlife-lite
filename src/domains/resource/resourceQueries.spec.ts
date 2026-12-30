@@ -25,3 +25,14 @@ it('only asks saved AWS Batch resources for capacity, without retrying', () => {
     expect(capacity.enabled).toBe(true);
     expect(capacity.retry).toBe(false);
 });
+
+it('reads the execution-count history of a resource', async () => {
+    const points = [
+        [1700000000, 0],
+        [1700010800, 2.5],
+    ];
+    mocks.get.mockResolvedValue({ data: points });
+    await expect(new QueryClient().fetchQuery(resourceQueries.usage.byResourceId('r1'))).resolves.toEqual(points);
+    expect(mocks.get.mock.calls[0][0]).toMatch(/resource\/usage\/r1$/);
+    expect(resourceQueries.usage.byResourceId(undefined).enabled).toBe(false);
+});

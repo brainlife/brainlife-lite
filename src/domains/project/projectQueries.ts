@@ -318,9 +318,10 @@ export const projectQueries = {
     },
     byGroupIds: {
         root: () => [...projectQueries.all(), 'byGroupIds'],
-        ids: (groupIds: number[]) =>
+        // `admin` asks the warehouse for every matching project; it only takes effect for platform admins.
+        ids: (groupIds: number[], { admin = false }: { admin?: boolean } = {}) =>
             queryOptions({
-                queryKey: [...projectQueries.byGroupIds.root(), ...groupIds],
+                queryKey: [...projectQueries.byGroupIds.root(), ...(admin ? ['admin'] : []), ...groupIds],
                 queryFn: async () => {
                     const res = await axiosInstance.get<{
                         count: number;
@@ -330,6 +331,7 @@ export const projectQueries = {
                             find: JSON.stringify({ group_id: { $in: groupIds }, removed: false }),
                             select: 'name group_id _id access',
                             limit: 0,
+                            ...(admin ? { admin: true } : {}),
                         },
                     });
                     return res.data.projects ?? [];
