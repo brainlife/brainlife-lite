@@ -94,6 +94,14 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
             return;
         }
 
+        if (
+            draft.resource_type !== 'aws_batch' &&
+            (!draft.config?.hostname || !draft.config?.username || !draft.config?.workdir)
+        ) {
+            enqueueSnackbar({ variant: 'error', message: 'Please enter the hostname, username and workdir' });
+            return;
+        }
+
         updateResource(
             { ...draft, name: draft.name.trim() },
             {

@@ -24,7 +24,8 @@ export interface IResource {
         desc?: string;
         hostname?: string;
         io_hostname?: string;
-        enc_ssh_private?: boolean;
+        // The API sends `true` when a private key is stored; a string is a new key to save (never shown).
+        enc_ssh_private?: boolean | string;
         enc_keytab?: string;
         auth_method?: string;
         keytab?: string;

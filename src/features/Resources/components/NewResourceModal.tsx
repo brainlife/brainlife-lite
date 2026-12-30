@@ -2,12 +2,29 @@ import BaseModal from '@/ui/Layout/BaseModal';
 import { EditFormCheckboxField } from '@/ui/Layout/EditFormField';
 import { useAuth } from '@/app/AuthContext';
 import useCreateResource from '@/domains/resource/useCreateResource';
-import { ResourceType } from '@/domains/resource/Resource.model';
+import { IResource, ResourceType } from '@/domains/resource/Resource.model';
+import { generateSshKeyPair } from '@/lib/generateSshKeyPair';
 import { Box, Button, FormControl, FormControlLabel, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
+
+type SshLogin = Pick<NonNullable<IResource['config']>, 'hostname' | 'username' | 'workdir' | 'io_hostname'>;
+
+const EMPTY_SSH_LOGIN: Required<SshLogin> = { hostname: '', username: '', workdir: '', io_hostname: '' };
+
+const SSH_LOGIN_FIELDS: { field: keyof SshLogin; label: string; placeholder: string; required: boolean }[] = [
+    { field: 'hostname', label: 'Hostname', placeholder: 'login.cluster.example.edu', required: true },
+    { field: 'username', label: 'Username', placeholder: 'brlife', required: true },
+    { field: 'workdir', label: 'Workdir', placeholder: '/scratch/brlife/workdir', required: true },
+    {
+        field: 'io_hostname',
+        label: 'I/O hostname (optional)',
+        placeholder: 'data.cluster.example.edu',
+        required: false,
+    },
+];
 
 interface NewResourceModalProps {
     isOpen: boolean;
@@ -21,6 +38,9 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
     const [selectedGroupIds, setSelectedGroupIds] = useState<number[]>([]);
     const [projectsTouched, setProjectsTouched] = useState(false);
     const [active, setActive] = useState(true);
+    const [sshLogin, setSshLogin] = useState(EMPTY_SSH_LOGIN);
+    const [sshLoginTouched, setSshLoginTouched] = useState(false);
+    const [isGeneratingKey, setIsGeneratingKey] = useState(false);
 
     const navigate = useNavigate();
     const { auth } = useAuth();
@@ -28,6 +48,8 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
 
     const isNameError = name.trim().length === 0;
     const isProjectsError = selectedGroupIds.length === 0;
+    const isSshLoginError = resourceType === 'ssh' && (!sshLogin.hostname || !sshLogin.username || !sshLogin.workdir);
+    const isBusy = isPending || isGeneratingKey;
 
     const handleClose = () => {
         setName('');
@@ -36,14 +58,44 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
         setSelectedGroupIds([]);
         setProjectsTouched(false);
         setActive(true);
+        setSshLogin(EMPTY_SSH_LOGIN);
+        setSshLoginTouched(false);
         onClose();
     };
 
-    const handleCreateResource = (event?: FormEvent) => {
+    // Like the classic editor, a new SSH resource gets a fresh key pair; its settings page then shows the public key.
+    const buildConfig = async (): Promise<IResource['config']> => {
+        if (resourceType !== 'ssh') return { desc: '', services: [] };
+        const keyPair = await generateSshKeyPair();
+        return {
+            desc: '',
+            services: [],
+            hostname: sshLogin.hostname,
+            username: sshLogin.username,
+            workdir: sshLogin.workdir,
+            ...(sshLogin.io_hostname ? { io_hostname: sshLogin.io_hostname } : {}),
+            ssh_public: keyPair.publicKey,
+            enc_ssh_private: keyPair.privateKey,
+        };
+    };
+
+    const handleCreateResource = async (event?: FormEvent) => {
         event?.preventDefault();
         setNameTouched(true);
         setProjectsTouched(true);
-        if (isNameError || isProjectsError || isPending) return;
+        setSshLoginTouched(true);
+        if (isNameError || isProjectsError || isSshLoginError || isBusy) return;
+
+        let config: IResource['config'];
+        setIsGeneratingKey(true);
+        try {
+            config = await buildConfig();
+        } catch {
+            enqueueSnackbar('Could not generate an SSH key pair in this browser.', { variant: 'error' });
+            return;
+        } finally {
+            setIsGeneratingKey(false);
+        }
 
         const sub = auth.payload.sub?.toString();
         createResource(
@@ -53,11 +105,16 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                 active,
                 admins: sub ? [sub] : [],
                 gids: selectedGroupIds,
-                config: { desc: '', services: [] },
+                config,
             },
             {
                 onSuccess: (newResource) => {
-                    enqueueSnackbar('Resource created successfully!', { variant: 'success' });
+                    enqueueSnackbar(
+                        resourceType === 'ssh'
+                            ? 'Resource created. Add its public key to ~/.ssh/authorized_keys on the cluster.'
+                            : 'Resource created successfully!',
+                        { variant: 'success' }
+                    );
                     handleClose();
                     navigate(`/resources/${newResource._id}/settings`);
                 },
@@ -75,7 +132,7 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
             onClose={handleClose}
             title="Create New Resource"
             component="form"
-            onSubmit={handleCreateResource}
+            onSubmit={(event: FormEvent) => void handleCreateResource(event)}
             body={
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                     <FormControl size="small">
@@ -89,12 +146,12 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                         >
                             <FormControlLabel
                                 value="ssh"
-                                control={<Radio disabled={isPending} />}
+                                control={<Radio disabled={isBusy} />}
                                 label="SSH (traditional HPC)"
                             />
                             <FormControlLabel
                                 value="aws_batch"
-                                control={<Radio disabled={isPending} />}
+                                control={<Radio disabled={isBusy} />}
                                 label="AWS Batch"
                             />
                         </RadioGroup>
@@ -112,9 +169,44 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                             helperText={isNameError && nameTouched ? 'Resource name is required' : ''}
                             fullWidth
                             placeholder="My new resource"
-                            disabled={isPending}
+                            disabled={isBusy}
                         />
                     </Box>
+
+                    {resourceType === 'ssh' && (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                            <Box>
+                                <Typography>Login node</Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                    Brainlife logs in here over SSH. A key pair is generated for you; add its public key
+                                    to ~/.ssh/authorized_keys on the cluster from the resource settings.
+                                </Typography>
+                            </Box>
+                            {SSH_LOGIN_FIELDS.map(({ field, label, placeholder, required }) => {
+                                const isFieldError = required && sshLoginTouched && !sshLogin[field];
+                                return (
+                                    <TextField
+                                        key={field}
+                                        label={label}
+                                        required={required}
+                                        value={sshLogin[field]}
+                                        onChange={(event) => {
+                                            const value = event.target.value;
+                                            setSshLogin((current) => ({
+                                                ...current,
+                                                [field]: field === 'io_hostname' ? value : value.trim(),
+                                            }));
+                                        }}
+                                        error={isFieldError}
+                                        helperText={isFieldError ? `${label} is required` : ''}
+                                        placeholder={placeholder}
+                                        fullWidth
+                                        disabled={isBusy}
+                                    />
+                                );
+                            })}
+                        </Box>
+                    )}
 
                     <FormControl error={isProjectsError && projectsTouched} required>
                         <Typography>Projects</Typography>
@@ -129,7 +221,7 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                                 setSelectedGroupIds(groupIds);
                             }}
                             onBlur={() => setProjectsTouched(true)}
-                            disabled={isPending}
+                            disabled={isBusy}
                             error={isProjectsError && projectsTouched}
                             errorText="Please select at least one project"
                         />
@@ -140,19 +232,19 @@ function NewResourceModal({ isOpen, onClose }: NewResourceModalProps) {
                         description="Uncheck this to temporarily disable this resource"
                         checked={active}
                         onChange={setActive}
-                        disabled={isPending}
+                        disabled={isBusy}
                     />
                 </Box>
             }
             actions={
                 <>
-                    <Button onClick={handleClose} disabled={isPending} size="small">
+                    <Button onClick={handleClose} disabled={isBusy} size="small">
                         Cancel
                     </Button>
                     <Button
                         type="submit"
-                        disabled={isNameError || isProjectsError}
-                        loading={isPending}
+                        disabled={isNameError || isProjectsError || isSshLoginError}
+                        loading={isBusy}
                         size="small"
                         variant="contained"
                         color="primary"

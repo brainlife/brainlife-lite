@@ -28,6 +28,9 @@ function buildResource(overrides: Partial<IResource> = {}): IResource {
         admins: ['admin-1'],
         config: {
             desc: 'A test resource',
+            hostname: 'login.cluster.edu',
+            username: 'brlife',
+            workdir: '/scratch/brlife',
             services: [{ name: 'org/app-a', score: 10 }],
         },
         ...overrides,
@@ -429,6 +432,52 @@ describe('useResourceEdit', () => {
                 message: 'Please select at least one admin to edit this resource',
             });
             expect(mockUpdateResource).not.toHaveBeenCalled();
+        });
+
+        it('rejects an SSH resource without hostname, username or workdir', async () => {
+            const hook = await renderReadyForm(buildResource({ resource_type: 'ssh', config: { hostname: 'login' } }));
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockEnqueueSnackbar).toHaveBeenCalledWith({
+                variant: 'error',
+                message: 'Please enter the hostname, username and workdir',
+            });
+            expect(mockUpdateResource).not.toHaveBeenCalled();
+        });
+
+        it('does not ask an AWS Batch resource for SSH connection fields', async () => {
+            const hook = await renderReadyForm(buildResource({ resource_type: 'aws_batch', config: { desc: '' } }));
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockUpdateResource).toHaveBeenCalled();
+        });
+
+        it('sends a stored private key back as true, so the API keeps it', async () => {
+            const resource = buildResource();
+            const hook = await renderReadyForm({
+                ...resource,
+                config: { ...resource.config, ssh_public: 'ssh-rsa AAAA', enc_ssh_private: true },
+            });
+
+            act(() => {
+                getApi(hook).updateConfig({ workdir: '/scratch/new' });
+            });
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockUpdateResource).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    config: expect.objectContaining({ workdir: '/scratch/new', enc_ssh_private: true }),
+                }),
+                expect.any(Object)
+            );
         });
 
         it('submits a trimmed draft to the update mutation', async () => {
